@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="15-environmental-security">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · Environmental Security</h1>
 <p class="lede">Server hardening is its own job. But every developer owns one part: the secrets the app runs on. They must never end up where an attacker can read them.</p>
-<h2>What counts as a secret</h2>
+<h2 class="h-ref">What counts as a secret</h2>
 <ul>
 <li>Database URLs and passwords</li>
 <li>The app's signing key (<code>secret_key_base</code>). Whoever has it can forge any session.</li>
@@ -67,7 +67,7 @@
 <li>OAuth client secrets, webhook signing secrets, private TLS/SSH keys</li>
 </ul>
 <p>Where they leak: Git commits, Docker images, logs, chat, front-end bundles.</p>
-<h2>Three ways to manage secrets</h2>
+<h2 class="h-fix">Three ways to manage secrets</h2>
 <div class="tabs"><div role="tablist"><button role="tab">1 · environment variables</button><button role="tab">2 · encrypted file in the repo</button><button role="tab">3 · secret manager</button></div>
 <div role="tabpanel">
 <p>Secrets come from env vars set by the platform. Locally, a git-ignored <code>.env</code> file.</p>
@@ -97,7 +97,7 @@ secret_key_base: 9f1c0e7d2a…</textarea></div>
 <div class="box"><p class="cap">server boot</p><div class="row"><button class="btn" id="cr-dec" type="button">decrypt with master.key</button><button class="btn red" id="cr-bad" type="button">decrypt with wrong key</button></div><div class="out" id="cr-dout" style="margin-top:8px"></div></div>
 </div>
 </div></div>
-<h2>Reading secrets in code</h2>
+<h2 class="h-fix">Reading secrets in code</h2>
 <p>Load secrets at startup and <b>crash if one's missing</b>. A silent fallback like <code>"changeme"</code> is how apps end up signing sessions with a known key.</p>
 <div class="code">
 <pre data-lang="rails"><span class="c"># bin/rails credentials:edit --environment production</span>
@@ -123,12 +123,12 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 <span class="bad">// never: process.env.SESSION_SECRET || "changeme"</span></pre>
 </div>
 <div class="rp partial"><code>credentials.some_key</code> quietly returns <code>nil</code>. Use <code>credentials.some_key!</code> so a missing secret stops the boot.</div>
-<h2>Is it safe to commit?</h2>
+<h2 class="h-fix">Is it safe to commit?</h2>
 <div class="demo"><header><b>quiz: sort the files</b><span>click commit or ignore for each</span></header><div class="body">
 <div class="tablewrap"><table id="gi-tbl"></table></div>
 <div class="out" id="gi-score" style="margin-top:10px"></div>
 </div></div>
-<h2>If a secret leaks</h2>
+<h2 class="h-alert">If a secret leaks</h2>
 <p>Deleting the commit doesn't help; bots grab keys within minutes. <b>Rotate the key first.</b> Then add a scanner to pre-commit and CI.</p>
 <div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="A leaked key, minute by minute"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "A real key goes into a public commit by accident."}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "Bots scan GitHub's public event stream continuously. Leaked cloud and payment keys have been abused within minutes."}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "The key is used before anyone notices."}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "Deleting the commit feels like a fix…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…but clones, forks, caches and bots already have it."}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>Rotation is the only real fix.<\/b> Then add a pre-commit secret scanner and GitHub push protection."}]</script></div>
 <div class="demo"><header><b>sim: secret scanner</b><span>paste a diff or config file</span></header><div class="body">
@@ -146,7 +146,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 let key, ct = null, iv;

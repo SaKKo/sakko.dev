@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="08-user-management">
@@ -62,7 +62,7 @@
 <div class="rp partial">generator และ Devise ดูแลพื้นฐานให้ Devise ล็อกบัญชีได้ด้วย (<code>:lockable</code>) แต่ไม่มีตัวไหนเพิ่ม MFA ให้</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#brute">การ brute force บัญชี</a></li><li><a href="#hijack">การยึดบัญชี</a></li><li><a href="#captcha">CAPTCHA</a></li><li><a href="#logging">การบันทึก log</a></li><li><a href="#regex">Regular expression</a></li><li><a href="#priv">การยกระดับสิทธิ์</a></li></ol></div>
-<h2 id="brute">8.1 การ brute force บัญชี</h2>
+<h2 class="h-danger" id="brute">8.1 การ brute force บัญชี</h2>
 <p>ผู้โจมตีไม่ได้เดาสุ่ม แต่ลองรหัสยอดนิยมและรหัสที่รั่วจากเว็บอื่น (<b>credential stuffing</b>) รหัสส่วนใหญ่แตกภายในไม่กี่พันครั้ง</p>
 <p>วิธีป้องกัน:</p>
 <ul>
@@ -104,7 +104,7 @@ app.post("/login", loginLimiter, loginHandler);
 // that rotate IPs, and require a CAPTCHA once it passes a threshold</span></pre>
 </div>
 <div class="rp partial"><code>rate_limit</code> ต้องใช้ cache ที่แชร์กันใน production ไม่อย่างนั้นแต่ละเซิร์ฟเวอร์นับแยกกัน ถ้าต้องการจำกัดต่อบัญชี เพิ่ม <code>rack-attack</code></div>
-<h2 id="hijack">8.2 การยึดบัญชี</h2>
+<h2 class="h-danger" id="hijack">8.2 การยึดบัญชี</h2>
 <p>มีคนได้ session ไปชั่วครู่ (โน้ตบุ๊กไม่ได้ล็อก, XSS) เขาจะพยายามยึดถาวรด้วยการเปลี่ยนรหัสผ่านหรืออีเมล</p>
 <h3>รหัสผ่าน</h3>
 <p>ขอ <b>รหัสผ่านปัจจุบัน</b> ก่อนตั้งรหัสใหม่</p>
@@ -170,7 +170,7 @@ const logger = require("pino")({
 });</pre>
 </div>
 <div class="rp yes"><code>filter_parameters</code> ปิดบังรหัสผ่าน token คีย์ และอื่นๆ ให้แล้ว ให้เพิ่มฟิลด์ของเราเอง เช่น เลขบัตร</div>
-<h2 id="regex">8.5 Regular expression</h2>
+<h2 class="h-danger" id="regex">8.5 Regular expression</h2>
 <p>anchor "ต้น" กับ "ท้าย" มีความหมายต่างกันในแต่ละภาษา:</p>
 <div class="tablewrap"><table><thead><tr><th>ภาษา</th><th><code>^</code> / <code>$</code> หมายถึง…</th><th>anchor ทั้งสตริง</th></tr></thead><tbody>
 <tr><td>Ruby</td><td>ต้น / ท้ายของ <b>บรรทัดใดก็ได้</b> เสมอ</td><td><code>\A</code> … <code>\z</code></td></tr>
@@ -189,7 +189,7 @@ http://ok.test/*/" type="button">two-line payload</button><button class="btn" da
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>pattern</th><th>ทำงานเหมือน</th><th>ผลลัพธ์</th></tr></thead><tbody id="rx-out"></tbody></table></div>
 </div></div>
 <div class="rp yes">format validator ของ Rails ไม่ยอมรับ <code>^</code>/<code>$</code> เว้นแต่ใส่ <code>multiline: true</code> แต่ regex ที่อื่นไม่มีการเช็กแบบนี้</div>
-<h2 id="priv">8.6 การยกระดับสิทธิ์</h2>
+<h2 class="h-danger" id="priv">8.6 การยกระดับสิทธิ์</h2>
 <p>หนึ่งในบั๊กที่พบบ่อยที่สุดบนเว็บ: เปลี่ยน <code>/projects/1042</code> เป็น <code>1043</code> แล้วเห็นโปรเจกต์ของคนอื่น เรียกว่า <b>IDOR</b> (Insecure Direct Object Reference)</p>
 <p>ทางแก้: ค้นผ่านผู้ใช้ปัจจุบันเสมอ <code>current_user.projects.find(id)</code> ไม่ใช่ <code>Project.find(id)</code></p>
 <p>และอย่าลืม: hidden field กับการเช็กฝั่งหน้าเว็บไม่ใช่ความปลอดภัย ใครก็แก้สิ่งที่เบราว์เซอร์ส่งได้</p>
@@ -226,7 +226,7 @@ if (!p.rows.length) return res.sendStatus(404);</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 // brute force

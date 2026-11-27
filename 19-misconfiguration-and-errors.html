@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="19-misconfiguration-and-errors">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 19-misconfiguration-and-errors</b></p>
 <h1>19 Â· Misconfiguration and Error Handling</h1>
 <p class="lede">Misconfiguration is now #2 on the OWASP list, and "mishandling errors" is new. Both are about stuff around the code: what's left on, what's exposed, what happens when things fail.</p>
-<h2>19.1 Security misconfiguration</h2>
+<h2 class="h-danger">19.1 Security misconfiguration</h2>
 <p>What auditors usually find:</p>
 <ul>
 <li>Debug mode in production, showing stack traces to anyone.</li>
@@ -90,7 +90,7 @@ config.force_ssl = true
 config.hosts = ["app.example.com"]
 config.log_level = :info                       <span class="c"># :debug can log SQL with values</span></pre>
 </div>
-<h2>19.2 Mishandling exceptional conditions</h2>
+<h2 class="h-danger">19.2 Mishandling exceptional conditions</h2>
 <p>This is about what happens when things go wrong. Three patterns do most of the damage:</p>
 <h3>Failing open</h3>
 <p>If a security check errors, <b>deny</b>. Classic bug: the permission service times out, a broad <code>rescue</code> swallows it, and the code carries on as if allowed.</p>
@@ -140,7 +140,7 @@ Net::HTTP.start(host, 443, use_ssl: true, open_timeout: 2, read_timeout: 5) { â€
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const items = [

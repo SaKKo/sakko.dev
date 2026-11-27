@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="19-misconfiguration-and-errors">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 19-misconfiguration-and-errors</b></p>
 <h1>19 · การตั้งค่าผิดพลาดและการจัดการ error</h1>
 <p class="lede">การตั้งค่าผิดตอนนี้อยู่อันดับ 2 ของ OWASP และ "จัดการ error ผิด" เป็นหมวดใหม่ ทั้งสองเกี่ยวกับสิ่งรอบโค้ด: อะไรเปิดทิ้งไว้ อะไรถูกเปิดเผย และเกิดอะไรขึ้นเมื่อมีปัญหา</p>
-<h2>19.1 การตั้งค่าความปลอดภัยผิดพลาด</h2>
+<h2 class="h-danger">19.1 การตั้งค่าความปลอดภัยผิดพลาด</h2>
 <p>สิ่งที่ผู้ตรวจมักเจอ:</p>
 <ul>
 <li>โหมด debug ใน production แสดง stack trace ให้ทุกคนเห็น</li>
@@ -90,7 +90,7 @@ config.force_ssl = true
 config.hosts = ["app.example.com"]
 config.log_level = :info                       <span class="c"># :debug can log SQL with values</span></pre>
 </div>
-<h2>19.2 การจัดการสถานการณ์ผิดปกติที่ไม่ดี</h2>
+<h2 class="h-danger">19.2 การจัดการสถานการณ์ผิดปกติที่ไม่ดี</h2>
 <p>เรื่องนี้ว่าด้วยสิ่งที่เกิดเมื่อมีปัญหา มีสามรูปแบบที่สร้างความเสียหายมากที่สุด:</p>
 <h3>Fail open</h3>
 <p>ถ้าการตรวจความปลอดภัย error ให้ <b>ปฏิเสธ</b> บั๊กคลาสสิก: บริการตรวจสิทธิ์ timeout, <code>rescue</code> กว้างๆ กลืน error ไป แล้วโค้ดทำต่อเหมือนได้รับอนุญาต</p>
@@ -140,7 +140,7 @@ Net::HTTP.start(host, 443, use_ssl: true, open_timeout: 2, read_timeout: 5) { �
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const items = [

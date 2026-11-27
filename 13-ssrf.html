@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="13-ssrf">
@@ -60,7 +60,7 @@
 <h1>13 · Server-Side Request Forgery</h1>
 <p class="lede">Any feature where our server fetches a user's URL (avatar from link, webhook, link preview, PDF render) can be turned against us. Attackers can't reach our internal network. Our server can, and SSRF makes it fetch for them.</p>
 
-<h2>What attackers aim for</h2>
+<h2 class="h-danger">What attackers aim for</h2>
 <ul>
 <li><b>Cloud metadata</b> (<code>169.254.169.254</code>) hands out the server's cloud credentials. This was behind the 2019 Capital One breach.</li>
 <li><b>Internal services</b> that trust anything on the private network.</li>
@@ -68,7 +68,7 @@
 
 </ul>
 <div class="anim" data-actors="Attacker|Our Rails app|169.254.169.254 (metadata)" data-title="SSRF to cloud credentials"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /profile  avatar_url=http://169.254.169.254/latest/meta-data/iam/…", "k": "a", "c": "The \"set avatar from URL\" feature accepts any URL."}, {"n": 1, "l": "URI.open(params[:avatar_url])", "k": "a", "c": "The server fetches it, from inside our cloud network."}, {"f": 1, "t": 2, "l": "GET /latest/meta-data/iam/security-credentials/app-role", "k": "a", "c": "The metadata service only answers requests from the machine itself, and this request comes from the machine itself."}, {"f": 2, "t": 1, "l": "{AccessKeyId, SecretAccessKey, Token}", "k": "a", "c": "Temporary cloud credentials for the server's role."}, {"f": 1, "t": 0, "l": "\"invalid image\" error page showing the body", "k": "a", "c": "Our error message echoes the response. <b>The attacker now has cloud credentials.<\/b>"}, {"n": 1, "l": "fix: resolve → block private ranges → pin IP, no redirects; IMDSv2", "k": "k", "c": "Check the <i>resolved<\/i> IP, block internal ranges, no redirects, IMDSv2 on."}, {"f": 1, "t": 2, "l": "169.254.0.0/16 is link-local: refused", "k": "b", "c": "The fetch never happens."}]</script></div>
-<h2>Why simple blocklists fail</h2>
+<h2 class="h-danger">Why simple blocklists fail</h2>
 <p>Blocking "localhost" in the string doesn't work. IPs can be written many ways, hostnames can point inside, and redirects can lead inside. Try it:</p>
 <div class="demo"><header><b>sim: URL fetch validator</b><span>uses your browser's real URL parser</span></header><div class="body">
 <label for="sf-in">URL the user submits</label><input id="sf-in" type="text" value="http://2130706433/admin"/>
@@ -86,7 +86,7 @@
 </div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>check</th><th>decision</th><th>what actually happens</th></tr></thead><tbody id="sf-out"></tbody></table></div>
 </div></div>
-<h2>Defenses</h2>
+<h2 class="h-fix">Defenses</h2>
 <ol>
 <li><b>Avoid it</b> if you can: take uploads instead, or only fetch from known hosts.</li>
 <li>Otherwise: <b>resolve the hostname yourself</b>, block private IPs, then connect to that exact IP.</li>
@@ -120,7 +120,7 @@ const res = await fetch(url, { agent: useAgent(url), redirect: "manual" });
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const dns = { "images.example-cdn.test": ["151.101.1.140"], "internal-admin.corp.test": ["10.0.3.7"], "harmless.evil.test": ["93.184.216.34"], "rebind.evil.test": ["93.184.216.34", "127.0.0.1"] };

@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
@@ -59,16 +59,16 @@
 <p class="prompt">guest@websec ~ % <b>npm audit</b></p>
 <h1>17 · Dependencies and CVEs</h1>
 <p class="lede">An app pulls in hundreds of libraries, all running with full power. When one gets a known hole, attackers start scanning within days.</p>
-<h2>Nobody updates your dependencies for you</h2>
+<h2 class="h-danger">Nobody updates your dependencies for you</h2>
 <p>When a library ships a security fix, nothing changes in our app until <i>we</i> update. Until then, the lockfile keeps installing the old, vulnerable version.</p>
 <div class="rp tool">Run <code>bundler-audit</code> and <code>brakeman</code>, turn on Dependabot, and stay on a Rails version that still gets security fixes.</div>
-<h2>CVEs and advisories, briefly</h2>
+<h2 class="h-ref">CVEs and advisories, briefly</h2>
 <ul>
 <li>A <b>CVE</b> is just an ID for one known vulnerability.</li>
 <li>Advisory databases say which versions are affected.</li>
 <li>Severity scores help, but what matters is whether we actually use the broken code.</li>
 </ul>
-<h2>Updating safely: change as little as possible</h2>
+<h2 class="h-fix">Updating safely: change as little as possible</h2>
 <p>Update just the broken package, not everything. A small change ships today; a big one turns into a week of fixing unrelated breakage.</p>
 <div class="tablewrap"><table><thead><tr><th>ecosystem</th><th>find vulnerable packages</th><th>update one package conservatively</th></tr></thead><tbody>
 <tr><td>Ruby / Bundler</td><td><code>bundle audit</code></td><td><code>bundle update --conservative rack</code></td></tr>
@@ -83,7 +83,7 @@
 <div class="out" id="dp-out" style="margin-top:10px"></div>
 </div></div>
 <div class="anim" data-actors="Gem maintainer|Advisory DB|Attackers|Dependabot|Our app" data-title="From disclosure to exploit"><script type="application/json">[{"f": 0, "t": 1, "l": "patched release + advisory", "c": "A fix ships and an advisory with a CVE ID is published."}, {"f": 2, "t": 0, "l": "diff the patch", "k": "a", "c": "Attackers read the fix to work out the bug. Public exploits often follow within days."}, {"f": 2, "t": 4, "l": "scan the internet for the old version", "k": "a", "c": "Automated scanners look for apps still running it."}, {"f": 3, "t": 4, "l": "PR: bump gem 2.3.1 → 2.3.2", "k": "k", "c": "Dependabot or bundler-audit tells us the same day."}, {"n": 4, "l": "bundle update --conservative gem", "k": "k", "c": "A one-gem update: tests pass and we deploy the same afternoon."}, {"f": 2, "t": 4, "l": "exploit attempt", "k": "b", "c": "The attack arrives after the patch. <b>Speed of patching is the defense.<\/b>"}]</script></div>
-<h2>Version ranges decide what "update" means</h2>
+<h2 class="h-ref">Version ranges decide what "update" means</h2>
 <p>Versions go <code>MAJOR.MINOR.PATCH</code>. Patches fix bugs, majors may break things. Your version range decides how far an update can move:</p>
 <div class="demo"><header><b>sim: which versions does this range allow?</b><span>npm / Composer / Cargo semantics</span></header><div class="body">
 <div class="row"><label for="sv-in">range</label><input id="sv-in" style="width:160px" type="text" value="^4.17.15"/>
@@ -91,7 +91,7 @@
 <div class="out" id="sv-out" style="margin-top:10px"></div>
 <p class="hint" style="margin-top:8px">Bundler's <code>~&gt; 4.17</code> works like npm's <code>^4.17</code>.</p>
 </div></div>
-<h2>A dependency hygiene checklist</h2>
+<h2 class="h-fix">A dependency hygiene checklist</h2>
 <ul>
 <li><b>Commit the lockfile.</b></li>
 <li><b>Automate it</b>: Dependabot plus an audit step in CI.</li>
@@ -106,7 +106,7 @@
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const init = () => ({ express: "4.18.2", "body-parser": "1.20.1", qs: "6.11.0", jsonwebtoken: "9.0.0", mongoose: "7.6.0", axios: "1.5.0" });

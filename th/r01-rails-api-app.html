@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="r01-rails-api-app">
@@ -68,13 +68,13 @@ Rails.configuration.to_prepare do
   class AppSoftDeleteError &lt; StandardError; end      <span class="c"># misuse of soft delete</span>
 end</pre></div><p>model และ service จะ <code>raise</code> error เหล่านี้ แล้ว <code>Api::AppController</code> แปลงแต่ละ class เป็น HTTP status ในที่เดียว (บท r06) ส่วน <code>to_prepare</code> จะรัน block ใหม่ทุกครั้งที่โค้ด reload ตอน development ทำให้ class ไม่ค้างเป็นเวอร์ชันเก่า</p><div class="note">ในโปรเจกต์จริง class เหล่านี้ขึ้นต้นด้วยชื่อย่อของโปรเจกต์แทนคำว่า <code>App</code> สิ่งสำคัญคือรูปแบบ: มี exception ไม่กี่ตัวที่ตั้งชื่อชัดเจน และแปลงเป็น status ในที่เดียว</div><h3>ส่วนขยายเล็กๆ ของ core</h3><div class="code" data-label="ruby"><pre>params[:info].to_bool       <span class="c"># "true" / "yes" =&gt; true, "false" / "no" =&gt; false, nil =&gt; false</span>
 "some text".mask            # "so***ext"
-ENV.fetch("DEBUG", false).to_bool</pre></div><p>ค่าใน query string เป็น string เสมอ <code>to_bool</code> (ซึ่งนิยามไว้บน <code>String</code>, <code>NilClass</code>, <code>TrueClass</code>, <code>FalseClass</code>) ทำให้ controller อ่านค่า flag ได้โดยไม่ต้องเขียน <code>== "true"</code> ทุกที่</p><div class="rs">ทุกไฟล์ Ruby ขึ้นต้นด้วย <code># frozen_string_literal: true</code> string literal จะแก้ไขไม่ได้ ช่วยลดการจองหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ</div><h2>ทดสอบความเข้าใจ</h2><div class="quiz" data-a="1"><p>ข้อใด<b>ไม่มี</b>ใน <code>ActionController::API</code> ตั้งแต่แรก?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">cookie เป็นเรื่องของเบราว์เซอร์ โหมด API จึงตัดออก เราเพิ่ม <code>ActionController::Cookies</code> กลับใน <code>Api::AppController</code> สำหรับ cookie login ของ admin</p></div><div class="quiz" data-a="2"><p>ต้องเขียน class ใหม่สำหรับคุยกับ directory ขององค์กร จะวางไว้ที่ไหน?</p><div class="opts"><button type="button">app/models/</button><button type="button">app/controllers/concerns/</button><button type="button">app/services/</button><button type="button">config/initializers/</button></div><p class="explain">มันคุยกับระบบภายนอกและไม่มีตาราง จึงเป็น service</p></div></div>
+ENV.fetch("DEBUG", false).to_bool</pre></div><p>ค่าใน query string เป็น string เสมอ <code>to_bool</code> (ซึ่งนิยามไว้บน <code>String</code>, <code>NilClass</code>, <code>TrueClass</code>, <code>FalseClass</code>) ทำให้ controller อ่านค่า flag ได้โดยไม่ต้องเขียน <code>== "true"</code> ทุกที่</p><div class="rs">ทุกไฟล์ Ruby ขึ้นต้นด้วย <code># frozen_string_literal: true</code> string literal จะแก้ไขไม่ได้ ช่วยลดการจองหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ</div><h2 class="h-try">ทดสอบความเข้าใจ</h2><div class="quiz" data-a="1"><p>ข้อใด<b>ไม่มี</b>ใน <code>ActionController::API</code> ตั้งแต่แรก?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">cookie เป็นเรื่องของเบราว์เซอร์ โหมด API จึงตัดออก เราเพิ่ม <code>ActionController::Cookies</code> กลับใน <code>Api::AppController</code> สำหรับ cookie login ของ admin</p></div><div class="quiz" data-a="2"><p>ต้องเขียน class ใหม่สำหรับคุยกับ directory ขององค์กร จะวางไว้ที่ไหน?</p><div class="opts"><button type="button">app/models/</button><button type="button">app/controllers/concerns/</button><button type="button">app/services/</button><button type="button">config/initializers/</button></div><p class="explain">มันคุยกับระบบภายนอกและไม่มีตาราง จึงเป็น service</p></div></div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r01-rails-api-app"> ทำเครื่องหมายว่าอ่านบท r01 แล้ว</label><div class="pager"><a href="index.html#rails">◀ ~/</a><a href="r02-rails-commands.html">r02 คำสั่ง Rails ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) เฉพาะส่วนที่ใช้กับแอปแบบ API-only และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงจากโค้ดจริงเพื่อใช้สอน</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 

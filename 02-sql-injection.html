@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="02-sql-injection">
@@ -62,7 +62,7 @@
 <div class="tldr">Never build SQL by gluing strings together. Pass user values as parameters, and let Active Record do the quoting.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#what">What SQL injection is</a></li><li><a href="#impact">What an attacker can do</a></li><li><a href="#fix">The fix: parameterized queries</a></li><li><a href="#rails">Where it hides in Rails code</a></li><li><a href="#find">Finding it in our code</a></li><li><a href="#limit">Limiting the damage</a></li><li><a href="#after">If it happens again</a></li></ol></div>
-<h2 id="what">2.1 What SQL injection is</h2>
+<h2 class="h-danger" id="what">2.1 What SQL injection is</h2>
 <p>Our app talks to the database by sending it SQL text. If we build that text by pasting in what the user typed, the user is now writing part of our query. The database can't tell which part is ours and which part is theirs.</p>
 <p>Example: a login that runs <code>WHERE name = '#{params[:name]}'</code>. A normal user types <code>alice</code>. An attacker types <code>' OR '1'='1</code>, and the query becomes <code>WHERE name = '' OR '1'='1'</code>, which is true for every row.</p>
 <div class="code">
@@ -75,7 +75,7 @@ const sql = "SELECT * FROM users WHERE name = '" + req.body.name +
             "' AND password = '" + req.body.password + "' LIMIT 1";</pre>
 </div>
 <div class="note">The quote character <code>'</code> is the key. It ends our string early, and everything after it is read as SQL.</div>
-<h2 id="impact">2.2 What an attacker can do</h2>
+<h2 class="h-danger" id="impact">2.2 What an attacker can do</h2>
 <h3>Log in without a password</h3>
 <p><code>' OR '1'='1</code> in both fields makes the condition always true, so you're logged in as the first user, often the admin. <code>admin'--</code> works too: <code>--</code> starts a SQL comment, so the password check is ignored.</p>
 <h3>Read data they shouldn't see</h3>
@@ -101,7 +101,7 @@ const sql = "SELECT * FROM users WHERE name = '" + req.body.name +
 <div class="out" id="sr-out" style="margin-top:10px"></div>
 </div></div>
 </div></div>
-<h2 id="fix">2.3 The fix: parameterized queries</h2>
+<h2 class="h-fix" id="fix">2.3 The fix: parameterized queries</h2>
 <p><b>Never glue input into SQL. Use parameters.</b> With a parameterized query, the SQL text and the values travel to the database separately. The database reads the SQL first and only then plugs in the values, so a value can never become code, whatever characters it contains.</p>
 <p>Removing quotes by hand (<code>gsub("'", "")</code>) is not a fix. It's easy to miss a case, and it does nothing for numbers, column names or <code>LIKE</code> patterns.</p>
 <div class="rp partial">Rails parameterizes for you when you use hash conditions (<code>where(name: x)</code>, <code>find_by(name: x)</code>) and placeholders (<code>?</code> or <code>:name</code>). The danger is any string you build yourself with <code>#{}</code> and pass to <code>where</code>, <code>order</code>, <code>find_by_sql</code>, <code>joins</code> or <code>execute</code>. Brakeman catches most of these.</div>
@@ -124,7 +124,7 @@ await prisma.$queryRaw`SELECT * FROM users WHERE email = ${email}`;
 const col = { newest: "created_at", price: "price" }[req.query.sort] ?? "id";</pre>
 </div>
 <p>Column names and sort directions can't be parameters. For those, map the user's choice to a fixed list (an <b>allowlist</b>), like the <code>SORTS</code> example above.</p>
-<h2 id="rails">2.4 Where SQL injection hides in Rails code</h2>
+<h2 class="h-danger" id="rails">2.4 Where SQL injection hides in Rails code</h2>
 <p>Active Record is safe when you pass it <i>values</i>, and unsafe when you pass it <i>SQL strings</i> you built. These are the patterns to look for in code review:</p>
 <div class="tablewrap"><table><thead><tr><th>method</th><th>unsafe (string with user input)</th><th>safe</th></tr></thead><tbody>
 <tr><td><code>where</code>, <code>not</code>, <code>rewhere</code>, <code>find_by</code></td><td><code>where("email = '#{params[:email]}'")</code></td><td><code>where(email: params[:email])</code><br/><code>where("email = ?", params[:email])</code></td></tr>
@@ -143,7 +143,7 @@ const col = { newest: "created_at", price: "price" }[req.query.sort] ?? "id";</p
 <li><b>Second-order injection:</b> data that was saved safely can still be dangerous later. If a background job or report builds SQL from a value stored in the database (a saved filter, a username), treat that value as user input too.</li>
 </ul>
 <div class="note">Recent Rails versions refuse most raw SQL in <code>order</code> and <code>pluck</code> unless you wrap it in <code>Arel.sql</code>. That's a safety net, not a reason to skip the allowlist.</div>
-<h2 id="find">2.5 Finding it in our code</h2>
+<h2 class="h-fix" id="find">2.5 Finding it in our code</h2>
 <ol>
 <li><b>Run Brakeman</b> and read every "SQL Injection" warning, even the weak-confidence ones. New Rails apps ship with <code>bin/brakeman</code>; older apps can add the gem. Run it in CI so new warnings fail the build.</li>
 <li><b>Search for interpolation inside query methods.</b> Every <code>#{</code> inside a SQL string deserves a second look.</li>
@@ -159,7 +159,7 @@ grep -rnE '\.(where|not|find_by|order|reorder|group|having|select|pluck|joins|fr
 <span class="c"># raw SQL that someone marked as trusted</span>
 grep -rn 'Arel.sql' app lib</pre>
 </div>
-<h2 id="limit">2.6 Limiting the damage</h2>
+<h2 class="h-fix" id="limit">2.6 Limiting the damage</h2>
 <p>Parameterized queries are the fix. These are extra layers for the day one bug slips through anyway:</p>
 <ul>
 <li><b>Least-privilege database user.</b> The app's DB user shouldn't be a superuser or own the schema in production. Run migrations with a separate user, and give reporting tools a read-only one.</li>
@@ -169,7 +169,7 @@ grep -rn 'Arel.sql' app lib</pre>
 <li><b>A WAF helps, but it isn't the fix.</b> Attackers have many ways to disguise a payload.</li>
 </ul>
 <div class="rp no">Rails can't choose our database permissions or alerts. That's our setup and our process.</div>
-<h2 id="after">2.7 If it happens again</h2>
+<h2 class="h-alert" id="after">2.7 If it happens again</h2>
 <p>A short checklist, in order. Section 21 covers incident response in general.</p>
 <ol>
 <li><b>Contain:</b> block the attacking IPs or switch off the vulnerable feature. A quick hotfix is fine.</li>
@@ -186,7 +186,7 @@ grep -rn 'Arel.sql' app lib</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 // 7.2 mini SQL engine

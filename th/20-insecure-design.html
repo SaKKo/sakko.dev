@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="20-insecure-design">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 20-insecure-design</b></p>
 <h1>20 · การออกแบบที่ไม่ปลอดภัยและ business logic</h1>
 <p class="lede">บั๊กบางตัวไม่ใช่ความผิดพลาดในการเขียนโค้ด โค้ดทำตามสเปกทุกอย่าง แต่ไม่มีใครถามว่า "ผู้โจมตีจะทำอะไร?" ไม่มีตัวสแกนไหนหาเจอ</p>
-<h2>20.1 ข้อบกพร่องในการออกแบบ เทียบกับบั๊กในการเขียนโค้ด</h2>
+<h2 class="h-danger">20.1 ข้อบกพร่องในการออกแบบ เทียบกับบั๊กในการเขียนโค้ด</h2>
 <p>การออกแบบเองไม่ปลอดภัย แม้โค้ดจะสมบูรณ์แบบ:</p>
 <ul>
 <li>ตะกร้าสินค้าเชื่อราคาที่เบราว์เซอร์ส่งมา</li>
@@ -70,7 +70,7 @@
 
 <li>การทำงานที่มีต้นทุนสูง (export รายงาน, ส่ง SMS) ไม่มีขีดจำกัดต่อผู้ใช้</li>
 </ul>
-<h2>20.2 Threat modeling ใน 20 นาที</h2>
+<h2 class="h-fix">20.2 Threat modeling ใน 20 นาที</h2>
 <p>ฟังดูหนัก แต่จริงๆ คือสี่คำถามที่ถามได้ตอนเริ่มทุกฟีเจอร์:</p>
 <ol><li><b>เรากำลังสร้างอะไร?</b> ร่างการไหลของข้อมูล: ใครส่งอะไร เก็บที่ไหน เกี่ยวข้องกับบริการไหน</li><li><b>อะไรผิดพลาดได้บ้าง?</b> ไล่ STRIDE (ด้านล่าง) กับทุกลูกศรและทุกกล่อง</li><li><b>เราจะทำอะไรกับมัน?</b> ตัดสินใจว่าจะลดความเสี่ยง ยอมรับความเสี่ยง หรือเปลี่ยนการออกแบบ</li><li><b>เราทำได้ดีไหม?</b> ทบทวนหลังเปิดตัวและหลังเกิดเหตุ</li></ol>
 <div class="demo"><header><b>sim: STRIDE กับฟีเจอร์</b><span>เลือกฟีเจอร์ แล้วดูภัยคุกคาม</span></header><div class="body">
@@ -78,7 +78,7 @@
 <div class="tablewrap" style="margin-top:10px"><table id="st-tbl"></table></div>
 </div></div>
 <p>เขียน <b>abuse case</b> คู่กับ user story: "ในฐานะผู้โจมตี ฉันอยากใช้คูปองเดิม 50 ครั้ง" แต่ละข้อกลายเป็นเทสต์</p>
-<h2>20.3 Race condition</h2>
+<h2 class="h-danger">20.3 Race condition</h2>
 <p>"คูปองยังไม่ถูกใช้ใช่ไหม? ถ้าใช่ก็ใช้" มีช่องว่างระหว่างตรวจกับลงมือ ยิง 20 request พร้อมกัน หลายอันจะหลุดผ่าน บัตรของขวัญถูกใช้สองครั้ง ยอดเงินติดลบ</p>
 <div class="anim" data-actors="Attacker|Request A|Request B|Database" data-title="ใช้คูปองซ้ำสองครั้ง"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "ผู้โจมตียิง request เหมือนกันสองอันในเวลาเดียวกัน"}, {"f": 0, "t": 2, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "ทั้งคู่มาถึงห่างกันไม่กี่มิลลิวินาที และทำงานบนคนละ thread หรือคนละเซิร์ฟเวอร์"}, {"f": 1, "t": 3, "l": "SELECT used FROM coupons → false", "c": "request A ตรวจ: ยังไม่ถูกใช้"}, {"f": 2, "t": 3, "l": "SELECT used FROM coupons → false", "k": "a", "c": "request B ตรวจก่อนที่ A จะเขียนอะไร: ยังไม่ถูกใช้เช่นกัน"}, {"f": 1, "t": 3, "l": "UPDATE used=true; credit $50", "c": "A ให้ส่วนลด"}, {"f": 2, "t": 3, "l": "UPDATE used=true; credit $50", "k": "a", "c": "B ก็ให้ด้วย <b>คูปองเดียว ได้เครดิตสองครั้ง<\/b>"}, {"n": 3, "l": "fix: row lock / atomic UPDATE … WHERE used=false / unique index", "k": "k", "c": "ทำให้การตรวจและการเขียนเป็นขั้นตอน atomic เดียว เพื่อให้มีแค่ request เดียวที่ชนะ"}]</script></div>
 <div class="demo"><header><b>sim: การแลกพร้อมกันหลาย request</b><span>ยิง N request พร้อมกัน</span></header><div class="body">
@@ -87,7 +87,7 @@
 <button class="btn red" id="rc-go" type="button">ยิง ▶</button></div>
 <div class="log" id="rc-out" style="margin-top:10px"></div>
 </div></div>
-<h2>20.4 อย่าให้ client เป็นผู้ถือกฎทางธุรกิจ</h2>
+<h2 class="h-fix">20.4 อย่าให้ client เป็นผู้ถือกฎทางธุรกิจ</h2>
 <div class="demo"><header><b>sim: request ชำระเงิน</b><span>แก้สิ่งที่เบราว์เซอร์ส่ง</span></header><div class="body">
 <div class="grid2"><div><label for="bz-in">POST /orders</label><textarea id="bz-in" rows="5">{"items": [{"sku": "LAPTOP-15", "qty": 1, "price": 0.01}, {"sku": "MOUSE", "qty": -3, "price": 25}]}</textarea>
 <div style="margin-top:8px"><label><input id="bz-price" type="checkbox"/> เซิร์ฟเวอร์ค้นราคาจากแคตตาล็อก</label><br/><label><input id="bz-qty" type="checkbox"/> เซิร์ฟเวอร์ตรวจว่า qty อยู่ระหว่าง 1–10</label></div></div>
@@ -118,7 +118,7 @@ item.price = Product.find_by!(sku: line[:sku]).price</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const stride = {

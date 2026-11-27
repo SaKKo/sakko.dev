@@ -280,6 +280,12 @@ $$(".card[data-slug]").forEach(c => {
   if (store.get("read:" + c.dataset.slug, false)) { c.classList.add("read"); const st = $(".st", c); if (st) st.textContent = L.read; }
 });
 
+// each h3 takes the importance colour of the h2 section it sits in
+(() => {
+  let sec = "";
+  $$("main h2, main h3").forEach(h => { if (h.tagName === "H2") sec = (h.className.match(/\bh-\w+/) || [""])[0]; else if (sec) h.dataset.sec = sec; });
+})();
+
 // sticky header: expose its height for anchor offsets; on the one-row mobile nav, bring the current page into view
 (() => {
   const hdr = $(".hdr"); if (!hdr) return;

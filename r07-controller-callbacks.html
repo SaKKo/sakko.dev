@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="r07-controller-callbacks">
@@ -41,7 +41,7 @@
 <p class="prompt">guest@websec ~ % <b>man r07-controller-callbacks</b></p>
 <h1>Controller Callbacks</h1>
 <p class="lede">Controller callbacks ("filters") run code before, after or around an action. They are how our base controllers enforce login and permissions on every endpoint without each endpoint asking.</p>
-<h2>The callbacks</h2><div class="tablewrap"><table><thead><tr><th>callback</th><th>runs</th><th>typical use</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>before the action; can halt</td><td>auth, permissions, loading records</td></tr><tr><td><code>after_action</code></td><td>after the action, only if it finished normally</td><td>response headers, metrics</td></tr><tr><td><code>around_action</code></td><td>wraps the action; must <code>yield</code></td><td>timing, transactions, setting context</td></tr><tr><td><code>skip_before_action</code></td><td>removes an inherited callback</td><td>public actions in an authenticated controller</td></tr><tr><td><code>prepend_before_action</code></td><td>adds to the front of the chain</td><td>must run before inherited ones</td></tr><tr><td><code>rescue_from</code></td><td>when an exception escapes anything above</td><td>turn exceptions into JSON</td></tr></tbody></table></div><p>Options on all of them: <code>only:</code>, <code>except:</code>, <code>if:</code>, <code>unless:</code>. Order: parent class callbacks first, then the child’s, each in the order declared.</p><h2>Our admin chain</h2><div class="code" data-label="ruby · app/controllers/api/v1/admin/app_controller.rb"><pre>class Api::V1::Admin::AppController &lt; Api::V1::AppController
+<h2 class="h-ref">The callbacks</h2><div class="tablewrap"><table><thead><tr><th>callback</th><th>runs</th><th>typical use</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>before the action; can halt</td><td>auth, permissions, loading records</td></tr><tr><td><code>after_action</code></td><td>after the action, only if it finished normally</td><td>response headers, metrics</td></tr><tr><td><code>around_action</code></td><td>wraps the action; must <code>yield</code></td><td>timing, transactions, setting context</td></tr><tr><td><code>skip_before_action</code></td><td>removes an inherited callback</td><td>public actions in an authenticated controller</td></tr><tr><td><code>prepend_before_action</code></td><td>adds to the front of the chain</td><td>must run before inherited ones</td></tr><tr><td><code>rescue_from</code></td><td>when an exception escapes anything above</td><td>turn exceptions into JSON</td></tr></tbody></table></div><p>Options on all of them: <code>only:</code>, <code>except:</code>, <code>if:</code>, <code>unless:</code>. Order: parent class callbacks first, then the child’s, each in the order declared.</p><h2>Our admin chain</h2><div class="code" data-label="ruby · app/controllers/api/v1/admin/app_controller.rb"><pre>class Api::V1::Admin::AppController &lt; Api::V1::AppController
   before_action :verify_x_requested_with      <span class="c"># 1. CSRF guard for cookie auth</span>
   before_action :set_current_user             <span class="c"># 2. who is calling?</span>
   before_action :set_paper_trail_whodunnit    <span class="c"># 3. audit: who changed it</span>
@@ -118,7 +118,7 @@ end</pre></div><div class="quiz" data-a="0"><p><code>Api::V1::Admin::AppControll
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), API-only parts, and the conventions in our own codebase. Code samples are adapted from our real code for teaching.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 

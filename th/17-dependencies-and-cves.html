@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
@@ -59,16 +59,16 @@
 <p class="prompt">guest@websec ~ % <b>npm audit</b></p>
 <h1>17 · Dependency และ CVE</h1>
 <p class="lede">แอปหนึ่งดึงไลบรารีมาเป็นร้อย ทุกตัวรันด้วยสิทธิ์เต็ม เมื่อตัวใดมีช่องโหว่ที่เปิดเผย ผู้โจมตีเริ่มสแกนภายในไม่กี่วัน</p>
-<h2>ไม่มีใครอัปเดต dependency ให้คุณ</h2>
+<h2 class="h-danger">ไม่มีใครอัปเดต dependency ให้คุณ</h2>
 <p>เมื่อไลบรารีออกตัวแก้ช่องโหว่ แอปเราจะยังไม่เปลี่ยนอะไรจนกว่า <i>เรา</i> จะอัปเดตเอง ระหว่างนั้น lockfile จะติดตั้งเวอร์ชันเก่าที่มีช่องโหว่ต่อไป</p>
 <div class="rp tool">รัน <code>bundler-audit</code> และ <code>brakeman</code> เปิด Dependabot และใช้เวอร์ชัน Rails ที่ยังได้แพตช์ความปลอดภัย</div>
-<h2>CVE และ advisory โดยย่อ</h2>
+<h2 class="h-ref">CVE และ advisory โดยย่อ</h2>
 <ul>
 <li><b>CVE</b> คือรหัสของช่องโหว่ที่รู้จักหนึ่งตัว</li>
 <li>ฐานข้อมูล advisory บอกว่าเวอร์ชันไหนได้รับผลกระทบ</li>
 <li>คะแนนความรุนแรงช่วยได้ แต่ที่สำคัญคือเราใช้โค้ดส่วนที่มีปัญหาจริงไหม</li>
 </ul>
-<h2>อัปเดตอย่างปลอดภัย: เปลี่ยนให้น้อยที่สุด</h2>
+<h2 class="h-fix">อัปเดตอย่างปลอดภัย: เปลี่ยนให้น้อยที่สุด</h2>
 <p>อัปเดตเฉพาะแพ็กเกจที่มีปัญหา ไม่ใช่ทั้งหมด การเปลี่ยนเล็กๆ ขึ้นได้วันนี้ การเปลี่ยนใหญ่อาจกลายเป็นการแก้ของพังที่ไม่เกี่ยวข้องทั้งสัปดาห์</p>
 <div class="tablewrap"><table><thead><tr><th>ecosystem</th><th>หาแพ็กเกจที่มีช่องโหว่</th><th>อัปเดตแพ็กเกจเดียวแบบระมัดระวัง</th></tr></thead><tbody>
 <tr><td>Ruby / Bundler</td><td><code>bundle audit</code></td><td><code>bundle update --conservative rack</code></td></tr>
@@ -83,7 +83,7 @@
 <div class="out" id="dp-out" style="margin-top:10px"></div>
 </div></div>
 <div class="anim" data-actors="Gem maintainer|Advisory DB|Attackers|Dependabot|Our app" data-title="จากการเปิดเผยช่องโหว่ สู่การโจมตี"><script type="application/json">[{"f": 0, "t": 1, "l": "patched release + advisory", "c": "แพตช์ออก และ advisory พร้อม CVE ID ถูกเผยแพร่"}, {"f": 2, "t": 0, "l": "diff the patch", "k": "a", "c": "ผู้โจมตีอ่านแพตช์เพื่อหาบั๊ก exploit สาธารณะมักตามมาภายในไม่กี่วัน"}, {"f": 2, "t": 4, "l": "scan the internet for the old version", "k": "a", "c": "ตัวสแกนอัตโนมัติมองหาแอปที่ยังใช้เวอร์ชันเก่า"}, {"f": 3, "t": 4, "l": "PR: bump gem 2.3.1 → 2.3.2", "k": "k", "c": "Dependabot หรือ bundler-audit แจ้งเราในวันเดียวกัน"}, {"n": 4, "l": "bundle update --conservative gem", "k": "k", "c": "อัปเดต gem ตัวเดียว: เทสต์ผ่าน และ deploy ได้ในบ่ายวันนั้น"}, {"f": 2, "t": 4, "l": "exploit attempt", "k": "b", "c": "การโจมตีมาถึงหลังแพตช์ <b>ความเร็วในการแพตช์คือการป้องกัน<\/b>"}]</script></div>
-<h2>ช่วงเวอร์ชันกำหนดว่า "อัปเดต" หมายถึงอะไร</h2>
+<h2 class="h-ref">ช่วงเวอร์ชันกำหนดว่า "อัปเดต" หมายถึงอะไร</h2>
 <p>เวอร์ชันเป็น <code>MAJOR.MINOR.PATCH</code> patch แก้บั๊ก major อาจทำให้พัง ช่วงเวอร์ชันที่ตั้งไว้กำหนดว่าอัปเดตไปได้ไกลแค่ไหน:</p>
 <div class="demo"><header><b>sim: ช่วงนี้อนุญาตเวอร์ชันไหนบ้าง?</b><span>ความหมายแบบ npm / Composer / Cargo</span></header><div class="body">
 <div class="row"><label for="sv-in">ช่วง</label><input id="sv-in" style="width:160px" type="text" value="^4.17.15"/>
@@ -91,7 +91,7 @@
 <div class="out" id="sv-out" style="margin-top:10px"></div>
 <p class="hint" style="margin-top:8px"><code>~&gt; 4.17</code> ของ Bundler ทำงานเหมือน <code>^4.17</code> ของ npm</p>
 </div></div>
-<h2>เช็กลิสต์สุขอนามัยของ dependency</h2>
+<h2 class="h-fix">เช็กลิสต์สุขอนามัยของ dependency</h2>
 <ul>
 <li><b>commit lockfile</b></li>
 <li><b>ทำให้อัตโนมัติ</b>: Dependabot และขั้นตอน audit ใน CI</li>
@@ -106,7 +106,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const init = () => ({ express: "4.18.2", "body-parser": "1.20.1", qs: "6.11.0", jsonwebtoken: "9.0.0", mongoose: "7.6.0", axios: "1.5.0" });

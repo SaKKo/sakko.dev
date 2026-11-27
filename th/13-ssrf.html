@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="13-ssrf">
@@ -60,7 +60,7 @@
 <h1>13 · Server-Side Request Forgery (SSRF)</h1>
 <p class="lede">ฟีเจอร์ไหนก็ตามที่เซิร์ฟเวอร์เราไปดึง URL ของผู้ใช้ (รูปจากลิงก์, webhook, ตัวอย่างลิงก์, render PDF) ถูกใช้ย้อนกลับมาได้ ผู้โจมตีเข้าเครือข่ายภายในเราไม่ได้ แต่เซิร์ฟเวอร์เราเข้าได้ และ SSRF ทำให้มันไปดึงให้เขา</p>
 
-<h2>ผู้โจมตีเล็งอะไร</h2>
+<h2 class="h-danger">ผู้โจมตีเล็งอะไร</h2>
 <ul>
 <li><b>Cloud metadata</b> (<code>169.254.169.254</code>) ให้ข้อมูลรับรองคลาวด์ของเซิร์ฟเวอร์ นี่คือเบื้องหลังการเจาะ Capital One ปี 2019</li>
 <li><b>บริการภายใน</b> ที่เชื่อทุกอย่างในเครือข่ายส่วนตัว</li>
@@ -68,7 +68,7 @@
 
 </ul>
 <div class="anim" data-actors="Attacker|Our Rails app|169.254.169.254 (metadata)" data-title="SSRF สู่ข้อมูลรับรองคลาวด์"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /profile  avatar_url=http://169.254.169.254/latest/meta-data/iam/…", "k": "a", "c": "ฟีเจอร์ \"ตั้งรูปโปรไฟล์จาก URL\" รับ URL อะไรก็ได้"}, {"n": 1, "l": "URI.open(params[:avatar_url])", "k": "a", "c": "เซิร์ฟเวอร์ดึงมันจากภายในเครือข่ายคลาวด์ของเรา"}, {"f": 1, "t": 2, "l": "GET /latest/meta-data/iam/security-credentials/app-role", "k": "a", "c": "บริการ metadata ตอบเฉพาะ request จากเครื่องตัวเอง และ request นี้ก็มาจากเครื่องตัวเองจริงๆ"}, {"f": 2, "t": 1, "l": "{AccessKeyId, SecretAccessKey, Token}", "k": "a", "c": "ข้อมูลรับรองคลาวด์ชั่วคราวของ role ของเซิร์ฟเวอร์"}, {"f": 1, "t": 0, "l": "\"invalid image\" error page showing the body", "k": "a", "c": "ข้อความ error ของเราแสดง response ออกมา <b>ตอนนี้ผู้โจมตีได้ข้อมูลรับรองคลาวด์แล้ว<\/b>"}, {"n": 1, "l": "fix: resolve → block private ranges → pin IP, no redirects; IMDSv2", "k": "k", "c": "ตรวจ IP <i>ที่ resolve แล้ว<\/i> บล็อกช่วงภายใน ไม่ตาม redirect เปิด IMDSv2"}, {"f": 1, "t": 2, "l": "169.254.0.0/16 is link-local: refused", "k": "b", "c": "การดึงไม่เกิดขึ้นเลย"}]</script></div>
-<h2>ทำไม blocklist ง่ายๆ จึงล้มเหลว</h2>
+<h2 class="h-danger">ทำไม blocklist ง่ายๆ จึงล้มเหลว</h2>
 <p>บล็อกคำว่า "localhost" ในสตริงใช้ไม่ได้ IP เขียนได้หลายแบบ hostname ชี้เข้าภายในได้ และ redirect ก็พาเข้าไปได้ ลองดู:</p>
 <div class="demo"><header><b>sim: ตัวตรวจ URL ก่อนดึง</b><span>ใช้ URL parser จริงของเบราว์เซอร์คุณ</span></header><div class="body">
 <label for="sf-in">URL ที่ผู้ใช้ส่ง</label><input id="sf-in" type="text" value="http://2130706433/admin"/>
@@ -86,7 +86,7 @@
 </div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>การตรวจ</th><th>ผลตัดสิน</th><th>สิ่งที่เกิดขึ้นจริง</th></tr></thead><tbody id="sf-out"></tbody></table></div>
 </div></div>
-<h2>วิธีป้องกัน</h2>
+<h2 class="h-fix">วิธีป้องกัน</h2>
 <ol>
 <li><b>เลี่ยงได้ก็เลี่ยง</b>: รับไฟล์อัปโหลดแทน หรือดึงเฉพาะจาก host ที่รู้จัก</li>
 <li>ถ้าเลี่ยงไม่ได้: <b>resolve hostname เอง</b> บล็อก IP ภายใน แล้วเชื่อมต่อไปที่ IP นั้นตรงๆ</li>
@@ -120,7 +120,7 @@ const res = await fetch(url, { agent: useAgent(url), redirect: "manual" });
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const dns = { "images.example-cdn.test": ["151.101.1.140"], "internal-admin.corp.test": ["10.0.3.7"], "harmless.evil.test": ["93.184.216.34"], "rebind.evil.test": ["93.184.216.34", "127.0.0.1"] };

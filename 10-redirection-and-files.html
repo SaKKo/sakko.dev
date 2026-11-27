@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="10-redirection-and-files">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 10-redirection-and-files</b></p>
 <h1>10 · Redirection and Files</h1>
 <p class="lede">Both turn user input into a place: a URL to go to, or a file on disk. Let users pick the place, and attackers will pick one you didn't plan for.</p>
-<h2>10.1 Redirection</h2>
+<h2 class="h-danger">10.1 Redirection</h2>
 <p>Lots of apps have <code>/login?next=/dashboard</code>. If we redirect to whatever <code>next</code> says, attackers can craft a link that starts on our site and ends on theirs:</p>
 <pre class="plain">https://bank.test/login?next=https://bank-secure-login.evil.test/</pre>
 <p>The victim sees our domain, logs in for real, then lands on a fake "session expired" page. Perfect phishing.</p>
@@ -98,7 +98,7 @@ app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)))
 <div class="rp yes">Since Rails 7, <code>redirect_to</code> refuses other hosts unless you add <code>allow_other_host: true</code>. Use <code>url_from(params[:next])</code>. Older upgraded apps may still have this off, so grep for it.</div>
 
 
-<h2>10.2 File uploads: filenames</h2>
+<h2 class="h-danger">10.2 File uploads: filenames</h2>
 <p>The filename comes from the attacker. Save it as-is and <code>../../config/master.key</code> lands outside your upload folder.</p>
 <p>Don't try to strip "bad" bits; that can create new ones. Allow only safe characters, or better, ignore their filename and use a random one.</p>
 <div class="demo"><header><b>sim: sanitizing a filename</b><span>blocklist vs allowlist</span></header><div class="body">
@@ -119,7 +119,7 @@ app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)))
 <div class="rp yes">Active Storage already uses random keys. Writing files yourself with <code>original_filename</code> brings the problem back.</div>
 <h3>Uploads and denial of service</h3>
 <p>Resizing and converting is slow. Do it in a background job, and cap upload size at the proxy.</p>
-<h2>10.3 Executable code in uploads</h2>
+<h2 class="h-danger">10.3 Executable code in uploads</h2>
 <p>If uploads sit in a public folder, the server might run them, and an uploaded <code>.html</code> or <code>.svg</code> can run JavaScript on our domain.</p>
 <ul>
 <li>Store uploads <b>outside the web root</b>, or in object storage (S3, GCS) on a separate domain.</li>
@@ -128,7 +128,7 @@ app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)))
 <li>Validate the real file type by reading magic bytes, not by trusting the extension or the browser-supplied <code>Content-Type</code>.</li>
 </ul>
 <div class="rp partial">Active Storage keeps files out of <code>public/</code>, detects the real file type from the file's contents, and serves risky types like HTML and SVG as downloads instead of showing them. It doesn't <i>reject</i> anything, though: validating type and size is our job.</div>
-<h2>10.4 File downloads and path traversal</h2>
+<h2 class="h-danger">10.4 File downloads and path traversal</h2>
 <p>Same bug, other direction: a download URL that builds a path from a parameter.</p>
 <div class="code">
 <pre data-lang="rails"><span class="bad"># VULNERABLE</span>
@@ -186,7 +186,7 @@ app.get("/download", (req, res) =&gt; {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 function browserTarget(v) {

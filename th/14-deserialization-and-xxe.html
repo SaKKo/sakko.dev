@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="14-deserialization-and-xxe">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 14-deserialization-and-xxe</b></p>
 <h1>14 · Deserialization และ XXE</h1>
 <p class="lede">รูปแบบข้อมูลบางแบบสร้าง object อะไรก็ได้ อ่านไฟล์ได้ หรือขยายเป็นหลายกิกะไบต์ ถ้า parse จากคนแปลกหน้า input จะเป็นคนกำหนดว่าเซิร์ฟเวอร์ทำอะไร</p>
-<h2>14.1 Deserialization ที่ไม่ปลอดภัย</h2>
+<h2 class="h-danger">14.1 Deserialization ที่ไม่ปลอดภัย</h2>
 <p>JSON สร้างได้แค่ข้อมูลธรรมดา แต่ <code>Marshal</code> ของ Ruby และ YAML ที่มีแท็ก object สร้าง <i>class อะไรก็ได้</i></p>
 <p>ผู้โจมตีจึงเลือกได้ว่าจะสร้าง object อะไร ร้อย class ธรรมดาไม่กี่ตัวเข้าด้วยกัน ก็รันโค้ดได้จาก request เดียว</p>
 <div class="warn">Rails โดนเรื่องนี้ในปี 2013: POST เดียวยึดแอป Rails ตัวไหนบนอินเทอร์เน็ตก็ได้</div>
@@ -109,7 +109,7 @@ JSON.parse(body);                                   <span class="ok">// plain da
 <span class="bad">require("node-serialize").unserialize(body);        // has executed functions (CVE-2017-5941)</span>
 <span class="bad">yaml.load(text)                                     // js-yaml 3.x: can build functions (4.x is safe)</span></pre>
 </div>
-<h2>14.2 XML External Entities (XXE)</h2>
+<h2 class="h-danger">14.2 XML External Entities (XXE)</h2>
 <p>XML ชี้ไปยังไฟล์ภายนอกได้ parser ที่ไม่ระวังจะอ่าน <code>/etc/passwd</code> แล้วส่งกลับมา หรือขยายไฟล์ 1 KB เป็นหลายกิกะไบต์</p>
 <p>XML ซ่อนอยู่ใน SAML, RSS, SVG และไฟล์ Office</p>
 <div class="anim" data-actors="Attacker|Rails app (XML import)|Server filesystem" data-title="XXE อ่านไฟล์บนเซิร์ฟเวอร์"><script type="application/json">[{"f": 0, "t": 1, "l": "upload: <!ENTITY x SYSTEM \"file:///etc/passwd\"> … <name>&x;<\/name>", "k": "a", "c": "ไฟล์ XML ที่อัปโหลดประกาศ external entity และใช้มันในฟิลด์หนึ่ง"}, {"n": 1, "l": "parser with NOENT / DTDLOAD enabled", "k": "a", "c": "ตัวเลือกบางอย่างของ parser สั่งให้แทนค่า external entity"}, {"f": 1, "t": 2, "l": "read /etc/passwd", "k": "a", "c": "parser อ่านไฟล์บนเซิร์ฟเวอร์"}, {"f": 1, "t": 0, "l": "\"Imported contact: root:x:0:0:…\"", "k": "a", "c": "เนื้อหาของไฟล์กลับมาอยู่ในข้อมูลที่นำเข้า"}, {"n": 1, "l": "Nokogiri defaults: no entity substitution, no network", "k": "k", "c": "ด้วยตัวเลือกเริ่มต้นของ Nokogiri entity ยังคงเป็นการอ้างอิงที่ไม่ถูกแทนค่า"}]</script></div>
@@ -131,7 +131,7 @@ doc = Nokogiri::XML(upload.read) { |c| c.strict.nonet }
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 function ym() {

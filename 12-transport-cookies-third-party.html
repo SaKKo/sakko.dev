@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · Transport, Cookies and Third-Party Scripts</h1>
 <p class="lede">Browser-side hardening from Mozilla's checklist: HTTPS, cookies, and not trusting CDNs blindly.</p>
-<h2>12.1 TLS everywhere</h2>
+<h2 class="h-fix">12.1 TLS everywhere</h2>
 <p>HTTPS for every site, even "static" ones. Plain HTTP pages can be read or changed on the way.</p>
 <ul>
 <li>Use Mozilla's SSL config generator; "Intermediate" suits most sites.</li>
@@ -122,7 +122,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <li>Delete scripts nobody uses.</li>
 </ul>
 <div class="rp partial">Importmap and jsbundling serve JS from our own domain, which avoids this. For CDN tags, add <code>integrity:</code> and <code>crossorigin:</code>.</div>
-<h2>12.4 robots.txt is not a security control</h2>
+<h2 class="h-danger">12.4 robots.txt is not a security control</h2>
 <p>It's public, and attackers read it first. Listing secret paths there just advertises them. Use real auth.</p>
 </div>
 
@@ -130,7 +130,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 function ck() {

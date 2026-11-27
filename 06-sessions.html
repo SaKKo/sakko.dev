@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="06-sessions">
@@ -68,7 +68,7 @@
 <li><b>Client-side</b>: the data is in the cookie, signed and encrypted. Rails' default works this way.</li>
 </ul>
 <p>Either way, the cookie is a bearer credential: present it and you're in.</p>
-<h2 id="hijack">6.2 Session hijacking</h2>
+<h2 class="h-danger" id="hijack">6.2 Session hijacking</h2>
 <p>Steal the cookie, become the user. No password needed. The usual ways:</p>
 <ul>
 <li><b>Sniffing</b> on an unencrypted network (café Wi-Fi, a compromised router) when the site uses plain HTTP anywhere.</li>
@@ -133,7 +133,7 @@ app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span
 </div></div>
 <div class="note">Rule of thumb: cookies hold IDs, the database holds anything valuable.</div>
 <div class="rp partial">Default <code>CookieStore</code> is encrypted but replayable and not revocable. The Rails 8 generator does better: a DB row per session, so you can log people out.</div>
-<h2 id="rotate">6.4 Rotating keys and algorithms</h2>
+<h2 class="h-fix" id="rotate">6.4 Rotating keys and algorithms</h2>
 <p>Someday you'll need a new secret. Swap it cold and everyone gets logged out. Instead, <b>rotate</b>: sign with the new key, still accept the old one for a while.</p>
 <div class="rp yes"><code>cookies_rotations</code> does exactly this: accept the old key, upgrade cookies as users return.</div>
 <div class="code">
@@ -148,7 +148,7 @@ end
 <pre data-lang="node"><span class="c">// first secret signs new cookies; the rest are only accepted for verification</span>
 app.use(session({ secret: [process.env.SESSION_SECRET_2025, process.env.SESSION_SECRET_2024] }));</pre>
 </div>
-<h2 id="replay">6.5 Replay attacks on client-side sessions</h2>
+<h2 class="h-danger" id="replay">6.5 Replay attacks on client-side sessions</h2>
 <p>Say the cookie holds 100 credits. The user saves a copy, spends it all, then puts the old cookie back. The signature is still valid, so... 100 credits again. Fix: keep balances in the database.</p>
 <div class="demo"><header><b>sim: the infinite-credits trick</b><span>try it with each store</span></header><div class="body">
 <div class="row"><span>session store:</span><button class="btn on" data-store="cookie" type="button">client-side cookie</button><button class="btn" data-store="db" type="button">credits in database</button></div>
@@ -157,7 +157,7 @@ app.use(session({ secret: [process.env.SESSION_SECRET_2025, process.env.SESSION_
 <div class="log" id="rp-log" style="margin-top:10px"></div>
 </div></div>
 <div class="rp no">Nothing stops cookie replay. Money, credits and permissions belong in the database, not <code>session[]</code>.</div>
-<h2 id="fixation">6.6 Session fixation</h2>
+<h2 class="h-danger" id="fixation">6.6 Session fixation</h2>
 <p>Here the attacker plants a session ID <i>before</i> you log in, then rides along after.</p>
 <div class="anim" data-actors="Attacker|Victim's browser|bank.test" data-title="Session fixation"><script type="application/json">[{"f": 0, "t": 2, "l": "GET /  (anonymous)", "c": "The attacker visits the site and gets a fresh anonymous session."}, {"f": 2, "t": 0, "l": "Set-Cookie: sid=A7F3", "c": "They note the ID and keep it alive by refreshing every few minutes."}, {"f": 0, "t": 1, "l": "plant sid=A7F3 (XSS / sibling subdomain / ?sid=)", "k": "a", "c": "They get your browser to use it: via an XSS bug, a subdomain they control, or an ID in the URL."}, {"f": 1, "t": 2, "l": "POST /session  Cookie: sid=A7F3", "c": "The victim logs in normally."}, {"n": 2, "l": "session A7F3 ← user_id=42", "k": "a", "c": "Without regeneration, the server attaches the victim's identity to the ID the attacker already knows."}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "a", "c": "<b>The attacker is now logged in as the victim.<\/b>"}, {"n": 2, "l": "fix: reset_session at login → sid=Q9X2", "k": "k", "c": "Issuing a brand-new ID at login turns A7F3 into an empty anonymous session."}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "b", "c": "Attack fails: A7F3 is no longer anyone."}]</script></div>
 <h3>Countermeasures</h3>
@@ -187,7 +187,7 @@ end
 </div>
 
 <div class="rp partial">Devise and the Rails 8 generator already do this. Custom login code must call <code>reset_session</code>.</div>
-<h2 id="expiry">6.7 Session expiry</h2>
+<h2 class="h-fix" id="expiry">6.7 Session expiry</h2>
 <p>Sessions that never end give attackers forever. Expire them <b>on the server</b>, two ways:</p>
 <ul>
 <li><b>Idle</b>: log out after N minutes of nothing.</li>
@@ -205,7 +205,7 @@ end
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 // hijack sim

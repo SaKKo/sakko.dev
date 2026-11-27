@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="16-cryptography">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · Cryptography and Data Protection</h1>
 <p class="lede">Crypto bugs are rarely broken math. They're mix-ups: encoding mistaken for encryption, fast hashes for passwords, guessable random numbers, keys sitting next to the data.</p>
-<h2>16.1 Four different tools</h2>
+<h2 class="h-ref">16.1 Four different tools</h2>
 <div class="tablewrap"><table><thead><tr><th>tool</th><th>reversible?</th><th>needs a key?</th><th>use it for</th></tr></thead><tbody>
 <tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>yes, by anyone</td><td>no</td><td>making bytes safe to transport. <span class="r">Not secrecy.</span></td></tr>
 <tr><td><b>Hashing</b> (SHA-256; bcrypt/Argon2 for passwords)</td><td>no</td><td>no (salt for passwords)</td><td>fingerprints, integrity checks, password storage (slow hashes only)</td></tr>
@@ -74,7 +74,7 @@
 <div class="box"><p class="cap g">AES-256-GCM encryption</p><div class="out" id="cr4-aes"></div></div>
 <div class="box"><p class="cap k">HMAC-SHA256 signature</p><div class="out" id="cr4-hmac"></div></div>
 </div></div></div>
-<h2>16.2 Protecting data at rest</h2>
+<h2 class="h-fix">16.2 Protecting data at rest</h2>
 <p>First, don't keep what you don't need. For the rest, disk encryption stops stolen disks, but anyone with SQL access still sees plain text. <b>Field encryption</b> means dumps, backups and nosy queries only see gibberish.</p>
 <div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="What a database dump reveals"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "A leaked backup, an injection bug or an over-privileged analytics account."}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "With Active Record Encryption the column holds ciphertext. Without the key it's noise."}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "The app reads the same row."}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "Decryption happens in the app, using keys from Rails credentials. The database never sees them."}, {"n": 0, "l": "deterministic mode: equal values → equal ciphertext", "c": "Deterministic encryption lets you search, but shows which rows match."}]</script></div><div class="rp partial">Rails has <b>Active Record Encryption</b>, but you switch it on: <code>bin/rails db:encryption:init</code>, then <code>encrypts :ssn</code>. Use <code>deterministic: true</code> only when you need to search the column.</div><div class="code">
 <pre data-lang="rails">class Patient &lt; ApplicationRecord
@@ -99,7 +99,7 @@ end
 <tr><td>JavaScript</td><td><code>Math.random()</code></td><td><code>crypto.getRandomValues()</code>, <code>crypto.randomUUID()</code></td></tr>
 </tbody></table></div>
 <p>Make tokens long (128+ bits). A 6-digit code needs strict rate limits.</p>
-<h2>16.5 Timing attacks and constant-time comparison</h2>
+<h2 class="h-danger">16.5 Timing attacks and constant-time comparison</h2>
 <p>Normal string compare stops at the first wrong character, so a closer guess takes a tiny bit longer. Measure enough and you can recover a secret letter by letter. Use a <b>constant-time compare</b> for secrets.</p>
 <div class="demo"><header><b>sim: leaking a token through timing</b><span>secret token: 6 hex characters</span></header><div class="body">
 <div class="row"><span>comparison:</span><label><input checked="" name="tm-mode" type="radio" value="eq"/> a == b (stops early)</label><label><input name="tm-mode" type="radio" value="ct"/> secure_compare (constant time)</label>
@@ -128,7 +128,7 @@ const token = crypto.randomBytes(32).toString("base64url");
 const a = Buffer.from(provided), b = Buffer.from(expected);
 const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <span class="ok">// constant time</span></pre>
 </div>
-<h2>16.6 Don't roll your own</h2>
+<h2 class="h-fix">16.6 Don't roll your own</h2>
 <ul>
 <li>Use AES-GCM through a good library. Never ECB, never reuse an IV.</li>
 <li>MD5 and SHA-1 are fine for cache keys, not for security.</li>
@@ -140,7 +140,7 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const enc = new TextEncoder(), hx = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");

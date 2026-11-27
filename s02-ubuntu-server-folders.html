@@ -9,27 +9,29 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
-<link rel="stylesheet" href="assets/server.css?v=2">
+<link rel="stylesheet" href="assets/server.css?v=3">
 <style>
 /* folder explorer: terminal on top of a clickable tree, both pinned on the left */
-.fx-tree{list-style:none;margin:8px 0 0;padding:6px 0;border:1px solid var(--faint);font-size:13px;overflow:auto;max-height:42vh}
+.fx-tree{list-style:none;margin:8px 0 0;padding:6px 0;border:1px solid var(--faint);border-radius:8px;background:var(--card);font-family:var(--font);font-size:13px;overflow:auto;max-height:42vh}
 .fx-tree li{margin:0}
 .fx-tree button{font:inherit;display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:0;border-left:2px solid transparent;color:var(--fg);padding:2px 10px;cursor:pointer;text-align:left}
-.fx-tree button:hover{background:#031103;color:var(--bright)}
-.fx-tree button[aria-current="true"]{background:var(--fg);color:var(--bg)}
-.fx-tree button[aria-current="true"] .tg{color:var(--bg)}
+.fx-tree button:hover{background:var(--tint);color:var(--bright)}
+.fx-tree button[aria-current="true"]{background:var(--bright);color:var(--card)}
+.fx-tree button[aria-current="true"] .tg{color:var(--card)}
 .fx-tree .nm{white-space:nowrap}
 .fx-tree .nm .g{color:var(--faint)}
-.fx-tree button[aria-current="true"] .nm .g{color:var(--sel)}
+.fx-tree button[aria-current="true"] .nm .g{color:var(--dim)}
 .fx-tree .sd{flex:1;min-width:0;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fx-tree button[aria-current="true"] .sd{color:var(--bg)}
-.tg{font-size:11px;white-space:nowrap}
-.tg.yours{color:var(--bright)}.tg.config{color:var(--cyan)}.tg.data{color:var(--white)}.tg.system{color:var(--dim)}.tg.virtual{color:var(--yellow)}.tg.temp{color:var(--red)}
-.fx-badge{display:inline-block;font-size:12px;border:1px solid currentColor;padding:0 6px;margin-left:8px;vertical-align:3px}
-.fx-legend{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:10px 0 0;color:var(--white)}
+.fx-tree button[aria-current="true"] .sd{color:var(--faint)}
+/* tag = how careful to be: the colour also tops the explanation card */
+.tg{font-size:11px;font-weight:700;white-space:nowrap;color:var(--gc)}
+.yours{--gc:var(--green);--gbg:var(--green-bg)}.config{--gc:var(--cyan);--gbg:var(--cyan-bg)}.data{--gc:var(--purple);--gbg:var(--purple-bg)}.system{--gc:var(--red);--gbg:var(--red-bg)}.virtual{--gc:var(--yellow);--gbg:var(--yellow-bg)}.temp{--gc:var(--dim);--gbg:var(--tint)}
+.fx-badge{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--gc);color:#fff;border-radius:999px;padding:1px 8px;margin-left:10px;vertical-align:3px}
+.fx-legend{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0 0;color:var(--white)}
+.fx-legend dt{background:var(--gbg);border-radius:4px;padding:0 7px;text-align:center}
 .fx-legend dt{margin:0}.fx-legend dd{margin:0}
 @media (min-width:900px){
   .fx .sv-left{position:sticky;top:calc(var(--hdr-h,0px) + 16px);height:calc(100vh - var(--hdr-h,0px) - 32px);display:flex;flex-direction:column;align-self:start}
@@ -90,11 +92,11 @@
       <div id="fx-explain"></div>
     </section>
     <section>
-      <h2>Commands shown</h2>
+      <h2 class="h-ref">Commands shown</h2>
       <ul class="sv-hist" id="fx-cmds"></ul>
     </section>
 
-<h2>Where does … live?</h2>
+<h2 class="h-ref">Where does … live?</h2>
 <p>The question you'll actually ask. Paths from lesson s01 included.</p>
 <div class="tablewrap"><table><thead><tr><th>thing</th><th>path</th></tr></thead><tbody>
 <tr><td>SSH server settings</td><td><code>/etc/ssh/sshd_config.d/*.conf</code></td></tr>
@@ -120,7 +122,7 @@
 <tr><td>a binary you downloaded</td><td><code>/usr/local/bin/</code></td></tr>
 </tbody></table></div>
 
-<h2>Disk full? Find what's big</h2>
+<h2 class="h-alert">Disk full? Find what's big</h2>
 <div class="tablewrap"><table><thead><tr><th>command</th><th>what it tells you</th></tr></thead><tbody>
 <tr><td><code>df -h</code></td><td>free space per disk. Ignore the <code>/dev/loop*</code> lines (snaps).</td></tr>
 <tr><td><code>sudo du -xh --max-depth=1 / | sort -h</code></td><td>size of each top-level folder. <code>-x</code> stays on one disk, so it skips <code>/proc</code>.</td></tr>
@@ -131,7 +133,7 @@
 <tr><td><code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code></td><td>interactive browser of what uses the space</td></tr>
 </tbody></table></div>
 
-<h2>What to back up</h2>
+<h2 class="h-fix">What to back up</h2>
 <ul>
 <li><code>/etc</code>: all your configuration. Small, and painful to rebuild by memory. <code>etckeeper</code> puts it in git automatically.</li>
 <li><code>/home</code> and <code>/srv</code> (or wherever your apps live): code, <code>.env</code> files, uploads.</li>
@@ -148,7 +150,7 @@
   </main>
   <footer class="site">Based on the <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a>, <code>man hier</code> and <code>man file-hierarchy</code> on Ubuntu 24.04. Terminal output is illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 (() => {
 // p = path (also the URL hash), n = label in the tree, k = tag, s = one-liner, x = explanation, L = commands run in the terminal
@@ -484,6 +486,7 @@ tree.innerHTML = E.map((e, i) => {
 
 function renderSide() {
   const e = E[S.cur];
+  q("fx-box").className = "sv-explain " + e.k;
   q("fx-explain").innerHTML = `<p class="lbl">${parent(e) ? "inside " + escH(parent(e).p) : "top level"}</p><h3>${escH(title(e))}<span class="fx-badge tg ${e.k}">${TAG[e.k]}</span></h3><p class="w">${escH(e.s)}.</p>${e.x}`;
   cmds.innerHTML = e.L.map((l, li) => {
     const st = S.done || li < S.exec ? "done" : li === S.exec ? "act" : "pend";

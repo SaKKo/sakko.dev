@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="01-introduction">
@@ -60,7 +60,7 @@
 <h1>01 · บทนำ</h1>
 <p class="lede">Rails ให้ค่าเริ่มต้นที่ปลอดภัยมา แต่ไม่มีเฟรมเวิร์กไหนทำให้แอปปลอดภัยได้เองทั้งหมด</p>
 <div class="tldr">เฟรมเวิร์กกันความผิดพลาดที่มันคาดเดาได้ ที่เหลือเป็นหน้าที่ของเรา ตราบใดที่แอปยังออนไลน์</div>
-<h2>ทำไม "เฟรมเวิร์กที่ปลอดภัย" ยังไม่พอ</h2>
+<h2 class="h-danger">ทำไม "เฟรมเวิร์กที่ปลอดภัย" ยังไม่พอ</h2>
 <p>เฟรมเวิร์กสมัยใหม่ escape HTML ใส่ CSRF token และ parameterize query ให้ ซึ่งกำจัดบั๊กได้ทั้งกลุ่ม แต่ยังไม่พอ ด้วยเหตุผล 3 ข้อ:</p>
 <ol>
 <li><b>คน</b> SQL ดิบบรรทัดเดียว หรือ route admin ที่ลืมตรวจสิทธิ์ ก็ทำลายทุกอย่างได้ Rails เดาไม่ได้ว่าหน้าไหนควรเป็นส่วนตัว</li>
@@ -68,7 +68,7 @@
 <li><b>เวลา</b> การโจมตีและ CVE ใหม่ๆ มาทุกเดือน ความปลอดภัยคืองานดูแลต่อเนื่อง ไม่ใช่ทำครั้งเดียวจบ</li>
 </ol>
 <div class="rp tool">Rails เริ่มต้นให้ดี: view ที่ escape แล้ว, CSRF token, query ที่ปลอดภัย, คุกกี้เข้ารหัส, strong params, security header แอปใหม่ยังมี <b>Brakeman</b> ใน CI ด้วย ให้เพิ่ม <code>bundler-audit</code> สำหรับ CVE ของ gem</div><div class="legend" style="margin:-6px 0 16px"><span class="ly">ป้องกันให้โดยค่าเริ่มต้น</span><span class="lp">บางส่วน: Rails ช่วย แต่ต้องตั้งค่าหรือทำต่อให้ครบ</span><span class="ln">หน้าที่เรา: Rails ไม่ได้ช่วยในเรื่องนี้</span></div>
-<h2>การโจมตีเกิดขึ้นที่ไหนจริงๆ</h2>
+<h2 class="h-danger">การโจมตีเกิดขึ้นที่ไหนจริงๆ</h2>
 <p>การเจาะระบบจริงส่วนใหญ่ไม่ได้ถอดรหัสอะไร แต่เดินเข้ามาทางบั๊กธรรมดา: ลืมตรวจสิทธิ์ ไม่ตรวจ input คุกกี้ที่ส่งผ่าน HTTP</p>
 <div class="demo"><header><b>sim: จุดที่อ่อนแอที่สุด</b><span>ลากแถบเลื่อน</span></header><div class="body">
 <p class="hint">ผู้โจมตีเลือกทางที่ง่ายที่สุด ระบบแข็งแรงได้เท่าจุดที่อ่อนที่สุดเท่านั้น</p>
@@ -87,7 +87,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const CH = [["Framework defaults", 90], ["Your application code", 55], ["Web server & TLS", 80], ["Database config", 75], ["Dependencies", 40], ["Team habits (secrets, reviews)", 60]];

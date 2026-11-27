@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="07-csrf">
@@ -63,7 +63,7 @@
 <p>Browsers send your cookies with every request to a site, no matter which page started it. That's what keeps you logged in, and what CSRF abuses.</p>
 <div class="anim" data-actors="Alice's browser|evil.test|bank.test" data-title="A forged transfer"><script type="application/json">[{"f": 0, "t": 2, "l": "POST /session (logs in)", "c": "Alice logs into her bank. Her browser stores the session cookie."}, {"f": 0, "t": 1, "l": "GET /cute-cats", "c": "In another tab she opens a page on evil.test: a forum post, an email link, a hijacked ad."}, {"f": 1, "t": 0, "l": "<form action=bank.test/transfers> + auto-submit", "k": "a", "c": "The page contains a hidden form that submits itself with JavaScript (or an <code>&lt;img&gt;<\/code> pointing at a GET URL)."}, {"f": 0, "t": 2, "l": "POST /transfers to=mallory  Cookie: sid=…", "k": "a", "c": "The browser sends the request and, as always, attaches Alice's bank cookie."}, {"f": 2, "t": 0, "l": "302 → transfer done", "k": "a", "c": "Without a CSRF check the bank sees a valid session and moves the money."}, {"n": 2, "l": "with protect_from_forgery (Rails default)", "k": "k", "c": "Same attack against a Rails app with default settings."}, {"f": 0, "t": 2, "l": "POST /transfers (no authenticity_token)", "k": "b", "c": "evil.test can't read bank.test's pages, so it can't know the token. Rails raises <code>InvalidAuthenticityToken<\/code>. <b>Blocked.<\/b>"}]</script></div>
 <p>The attacker can't see the response. They just make things happen: change an email, move money, add an admin.</p>
-<h2>Try it</h2>
+<h2 class="h-try">Try it</h2>
 <div class="demo"><header><b>sim: bank.test vs evil.test</b><span>set defenses, launch attacks</span></header><div class="body">
 <p class="hint">Alice is logged in to the bank. Set up the bank's defenses, then attack from the evil page.</p>
 <div class="grid2">
@@ -84,7 +84,7 @@
 </div>
 <div class="log" id="c-log" style="margin-top:10px"></div>
 </div></div>
-<h2>7.1 Countermeasures</h2>
+<h2 class="h-fix">7.1 Countermeasures</h2>
 <h3>Use GET and POST correctly</h3>
 <p>Rule one: <b>GET only reads</b>. Anything that changes data uses POST, PATCH or DELETE. Most CSRF defenses skip GET on purpose, so a GET that deletes stuff is wide open.</p>
 
@@ -149,7 +149,7 @@ fetch("/transfer", { method: "POST", headers: {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 let cbal = 5000;

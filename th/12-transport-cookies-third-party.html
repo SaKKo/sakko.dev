@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · การรับส่งข้อมูล คุกกี้ และสคริปต์ของบุคคลที่สาม</h1>
 <p class="lede">การเสริมความแข็งแรงฝั่งเบราว์เซอร์จากเช็กลิสต์ของ Mozilla: HTTPS คุกกี้ และไม่เชื่อ CDN แบบไม่ตรวจ</p>
-<h2>12.1 TLS ทุกที่</h2>
+<h2 class="h-fix">12.1 TLS ทุกที่</h2>
 <p>HTTPS ทุกเว็บ แม้แต่เว็บ "static" หน้า HTTP ธรรมดาถูกอ่านหรือแก้ระหว่างทางได้</p>
 <ul>
 <li>ใช้ SSL config generator ของ Mozilla ระดับ "Intermediate" เหมาะกับเว็บส่วนใหญ่</li>
@@ -122,7 +122,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <li>ลบสคริปต์ที่ไม่มีใครใช้</li>
 </ul>
 <div class="rp partial">Importmap และ jsbundling ส่ง JS จากโดเมนของเราเอง จึงเลี่ยงปัญหานี้ได้ ถ้าใช้แท็กจาก CDN ให้ใส่ <code>integrity:</code> และ <code>crossorigin:</code></div>
-<h2>12.4 robots.txt ไม่ใช่การควบคุมความปลอดภัย</h2>
+<h2 class="h-danger">12.4 robots.txt ไม่ใช่การควบคุมความปลอดภัย</h2>
 <p>มันเป็นไฟล์สาธารณะ และผู้โจมตีอ่านเป็นอย่างแรก การใส่ path ลับไว้ที่นั่นเท่ากับป่าวประกาศ ให้ใช้การยืนยันตัวตนจริง</p>
 </div>
 
@@ -130,7 +130,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 function ck() {

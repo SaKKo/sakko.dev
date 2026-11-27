@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="20-insecure-design">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 20-insecure-design</b></p>
 <h1>20 · Insecure Design and Business Logic</h1>
 <p class="lede">Some bugs aren't coding mistakes. The code does exactly what the spec said, but nobody asked "what would an attacker do?". No scanner finds these.</p>
-<h2>20.1 Design flaws vs implementation bugs</h2>
+<h2 class="h-danger">20.1 Design flaws vs implementation bugs</h2>
 <p>The design itself is unsafe, even if the code is perfect:</p>
 <ul>
 <li>The cart trusts the price sent by the browser.</li>
@@ -70,7 +70,7 @@
 
 <li>An expensive operation (report export, SMS sending) has no per-user limit.</li>
 </ul>
-<h2>20.2 Threat modeling in 20 minutes</h2>
+<h2 class="h-fix">20.2 Threat modeling in 20 minutes</h2>
 <p>Sounds heavy, but it's just four questions for any feature kickoff:</p>
 <ol><li><b>What are we working on?</b> Sketch the data flow: who sends what, where it's stored, which services are involved.</li><li><b>What can go wrong?</b> Walk through STRIDE (below) for each arrow and box.</li><li><b>What are we going to do about it?</b> Decide a mitigation, accept the risk, or change the design.</li><li><b>Did we do a good job?</b> Revisit after launch and after incidents.</li></ol>
 <div class="demo"><header><b>sim: STRIDE a feature</b><span>pick a feature, reveal threats</span></header><div class="body">
@@ -78,7 +78,7 @@
 <div class="tablewrap" style="margin-top:10px"><table id="st-tbl"></table></div>
 </div></div>
 <p>Write <b>abuse cases</b> next to user stories: "As an attacker, I want to use the same coupon 50 times." Each one becomes a test.</p>
-<h2>20.3 Race conditions</h2>
+<h2 class="h-danger">20.3 Race conditions</h2>
 <p>"Is the coupon unused? Then use it" has a gap between check and act. Fire 20 requests at once and several slip through. Gift cards get redeemed twice, balances overdrawn.</p>
 <div class="anim" data-actors="Attacker|Request A|Request B|Database" data-title="Double-spending a coupon"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "The attacker fires two identical requests at the same moment."}, {"f": 0, "t": 2, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "Both arrive within milliseconds and run on different threads or servers."}, {"f": 1, "t": 3, "l": "SELECT used FROM coupons → false", "c": "Request A checks: unused."}, {"f": 2, "t": 3, "l": "SELECT used FROM coupons → false", "k": "a", "c": "Request B checks before A has written anything: also unused."}, {"f": 1, "t": 3, "l": "UPDATE used=true; credit $50", "c": "A applies the discount."}, {"f": 2, "t": 3, "l": "UPDATE used=true; credit $50", "k": "a", "c": "B applies it too. <b>One coupon, two credits.<\/b>"}, {"n": 3, "l": "fix: row lock / atomic UPDATE … WHERE used=false / unique index", "k": "k", "c": "Make the check and the write one atomic step, so only one request can win."}]</script></div>
 <div class="demo"><header><b>sim: concurrent redemptions</b><span>fire N requests at once</span></header><div class="body">
@@ -87,7 +87,7 @@
 <button class="btn red" id="rc-go" type="button">fire ▶</button></div>
 <div class="log" id="rc-out" style="margin-top:10px"></div>
 </div></div>
-<h2>20.4 Never trust the client with business rules</h2>
+<h2 class="h-fix">20.4 Never trust the client with business rules</h2>
 <div class="demo"><header><b>sim: checkout request</b><span>edit what the browser sends</span></header><div class="body">
 <div class="grid2"><div><label for="bz-in">POST /orders</label><textarea id="bz-in" rows="5">{"items": [{"sku": "LAPTOP-15", "qty": 1, "price": 0.01}, {"sku": "MOUSE", "qty": -3, "price": 25}]}</textarea>
 <div style="margin-top:8px"><label><input id="bz-price" type="checkbox"/> server looks up price from the catalog</label><br/><label><input id="bz-qty" type="checkbox"/> server validates qty is 1–10</label></div></div>
@@ -118,7 +118,7 @@ item.price = Product.find_by!(sku: line[:sku]).price</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const stride = {

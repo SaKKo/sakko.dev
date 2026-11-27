@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="05-authentication">
@@ -60,7 +60,7 @@
 <h1>05 · การยืนยันตัวตน (Authentication)</h1>
 <p class="lede">Authentication ถามเรื่องเดียว: คุณคือคนนั้นจริงไหม ถ้าทำถูก ฐานข้อมูลที่ถูกขโมยก็ไร้ค่า หน้าล็อกอินไม่หลุดอะไร และการรีเซ็ตรหัสไม่กลายเป็นประตูหลัง</p>
 <div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) ให้รหัสผ่านที่ hash แล้ว, session ในฐานข้อมูล, ล็อกอินที่จำกัดอัตรา และลิงก์รีเซ็ตที่ปลอดภัย ที่ต้องเพิ่มเอง: ความยาวขั้นต่ำ, ตรวจรหัสที่เคยรั่ว, MFA</div>
-<h2>5.1 ห้ามเก็บรหัสผ่านตรงๆ</h2>
+<h2 class="h-fix">5.1 ห้ามเก็บรหัสผ่านตรงๆ</h2>
 <p>ฐานข้อมูลรั่วได้ และถ้ารหัสผ่านเก็บแบบตรงๆ ก็รั่วตาม คนชอบใช้รหัสซ้ำด้วย เราจึงเก็บ <b>hash</b> คือการแปลงทางเดียว ตอนล็อกอินก็ hash ที่พิมพ์มาแล้วเทียบ</p>
 <p>แต่ไม่ใช่ hash อะไรก็ได้ MD5 กับ SHA-256 <em>เร็ว</em> เกินไป GPU เดาได้เป็นพันล้านครั้งต่อวินาที password hash ต้อง <em>ช้า</em> และ <em>มี salt</em>:</p>
 <ul>
@@ -103,7 +103,7 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 <div class="out" id="polout" style="margin-top:10px"></div>
 </div></div>
 <div class="rp partial"><code>has_secure_password</code> ให้ bcrypt และปฏิเสธรหัสผ่านที่ยาวเกิน 72 ไบต์ ส่วนที่เราต้องเพิ่ม: <code>validates :password, length: { minimum: 12 }</code> และอาจใช้ gem <code>pwned</code></div>
-<h2>5.2 ล็อกอินโดยไม่หลุดข้อมูล</h2>
+<h2 class="h-fix">5.2 ล็อกอินโดยไม่หลุดข้อมูล</h2>
 <p>อย่าบอกว่าผิดที่ <i>ตรงไหน</i> "ไม่พบอีเมลนี้" เท่ากับบอกผู้โจมตีว่าใครเป็นผู้ใช้ของเรา ใช้ข้อความเดียวกับทุกกรณีที่ล้มเหลว</p>
 <p>เวลาก็รั่วได้: ถ้าอีเมลที่ไม่มีตอบทันที แต่รหัสผิดใช้ 200 ms นาฬิกาก็บอกความลับได้เหมือนกัน</p>
 <div class="demo"><header><b>sim: user enumeration</b><span>คุณคือผู้โจมตี</span></header><div class="body">
@@ -175,7 +175,7 @@ end</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");

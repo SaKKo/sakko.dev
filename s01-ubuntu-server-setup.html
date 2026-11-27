@@ -9,10 +9,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
-<link rel="stylesheet" href="assets/server.css?v=2">
+<link rel="stylesheet" href="assets/server.css?v=3">
 </head>
 <body data-slug="s01-ubuntu-server-setup">
 <div class="win">
@@ -73,14 +73,14 @@
       <div id="sv-explain"></div>
     </section>
     <section>
-      <h2>Commands</h2>
+      <h2 class="h-ref">Commands</h2>
       <ul class="sv-hist" id="sv-hist"></ul>
     </section>
 
-<h2>If you lock yourself out</h2>
+<h2 class="h-alert">If you lock yourself out</h2>
 <div class="warn">Open your provider's <b>web console</b> (it works without SSH), log in with the user's password, then undo: <code>sudo ufw disable</code>, or <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code>.</div>
 
-<h2>Cheat sheet</h2>
+<h2 class="h-ref">Cheat sheet</h2>
 <div class="tablewrap"><table><thead><tr><th>step</th><th>command</th></tr></thead><tbody>
 <tr><td>connect</td><td><code>ssh -i key.pem user@IP</code> (key must be <code>chmod 600</code>)</td></tr>
 <tr><td>update</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td></tr>
@@ -104,7 +104,7 @@
   </main>
   <footer class="site">Commands follow the official docs for <a href="https://ubuntu.com/server/docs">Ubuntu Server</a>, <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>, <a href="https://github.com/nvm-sh/nvm">nvm</a>, <a href="https://rvm.io/rvm/install">RVM</a> and <a href="https://github.com/pyenv/pyenv">pyenv</a>. Terminal output is illustrative: version numbers on your server will be newer.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 (() => {
 // ---------- data ----------
@@ -357,9 +357,9 @@ Status: Downloaded newer image for hello-world:latest
 Hello from Docker!
 This message shows that your installation appears to be working correctly.`, n: "Works without sudo. <code>--rm</code> deletes the container when it exits." },
     { p: "U", c: "docker compose version", o: "Docker Compose version v2.40.3", n: "Compose v2 is a plugin: <code>docker compose</code>, not <code>docker-compose</code>." },
-    { p: "U", c: "docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "Unable to find image 'postgres:17' locally\n17: Pulling from library/postgres\n...\n3f1c9b0d6e2a41c8a7e5b2f9d0c3e6a1b4d7f8e9c2a5b6d3e0f1a2b4c5d6e7f8", n: "<b>Wrong way.</b> Publishes 5432 to the whole internet." },
+    { p: "U", c: "docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "Unable to find image 'postgres:17' locally\n17: Pulling from library/postgres\n...\n3f1c9b0d6e2a41c8a7e5b2f9d0c3e6a1b4d7f8e9c2a5b6d3e0f1a2b4c5d6e7f8", n: "<b class=\"no\">Wrong way.</b> Publishes 5432 to the whole internet." },
     { tab: "your laptop", p: "L", c: "nc -zv -w 3 {IP} 5432", o: "Connection to {IP} port 5432 [tcp/postgresql] succeeded!", n: "ufw never allowed 5432, but the port is open anyway." },
-    { tab: "back in the server tab", p: "U", c: "docker rm -f db && docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "db\n9a2e4c7b1d0f3e6a8b5c2d9e0f1a4b7c3d6e8f0a2b5c7d9e1f3a4b6c8d0e2f4a", n: "<b>Right way.</b> Only reachable from the server itself (or through an SSH tunnel)." },
+    { tab: "back in the server tab", p: "U", c: "docker rm -f db && docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "db\n9a2e4c7b1d0f3e6a8b5c2d9e0f1a4b7c3d6e8f0a2b5c7d9e1f3a4b6c8d0e2f4a", n: "<b class=\"yes\">Right way.</b> Only reachable from the server itself (or through an SSH tunnel)." },
     { tab: "your laptop", p: "L", c: "nc -zv -w 3 {IP} 5432", w: 3000, o: "nc: connectx to {IP} port 5432 (tcp) failed: Operation timed out", n: "Closed from outside, as it should be." }
   ] },
 { id: "9", g: "tools", k: "node", t: "Install nvm (Node.js)",
@@ -538,11 +538,13 @@ const steps = () => STEPS.filter(fits);
 const lines = s => s.L.filter(fits);
 
 // ---------- rendering ----------
+// how much each group matters; the colour per group is in server.css ([data-g])
+const IMP = { connect: "start here", user: "important", "lock down": "critical", tools: "install", extras: "optional" };
 // topics grouped by s.g, one row per group
 function renderTopics() {
   let html = "", g = null;
   steps().forEach((s, i) => {
-    if (s.g !== g) { html += `${g === null ? "" : "</div>"}<div class="row"><span class="gl">${escH(s.g)}</span>`; g = s.g; }
+    if (s.g !== g) { html += `${g === null ? "" : "</div>"}<div class="row" data-g="${escH(s.g)}"><span class="gl">${escH(s.g)}</span>`; g = s.g; }
     html += `<button type="button" data-i="${i}" title="${escH(sub(s.t))}" class="${s.opt ? "opt" : ""}${i < S.cur ? " done" : ""}"${i === S.cur ? ' aria-current="step"' : ""}>${escH(s.k)}</button>`;
   });
   topics.innerHTML = html + "</div>";
@@ -551,7 +553,8 @@ function renderTopics() {
 function renderExplain() {
   const list = steps(), s = list[S.cur], nx = list[S.cur + 1];
   const x = S.mode === "cloud" && s.xcloud ? s.xcloud : s.x;
-  q("sv-explain").innerHTML = `<p class="lbl">${escH(s.g)} · ${escH(s.k)}${s.opt ? '<span class="opt-tag">optional</span>' : ""}</p><h3>${escH(sub(s.t))}</h3>${sub(x, true)}`
+  q("sv-explain-box").dataset.g = s.g;
+  q("sv-explain").innerHTML = `<p class="lbl"><span class="imp">${IMP[s.g]}</span>${escH(s.g)} · ${escH(s.k)}${s.opt ? '<span class="opt-tag">optional</span>' : ""}</p><h3>${escH(sub(s.t))}</h3>${sub(x, true)}`
     + (nx ? `<button type="button" class="btn sv-next" data-i="${S.cur + 1}">next: ${escH(nx.k)} ▶</button>` : "");
 }
 
@@ -610,9 +613,19 @@ function addLine(l) {
   setWhere(l.p);
   return cm;
 }
+// output lines that matter get a colour: errors red, good news white
+const ER = /denied|WARNING|too open|bad permissions|ignored|failed|timed out|refused|required$|needs password/i;
+const OK = /parsed OK|config OK|Good signature|Checksums matched|Firewall is active|Hello from Docker|^passwordless$|password updated successfully/;
+function outLine(o, text, k, before) {
+  const cls = ER.test(text) ? "er" : OK.test(text) ? "ok" : "";
+  const node = cls ? Object.assign(document.createElement("span"), { className: cls, textContent: text }) : document.createTextNode(text);
+  o.insertBefore(document.createTextNode(k ? "\n" : ""), before || null);
+  o.insertBefore(node, before || null);
+}
 function addOut(text) {
   if (!text) return null;
-  const o = document.createElement("div"); o.className = "op"; o.textContent = text;
+  const o = document.createElement("div"); o.className = "op";
+  text.split("\n").forEach((t, k) => outLine(o, t, k));
   scr.appendChild(o); return o;
 }
 
@@ -652,13 +665,13 @@ async function animate() {
     }
     if (!await sleep(200, id)) return;
     // "Enter": the cursor drops to the next line and waits while the command runs
-    const o = document.createElement("div"), txt = document.createTextNode("");
-    o.className = "op"; o.append(txt, cur); scr.appendChild(o); scrollEnd();
+    const o = document.createElement("div");
+    o.className = "op"; o.append(cur); scr.appendChild(o); scrollEnd();
     const out = l.o ? sub(l.o).split("\n") : [], total = runtime(l);
     const gap = out.length ? Math.max(15, total * 0.65 / out.length) : 0;
     if (!await sleep(out.length ? total * 0.35 : total, id)) return;
     for (let k = 0; k < out.length; k++) {
-      txt.data += (k ? "\n" : "") + out[k];
+      outLine(o, out[k], k, cur);
       scrollEnd();
       if (!await sleep(ASK.test(out[k]) ? 900 : FIELD.test(out[k]) ? 350 : gap, id)) return;
     }

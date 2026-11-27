@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="r01-rails-api-app">
@@ -68,13 +68,13 @@ Rails.configuration.to_prepare do
   class AppSoftDeleteError &lt; StandardError; end      <span class="c"># misuse of soft delete</span>
 end</pre></div><p>Models and services <code>raise</code> these; one place in <code>Api::AppController</code> turns each class into an HTTP status (lesson r06). <code>to_prepare</code> re-runs the block after code reloads in development, so the classes never go stale.</p><div class="note">In our real projects these classes carry a short project prefix instead of <code>App</code>. The pattern is what matters: a few named exceptions, mapped to statuses in one place.</div><h3>Small core extensions</h3><div class="code" data-label="ruby"><pre>params[:info].to_bool       <span class="c"># "true" / "yes" =&gt; true, "false" / "no" =&gt; false, nil =&gt; false</span>
 "some text".mask            # "so***ext"
-ENV.fetch("DEBUG", false).to_bool</pre></div><p>Query strings are always strings. <code>to_bool</code> (defined on <code>String</code>, <code>NilClass</code>, <code>TrueClass</code>, <code>FalseClass</code>) lets controllers read flags without <code>== "true"</code> everywhere.</p><div class="rs">Every Ruby file starts with <code># frozen_string_literal: true</code>. String literals become immutable, which saves allocations and catches accidental mutation.</div><h2>Check yourself</h2><div class="quiz" data-a="1"><p>Which of these is <b>not</b> available in <code>ActionController::API</code> out of the box?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">Cookies are a browser concern, so API mode leaves them out. We add <code>ActionController::Cookies</code> back in <code>Api::AppController</code> for the admin login cookie.</p></div><div class="quiz" data-a="2"><p>A new integration needs a class that talks to the company directory. Where does it go?</p><div class="opts"><button type="button">app/models/</button><button type="button">app/controllers/concerns/</button><button type="button">app/services/</button><button type="button">config/initializers/</button></div><p class="explain">It talks to an external system and has no table: that is a service.</p></div></div>
+ENV.fetch("DEBUG", false).to_bool</pre></div><p>Query strings are always strings. <code>to_bool</code> (defined on <code>String</code>, <code>NilClass</code>, <code>TrueClass</code>, <code>FalseClass</code>) lets controllers read flags without <code>== "true"</code> everywhere.</p><div class="rs">Every Ruby file starts with <code># frozen_string_literal: true</code>. String literals become immutable, which saves allocations and catches accidental mutation.</div><h2 class="h-try">Check yourself</h2><div class="quiz" data-a="1"><p>Which of these is <b>not</b> available in <code>ActionController::API</code> out of the box?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">Cookies are a browser concern, so API mode leaves them out. We add <code>ActionController::Cookies</code> back in <code>Api::AppController</code> for the admin login cookie.</p></div><div class="quiz" data-a="2"><p>A new integration needs a class that talks to the company directory. Where does it go?</p><div class="opts"><button type="button">app/models/</button><button type="button">app/controllers/concerns/</button><button type="button">app/services/</button><button type="button">config/initializers/</button></div><p class="explain">It talks to an external system and has no table: that is a service.</p></div></div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r01-rails-api-app"> Mark lesson r01 as read</label><div class="pager"><a href="index.html#rails">◀ ~/</a><a href="r02-rails-commands.html">r02 Rails Commands ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), API-only parts, and the conventions in our own codebase. Code samples are adapted from our real code for teaching.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 

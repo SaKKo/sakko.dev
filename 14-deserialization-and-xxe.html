@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="14-deserialization-and-xxe">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 14-deserialization-and-xxe</b></p>
 <h1>14 · Deserialization and XXE</h1>
 <p class="lede">Some data formats can rebuild any object, read files, or balloon to gigabytes. Parse them from strangers and the input decides what your server does.</p>
-<h2>14.1 Insecure deserialization</h2>
+<h2 class="h-danger">14.1 Insecure deserialization</h2>
 <p>JSON only rebuilds plain data. Ruby's <code>Marshal</code> and YAML with object tags can rebuild <i>any class</i>.</p>
 <p>So the attacker picks which objects get built. Chain a few ordinary classes together and you get code execution from one request.</p>
 <div class="warn">Rails got hit by this in 2013: one POST could take over any Rails app on the internet.</div>
@@ -109,7 +109,7 @@ JSON.parse(body);                                   <span class="ok">// plain da
 <span class="bad">require("node-serialize").unserialize(body);        // has executed functions (CVE-2017-5941)</span>
 <span class="bad">yaml.load(text)                                     // js-yaml 3.x: can build functions (4.x is safe)</span></pre>
 </div>
-<h2>14.2 XML External Entities (XXE)</h2>
+<h2 class="h-danger">14.2 XML External Entities (XXE)</h2>
 <p>XML can point to external files. A careless parser will read <code>/etc/passwd</code> and hand it back, or expand a 1 KB file into gigabytes.</p>
 <p>XML hides in SAML, RSS, SVG and Office files.</p>
 <div class="anim" data-actors="Attacker|Rails app (XML import)|Server filesystem" data-title="XXE reading a server file"><script type="application/json">[{"f": 0, "t": 1, "l": "upload: <!ENTITY x SYSTEM \"file:///etc/passwd\"> … <name>&x;<\/name>", "k": "a", "c": "An XML upload declares an external entity and uses it in a field."}, {"n": 1, "l": "parser with NOENT / DTDLOAD enabled", "k": "a", "c": "Some parser options tell it to substitute external entities."}, {"f": 1, "t": 2, "l": "read /etc/passwd", "k": "a", "c": "The parser reads the file on the server."}, {"f": 1, "t": 0, "l": "\"Imported contact: root:x:0:0:…\"", "k": "a", "c": "The file's contents come back inside the imported data."}, {"n": 1, "l": "Nokogiri defaults: no entity substitution, no network", "k": "k", "c": "With Nokogiri's default options, the entity stays an unresolved reference."}]</script></div>
@@ -131,7 +131,7 @@ doc = Nokogiri::XML(upload.read) { |c| c.strict.nonet }
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 function ym() {

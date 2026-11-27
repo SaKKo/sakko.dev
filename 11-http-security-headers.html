@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="11-http-security-headers">
@@ -61,7 +61,7 @@
 <p class="lede">A few header lines tell the browser how strict to be with our pages. They cost nothing and block whole kinds of attack.</p>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#defaults">The baseline headers</a></li><li><a href="#hsts">Strict-Transport-Security</a></li><li><a href="#csp">Content-Security-Policy</a></li><li><a href="#perm">Permissions-Policy</a></li><li><a href="#cors">CORS</a></li><li><a href="#setup">Setting them in your stack</a></li></ol></div>
-<h2 id="defaults">11.1 The baseline headers</h2>
+<h2 class="h-fix" id="defaults">11.1 The baseline headers</h2>
 <p>Rails sends most of these for free. Flip each one to see what it blocks:</p>
 <div class="demo"><header><b>sim: response header inspector</b><span>toggle headers, read the consequences</span></header><div class="body">
 <div class="grid2">
@@ -198,7 +198,7 @@ app.use("/api", cors({
   maxAge: 600,
 }));</pre>
 </div>
-<h2 id="setup">11.6 Setting them in your stack</h2>
+<h2 class="h-fix" id="setup">11.6 Setting them in your stack</h2>
 <div class="code">
 <pre data-lang="rails"><span class="c"># defaults already sent (config.action_dispatch.default_headers);</span>
 <span class="c"># tighten one:</span>
@@ -235,7 +235,7 @@ app.use((req, res, next) =&gt; {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 // 9.1 header inspector

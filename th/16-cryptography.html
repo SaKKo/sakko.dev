@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="16-cryptography">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · การเข้ารหัสและการปกป้องข้อมูล</h1>
 <p class="lede">บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้ คีย์ที่วางไว้ข้างข้อมูล</p>
-<h2>16.1 เครื่องมือสี่แบบที่ต่างกัน</h2>
+<h2 class="h-ref">16.1 เครื่องมือสี่แบบที่ต่างกัน</h2>
 <div class="tablewrap"><table><thead><tr><th>เครื่องมือ</th><th>ย้อนกลับได้?</th><th>ต้องใช้คีย์?</th><th>ใช้สำหรับ</th></tr></thead><tbody>
 <tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>ได้ ใครก็ได้</td><td>ไม่</td><td>ทำให้ไบต์ส่งต่อได้อย่างปลอดภัย <span class="r">ไม่ใช่การรักษาความลับ</span></td></tr>
 <tr><td><b>Hashing</b> (SHA-256; bcrypt/Argon2 for passwords)</td><td>ไม่</td><td>ไม่ (มี salt สำหรับรหัสผ่าน)</td><td>ลายนิ้วมือข้อมูล ตรวจความถูกต้อง เก็บรหัสผ่าน (เฉพาะ hash แบบช้า)</td></tr>
@@ -74,7 +74,7 @@
 <div class="box"><p class="cap g">การเข้ารหัส AES-256-GCM</p><div class="out" id="cr4-aes"></div></div>
 <div class="box"><p class="cap k">ลายเซ็น HMAC-SHA256</p><div class="out" id="cr4-hmac"></div></div>
 </div></div></div>
-<h2>16.2 การปกป้องข้อมูลขณะจัดเก็บ</h2>
+<h2 class="h-fix">16.2 การปกป้องข้อมูลขณะจัดเก็บ</h2>
 <p>ข้อแรก อย่าเก็บสิ่งที่ไม่จำเป็น ส่วนที่เหลือ การเข้ารหัสดิสก์กันดิสก์ที่ถูกขโมยได้ แต่ใครที่ query ฐานข้อมูลได้ยังเห็นข้อความเปล่า <b>การเข้ารหัสรายฟิลด์</b> ทำให้ dump, backup และ query ที่สอดรู้สอดเห็นได้แต่ตัวอักษรมั่วๆ</p>
 <div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="dump ฐานข้อมูลเปิดเผยอะไรบ้าง"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "backup ที่รั่ว บั๊ก injection หรือบัญชี analytics ที่มีสิทธิ์มากเกินไป"}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "เมื่อใช้ Active Record Encryption คอลัมน์เก็บ ciphertext ถ้าไม่มีคีย์ก็เป็นแค่สัญญาณรบกวน"}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "แอปอ่านแถวเดียวกัน"}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "การถอดรหัสเกิดในแอปด้วยคีย์จาก Rails credentials ฐานข้อมูลไม่เคยเห็นคีย์"}, {"n": 0, "l": "deterministic mode: equal values → equal ciphertext", "c": "การเข้ารหัสแบบ deterministic ค้นหาได้ แต่เผยว่าแถวไหนมีค่าเดียวกัน"}]</script></div><div class="rp partial">Rails มี <b>Active Record Encryption</b> แต่ต้องเปิดเอง: <code>bin/rails db:encryption:init</code> แล้ว <code>encrypts :ssn</code> ใช้ <code>deterministic: true</code> เฉพาะคอลัมน์ที่ต้องค้นหา</div><div class="code">
 <pre data-lang="rails">class Patient &lt; ApplicationRecord
@@ -99,7 +99,7 @@ end
 <tr><td>JavaScript</td><td><code>Math.random()</code></td><td><code>crypto.getRandomValues()</code>, <code>crypto.randomUUID()</code></td></tr>
 </tbody></table></div>
 <p>ทำ token ให้ยาว (128 บิตขึ้นไป) รหัส 6 หลักต้องจำกัดอัตราอย่างเข้มงวด</p>
-<h2>16.5 Timing attack และการเปรียบเทียบแบบใช้เวลาคงที่</h2>
+<h2 class="h-danger">16.5 Timing attack และการเปรียบเทียบแบบใช้เวลาคงที่</h2>
 <p>การเทียบสตริงปกติหยุดที่ตัวแรกที่ผิด การเดาที่ใกล้กว่าจึงช้ากว่านิดหน่อย วัดมากพอก็กู้ความลับได้ทีละตัว ให้ใช้ <b>การเทียบแบบเวลาคงที่</b> กับความลับ</p>
 <div class="demo"><header><b>sim: token รั่วผ่านเวลา</b><span>token ลับ: 6 ตัวอักษร hex</span></header><div class="body">
 <div class="row"><span>comparison:</span><label><input checked="" name="tm-mode" type="radio" value="eq"/> a == b (หยุดเร็ว)</label><label><input name="tm-mode" type="radio" value="ct"/> secure_compare (ใช้เวลาคงที่)</label>
@@ -128,7 +128,7 @@ const token = crypto.randomBytes(32).toString("base64url");
 const a = Buffer.from(provided), b = Buffer.from(expected);
 const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <span class="ok">// constant time</span></pre>
 </div>
-<h2>16.6 อย่าคิดค้นเอง</h2>
+<h2 class="h-fix">16.6 อย่าคิดค้นเอง</h2>
 <ul>
 <li>ใช้ AES-GCM ผ่านไลบรารีที่ดี ห้ามใช้ ECB ห้ามใช้ IV ซ้ำ</li>
 <li>MD5 และ SHA-1 ใช้เป็น cache key ได้ แต่ไม่ใช่สำหรับความปลอดภัย</li>
@@ -140,7 +140,7 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 const enc = new TextEncoder(), hx = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");

@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="22-additional-resources">
@@ -59,37 +59,37 @@
 <p class="prompt">guest@websec ~ % <b>man 22-additional-resources</b></p>
 <h1>22 · แหล่งข้อมูลเพิ่มเติม</h1>
 <p class="lede">ความรู้ด้านความปลอดภัยล้าสมัยเร็ว แหล่งข้อมูลดีๆ ไม่กี่แห่งช่วยให้เราทันอยู่เสมอ</p>
-<h2>ติดตามข่าวสารของ stack เรา</h2>
+<h2 class="h-ref">ติดตามข่าวสารของ stack เรา</h2>
 <ul>
 <li><a href="https://discuss.rubyonrails.org/c/security-announcements/9">ประกาศความปลอดภัยของ Rails</a>: กดติดตามไว้ นี่คือที่ที่ CVE ของ Rails ปรากฏเป็นที่แรก</li>
 <li><a href="https://guides.rubyonrails.org/security.html">Rails Security Guide</a> (พื้นฐานของคู่มือนี้ส่วนใหญ่) และ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Ruby_on_Rails_Cheat_Sheet.html">OWASP Ruby on Rails Cheat Sheet</a></li>
 <li><a href="https://github.com/rubysec/ruby-advisory-db">ruby-advisory-db</a> (สิ่งที่ bundler-audit ตรวจ) และการแจ้งเตือน Dependabot ของ GitHub บน repo ของเรา</li>
 <li><a href="https://brakemanscanner.org/docs/warning_types/">ประเภทคำเตือนของ Brakeman</a>: แต่ละคำเตือนหมายถึงอะไร และแก้อย่างไร</li>
 </ul>
-<h2>OWASP</h2>
+<h2 class="h-ref">OWASP</h2>
 <ul>
 <li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a>: รายการความเสี่ยงเว็บที่ร้ายแรงในปัจจุบัน (มีแผนที่ในหน้าแรก)</li>
 <li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>: คู่มือสั้นๆ ใช้งานได้จริงในแต่ละหัวข้อ เริ่มจาก <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS</a> และ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authorization</a></li>
 <li><a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">Cheat sheet จัดตามหมวด Top 10</a> (จัดตามฉบับปี 2021)</li>
 </ul>
-<h2>Mozilla และเบราว์เซอร์</h2>
+<h2 class="h-ref">Mozilla และเบราว์เซอร์</h2>
 <ul>
 <li><a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a>: เช็กลิสต์เบื้องหลังหัวข้อ 12 (TLS, คุกกี้, CSP, SRI, header)</li>
 <li><a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a> สำหรับการตั้งค่า load balancer และ proxy ของเรา</li>
 <li><a href="https://developer.mozilla.org/en-US/observatory">MDN HTTP Observatory</a>: สแกน header ของเว็บเราและได้เกรด</li>
 </ul>
-<h2>มาตรฐานและข้อมูล</h2>
+<h2 class="h-ref">มาตรฐานและข้อมูล</h2>
 <ul>
 <li><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B</a>: รหัสผ่านและการยืนยันตัวตน</li>
 <li><a href="https://osv.dev/">OSV.dev</a>: ฐานข้อมูลช่องโหว่แบบเปิดที่ครอบคลุมทุก ecosystem</li>
 </ul>
-<h2>ฝึกปฏิบัติ</h2>
+<h2 class="h-try">ฝึกปฏิบัติ</h2>
 <ul>
 <li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a>: แล็บลงมือทำฟรีสำหรับการโจมตีเกือบทุกแบบในคู่มือนี้</li>
 <li>OWASP Juice Shop: แอปที่จงใจให้มีช่องโหว่ เอาไว้ลองโจมตีในเครื่อง</li>
 <li>รัน <code>bin/brakeman</code> และ <code>bundle exec bundler-audit check --update</code> กับแอปของเรา และแก้สัปดาห์ละหนึ่งรายการ</li>
 </ul>
-<h2>ทดสอบความรู้</h2>
+<h2 class="h-try">ทดสอบความรู้</h2>
 <p>อ่านจบแล้ว? ลองทำ <a href="q1-developer-survey.html">แบบทดสอบนักพัฒนา</a> และแชร์ <a href="q2-awareness-survey.html">แบบสำรวจความตระหนักรู้</a> ให้เพื่อนที่ไม่ใช่สายเทคนิค</p>
 </div>
 
@@ -97,7 +97,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 

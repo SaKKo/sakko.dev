@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="15-environmental-security">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · ความปลอดภัยของสภาพแวดล้อม</h1>
 <p class="lede">การเสริมความแข็งแรงเซิร์ฟเวอร์เป็นงานเฉพาะ แต่นักพัฒนาทุกคนรับผิดชอบส่วนหนึ่ง: secret ที่แอปใช้ ต้องไม่ไปอยู่ในที่ที่ผู้โจมตีอ่านได้</p>
-<h2>อะไรนับเป็น secret</h2>
+<h2 class="h-ref">อะไรนับเป็น secret</h2>
 <ul>
 <li>URL และรหัสผ่านของฐานข้อมูล</li>
 <li>คีย์ลงนามของแอป (<code>secret_key_base</code>) ใครได้ไปก็ปลอม session ได้ทุกคน</li>
@@ -67,7 +67,7 @@
 <li>OAuth client secret, secret สำหรับลงนาม webhook, คีย์ส่วนตัวของ TLS/SSH</li>
 </ul>
 <p>รั่วจากที่ไหน: Git commit, Docker image, log, แชต, bundle ฝั่งหน้าเว็บ</p>
-<h2>สามวิธีในการจัดการ secret</h2>
+<h2 class="h-fix">สามวิธีในการจัดการ secret</h2>
 <div class="tabs"><div role="tablist"><button role="tab">1 · environment variable</button><button role="tab">2 · ไฟล์เข้ารหัสใน repo</button><button role="tab">3 · secret manager</button></div>
 <div role="tabpanel">
 <p>secret มาจาก environment variable ที่แพลตฟอร์มตั้งให้ ในเครื่องใช้ไฟล์ <code>.env</code> ที่อยู่ใน gitignore</p>
@@ -97,7 +97,7 @@ secret_key_base: 9f1c0e7d2a…</textarea></div>
 <div class="box"><p class="cap">เซิร์ฟเวอร์บูต</p><div class="row"><button class="btn" id="cr-dec" type="button">ถอดรหัสด้วย master.key</button><button class="btn red" id="cr-bad" type="button">ถอดรหัสด้วยคีย์ผิด</button></div><div class="out" id="cr-dout" style="margin-top:8px"></div></div>
 </div>
 </div></div>
-<h2>การอ่าน secret ในโค้ด</h2>
+<h2 class="h-fix">การอ่าน secret ในโค้ด</h2>
 <p>โหลด secret ตอนเริ่มทำงาน และ <b>ให้แอปพังถ้าขาด</b> ค่าสำรองเงียบๆ อย่าง <code>"changeme"</code> คือเหตุที่แอปไปลงนาม session ด้วยคีย์ที่คนรู้</p>
 <div class="code">
 <pre data-lang="rails"><span class="c"># bin/rails credentials:edit --environment production</span>
@@ -123,12 +123,12 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 <span class="bad">// never: process.env.SESSION_SECRET || "changeme"</span></pre>
 </div>
 <div class="rp partial"><code>credentials.some_key</code> คืน <code>nil</code> แบบเงียบๆ ให้ใช้ <code>credentials.some_key!</code> เพื่อให้แอปหยุดบูตถ้าขาด secret</div>
-<h2>commit ได้อย่างปลอดภัยไหม?</h2>
+<h2 class="h-fix">commit ได้อย่างปลอดภัยไหม?</h2>
 <div class="demo"><header><b>ควิซ: แยกประเภทไฟล์</b><span>กด commit หรือ ignore สำหรับแต่ละไฟล์</span></header><div class="body">
 <div class="tablewrap"><table id="gi-tbl"></table></div>
 <div class="out" id="gi-score" style="margin-top:10px"></div>
 </div></div>
-<h2>ถ้า secret รั่ว</h2>
+<h2 class="h-alert">ถ้า secret รั่ว</h2>
 <p>ลบ commit ไม่ช่วย บอทเก็บคีย์ไปภายในไม่กี่นาที <b>หมุนเวียนคีย์ก่อน</b> แล้วเพิ่มตัวสแกนใน pre-commit และ CI</p>
 <div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="คีย์ที่รั่ว นาทีต่อนาที"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "คีย์จริงหลุดเข้าไปใน commit สาธารณะโดยบังเอิญ"}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "บอทสแกน public event stream ของ GitHub ตลอดเวลา คีย์คลาวด์และคีย์ชำระเงินที่รั่วเคยถูกนำไปใช้ภายในไม่กี่นาที"}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "คีย์ถูกใช้ก่อนที่ใครจะสังเกต"}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "การลบ commit ให้ความรู้สึกว่าแก้แล้ว…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…แต่ clone, fork, cache และบอทมีมันไปแล้ว"}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>การหมุนเวียนคีย์คือทางแก้จริงทางเดียว<\/b> จากนั้นเพิ่มตัวสแกน secret ใน pre-commit และ GitHub push protection"}]</script></div>
 <div class="demo"><header><b>sim: ตัวสแกน secret</b><span>วาง diff หรือไฟล์ config</span></header><div class="body">
@@ -146,7 +146,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 let key, ct = null, iv;

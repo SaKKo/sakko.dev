@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="09-mass-assignment-and-authorization">
@@ -60,7 +60,7 @@
 <h1>09 · Mass Assignment และ Authorization</h1>
 <p class="lede">Broken access control คือความเสี่ยงอันดับ 1 ของเว็บ ทุก request ต้องตอบสองคำถาม: ผู้ใช้นี้ตั้งค่าฟิลด์ไหนได้ และทำอะไรกับเรคคอร์ดไหนได้?</p>
 <div class="toc"><b>ในหน้านี้</b><ol><li><a href="#mass">Mass assignment</a></li><li><a href="#authz">Authorization: ระดับ object และระดับฟังก์ชัน</a></li><li><a href="#design">ออกแบบ authorization ให้แข็งแรง</a></li></ol></div>
-<h2 id="mass">9.1 Mass assignment</h2>
+<h2 class="h-danger" id="mass">9.1 Mass assignment</h2>
 <p>เขียน <code>User.update(params[:user])</code> แล้วคัดลอกทั้งฟอร์มลงโมเดลมันง่าย แต่ผู้โจมตีเป็นคนเขียนฟอร์มนั้น เขาแค่เพิ่ม <code>role: "admin"</code> เข้าไป</p>
 <p>เรื่องนี้เกิดกับ GitHub ในปี 2012 และเป็นเหตุผลที่ Rails มี strong parameters</p>
 <div class="anim" data-actors="Attacker|Rails controller|users table" data-title="Mass assignment"><script type="application/json">[{"f": 0, "t": 1, "l": "PATCH /profile {name: \"Eve\", role: \"admin\"}", "k": "a", "c": "ฟอร์มโปรไฟล์มีแค่ฟิลด์ชื่อ แต่ผู้โจมตีเพิ่ม <code>role<\/code> ลงใน request ด้วย dev tools หรือ curl"}, {"n": 1, "l": "current_user.update(params[:user].permit!)", "k": "a", "c": "controller คัดลอกทุก attribute ที่ส่งมาลงโมเดล"}, {"f": 1, "t": 2, "l": "UPDATE users SET name='Eve', role='admin'", "k": "a", "c": "<b>ยกระดับสิทธิ์<\/b> ผ่านฟอร์มธรรมดา"}, {"n": 1, "l": "params.expect(user: [:name])", "k": "k", "c": "เมื่อมี allowlist ชัดเจน เหลือแค่ <code>name<\/code> ส่วน <code>role<\/code> ถูกทิ้ง (และบันทึก log)"}, {"f": 1, "t": 2, "l": "UPDATE users SET name='Eve'", "c": "บทบาทยังคงเหมือนเดิม"}]</script></div>
@@ -124,7 +124,7 @@ class OrderPolicy &lt; ApplicationPolicy
   end
 end</pre>
 </div>
-<h2 id="design">9.3 ออกแบบ authorization ให้แข็งแรง</h2>
+<h2 class="h-fix" id="design">9.3 ออกแบบ authorization ให้แข็งแรง</h2>
 <ul>
 <li><b>ปฏิเสธเป็นค่าเริ่มต้น</b> ไม่มีกฎ ก็ไม่ได้สิทธิ์</li>
 <li><b>ตรวจที่เซิร์ฟเวอร์ทุกครั้ง</b> การซ่อนปุ่มไม่ใช่ความปลอดภัย</li>
@@ -139,7 +139,7 @@ end</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 function ma() {

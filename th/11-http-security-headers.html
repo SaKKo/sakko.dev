@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="11-http-security-headers">
@@ -61,7 +61,7 @@
 <p class="lede">header ไม่กี่บรรทัดบอกเบราว์เซอร์ว่าต้องเข้มงวดกับหน้าเราแค่ไหน ไม่มีต้นทุน แต่กันการโจมตีได้ทั้งหมวด</p>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#defaults">header พื้นฐาน</a></li><li><a href="#hsts">Strict-Transport-Security</a></li><li><a href="#csp">Content-Security-Policy</a></li><li><a href="#perm">Permissions-Policy</a></li><li><a href="#cors">CORS</a></li><li><a href="#setup">การตั้งค่าใน stack ของคุณ</a></li></ol></div>
-<h2 id="defaults">11.1 header พื้นฐาน</h2>
+<h2 class="h-fix" id="defaults">11.1 header พื้นฐาน</h2>
 <p>Rails ส่งส่วนใหญ่ให้ฟรี ลองเปิดปิดแต่ละตัวเพื่อดูว่ามันกันอะไร:</p>
 <div class="demo"><header><b>sim: ตัวตรวจ response header</b><span>เปิด/ปิด header แล้วอ่านผลที่ตามมา</span></header><div class="body">
 <div class="grid2">
@@ -198,7 +198,7 @@ app.use("/api", cors({
   maxAge: 600,
 }));</pre>
 </div>
-<h2 id="setup">11.6 การตั้งค่าใน stack ของคุณ</h2>
+<h2 class="h-fix" id="setup">11.6 การตั้งค่าใน stack ของคุณ</h2>
 <div class="code">
 <pre data-lang="rails"><span class="c"># defaults already sent (config.action_dispatch.default_headers);</span>
 <span class="c"># tighten one:</span>
@@ -235,7 +235,7 @@ app.use((req, res, next) =&gt; {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 // 9.1 header inspector

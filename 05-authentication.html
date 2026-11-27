@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="05-authentication">
@@ -60,7 +60,7 @@
 <h1>05 · Authentication</h1>
 <p class="lede">Authentication asks one thing: are you really you? Get it right and a stolen database is useless, login leaks nothing, and password reset isn't a back door.</p>
 <div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) gives you hashed passwords, DB-backed sessions, rate-limited login and safe reset links. You still add: minimum length, breached-password checks, MFA.</div>
-<h2>5.1 Never store the password itself</h2>
+<h2 class="h-fix">5.1 Never store the password itself</h2>
 <p>Databases leak. When they do, plain passwords leak too, and people reuse them everywhere. So we store a <b>hash</b>: a one-way scramble. At login, hash what they typed and compare.</p>
 <p>But not just any hash. MD5 and SHA-256 are <em>fast</em>, so a GPU guesses billions per second. Password hashes are deliberately <em>slow</em> and <em>salted</em>:</p>
 <ul>
@@ -103,7 +103,7 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 <div class="out" id="polout" style="margin-top:10px"></div>
 </div></div>
 <div class="rp partial"><code>has_secure_password</code> gives you bcrypt and rejects passwords over 72 bytes. You add <code>validates :password, length: { minimum: 12 }</code>, and maybe the <code>pwned</code> gem.</div>
-<h2>5.2 Logging in without leaking information</h2>
+<h2 class="h-fix">5.2 Logging in without leaking information</h2>
 <p>Never say <i>which</i> part was wrong. "No account with that email" tells an attacker who your users are. One message for every failure.</p>
 <p>Timing leaks too: if unknown emails answer instantly and wrong passwords take 200 ms, the clock gives it away.</p>
 <div class="demo"><header><b>sim: user enumeration</b><span>you are the attacker</span></header><div class="body">
@@ -175,7 +175,7 @@ end</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 const hex = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");

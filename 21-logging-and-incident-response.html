@@ -9,8 +9,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=84b7be09b0">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="21-logging-and-incident-response">
@@ -59,7 +59,7 @@
 <p class="prompt">guest@websec ~ % <b>man 21-logging-and-incident-response</b></p>
 <h1>21 · Logging, Alerting and Incident Response</h1>
 <p class="lede">Every defense eventually fails somewhere. What matters is how fast you notice and how well you respond.</p>
-<h2>21.1 What to log</h2>
+<h2 class="h-fix">21.1 What to log</h2>
 <p>Log security events with <b>who</b>, <b>what</b>, <b>when</b>, <b>from where</b> and <b>result</b>.</p>
 <div class="grid2">
 <div class="box"><p class="cap g">log these</p><ul style="margin:0">
@@ -81,22 +81,22 @@ SecurityLog.event("login.failure", email_hash: Digest::SHA256.hexdigest(email.do
 SecurityLog.event("authz.denied", policy: "OrderPolicy#refund?", order_id: order.id)
 SecurityLog.event("admin.role_changed", target_id: user.id, from: "member", to: "admin")</pre>
 </div>
-<h2>21.2 Log injection</h2>
+<h2 class="h-danger">21.2 Log injection</h2>
 <p>A newline in user input can fake a whole log line, like "admin logged in". Log as JSON and the input stays in its box.</p>
 <div class="demo"><header><b>sim: forging a log line</b><span>username typed at login</span></header><div class="body">
 <label for="li-in">username (\n = newline)</label><input id="li-in" type="text" value="eve\n2026-11-14T22:58:04Z INFO login.success user=admin ip=10.0.0.5"/>
 <div class="grid2" style="margin-top:10px"><div class="box"><p class="cap r">logger.info "login.failure user=#{username}"</p><div class="out" id="li-a"></div></div><div class="box"><p class="cap g">structured JSON log</p><div class="out" id="li-b"></div></div></div>
 </div></div>
-<h2>21.3 Alerting: logs nobody reads don't count</h2>
+<h2 class="h-alert">21.3 Alerting: logs nobody reads don't count</h2>
 <p>Breaches often sit in the logs for months, unseen. Turn the key signals into alerts someone owns: failed-login spikes, new admins, big exports. Keep them few or people tune them out.</p>
 <div class="demo"><header><b>sim: tune an alert</b><span>failed logins per minute, last hour</span></header><div class="body">
 <div class="row"><label for="al-th">alert when failed logins/min &gt;</label><input id="al-th" max="120" min="5" style="flex:1;min-width:60px;accent-color:var(--fg)" type="range" value="40"/><b id="al-thv"></b></div>
 <canvas height="160" id="al-cv" style="width:100%;height:160px;border:1px solid var(--faint);margin-top:8px" width="900"></canvas>
 <div class="out" id="al-out" style="margin-top:8px"></div>
 </div></div>
-<h2>21.4 Protecting the logs themselves</h2>
+<h2 class="h-fix">21.4 Protecting the logs themselves</h2>
 <ul><li>Ship logs off the app servers to a central system (attackers delete local logs).</li><li>Restrict who can read them; they contain personal data.</li><li>Make them append-only or tamper-evident where it matters (audit trails).</li></ul>
-<h2>21.5 Incident response</h2>
+<h2 class="h-alert">21.5 Incident response</h2>
 <p>Steps: <b>detect</b>, <b>analyze</b>, <b>contain</b>, <b>fix</b>, <b>recover</b>, <b>learn</b>. Write a one-page runbook now: who to call, how to rotate secrets, how to log everyone out. Under Thailand's PDPA (and the EU's GDPR) you have 72 hours from discovering a personal-data breach to notify the regulator, unless it's unlikely to harm anyone. High-risk breaches must also be reported to the people affected.</p>
 <div class="anim" data-actors="Alerting|On-call dev|App &amp; infra|Team / legal" data-title="An incident, handled well"><script type="application/json">[{"f": 0, "t": 1, "l": "ALERT: 40× normal 403s on /api/invoices from 3 IPs", "c": "<b>Detect.<\/b> An alert with an owner fires at 02:14."}, {"n": 1, "l": "logs: one account enumerating invoice IDs", "c": "<b>Analyze.<\/b> Request ids and structured logs show an IDOR attempt; some requests got 200."}, {"f": 1, "t": 2, "l": "block IPs, disable account, revoke its sessions", "k": "k", "c": "<b>Contain<\/b> first: stop the bleeding before fixing root causes."}, {"f": 1, "t": 3, "l": "open incident channel, notify lead + legal", "c": "Escalate early. Legal decides on notification duties; the clock may already be running."}, {"f": 1, "t": 2, "l": "deploy fix: scope Invoice lookups to account", "k": "k", "c": "<b>Eradicate.<\/b> Patch the bug and look for the same pattern elsewhere."}, {"f": 2, "t": 1, "l": "logs: 212 invoices exposed, list of affected customers", "c": "<b>Recover.<\/b> Logs tell you exactly what was accessed: without them you'd have to assume everything."}, {"n": 3, "l": "blameless post-mortem → new tests + alert", "c": "<b>Learn.<\/b> Add authorization tests, keep the alert, update the runbook."}]</script></div>
 <div class="demo"><header><b>drill: put the response in order</b><span>click the steps in the order you'd do them</span></header><div class="body">
@@ -110,7 +110,7 @@ SecurityLog.event("admin.role_changed", target_id: user.id, from: "member", to: 
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3825cbbd72"></script>
+<script src="assets/site.js?v=534952a2d5"></script>
 <script>
 
 function li() {
@@ -125,8 +125,8 @@ function al() {
   const th = +$("#al-th").value; $("#al-thv").textContent = th;
   const cv = $("#al-cv"), c = cv.getContext("2d"), W = cv.width, H = cv.height, max = 130;
   c.clearRect(0, 0, W, H); const bw = W / series.length;
-  series.forEach((v, i) => { c.fillStyle = v > th ? "#E50000" : "#1C9A10"; const h = v / max * (H - 10); c.fillRect(i * bw + 2, H - h, bw - 4, h); });
-  c.strokeStyle = "#E5E500"; c.setLineDash([6, 4]); c.beginPath(); const y = H - th / max * (H - 10); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); c.setLineDash([]);
+  series.forEach((v, i) => { c.fillStyle = v > th ? "#c42b1c" : "#16794a"; const h = v / max * (H - 10); c.fillRect(i * bw + 2, H - h, bw - 4, h); });
+  c.strokeStyle = "#8f5d00"; c.setLineDash([6, 4]); c.beginPath(); const y = H - th / max * (H - 10); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); c.setLineDash([]);
   const fired = series.map((v, i) => [v, i]).filter(([v]) => v > th), attack = fired.filter(([, i]) => i > 38 && i < 47).length, noise = fired.length - attack;
   $("#al-out").innerHTML = `alerts fired: ${fired.length} · attack minutes caught: ${attack}/8 · false alarms: ${noise}\n` + (attack === 0 ? '<span class="r">threshold too high: the credential-stuffing burst went unnoticed</span>' : noise > 5 ? '<span class="y">too noisy: on-call will start ignoring this alert</span>' : '<span class="g">good balance: the attack pages someone, normal traffic doesn\'t</span>');
 }

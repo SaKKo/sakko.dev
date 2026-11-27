@@ -9,8 +9,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="../assets/site.css?v=9ae1fedbc4">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=84b7be09b0">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="r07-controller-callbacks">
@@ -41,7 +41,7 @@
 <p class="prompt">guest@websec ~ % <b>man r07-controller-callbacks</b></p>
 <h1>Controller Callback</h1>
 <p class="lede">controller callback ("filter") รันโค้ดก่อน หลัง หรือครอบ action นี่คือวิธีที่ base controller ของเราบังคับ login และตรวจสิทธิ์ในทุก endpoint โดยที่แต่ละ endpoint ไม่ต้องเขียนเอง</p>
-<h2>callback ที่มี</h2><div class="tablewrap"><table><thead><tr><th>callback</th><th>ทำงาน</th><th>ใช้ทำอะไร</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>ก่อน action และหยุด chain ได้</td><td>auth, ตรวจสิทธิ์, โหลด record</td></tr><tr><td><code>after_action</code></td><td>หลัง action เฉพาะเมื่อจบปกติ</td><td>header ของ response, metrics</td></tr><tr><td><code>around_action</code></td><td>ครอบ action ต้อง <code>yield</code></td><td>จับเวลา, transaction, ตั้งค่า context</td></tr><tr><td><code>skip_before_action</code></td><td>ลบ callback ที่สืบทอดมา</td><td>action สาธารณะใน controller ที่ต้อง login</td></tr><tr><td><code>prepend_before_action</code></td><td>เพิ่มไว้หน้าสุดของ chain</td><td>ต้องทำงานก่อน callback ที่สืบทอดมา</td></tr><tr><td><code>rescue_from</code></td><td>เมื่อมี exception หลุดออกจากส่วนใดข้างบน</td><td>แปลง exception เป็น JSON</td></tr></tbody></table></div><p>option ที่ใช้ได้กับทุกตัว: <code>only:</code>, <code>except:</code>, <code>if:</code>, <code>unless:</code> ลำดับคือ callback ของ class แม่ก่อน แล้วตามด้วยของ class ลูก ตามลำดับที่ประกาศ</p><h2>chain ของ admin</h2><div class="code" data-label="ruby · app/controllers/api/v1/admin/app_controller.rb"><pre>class Api::V1::Admin::AppController &lt; Api::V1::AppController
+<h2 class="h-ref">callback ที่มี</h2><div class="tablewrap"><table><thead><tr><th>callback</th><th>ทำงาน</th><th>ใช้ทำอะไร</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>ก่อน action และหยุด chain ได้</td><td>auth, ตรวจสิทธิ์, โหลด record</td></tr><tr><td><code>after_action</code></td><td>หลัง action เฉพาะเมื่อจบปกติ</td><td>header ของ response, metrics</td></tr><tr><td><code>around_action</code></td><td>ครอบ action ต้อง <code>yield</code></td><td>จับเวลา, transaction, ตั้งค่า context</td></tr><tr><td><code>skip_before_action</code></td><td>ลบ callback ที่สืบทอดมา</td><td>action สาธารณะใน controller ที่ต้อง login</td></tr><tr><td><code>prepend_before_action</code></td><td>เพิ่มไว้หน้าสุดของ chain</td><td>ต้องทำงานก่อน callback ที่สืบทอดมา</td></tr><tr><td><code>rescue_from</code></td><td>เมื่อมี exception หลุดออกจากส่วนใดข้างบน</td><td>แปลง exception เป็น JSON</td></tr></tbody></table></div><p>option ที่ใช้ได้กับทุกตัว: <code>only:</code>, <code>except:</code>, <code>if:</code>, <code>unless:</code> ลำดับคือ callback ของ class แม่ก่อน แล้วตามด้วยของ class ลูก ตามลำดับที่ประกาศ</p><h2>chain ของ admin</h2><div class="code" data-label="ruby · app/controllers/api/v1/admin/app_controller.rb"><pre>class Api::V1::Admin::AppController &lt; Api::V1::AppController
   before_action :verify_x_requested_with      <span class="c"># 1. CSRF guard for cookie auth</span>
   before_action :set_current_user             <span class="c"># 2. who is calling?</span>
   before_action :set_paper_trail_whodunnit    <span class="c"># 3. audit: who changed it</span>
@@ -118,7 +118,7 @@ end</pre></div><div class="quiz" data-a="0"><p><code>Api::V1::Admin::AppControll
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) เฉพาะส่วนที่ใช้กับแอปแบบ API-only และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงจากโค้ดจริงเพื่อใช้สอน</footer>
 </div>
-<script src="../assets/site.js?v=3825cbbd72"></script>
+<script src="../assets/site.js?v=534952a2d5"></script>
 <script>
 
 
