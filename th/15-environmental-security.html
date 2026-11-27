@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="15-environmental-security">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/15-environmental-security/th — zsh — 100×40</span>
     <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../15-environmental-security.html" data-setlang="en">EN</a><a href="15-environmental-security.html" aria-current="true" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
@@ -147,39 +148,6 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
 <script src="../assets/site.js?v=534952a2d5"></script>
-<script>
-
-let key, ct = null, iv;
-const b64 = u8 => btoa(String.fromCharCode(...u8));
-async function newKey() { key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]); const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key)); $("#cr-key").textContent = Array.from(raw).map(x => x.toString(16).padStart(2, "0")).join(""); ct = null; $("#cr-ct").textContent = "(not encrypted yet)"; $("#cr-dout").textContent = ""; }
-$("#cr-enc").onclick = async () => { iv = crypto.getRandomValues(new Uint8Array(12)); ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode($("#cr-plain").value))); $("#cr-ct").innerHTML = `${b64(ct)}--${b64(iv)}\n<span class="g">✓ safe to commit: unreadable without master.key</span>`; };
-$("#cr-dec").onclick = async () => { if (!ct) return $("#cr-dout").textContent = "encrypt first"; const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct); $("#cr-dout").innerHTML = '<span class="g">decrypted in memory:</span>\n' + esc(new TextDecoder().decode(pt)); };
-$("#cr-bad").onclick = async () => { if (!ct) return $("#cr-dout").textContent = "encrypt first"; const k2 = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["decrypt"]); try { await crypto.subtle.decrypt({ name: "AES-GCM", iv }, k2, ct); } catch (e) { $("#cr-dout").innerHTML = '<span class="r">OperationError: authentication tag mismatch</span>\nGCM detects the wrong key (and any tampering). App refuses to boot.'; } };
-$("#cr-rekey").onclick = newKey; newKey().then(() => $("#cr-enc").click());
-
-const files = [
-  [".env", "ignore", "real secrets for local dev"], [".env.example", "commit", "placeholders only, documents what's needed"],
-  ["config/credentials.yml.enc", "commit", "encrypted; useless without the key"], ["config/master.key", "ignore", "decrypts everything"],
-  ["secrets.sops.yaml", "commit", "SOPS-encrypted values"], ["docker-compose.yml with POSTGRES_PASSWORD=prod-pass", "ignore", "move the value to an env file or secret"],
-  ["id_ed25519", "ignore", "private SSH key"], ["package-lock.json / poetry.lock", "commit", "lockfiles pin dependency versions (section 12)"],
-  ["firebase-adminsdk-xyz.json", "ignore", "service-account private key"], ["public/config.js with STRIPE_PUBLISHABLE_KEY", "commit", "publishable keys are meant to be public; secret keys are not"]];
-const answers = {};
-function gi() {
-  $("#gi-tbl").innerHTML = "<tr><th>file</th><th>your call</th><th>why</th></tr>" + files.map((f, i) => { const a = answers[i]; return `<tr><td><code>${esc(f[0])}</code></td><td><button class="btn${a === "commit" ? " on" : ""}" data-gi="${i}" data-v="commit" type="button">commit</button> <button class="btn${a === "ignore" ? " on" : ""}" data-gi="${i}" data-v="ignore" type="button">.gitignore</button></td><td>${a ? (a === f[1] ? '<span class="g">✓ </span>' : '<span class="r">✗ </span>') + esc(f[2]) : '<span class="d">?</span>'}</td></tr>`; }).join("");
-  $$("[data-gi]").forEach(b => b.onclick = () => { answers[b.dataset.gi] = b.dataset.v; gi(); });
-  const n = Object.keys(answers).length, right = Object.entries(answers).filter(([i, a]) => files[i][1] === a).length;
-  $("#gi-score").innerHTML = `${right}/${files.length} correct${n < files.length ? ` · ${files.length - n} left` : right === files.length ? ' · <span class="g">perfect</span>' : ""}`;
-}
-gi();
-
-const rules = [["Stripe live secret key", /sk_live_[0-9A-Za-z]{16,}/g], ["AWS access key ID", /\bAKIA[0-9A-Z]{16}\b/g], ["GitHub personal access token", /\bghp_[0-9A-Za-z]{36}\b/g], ["private key block", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g], ["password in connection URL", /[a-z]+:\/\/[^\s:\/]+:[^\s@]+@/gi], ["generic secret assignment", /\b(secret|password|passwd|api_?key|token)\s*[:=]\s*["']?[^\s"']{8,}/gi], ["Slack token", /\bxox[baprs]-[0-9A-Za-z-]{10,}/g]];
-function sc() {
-  const lines = $("#sc-in").value.split("\n"), hits = [];
-  lines.forEach((l, i) => rules.forEach(([n, re]) => { re.lastIndex = 0; if (re.test(l)) hits.push(`<span class="r">line ${i + 1}: ${n}</span>  ${esc(l.slice(0, 60))}${l.length > 60 ? "…" : ""}`); }));
-  $("#sc-out").innerHTML = hits.length ? hits.join("\n") + `\n\n<span class="y">${hits.length} finding(s): commit blocked</span>` : '<span class="g">no secrets detected</span>';
-}
-$("#sc-in").addEventListener("input", sc); sc();
-
-</script>
+<script src="../assets/pages/15-environmental-security.js?v=344f3c2bcb"></script>
 </body>
 </html>

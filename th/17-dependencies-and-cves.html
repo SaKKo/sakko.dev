@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/17-dependencies-and-cves/th — zsh — 100×40</span>
     <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../17-dependencies-and-cves.html" data-setlang="en">EN</a><a href="17-dependencies-and-cves.html" aria-current="true" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
@@ -107,40 +108,6 @@
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
 <script src="../assets/site.js?v=534952a2d5"></script>
-<script>
-
-const init = () => ({ express: "4.18.2", "body-parser": "1.20.1", qs: "6.11.0", jsonwebtoken: "9.0.0", mongoose: "7.6.0", axios: "1.5.0" });
-let v = init(), audited = false;
-function tree() {
-  const vuln = v.qs === "6.11.0";
-  const q = n => vuln && n === "qs" ? `<span class="r">qs@${v.qs}  ← CVE (prototype pollution, high)</span>` : `${n}@${v[n]}`;
-  $("#dp-tree").innerHTML = `my-app\n├── express@${v.express}\n│   └── body-parser@${v["body-parser"]}\n│       └── ${q("qs")}\n├── jsonwebtoken@${v.jsonwebtoken}\n├── mongoose@${v.mongoose}\n└── axios@${v.axios}`;
-}
-$("#dp-audit").onclick = () => { audited = true; $("#dp-out").innerHTML = v.qs === "6.11.0" ? '<span class="r">1 high severity vulnerability</span>\n  qs  &lt;6.11.1  prototype pollution\n  path: express › body-parser › qs\n  fix available: qs@6.11.2 (within body-parser\'s range ^6.11.0)' : '<span class="g">found 0 vulnerabilities</span>'; };
-$("#dp-cons").onclick = () => { v.qs = "6.11.2"; tree(); $("#dp-out").innerHTML = '$ npm update qs\nchanged 1 package\n  qs 6.11.0 → 6.11.2\n\n<span class="g">tests pass · diff is one line in the lockfile · deploy now</span>'; };
-$("#dp-all").onclick = () => { v = { express: "5.1.0", "body-parser": "2.2.0", qs: "6.14.0", jsonwebtoken: "9.0.2", mongoose: "8.15.0", axios: "1.10.0" }; tree(); $("#dp-out").innerHTML = '$ npm install express@latest mongoose@latest … (everything)\nchanged 214 packages\n  express 4 → 5 (major: removed app.del, changed path matching)\n  mongoose 7 → 8 (major: removed callbacks, changed defaults)\n\n<span class="y">CVE fixed, but 37 tests now fail. The security patch is stuck behind a migration.</span>'; };
-$("#dp-reset").onclick = () => { v = init(); tree(); $("#dp-out").textContent = ""; };
-tree();
-
-const versions = ["4.17.14", "4.17.15", "4.17.20", "4.17.21", "4.18.0", "4.19.2", "5.0.0", "0.2.3", "0.2.9", "0.3.0"];
-const cmp = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
-function sat(r, ver) {
-  r = r.trim(); let m;
-  if ((m = r.match(/^\^(\d+)\.(\d+)\.(\d+)$/))) { const [M, mi, p] = m.slice(1).map(Number), lo = `${M}.${mi}.${p}`, hi = M > 0 ? `${M + 1}.0.0` : mi > 0 ? `0.${mi + 1}.0` : `0.0.${p + 1}`; return cmp(ver, lo) >= 0 && cmp(ver, hi) < 0; }
-  if ((m = r.match(/^~(\d+)\.(\d+)\.(\d+)$/))) { const [M, mi, p] = m.slice(1).map(Number); return cmp(ver, `${M}.${mi}.${p}`) >= 0 && cmp(ver, `${M}.${mi + 1}.0`) < 0; }
-  if ((m = r.match(/^>=\s*(\d+\.\d+\.\d+)$/))) return cmp(ver, m[1]) >= 0;
-  if ((m = r.match(/^(\d+\.\d+\.\d+)$/))) return cmp(ver, m[1]) === 0;
-  return null;
-}
-function sv() {
-  const r = $("#sv-in").value, res = versions.map(x => [x, sat(r, x)]);
-  if (res[0][1] === null) { $("#sv-out").innerHTML = '<span class="y">supported forms: ^1.2.3, ~1.2.3, 1.2.3, >=1.2.3</span>'; return; }
-  const note = { "4.17.21": "security fix", "5.0.0": "breaking changes", "0.3.0": "0.x minor = breaking" };
-  $("#sv-out").innerHTML = res.map(([x, ok]) => `${ok ? '<span class="g">[✓]</span>' : '<span class="d">[ ]</span>'} ${x.padEnd(8)}${note[x] ? ' <span class="' + (x === "4.17.21" ? "k" : "y") + '">' + note[x] + "</span>" : ""}`).join("\n") +
-    (sat(r, "4.17.21") === false && sat(r, "4.17.15") ? '\n\n<span class="r">this range can never receive the 4.17.21 security fix. Loosen or bump it.</span>' : "");
-}
-$("#sv-in").addEventListener("input", sv); $$("[data-sv]").forEach(b => b.onclick = () => { $("#sv-in").value = b.dataset.sv; sv(); }); sv();
-
-</script>
+<script src="../assets/pages/17-dependencies-and-cves.js?v=c939d21fd0"></script>
 </body>
 </html>

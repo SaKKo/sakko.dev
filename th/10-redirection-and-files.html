@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="10-redirection-and-files">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/10-redirection-and-files/th — zsh — 100×40</span>
     <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../10-redirection-and-files.html" data-setlang="en">EN</a><a href="10-redirection-and-files.html" aria-current="true" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
@@ -187,56 +188,6 @@ app.get("/download", (req, res) =&gt; {
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
 <script src="../assets/site.js?v=534952a2d5"></script>
-<script>
-
-function browserTarget(v) {
-  try { const u = new URL(v.replace(/\\/g, "/"), "https://bank.test/login"); return u.protocol === "data:" ? "data: document (runs attacker HTML)" : u.href; } catch { return "(invalid)"; }
-}
-function rd() {
-  const v = $("#rd-in").value, dest = browserTarget(v), evil = !/^https:\/\/bank\.test\//.test(dest);
-  const vs = [
-    ["none: redirect(next)", true],
-    ["startsWith('/')", v.startsWith("/")],
-    ["includes('bank.test')", v.includes("bank.test") || v.startsWith("/")],
-    ["URL parse + origin === bank.test", (() => { try { const u = new URL(v, "https://bank.test"); return u.origin === "https://bank.test" && !v.includes("\\"); } catch { return false; } })()]];
-  $("#rd-out").innerHTML = vs.map(([n, ok]) => {
-    const went = ok ? dest : "https://bank.test/ (fallback)";
-    const bad = ok && evil;
-    return `<tr><td>${n}</td><td>${ok ? "allow" : "reject"}</td><td>${bad ? '<span class="r">' + esc(went) + " ✗ phished</span>" : '<span class="g">' + esc(went) + "</span>"}</td></tr>`;
-  }).join("");
-}
-$("#rd-in").addEventListener("input", rd); $$("[data-rd]").forEach(b => b.onclick = () => { $("#rd-in").value = b.dataset.rd; rd(); }); rd();
-
-function fn() {
-  const v = $("#fn-in").value;
-  const a = v.replace(/\.\.\//g, "");
-  const b = v.replace(/[^A-Za-z0-9._-]/g, "_").replace(/^\.+/, "_");
-  const id = crypto.randomUUID ? crypto.randomUUID() : "3f1c9a2e-7b44-4d0e-9c1a-5e2f8b6d0a11";
-  const ext = (v.match(/\.(jpg|jpeg|png|gif|pdf|txt)$/i) || [])[0] || "";
-  const flagA = a.includes("..") ? '\n<span class="r">still contains ../ → traversal</span>' : "";
-  const flagB = /\.php/i.test(b) ? '\n<span class="y">name is safe as a path, but "shell.php" in it shows why you also need 5.3</span>' : "";
-  $("#fn-a").innerHTML = esc(a) + flagA;
-  $("#fn-b").innerHTML = esc(b) + flagB + (b.includes("..") ? "" : '\n<span class="g">no path separators can survive</span>');
-  $("#fn-c").innerHTML = `uploads/${id}${ext.toLowerCase()}\n<span class="d">original_name: ${esc(v)} (stored in DB, shown escaped)</span>`;
-}
-$("#fn-in").addEventListener("input", fn); $$("[data-fn]").forEach(b => b.onclick = () => { $("#fn-in").value = b.dataset.fn; fn(); }); fn();
-
-function resolvePath(base, rel) {
-  const parts = (rel.startsWith("/") ? rel : base + "/" + rel).split("/"), out = [];
-  for (const p of parts) { if (!p || p === ".") continue; if (p === "..") out.pop(); else out.push(p); }
-  return "/" + out.join("/");
-}
-function pt() {
-  const v = $("#pt-in").value, base = "/srv/app/files", naive = resolvePath(base, v);
-  const inside = naive.startsWith(base + "/");
-  const sloppy = naive.startsWith(base);
-  $("#pt-out").innerHTML = `path.join / os.path.join → <span class="${inside ? "g" : "r"}">${esc(naive)}</span>\n\n` +
-    `vulnerable handler: ${inside ? '<span class="g">serves the intended file</span>' : '<span class="r">serves ' + esc(naive) + "!</span>"}\n` +
-    `check startsWith("${base}"): ${sloppy ? (inside ? "allow" : '<span class="r">allow (bug: no trailing slash)</span>') : '<span class="g">reject 404</span>'}\n` +
-    `check startsWith("${base}/"): ${inside ? "allow" : '<span class="g">reject 404</span>'}`;
-}
-$("#pt-in").addEventListener("input", pt); $$("[data-pt]").forEach(b => b.onclick = () => { $("#pt-in").value = b.dataset.pt; pt(); }); pt();
-
-</script>
+<script src="../assets/pages/10-redirection-and-files.js?v=cdd9130bc3"></script>
 </body>
 </html>

@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
 <script src="assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="01-introduction">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/01-introduction — zsh — 100×40</span>
     <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="Language"><a href="01-introduction.html" aria-current="true" data-setlang="en">EN</a><a href="th/01-introduction.html" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">code:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="Web Security Field Guide">~/</a>
@@ -88,21 +89,6 @@
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
 <script src="assets/site.js?v=534952a2d5"></script>
-<script>
-
-const CH = [["Framework defaults", 90], ["Your application code", 55], ["Web server & TLS", 80], ["Database config", 75], ["Dependencies", 40], ["Team habits (secrets, reviews)", 60]];
-$("#chain").innerHTML = CH.map((l, i) => `<div class="row" style="flex-wrap:nowrap"><label for="s${i}" style="flex:0 1 230px;min-width:0">${l[0]}</label><input type="range" id="s${i}" min="0" max="100" value="${l[1]}" style="flex:1;min-width:60px;accent-color:var(--fg)"><span id="v${i}" style="width:3ch;text-align:right"></span></div>`).join("");
-function upd() {
-  const v = CH.map((_, i) => +$("#s" + i).value);
-  v.forEach((x, i) => $("#v" + i).textContent = x);
-  const avg = Math.round(v.reduce((a, b) => a + b) / v.length), mn = Math.min(...v), wi = v.indexOf(mn);
-  $("#avg").textContent = avg + "/100"; $("#min").textContent = mn + "/100";
-  $("#minbar").style.width = mn + "%";
-  $("#minbar").style.background = mn < 40 ? "var(--red)" : mn < 70 ? "var(--yellow)" : "var(--fg)";
-  $("#chain-msg").innerHTML = `Attacker targets: <span class="r">${CH[wi][0]}</span>. ` + (mn < 40 ? "Raising the other layers barely matters until this one is fixed." : mn < 70 ? "Decent, but this layer is still the obvious entry point." : "No obvious weak spot. Keep it that way by patching and reviewing.");
-}
-$$("#chain input").forEach(i => i.addEventListener("input", upd)); upd();
-
-</script>
+<script src="assets/pages/01-introduction.js?v=2f44588e39"></script>
 </body>
 </html>

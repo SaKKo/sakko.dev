@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="13-ssrf">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/13-ssrf/th — zsh — 100×40</span>
     <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../13-ssrf.html" data-setlang="en">EN</a><a href="13-ssrf.html" aria-current="true" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
@@ -121,46 +122,6 @@ const res = await fetch(url, { agent: useAgent(url), redirect: "manual" });
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
 <script src="../assets/site.js?v=534952a2d5"></script>
-<script>
-
-const dns = { "images.example-cdn.test": ["151.101.1.140"], "internal-admin.corp.test": ["10.0.3.7"], "harmless.evil.test": ["93.184.216.34"], "rebind.evil.test": ["93.184.216.34", "127.0.0.1"] };
-const redirects = { "harmless.evil.test": "http://169.254.169.254/latest/meta-data/iam/" };
-function ipv4Class(ip) {
-  const p = ip.split(".").map(Number); if (p.length !== 4 || p.some(isNaN)) return null;
-  if (p[0] === 127) return "loopback"; if (p[0] === 10 || (p[0] === 172 && p[1] >= 16 && p[1] < 32) || (p[0] === 192 && p[1] === 168)) return "private";
-  if (p[0] === 169 && p[1] === 254) return "link-local (cloud metadata)"; if (p[0] === 0) return "reserved"; return "public";
-}
-function classify(host) {
-  const h = host.replace(/^\[|\]$/g, "");
-  if (h === "::1") return "loopback";
-  const m = h.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i) || h.match(/^::ffff:([0-9a-f]+):([0-9a-f]+)$/i);
-  if (m) { if (m.length === 2) return ipv4Class(m[1]); const a = parseInt(m[1], 16), b = parseInt(m[2], 16); return ipv4Class(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`); }
-  return ipv4Class(h);
-}
-function sf() {
-  const raw = $("#sf-in").value; let u;
-  try { u = new URL(raw); } catch (e) { $("#sf-out").innerHTML = '<tr><td colspan="3"><span class="y">not a valid URL</span></td></tr>'; return; }
-  const host = u.hostname, naiveBlocked = /localhost|127\.0\.0\.1|169\.254\.169\.254/i.test(raw);
-  const ips = classify(host) ? [host] : (dns[host] || ["93.184.216.34"]);
-  const first = classify(ips[0]) || "public", last = ips[ips.length - 1], lastCls = classify(last) || "public";
-  const redirect = redirects[host];
-  const internal = c => c && c !== "public";
-  let reality;
-  if (u.protocol === "file:") reality = '<span class="r">reads a local file from the server</span>';
-  else if (redirect) reality = `<span class="r">302 → ${esc(redirect)} → server fetches cloud metadata</span>`;
-  else if (ips.length > 1) reality = `<span class="r">check sees ${ips[0]} (public); fetch re-resolves to ${last} (${lastCls})</span>`;
-  else reality = internal(first) ? `<span class="r">connects to ${esc(ips[0])} (${first})</span>` : `<span class="g">connects to ${esc(ips[0])} (public)</span>`;
-  const harmful = u.protocol === "file:" || redirect || internal(lastCls) || internal(first);
-  const rows = [
-    ["no check", true],
-    ["string blocklist (localhost, 127.0.0.1, 169.254.169.254)", !naiveBlocked],
-    ["resolve once + block private ranges (still follows redirects, re-resolves)", u.protocol.startsWith("http") && !internal(first)],
-    ["http(s) only + resolve + block ranges + pin IP + no redirects", u.protocol.startsWith("http") && !internal(first) && !internal(lastCls) && !redirect]];
-  $("#sf-out").innerHTML = `<tr><td colspan="3" class="w">parsed host: <code>${esc(host)}</code> → resolves to ${ips.map(i => `<code>${esc(i)}</code> (${classify(i) || "public"})`).join(", then ")}</td></tr>` +
-    rows.map(([n, allow], i) => { const strictBlocksRebind = i === 3; const bad = allow && harmful && !(strictBlocksRebind); return `<tr><td>${n}</td><td>${allow ? "fetch" : "refuse"}</td><td>${!allow ? '<span class="g">blocked</span>' : bad ? reality : (harmful ? '<span class="g">blocked (connects only to the vetted IP)</span>' : '<span class="g">fetches the image</span>')}</td></tr>`; }).join("");
-}
-$("#sf-in").addEventListener("input", sf); $$("[data-sf]").forEach(b => b.onclick = () => { $("#sf-in").value = b.dataset.sf; sf(); }); sf();
-
-</script>
+<script src="../assets/pages/13-ssrf.js?v=64634cb586"></script>
 </body>
 </html>

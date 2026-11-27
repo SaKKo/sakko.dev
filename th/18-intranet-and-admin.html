@@ -10,13 +10,14 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=a44f3a06da">
+<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
 <script src="../assets/consent.js?v=9320b4a322"></script>
 </head>
 <body data-slug="18-intranet-and-admin">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/18-intranet-and-admin/th — zsh — 100×40</span>
     <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../18-intranet-and-admin.html" data-setlang="en">EN</a><a href="18-intranet-and-admin.html" aria-current="true" data-setlang="th">TH</a></span>
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
@@ -130,26 +131,6 @@ app.use(vhost("admin.example.com", admin));            <span class="c">// separa
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
 <script src="../assets/site.js?v=534952a2d5"></script>
-<script>
-
-const opts = [
-  ["rbac", "role-based permissions (agent ≠ superadmin)", 25, "can't create admins or change payouts with an agent's role"],
-  ["sep", "separate admin credentials + security-key MFA", 15, "phished personal password doesn't open the admin"],
-  ["step", "re-auth for dangerous actions", 15, "export / role changes prompt for MFA again"],
-  ["net", "admin only reachable via VPN / IP allowlist", 15, "stolen cookie useless from attacker's network"],
-  ["sub", "admin on its own subdomain", 10, "public-site XSS can't read admin cookies"],
-  ["csp", "strict CSP + escaped templates in admin", 10, "injected ticket script doesn't run"],
-  ["audit", "audit log + alerts on privileged actions", 10, "takeover detected within minutes"]];
-$("#ad-opts").innerHTML = opts.map(o => `<label><input type="checkbox" id="ad-${o[0]}"> ${o[1]}</label>`).join("");
-function ad() {
-  let risk = 100; const on = [], off = [];
-  opts.forEach(o => { if ($("#ad-" + o[0]).checked) { risk -= o[2]; on.push(o[3]); } else off.push(o[1]); });
-  $("#ad-bar").style.width = risk + "%"; $("#ad-bar").style.background = risk > 60 ? "var(--red)" : risk > 25 ? "var(--yellow)" : "var(--fg)";
-  const level = risk > 60 ? '<span class="r">full compromise: data export, new superadmin, payouts redirected</span>' : risk > 25 ? '<span class="y">partial: attacker limited to the agent\'s permissions, some actions blocked</span>' : '<span class="g">contained: little can be done with the stolen session, and you\'ll know about it</span>';
-  $("#ad-out").innerHTML = `${level}\n\n` + on.map(s => '<span class="g">+ ' + s + "</span>").join("\n");
-}
-$$("#ad-opts input").forEach(i => i.addEventListener("change", ad)); ad();
-
-</script>
+<script src="../assets/pages/18-intranet-and-admin.js?v=6ed6f56b7a"></script>
 </body>
 </html>
