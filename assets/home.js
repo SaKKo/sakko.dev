@@ -33,7 +33,7 @@ $$(".card[data-slug]").forEach(c => {
   if (trkCards.length < 3) return;
   const groups = [
     CARDS.filter(c => c.grp !== "survey").map(c => c.slug),
-    ["s01-ubuntu-server-setup", "s02-ubuntu-server-folders"],
+    ["s01-ubuntu-server-setup", "s02-ubuntu-server-folders", "s03-lets-encrypt-ssl", "s04-how-ssl-works"],
     ["r01-rails-api-app", "r02-rails-commands", "r03-migrations", "r04-models", "r05-model-callbacks", "r06-controllers", "r07-controller-callbacks", "r08-where-code-goes", "r09-rest-routes", "r10-testing"]
   ];
   const doneLabel = TH ? "อ่านแล้ว" : "read";

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSL / TLS ทำงานอย่างไร · คู่มือเซิร์ฟเวอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="s04-how-ssl-works">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/s04-how-ssl-works/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../s04-how-ssl-works.html" data-setlang="en">EN</a><a href="s04-how-ssl-works.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#server" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk on" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<span class="grp">| ตั้งค่า:</span>
+<a href="s01-ubuntu-server-setup.html" title="ตั้งค่า Ubuntu Server">s01·ubuntu-server</a>
+<a href="s02-ubuntu-server-folders.html" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a>
+<span class="grp">| ssl:</span>
+<a href="s03-lets-encrypt-ssl.html" title="ขอ SSL Certificate ด้วย Let's Encrypt">s03·lets-encrypt</a>
+<a href="s04-how-ssl-works.html" aria-current="page" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man s04-how-ssl-works</b></p>
+<h1>SSL / TLS ทำงานอย่างไร</h1>
+<p class="lede">เข้าใจภาพรวมของ HTTPS ตั้งแต่กุญแจสาธารณะ กุญแจส่วนตัว ใบรับรอง (Certificate) ผู้ออกใบรับรอง (CA) ไปจนถึงจังหวะจับมือ TLS Handshake — อธิบายด้วยภาพแม่กุญแจและตราประทับในชีวิตประจำวัน <b>ไม่ต้องพึ่งสมการคณิตศาสตร์</b></p>
+<div class="tldr">HTTPS แก้ปัญหา 3 เรื่องพร้อมกันบนเครือข่ายที่ไม่น่าไว้ใจ: <b>ความลับ</b> (ไม่มีใครแอบอ่านข้อมูลออก), <b>ความถูกต้อง</b> (แอบแก้แม้แต่ไบต์เดียวก็จะถูกจับได้ทันที) และ<b>ตัวตนที่แท้จริง</b> (มั่นใจว่ากำลังคุยกับ <code>example.com</code> ตัวจริง ไม่ใช่โจรที่สวมรอย) โดยใช้<b>กุญแจคู่ (Asymmetric) + ใบรับรองจาก CA</b> ตอนเริ่มเชื่อมต่อเพื่อพิสูจน์ตัวจริงและสร้างรหัสลับร่วมกัน แล้วสลับไปใช้<b>กุญแจเดี่ยวชั่วคราว (Symmetric Session Key)</b> ที่เร็วกว่าหลายร้อยเท่าในการรับ-ส่งข้อมูล HTTP ทั้งหมด</div>
+<div class="note"><b>ทำไมคนยังเรียก "SSL" ทั้งที่ใน Nginx เขียนว่า <code>TLSv1.3</code>?</b> โปรโตคอล <b>SSL</b> ดั้งเดิมยุค Netscape เลิกใช้ไปนานมากแล้ว และถูกแทนที่ด้วย <b>TLS</b> (ปัจจุบันใช้เวอร์ชัน 1.2 และ 1.3) แต่คนทำงานยังติดปากคำว่า "SSL Certificate" อยู่ ซึ่งหมายถึงใบรับรอง TLS นั่นเอง หากต้องการดูคำสั่งขอใบรับรองจริงบน Ubuntu ดูได้ที่ <a href="s03-lets-encrypt-ssl.html">บทที่ s03 · ขอ SSL Certificate ด้วย Let's Encrypt</a></div>
+
+<h2 class="h-danger" id="three-problems">1 · ปัญหา 3 ข้อบนสายสัญญาณ (ทำไมแค่เข้ารหัสอย่างเดียวถึงยังไม่พอ)</h2>
+<p>ระหว่างเบราว์เซอร์ของผู้ใช้กับเซิร์ฟเวอร์ Ubuntu ของเรา มีทั้ง Wi-Fi ร้านกาแฟ เราเตอร์ ISP และสายเคเบิลใต้น้ำคั่นอยู่ การส่งผ่าน <code>http://</code> ธรรมดาก็เหมือนส่งโปสการ์ดเปลือยๆ ที่ใครระหว่างทางจะแอบอ่านหรือเอาปากกามาขีดแก้ข้อความก็ได้</p>
+<p>หลายคนเข้าใจว่า HTTPS แปลว่า "เข้ารหัส" อย่างเดียว แต่ความจริง TLS ต้องรับประกันให้ครบ <b>ทั้ง 3 ข้อ</b> มิฉะนั้นผู้โจมตีก็เจาะได้อยู่ดี:</p>
+<div class="tablewrap"><table><thead><tr><th>สิ่งที่รับประกัน</th><th>หน้าที่แบบเข้าใจง่าย</th><th>จะเกิดอะไรขึ้นถ้าขาดข้อนี้ไป</th></tr></thead><tbody>
+<tr><td><b>1. ความลับ (Privacy)</b><br><span class="d" style="font-size:12px">การเข้ารหัสข้อมูล</span></td><td>แปลงข้อความให้อ่านไม่ออกสำหรับทุกคนที่ดักฟังอยู่บน Wi-Fi หรือเราเตอร์</td><td>คนนั่งโต๊ะข้างๆ ดักจับรหัสผ่าน API Key และ <code>Cookie:</code> จากอากาศได้ทันที</td></tr>
+<tr><td><b>2. ความถูกต้อง (Integrity)</b><br><span class="d" style="font-size:12px">ตราประทับกันแก้ไข</span></td><td>แนบตราประทับดิจิทัลไปกับข้อมูลทุกก้อน แอบแก้แม้แต่ 1 บิตก็จะถูกตรวจเจอทันที</td><td>เราเตอร์เถื่อนแอบฉีดโฆษณา/สคริปต์ขโมยข้อมูล หรือแก้เลขบัญชีปลายทางกลางอากาศ</td></tr>
+<tr><td><b>3. ตัวตน (Identity)</b><br><span class="d" style="font-size:12px">การตรวจใบรับรอง</span></td><td>พิสูจน์ว่าปลายทางอีกฝั่งของอุโมงค์คือ <code>api.example.com</code> ตัวจริง</td><td><b>เข้ารหัสส่งให้โจรเองกับมือ!</b> สร้างอุโมงค์ลับที่แน่นหนามาก แต่ปลายอุโมงค์ดันเป็นโน้ตบุ๊กของผู้โจมตี</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="ssl-wire"><header><b>ห้องทดลอง: จำลองคนดักฟัง Wi-Fi &amp; การสวมรอย (MITM)</b><span>ลองสลับโหมดดูผลทั้ง 3 ด้าน</span></header><div class="body">
+<p class="hint">เลือกโหมดการเชื่อมต่อและพฤติกรรมของผู้โจมตีบน Wi-Fi สาธารณะ หรือลองแก้ JSON ที่ส่งออกไป:</p>
+<div style="display:grid;gap:8px;margin-bottom:12px">
+  <div class="row"><span class="d" style="font-size:12.5px;font-weight:700;min-width:9ch">โหมด:</span>
+    <button type="button" class="btn on" data-proto="http">HTTP ธรรมดา</button>
+    <button type="button" class="btn" data-proto="nocert">เข้ารหัส แต่ไม่ตรวจใบรับรอง</button>
+    <button type="button" class="btn" data-proto="tls">HTTPS เต็มรูปแบบ (TLS + CA)</button>
+  </div>
+  <div class="row"><span class="d" style="font-size:12.5px;font-weight:700;min-width:9ch">ผู้โจมตี:</span>
+    <button type="button" class="btn on" data-atk="passive">แอบดักฟังเฉยๆ</button>
+    <button type="button" class="btn" data-atk="tamper">แอบแก้ข้อมูลกลางทาง</button>
+    <button type="button" class="btn" data-atk="impostor">ปลอมเป็นเซิร์ฟเวอร์ (MITM)</button>
+  </div>
+</div>
+<div class="grid2">
+  <div>
+    <label for="wire-body">ข้อมูล JSON ที่เบราว์เซอร์ส่งออก</label>
+    <textarea id="wire-body" rows="3">{"to":"alice","amount":500}</textarea>
+    <p class="cap" style="margin:10px 0 4px">ผลลัพธ์</p>
+    <div class="out" id="wire-res"></div>
+  </div>
+  <div>
+    <p class="cap" style="margin:0 0 6px">สิ่งที่ผู้โจมตีบน Wi-Fi มองเห็นบนสายสัญญาณ</p>
+    <div class="out" id="wire-mid" style="min-height:142px;font-size:12.5px"></div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="h-how" id="two-locks">2 · กุญแจ 2 แบบที่ทำงานคู่กัน: Symmetric กับ Asymmetric</h2>
+<p>เพื่อให้คนแปลกหน้าสองฝั่ง (เบราว์เซอร์ของผู้ใช้ กับเซิร์ฟเวอร์ Ubuntu ของเรา) คุยความลับกันได้ท่ามกลางคนดักฟังทั้งอินเทอร์เน็ต ให้จินตนาการถึง<b>กุญแจ 2 แบบ</b>นี้:</p>
+
+<div class="grid2" style="margin:16px 0">
+  <div class="box">
+    <p class="cap g">1. กุญแจเดี่ยว · Symmetric Key (เหมือนกุญแจบ้าน)</p>
+    <p style="margin:6px 0">ใช้<b>ดอกเดียวกัน</b>ทั้งตอนล็อกและตอนไขเปิดกล่อง</p>
+    <ul style="margin:6px 0">
+      <li><b>จุดเด่น:</b> เร็วมหาศาล ซีพียูยุคใหม่เข้ารหัสข้อมูลระดับกิกะบิตต่อวินาทีได้สบาย</li>
+      <li><b>ปัญหาคอขวด:</b> เราจะส่งสำเนากุญแจบ้านดอกนี้ข้ามห้องที่เต็มไปด้วยโจรไปให้ผู้ใช้หน้าใหม่ได้อย่างไร โดยไม่มีใครแอบปั๊มกุญแจระหว่างทาง?</li>
+    </ul>
+  </div>
+  <div class="box">
+    <p class="cap k">2. กุญแจคู่ · Asymmetric Keys (แม่กุญแจเปิดอ้า + ลูกกุญแจ)</p>
+    <p style="margin:6px 0">สร้างมาเป็น<b>คู่แฝด</b>เสมอ คือ <b>Public Key</b> และ <b>Private Key</b>:</p>
+    <ul style="margin:6px 0">
+      <li><b>Public Key</b> (อยู่ใน <code>fullchain.pem</code>): แจกจ่ายให้ทุกคนบนโลกได้อย่างเปิดเผย เหมือนแม่กุญแจที่ง้างรอให้คนกดล็อก หรือใช้ตรวจลายเซ็น</li>
+      <li><b>Private Key</b> (<code>privkey.pem</code>): เก็บลับไว้ในเซิร์ฟเวอร์เท่านั้น ไม่เคยส่งออกเน็ต มีแค่ตัวมันที่เซ็นชื่อในนามเซิร์ฟเวอร์เราได้</li>
+    </ul>
+  </div>
+</div>
+
+<p><b>TLS ดึงข้อดีของทั้งคู่มาผสมกัน:</b> ใช้<b>กุญแจคู่ (Asymmetric)</b> แค่เสี้ยววินาทีแรกตอนเริ่มทักทาย (<i>Handshake</i>) เพื่อพิสูจน์ว่าเซิร์ฟเวอร์เป็นตัวจริงและตกลงสร้าง<b>กุญแจเดี่ยวชั่วคราว (Symmetric Session Key)</b> ขึ้นมาใหม่ แล้วใช้กุญแจเดี่ยวตัวนั้นคุยข้อมูล HTTP ทั้งหมดด้วยความเร็วสูง</p>
+
+<h3>เกราะพิเศษ: Forward Secrecy (คีย์ชั่วคราวใช้แล้วทิ้ง)</h3>
+<p>ใน TLS 1.3 ไฟล์กุญแจลับ <code>privkey.pem</code> บนเซิร์ฟเวอร์มีหน้าที่แค่ <b>"เซ็นชื่อยืนยันตัวจริง"</b> ตอนเริ่มคุยเท่านั้น ไม่ได้ใช้เข้ารหัสตัวข้อมูลโดยตรง เบราว์เซอร์และเซิร์ฟเวอร์จะสุ่มสร้าง Session Key เฉพาะกิจขึ้นมาใหม่ทุกครั้งและลบทิ้งจาก RAM ทันทีที่ปิดการเชื่อมต่อ ต่อให้ผู้โจมตีอัดแพ็กเก็ตเข้ารหัสวันนี้เก็บไว้ แล้วปีหน้าขโมยไฟล์ <code>privkey.pem</code> ของเราไปได้ <b>ข้อมูลที่อัดไว้ในวันนี้ก็ยังถอดรหัสไม่ออกตลอดกาล</b></p>
+
+<div class="demo" id="ssl-keys"><header><b>สำรวจจังหวะ: กุญแจตัวไหนทำงานในขั้นตอนใด?</b><span>คลิกไล่ดู 4 จังหวะ</span></header><div class="body">
+<div class="row" style="margin-bottom:10px">
+  <button type="button" class="btn on" data-kstage="0">1 · พิสูจน์เซิร์ฟเวอร์</button>
+  <button type="button" class="btn" data-kstage="1">2 · ผสม Session Key</button>
+  <button type="button" class="btn" data-kstage="2">3 · รับ-ส่ง HTTP</button>
+  <button type="button" class="btn" data-kstage="3">4 · ถ้าวันหน้าคีย์รั่ว</button>
+</div>
+<p style="margin:0 0 10px"><b id="ks-badge" style="color:var(--purple)"></b></p>
+<div class="grid3">
+  <div class="box"><p class="cap k">เบราว์เซอร์</p><div id="ks-browser" style="font-size:13.5px"></div></div>
+  <div class="box"><p class="cap y">สิ่งที่วิ่งผ่านสายเน็ต</p><div id="ks-wire" style="font-size:13.5px"></div></div>
+  <div class="box"><p class="cap g">เซิร์ฟเวอร์ Ubuntu</p><div id="ks-server" style="font-size:13.5px"></div></div>
+</div>
+<div class="out" id="ks-why" style="margin-top:10px;min-height:auto"></div>
+</div></div>
+
+<h2 class="h-how" id="certificates">3 · ใบรับรอง (Certificate) และห่วงโซ่ความเชื่อถือ (Chain of Trust)</h2>
+<p>คำถามสำคัญ: ในเมื่อใครๆ (รวมถึงโจรบน Wi-Fi) ก็สร้างคู่ Public / Private Key เองได้ในครึ่งวินาที แล้วเวลาใครสักคนยื่น Public Key มาบอกว่า <i>"สวัสดี ฉันคือ <code>api.example.com</code> นะ"</i> เบราว์เซอร์จะรู้ได้อย่างไรว่าไม่ใช่ตัวปลอม?</p>
+<p>นี่คือหน้าที่ของ <b>SSL/TLS Certificate</b> ซึ่งเปรียบเสมือน <b>"พาสปอร์ตดิจิทัล"</b> ของโดเมน ข้างในระบุข้อมูลสำคัญพร้อมตราประทับปลอมแปลงไม่ได้:</p>
+<ul>
+  <li><b>ออกให้โดเมนใด (SAN):</b> เช่น <code>api.example.com</code> (หรือ <code>example.com</code> + <code>*.example.com</code>)</li>
+  <li><b>Public Key ของโดเมนนั้น:</b> ผูกชื่อโดเมนเข้ากับกุญแจสาธารณะของเครื่องจริง</li>
+  <li><b>วันเริ่มต้น–วันหมดอายุ:</b> เช่น อายุ 90 วันสำหรับ Let's Encrypt</li>
+  <li><b>ลายเซ็นรับรองจาก CA:</b> ประทับรับรองโดย <b>Certificate Authority (CA)</b> ที่ทั่วโลกเชื่อถือ เช่น Let's Encrypt, DigiCert หรือ Cloudflare ซึ่งได้ตรวจความเป็นเจ้าของโดเมนแล้ว (ผ่าน HTTP-01 หรือ DNS-01 ใน <a href="s03-lets-encrypt-ssl.html">บท s03</a>)</li>
+</ul>
+
+<h3>ทำไมต้องต่อกันเป็นโซ่ 3 ชั้น (Root → Intermediate → Leaf)?</h3>
+<p>ระบบปฏิบัติการและเบราว์เซอร์ทุกเครื่องจะฝังรายชื่อ <b>Root CA</b> ที่เชื่อถือได้มาให้ตั้งแต่โรงงานประมาณ 150 ราย (ของ Let's Encrypt ชื่อ <i>ISRG Root X1</i>) เนื่องจากถ้ากุญแจลับของ Root CA หลุด อินเทอร์เน็ตทั้งโลกจะปั่นป่วน กุญแจ Root จึงถูกปิดตายแบบออฟไลน์ในห้องนิรภัย แล้วเซ็นมอบอำนาจให้ <b>Intermediate CA</b> ออกใบรับรองรายวันแทน เวลาเซิร์ฟเวอร์เราส่ง <code>fullchain.pem</code> ให้เบราว์เซอร์ จึงไล่ตรวจย้อนขึ้นไปหา Root ได้ในพริบตา:</p>
+
+<div class="anim" data-actors="Leaf Cert (เว็บเรา)|Intermediate CA (ใน fullchain.pem)|Root CA (ฝังใน OS / เบราว์เซอร์)" data-title="วิธีที่เบราว์เซอร์ไล่ตรวจห่วงโซ่ความเชื่อถือในเสี้ยววินาที"><script type="application/json">[
+  {"n": 0, "l": "Nginx ส่ง Leaf + Intermediate (fullchain.pem)", "c": "เซิร์ฟเวอร์ส่งใบรับรองทั้งสองชั้นมาพร้อมกันตั้งแต่ตอนจับมือ TLS"},
+  {"f": 0, "t": 1, "l": "1. เซ็นรับรองโดย Let's Encrypt E6 จริงไหม?", "k": "k", "c": "เบราว์เซอร์ใช้ Public Key ของ Intermediate E6 ตรวจลายเซ็นบนใบรับรองของ api.example.com"},
+  {"f": 1, "t": 2, "l": "2. แล้ว E6 ถูกเซ็นโดย ISRG Root X1 จริงไหม?", "k": "k", "c": "เบราว์เซอร์ดึง Public Key ของ ISRG Root X1 ที่ฝังอยู่ในเครื่องอยู่แล้วมาตรวจลายเซ็นของ E6"},
+  {"n": 2, "l": "3. Root X1 อยู่ในคลังที่เครื่องเชื่อถือ ✓", "k": "k", "c": "สังเกตว่าเบราว์เซอร์ไม่ต้องยิงเน็ตไปถามเซิร์ฟเวอร์ Let's Encrypt เลย! ตรวจจบในเครื่องตัวเองภายในไม่กี่มิลลิวินาที"}
+]</script></div>
+
+<div class="demo" id="ssl-cert"><header><b>จำลองการตรวจใบรับรอง: ทดสอบ 6 สถานการณ์จริง</b><span>ดูว่าทำไมขึ้นรูปแม่กุญแจ vs หน้าเตือนสีแดง</span></header><div class="body">
+<div class="row" style="gap:6px;margin-bottom:12px">
+  <button type="button" class="btn on" data-csc="0">✓ ปกติสมบูรณ์</button>
+  <button type="button" class="btn" data-csc="1">✗ ผิด subdomain</button>
+  <button type="button" class="btn" data-csc="2">✗ Wildcard ซ้อนจุด</button>
+  <button type="button" class="btn" data-csc="3">✗ เซ็นรับรองตัวเอง</button>
+  <button type="button" class="btn" data-csc="4">✗ หมดอายุ</button>
+  <button type="button" class="btn" data-csc="5">✗ เผลอใช้ cert.pem</button>
+</div>
+<div class="out" id="ci-bar" style="min-height:auto;margin-bottom:10px"></div>
+<div class="grid2">
+  <div>
+    <p class="cap" style="margin:0 0 6px">โซ่ใบรับรองที่เซิร์ฟเวอร์ส่งมา</p>
+    <div class="out" id="ci-chain" style="padding:10px"></div>
+  </div>
+  <div>
+    <p class="cap" style="margin:0 0 6px">รายการตรวจ 4 ข้อของเบราว์เซอร์</p>
+    <div class="out" id="ci-checks" style="font-size:13px"></div>
+  </div>
+</div>
+<div class="out" id="ci-verdict" style="min-height:auto;margin-top:10px"></div>
+</div></div>
+
+<h2 class="h-fix" id="handshake">4 · ภาพรวมครบจบในที่เดียว: จังหวะจับมือ TLS 1.3 Handshake</h2>
+<p>ทุกครั้งที่เข้าเว็บ <code>https://</code> ขั้นตอนทั้งหมดด้านบนจะเกิดและจบลงใน <b>การวิ่งไป-กลับเพียง 1 รอบ (1-RTT)</b> ก่อนที่คุกกี้หรือรหัสผ่านแม้แต่ตัวเดียวจะถูกส่งออกจากเบราว์เซอร์:</p>
+
+<div class="anim" data-actors="เบราว์เซอร์|เซิร์ฟเวอร์ Ubuntu (Nginx)" data-title="ลำดับการทำงานของ TLS 1.3 แบบเข้าใจง่าย"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "ClientHello: ขอคุยกับ api.example.com (SNI) + ส่งส่วนผสมคีย์ฝั่งเบราว์เซอร์", "c": "เบราว์เซอร์แจ้งชื่อโดเมน (เพื่อให้ Nginx หยิบใบรับรองถูกใบ) พร้อมส่งค่าชั่วคราวครึ่งแรก"},
+  {"f": 1, "t": 0, "l": "ServerHello: ส่งส่วนผสมคีย์ฝั่งเซิร์ฟเวอร์ตอบกลับ", "k": "k", "c": "ทั้งสองฝั่งได้ Symmetric Session Key ตัวเดียวกันทันที — ข้อความหลังจากบรรทัดนี้ถูกเข้ารหัสทั้งหมด!"},
+  {"f": 1, "t": 0, "l": "ส่งในอุโมงค์เข้ารหัส: fullchain.pem + ลายเซ็นจาก privkey.pem", "k": "k", "c": "เซิร์ฟเวอร์ส่งใบรับรองและเซ็นยืนยันว่าตนถือครอง privkey.pem ตัวจริง"},
+  {"n": 0, "l": "เบราว์เซอร์ตรวจชื่อโดเมน + วันหมดอายุ + โซ่ CA + ลายเซ็น ✓", "k": "k", "c": "ผ่านครบ 4 ข้อ! ถ้าข้อใดตก เบราว์เซอร์จะตัดสายทิ้งตรงนี้ทันทีก่อนส่งคุกกี้หรือข้อมูลล็อกอิน"},
+  {"f": 0, "t": 1, "l": "HTTP ที่เข้ารหัสแล้ว: POST /api/sessions {username, password}", "k": "k", "c": "ล็อกและประทับตรากันแก้ไขด้วย Symmetric Session Key ความเร็วสูง"},
+  {"f": 1, "t": 0, "l": "HTTP ที่เข้ารหัสแล้ว: 200 OK + Set-Cookie: __Host-session=…", "k": "k", "c": "คำตอบเดินทางกลับในอุโมงค์เดียวกันอย่างปลอดภัย"}
+]</script></div>
+
+<h2 class="h-ref" id="visibility">5 · อะไรที่ HTTPS ซ่อนมิด vs อะไรที่เครือข่ายยังมองเห็น</h2>
+<p>HTTPS ปกป้อง "เนื้อหาที่คุยกัน" แต่ไม่ได้ซ่อนความจริงที่ว่าเครื่องของเรากำลังคุยกับเซิร์ฟเวอร์เครื่องไหน การรู้เส้นแบ่งนี้ช่วยให้เราออกแบบระบบไม่พลาด:</p>
+<div class="tablewrap"><table><thead><tr><th>ซ่อนมิดชิดอยู่ในอุโมงค์ TLS</th><th>Wi-Fi / ISP / Firewall ยังมองเห็นได้</th></tr></thead><tbody>
+<tr><td>Path และ Query String ทั้งหมด (เช่น <code>/patients/42?diagnosis=…</code>)</td><td>IP Address และพอร์ตปลายทาง (เช่น <code>203.0.113.10:443</code>)</td></tr>
+<tr><td>HTTP Header ทุกตัว รวมถึง <code>Authorization</code> และค่าใน <code>Cookie</code></td><td><b>ชื่อโดเมน</b> (<code>api.example.com</code>) จากการถาม DNS และฟิลด์ <b>SNI</b> ตอนเริ่มจับมือ (ยกเว้นเปิดใช้ ECH)</td></tr>
+<tr><td>เนื้อหา Request และ Response ทั้งหมด (JSON, HTML, รหัสผ่าน, ไฟล์อัปโหลด)</td><td>จังหวะเวลาและขนาดข้อมูลโดยประมาณ (เช่น โหลดไฟล์ 50 MB ต่างจากยิงเช็กสถานะ 200 ไบต์)</td></tr>
+</tbody></table></div>
+<div class="warn"><b>ข้อควรจำเวลาออกแบบ API:</b> แม้ Path และ Query String จะถูกเข้ารหัสระหว่างวิ่งบนสายเน็ต (คนดัก Wi-Fi มองไม่เห็น) แต่เรา<b>ยังห้ามใส่รหัสผ่านหรือ Token ลับไว้ใน URL อยู่ดี</b> เพราะ URL ทั้งเส้นจะถูกบันทึกไว้ในประวัติเบราว์เซอร์, Access Log ของ Nginx และหัวข้อ <code>Referer</code>!</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม TLS ถึงใช้<b>ทั้ง</b>กุญแจคู่ (Asymmetric) และกุญแจเดี่ยวชั่วคราว (Symmetric Session Key) ร่วมกัน แทนที่จะใช้กุญแจคู่อย่างเดียวตลอดการเชื่อมต่อ?</p><div class="opts"><button type="button">เพราะกุญแจแบบ Symmetric เข้ารหัสข้อมูล JSON หรือรูปภาพไม่ได้</button><button type="button">กุญแจคู่ช่วยพิสูจน์ตัวตนและตกลงรหัสลับข้ามเครือข่ายได้อย่างปลอดภัย ส่วนกุญแจเดี่ยวทำงานเร็วกว่าหลายร้อยเท่าเมื่อต้องรับ-ส่งข้อมูลจริงจำนวนมาก</button><button type="button">เบราว์เซอร์เก็บ Public Key ไว้ในหน่วยความจำหลังจบ Handshake ไม่ได้</button><button type="button">Let's Encrypt คิดค่าใช้จ่ายเพิ่มถ้าใช้เฉพาะ Asymmetric</button></div><p class="explain">ใช้จุดแข็งของทั้งสองแบบ: กุญแจคู่จัดการเรื่องความเชื่อถือและการสร้างคีย์ตอนเริ่มต้น ส่วนกุญแจเดี่ยวรับหน้าที่เข้ารหัสข้อมูลหลักด้วยความเร็วสูง</p></div>
+<div class="quiz" data-a="2"><p>ในโค้ดฝั่ง Backend นักพัฒนาเจอปัญหา SSL Error เลยตั้งค่าปิดการตรวจใบรับรอง (เช่น <code>VERIFY_NONE</code> หรือ <code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>) การเชื่อมต่อนี้ยังปลอดภัยอยู่ไหมเพราะข้อมูลยังถูกเข้ารหัสอยู่?</p><div class="opts"><button type="button">ยังปลอดภัย เพราะยังเข้ารหัสด้วย TLS 1.3 เหมือนเดิม</button><button type="button">ปลอดภัยเฉพาะคำขอแบบ GET ส่วน POST จะไม่ปลอดภัย</button><button type="button">ไม่ปลอดภัย — หากไม่ตรวจใบรับรอง ผู้โจมตีระหว่างทางสามารถสวมรอยเป็นเซิร์ฟเวอร์ (MITM) แล้วแอปเราจะเข้ารหัสส่งความลับเข้ามือกุญแจของผู้โจมตีเองโดยตรง</button><button type="button">ปลอดภัยตราบใดที่ปิดพอร์ต 80 ไว้</button></div><p class="explain">การเข้ารหัสโดยไม่ตรวจตัวตนปลายทางป้องกันได้แค่คนแอบฟังเฉยๆ แต่ป้องกันการสวมรอย (Man-in-the-Middle) ไม่ได้เลย</p></div>
+<div class="quiz" data-a="0"><p>สมมติผู้โจมตีดักบันทึกแพ็กเก็ต HTTPS (TLS 1.3) หน้าออฟฟิศเราเก็บไว้ในวันนี้ แล้วอีก 6 เดือนข้างหน้าแอบขโมยไฟล์ <code>privkey.pem</code> จากไฟล์สำรองเก่าไปได้ เขาจะนำมาถอดรหัสแพ็กเก็ตที่อัดไว้ในวันนี้ได้หรือไม่?</p><div class="opts"><button type="button">ไม่ได้ — เพราะกลไก Forward Secrecy ใช้ Session Key ชั่วคราวที่ถูกลบทิ้งไปตั้งแต่ปิดการเชื่อมต่อแล้ว ส่วน <code>privkey.pem</code> ใช้แค่เซ็นชื่อตอนจับมือเท่านั้น</button><button type="button">ถอดรหัสได้ทุกแพ็กเก็ตที่เคยส่งหาโดเมนนั้นย้อนหลังทั้งหมด</button><button type="button">ถอดได้ ยกเว้นเป็นใบรับรองแบบ Wildcard</button><button type="button">ถอดได้เฉพาะตอนที่ใบรับรองใบนั้นยังไม่หมดอายุ</button></div><p class="explain">TLS 1.3 บังคับใช้ Forward Secrecy เสมอ ทำให้คีย์เข้ารหัสข้อมูลแต่ละรอบแยกขาดจาก <code>privkey.pem</code> และไม่เคยถูกบันทึกลงดิสก์</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-s04-how-ssl-works"> ทำเครื่องหมายว่าอ่านบท s04 แล้ว</label><div class="pager"><a href="s03-lets-encrypt-ssl.html">◀ s03 ขอ SSL Certificate ด้วย Let's Encrypt</a><span></span></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://datatracker.ietf.org/doc/html/rfc8446">RFC 8446 (TLS 1.3)</a>, <a href="https://letsencrypt.org/how-it-works/">How Let's Encrypt Works</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา โดยเน้นความเข้าใจเชิงแนวคิดแทนสมการคณิตศาสตร์</footer>
+</div>
+<script src="../assets/site.js?v=65aff15bdd"></script>
+<script src="../assets/pages/s04-how-ssl-works.js?v=ead26d1a85"></script>
+</body>
+</html>

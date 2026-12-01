@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How SSL / TLS Works · Server Guide</title>
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="s04-how-ssl-works">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/s04-how-ssl-works — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="s04-how-ssl-works.html" aria-current="true" data-setlang="en">EN</a><a href="th/s04-how-ssl-works.html" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#server" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk on" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<span class="grp">| setup:</span>
+<a href="s01-ubuntu-server-setup.html" title="Ubuntu Server Setup">s01·ubuntu-server</a>
+<a href="s02-ubuntu-server-folders.html" title="Ubuntu Server Folders">s02·folders</a>
+<span class="grp">| ssl:</span>
+<a href="s03-lets-encrypt-ssl.html" title="Let's Encrypt SSL Certificates">s03·lets-encrypt</a>
+<a href="s04-how-ssl-works.html" aria-current="page" title="How SSL / TLS Works">s04·how-ssl-works</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man s04-how-ssl-works</b></p>
+<h1>How SSL / TLS Works</h1>
+<p class="lede">The mental model behind HTTPS — certificates, public &amp; private keys, Certificate Authorities, and the TLS handshake — explained with everyday lock-and-seal analogies and <b>zero math</b>.</p>
+<div class="tldr">HTTPS solves three separate threats on an untrusted network: <b>privacy</b> (nobody can read your packets), <b>integrity</b> (nobody can alter a byte in transit), and <b>identity</b> (you are really talking to <code>example.com</code>, not an impostor). It uses <b>asymmetric keys + a CA certificate</b> once at connection startup to verify the server and invent a shared secret, then switches to a fast, disposable <b>symmetric session key</b> for every HTTP request and response.</div>
+<div class="note"><b>Why do people say "SSL" when Nginx configs say <code>TLSv1.3</code>?</b> Netscape's original <b>SSL</b> (1.0–3.0) was retired years ago and replaced by <b>TLS</b> (1.2 and 1.3 today). Everyone still calls it an "SSL certificate" out of habit — they mean TLS. Ready to request a real one on Ubuntu? Jump to <a href="s03-lets-encrypt-ssl.html">lesson s03 · Let's Encrypt SSL Certificates</a>.</div>
+
+<h2 class="h-danger" id="three-problems">1 · Three problems on the wire (encryption alone is not enough)</h2>
+<p>Between a user's browser and your Ubuntu server sit café Wi-Fi routers, corporate proxies, ISPs, and undersea cables. Plain <code>http://</code> sends every header, session cookie, and JSON field like a postcard anyone along the path can read or rewrite.</p>
+<p>Most people think HTTPS just means "encrypted". In reality, TLS must guarantee <b>all three</b> properties at once, or an attacker still wins:</p>
+<div class="tablewrap"><table><thead><tr><th>guarantee</th><th>plain-English job</th><th>what happens without it</th></tr></thead><tbody>
+<tr><td><b>1. Privacy</b><br><span class="d" style="font-size:12px">Encryption</span></td><td>Turns traffic into unreadable noise for anyone watching the Wi-Fi or router.</td><td>Passive snoopers copy passwords, API keys, and <code>Cookie:</code> headers right off the air.</td></tr>
+<tr><td><b>2. Integrity</b><br><span class="d" style="font-size:12px">Tamper seal</span></td><td>Attaches an unforgeable seal to every chunk of data so even a 1-bit edit is caught immediately.</td><td>A router or ISP injects ads/malware into HTML, or flips recipient names in flight.</td></tr>
+<tr><td><b>3. Identity</b><br><span class="d" style="font-size:12px">Certificate check</span></td><td>Proves the party on the other end of the encrypted tunnel is genuinely <code>api.example.com</code>.</td><td><b>Encrypted to an impostor!</b> You build a "secure" encrypted tunnel straight into the attacker's laptop.</td></tr>
+</tbody></table></div>
+
+<div class="demo" id="ssl-wire"><header><b>lab: Wi-Fi sniffer &amp; impostor simulator</b><span>test all 3 guarantees</span></header><div class="body">
+<p class="hint">Pick a connection mode and an attacker action on café Wi-Fi, or edit the JSON request body:</p>
+<div style="display:grid;gap:8px;margin-bottom:12px">
+  <div class="row"><span class="d" style="font-size:12.5px;font-weight:700;min-width:9ch">mode:</span>
+    <button type="button" class="btn on" data-proto="http">Plain HTTP</button>
+    <button type="button" class="btn" data-proto="nocert">Encrypted, NO cert check</button>
+    <button type="button" class="btn" data-proto="tls">Full HTTPS (TLS + CA cert)</button>
+  </div>
+  <div class="row"><span class="d" style="font-size:12.5px;font-weight:700;min-width:9ch">attacker:</span>
+    <button type="button" class="btn on" data-atk="passive">Passive eavesdrop</button>
+    <button type="button" class="btn" data-atk="tamper">Tamper bytes in transit</button>
+    <button type="button" class="btn" data-atk="impostor">Impersonate server (MITM)</button>
+  </div>
+</div>
+<div class="grid2">
+  <div>
+    <label for="wire-body">JSON body sent by browser</label>
+    <textarea id="wire-body" rows="3">{"to":"alice","amount":500}</textarea>
+    <p class="cap" style="margin:10px 0 4px">outcome</p>
+    <div class="out" id="wire-res"></div>
+  </div>
+  <div>
+    <p class="cap" style="margin:0 0 6px">what the Wi-Fi attacker sees on the wire</p>
+    <div class="out" id="wire-mid" style="min-height:142px;font-size:12.5px"></div>
+  </div>
+</div>
+</div></div>
+
+<h2 class="h-how" id="two-locks">2 · Two kinds of locks: Symmetric vs Asymmetric</h2>
+<p>To understand how two strangers (a browser in Tokyo and your Ubuntu server in Singapore) set up a private tunnel over a public internet where everyone is listening, you only need to picture <b>two kinds of locks</b>:</p>
+
+<div class="grid2" style="margin:16px 0">
+  <div class="box">
+    <p class="cap g">1. Symmetric Key (House Key)</p>
+    <p style="margin:6px 0"><b>One identical secret key</b> both locks and unlocks the box.</p>
+    <ul style="margin:6px 0">
+      <li><b>Superpower:</b> Blazingly fast — modern CPUs encrypt gigabits per second without breaking a sweat.</li>
+      <li><b>Catch:</b> How do you hand a copy of your house key to a new visitor across a crowded room without Snoopers copying it?</li>
+    </ul>
+  </div>
+  <div class="box">
+    <p class="cap k">2. Asymmetric Keys (Open Padlock + Key)</p>
+    <p style="margin:6px 0">Created as a <b>matched pair</b> — a <b>Public Key</b> and a <b>Private Key</b>:</p>
+    <ul style="margin:6px 0">
+      <li><b>Public Key</b> (<code>fullchain.pem</code>): Handed out freely to everyone, like an open padlock or a locked mailbox slot.</li>
+      <li><b>Private Key</b> (<code>privkey.pem</code>): Never leaves your server. Only it can sign as your server (and Public Keys verify that signature).</li>
+    </ul>
+  </div>
+</div>
+
+<p><b>TLS gets the best of both worlds:</b> it uses <b>asymmetric keys</b> once at the start of a connection (the <i>handshake</i>) to verify who the server is and agree on a brand-new, one-time <b>symmetric session key</b> — then uses that fast symmetric key for all your HTML, API JSON, and uploads.</p>
+
+<h3>Bonus superpower: Forward Secrecy (throwaway session keys)</h3>
+<p>In modern TLS 1.3, the server's <code>privkey.pem</code> is <b>only used to sign its identity</b> during the handshake — never to encrypt the session key itself. Browser and server invent a fresh temporary secret for each connection and erase it from RAM when the tab closes. Even if an attacker records your encrypted Wi-Fi traffic today and steals <code>privkey.pem</code> off your server next year, <b>today's recorded traffic stays unreadable forever</b>.</p>
+
+<div class="demo" id="ssl-keys"><header><b>explorer: which key works at each moment?</b><span>step through 4 stages</span></header><div class="body">
+<div class="row" style="margin-bottom:10px">
+  <button type="button" class="btn on" data-kstage="0">1 · Verify server</button>
+  <button type="button" class="btn" data-kstage="1">2 · Invent session key</button>
+  <button type="button" class="btn" data-kstage="2">3 · Send HTTP data</button>
+  <button type="button" class="btn" data-kstage="3">4 · If privkey leaks later</button>
+</div>
+<p style="margin:0 0 10px"><b id="ks-badge" style="color:var(--purple)"></b></p>
+<div class="grid3">
+  <div class="box"><p class="cap k">Browser</p><div id="ks-browser" style="font-size:13.5px"></div></div>
+  <div class="box"><p class="cap y">Across the Network</p><div id="ks-wire" style="font-size:13.5px"></div></div>
+  <div class="box"><p class="cap g">Ubuntu Server</p><div id="ks-server" style="font-size:13.5px"></div></div>
+</div>
+<div class="out" id="ks-why" style="margin-top:10px;min-height:auto"></div>
+</div></div>
+
+<h2 class="h-how" id="certificates">3 · Certificates &amp; the Chain of Trust</h2>
+<p>Wait — anyone can generate a Public/Private key pair in half a second, including an attacker! When a server sends a Public Key claiming <i>"Hi, I'm <code>api.example.com</code>"</i>, why should your browser believe it?</p>
+<p>That is the entire job of an <b>SSL/TLS Certificate</b>. Think of a certificate as a <b>government passport</b> for a domain:</p>
+<ul>
+  <li><b>Who it's for (SAN):</b> <code>api.example.com</code> (or <code>example.com</code> + <code>*.example.com</code>).</li>
+  <li><b>Their Public Key:</b> The exact public key belonging to that server.</li>
+  <li><b>Valid dates:</b> Issue date and expiry date (90 days for Let's Encrypt).</li>
+  <li><b>Issuer's digital stamp:</b> An unforgeable signature from a trusted <b>Certificate Authority (CA)</b> such as Let's Encrypt, DigiCert, or Cloudflare, who verified domain ownership first (via HTTP-01 or DNS-01 in <a href="s03-lets-encrypt-ssl.html">lesson s03</a>).</li>
+</ul>
+
+<h3>Why is it a 3-link chain instead of 1 signature?</h3>
+<p>Your operating system and browser ship from the factory with ~150 trusted <b>Root CA</b> public keys (for Let's Encrypt, that's <i>ISRG Root X1</i>). Because a compromised Root key would break trust across the entire internet, Root private keys are locked offline inside air-gapped hardware vaults. Instead, the Root signs an <b>Intermediate CA</b> key, and the Intermediate signs your server's <b>Leaf certificate</b>:</p>
+
+<div class="anim" data-actors="Your Server's Leaf Cert|Intermediate CA (in fullchain.pem)|Root CA (Built into OS / Browser)" data-title="How a browser verifies the Chain of Trust offline"><script type="application/json">[
+  {"n": 0, "l": "Nginx sends Leaf + Intermediate (fullchain.pem)", "c": "Your server sends both certificates together during the TLS handshake."},
+  {"f": 0, "t": 1, "l": "1. Signed by Let's Encrypt E6?", "k": "k", "c": "Browser uses Intermediate E6's Public Key to verify the signature on api.example.com's certificate."},
+  {"f": 1, "t": 2, "l": "2. Is E6 signed by ISRG Root X1?", "k": "k", "c": "Browser uses ISRG Root X1's Public Key (already built into macOS/Windows/iOS/Android/Ubuntu!) to verify Intermediate E6."},
+  {"n": 2, "l": "3. Root X1 is in local Trust Store ✓", "k": "k", "c": "Notice the browser did NOT have to phone Let's Encrypt! It verified the whole chain locally in under a millisecond."}
+]</script></div>
+
+<div class="demo" id="ssl-cert"><header><b>inspector: test 6 real-world certificate scenarios</b><span>see why browsers show padlock vs red warning</span></header><div class="body">
+<div class="row" style="gap:6px;margin-bottom:12px">
+  <button type="button" class="btn on" data-csc="0">✓ Valid HTTPS</button>
+  <button type="button" class="btn" data-csc="1">✗ Wrong subdomain</button>
+  <button type="button" class="btn" data-csc="2">✗ Nested wildcard</button>
+  <button type="button" class="btn" data-csc="3">✗ Self-signed</button>
+  <button type="button" class="btn" data-csc="4">✗ Expired (day 94)</button>
+  <button type="button" class="btn" data-csc="5">✗ cert.pem (no chain)</button>
+</div>
+<div class="out" id="ci-bar" style="min-height:auto;margin-bottom:10px"></div>
+<div class="grid2">
+  <div>
+    <p class="cap" style="margin:0 0 6px">certificate chain presented</p>
+    <div class="out" id="ci-chain" style="padding:10px"></div>
+  </div>
+  <div>
+    <p class="cap" style="margin:0 0 6px">browser verification checklist</p>
+    <div class="out" id="ci-checks" style="font-size:13px"></div>
+  </div>
+</div>
+<div class="out" id="ci-verdict" style="min-height:auto;margin-top:10px"></div>
+</div></div>
+
+<h2 class="h-fix" id="handshake">4 · Putting it all together: the TLS 1.3 Handshake</h2>
+<p>Every time you visit an <code>https://</code> URL for the first time, the whole dance above finishes in <b>one network round-trip</b> (tens of milliseconds) before a single byte of your HTTP request leaves the browser:</p>
+
+<div class="anim" data-actors="Browser|Ubuntu Server (Nginx)" data-title="TLS 1.3 Handshake in plain English"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "ClientHello: SNI=api.example.com + browser temporary key share", "c": "Browser says which hostname it wants (SNI, so Nginx picks the right cert) and sends its temporary key half."},
+  {"f": 1, "t": 0, "l": "ServerHello: server temporary key share", "k": "k", "c": "Both sides immediately combine shares to get the exact same Symmetric Session Key — everything after this line is already encrypted!"},
+  {"f": 1, "t": 0, "l": "Encrypted: fullchain.pem + signature made with privkey.pem", "k": "k", "c": "Server sends its certificate chain and proves it holds privkey.pem by signing the conversation so far."},
+  {"n": 0, "l": "Verifies hostname + dates + CA chain + server signature ✓", "k": "k", "c": "All 4 checks pass! If any check fails, the browser aborts right here before sending cookies or passwords."},
+  {"f": 0, "t": 1, "l": "Encrypted HTTP: POST /api/sessions {username, password}", "k": "k", "c": "Locked and tamper-sealed with the fast Symmetric Session Key."},
+  {"f": 1, "t": 0, "l": "Encrypted HTTP: 200 OK + Set-Cookie: __Host-session=…", "k": "k", "c": "Response travels back inside the same sealed tunnel."}
+]</script></div>
+
+<h2 class="h-ref" id="visibility">5 · What HTTPS hides vs what the network still sees</h2>
+<p>HTTPS protects the contents of your conversation, not the fact that you talked to a given server. Knowing the boundary prevents surprises:</p>
+<div class="tablewrap"><table><thead><tr><th>completely hidden inside TLS</th><th>still visible to Wi-Fi / ISP / firewall</th></tr></thead><tbody>
+<tr><td>Full URL path &amp; query string (<code>/patients/42?diagnosis=…</code>)</td><td>Destination IP address &amp; port (<code>203.0.113.10:443</code>)</td></tr>
+<tr><td>All HTTP headers, <code>Authorization</code> tokens, and <code>Cookie</code> values</td><td>The <b>domain name</b> (<code>api.example.com</code>) via DNS lookups and TLS <b>SNI</b> (unless Encrypted Client Hello is enabled)</td></tr>
+<tr><td>Request &amp; response bodies (JSON, HTML, passwords, file uploads)</td><td>Connection timing and approximate payload sizes (e.g. a 50 MB download vs a 200-byte ping)</td></tr>
+</tbody></table></div>
+<div class="warn"><b>Takeaway for API design:</b> URL paths and query strings are encrypted on the wire, <i>not</i> visible to Wi-Fi snoopers — we still keep tokens and passwords out of query strings because URLs end up saved in browser history, Nginx access logs, and <code>Referer</code> headers!</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why does TLS use <b>both</b> asymmetric keys and a symmetric session key instead of just using asymmetric keys for the entire connection?</p><div class="opts"><button type="button">Symmetric encryption cannot encrypt JSON or binary files</button><button type="button">Asymmetric keys solve identity and safe key agreement across an untrusted network, while symmetric encryption is hundreds of times faster for bulk HTTP data</button><button type="button">Browsers don't have enough memory to keep a public key after the handshake</button><button type="button">Let's Encrypt charges extra for symmetric certificates</button></div><p class="explain">Asymmetric cryptography establishes trust and agrees on a fresh shared secret; symmetric cryptography then handles megabytes of traffic at wire speed.</p></div>
+<div class="quiz" data-a="2"><p>In Ruby or Node backend code, a developer sets <code>verify_mode = OpenSSL::SSL::VERIFY_NONE</code> (or <code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>) to get past a certificate error. Is the connection still safe because it's "encrypted"?</p><div class="opts"><button type="button">Yes — the traffic is still encrypted with TLS 1.3</button><button type="button">Only GET requests are safe; POST requests become plaintext</button><button type="button">No — without verifying the certificate, an active attacker can impersonate the server (MITM) and your app will happily encrypt secrets straight to the attacker's key</button><button type="button">Yes, as long as port 80 is closed</button></div><p class="explain">Encryption without authentication protects against passive snoopers only; any active man-in-the-middle can hand you their own public key and read everything.</p></div>
+<div class="quiz" data-a="0"><p>An attacker records encrypted HTTPS (TLS 1.3) packets outside your office today. Six months later, they break into an old backup and steal your server's <code>privkey.pem</code>. Can they decrypt today's recorded packets?</p><div class="opts"><button type="button">No — Forward Secrecy used a disposable session key that was erased when the connection closed; <code>privkey.pem</code> only signed the handshake</button><button type="button">Yes — <code>privkey.pem</code> decrypts every packet ever sent to that domain</button><button type="button">Yes, unless the certificate was a wildcard certificate</button><button type="button">Only if the certificate hasn't expired yet</button></div><p class="explain">TLS 1.3 mandates ephemeral key exchange (Forward Secrecy): each session derives an independent temporary key that is never stored on disk.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-s04-how-ssl-works"> Mark lesson s04 as read</label><div class="pager"><a href="s03-lets-encrypt-ssl.html">◀ s03 Let's Encrypt SSL Certificates</a><span></span></div></div>
+  </main>
+  <footer class="site">Based on <a href="https://datatracker.ietf.org/doc/html/rfc8446">RFC 8446 (TLS 1.3)</a>, <a href="https://letsencrypt.org/how-it-works/">How Let's Encrypt Works</a>, and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; analogies omit mathematical details intentionally.</footer>
+</div>
+<script src="assets/site.js?v=65aff15bdd"></script>
+<script src="assets/pages/s04-how-ssl-works.js?v=ead26d1a85"></script>
+</body>
+</html>

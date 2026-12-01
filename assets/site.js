@@ -19,7 +19,7 @@ const L = TH ? {
   allSteps: "อ่านคำอธิบายครบทั้ง {n} ขั้น",
   searchBtn: "ค้นหา / บทเรียนทั้งหมด", searchPh: "ค้นหาบทเรียน หัวข้อ คำสั่ง หรือช่องโหว่ (เช่น SQL, XSS, JWT, CORS, ufw, migration)…",
   searchEmpty: "ไม่พบบทเรียนที่ตรงกับคำค้นนี้", close: "ปิด",
-  trk1: "Track #1 · ความปลอดภัยเว็บ (23 บท)", trk2: "Track #2 · ตั้งค่า Ubuntu Server (2 บท)", trk3: "Track #3 · คู่มือ Ruby on Rails API (10 บท)", trkQ: "แบบสำรวจและทดสอบความรู้"
+  trk1: "Track #1 · ความปลอดภัยเว็บ (23 บท)", trk2: "Track #2 · Ubuntu Server & SSL (4 บท)", trk3: "Track #3 · คู่มือ Ruby on Rails API (10 บท)", trkQ: "แบบสำรวจและทดสอบความรู้"
 } : {
   play: "▶ Play", stop: "❚❚ Pause", restart: "↺ Replay", stepPrev: "◀ Prev", stepNext: "Next ▶", all: "Show all",
   hint: "Click any numbered step (or press ▶ Play) to trace what happens at each stage.",
@@ -31,7 +31,7 @@ const L = TH ? {
   allSteps: "Read all {n} step explanations",
   searchBtn: "All lessons / Search", searchPh: "Search any topic, attack, Rails helper, or command (e.g. SQL, XSS, JWT, CORS, ufw, migration)…",
   searchEmpty: "No lessons match that search.", close: "Close",
-  trk1: "Track #1 · Web Security (23 topics)", trk2: "Track #2 · Ubuntu Server Setup (2 lessons)", trk3: "Track #3 · Ruby on Rails API Guide (10 lessons)", trkQ: "Questionnaires & Self-Checks"
+  trk1: "Track #1 · Web Security (23 topics)", trk2: "Track #2 · Ubuntu Server & SSL (4 lessons)", trk3: "Track #3 · Ruby on Rails API Guide (10 lessons)", trkQ: "Questionnaires & Self-Checks"
 };
 
 // Full curriculum catalog for quick search (⌘K / /) and progress indicators
@@ -61,6 +61,8 @@ const CATALOG = [
   { s: "22-additional-resources", n: "22", g: "1", en: ["Additional Resources", "Official advisories, OWASP cheat sheets, Mozilla tools, practice labs"], th: ["แหล่งเรียนรู้เพิ่มเติม", "ช่องทางติดตามช่องโหว่ OWASP, Mozilla และแล็บฝึกโจมตี"], kw: "portswigger juice shop observatory ssl labs nist" },
   { s: "s01-ubuntu-server-setup", n: "s01", g: "2", en: ["Ubuntu Server Setup", "SSH keys, sudo user, disable root, ufw firewall, Docker, nvm, rvm, pyenv"], th: ["ตั้งค่า Ubuntu Server ตั้งแต่ศูนย์", "SSH key, สร้าง sudo user, ปิด root, ตั้ง ufw, Docker, nvm, rvm, pyenv"], kw: "linux sshd_config authorized_keys fail2ban swap unattended-upgrades 24.04" },
   { s: "s02-ubuntu-server-folders", n: "s02", g: "2", en: ["Ubuntu Server Folders", "Every directory under /, what lives where, disk cleanup & backups"], th: ["โครงสร้างโฟลเดอร์ใน Ubuntu Server", "ทุกโฟลเดอร์ตั้งแต่ / คืออะไร อะไรแก้ไขได้ วิธีเช็กดิสก์เต็มและสำรองข้อมูล"], kw: "etc var usr srv home opt tmp proc systemd nginx postgres journalctl du df" },
+  { s: "s03-lets-encrypt-ssl", n: "s03", g: "2", en: ["Let's Encrypt SSL Certificates", "Single-domain (HTTP-01) and wildcard (DNS-01) certificates with Certbot"], th: ["ขอ SSL Certificate ด้วย Let's Encrypt", "แยกครบทั้งแบบ 1 โดเมน (HTTP-01) และแบบ Wildcard (DNS-01) พร้อมต่ออายุอัตโนมัติ"], kw: "ssl tls https certbot letsencrypt acme http-01 dns-01 wildcard fullchain privkey nginx cloudflare txt renew" },
+  { s: "s04-how-ssl-works", n: "s04", g: "2", en: ["How SSL / TLS Works", "Certificates, CAs, public/private vs session keys & TLS 1.3 handshake — zero math"], th: ["SSL / TLS ทำงานอย่างไร", "เข้าใจ Certificate, CA, กุญแจคู่ vs Session Key และ TLS 1.3 แบบไม่มีคณิตศาสตร์"], kw: "ssl tls https certificate ca root intermediate handshake symmetric asymmetric public private key forward secrecy sni mitm" },
   { s: "r01-rails-api-app", n: "r01", g: "3", en: ["A Rails API App", "API-only mode, request lifecycle, folder tour, UUIDv7 & error conventions"], th: ["รู้จักแอป Rails แบบ API", "โหมด API-only วงจรชีวิตของ Request โครงสร้างโฟลเดอร์ และ UUIDv7"], kw: "actioncontroller::api cors uuid app_error to_bool frozen_string_literal" },
   { s: "r02-rails-commands", n: "r02", g: "3", en: ["Rails Commands", "server, console --sandbox, generators, routes, test, per-env credentials"], th: ["คำสั่ง Rails ที่ใช้ทุกวัน", "server, console --sandbox, generator, routes, test และ credentials แยกตามสภาพแวดล้อม"], kw: "bin/rails puma runner master_key development.yml.enc" },
   { s: "r03-migrations", n: "r03", g: "3", en: ["Migrations", "db:migrate, rollback, STEP/VERSION, partial unique indexes & schema rules"], th: ["การจัดการฐานข้อมูลด้วย Migration", "สร้าง/ย้อนกลับ migration, partial unique index สำหรับ soft delete และกฎที่ต้องรู้"], kw: "schema.rb change_column foreign_key deleted_at soft_delete" },
@@ -412,7 +414,7 @@ $$(".anim").forEach(box => {
 // Auto Table of Contents & anchor IDs on multi-section lessons
 (() => {
   const slug = document.body.dataset.slug || "";
-  if (!/^(0|1|2|r0|r1)/.test(slug) || slug === "index") return;
+  if (!/^(0|1|2|s0|r0|r1)/.test(slug) || slug === "index") return;
   const col = $("main > .col"); if (!col) return;
   const h2s = $$(":scope > h2", col);
   if (h2s.length < 3) return;
