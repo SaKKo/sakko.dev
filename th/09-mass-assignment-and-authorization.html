@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>09 Mass Assignment and Authorization · Web Security</title>
+<title>09 · Mass Assignment และ Authorization · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="09-mass-assignment-and-authorization">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 09-mass-assignment-and-authorization</b></p>
 <h1>09 · Mass Assignment และ Authorization</h1>
 <p class="lede">Broken access control คือความเสี่ยงอันดับ 1 ของเว็บ ทุก request ต้องตอบสองคำถาม: ผู้ใช้นี้ตั้งค่าฟิลด์ไหนได้ และทำอะไรกับเรคคอร์ดไหนได้?</p>
+<div class="tldr">ระบุฟิลด์ที่อนุญาตให้แก้ไขอย่างชัดเจน (ห้ามใช้ <code>permit!</code>) จำกัดขอบเขตการดึงข้อมูลให้อยู่ในบัญชีของผู้เรียกเสมอ (กัน IDOR/BOLA) และตรวจสิทธิ์การทำงานบนเซิร์ฟเวอร์ทุกครั้ง ไม่ใช่แค่ซ่อนปุ่มบนหน้าเว็บ</div>
 <div class="toc"><b>ในหน้านี้</b><ol><li><a href="#mass">Mass assignment</a></li><li><a href="#authz">Authorization: ระดับ object และระดับฟังก์ชัน</a></li><li><a href="#design">ออกแบบ authorization ให้แข็งแรง</a></li></ol></div>
 <h2 class="h-danger" id="mass">9.1 Mass assignment</h2>
 <p>เขียน <code>User.update(params[:user])</code> แล้วคัดลอกทั้งฟอร์มลงโมเดลมันง่าย แต่ผู้โจมตีเป็นคนเขียนฟอร์มนั้น เขาแค่เพิ่ม <code>role: "admin"</code> เข้าไป</p>
@@ -91,13 +92,18 @@ const { name, email } = req.body;              <span class="ok">// pick fields e
 await User.update({ name, email }, { where: { id: req.user.id } });
 <span class="bad">await User.update(req.body, { where: { id: req.user.id } });   // mass assignment</span></pre>
 </div>
-<h2 id="authz">9.2 Authorization: ระดับ object และระดับฟังก์ชัน</h2>
+<h2 class="h-danger" id="authz">9.2 Authorization: ระดับ object และระดับฟังก์ชัน</h2>
 <p>Authentication = คุณคือใคร Authorization = คุณทำอะไรได้ มีสองแบบที่พัง:</p>
 <ul>
 <li><b>ผิดเรคคอร์ด</b> (BOLA/IDOR): ดูใบแจ้งหนี้ได้ แต่ไม่ใช่ <i>ใบนั้น</i></li>
 <li><b>ผิดการกระทำ</b> (BFLA): ผู้ใช้ทั่วไปเรียก <code>POST /admin/refunds</code> ได้ เพราะเราแค่ซ่อนปุ่ม</li>
 </ul>
 <p>ระวังด้วย: การแก้ <code>account_id</code> ใน request การข้ามขั้นตอน และ API endpoint ที่ไม่ได้ตรวจเหมือนหน้า HTML</p>
+<div class="tablewrap"><table><thead><tr><th>คำถามที่ต้องตรวจทุก Request</th><th>ชื่อช่องโหว่ถ้าลืมตรวจ</th><th>HTTP Status</th><th>วิธีแก้ใน Rails</th></tr></thead><tbody>
+<tr><td>1. ผู้เรียกคือใคร? (ล็อกอินหรือยัง)</td><td>Broken Authentication</td><td><code>401 Unauthorized</code></td><td><code>before_action :require_login</code></td></tr>
+<tr><td>2. บทบาทนี้เรียกคำสั่งนี้ได้ไหม?</td><td><b>BFLA</b> (ระดับฟังก์ชัน)</td><td><code>403 Forbidden</code></td><td>เช็ก Policy / Permission บนเซิร์ฟเวอร์ทุกครั้ง</td></tr>
+<tr><td>3. เข้าถึง <i>ข้อมูลแถวนี้</i> ได้ไหม?</td><td><b>BOLA / IDOR</b> (ระดับข้อมูล)</td><td><code>404 Not Found</code></td><td>ค้นหาผ่านขอบเขตผู้ใช้: <code>current_account.orders.find(params[:id])</code></td></tr>
+</tbody></table></div>
 <div class="demo"><header><b>sim: ใครทำอะไรได้?</b><span>เลือกบทบาทและการกระทำ</span></header><div class="body">
 <div class="row"><label for="az-role">เข้าสู่ระบบในฐานะ</label><select id="az-role" style="width:auto"><option value="viewer">viewer (Acme)</option><option selected="" value="member">member (Acme)</option><option value="manager">manager (Acme)</option><option value="admin">admin (Acme)</option><option value="other">member (Globex)</option></select>
 <label><input checked="" id="az-policy" type="checkbox"/> เซิร์ฟเวอร์ตรวจ policy ทุกการกระทำ</label></div>
@@ -134,13 +140,17 @@ end</pre>
 <li><b>ทดสอบ</b>: ล็อกอินเป็นแต่ละบทบาทแล้วเช็กว่าได้ 403/404</li>
 <li><b>ใช้ 404 แทน 403</b> เพื่อไม่ให้ไล่เดา ID ได้</li>
 </ul>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>Controller เช็กแล้วว่าล็อกอินอยู่ จากนั้นดึงข้อมูลด้วย <code>@order = Order.find(params[:id])</code> ทันที โค้ดนี้มีช่องโหว่อะไร?</p><div class="opts"><button type="button">Mass Assignment</button><button type="button">ขาดการตรวจสิทธิ์ระดับฟังก์ชัน (BFLA)</button><button type="button">ขาดการตรวจสิทธิ์ระดับข้อมูล (BOLA / IDOR) เพราะผู้ใช้ที่ล็อกอินคนไหนก็เปลี่ยนเลข ID เพื่อดูออเดอร์คนอื่นได้</button><button type="button">Unsafe Query Generation</button></div><p class="explain">ต้องดึงข้อมูลผ่านขอบเขตของผู้ใช้ที่ล็อกอินเสมอ เช่น <code>current_user.orders.find(params[:id])</code></p></div>
+<div class="quiz" data-a="1"><p>เมื่อผู้ใช้พยายามขอดูข้อมูลของบริษัทอื่น ทำไมการตอบ <code>404 Not Found</code> (ผ่านการ find ใต้ขอบเขตบริษัทตัวเอง) ถึงดีกว่าตอบ <code>403 Forbidden</code>?</p><div class="opts"><button type="button">เพราะประหยัดแบนด์วิดท์กว่า</button><button type="button">เพราะ 403 เป็นการช่วยยืนยันว่ามีข้อมูลรหัสนี้อยู่จริงในระบบ ส่วน 404 ไม่เปิดเผยอะไรเลย</button><button type="button">เพราะเบราว์เซอร์จะยิงซ้ำเมื่อเจอ 403</button><button type="button">เพราะ Rails ส่ง 403 ไม่ได้</button></div><p class="explain">การค้นหาผ่าน <code>current_tenant.records.find(params[:id])</code> จะโยน <code>RecordNotFound</code> กลายเป็น 404 โดยอัตโนมัติ และไม่รั่วว่ามี ID นั้นอยู่หรือไม่</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-09-mass-assignment-and-authorization"> ทำเครื่องหมายว่าอ่านหัวข้อ 09 แล้ว</label><div class="pager"><a href="08-user-management.html">◀ 08 การจัดการผู้ใช้</a><a href="10-redirection-and-files.html">10 Redirect และไฟล์ ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/09-mass-assignment-and-authorization.js?v=d40b19d56f"></script>
 </body>
 </html>

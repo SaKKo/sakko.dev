@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>14 Deserialization and XXE · Web Security</title>
+<title>14 · Deserialization และ XXE · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="14-deserialization-and-xxe">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 14-deserialization-and-xxe</b></p>
 <h1>14 · Deserialization และ XXE</h1>
 <p class="lede">รูปแบบข้อมูลบางแบบสร้าง object อะไรก็ได้ อ่านไฟล์ได้ หรือขยายเป็นหลายกิกะไบต์ ถ้า parse จากคนแปลกหน้า input จะเป็นคนกำหนดว่าเซิร์ฟเวอร์ทำอะไร</p>
+<div class="tldr">แปลงข้อมูลจากภายนอกเป็นข้อมูลธรรมดาเท่านั้น ใช้ <code>JSON.parse</code> หรือ <code>YAML.safe_load</code> ห้ามใช้ <code>Marshal.load</code> หรือ <code>YAML.unsafe_load</code> เด็ดขาด และคงค่าเริ่มต้นที่ปลอดภัยของ Nokogiri ไว้ (ห้ามเปิด <code>noent</code> หรือ <code>dtdload</code>)</div>
 <h2 class="h-danger">14.1 Deserialization ที่ไม่ปลอดภัย</h2>
 <p>JSON สร้างได้แค่ข้อมูลธรรมดา แต่ <code>Marshal</code> ของ Ruby และ YAML ที่มีแท็ก object สร้าง <i>class อะไรก็ได้</i></p>
 <p>ผู้โจมตีจึงเลือกได้ว่าจะสร้าง object อะไร ร้อย class ธรรมดาไม่กี่ตัวเข้าด้วยกัน ก็รันโค้ดได้จาก request เดียว</p>
@@ -126,13 +127,17 @@ doc = Nokogiri::XML(upload.read) { |c| c.strict.nonet }
 <span class="bad">Nokogiri::XML(xml) { |c| c.noent.dtdload }        # enables XXE</span>
 <span class="bad">Nokogiri::XML(xml, nil, nil, Nokogiri::XML::ParseOptions::NOENT)</span></pre>
 </div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คำสั่ง Ruby ข้อไหนที่ทำให้ผู้โจมตีสั่งรันโค้ดอะไรก็ได้บนเซิร์ฟเวอร์ (RCE) หากรับข้อมูลที่ไม่ได้เชื่อถือเข้ามา?</p><div class="opts"><button type="button"><code>JSON.parse(request.raw_post)</code></button><button type="button"><code>YAML.safe_load(params[:config])</code></button><button type="button"><code>Marshal.load(Base64.decode64(cookies[:state]))</code></button><button type="button"><code>URI.decode_www_form(query)</code></button></div><p class="explain"><code>Marshal.load</code> และ <code>YAML.unsafe_load</code> สามารถสร้างออบเจ็กต์ของคลาสใดก็ได้ขึ้นมาต่อกันจนรันคำสั่งระบบได้ ห้ามใช้กับข้อมูลจากภายนอกเด็ดขาด</p></div>
+<div class="quiz" data-a="1"><p>อะไรเป็นสาเหตุให้การใช้ Nokogiri อ่าน XML เกิดช่องโหว่ XXE แอบอ่านไฟล์ในเครื่องเซิร์ฟเวอร์ได้?</p><div class="opts"><button type="button">การเรียก <code>Nokogiri::XML(str)</code> ด้วยค่าเริ่มต้น</button><button type="button">การไปสั่งเปิดโหมดแทนที่ external entity เอง เช่น <code>c.noent</code> หรือ <code>NOENT</code></button><button type="button">การอ่านไฟล์ที่มีขนาดเล็กกว่า 1 KB</button><button type="button">การเช็กชื่อแท็ก XML</button></div><p class="explain">ค่าเริ่มต้นของ Nokogiri ปลอดภัยอยู่แล้ว อย่าไปเปิดออปชัน <code>noent</code> หรือ <code>dtdload</code> เมื่ออ่าน XML, SVG หรือไฟล์เอกสารจากผู้ใช้</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-14-deserialization-and-xxe"> ทำเครื่องหมายว่าอ่านหัวข้อ 14 แล้ว</label><div class="pager"><a href="13-ssrf.html">◀ 13 Server-Side Request Forgery</a><a href="15-environmental-security.html">15 ความปลอดภัยของสภาพแวดล้อม ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/14-deserialization-and-xxe.js?v=6106191d32"></script>
 </body>
 </html>

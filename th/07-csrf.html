@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>07 Cross-Site Request Forgery · Web Security</title>
+<title>07 · Cross-Site Request Forgery (CSRF) · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="07-csrf">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,7 +60,8 @@
 <p class="prompt">guest@websec ~ % <b>man 07-csrf</b></p>
 <h1>07 · Cross-Site Request Forgery (CSRF)</h1>
 <p class="lede">CSRF หลอกให้เบราว์เซอร์ที่ล็อกอินอยู่ส่ง request ที่คุณไม่ได้ตั้งใจ คุกกี้ของคุณติดไปด้วย แอปจึงคิดว่าคุณเป็นคนกด</p>
-<h2>ทำงานอย่างไร</h2>
+<div class="tldr">ห้ามใช้ <code>GET</code> เปลี่ยนแปลงข้อมูลเด็ดขาด เปิดใช้ CSRF token และคุกกี้ <code>SameSite=Lax</code> เสมอสำหรับเว็บ และจำไว้ว่า API ที่ยืนยันตัวตนด้วยคุกกี้ก็ต้องมีการป้องกัน CSRF เช่นกัน</div>
+<h2 class="h-danger">ทำงานอย่างไร</h2>
 <p>เบราว์เซอร์ส่งคุกกี้ไปกับทุก request ของเว็บนั้น ไม่ว่าหน้าไหนจะเป็นคนสั่ง นี่คือสิ่งที่ทำให้คุณล็อกอินค้างได้ และ CSRF ก็ใช้จุดนี้</p>
 <div class="anim" data-actors="Alice's browser|evil.test|bank.test" data-title="การโอนเงินปลอม"><script type="application/json">[{"f": 0, "t": 2, "l": "POST /session (logs in)", "c": "Alice ล็อกอินธนาคาร เบราว์เซอร์เก็บคุกกี้ session ไว้"}, {"f": 0, "t": 1, "l": "GET /cute-cats", "c": "ในอีกแท็บ เธอเปิดหน้าบน evil.test: โพสต์ในฟอรัม ลิงก์ในอีเมล หรือโฆษณาที่ถูกแฮก"}, {"f": 1, "t": 0, "l": "<form action=bank.test/transfers> + auto-submit", "k": "a", "c": "หน้านั้นมีฟอร์มซ่อนที่ submit ตัวเองด้วย JavaScript (หรือ <code>&lt;img&gt;<\/code> ที่ชี้ไปยัง URL แบบ GET)"}, {"f": 0, "t": 2, "l": "POST /transfers to=mallory  Cookie: sid=…", "k": "a", "c": "เบราว์เซอร์ส่ง request และแนบคุกกี้ธนาคารของ Alice ไปเหมือนทุกครั้ง"}, {"f": 2, "t": 0, "l": "302 → transfer done", "k": "a", "c": "ถ้าไม่มีการตรวจ CSRF ธนาคารเห็น session ที่ถูกต้องและโอนเงินไป"}, {"n": 2, "l": "with protect_from_forgery (Rails default)", "k": "k", "c": "การโจมตีเดิม กับแอป Rails ที่ใช้ค่าเริ่มต้น"}, {"f": 0, "t": 2, "l": "POST /transfers (no authenticity_token)", "k": "b", "c": "evil.test อ่านหน้าของ bank.test ไม่ได้ จึงไม่รู้ token Rails raise <code>InvalidAuthenticityToken<\/code> <b>ถูกบล็อก<\/b>"}]</script></div>
 <p>ผู้โจมตีไม่เห็นผลลัพธ์ แค่ทำให้บางอย่างเกิดขึ้น: เปลี่ยนอีเมล โอนเงิน เพิ่ม admin</p>
@@ -92,6 +93,10 @@
 <h3>บังคับ token ลับใน request ที่เปลี่ยนสถานะ</h3>
 <p>ทางแก้คลาสสิก: ใส่ <b>token</b> ลับในทุกฟอร์ม เว็บร้ายสั่งให้เบราว์เซอร์ส่งคุกกี้ได้ แต่อ่านหน้าของเราไม่ได้ จึงไม่รู้ token</p>
 <div class="rp yes">เปิดไว้แล้วโดยค่าเริ่มต้น ฟอร์มของ Rails ใส่ token ให้ และ <code>csrf_meta_tags</code> ครอบคลุม Turbo กับ fetch <b>ระวัง:</b> controller แบบ API-only ไม่มีการป้องกัน CSRF และทุกที่ที่มี <code>skip_forgery_protection</code> ควรตรวจซ้ำ</div>
+<div class="tablewrap"><table><thead><tr><th>วิธีส่งข้อมูลยืนยันตัวตนของ Client</th><th>เสี่ยงโดน CSRF ไหม?</th><th>สิ่งที่ต้องทำ</th></tr></thead><tbody>
+<tr><td>เก็บ Session หรือ JWT ไว้ใน <b>Cookie</b></td><td><span class="pill bad">เสี่ยง</span> เพราะเบราว์เซอร์แนบคุกกี้อัตโนมัติทุกครั้ง</td><td>ตรวจ CSRF token (หรือบังคับ custom header เช่น <code>X-Requested-With</code> คู่กับ CORS ที่รัดกุมและ <code>SameSite=Lax</code>)</td></tr>
+<tr><td>ส่งผ่าน Header <code>Authorization: Bearer …</code> หรือ <code>X-App-Key</code></td><td><span class="pill safe">ไม่โดน CSRF</span> เพราะเว็บอื่นแนบ header เองข้ามโดเมนไม่ได้</td><td>อย่าเก็บในคุกกี้ และระวังช่องโหว่ XSS บนหน้าเว็บแทน</td></tr>
+</tbody></table></div>
 <div class="code">
 <pre data-lang="rails">class ApplicationController &lt; ActionController::Base
   <span class="c"># on by default since Rails 5.2; being explicit makes failures loud</span>
@@ -144,13 +149,17 @@ fetch("/transfer", { method: "POST", headers: {
 <p>เมื่อจับ request ปลอมได้ ให้ล้างคุกกี้ "จดจำฉัน" ด้วย ไม่อย่างนั้นผู้ใช้ก็ล็อกอินกลับเข้ามาเองทันที</p>
 <div class="rp partial">ค่าเริ่มต้น Rails แค่ raise error โดยไม่ล้างอะไร ให้เพิ่ม <code>rescue_from ActionController::InvalidAuthenticityToken</code> ที่จบ session และลบคุกกี้เหล่านั้น</div>
 <div class="warn"><b>XSS ชนะทุกอย่างข้างบน</b> สคริปต์ที่ถูกแทรกรันบนเว็บเราเองและอ่าน token ได้ ต้องกัน XSS ก่อน (หัวข้อ 04)</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>Rails API ของเราเก็บสถานะล็อกอินแอดมินไว้ในคุกกี้เข้ารหัส และสืบทอดจาก <code>ActionController::API</code> ถ้าไม่ทำอะไรเพิ่มจะปลอดภัยจาก CSRF ไหม?</p><div class="opts"><button type="button">ปลอดภัย เพราะ JSON API ไม่โดน CSRF อยู่แล้ว</button><button type="button">ไม่ปลอดภัย เพราะเบราว์เซอร์แนบคุกกี้ไปกับคำขอข้ามเว็บอัตโนมัติ ต้องตรวจ CSRF token หรือบังคับ Custom Header คู่กับ CORS ที่รัดกุม</button><button type="button">ปลอดภัย เพราะ HTTPS เข้ารหัสคุกกี้ระหว่างส่ง</button><button type="button">ปลอดภัย ถ้าเปิด <code>HttpOnly</code></button></div><p class="explain"><code>HttpOnly</code> กันสคริปต์แอบอ่านคุกกี้ แต่ไม่ได้ห้ามเบราว์เซอร์ส่งคุกกี้! ทุก API ที่ยืนยันตัวตนด้วยคุกกี้จึงต้องป้องกัน CSRF เสมอ</p></div>
+<div class="quiz" data-a="0"><p>ทำไม URL อย่าง <code>GET /admin/users/42/delete</code> ถึงยังโดนโจมตีได้ ทั้งที่เปิด CSRF token และตั้งคุกกี้เป็น <code>SameSite=Lax</code> แล้ว?</p><div class="opts"><button type="button">เพราะระบบตรวจ CSRF ข้ามคำขอแบบ GET และ <code>SameSite=Lax</code> ก็ยังส่งคุกกี้เมื่อผู้ใช้คลิกลิงก์ข้ามเว็บตามปกติ</button><button type="button">เพราะ GET ไม่ผ่าน HTTPS</button><button type="button">เพราะเบราว์เซอร์แคชผลลัพธ์ของ GET</button><button type="button">เพราะ Rails ปิดการเช็กล็อกอินกับ GET</button></div><p class="explain">ห้ามเปลี่ยนแปลงหรือลบข้อมูลด้วย <code>GET</code> เด็ดขาด ให้ใช้ <code>POST</code>, <code>PATCH</code> หรือ <code>DELETE</code> เท่านั้น</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-07-csrf"> ทำเครื่องหมายว่าอ่านหัวข้อ 07 แล้ว</label><div class="pager"><a href="06-sessions.html">◀ 06 Session</a><a href="08-user-management.html">08 การจัดการผู้ใช้ ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/07-csrf.js?v=e540d46b90"></script>
 </body>
 </html>

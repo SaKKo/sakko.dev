@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="19-misconfiguration-and-errors">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 19-misconfiguration-and-errors</b></p>
 <h1>19 · Misconfiguration and Error Handling</h1>
 <p class="lede">Misconfiguration is now #2 on the OWASP list, and "mishandling errors" is new. Both are about stuff around the code: what's left on, what's exposed, what happens when things fail.</p>
+<div class="tldr">Put every mounted dashboard (Sidekiq, jobs, flags) behind admin authentication, serve generic error pages in production, wrap multi-step writes in database transactions, and always <b>fail closed</b> (deny on error) in security checks.</div>
 <h2 class="h-danger">19.1 Security misconfiguration</h2>
 <p>What auditors usually find:</p>
 <ul>
@@ -135,13 +136,17 @@ end
 
 Net::HTTP.start(host, 443, use_ssl: true, open_timeout: 2, read_timeout: 5) { … }</pre>
 </div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Your authorization service throws a network timeout exception. Which rescue block follows the <b>fail-closed</b> principle?</p><div class="opts"><button type="button"><code>rescue Timeout::Error =&gt; e; true</code> (let users keep working)</button><button type="button"><code>rescue Timeout::Error =&gt; e; Rails.error.report(e); false</code> (deny access and report)</button><button type="button"><code>rescue Exception; retry</code> (infinite loop)</button><button type="button">Render the full Ruby backtrace to the browser so the user can report it</button></div><p class="explain">When a security check cannot verify permission, it must deny access — otherwise an attacker who triggers timeouts gains admin access.</p></div>
+<div class="quiz" data-a="0"><p>Rails' production defaults hide stack traces. Which common addition in <code>config/routes.rb</code> still creates a critical misconfiguration?</p><div class="opts"><button type="button"><code>mount Sidekiq::Web =&gt; "/sidekiq"</code> with no admin authentication constraint</button><button type="button"><code>get "up" =&gt; "rails/health#show"</code></button><button type="button"><code>root "home#index"</code></button><button type="button"><code>resources :articles, only: [:index, :show]</code></button></div><p class="explain">Mounted operational dashboards expose job arguments, PII, and retry queues to the public unless wrapped in an admin auth constraint.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-19-misconfiguration-and-errors"> mark section 19 as read</label><div class="pager"><a href="18-intranet-and-admin.html">◀ 18 Intranet and Admin Security</a><a href="20-insecure-design.html">20 Insecure Design and Business Logic ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/19-misconfiguration-and-errors.js?v=740de70542"></script>
 </body>
 </html>

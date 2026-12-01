@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>06 Sessions · Web Security</title>
+<title>06 · Session · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="06-sessions">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,9 +60,10 @@
 <p class="prompt">guest@websec ~ % <b>man 06-sessions</b></p>
 <h1>06 · Session</h1>
 <p class="lede">HTTP จำใครไม่ได้ระหว่างแต่ละ request session คือวิธีที่แอปจำคุณ ใครถือคุกกี้ session ก็ <i>คือ</i> คุณ ในสายตาของเซิร์ฟเวอร์</p>
+<div class="tldr">คุกกี้ session มีค่าเทียบเท่ารหัสผ่าน ต้องส่งผ่าน HTTPS เท่านั้น (<code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>) ออก session ID ใหม่ทุกครั้งที่ล็อกอิน (<code>reset_session</code>) เก็บยอดเงินและสิทธิ์ไว้ในฐานข้อมูล และบังคับวันหมดอายุฝั่งเซิร์ฟเวอร์</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#what">session คืออะไร</a></li><li><a href="#hijack">การขโมย session (hijacking)</a></li><li><a href="#storage">ข้อมูล session เก็บไว้ที่ไหน</a></li><li><a href="#rotate">การหมุนเวียนคีย์</a></li><li><a href="#replay">การโจมตีแบบ replay</a></li><li><a href="#fixation">session fixation</a></li><li><a href="#expiry">การหมดอายุของ session</a></li></ol></div>
-<h2 id="what">6.1 session คืออะไร</h2>
+<h2 class="h-how" id="what">6.1 session คืออะไร</h2>
 <p>หลังล็อกอิน เบราว์เซอร์ได้คุกกี้มาแล้วส่งกลับทุกครั้ง มีสองแบบที่นิยม:</p>
 <ul>
 <li><b>ฝั่งเซิร์ฟเวอร์</b>: คุกกี้เป็นแค่ ID สุ่ม ข้อมูลอยู่บนเซิร์ฟเวอร์</li>
@@ -117,7 +118,7 @@ app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span
   req.secure ? next() : res.redirect(301, "https://" + req.headers.host + req.url));</pre>
 </div>
 <div class="rp partial"><code>force_ssl</code> จัดการ HTTPS, HSTS และคุกกี้ Secure ให้ (ตรวจว่าเปิดใน <code>production.rb</code>) คุกกี้ session เป็น HttpOnly และ SameSite=Lax อยู่แล้ว ปุ่มออกจากระบบกับ XSS เป็นหน้าที่เรา</div>
-<h2 id="storage">6.3 ข้อมูล session เก็บไว้ที่ไหน</h2>
+<h2 class="h-how" id="storage">6.3 ข้อมูล session เก็บไว้ที่ไหน</h2>
 <p>ค่าเริ่มต้นของ Rails เก็บ session ในคุกกี้ที่เข้ารหัส สะดวก แต่มีข้อควรรู้:</p>
 <ul>
 
@@ -133,6 +134,12 @@ app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span
 </div>
 </div></div>
 <div class="note">หลักง่ายๆ: คุกกี้เก็บแค่ ID ของมีค่าเก็บในฐานข้อมูล</div>
+<div class="tablewrap"><table><thead><tr><th>คำถามเปรียบเทียบ</th><th>คุกกี้เข้ารหัส (<code>CookieStore</code>)</th><th>เก็บ Session ID ในฐานข้อมูล</th></tr></thead><tbody>
+<tr><td>ผู้ใช้อ่านหรือแก้ค่าเองได้ไหม?</td><td><span class="pill safe">ไม่ได้</span> (เข้ารหัส AES-GCM)</td><td><span class="pill safe">ไม่ได้</span> (เป็นแค่รหัสสุ่มไว้ค้นหา)</td></tr>
+<tr><td>ก๊อปปี้คุกกี้เก่ามาส่งซ้ำ (Replay) ได้ไหม?</td><td><span class="pill bad">ได้</span> จนกว่าคุกกี้จะหมดอายุ</td><td><span class="pill safe">ไม่ได้</span> เพราะค่าจริงอยู่ในฐานข้อมูล</td></tr>
+<tr><td>สั่งเตะออกจากระบบทุกเครื่องได้ทันทีไหม?</td><td><span class="pill bad">ไม่ได้</span> ยกเว้นเปลี่ยนคีย์หรือเช็ก token version ใน DB</td><td><span class="pill safe">ได้ทันที</span> แค่ลบแถว session ในตาราง</td></tr>
+<tr><td>ต้องคิวรีฐานข้อมูลเพิ่มไหม?</td><td>ไม่ต้อง</td><td>คิวรีด้วย Primary Key 1 ครั้งต่อคำขอ</td></tr>
+</tbody></table></div>
 <div class="rp partial"><code>CookieStore</code> ค่าเริ่มต้นเข้ารหัสแล้ว แต่ replay ได้และเพิกถอนไม่ได้ generator ของ Rails 8 ดีกว่า: เก็บ session เป็นแถวในฐานข้อมูล จึงสั่งให้ออกจากระบบได้</div>
 <h2 class="h-fix" id="rotate">6.4 การหมุนเวียนคีย์และอัลกอริทึม</h2>
 <p>สักวันต้องเปลี่ยน secret ถ้าเปลี่ยนทันที ทุกคนหลุดจากระบบ ให้ <b>หมุนเวียน</b> แทน: ลงนามด้วยคีย์ใหม่ แต่ยังรับคีย์เก่าไปสักพัก</p>
@@ -200,13 +207,17 @@ end
 <div class="row"><button class="btn" data-adv="10" type="button">+10 min idle</button><button class="btn" data-adv="45" type="button">+45 min idle</button><button class="btn" data-ping="1" type="button">user clicks (activity)</button><button class="btn red" data-bot="1" type="button">attacker pings every 20 min for a day</button><button class="btn" id="ex-reset" type="button">ล็อกอินใหม่</button></div>
 <div class="out" id="ex-out" style="margin-top:10px"></div>
 </div></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ผู้โจมตีแอบฝังคุกกี้ session ที่เขารู้ค่าไว้ในเบราว์เซอร์เหยื่อก่อนเหยื่อล็อกอิน (Session Fixation) คำสั่งเดียวข้อไหนในหน้าล็อกอินที่แก้ปัญหานี้ได้?</p><div class="opts"><button type="button">เรียก <code>reset_session</code> ก่อนกำหนดค่า <code>session[:user_id]</code></button><button type="button">เข้ารหัสคุกกี้ด้วย <code>cookies.encrypted</code></button><button type="button">เปิด <code>config.force_ssl = true</code></button><button type="button">ตั้งค่า <code>HttpOnly</code> ให้คุกกี้</button></div><p class="explain"><code>reset_session</code> จะทิ้งรหัส session เดิมแล้วออกรหัสใหม่ทันทีที่ล็อกอินสำเร็จ ทำให้รหัสที่ผู้โจมตีถืออยู่กลายเป็นของว่างเปล่า</p></div>
+<div class="quiz" data-a="2"><p>แม้ <code>CookieStore</code> ของ Rails จะทั้งลงนามและเข้ารหัสแล้ว ทำไมถึงยังห้ามเก็บยอดเครดิตหรือสิทธิ์สำคัญไว้ใน <code>session[:credits]</code>?</p><div class="opts"><button type="button">เพราะผู้ใช้ถอดรหัส AES-GCM เองได้ใน DevTools</button><button type="button">เพราะเบราว์เซอร์ไม่ส่งคุกกี้ไปกับคำขอ POST</button><button type="button">เพราะผู้ใช้ก๊อปปี้คุกกี้ที่ถูกต้องของวันนี้เก็บไว้ แล้วนำกลับมาส่งซ้ำในวันพรุ่งนี้เพื่อเสกเครดิตหรือสิทธิ์เดิมกลับมาได้</button><button type="button">เพราะคุกกี้เก็บข้อมูลได้ไม่เกิน 64 ไบต์</button></div><p class="explain">การเข้ารหัสกันคนอ่านและแก้ไข แต่กันการนำคุกกี้เก่าที่เซิร์ฟเวอร์เคยออกให้อย่างถูกต้องกลับมาใช้ซ้ำ (Replay) ไม่ได้</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-06-sessions"> ทำเครื่องหมายว่าอ่านหัวข้อ 06 แล้ว</label><div class="pager"><a href="05b-mfa.html">◀ 05b การยืนยันตัวตนหลายปัจจัย</a><a href="07-csrf.html">07 Cross-Site Request Forgery ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/06-sessions.js?v=e257fb8a0a"></script>
 </body>
 </html>

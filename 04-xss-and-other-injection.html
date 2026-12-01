@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="04-xss-and-other-injection">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 04-xss-and-other-injection</b></p>
 <h1>04 · XSS and Other Injection</h1>
 <p class="lede">Section 02 covered SQL. The same bug shows up anywhere data gets run as code: HTML and JavaScript (XSS), CSS, Markdown, shell commands and HTTP headers. The fix always depends on where the data lands.</p>
+<div class="tldr">Escape output for the exact context where it lands, never mark user strings with <code>raw</code> or <code>html_safe</code>, validate that user links start with <code>http(s)://</code>, and pass shell arguments as arrays — never interpolated strings.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#lists">Allowlists vs blocklists</a></li><li><a href="#xss">Cross-site scripting (XSS)</a></li><li><a href="#css">CSS injection</a></li><li><a href="#markup">Markup injection (Markdown, Textile…)</a></li><li><a href="#ajax">Ajax / API response injection</a></li><li><a href="#cmd">Command-line injection</a></li><li><a href="#header">Header injection</a></li></ol></div>
 <h2 class="h-fix" id="lists">4.1 Allowlists vs blocklists</h2>
@@ -136,6 +137,13 @@ div.innerHTML = DOMPurify.sanitize(userHtml,
 <span class="c">// server templates (EJS): &lt;%= x %&gt; escapes, &lt;%- x %&gt; does NOT</span></pre>
 </div>
 <div class="rp partial"><code>&lt;%= %&gt;</code> escapes for you. Watch for <code>raw</code>, <code>html_safe</code> and <code>&lt;%==</code>. <code>link_to</code> doesn't block <code>javascript:</code> URLs, and Rails can't protect JS you write yourself. Grep for <code>html_safe</code> and <code>innerHTML</code>.</div>
+<div class="tablewrap"><table><thead><tr><th>where user data goes</th><th>safe way</th><th>dangerous trap</th></tr></thead><tbody>
+<tr><td>Normal HTML text</td><td><code>&lt;%= text %&gt;</code> / <code>el.textContent = text</code></td><td><code>raw</code>, <code>html_safe</code>, <code>&lt;%==</code>, <code>innerHTML</code></td></tr>
+<tr><td>Quoted HTML attribute</td><td><code>&lt;div title="&lt;%= text %&gt;"&gt;</code></td><td>Unquoted attributes: <code>title=&lt;%= text %&gt;</code></td></tr>
+<tr><td>Link or image URL (<code>href</code>, <code>src</code>)</td><td>Require <code>Ahttps?://</code> scheme before rendering</td><td><code>link_to "site", user.url</code> allows <code>javascript:alert(1)</code></td></tr>
+<tr><td>Data for JavaScript</td><td>Put in <code>data-*</code> attribute (e.g. <code>data-user="&lt;%= user.to_json %&gt;"</code>)</td><td>Interpolating into inline <code>&lt;script&gt;</code> or <code>onclick="..."</code></td></tr>
+<tr><td>Rich user HTML</td><td><code>sanitize(html, tags: %w[b i p a], attributes: %w[href])</code> / DOMPurify</td><td>Regex tag stripping (<code>gsub(/&lt;script&gt;/, "")</code>)</td></tr>
+</tbody></table></div>
 <h3>Obfuscation and encoding tricks</h3>
 <p>Browsers are forgiving: they decode entities, ignore odd casing, run handlers on dozens of tags. String filters always miss something. Real sanitizers parse the HTML first.</p>
 <h3>Output encoding depends on context</h3>
@@ -317,13 +325,17 @@ app.use((req, res, next) =&gt; ALLOWED.has(req.hostname) ? next() : res.sendStat
 const resetUrl = new URL(`/reset?token=${token}`, process.env.APP_BASE_URL);</pre>
 </div>
 <div class="rp partial"><code>config.hosts</code> is only on in development. Set it in <code>production.rb</code>, along with <code>action_mailer.default_url_options</code>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>A profile ERB template renders <code>&lt;%= link_to "Website", @user.website %&gt;</code>. ERB escaping is on. Why is this still an XSS bug?</p><div class="opts"><button type="button"><code>link_to</code> marks the label as <code>html_safe</code></button><button type="button">Double quotes inside URLs aren't escaped</button><button type="button">A <code>javascript:fetch(...)</code> URL contains no HTML tags to escape and executes when clicked</button><button type="button">ERB only escapes <code>&lt;script&gt;</code> tags</button></div><p class="explain">HTML entity escaping doesn't stop dangerous URL schemes. Require <code>\Ahttps?://</code> before rendering user URLs.</p></div>
+<div class="quiz" data-a="1"><p>You need to call ImageMagick to resize a user-uploaded file. Which Ruby call prevents command injection?</p><div class="opts"><button type="button"><code>system("convert #{filename} -resize 200x200 out.png")</code></button><button type="button"><code>system("convert", filename, "-resize", "200x200", "out.png")</code></button><button type="button"><code>`convert '#{filename}' -resize 200x200 out.png`</code></button><button type="button"><code>Open3.capture2("convert " + filename)</code></button></div><p class="explain">Passing multiple arguments to <code>system</code> (or <code>Open3.capture2e("convert", filename, ...)</code>) execs the binary directly with no shell to interpret <code>;</code>, <code>|</code>, or <code>$()</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-04-xss-and-other-injection"> mark section 04 as read</label><div class="pager"><a href="03-unsafe-query-generation.html">◀ 03 Unsafe Query Generation</a><a href="05-authentication.html">05 Authentication ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/04-xss-and-other-injection.js?v=4ff1234583"></script>
 </body>
 </html>

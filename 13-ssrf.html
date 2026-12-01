@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="13-ssrf">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 13-ssrf</b></p>
 <h1>13 · Server-Side Request Forgery</h1>
 <p class="lede">Any feature where our server fetches a user's URL (avatar from link, webhook, link preview, PDF render) can be turned against us. Attackers can't reach our internal network. Our server can, and SSRF makes it fetch for them.</p>
+<div class="tldr">Whenever your server fetches a user-supplied URL, assume the attacker is aiming at <code>169.254.169.254</code> or internal services. Resolve DNS once, block private/link-local IPs, disable redirects (<code>ssrf_filter</code>), and enforce cloud IMDSv2.</div>
 
 <h2 class="h-danger">What attackers aim for</h2>
 <ul>
@@ -115,13 +116,17 @@ import { useAgent } from "request-filtering-agent";
 const res = await fetch(url, { agent: useAgent(url), redirect: "manual" });
 <span class="bad">await fetch(req.body.url);    // SSRF</span></pre>
 </div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>A webhook tester blocks URLs containing <code>localhost</code> or <code>127.0.0.1</code>, then calls <code>Net::HTTP.get(URI(url))</code>. How can an attacker still hit internal services?</p><div class="opts"><button type="button">They can't — loopback is blocked</button><button type="button">Only over HTTPS</button><button type="button">Using <code>http://2130706433/</code>, <code>http://169.254.169.254/</code>, a domain that resolves to <code>10.0.0.5</code>, or an HTTP 302 redirect to an internal IP</button><button type="button">By sending a POST request instead</button></div><p class="explain">Never blocklist URL strings. Resolve DNS once, reject all private/loopback/link-local IP ranges on the resolved IP, pin that IP, and disable redirects (<code>ssrf_filter</code>).</p></div>
+<div class="quiz" data-a="1"><p>Besides fixing SSRF in app code, which cloud setting protects AWS EC2 instance credentials from simple SSRF GET requests?</p><div class="opts"><button type="button">Putting the server in a public subnet</button><button type="button">Requiring IMDSv2 (session-oriented metadata requests that require a local <code>PUT</code> token header)</button><button type="button">Enabling S3 versioning</button><button type="button">Changing the SSH port</button></div><p class="explain">IMDSv2 requires an initial <code>PUT</code> with a custom TTL header before reading metadata, blocking classic GET-based SSRF credential theft.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-13-ssrf"> mark section 13 as read</label><div class="pager"><a href="12-transport-cookies-third-party.html">◀ 12 Transport, Cookies and Third-Party Scripts</a><a href="14-deserialization-and-xxe.html">14 Deserialization and XXE ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/13-ssrf.js?v=64634cb586"></script>
 </body>
 </html>

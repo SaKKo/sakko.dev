@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16 Cryptography and Data Protection · Web Security</title>
+<title>16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="16-cryptography">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · การเข้ารหัสและการปกป้องข้อมูล</h1>
 <p class="lede">บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้ คีย์ที่วางไว้ข้างข้อมูล</p>
+<div class="tldr">Base64 ไม่ใช่การเข้ารหัส และ SHA-256 ไม่เหมาะกับรหัสผ่าน ให้ใช้ <code>encrypts</code> (AES-GCM) สำหรับคอลัมน์ความลับ ใช้ <code>SecureRandom</code> สุ่ม token และใช้ <code>secure_compare</code> เปรียบเทียบค่าลับเพื่อกัน Timing Attack</div>
 <h2 class="h-ref">16.1 เครื่องมือสี่แบบที่ต่างกัน</h2>
 <div class="tablewrap"><table><thead><tr><th>เครื่องมือ</th><th>ย้อนกลับได้?</th><th>ต้องใช้คีย์?</th><th>ใช้สำหรับ</th></tr></thead><tbody>
 <tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>ได้ ใครก็ได้</td><td>ไม่</td><td>ทำให้ไบต์ส่งต่อได้อย่างปลอดภัย <span class="r">ไม่ใช่การรักษาความลับ</span></td></tr>
@@ -87,13 +88,13 @@ end
 <span class="c"># active_record_encryption:</span>
 <span class="c">#   primary_key: …   deterministic_key: …   key_derivation_salt: …</span></pre>
 </div>
-<h2>16.3 คีย์</h2>
+<h2 class="h-fix">16.3 คีย์</h2>
 <ul>
 <li>เก็บคีย์ <b>แยกจากข้อมูล</b>: ใน credentials หรือ secret manager</li>
 <li><b>คีย์หนึ่งตัวต่อหนึ่งงาน</b> รั่วตัวเดียวจะได้ไม่เปิดทุกอย่าง</li>
 <li>วางแผน <b>การหมุนเวียนคีย์</b> ก่อนจะต้องใช้</li>
 </ul>
-<h2>16.4 ความสุ่ม</h2>
+<h2 class="h-fix">16.4 ความสุ่ม</h2>
 <p>token ต้องเดาไม่ได้ <code>rand</code> กับ <code>Math.random()</code> มีไว้ทำเกม ถ้าได้ตัวอย่างมากพอ ผู้โจมตีทำนายตัวถัดไปได้ ให้ใช้ตัวสุ่มทางคริปโต</p>
 <div class="tablewrap"><table><thead><tr><th></th><th>เดาได้ (ห้ามใช้)</th><th>ทางคริปโต (ใช้)</th></tr></thead><tbody>
 <tr><td>Ruby</td><td><code>rand</code>, <code>Random.new</code>, <code>Array#sample</code></td><td><code>SecureRandom.urlsafe_base64(32)</code>, <code>SecureRandom.uuid</code></td></tr>
@@ -135,13 +136,17 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
 <li>MD5 และ SHA-1 ใช้เป็น cache key ได้ แต่ไม่ใช่สำหรับความปลอดภัย</li>
 <li>อย่าคิดรูปแบบ token เอง ถ้าใช้ JWT ให้ปฏิเสธ <code>alg: none</code></li>
 </ul>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ต้องเก็บเลขบัตรประชาชนในฐานข้อมูลโดยไม่ให้คนที่ได้ไฟล์ Backup ไปอ่านออก และยังต้องค้นหาแบบตรงตัวด้วย <code>User.find_by(national_id: x)</code> ได้ ควรใช้อะไร?</p><div class="opts"><button type="button">แปลงเป็น Base64 ก่อนบันทึก</button><button type="button">ใช้ <code>encrypts :national_id, deterministic: true</code> ของ Active Record Encryption</button><button type="button">แฮชด้วย <code>BCrypt::Password.create</code></button><button type="button">แฮชด้วย <code>Digest::MD5</code></button></div><p class="explain">Active Record Encryption แยกคีย์ไว้ที่แอป ไม่ปนกับฐานข้อมูล โดย <code>deterministic: true</code> ช่วยให้ค้นหาแบบเท่ากันเป๊ะได้ ส่วนฟิลด์ที่ไม่ต้องค้นหาให้ใช้ค่าเริ่มต้นที่ปลอดภัยกว่า</p></div>
+<div class="quiz" data-a="2"><p>ทำไมเวลาตรวจลายเซ็น HMAC ของ Webhook ถึงต้องใช้ <code>secure_compare(a, b)</code> แทนการใช้ <code>a == b</code> ปกติ?</p><div class="opts"><button type="button">เพราะ <code>==</code> ไม่แยกตัวพิมพ์เล็ก-ใหญ่</button><button type="button">เพราะ <code>==</code> เทียบข้อความยาวเกิน 32 ไบต์ไม่ได้</button><button type="button">เพราะ <code>==</code> หยุดตรวจทันทีที่เจอตัวอักษรผิดตัวแรก ทำให้ผู้โจมตีจับเวลาเดาตัวอักษรที่ถูกทีละตัวได้ (Timing Attack)</button><button type="button">เพราะ <code>secure_compare</code> แปลง JSON ให้ในตัว</button></div><p class="explain"><code>secure_compare</code> ใช้เวลาเปรียบเทียบเท่าเดิมเสมอไม่ว่าจะผิดที่ตัวแรกหรือตัวสุดท้าย จึงไม่รั่วข้อมูลทางเวลา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-16-cryptography"> ทำเครื่องหมายว่าอ่านหัวข้อ 16 แล้ว</label><div class="pager"><a href="15-environmental-security.html">◀ 15 ความปลอดภัยของสภาพแวดล้อม</a><a href="17-dependencies-and-cves.html">17 Dependency และ CVE ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/16-cryptography.js?v=d6f72f6bf0"></script>
 </body>
 </html>

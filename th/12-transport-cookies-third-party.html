@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12 Transport, Cookies and Third-Party Scripts · Web Security</title>
+<title>12 · การรับส่งข้อมูล คุกกี้ และสคริปต์ของบุคคลที่สาม · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · การรับส่งข้อมูล คุกกี้ และสคริปต์ของบุคคลที่สาม</h1>
 <p class="lede">การเสริมความแข็งแรงฝั่งเบราว์เซอร์จากเช็กลิสต์ของ Mozilla: HTTPS คุกกี้ และไม่เชื่อ CDN แบบไม่ตรวจ</p>
+<div class="tldr">ใช้ HTTPS กับทุกหน้า ล็อกคุกกี้สำคัญไว้กับโฮสต์ตรงๆ ด้วยคำนำหน้า <code>__Host-</code> ล็อกสคริปต์จาก CDN ด้วยค่าแฮช SRI (<code>integrity=</code>) หรือโฮสต์เอง และอย่าใช้ <code>robots.txt</code> ซ่อนหน้าลับแทนการตรวจสิทธิ์</div>
 <h2 class="h-fix">12.1 TLS ทุกที่</h2>
 <p>HTTPS ทุกเว็บ แม้แต่เว็บ "static" หน้า HTTP ธรรมดาถูกอ่านหรือแก้ระหว่างทางได้</p>
 <ul>
@@ -73,7 +74,7 @@
 <h3>Mixed content</h3>
 <p>สคริปต์ <code>http://</code> ตัวเดียวบนหน้า HTTPS ก็ทำลายทั้งหมด ให้โหลดทุกอย่างผ่าน HTTPS</p>
 <div class="rp partial"><code>force_ssl</code> ดูแล redirect และ HSTS ส่วนใบรับรองและ TLS ตั้งที่ proxy ไม่ใช่ใน Rails</div>
-<h2>12.2 คุกกี้: attribute และ prefix</h2>
+<h2 class="h-fix">12.2 คุกกี้: attribute และ prefix</h2>
 <p>ล็อกคุกกี้ให้แน่นที่สุด:</p>
 <div class="tablewrap"><table><thead><tr><th>attribute</th><th>ทำอะไร</th><th>คำแนะนำ</th></tr></thead><tbody>
 <tr><td><code>Secure</code></td><td>ส่งผ่าน HTTPS เท่านั้น</td><td>เสมอ</td></tr>
@@ -104,7 +105,7 @@ Rails.application.config.session_store :cookie_store, key: "__Host-myapp_session
 cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
                                        secure: true, same_site: :strict, expires: 30.days }</pre>
 </div>
-<h2>12.3 สคริปต์ของบุคคลที่สาม และ Subresource Integrity (SRI)</h2>
+<h2 class="h-fix">12.3 สคริปต์ของบุคคลที่สาม และ Subresource Integrity (SRI)</h2>
 <p>สคริปต์จาก CDN ทุกตัวรันด้วยสิทธิ์เต็มบนหน้าเรา ถ้า CDN ถูกแฮก เราก็โดน ปี 2024 <code>polyfill.io</code> เปลี่ยนเจ้าของแล้วเริ่มส่งมัลแวร์ให้เว็บกว่า 100,000 เว็บ</p>
 <p><b>SRI</b> ตรึงสคริปต์ไว้กับ hash ถ้าไฟล์เปลี่ยน เบราว์เซอร์จะไม่รัน</p>
 <div class="demo"><header><b>sim: การตรวจ SRI</b><span>SHA-384 จริงในเบราว์เซอร์ของคุณ</span></header><div class="body">
@@ -125,13 +126,17 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <div class="rp partial">Importmap และ jsbundling ส่ง JS จากโดเมนของเราเอง จึงเลี่ยงปัญหานี้ได้ ถ้าใช้แท็กจาก CDN ให้ใส่ <code>integrity:</code> และ <code>crossorigin:</code></div>
 <h2 class="h-danger">12.4 robots.txt ไม่ใช่การควบคุมความปลอดภัย</h2>
 <p>มันเป็นไฟล์สาธารณะ และผู้โจมตีอ่านเป็นอย่างแรก การใส่ path ลับไว้ที่นั่นเท่ากับป่าวประกาศ ให้ใช้การยืนยันตัวตนจริง</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>การตั้งชื่อคุกกี้เป็น <code>__Host-session</code> บังคับเงื่อนไขความปลอดภัยอะไรในเบราว์เซอร์ยุคใหม่?</p><div class="opts"><button type="button">บังคับต้องมี <code>Secure</code>, <code>Path=/</code> และห้ามระบุ <code>Domain</code> ทำให้ subdomain อื่นที่อาจถูกยึดไม่สามารถเขียนทับคุกกี้เราได้</button><button type="button">เข้ารหัสเนื้อหาในคุกกี้ให้อัตโนมัติ</button><button type="button">เปิดให้ JavaScript อ่านค่าคุกกี้ได้</button><button type="button">แชร์คุกกี้ข้ามทุก subdomain อัตโนมัติ</button></div><p class="explain">คำนำหน้า <code>__Host-</code> บังคับให้คุกกี้ผูกติดกับโฮสต์นั้นตัวเดียวผ่าน HTTPS เท่านั้น</p></div>
+<div class="quiz" data-a="1"><p>หน้าเว็บโหลดสคริปต์กราฟจาก CDN ภายนอกโดยใส่ <code>integrity="sha384-…" crossorigin="anonymous"</code> ถ้าวันหนึ่ง CDN ถูกเจาะและไฟล์ถูกแอบแก้ จะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">เบราว์เซอร์แค่เตือนใน console แต่ยังรันสคริปต์ต่อ</button><button type="button">ค่าแฮชไม่ตรง เบราว์เซอร์จึงปฏิเสธไม่รันสคริปต์ที่ถูกแก้ไขนั้นทันที</button><button type="button">เซิร์ฟเวอร์สลับไปโหลดไฟล์สำรองให้อัตโนมัติ</button><button type="button">บล็อกเฉพาะไฟล์ source map</button></div><p class="explain">SRI บังคับให้เบราว์เซอร์รันเฉพาะไฟล์ที่มีเนื้อหาตรงกับแฮชที่เราตรวจสอบไว้ทุกไบต์เท่านั้น</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-12-transport-cookies-third-party"> ทำเครื่องหมายว่าอ่านหัวข้อ 12 แล้ว</label><div class="pager"><a href="11-http-security-headers.html">◀ 11 HTTP Security Header</a><a href="13-ssrf.html">13 Server-Side Request Forgery ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/12-transport-cookies-third-party.js?v=9315000ac6"></script>
 </body>
 </html>

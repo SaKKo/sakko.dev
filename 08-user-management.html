@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="08-user-management">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 08-user-management</b></p>
 <h1>08 · User Management</h1>
 <p class="lede">Accounts attract simple attacks: guessing passwords, swapping someone's email, changing an ID in the URL. Plus two sneaky leaks: logs and regexes.</p>
+<div class="tldr">Throttle logins per IP <i>and</i> per account, require the current password before changing email or password, filter sensitive fields out of logs, anchor Ruby regexes with <code>\A…\z</code>, and always scope record lookups through the current user.</div>
 <div class="rp partial">The generator and Devise handle the basics. Devise can also lock accounts (<code>:lockable</code>). Neither adds MFA for you.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#brute">Brute-forcing accounts</a></li><li><a href="#hijack">Account hijacking</a></li><li><a href="#captcha">CAPTCHAs</a></li><li><a href="#logging">Logging</a></li><li><a href="#regex">Regular expressions</a></li><li><a href="#priv">Privilege escalation</a></li></ol></div>
@@ -123,7 +124,7 @@ app.post("/login", loginLimiter, loginHandler);
 <div class="log" id="ah-log" style="margin-top:10px"></div>
 </div></div>
 <div class="rp partial">Devise asks for the current password already. In our own settings code, check <code>user.authenticate(params[:current_password])</code>.</div>
-<h2 id="captcha">8.3 CAPTCHAs</h2>
+<h2 class="h-fix" id="captcha">8.3 CAPTCHAs</h2>
 <p>Two flavors:</p>
 <ul>
 <li><b>Visible</b> (reCAPTCHA, Turnstile): ask humans to prove it. Works, but annoys people.</li>
@@ -149,7 +150,7 @@ app.post("/login", loginLimiter, loginHandler);
 </div>
 <div class="out" id="hp-out" style="margin-top:10px"></div>
 </div></div>
-<h2 id="logging">8.4 Logging</h2>
+<h2 class="h-fix" id="logging">8.4 Logging</h2>
 <p>Frameworks log request params. That puts passwords and card numbers in plain text in log files, which get shared and kept for months.</p>
 <p>Mask sensitive params before they're logged.</p>
 <div class="demo"><header><b>sim: request log filter</b><span>edit the filter list</span></header><div class="body">
@@ -221,13 +222,17 @@ const p = await db.query(
 if (!p.rows.length) return res.sendStatus(404);</pre>
 </div>
 <div class="rp no">No authorization built in. Scope through <code>current_user</code>, or use Pundit. More in section 09.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>In Ruby, a developer validates usernames with <code>/^[a-z0-9_]+$/</code>. What happens if someone submits <code>"alice\n&lt;script&gt;alert(1)&lt;/script&gt;"</code>?</p><div class="opts"><button type="button">It fails validation because <code>&lt;</code> is not allowed</button><button type="button">It passes! In Ruby <code>^</code> and <code>$</code> match the start/end of <i>any line</i>; use <code>\A</code> and <code>\z</code> instead</button><button type="button">It raises a <code>RegexpError</code> at runtime</button><button type="button">It strips the second line automatically</button></div><p class="explain">Always use <code>\A</code> and <code>\z</code> for whole-string matching in Ruby.</p></div>
+<div class="quiz" data-a="2"><p>Why isn't per-IP rate limiting (<code>10 tries / 3 min per IP</code>) enough on its own to stop credential stuffing?</p><div class="opts"><button type="button">IP addresses can't be read behind a load balancer</button><button type="button">Rate limits slow down legitimate users</button><button type="button">A botnet with 20,000 IPs can try 20,000 passwords against one account while sending only 1 request per IP</button><button type="button">POST requests ignore rate limits</button></div><p class="explain">Combine per-IP rate limits with per-account throttling (e.g. Rack::Attack keyed on normalized username/email) and MFA.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-08-user-management"> mark section 08 as read</label><div class="pager"><a href="07-csrf.html">◀ 07 Cross-Site Request Forgery</a><a href="09-mass-assignment-and-authorization.html">09 Mass Assignment and Authorization ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/08-user-management.js?v=f8b4b2df6d"></script>
 </body>
 </html>

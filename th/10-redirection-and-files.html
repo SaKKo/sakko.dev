@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>10 Redirection and Files · Web Security</title>
+<title>10 · Redirect และไฟล์ · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="10-redirection-and-files">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 10-redirection-and-files</b></p>
 <h1>10 · Redirect และไฟล์</h1>
 <p class="lede">ทั้งสองแปลง input ของผู้ใช้เป็นตำแหน่ง: URL ที่จะไป หรือไฟล์บนดิสก์ ถ้าให้ผู้ใช้เลือกตำแหน่งเอง ผู้โจมตีจะเลือกที่ที่คุณไม่ได้คิดไว้</p>
+<div class="tldr">จำกัดการ redirect ให้อยู่ในโดเมนเราเท่านั้น (<code>url_from</code>) อย่าเชื่อชื่อไฟล์หรือ <code>Content-Type</code> ที่อัปโหลดมา เก็บไฟล์นอก <code>public/</code> ด้วยชื่อสุ่ม (Active Storage) และดึงไฟล์ดาวน์โหลดผ่าน ID ในฐานข้อมูลที่ตรวจสิทธิ์แล้วแทนการใช้ชื่อไฟล์</div>
 <h2 class="h-danger">10.1 Redirect</h2>
 <p>หลายแอปมี <code>/login?next=/dashboard</code> ถ้าเรา redirect ไปตามที่ <code>next</code> บอก ผู้โจมตีก็สร้างลิงก์ที่เริ่มที่เว็บเราแต่จบที่เว็บเขาได้:</p>
 <pre class="plain">https://bank.test/login?next=https://bank-secure-login.evil.test/</pre>
@@ -181,13 +182,17 @@ app.get("/download", (req, res) =&gt; {
 <span class="c">// Express's res.sendFile(name, { root: BASE }) also rejects "../" escapes.</span></pre>
 </div>
 <div class="rp no"><code>send_file</code> ไม่ตรวจ path ให้ ใช้ <code>current_user.documents.find(params[:id])</code> ดีกว่า</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไมการเช็กแค่ <code>params[:next].start_with?("/")</code> ถึงยังป้องกัน Open Redirect ไม่ได้?</p><div class="opts"><button type="button">เพราะ <code>//evil.test/phish</code> ก็ขึ้นต้นด้วย <code>/</code> เหมือนกัน แต่เบราว์เซอร์ตีความเป็น URL ไปยังโดเมน <code>evil.test</code>!</button><button type="button">เพราะ path แบบย่อใช้กับ HTTPS ไม่ได้</button><button type="button">เพราะ query string ตัดเครื่องหมายทับทิ้ง</button><button type="button">เพราะ <code>redirect_to</code> ไม่สนใจเครื่องหมายทับ</button></div><p class="explain">ให้ใช้ <code>url_from(params[:next]) || root_path</code> ของ Rails หรือใช้ URL parser เต็มรูปแบบแล้วเช็กว่า origin ตรงกับเว็บเราจริงๆ</p></div>
+<div class="quiz" data-a="2"><p>ทำไมการยอมให้เปิดดูไฟล์รูป <code>.svg</code> ที่ผู้ใช้อัปโหลดมาโดยตรงบนโดเมนหลักของเราถึงอันตราย?</p><div class="opts"><button type="button">เพราะไฟล์ SVG มีขนาดใหญ่เกินไป</button><button type="button">เพราะเบราว์เซอร์รุ่นเก่าเปิดไม่ได้</button><button type="button">เพราะไฟล์ SVG คือ XML ที่ฝังแท็ก <code>&lt;script&gt;</code> ข้างในได้ พอเปิดดูตรงๆ จึงรัน JavaScript บนโดเมนเราทันที (Stored XSS)</button><button type="button">เพราะไปเขียนทับไฟล์ระบบ</button></div><p class="explain">ไฟล์เสี่ยงอย่าง SVG หรือ HTML ต้องบังคับให้ดาวน์โหลด (<code>Content-Disposition: attachment</code> ซึ่ง Active Storage ทำให้) หรือแยกไปเสิร์ฟบนโดเมนสำหรับไฟล์โดยเฉพาะ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-10-redirection-and-files"> ทำเครื่องหมายว่าอ่านหัวข้อ 10 แล้ว</label><div class="pager"><a href="09-mass-assignment-and-authorization.html">◀ 09 Mass Assignment และ Authorization</a><a href="11-http-security-headers.html">11 HTTP Security Header ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/10-redirection-and-files.js?v=cdd9130bc3"></script>
 </body>
 </html>

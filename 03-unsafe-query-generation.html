@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="03-unsafe-query-generation">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 03-unsafe-query-generation</b></p>
 <h1>03 · Unsafe Query Generation</h1>
 <p class="lede">Your query is parameterized and still returns the wrong row. Why? The request parser turned "a string" into <code>null</code>, an array or an object.</p>
+<div class="tldr">Parameterized queries stop SQL syntax injection, not type confusion. Always check that scalar inputs like tokens and IDs are non-blank strings before passing them into <code>find_by</code> or <code>where</code>.</div>
 <h2 class="h-danger">The problem: request parsers create types</h2>
 <p>HTTP sends text, but frameworks helpfully turn it into other types:</p>
 <div class="tablewrap"><table><thead><tr><th>request</th><th>parsed as</th><th>where</th></tr></thead><tbody>
@@ -71,6 +72,7 @@
 <tr><td><code>{"token": {"$gt": ""}}</code></td><td>an object</td><td>every JSON API</td></tr>
 </tbody></table></div>
 <p>Then the query builder does its job: <code>null</code> becomes <code>IS NULL</code>, an array becomes <code>IN (…)</code>, and in MongoDB <code>{"$ne": null}</code> matches everyone.</p>
+<div class="note"><b>Why didn't parameterization save us?</b> Parameterization stops values from escaping quotes, but the ORM runs <i>before</i> SQL is sent: it inspects the Ruby/JS type (<code>String</code> vs <code>nil</code> vs <code>Array</code>) to decide which SQL operator (<code>= $1</code> vs <code>IS NULL</code> vs <code>IN (…)</code>) to write.</div>
 <h2 class="h-danger">Why it matters</h2>
 <p>Password reset looks up the user by token. Most users have no token (<code>NULL</code>). Send <code>null</code> and you match a random user, then reset their password. This exact bug hit Rails more than once.</p>
 <div class="anim" data-actors="Attacker|Rack param parser|Active Record|Database" data-title="A null that resets someone's password"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /reset  {\"token\": null, \"password\": \"pwned\"}", "k": "a", "c": "A JSON body with <code>null<\/code>, or <code>token[]=<\/code> in a query string."}, {"n": 1, "l": "params[:token] → nil", "c": "The parser faithfully produces a Ruby <code>nil<\/code>."}, {"f": 1, "t": 2, "l": "User.find_by(reset_token: nil)", "k": "a", "c": "The controller passes it straight into a lookup."}, {"f": 2, "t": 3, "l": "WHERE reset_token IS NULL LIMIT 1", "k": "a", "c": "Active Record correctly translates <code>nil<\/code> into <code>IS NULL<\/code>, which matches every user without a pending reset."}, {"f": 3, "t": 2, "l": "ceo@corp.test", "k": "a", "c": "<b>The attacker resets a stranger's password.<\/b>"}, {"n": 1, "l": "fix: require a non-blank String, or a signed token", "k": "k", "c": "Check the type first, or use <code>find_by_password_reset_token!<\/code>, which checks a signature instead."}, {"f": 1, "t": 2, "l": "400 Bad Request (no query runs)", "k": "b", "c": "Invalid shape: the lookup never happens."}]</script></div>
@@ -134,13 +136,17 @@ app.post("/reset", async (req, res) =&gt; {
 });</pre>
 </div>
 
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>An attacker sends JSON <code>{"token": null}</code> to <code>User.find_by(reset_token: params[:token])</code>. What SQL does Active Record run?</p><div class="opts"><button type="button"><code>WHERE reset_token = ''</code></button><button type="button"><code>WHERE reset_token IS NULL LIMIT 1</code> — matching the first user with no reset pending</button><button type="button">It raises <code>TypeError</code> automatically</button><button type="button"><code>WHERE reset_token = 'null'</code></button></div><p class="explain"><code>nil</code> in a hash condition translates cleanly to <code>IS NULL</code>. Always check <code>token.is_a?(String) &amp;&amp; token.present?</code> first.</p></div>
+<div class="quiz" data-a="0"><p>What does <code>params.permit(:token)</code> protect you from that raw <code>params[:token]</code> does not?</p><div class="opts"><button type="button">Nested hashes and arrays (non-scalar shapes) are dropped</button><button type="button">It guarantees <code>token</code> is not <code>nil</code> or empty</button><button type="button">It verifies the token's cryptographic signature</button><button type="button">It rate-limits token guesses</button></div><p class="explain"><code>permit(:token)</code> filters out arrays/hashes, though you still must reject blank/<code>nil</code> values before querying.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-03-unsafe-query-generation"> mark section 03 as read</label><div class="pager"><a href="02-sql-injection.html">◀ 02 SQL Injection</a><a href="04-xss-and-other-injection.html">04 XSS and Other Injection ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/03-unsafe-query-generation.js?v=d3a74f3c84"></script>
 </body>
 </html>

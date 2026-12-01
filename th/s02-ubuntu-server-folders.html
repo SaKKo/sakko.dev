@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+<link rel="stylesheet" href="../assets/server.css?v=3b25c542cb">
+</head>
+<body data-slug="s02-ubuntu-server-folders">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/s02-ubuntu-server-folders/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../s02-ubuntu-server-folders.html" data-setlang="en">EN</a><a href="s02-ubuntu-server-folders.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#server" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk on" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<span class="grp">| ตั้งค่า:</span>
+<a href="s01-ubuntu-server-setup.html" title="ตั้งค่า Ubuntu Server">s01·ubuntu-server</a>
+<a href="s02-ubuntu-server-folders.html" aria-current="page" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a></nav></header>
+  <main class="sv-main">
+<div class="sv fx">
+  <div class="sv-left">
+    <div class="sv-stage">
+      <div class="sv-term">
+        <header><span class="dots"><i></i><i></i><i></i></span><b id="fx-title">ssh ubuntu@my-server</b><span class="where" id="fx-where">/</span></header>
+        <div class="sv-scr" id="fx-scr" aria-live="off"></div>
+      </div>
+      <div class="sv-ctl">
+        <button type="button" class="btn" id="fx-prev" title="โฟลเดอร์ก่อนหน้า (←)">◀ ก่อนหน้า</button>
+        <button type="button" class="btn" id="fx-next" title="โฟลเดอร์ถัดไป (→)">ถัดไป ▶</button>
+        <button type="button" class="btn" id="fx-again" title="รันคำสั่งอีกครั้ง">↺ รันซ้ำ</button>
+        <button type="button" class="btn" id="fx-skip" title="แสดงผลลัพธ์ทันที">⏭ ข้ามแอนิเมชัน</button>
+        <span class="pos" id="fx-pos"></span>
+      </div>
+    </div>
+    <ul class="fx-tree" id="fx-tree" aria-label="โฟลเดอร์"></ul>
+  </div>
+
+  <div class="sv-right">
+  <div class="sv-intro">
+  <p class="prompt">guest@websec ~ % <b>man hier</b></p>
+  <h1>โครงสร้างโฟลเดอร์ Ubuntu Server</h1>
+  <p class="lede">ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก <code>/</code> คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร มีไว้ทำอะไร และเราควรเข้าไปแตะต้องมันไหม</p>
+  <div class="tldr">โค้ดและไฟล์ของเราจะอยู่ใน <code>/home</code> หรือ <code>/srv</code> การตั้งค่าเซิร์ฟเวอร์อยู่ใน <code>/etc</code> ข้อมูลแอปและ log ที่เพิ่มขึ้นตลอดเวลาอยู่ใน <code>/var</code> (ระวังดิสก์เต็มตรงนี้!) ส่วนแพ็กเกจของระบบเป็นเจ้าของ <code>/usr</code> — ห้ามแก้ไฟล์ใน <code>/usr</code> ด้วยมือเด็ดขาด</div>
+  <dl class="fx-legend">
+    <dt class="tg yours">ของเรา</dt><dd>วางไฟล์และแอปของเราไว้ที่นี่</dd>
+    <dt class="tg config">ตั้งค่า</dt><dd>ไฟล์ตั้งค่าระบบ: แก้ด้วย sudo อย่างระมัดระวัง และสำรองไฟล์ก่อนเสมอ</dd>
+    <dt class="tg data">ข้อมูลแอป</dt><dd>แอปเป็นคนเขียนข้อมูลที่นี่: เปิดอ่านและทำ backup ได้ แต่ห้ามแก้ไฟล์ตรงๆ ด้วยมือ</dd>
+    <dt class="tg system">ระบบ</dt><dd>ดูแลโดย apt: ห้ามเพิ่ม แก้ไข หรือลบไฟล์เอง</dd>
+    <dt class="tg virtual">เสมือน</dt><dd>kernel สร้างขึ้นสดๆ ในหน่วยความจำ ไม่ได้อยู่บนดิสก์จริง</dd>
+    <dt class="tg temp">ชั่วคราว</dt><dd>พื้นที่พักไฟล์ชั่วคราวที่จะถูกล้างทิ้ง</dd>
+  </dl>
+  </div>
+
+  <div class="sv-panes">
+    <section class="sv-explain" id="fx-box" aria-live="polite">
+      <h2>โฟลเดอร์นี้</h2>
+      <div id="fx-explain"></div>
+    </section>
+    <section>
+      <h2 class="h-ref">คำสั่งที่แสดง</h2>
+      <ul class="sv-hist" id="fx-cmds"></ul>
+    </section>
+
+<h2 class="h-ref">ไฟล์หรือข้อมูล … อยู่ที่ไหน?</h2>
+<p>คำถามที่คุณจะได้ถามจริงๆ ตอนดูแลเซิร์ฟเวอร์ รวม path ที่ตั้งค่าไว้จากบท s01 ด้วย</p>
+<div class="tablewrap"><table><thead><tr><th>สิ่งที่ตามหา</th><th>path</th></tr></thead><tbody>
+<tr><td>การตั้งค่า SSH server</td><td><code>/etc/ssh/sshd_config.d/*.conf</code></td></tr>
+<tr><td>ใคร login เป็น ubuntu ได้บ้าง</td><td><code>/home/ubuntu/.ssh/authorized_keys</code></td></tr>
+<tr><td>กฎของ sudo</td><td><code>/etc/sudoers.d/</code></td></tr>
+<tr><td>กฎ firewall</td><td><code>/etc/ufw/user.rules</code> (เปลี่ยนผ่านคำสั่ง <code>ufw</code> อย่าแก้ไฟล์ด้วยมือ)</td></tr>
+<tr><td>แหล่งแพ็กเกจและ key ของ apt</td><td><code>/etc/apt/sources.list.d/</code>, <code>/etc/apt/keyrings/</code></td></tr>
+<tr><td>systemd service ที่เราเขียนเอง</td><td><code>/etc/systemd/system/myapp.service</code></td></tr>
+<tr><td>service ที่ติดตั้งมากับแพ็กเกจ</td><td><code>/usr/lib/systemd/system/</code> (ปรับแก้ด้วย <code>systemctl edit</code>)</td></tr>
+<tr><td>ไฟล์ log</td><td><code>/var/log/</code> และ <code>journalctl</code> (เก็บอยู่ใน <code>/var/log/journal/</code>)</td></tr>
+<tr><td>Docker image, container, volume</td><td><code>/var/lib/docker/</code></td></tr>
+<tr><td>ไฟล์ log ของแต่ละ container</td><td><code>/var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code></td></tr>
+<tr><td>การตั้งค่า Docker daemon</td><td><code>/etc/docker/daemon.json</code></td></tr>
+<tr><td>ข้อมูล Postgres (ติดตั้งผ่าน apt)</td><td><code>/var/lib/postgresql/16/main/</code>, ไฟล์ตั้งค่าอยู่ใน <code>/etc/postgresql/16/main/</code></td></tr>
+<tr><td>เว็บที่ตั้งค่าบน nginx</td><td><code>/etc/nginx/sites-available/</code> + ทำ symlink ไปไว้ใน <code>sites-enabled/</code></td></tr>
+<tr><td>ใบรับรอง Let's Encrypt</td><td><code>/etc/letsencrypt/live/&lt;domain&gt;/</code></td></tr>
+<tr><td>crontab ของเรา</td><td><code>crontab -e</code> (ไฟล์จริงเก็บใน <code>/var/spool/cron/crontabs/ubuntu</code>)</td></tr>
+<tr><td>เวอร์ชันของ Node (nvm)</td><td><code>~/.nvm/versions/node/</code></td></tr>
+<tr><td>เวอร์ชันของ Ruby (rvm)</td><td><code>~/.rvm/rubies/</code></td></tr>
+<tr><td>เวอร์ชันของ Python (pyenv)</td><td><code>~/.pyenv/versions/</code></td></tr>
+<tr><td>ไฟล์ swap</td><td><code>/swapfile</code></td></tr>
+<tr><td>โค้ดของแอปเรา</td><td><code>/srv/myapp</code> หรือ <code>/home/ubuntu/apps/myapp</code> เลือกที่เดียวแล้วใช้ให้เหมือนกันตลอด</td></tr>
+<tr><td>ไฟล์ binary ที่ดาวน์โหลดมาเอง</td><td><code>/usr/local/bin/</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-alert">ดิสก์เต็ม? วิธีเช็กว่าอะไรกินพื้นที่</h2>
+<div class="tablewrap"><table><thead><tr><th>คำสั่ง</th><th>สิ่งที่บอกเรา</th></tr></thead><tbody>
+<tr><td><code>df -h</code></td><td>พื้นที่ว่างของแต่ละดิสก์ ข้ามบรรทัด <code>/dev/loop*</code> ไปได้เลย (เป็นของ snap)</td></tr>
+<tr><td><code>sudo du -xh --max-depth=1 / | sort -h</code></td><td>ขนาดของแต่ละโฟลเดอร์ระดับบนสุด โดย <code>-x</code> จะนับเฉพาะดิสก์เดียว จึงข้าม <code>/proc</code> ให้เอง</td></tr>
+<tr><td><code>sudo du -sh /var/* | sort -h</code></td><td>ตัวการมักอยู่ตรงนี้: log, Docker หรือ cache ของ apt</td></tr>
+<tr><td><code>docker system df</code></td><td>พื้นที่ที่ใช้โดย image, container, volume และ build cache</td></tr>
+<tr><td><code>journalctl --disk-usage</code></td><td>ขนาดของ systemd journal ย่อขนาดได้ด้วย <code>sudo journalctl --vacuum-size=200M</code></td></tr>
+<tr><td><code>sudo apt clean &amp;&amp; sudo apt autoremove</code></td><td>ลบไฟล์ .deb ที่ดาวน์โหลดค้างไว้ และลบ kernel เวอร์ชันเก่า</td></tr>
+<tr><td><code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code></td><td>หน้าจอโต้ตอบสำหรับไล่ดูว่าโฟลเดอร์ไหนกินพื้นที่</td></tr>
+</tbody></table></div>
+
+<h2 class="h-fix">สิ่งที่ต้องสำรองข้อมูล (Backup)</h2>
+<ul>
+<li><code>/etc</code>: การตั้งค่าระบบทั้งหมด ขนาดเล็กมากแต่ถ้านั่งนึกเขียนใหม่ทีหลังจะเหนื่อยสุดๆ ใช้ <code>etckeeper</code> ช่วยเก็บเข้า git อัตโนมัติได้</li>
+<li><code>/home</code> และ <code>/srv</code> (หรือที่ที่คุณวางแอปไว้): โค้ด, ไฟล์ <code>.env</code> และไฟล์อัปโหลด</li>
+<li>ฐานข้อมูล: ให้สำรองด้วยคำสั่ง <b>dump</b> (เช่น <code>pg_dump</code>, <code>mysqldump</code>) อย่าคัดลอกโฟลเดอร์ <code>/var/lib/postgresql</code> ดื้อๆ ตอนที่ฐานข้อมูลกำลังรันอยู่</li>
+<li>Docker volume ใน <code>/var/lib/docker/volumes/</code>: หยุด container ก่อน หรือใช้เครื่องมือ dump ของตัวแอปเอง</li>
+<li><code>/var/spool/cron/crontabs</code>: ตารางงาน crontab ของผู้ใช้ทุกคน</li>
+</ul>
+<p>สิ่งที่ไม่จำเป็นต้องสำรองข้อมูล: <code>/usr</code>, <code>/boot</code>, <code>/var/cache</code>, <code>/tmp</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, <code>/run</code> แค่ลงระบบและแพ็กเกจใหม่ก็ได้กลับมาครบแล้ว</p>
+
+<label class="readmark"><input type="checkbox" id="read-s02-ubuntu-server-folders"> ทำเครื่องหมายว่าอ่านบท s02 แล้ว</label><div class="pager"><a href="s01-ubuntu-server-setup.html">◀ s01 ตั้งค่า Ubuntu Server</a><span></span></div>
+  </div>
+  </div>
+</div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a>, <code>man hier</code> และ <code>man file-hierarchy</code> บน Ubuntu 24.04 ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างประกอบการอธิบาย</footer>
+</div>
+<script src="../assets/site.js?v=5f3647236f"></script>
+<script>
+(() => {
+// p = path (also the URL hash), n = label in the tree, k = tag, s = one-liner, x = explanation, L = commands run in the terminal
+const E = [
+{ p: "/", k: "system", s: "จุดเริ่มต้นสูงสุดของทุกอย่าง",
+  x: `<p>Linux มีโครงสร้างไฟล์แบบ<b>ต้นไม้เดียว</b> ไม่มีไดรฟ์ <code>C:</code> หรือ <code>D:</code> ถ้ามีดิสก์ลูกที่สอง เราจะนำมาเชื่อมต่อ ("mount") เข้ากับโฟลเดอร์ย่อยในต้นไม้นี้ เช่น <code>/mnt/data</code></p>
+<p>ระวังสับสนระหว่าง <code>/</code> (รากของระบบไฟล์ทั้งหมด) กับ <code>/root</code> (โฟลเดอร์บ้านของ<i>ผู้ใช้</i>ที่ชื่อ root)</p>
+<p>โฟลเดอร์ที่ลงท้ายด้วย <code>*.usr-is-merged</code> เป็นแค่ตัวทำเครื่องหมายจากการที่ Ubuntu ย้ายโครงสร้างมารวมไว้ใน <code>/usr</code> (ดูที่หัวข้อ <code>/bin</code>) ไม่ต้องสนใจมัน ส่วน <code>swapfile</code> คือไฟล์ที่เราสร้างไว้ในบท s01 ขั้นตอนที่ 14</p>
+<div class="note">คำอธิบายอย่างเป็นทางการฉบับเต็มมีอยู่ในตัวเซิร์ฟเวอร์อยู่แล้ว เรียกดูได้ด้วย <code>man hier</code> และ <code>man file-hierarchy</code></div>`,
+  L: [{ c: "ls -l /", o: `total 2097228
+lrwxrwxrwx   1 root root          7 Apr 22  2024 bin -> usr/bin
+drwxr-xr-x   2 root root       4096 Feb 26  2024 bin.usr-is-merged
+drwxr-xr-x   4 root root       4096 Nov 18 09:30 boot
+drwxr-xr-x  19 root root       3960 Nov 18 09:31 dev
+drwxr-xr-x 112 root root       4096 Nov 18 10:02 etc
+drwxr-xr-x   3 root root       4096 Nov 18 09:20 home
+lrwxrwxrwx   1 root root          7 Apr 22  2024 lib -> usr/lib
+drwxr-xr-x   2 root root       4096 Feb 26  2024 lib.usr-is-merged
+lrwxrwxrwx   1 root root          9 Apr 22  2024 lib64 -> usr/lib64
+drwx------   2 root root      16384 Nov 18 09:12 lost+found
+drwxr-xr-x   2 root root       4096 Oct  9 14:30 media
+drwxr-xr-x   2 root root       4096 Oct  9 14:30 mnt
+drwxr-xr-x   3 root root       4096 Nov 18 09:58 opt
+dr-xr-xr-x 187 root root          0 Nov 18 09:31 proc
+drwx------   5 root root       4096 Nov 18 09:25 root
+drwxr-xr-x  31 root root        960 Nov 18 10:05 run
+lrwxrwxrwx   1 root root          8 Apr 22  2024 sbin -> usr/sbin
+drwxr-xr-x   2 root root       4096 Feb 26  2024 sbin.usr-is-merged
+drwxr-xr-x   6 root root       4096 Nov 18 09:14 snap
+drwxr-xr-x   2 root root       4096 Oct  9 14:30 srv
+-rw-------   1 root root 2147483648 Nov 18 10:20 swapfile
+dr-xr-xr-x  13 root root          0 Nov 18 09:31 sys
+drwxrwxrwt  12 root root       4096 Nov 18 10:21 tmp
+drwxr-xr-x  12 root root       4096 Oct  9 14:30 usr
+drwxr-xr-x  13 root root       4096 Oct  9 14:31 var`, n: "ตัวอักษรแรก: <code>l</code> = symlink, <code>d</code> = โฟลเดอร์, <code>-</code> = ไฟล์ ส่วนขนาดที่เป็น 0 หมายถึงโฟลเดอร์เสมือน" }] },
+{ p: "/bin", n: "/bin /sbin /lib", k: "system", s: "ทางลัดชี้เข้าไปใน /usr",
+  x: `<p>Unix ยุคเก่าแยกโปรแกรมไว้สองที่ คือ <code>/bin</code> (ที่จำเป็นต้องใช้ตอนบูตเครื่อง) กับ <code>/usr/bin</code> (โปรแกรมที่เหลือทั้งหมด) แต่ Ubuntu ยุคใหม่ยุบรวมเข้าด้วยกันแล้ว ตอนนี้ <code>/bin</code>, <code>/sbin</code>, <code>/lib</code> และ <code>/lib64</code> จึงเป็นเพียง <b>symlink</b> ที่ชี้เข้าไปใน <code>/usr</code> เท่านั้น</p>
+<p>ดังนั้น <code>/bin/bash</code> กับ <code>/usr/bin/bash</code> จึงเป็นไฟล์เดียวกัน และสคริปต์เก่าๆ ที่ขึ้นต้นด้วย <code>#!/bin/bash</code> ก็ยังทำงานได้เหมือนเดิม</p>`,
+  L: [{ c: "ls -l /bin /sbin /lib /lib64", o: "lrwxrwxrwx 1 root root 7 Apr 22  2024 /bin -> usr/bin\nlrwxrwxrwx 1 root root 7 Apr 22  2024 /lib -> usr/lib\nlrwxrwxrwx 1 root root 9 Apr 22  2024 /lib64 -> usr/lib64\nlrwxrwxrwx 1 root root 8 Apr 22  2024 /sbin -> usr/sbin" },
+      { c: "readlink -f /bin/bash", o: "/usr/bin/bash", n: "<code>readlink -f</code> ใช้ตามรอย symlink ไปจนถึงไฟล์จริงปลายทาง" }] },
+{ p: "/boot", k: "system", s: "kernel และ bootloader",
+  x: `<p>เก็บ Linux kernel (<code>vmlinuz-*</code>), initial RAM disk (<code>initrd.img-*</code>) และตัวบูต GRUB โดย Ubuntu จะเก็บทั้ง kernel ตัวปัจจุบันและตัวก่อนหน้าไว้ เผื่ออัปเดตแล้วมีปัญหาก็ยังเลือกบูตกลับไปใช้ตัวเก่าได้</p>
+<p>ใน cloud image ของ Ubuntu โฟลเดอร์ <code>/boot</code> มักแยกเป็นพาร์ทิชันเล็กๆ ต่างหาก (ประมาณ 1 GB) ถ้ามี kernel เก่าสะสมจนเต็ม คำสั่ง <code>apt upgrade</code> จะพัง ให้รัน <code>sudo apt autoremove</code> เพื่อลบ kernel เก่าที่ไม่ได้ใช้แล้วออก</p>
+<div class="warn">ห้ามลบไฟล์ในนี้ด้วยมือเด็ดขาด เซิร์ฟเวอร์ที่ไม่มี kernel ที่ใช้งานได้จะบูตไม่ขึ้น และคุณจะ SSH เข้าไปแก้ไม่ได้</div>`,
+  L: [{ c: "ls /boot", o: "System.map-6.8.0-87-generic  efi                          initrd.img.old\nSystem.map-6.8.0-88-generic  grub                         vmlinuz\nconfig-6.8.0-87-generic      initrd.img                   vmlinuz-6.8.0-87-generic\nconfig-6.8.0-88-generic      initrd.img-6.8.0-87-generic  vmlinuz-6.8.0-88-generic\n                             initrd.img-6.8.0-88-generic  vmlinuz.old" },
+      { c: "uname -r", o: "6.8.0-88-generic", n: "เวอร์ชันของ kernel ที่กำลังรันอยู่ตอนนี้ เมื่อตัวนี้ทำงานปกติดีแล้ว ตัวที่เก่ากว่าใน /boot ก็ลบออกได้" },
+      { c: "df -h /boot", o: "Filesystem      Size  Used Avail Use% Mounted on\n/dev/vda16      881M  152M  668M  19% /boot" }] },
+{ p: "/dev", k: "virtual", s: "อุปกรณ์ฮาร์ดแวร์ในรูปแบบไฟล์",
+  x: `<p>ตามปรัชญา "ทุกอย่างคือไฟล์" ของ Linux ทั้งดิสก์ เทอร์มินัล และตัวสุ่มตัวเลข ล้วนปรากฏเป็นไฟล์พิเศษในนี้ โดย kernel จะสร้างขึ้นตอนบูตเครื่อง</p>
+<ul><li><code>/dev/vda</code>, <code>/dev/sda</code> หรือ <code>/dev/nvme0n1</code>: ดิสก์ของคุณ (ชื่อขึ้นอยู่กับผู้ให้บริการคลาวด์) พร้อมพาร์ทิชันย่อยอย่าง <code>vda1</code>, <code>vda15</code>…</li>
+<li><code>/dev/null</code>: หลุมดำ สั่ง <code>command &gt; /dev/null</code> เพื่อทิ้งผลลัพธ์ไปเลย</li>
+<li><code>/dev/zero</code>, <code>/dev/urandom</code>: แหล่งจ่ายเลขศูนย์ไม่จำกัด / ข้อมูลสุ่ม</li></ul>
+<div class="warn">การเขียนข้อมูลลงไฟล์ดิสก์โดยตรง (เช่น <code>dd of=/dev/vda</code>) จะเขียนทับดิสก์ทั้งลูกทันทีแบบกู้คืนไม่ได้</div>`,
+  L: [{ c: "lsblk", o: "NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nvda     252:0    0   25G  0 disk\n├─vda1  252:1    0   24G  0 part /\n├─vda14 252:14   0    4M  0 part\n├─vda15 252:15   0  106M  0 part /boot/efi\n└─vda16 259:0    0  913M  0 part /boot", n: "แสดงรายการดิสก์และพาร์ทิชัน พร้อมบอกว่าแต่ละตัว mount อยู่กับโฟลเดอร์ไหน" },
+      { c: "ls -l /dev/null /dev/zero /dev/urandom /dev/vda1", o: "crw-rw-rw- 1 root root   1, 3 Nov 18 09:31 /dev/null\ncrw-rw-rw- 1 root root   1, 9 Nov 18 09:31 /dev/urandom\nbrw-rw---- 1 root disk 252, 1 Nov 18 09:31 /dev/vda1\ncrw-rw-rw- 1 root root   1, 5 Nov 18 09:31 /dev/zero", n: "<code>c</code> = character device, <code>b</code> = block device (เช่น ดิสก์)" }] },
+{ p: "/etc", k: "config", s: "ไฟล์ตั้งค่าระบบทั้งหมด",
+  x: `<p>โฟลเดอร์ที่สำคัญที่สุดสำหรับคนดูแลระบบ แทบทุกการตั้งค่าบนเซิร์ฟเวอร์เป็นไฟล์ข้อความธรรมดาในนี้ ซึ่งแก้ไขได้ด้วย <code>sudo nano</code> หรือ <code>sudo vim</code></p>
+<ul><li>สำรองไฟล์ก่อนแก้เสมอ เช่น <code>sudo cp sshd_config sshd_config.bak</code></li>
+<li>หลายโปรแกรมรองรับการอ่านไฟล์เสริมในโฟลเดอร์ <code>something.d/</code> ("drop-in") เช่น <code>sshd_config.d/</code> และ <code>sudoers.d/</code> ที่เราใช้ในบท s01 ให้ใส่ค่าที่เราปรับเองไว้ในนั้นแทนการแก้ไฟล์หลัก เวลาอัปเกรดแพ็กเกจจะได้ไม่ชนกัน</li>
+<li>ถ้าแพ็กเกจออกเวอร์ชันใหม่ของไฟล์ที่คุณเคยแก้ไว้ apt จะถามว่าจะเก็บไฟล์ไหนไว้</li></ul>
+<div class="note">รัน <code>sudo apt install etckeeper</code> เพื่อจับ <code>/etc</code> เข้า git repo และ commit อัตโนมัติทุกครั้งหลังใช้ apt ทำให้ย้อนดูได้เสมอว่าอะไรเปลี่ยนไป</div>`,
+  L: [{ c: "ls /etc", o: "adduser.conf  cron.daily    fstab     ld.so.conf.d    needrestart    profile.d     ssh\nalternatives  crontab       group     localtime       netplan        python3       sudoers\napparmor.d    default       gshadow   logrotate.d     nsswitch.conf  resolv.conf   sudoers.d\napt           deluser.conf  hostname  machine-id      os-release     rsyslog.conf  sysctl.d\nbash.bashrc   docker        hosts     modules-load.d  pam.d          security      systemd\ncloud         environment   init.d    motd            passwd         shadow        timezone\ncron.d        fail2ban      issue     mtab            profile        skel          ufw\n...", n: "บนเซิร์ฟเวอร์ที่เพิ่งติดตั้งใหม่จะมีประมาณ 200 รายการ" },
+      { c: "head -3 /etc/os-release", o: "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"", n: "เช็กว่าเครื่องนี้เป็น Ubuntu เวอร์ชันอะไร" }] },
+{ p: "/etc/files", n: "passwd, hosts, fstab…", k: "config", s: "ไฟล์เดี่ยวที่สำคัญใน /etc",
+  x: `<div class="tablewrap"><table><tbody>
+<tr><td><code>passwd</code></td><td>รายชื่อผู้ใช้ทุกคน: ชื่อ, id, โฟลเดอร์บ้าน และ shell (ไม่ได้เก็บรหัสผ่านแม้ชื่อไฟล์จะเป็นแบบนี้)</td></tr>
+<tr><td><code>shadow</code></td><td>เก็บค่า hash ของรหัสผ่าน มีแค่ root เท่านั้นที่อ่านได้</td></tr>
+<tr><td><code>group</code></td><td>กลุ่มผู้ใช้และสมาชิกในแต่ละกลุ่ม (<code>sudo</code>, <code>docker</code>…)</td></tr>
+<tr><td><code>sudoers</code></td><td>กฎหลักของ sudo ห้ามแก้ไฟล์นี้ตรงๆ ให้ใช้ <code>sudoers.d/</code> แทน</td></tr>
+<tr><td><code>hostname</code>, <code>hosts</code></td><td>ชื่อเครื่องเซิร์ฟเวอร์ และการจับคู่ชื่อเป็น IP แบบใช้เฉพาะในเครื่อง</td></tr>
+<tr><td><code>fstab</code></td><td>รายการดิสก์และ swap ที่ต้อง mount ตอนบูต พิมพ์ผิดจุดเดียวอาจทำให้เครื่องบูตไม่ขึ้น</td></tr>
+<tr><td><code>environment</code></td><td>ตัวแปรสภาพแวดล้อม (environment variables) สำหรับผู้ใช้ทุกคน</td></tr>
+<tr><td><code>resolv.conf</code></td><td>ตั้งค่า DNS เป็น symlink ที่ดูแลโดย systemd-resolved ห้ามแก้ด้วยมือ</td></tr>
+<tr><td><code>timezone</code></td><td>เปลี่ยนเขตเวลาด้วยคำสั่ง <code>sudo timedatectl set-timezone Asia/Bangkok</code></td></tr>
+</tbody></table></div>
+<p>ให้ใช้คำสั่งเฉพาะทาง (<code>adduser</code>, <code>usermod</code>, <code>passwd</code>, <code>hostnamectl</code>) แทนการเปิดแก้ไฟล์ <code>passwd</code>, <code>shadow</code> หรือ <code>group</code> ด้วยมือ</p>`,
+  L: [{ c: "ls -l /etc/passwd /etc/shadow /etc/group /etc/hosts /etc/fstab", o: "-rw-r--r-- 1 root root    614 Nov 18 09:12 /etc/fstab\n-rw-r--r-- 1 root root    812 Nov 18 10:01 /etc/group\n-rw-r--r-- 1 root root    221 Nov 18 09:12 /etc/hosts\n-rw-r--r-- 1 root root   1922 Nov 18 09:20 /etc/passwd\n-rw-r----- 1 root shadow 1035 Nov 18 09:20 /etc/shadow", n: "ทุกคนอ่านไฟล์ passwd ได้ แต่มีแค่ root และกลุ่ม shadow เท่านั้นที่อ่าน shadow ได้" },
+      { c: "grep ubuntu /etc/passwd", o: "ubuntu:x:1000:1000:,,,:/home/ubuntu:/bin/bash", n: "ชื่อผู้ใช้ : x (รหัสผ่านอยู่ใน shadow) : user id : group id : ข้อมูลเพิ่มเติม : โฟลเดอร์บ้าน : shell" },
+      { c: "cat /etc/fstab", o: "LABEL=cloudimg-rootfs   /        ext4   discard,commit=30,errors=remount-ro  0 1\nLABEL=BOOT              /boot    ext4   defaults                             0 2\nLABEL=UEFI              /boot/efi vfat  umask=0077                           0 1\n/swapfile none swap sw 0 0", n: "บรรทัดสุดท้ายคือไฟล์ swap จากบท s01" }] },
+{ p: "/etc/ssh", n: "ssh", k: "config", s: "การตั้งค่า SSH ทั้งฝั่ง server และ client",
+  x: `<ul><li><code>sshd_config</code> + <code>sshd_config.d/</code>: ฝั่ง <b>server</b> (กำหนดว่าใครเข้าเครื่องได้ และเข้าด้วยวิธีไหน) ไฟล์ <code>00-hardening.conf</code> จากบท s01 อยู่ที่นี่</li>
+<li><code>ssh_config</code> + <code>ssh_config.d/</code>: ฝั่ง <b>client</b> ใช้ตอนที่เซิร์ฟเวอร์เครื่องนี้เชื่อมต่อไปยังเครื่องอื่น (เช่น สั่ง <code>git pull</code> จาก GitHub)</li>
+<li><code>ssh_host_*_key</code>: กุญแจยืนยันตัวตนของเซิร์ฟเวอร์ ค่า fingerprint ของมันคือสิ่งที่คุณพิมพ์ <code>yes</code> ยอมรับตอนเชื่อมต่อครั้งแรก ส่วน private key จะจำกัดสิทธิ์ให้เฉพาะ root อ่านได้</li></ul>
+<div class="warn">ห้ามคัดลอก host key ข้ามเซิร์ฟเวอร์ และห้ามลบทิ้งด้วย ไม่อย่างนั้นทุกคนที่เคยเข้าเครื่องนี้จะเจอคำเตือน "host key changed"</div>`,
+  L: [{ c: "ls -l /etc/ssh", o: `total 584
+-rw-r--r-- 1 root root 538216 Aug  8 15:30 moduli
+-rw-r--r-- 1 root root   1649 Aug  8 15:30 ssh_config
+drwxr-xr-x 2 root root   4096 Aug  8 15:30 ssh_config.d
+-rw------- 1 root root    505 Nov 18 09:12 ssh_host_ecdsa_key
+-rw-r--r-- 1 root root    174 Nov 18 09:12 ssh_host_ecdsa_key.pub
+-rw------- 1 root root    399 Nov 18 09:12 ssh_host_ed25519_key
+-rw-r--r-- 1 root root     94 Nov 18 09:12 ssh_host_ed25519_key.pub
+-rw------- 1 root root   2602 Nov 18 09:12 ssh_host_rsa_key
+-rw-r--r-- 1 root root    566 Nov 18 09:12 ssh_host_rsa_key.pub
+-rw-r--r-- 1 root root   3517 Aug  8 15:30 sshd_config
+drwxr-xr-x 2 root root   4096 Nov 18 09:41 sshd_config.d` },
+      { c: "ls /etc/ssh/sshd_config.d/", o: "00-hardening.conf  50-cloud-init.conf", n: "อ่านเรียงตามตัวอักษรของชื่อไฟล์ และค่าที่เจอก่อนจะชนะเสมอ" },
+      { c: "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub", o: "256 SHA256:q7Lc0XrZb2m9V4yK1Jf8sTn3dWpA6hE5uGxR0iOaZkM root@my-server (ED25519)", n: "ค่า fingerprint ที่คุณกดยอมรับตอนเชื่อมต่อเข้าเครื่องครั้งแรก" }] },
+{ p: "/etc/sudoers.d", n: "sudoers.d", k: "config", s: "กฎเพิ่มเติมของ sudo",
+  x: `<p>แยกหนึ่งไฟล์ต่อหนึ่งชุดกฎ โดย sudo จะอ่านทุกไฟล์ในนี้ ยกเว้นไฟล์ที่ชื่อมีจุด <code>.</code> หรือลงท้ายด้วย <code>~</code> ดังนั้นชื่อ <code>90-ubuntu</code> จะทำงานได้ แต่ <code>90-ubuntu.conf</code> จะถูกข้ามไปเงียบๆ</p>
+<p>ไฟล์ต้องตั้งสิทธิ์เป็น <code>440</code> และตรวจความถูกต้องด้วย <code>sudo visudo -c</code> ทุกครั้งหลังแก้ เพราะถ้าเขียนผิดไวยากรณ์ ทุกคนจะใช้ sudo ไม่ได้ทันที</p>
+<p>ใน cloud image มักใส่กฎ sudo แบบไม่ถามรหัสผ่านของผู้ใช้เริ่มต้นไว้ในไฟล์ <code>90-cloud-init-users</code></p>`,
+  L: [{ c: "sudo ls -l /etc/sudoers.d", o: "total 8\n-r--r----- 1 root root   32 Nov 18 09:52 90-ubuntu\n-r--r----- 1 root root 1068 Feb 13  2024 README" },
+      { c: "sudo cat /etc/sudoers.d/90-ubuntu", o: "ubuntu ALL=(ALL) NOPASSWD:ALL" }] },
+{ p: "/etc/apt", n: "apt", k: "config", s: "แหล่งที่มาของแพ็กเกจ",
+  x: `<ul><li><code>sources.list.d/</code>: รายการคลังแพ็กเกจ (repository) บน Ubuntu 24.04 คลังหลักของ Ubuntu เองจะอยู่ใน <code>ubuntu.sources</code> (รูปแบบใหม่แบบ deb822) ส่วนไฟล์ <code>sources.list</code> แบบเก่าเหลือแค่คอมเมนต์ชี้มาที่นี่ และตอนติดตั้ง Docker ก็มีการเพิ่ม <code>docker.list</code> เข้ามา</li>
+<li><code>keyrings/</code>: กุญแจ GPG ที่ใช้ยืนยันว่าแพ็กเกจจากคลังภายนอกเป็นของแท้ไม่ถูกปลอมแปลง</li>
+<li><code>apt.conf.d/</code>: การตั้งค่าของ apt รวมถึง <code>20auto-upgrades</code> และ <code>50unattended-upgrades</code> จากบท s01</li></ul>
+<div class="warn">ทุก repository ที่คุณเพิ่มเข้ามาสามารถส่งแพ็กเกจอะไรก็ได้มารันในฐานะ root บนเซิร์ฟเวอร์คุณ เพิ่มเฉพาะแหล่งที่เชื่อถือได้จริงๆ เท่านั้น</div>`,
+  L: [{ c: "ls /etc/apt /etc/apt/sources.list.d /etc/apt/keyrings", o: "/etc/apt:\napt.conf.d  keyrings  preferences.d  sources.list  sources.list.d  trusted.gpg.d\n\n/etc/apt/keyrings:\ndocker.asc\n\n/etc/apt/sources.list.d:\ndocker.list  ubuntu.sources" },
+      { c: "cat /etc/apt/sources.list.d/docker.list", o: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable", n: "<code>signed-by</code> ผูกคลังแพ็กเกจนี้ให้เชื่อถือเฉพาะกุญแจดอกนั้นดอกเดียว" }] },
+{ p: "/etc/systemd/system", n: "systemd/system", k: "config", s: "service ของเราและการปรับค่า override",
+  x: `<p>systemd ทำหน้าที่สั่งรันและคอยดูแล service ต่างๆ โดยไฟล์ unit มาจาก 2 ที่:</p>
+<ul><li><code>/usr/lib/systemd/system/</code>: มาพร้อมแพ็กเกจที่ติดตั้ง (เช่น <code>ssh.service</code>, <code>docker.service</code>) <b>ห้ามแก้ไฟล์ในนี้</b> เพราะเวลาอัปเกรดแพ็กเกจจะถูกเขียนทับ</li>
+<li><code>/etc/systemd/system/</code>: <b>พื้นที่ของเรา</b> ทั้ง service ที่เขียนขึ้นใหม่และไฟล์ปรับแต่งค่า (override) จะอยู่ที่นี่ คำสั่ง <code>sudo systemctl edit docker</code> จะสร้างไฟล์ <code>docker.service.d/override.conf</code> ให้โดยอัตโนมัติ</li></ul>
+<p>โฟลเดอร์ <code>*.wants/</code> ข้างในเก็บ symlink ที่เกิดจากการรัน <code>systemctl enable</code> และทุกครั้งหลังแก้ไฟล์ unit อย่าลืมสั่ง <code>sudo systemctl daemon-reload</code></p>`,
+  L: [{ c: "ls /etc/systemd/system", o: "cloud-init.target.wants    multi-user.target.wants  sshd.service\ndefault.target.wants       myapp.service            sysinit.target.wants\ngetty.target.wants         sockets.target.wants     timers.target.wants" },
+      { c: "cat /etc/systemd/system/myapp.service", o: "[Unit]\nDescription=My app\nAfter=network.target\n\n[Service]\nUser=ubuntu\nWorkingDirectory=/srv/myapp\nExecStart=/home/ubuntu/.nvm/versions/node/v24.11.1/bin/node server.js\nRestart=always\nEnvironmentFile=/srv/myapp/.env\n\n[Install]\nWantedBy=multi-user.target", n: "ตัวอย่างไฟล์ unit ทั่วไปที่เราเขียนเอง สังเกตว่าต้องระบุ path เต็มของ node เพราะ systemd ไม่ได้โหลด nvm ให้" },
+      { c: "systemctl cat ssh | head -3", o: "# /usr/lib/systemd/system/ssh.service\n[Unit]\nDescription=OpenBSD Secure Shell server", n: "<code>systemctl cat</code> แสดงว่า unit นั้นอ่านมาจากไฟล์จริงตัวไหน พร้อมรวมค่า override ทั้งหมดให้ดู" }] },
+{ p: "/etc/ufw", n: "ufw", k: "config", s: "การตั้งค่า firewall",
+  x: `<p><code>user.rules</code> และ <code>user6.rules</code> เก็บกฎที่คุณเพิ่มผ่านคำสั่ง <code>ufw allow</code> ส่วน <code>ufw.conf</code> เก็บค่า <code>ENABLED=yes</code> และ <code>before.rules</code> กับ <code>after.rules</code> เป็นกฎ iptables ระดับลึก</p>
+<p>จัดการกฎผ่านคำสั่ง <code>ufw</code> เสมอ อย่าเปิดแก้ไฟล์เอง เพราะ ufw จะเขียนทับไฟล์เหล่านี้</p>`,
+  L: [{ c: "ls /etc/ufw", o: "after.rules   after6.rules   applications.d  before.init  before6.rules  ufw.conf    user6.rules\nafter.init    after6.init    before.rules    sysctl.conf  user.rules" },
+      { c: "sudo grep -A1 '### tuple' /etc/ufw/user.rules | grep -- '-A'", o: "-A ufw-user-input -p tcp --dport 22 -j ACCEPT\n-A ufw-user-input -p tcp --dport 80 -j ACCEPT\n-A ufw-user-input -p tcp --dport 443 -j ACCEPT", n: "กฎจากบท s01 ขั้นตอนที่ 7 ในมุมมองของ iptables" }] },
+{ p: "/etc/cron.d", n: "cron.d, cron.daily…", k: "config", s: "ตารางงานอัตโนมัติของระบบ",
+  x: `<ul><li><code>/etc/crontab</code> และ <code>/etc/cron.d/*</code>: งานตั้งเวลาของระบบ ใช้ไวยากรณ์ cron ปกติแต่เพิ่มคอลัมน์ระบุชื่อผู้ใช้เข้ามา</li>
+<li><code>/etc/cron.hourly</code>, <code>daily</code>, <code>weekly</code>, <code>monthly</code>: วางสคริปต์ธรรมดาไว้ แล้วระบบจะรันตามรอบเวลานั้นๆ</li>
+<li>งานตั้งเวลาของคุณเอง: ใช้คำสั่ง <code>crontab -e</code> ซึ่งไฟล์จริงจะเก็บไว้ใน <code>/var/spool/cron/crontabs/</code></li></ul>
+<p>ปัจจุบัน Ubuntu หันมาใช้ <b>systemd timers</b> แทน cron มากขึ้นเรื่อยๆ ดูรายการทั้งหมดได้ด้วย <code>systemctl list-timers</code> (เช่น งานอัปเดต apt, logrotate, fstrim…)</p>`,
+  L: [{ c: "ls /etc/cron.d /etc/cron.daily", o: "/etc/cron.d:\ne2scrub_all\n\n/etc/cron.daily:\napport  apt-compat  dpkg  logrotate  man-db" },
+      { c: "systemctl list-timers --no-pager | head -4", o: "NEXT                        LEFT     LAST                        PASSED  UNIT                   ACTIVATES\nWed 2026-11-18 11:00:00 +07 25min    Wed 2026-11-18 10:00:00 +07 34min   sysstat-collect.timer  sysstat-collect.service\nWed 2026-11-18 12:39:51 +07 2h 5min  Wed 2026-11-18 06:12:30 +07 4h 22min apt-daily.timer      apt-daily.service\nThu 2026-11-19 00:00:00 +07 13h      Wed 2026-11-18 00:00:00 +07 10h ago  logrotate.timer      logrotate.service" }] },
+{ p: "/etc/netplan", n: "netplan", k: "config", s: "การตั้งค่าเครือข่าย (network interfaces)",
+  x: `<p>ตั้งค่าเครือข่ายด้วยไฟล์ YAML บนคลาวด์เซิร์ฟเวอร์ ตัว cloud-init จะสร้างไฟล์ <code>50-cloud-init.yaml</code> ที่รับ IP ผ่าน DHCP ไว้ให้ ซึ่งปกติแค่นี้ก็เพียงพอแล้ว</p>
+<div class="warn">ถ้าตั้งค่าผิด เซิร์ฟเวอร์จะหลุดจากเครือข่ายทันที ให้ใช้ <code>sudo netplan try</code> เสมอ เพราะมันจะลองใช้ค่าใหม่แล้วถอยกลับอัตโนมัติใน 120 วินาที หากคุณไม่กด Enter ยืนยัน</div>`,
+  L: [{ c: "ls /etc/netplan", o: "50-cloud-init.yaml" },
+      { c: "sudo cat /etc/netplan/50-cloud-init.yaml", o: "network:\n  version: 2\n  ethernets:\n    eth0:\n      match:\n        macaddress: \"96:00:03:a1:b2:c3\"\n      dhcp4: true\n      set-name: \"eth0\"" }] },
+{ p: "/etc/nginx", n: "nginx (ถ้าติดตั้งไว้)", k: "config", s: "ตัวอย่างโฟลเดอร์ตั้งค่าของโปรแกรม",
+  x: `<p>ซอฟต์แวร์ฝั่งเซิร์ฟเวอร์ส่วนใหญ่ที่ติดตั้งผ่าน apt จะได้โฟลเดอร์ของตัวเองใน <code>/etc</code> เช่น <code>/etc/nginx</code>, <code>/etc/postgresql</code>, <code>/etc/redis</code>, <code>/etc/letsencrypt</code>, <code>/etc/fail2ban</code>…</p>
+<p>ธรรมเนียมของ nginx (ซึ่ง Apache ก็ใช้เหมือนกัน) คือเขียนไฟล์ตั้งค่าเว็บไว้ใน <code>sites-available/</code> แล้วเปิดใช้งานด้วยการสร้าง symlink ไปไว้ใน <code>sites-enabled/</code> ก่อนโหลดค่าใหม่ควรเช็กความถูกต้องทุกครั้งด้วย <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></p>`,
+  L: [{ c: "ls /etc/nginx /etc/nginx/sites-enabled", o: "/etc/nginx:\nconf.d          koi-utf  mime.types       nginx.conf  sites-available  snippets\nfastcgi.conf    koi-win  modules-available proxy_params sites-enabled   uwsgi_params\nfastcgi_params  win-utf  modules-enabled  scgi_params\n\n/etc/nginx/sites-enabled:\ndefault  myapp" },
+      { c: "ls -l /etc/nginx/sites-enabled/myapp", o: "lrwxrwxrwx 1 root root 34 Nov 18 11:02 /etc/nginx/sites-enabled/myapp -> /etc/nginx/sites-available/myapp" }] },
+{ p: "/etc/docker", n: "docker", k: "config", s: "การตั้งค่า Docker daemon",
+  x: `<p>ตอนแรกจะว่างเปล่าจนกว่าเราจะสร้างไฟล์ <code>daemon.json</code> เอง ค่าหนึ่งที่ควรเพิ่มไว้บนทุกเซิร์ฟเวอร์คือ <b>log rotation</b> เพราะค่าเริ่มต้นของ Docker จะปล่อยให้ log ของ container โตไปเรื่อยๆ จนดิสก์เต็มได้</p>
+<p>หลังแก้ไขให้รีสตาร์ท Docker (<code>sudo systemctl restart docker</code>) ทั้งนี้ค่า log ใหม่จะมีผลกับ container ที่สร้างขึ้นหลังจากนั้น</p>`,
+  L: [{ c: "cat /etc/docker/daemon.json", o: "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" }\n}", n: "จำกัดขนาด log สูงสุดไม่เกิน 3 ไฟล์ ไฟล์ละ 10 MB ต่อหนึ่ง container" }] },
+{ p: "/home", k: "yours", s: "โฟลเดอร์บ้านของผู้ใช้แต่ละคน",
+  x: `<p>ผู้ใช้ทั่วไปจะมีคนละหนึ่งโฟลเดอร์ในนี้ บน Ubuntu 24.04 สิทธิ์เริ่มต้นเป็นแบบส่วนตัว (<code>drwxr-x---</code>) ผู้ใช้คนอื่นในเครื่องจะเข้ามาเปิดดูไม่ได้</p>
+<p>เครื่องหมาย <code>~</code> คือตัวย่อแทนโฟลเดอร์บ้านของคุณเอง ดังนั้น <code>~/.ssh</code> จึงเท่ากับ <code>/home/ubuntu/.ssh</code></p>`,
+  L: [{ c: "ls -l /home", o: "total 4\ndrwxr-x--- 9 ubuntu ubuntu 4096 Nov 18 10:40 ubuntu" },
+      { c: "echo ~", o: "/home/ubuntu" }] },
+{ p: "/home/ubuntu", n: "ubuntu", k: "yours", s: "บ้านของคุณ: dotfiles และตัวจัดการเวอร์ชันภาษา",
+  x: `<p>ไฟล์ที่ชื่อขึ้นต้นด้วยจุด <code>.</code> คือไฟล์ซ่อน ("dotfiles") ต้องใช้ <code>ls -a</code> ถึงจะมองเห็น</p>
+<ul><li><code>.profile</code> / <code>.bash_profile</code>: รันหนึ่งครั้งตอน login ส่วน <code>.bashrc</code>: รันทุกครั้งที่เปิด interactive shell ทั้ง nvm และ pyenv จะเพิ่มโค้ดโหลดตัวเองไว้ใน <code>.bashrc</code> ส่วน rvm จะใส่ไว้ใน <code>.bash_profile</code></li>
+<li><code>.nvm</code>, <code>.rvm</code>, <code>.pyenv</code>: ตัวจัดการเวอร์ชันภาษาจากบท s01 ซึ่งเก็บ Node / Ruby / Python ทุกเวอร์ชันที่คุณติดตั้งไว้ข้างใน</li>
+<li><code>.ssh</code>: เก็บกุญแจ SSH (ดูหัวข้อถัดไป) ส่วน <code>.docker</code>: เก็บข้อมูล login ของ container registry</li>
+<li><code>.bash_history</code>: ประวัติทุกคำสั่งที่คุณเคยพิมพ์ อย่าพิมพ์รหัสผ่านหรือ secret ลงในบรรทัดคำสั่งตรงๆ</li></ul>
+<p>จะสร้างโฟลเดอร์ธรรมดาอย่าง <code>apps/</code> ไว้เก็บโค้ดแอปในนี้ก็ได้ ถ้าไม่ได้ใช้ <code>/srv</code></p>`,
+  L: [{ c: "ls -la ~", o: `total 52
+drwxr-x---  9 ubuntu ubuntu 4096 Nov 18 10:40 .
+drwxr-xr-x  3 root   root   4096 Nov 18 09:20 ..
+-rw-------  1 ubuntu ubuntu 1873 Nov 18 10:39 .bash_history
+-rw-r--r--  1 ubuntu ubuntu  220 Nov 18 09:20 .bash_logout
+-rw-r--r--  1 ubuntu ubuntu  264 Nov 18 10:08 .bash_profile
+-rw-r--r--  1 ubuntu ubuntu 4321 Nov 18 10:12 .bashrc
+drwx------  2 ubuntu ubuntu 4096 Nov 18 09:22 .cache
+drwx------  3 ubuntu ubuntu 4096 Nov 18 10:00 .docker
+drwx------  3 ubuntu ubuntu 4096 Nov 18 10:08 .gnupg
+drwxrwxr-x  9 ubuntu ubuntu 4096 Nov 18 10:05 .nvm
+-rw-r--r--  1 ubuntu ubuntu  878 Nov 18 10:08 .profile
+drwxrwxr-x 13 ubuntu ubuntu 4096 Nov 18 10:15 .pyenv
+drwxrwxr-x 26 ubuntu ubuntu 4096 Nov 18 10:10 .rvm
+drwx------  2 ubuntu ubuntu 4096 Nov 18 09:25 .ssh
+drwxrwxr-x  3 ubuntu ubuntu 4096 Nov 18 10:40 apps` },
+      { c: "du -sh ~/.nvm ~/.rvm ~/.pyenv", o: "214M\t/home/ubuntu/.nvm\n512M\t/home/ubuntu/.rvm\n331M\t/home/ubuntu/.pyenv", n: "ภาษาแต่ละเวอร์ชันที่ติดตั้งใช้พื้นที่ดิสก์ไม่น้อย ลบเวอร์ชันเก่าที่ไม่ได้ใช้ด้วย <code>nvm uninstall</code>, <code>rvm remove</code>, <code>pyenv uninstall</code>" }] },
+{ p: "/home/ubuntu/.ssh", n: ".ssh", k: "yours", s: "authorized_keys และ known_hosts",
+  x: `<ul><li><code>authorized_keys</code>: กำหนดว่าใครสามารถ login <b>ในชื่อผู้ใช้นี้</b>ได้บ้าง (บท s01 ขั้นตอนที่ 4) เก็บหนึ่ง public key ต่อหนึ่งบรรทัด</li>
+<li><code>known_hosts</code>: รายชื่อเซิร์ฟเวอร์ปลายทางที่ผู้ใช้นี้เคยเชื่อมต่อ<b>ออกไปหา</b> เช่น github.com</li>
+<li><code>id_ed25519</code>: สร้างไว้เฉพาะกรณีที่ตัวเซิร์ฟเวอร์เองจำเป็นต้องใช้กุญแจ เช่น <b>deploy key</b> แบบอ่านอย่างเดียวสำหรับสั่ง <code>git pull</code> ห้ามคัดลอก private key จากเครื่องโน้ตบุ๊กของคุณมาวางไว้บนเซิร์ฟเวอร์เด็ดขาด</li></ul>
+<p>สิทธิ์ของไฟล์สำคัญมาก: โฟลเดอร์ต้องเป็น <code>700</code> ส่วน private key และ <code>authorized_keys</code> ต้องเป็น <code>600</code> (ถ้าเปิดสิทธิ์กว้างกว่านี้ SSH จะปฏิเสธไม่ยอมใช้ไฟล์นั้นเลย)</p>`,
+  L: [{ c: "ls -la ~/.ssh", o: "total 24\ndrwx------ 2 ubuntu ubuntu 4096 Nov 18 10:44 .\ndrwxr-x--- 9 ubuntu ubuntu 4096 Nov 18 10:40 ..\n-rw------- 1 ubuntu ubuntu  187 Nov 18 09:25 authorized_keys\n-rw------- 1 ubuntu ubuntu  411 Nov 18 10:44 id_ed25519\n-rw-r--r-- 1 ubuntu ubuntu   97 Nov 18 10:44 id_ed25519.pub\n-rw------- 1 ubuntu ubuntu  978 Nov 18 10:45 known_hosts" },
+      { c: "wc -l ~/.ssh/authorized_keys", o: "2 /home/ubuntu/.ssh/authorized_keys", n: "มี 2 บรรทัด = มีกุญแจ 2 ดอกที่ login เข้ามาได้ ควรหมั่นเช็กและลบกุญแจเก่าที่เลิกใช้แล้วออก" }] },
+{ p: "/root", k: "config", s: "โฟลเดอร์บ้านของผู้ใช้ root",
+  x: `<p>บ้านของ root อยู่ที่ <code>/root</code> ไม่ใช่ <code>/home/root</code> เพื่อให้ยังใช้งานได้เสมอแม้ดิสก์ที่แยกเก็บ <code>/home</code> จะเกิดมีปัญหา mount ไม่ติด และมีเพียง root เท่านั้นที่เปิดเข้าไปได้</p>
+<p>บนคลาวด์บางเจ้า (เช่น AWS) ในไฟล์ <code>/root/.ssh/authorized_keys</code> จะมีกุญแจของคุณพ่วงด้วยคำสั่ง <code>command=</code> ที่พิมพ์แค่ข้อความว่า "please log in as ubuntu" แล้วตัดสายทิ้ง ซึ่งในเมื่อเราปิดการ login ด้วย root ไปแล้วตั้งแต่บท s01 ขั้นตอนที่ 5 ก็ปล่อยไว้ตามเดิมได้เลย</p>`,
+  L: [{ c: "sudo ls -la /root", o: "total 28\ndrwx------  5 root root 4096 Nov 18 09:25 .\ndrwxr-xr-x 23 root root 4096 Nov 18 09:12 ..\n-rw-------  1 root root  112 Nov 18 09:30 .bash_history\n-rw-r--r--  1 root root 3106 Apr 22  2024 .bashrc\n-rw-r--r--  1 root root  161 Apr 22  2024 .profile\ndrwx------  2 root root 4096 Nov 18 09:12 .ssh\ndrwx------  3 root root 4096 Nov 18 09:12 snap" },
+      { c: "sudo cut -c1-90 /root/.ssh/authorized_keys", o: "no-port-forwarding,no-agent-forwarding,no-X11-forwarding,command=\"echo 'Please login as t" }] },
+{ p: "/mnt", n: "/mnt /media", k: "yours", s: "จุดเชื่อมต่อ (mount point) สำหรับดิสก์เสริม",
+  x: `<p>โฟลเดอร์ว่างสำหรับนำระบบไฟล์หรือดิสก์ลูกอื่นมาเชื่อมต่อ</p>
+<ul><li><code>/mnt</code>: ดิสก์ที่เราสั่ง mount เอง เช่น block volume บนคลาวด์ที่นำมาต่อเข้ากับ <code>/mnt/data</code></li>
+<li><code>/media</code>: อุปกรณ์พกพา (เช่น แฟลชไดรฟ์ USB) แทบไม่ได้ใช้บนเซิร์ฟเวอร์</li></ul>
+<p>หากต้องการให้ mount อัตโนมัติทุกครั้งที่บูตเครื่อง ให้เพิ่มลงใน <code>/etc/fstab</code> โดยอ้างอิงด้วยค่า <b>UUID</b> (ดูได้จากคำสั่ง <code>blkid</code>) และใส่ตัวเลือก <code>nofail</code> ไว้ด้วย เผื่อวันไหนถอด volume ออก เครื่องจะได้ไม่ค้างตอนบูต</p>`,
+  L: [{ c: "ls -la /mnt /media", o: "/media:\ntotal 8\ndrwxr-xr-x  2 root root 4096 Oct  9 14:30 .\ndrwxr-xr-x 23 root root 4096 Nov 18 09:12 ..\n\n/mnt:\ntotal 8\ndrwxr-xr-x  2 root root 4096 Oct  9 14:30 .\ndrwxr-xr-x 23 root root 4096 Nov 18 09:12 .." },
+      { c: "findmnt -t ext4,vfat", o: "TARGET      SOURCE     FSTYPE OPTIONS\n/           /dev/vda1  ext4   rw,relatime,discard,errors=remount-ro,commit=30\n├─/boot     /dev/vda16 ext4   rw,relatime\n│ └─/boot/efi /dev/vda15 vfat rw,relatime,fmask=0077,dmask=0077", n: "ดูว่าตอนนี้ดิสก์ไหน mount อยู่กับโฟลเดอร์อะไรบ้าง" }] },
+{ p: "/opt", k: "yours", s: "ซอฟต์แวร์ภายนอกที่รวมทุกอย่างไว้ในโฟลเดอร์เดียว",
+  x: `<p>สำหรับซอฟต์แวร์ที่ไม่ได้ติดตั้งผ่าน apt แต่แจกจ่ายมาเป็นก้อนโฟลเดอร์เดียวที่มีครบทุกอย่างในตัว เช่น <code>/opt/&lt;vendor-or-app&gt;/</code> ตัว containerd ของ Docker ก็เก็บไฟล์บางส่วนไว้ที่นี่</p>
+<p>บางทีมก็นิยมนำแอปของตัวเองมา deploy ไว้ที่ <code>/opt/myapp</code> เช่นกัน ใช้ได้ไม่ผิดกติกา ขอแค่ตกลงใช้ที่เดียวกันให้ตรงกันทุกเซิร์ฟเวอร์</p>`,
+  L: [{ c: "ls /opt", o: "containerd" }] },
+{ p: "/proc", k: "virtual", s: "ข้อมูลสดของ kernel และโปรเซสที่กำลังรัน",
+  x: `<p>ไม่ได้อยู่บนดิสก์จริง แต่ kernel สร้างเนื้อหาไฟล์ขึ้นมาสดๆ ในจังหวะที่คุณเปิดอ่าน ขนาดไฟล์จึงแสดงเป็น 0 เสมอ</p>
+<ul><li>มีหนึ่งโฟลเดอร์ต่อหนึ่งโปรเซสที่กำลังรัน เช่น <code>/proc/1234/</code> (ดูคำสั่งที่ใช้รัน ไฟล์ที่เปิดอยู่ และหน่วยความจำได้)</li>
+<li>ข้อมูลภาพรวมระบบ เช่น <code>/proc/meminfo</code>, <code>/proc/cpuinfo</code>, <code>/proc/loadavg</code></li>
+<li><code>/proc/sys/</code>: ค่าปรับแต่งการทำงานของ kernel เปลี่ยนค่าได้ด้วยคำสั่ง <code>sysctl</code> และถ้าต้องการให้มีผลถาวรหลังรีบูตให้บันทึกไว้ใน <code>/etc/sysctl.d/</code></li></ul>
+<p>คำสั่งอย่าง <code>free</code>, <code>top</code> และ <code>ps</code> ล้วนอ่านข้อมูลมาจากที่นี่</p>`,
+  L: [{ c: "head -3 /proc/meminfo", o: "MemTotal:         984372 kB\nMemFree:          272140 kB\nMemAvailable:     664508 kB" },
+      { c: "cat /proc/loadavg", o: "0.08 0.05 0.01 1/142 5821", n: "ค่าเฉลี่ยภาระงาน (load average) ย้อนหลัง 1, 5 และ 15 นาที ซึ่งเป็นค่าเดียวกับที่คำสั่ง <code>uptime</code> แสดง" },
+      { c: "ls -d /proc/[0-9]* | wc -l", o: "112", n: "หนึ่งโฟลเดอร์ต่อหนึ่งโปรเซสที่กำลังทำงานอยู่" }] },
+{ p: "/run", k: "virtual", s: "สถานะการทำงานชั่วคราว เก็บใน RAM",
+  x: `<p>เป็น RAM disk ที่ถูกล้างใหม่ทุกครั้งตอนบูตเครื่อง เหล่า service จะเก็บไฟล์ PID, ไฟล์ lock และ socket ไว้ที่นี่ ส่วน <code>/var/run</code> เป็น symlink ที่ชี้มาที่นี่อีกที</p>
+<p>ไฟล์ <code>/run/docker.sock</code> คือช่องทางที่คำสั่ง <code>docker</code> ใช้คุยกับตัว daemon ใครก็ตามที่มีสิทธิ์เขียนไฟล์นี้จะสั่งการ Docker ได้ทั้งหมด ซึ่งเทียบเท่ากับการได้สิทธิ์ root จึงห้าม mount ไฟล์นี้เข้าไปใน container ที่คุณไม่ได้เชื่อใจเต็มร้อยเด็ดขาด</p>`,
+  L: [{ c: "ls /run", o: "agetty.reload  containerd   docker.sock  log     netns     sshd.pid  tmpfiles.d  utmp\nblkid          credentials  initctl      motd.d  networkd  sudo      udev\ncloud-init     docker       lock         mount   sshd      systemd   user" },
+      { c: "ls -l /run/docker.sock", o: "srw-rw---- 1 root docker 0 Nov 18 09:58 /run/docker.sock", n: "<code>s</code> = socket สมาชิกกลุ่ม docker มีสิทธิ์ใช้งานไฟล์นี้ได้ นี่คือเหตุผลที่บท s01 เพิ่มชื่อคุณเข้ากลุ่ม docker" }] },
+{ p: "/snap", k: "system", s: "แพ็กเกจระบบ snap",
+  x: `<p>Snap คือแพ็กเกจแบบรวมทุกอย่างในตัวที่ Ubuntu นำมา mount แบบอ่านอย่างเดียว (read-only) แต่ละแพ็กเกจจะปรากฏเป็นบรรทัด <code>/dev/loop*</code> เวลาสั่ง <code>df</code> ซึ่งเป็นเรื่องปกติ ไม่ใช่ปัญหาดิสก์เต็ม</p>
+<p>จัดการด้วยคำสั่ง <code>snap list</code> และ <code>sudo snap remove &lt;name&gt;</code> ห้ามเข้าไปแก้ไฟล์ใดๆ ใต้ <code>/snap</code> เอง</p>`,
+  L: [{ c: "snap list", o: "Name    Version   Rev    Tracking       Publisher   Notes\ncore22  20250923  2139   latest/stable  canonical✓  base\nsnapd   2.71      25202  latest/stable  canonical✓  snapd" },
+      { c: "df -h | grep loop", o: "/dev/loop0       74M   74M     0 100% /snap/core22/2139\n/dev/loop1       51M   51M     0 100% /snap/snapd/25202", n: "แสดงว่าเต็ม 100% เสมอเพราะเป็นอิมเมจแบบอ่านอย่างเดียว ข้ามไปได้เลย" }] },
+{ p: "/srv", k: "yours", s: "ข้อมูลและแอปที่เซิร์ฟเวอร์นี้ให้บริการ",
+  x: `<p>ออกแบบมาสำหรับ "ข้อมูลเฉพาะของเว็บไซต์หรือบริการบนเครื่องนี้" ไม่ว่าจะเป็นเว็บแอป, ไฟล์แชร์ หรือ git repo ค่าเริ่มต้นจะว่างเปล่าและไม่มีแพ็กเกจระบบตัวไหนมาเขียนไฟล์ยุ่งกับที่นี่ จึงเป็นบ้านที่สะอาดและเหมาะมากสำหรับวางแอปของเรา เช่น <code>/srv/myapp</code></p>
+<p>สร้างโฟลเดอร์แล้วยกสิทธิ์ให้ผู้ใช้ที่รันแอปได้เลย: <code>sudo mkdir /srv/myapp &amp;&amp; sudo chown ubuntu: /srv/myapp</code></p>`,
+  L: [{ c: "ls -l /srv", o: "total 4\ndrwxr-xr-x 6 ubuntu ubuntu 4096 Nov 18 11:00 myapp" }] },
+{ p: "/sys", k: "virtual", s: "ข้อมูลฮาร์ดแวร์และออบเจกต์ของ kernel",
+  x: `<p>เป็นระบบไฟล์เสมือนอีกตัวคล้าย <code>/proc</code> แต่จัดหมวดหมู่ตามอุปกรณ์ฮาร์ดแวร์ เช่น การ์ดเครือข่าย ดิสก์ และ CPU เครื่องมืออย่าง <code>ip</code> และ <code>lsblk</code> อ่านข้อมูลจากที่นี่ ปกติเราแทบไม่ต้องเปิดดูเอง</p>`,
+  L: [{ c: "ls /sys/class/net", o: "docker0  eth0  lo", n: "รายการการ์ดเครือข่าย โดย <code>docker0</code> โผล่ขึ้นมาตอนที่เราติดตั้ง Docker" },
+      { c: "cat /sys/class/net/eth0/address", o: "96:00:03:a1:b2:c3" }] },
+{ p: "/tmp", k: "temp", s: "ไฟล์ชั่วคราว ถูกล้างทิ้งเมื่อรีบูต",
+  x: `<p>ใครๆ ก็สร้างไฟล์ในนี้ได้ และ Ubuntu จะล้างข้อมูลทิ้งทุกครั้งที่รีบูตเครื่อง ตัวอักษร <code>t</code> ท้ายสิทธิ์ <code>drwxrwxrwt</code> คือ <b>sticky bit</b> ซึ่งป้องกันไม่ให้คนอื่นมาลบไฟล์ที่ไม่ใช่ของตัวเอง</p>
+<p>อย่าเก็บไฟล์สำคัญไว้ใน <code>/tmp</code> เด็ดขาด และถ้าเขียนสคริปต์ ให้ใช้คำสั่ง <code>mktemp</code> เพื่อสุ่มชื่อไฟล์ที่ไม่ซ้ำและปลอดภัย แทนการตั้งชื่อตายตัวอย่าง <code>/tmp/out.txt</code></p>`,
+  L: [{ c: "ls -ld /tmp", o: "drwxrwxrwt 12 root root 4096 Nov 18 10:21 /tmp" },
+      { c: "mktemp", o: "/tmp/tmp.Kx3v9QmZ2b" }] },
+{ p: "/usr", k: "system", s: "ซอฟต์แวร์ที่ติดตั้งไว้ (มองเป็นอ่านอย่างเดียวสำหรับเรา)",
+  x: `<p>เก็บโปรแกรม ไลบรารี และเอกสารคู่มือที่ติดตั้งผ่าน apt ให้คิดเสียว่าเป็นพื้นที่อ่านอย่างเดียว เพราะ apt เป็นเจ้าของทุกไฟล์ในนี้และจะเขียนทับใหม่เมื่อมีการอัปเกรด</p>
+<p>ข้อยกเว้นเดียวคือ <code>/usr/local</code> ซึ่งเป็นพื้นที่ของคุณ</p>`,
+  L: [{ c: "ls /usr", o: "bin  games  include  lib  lib64  libexec  local  sbin  share  src" },
+      { c: "du -sh /usr", o: "1.9G\t/usr" }] },
+{ p: "/usr/bin", n: "bin", k: "system", s: "โปรแกรมคำสั่งทั่วไป",
+  x: `<p>แทบทุกคำสั่งที่คุณรันในชีวิตประจำวันอยู่ที่นี่: <code>ls</code>, <code>curl</code>, <code>git</code>, <code>docker</code>, <code>python3</code> โดยแต่ละไฟล์เป็นของแพ็กเกจใดแพ็กเกจหนึ่ง</p>
+<p>ใช้ <code>dpkg -S &lt;file&gt;</code> เช็กได้ว่าแพ็กเกจไหนเป็นคนติดตั้งไฟล์นั้น ห้ามนำไฟล์ของคุณเองมาวางในนี้ ให้วางไว้ที่ <code>/usr/local/bin</code> แทน</p>`,
+  L: [{ c: "ls /usr/bin | wc -l", o: "862" },
+      { c: "which curl docker", o: "/usr/bin/curl\n/usr/bin/docker" },
+      { c: "dpkg -S /usr/bin/curl", o: "curl: /usr/bin/curl", n: "ชื่อแพ็กเกจที่เป็นเจ้าของไฟล์นี้" }] },
+{ p: "/usr/sbin", n: "sbin", k: "system", s: "โปรแกรมสำหรับผู้ดูแลระบบ",
+  x: `<p>ย่อมาจาก "system binaries" คือโปรแกรมที่มักใช้โดย root เช่น <code>sshd</code>, <code>ufw</code>, <code>useradd</code> และ <code>visudo</code> บน Ubuntu โฟลเดอร์นี้อยู่ใน <code>PATH</code> ของผู้ใช้ทั่วไปด้วยก็จริง แต่คำสั่งส่วนใหญ่ต้องรันด้วย <code>sudo</code> ถึงจะทำงานได้</p>`,
+  L: [{ c: "ls /usr/sbin | grep -E '^(adduser|sshd|ufw|usermod|visudo)$'", o: "adduser\nsshd\nufw\nusermod\nvisudo" },
+      { c: "echo $PATH", o: "/home/ubuntu/.pyenv/shims:/home/ubuntu/.pyenv/bin:/home/ubuntu/.rvm/gems/ruby-3.4.7/bin:/home/ubuntu/.nvm/versions/node/v24.11.1/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/ubuntu/.rvm/bin", n: "ค้นหาคำสั่งจากซ้ายไปขวา ตัวจัดการเวอร์ชันภาษาจะมาก่อน ตามด้วย <code>/usr/local</code> แล้วค่อยเป็นของระบบ" }] },
+{ p: "/usr/lib", n: "lib", k: "system", s: "ไลบรารี, kernel module และไฟล์ unit จากแพ็กเกจ",
+  x: `<p>เก็บ shared libraries (ไฟล์ <code>.so</code>), kernel modules (<code>/usr/lib/modules/</code>) และไฟล์ systemd unit ที่มากับแพ็กเกจ (<code>/usr/lib/systemd/system/</code>)</p>
+<p>หากต้องการปรับแก้การทำงานของ service ที่มากับแพ็กเกจ ห้ามแก้ไฟล์ unit ในนี้ ให้ใช้คำสั่ง <code>sudo systemctl edit &lt;name&gt;</code> ซึ่งจะสร้างไฟล์ override ไปเก็บไว้ใน <code>/etc/systemd/system/</code> แทน</p>`,
+  L: [{ c: "ls /usr/lib/systemd/system | grep -E '^(ssh|docker|ufw|fail2ban)\\.'", o: "docker.service\ndocker.socket\nfail2ban.service\nssh.service\nssh.socket\nufw.service" }] },
+{ p: "/usr/local", n: "local", k: "yours", s: "ซอฟต์แวร์ที่คุณติดตั้งเองด้วยมือ",
+  x: `<p>มีโครงสร้างย่อยเหมือน <code>/usr</code> ทุกประการ (<code>bin</code>, <code>lib</code>, <code>share</code>…) แต่ apt จะไม่มายุ่งกับที่นี่เลย เหมาะสำหรับ:</p>
+<ul><li>ไฟล์ binary เดี่ยวๆ ที่ดาวน์โหลดมาเอง (เช่น <code>/usr/local/bin/lazydocker</code>)</li><li>โปรแกรมที่คอมไพล์เองด้วย <code>./configure &amp;&amp; make &amp;&amp; sudo make install</code></li><li>สคริปต์ดูแลระบบเล็กๆ ที่อยากให้ผู้ใช้ทุกคนในเครื่องเรียกใช้ได้</li></ul>
+<p>ในตัวแปร <code>PATH</code> โฟลเดอร์ <code>/usr/local/bin</code> จะมาก่อน <code>/usr/bin</code> ดังนั้นโปรแกรมที่วางไว้ที่นี่จะถูกเรียกใช้ก่อนเวอร์ชันจาก apt</p>`,
+  L: [{ c: "ls /usr/local /usr/local/bin", o: "/usr/local:\nbin  etc  games  include  lib  man  sbin  share  src\n\n/usr/local/bin:\nbackup-db.sh  lazydocker" },
+      { c: "sudo install -m 755 ./backup-db.sh /usr/local/bin/", o: "", n: "คำสั่ง <code>install</code> ช่วยคัดลอกไฟล์พร้อมตั้งค่าสิทธิ์ให้เสร็จในขั้นตอนเดียว" }] },
+{ p: "/usr/share", n: "share", k: "system", s: "เอกสารคู่มือ, man pages และไฟล์ข้อมูลคงที่",
+  x: `<p>เก็บไฟล์ข้อมูลที่ไม่ขึ้นกับสถาปัตยกรรม CPU เช่น หน้าคู่มือ man pages, เอกสารประกอบแพ็กเกจ (<code>/usr/share/doc/&lt;package&gt;/</code>), ข้อมูลเขตเวลา (timezone) และไฟล์ตั้งค่าเริ่มต้น เปิดอ่านได้ตามสบายแต่ห้ามแก้ไข</p>`,
+  L: [{ c: "ls /usr/share/doc | head -5", o: "adduser\napparmor\napt\nbash\nca-certificates" },
+      { c: "ls /usr/share/zoneinfo/Asia | head -3", o: "Aden\nAlmaty\nAmman", n: "ฐานข้อมูลเขตเวลาที่คำสั่ง <code>timedatectl</code> เรียกใช้" }] },
+{ p: "/var", k: "data", s: "ข้อมูลที่เปลี่ยนแปลงและโตขึ้นตลอดเวลา",
+  x: `<p>ย่อมาจากข้อมูลแบบ "Variable": ทั้งไฟล์ log, ฐานข้อมูล, cache, คิวงาน และ Docker ทุกอย่างที่พอกพูนขึ้นระหว่างเซิร์ฟเวอร์ทำงานจะมารวมกันอยู่ที่นี่ ดังนั้น <b>เวลามีปัญหาดิสก์เต็ม ต้นเหตุมักอยู่ที่นี่</b></p>
+<p>เมื่อรัน <code>df -h</code> แล้วพบว่าดิสก์เต็ม ให้เริ่มเช็กด้วยคำสั่ง <code>sudo du -sh /var/* | sort -h</code></p>`,
+  L: [{ c: "ls /var", o: "backups  cache  crash  lib  local  lock  log  mail  opt  run  snap  spool  tmp  www" },
+      { c: "sudo du -sh /var/* 2>/dev/null | sort -h | tail -4", o: "41M\t/var/cache\n312M\t/var/log\n2.6G\t/var/lib\n2.6G\ttotal", n: "<code>/var/lib</code> มีขนาดใหญ่เพราะข้อมูลของ Docker อยู่ในนั้น" }] },
+{ p: "/var/log", n: "log", k: "data", s: "ไฟล์บันทึกเหตุการณ์ (log files)",
+  x: `<ul><li><code>auth.log</code>: บันทึกการเข้าใช้งาน SSH, การใช้ sudo และความพยายาม login ที่ไม่สำเร็จ เปิดเช็กไฟล์นี้เมื่อสงสัยว่ามีความผิดปกติ</li>
+<li><code>syslog</code>: ข้อความทั่วไปของระบบ ส่วน <code>kern.log</code>: ข้อความจาก kernel และ <code>ufw.log</code>: การเชื่อมต่อที่ถูกบล็อกโดย firewall</li>
+<li><code>apt/</code>, <code>dpkg.log</code>: ประวัติว่าติดตั้งหรืออัปเดตแพ็กเกจอะไรเมื่อไหร่ ส่วน <code>cloud-init*.log</code>: บันทึกการตั้งค่าตอนบูตเครื่องครั้งแรก</li>
+<li><code>journal/</code>: เก็บ systemd journal ให้อ่านผ่านคำสั่ง <code>journalctl</code> อย่าเปิดไฟล์ข้างในตรงๆ</li></ul>
+<p>ระบบ <b>logrotate</b> จะคอยเปลี่ยนชื่อไฟล์ log เก่าเป็น <code>.1</code> บีบอัดเป็น <code>.2.gz</code> และลบทิ้งเมื่อครบกำหนดไม่กี่สัปดาห์ ถ้าคุณเพิ่มไฟล์ log ของแอปเอง อย่าลืมเพิ่มกฎหมุนไฟล์ไว้ใน <code>/etc/logrotate.d/</code> ด้วย</p>`,
+  L: [{ c: "ls /var/log", o: "alternatives.log  btmp                   dpkg.log      kern.log   syslog.1\napt               cloud-init-output.log  fail2ban.log  landscape  ufw.log\nauth.log          cloud-init.log         installer     lastlog    unattended-upgrades\nauth.log.1        dist-upgrade           journal       syslog     wtmp" },
+      { c: "sudo grep 'Failed\\|Invalid' /var/log/auth.log | tail -2", o: "Nov 18 10:52:11 my-server sshd[5512]: Invalid user admin from 192.0.2.44 port 51122\nNov 18 10:52:14 my-server sshd[5514]: Connection closed by invalid user oracle 192.0.2.44 port 51130 [preauth]", n: "บอทกำลังสุ่มเดาชื่อผู้ใช้ ถ้าเราบังคับใช้เฉพาะ SSH key ก็ทำอะไรไม่ได้ และ fail2ban จะตามแบน IP ให้เอง" },
+      { c: "journalctl -u ssh --since '1 hour ago' --no-pager | tail -2", o: "Nov 18 10:44:02 my-server sshd[5390]: Accepted publickey for ubuntu from 198.51.100.7 port 50422 ssh2: ED25519 SHA256:3vYdLk0T8bq1uWm7ZxH2cR5nPa9sJe4fGi6oKtB0lQw\nNov 18 10:44:02 my-server sshd[5390]: pam_unix(sshd:session): session opened for user ubuntu(uid=1000) by ubuntu(uid=0)", n: "เหตุการณ์เดียวกันเมื่อดูผ่าน journalctl ซึ่งกรองตามชื่อ service (<code>-u</code>) และช่วงเวลาได้สะดวก" },
+      { c: "journalctl --disk-usage", o: "Archived and active journals take up 96.0M in the file system." }] },
+{ p: "/var/lib", n: "lib", k: "data", s: "ข้อมูลและสถานะของแอปกับ service ต่างๆ",
+  x: `<p>แต่ละโปรแกรมจะเก็บข้อมูลการทำงานจริงไว้ใน <code>/var/lib/&lt;name&gt;/</code> เช่น ฐานข้อมูล (<code>postgresql</code>, <code>mysql</code>), Docker, ฐานข้อมูลรายการแพ็กเกจของระบบ (<code>dpkg</code>) และรายชื่อ IP ที่ถูกแบนของ fail2ban</p>
+<div class="warn">ห้ามแก้ไขหรือคัดลอกไฟล์เหล่านี้ขณะที่ service กำลังรันอยู่ เพราะข้อมูลจะเสียหายได้ การสำรองฐานข้อมูลต้องใช้เครื่องมือ dump ของมัน และห้ามแตะต้อง <code>/var/lib/dpkg</code> เด็ดขาด</div>`,
+  L: [{ c: "sudo ls /var/lib", o: "apport  command-not-found  dpkg       logrotate  private  sysstat           ucf\napt     containerd         fail2ban   man-db     python   systemd           ufw\nboltd   dhcpcd             git        pam        snapd    tpm               update-notifier\ncloud   docker             landscape  polkit-1   sudo     ubuntu-advantage" },
+      { c: "sudo du -sh /var/lib/docker /var/lib/apt /var/lib/dpkg", o: "2.3G\t/var/lib/docker\n98M\t/var/lib/apt\n41M\t/var/lib/dpkg" }] },
+{ p: "/var/lib/docker", n: "docker", k: "data", s: "เก็บ image, container และ volume",
+  x: `<ul><li><code>overlay2/</code>: เลเยอร์ของ image และ container ห้ามเข้าไปแตะต้องเอง</li>
+<li><code>volumes/&lt;name&gt;/_data</code>: พื้นที่เก็บข้อมูลจริงของ named volume ซึ่งข้อมูลฐานข้อมูลของคุณจะอยู่ในนี้ อย่าลืมสำรองข้อมูลส่วนนี้ไว้</li>
+<li><code>containers/&lt;id&gt;/&lt;id&gt;-json.log</code>: ไฟล์ log ของแต่ละ container (ตั้งค่าจำกัดขนาดได้ใน <code>/etc/docker/daemon.json</code>)</li></ul>
+<p>เวลาเคลียร์พื้นที่ให้ใช้คำสั่งของ Docker เอง ห้ามใช้ <code>rm</code> ลบตรงๆ: ดูพื้นที่ด้วย <code>docker system df</code> และล้างของเก่าไม่ได้ใช้ด้วย <code>docker image prune -a</code> กับ <code>docker builder prune</code></p>
+<div class="warn">ระวังคำสั่ง <code>docker system prune --volumes</code> เพราะจะลบ volume ที่ไม่ได้ผูกกับ container ทิ้งไปด้วย ซึ่งอาจเป็นฐานข้อมูลของคุณ อ่านข้อความเตือนก่อนกดยืนยันเสมอ</div>`,
+  L: [{ c: "sudo ls /var/lib/docker", o: "buildkit  containers  engine-id  image  network  overlay2  plugins  rootfs  runtimes  swarm  tmp  volumes" },
+      { c: "docker system df", o: "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          4         2         1.21GB    642.3MB (53%)\nContainers      2         2         84.1kB    0B (0%)\nLocal Volumes   1         1         48.5MB    0B (0%)\nBuild Cache     23        0         402.7MB   402.7MB" },
+      { c: "sudo ls /var/lib/docker/volumes", o: "backingFsBlockDev  metadata.db  myapp_pgdata" }] },
+{ p: "/var/cache", n: "cache", k: "temp", s: "ไฟล์แคชที่ดาวน์โหลดหรือสร้างใหม่ได้",
+  x: `<p>ข้อมูลที่โปรแกรมสามารถสร้างขึ้นใหม่หรือดาวน์โหลดมาใหม่ได้ตลอด ส่วนใหญ่คือไฟล์แพ็กเกจ <code>.deb</code> ที่ apt ดาวน์โหลดมาเก็บไว้ ล้างทิ้งได้อย่างปลอดภัย แต่ควรสั่งผ่านเครื่องมือแทนการใช้ <code>rm</code> เช่น <code>sudo apt clean</code></p>`,
+  L: [{ c: "sudo du -sh /var/cache/apt", o: "212M\t/var/cache/apt" },
+      { c: "sudo apt clean && sudo du -sh /var/cache/apt", o: "36K\t/var/cache/apt" }] },
+{ p: "/var/tmp", n: "tmp", k: "temp", s: "ไฟล์ชั่วคราวที่ยังอยู่แม้รีบูตเครื่อง",
+  x: `<p>คล้ายกับ <code>/tmp</code> แต่จะไม่ถูกลบเมื่อรีบูตเครื่อง โดย systemd จะคอยลบเฉพาะไฟล์ที่ไม่มีการใช้งานเกิน 30 วัน โปรแกรมต่างๆ มักใช้เก็บไฟล์ชั่วคราวที่มีขนาดใหญ่</p>`,
+  L: [{ c: "ls -ld /var/tmp", o: "drwxrwxrwt 7 root root 4096 Nov 18 10:30 /var/tmp" }] },
+{ p: "/var/www", n: "www", k: "yours", s: "โฟลเดอร์เว็บดั้งเดิม (nginx/apache)",
+  x: `<p>ถูกสร้างขึ้นเมื่อคุณติดตั้ง nginx หรือ Apache พร้อมหน้าเว็บเริ่มต้น "Welcome" ใน <code>html/</code> ตามธรรมเนียมดั้งเดิม เว็บแบบไฟล์นิ่ง (static site) มักวางไว้ใน <code>/var/www/&lt;site&gt;/</code> โดยเปิดสิทธิ์ให้อ่านได้สำหรับผู้ใช้ <code>www-data</code> ที่เว็บเซิร์ฟเวอร์ใช้อ่านไฟล์</p>
+<p>แต่สำหรับแอปยุคใหม่ที่รันโปรเซสของตัวเอง (เช่น Rails, Node หรือ Docker) การวางไว้ใน <code>/srv</code> หรือโฟลเดอร์บ้านจะเหมาะกว่า แล้วให้ nginx ทำหน้าที่เป็นแค่ตัวส่งต่อ (reverse proxy) ไปหาแอปแทน</p>`,
+  L: [{ c: "ls -l /var/www /var/www/html", o: "/var/www:\ntotal 4\ndrwxr-xr-x 2 root root 4096 Nov 18 11:00 html\n\n/var/www/html:\ntotal 4\n-rw-r--r-- 1 root root 615 Nov 18 11:00 index.nginx-debian.html" }] },
+{ p: "/var/spool", n: "spool", k: "data", s: "คิวงานที่รอประมวลผล: cron, เมล",
+  x: `<p>เก็บงานที่เข้าคิวรอประมวลผล ส่วนที่คุณจะได้เจอแน่ๆ คือ <code>/var/spool/cron/crontabs/&lt;user&gt;</code> ซึ่งเป็นที่ที่คำสั่ง <code>crontab -e</code> นำตารางงานของแต่ละผู้ใช้มาบันทึกไว้</p>
+<p>ห้ามเปิดแก้ไฟล์ข้างในนั้นโดยตรง ให้ใช้ <code>crontab -e</code> เสมอ เพราะมันจะช่วยตรวจไวยากรณ์และแจ้งเตือนให้ cron โหลดตารางงานใหม่ ส่วน <code>crontab -l</code> ใช้ดูรายการงานที่ตั้งไว้</p>`,
+  L: [{ c: "sudo ls -l /var/spool/cron/crontabs", o: "total 4\n-rw------- 1 ubuntu crontab 1203 Nov 18 11:10 ubuntu" },
+      { c: "crontab -l | tail -1", o: "0 3 * * * /usr/local/bin/backup-db.sh >> /home/ubuntu/backup.log 2>&1", n: "รันทุกวันตอนตี 3 (03:00) โดยตัวเลข 5 ช่องคือ นาที, ชั่วโมง, วันที่ของเดือน, เดือน และวันในสัปดาห์" }] },
+{ p: "/var/backups", n: "backups", k: "data", s: "ไฟล์สำรองเล็กๆ ที่ระบบเก็บไว้เอง",
+  x: `<p>สำเนาสำรองรายวันของรายชื่อแพ็กเกจ apt รวมถึงไฟล์ <code>passwd</code>, <code>group</code> และ <code>shadow</code> ที่สร้างโดย systemd timer มีประโยชน์มากในวันที่คุณเผลอทำไฟล์เหล่านี้พัง</p>
+<div class="warn">นี่<b>ไม่ใช่</b>ระบบสำรองข้อมูลแอปของคุณ ไม่มีโค้ดหรือฐานข้อมูลของคุณอยู่ในนี้เลย แถมไฟล์ก็ยังอยู่บนดิสก์ลูกเดียวกันด้วย</div>`,
+  L: [{ c: "ls /var/backups", o: "alternatives.tar.0  apt.extended_states.0  dpkg.status.0  group.bak  gshadow.bak  passwd.bak  shadow.bak" }] },
+{ p: "/lost+found", k: "system", s: "เศษไฟล์ตกค้างจากการซ่อมระบบไฟล์",
+  x: `<p>มีอยู่ในดิสก์ระบบ ext4 ทุกลูก หากโปรแกรม <code>fsck</code> เข้าซ่อมแซมระบบไฟล์หลังเครื่องดับกระทันหันแล้วเจอชิ้นส่วนไฟล์ที่หาที่อยู่เดิมไม่เจอ มันจะนำมาเก็บไว้ที่นี่ ปกติจะว่างเปล่าและไม่ต้องไปสนใจมัน</p>`,
+  L: [{ c: "sudo ls -la /lost+found", o: "total 20\ndrwx------  2 root root 16384 Nov 18 09:12 .\ndrwxr-xr-x 23 root root  4096 Nov 18 09:12 .." }] }
+];
+
+const TAG = { yours: "ของเรา", config: "ตั้งค่า", data: "ข้อมูลแอป", system: "ระบบ", virtual: "เสมือน", temp: "ชั่วคราว" };
+const q = id => document.getElementById(id);
+const scr = q("fx-scr"), tree = q("fx-tree"), cmds = q("fx-cmds");
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+const PROMPT = "ubuntu@my-server:~$ ";
+const S = { cur: 0, run: 0, exec: -1, done: false };
+
+// tree depth = how many listed folders contain this one ("/" itself doesn't count)
+const inside = (a, e) => a.p !== "/" && a !== e && e.p.startsWith(a.p + "/");
+const depth = e => E.filter(a => inside(a, e)).length;
+const parent = e => E.filter(a => inside(a, e)).pop();
+const label = e => e.n || (depth(e) === 0 ? e.p : e.p.split("/").pop());
+const TITLE = { "/etc/files": "ไฟล์สำคัญใน /etc", "/bin": "/bin, /sbin, /lib, /lib64", "/mnt": "/mnt และ /media", "/etc/cron.d": "/etc/cron.d, /etc/cron.daily…" };
+const title = e => TITLE[e.p] || e.p;
+
+tree.innerHTML = E.map((e, i) => {
+  const d = depth(e), guide = d ? "│ ".repeat(d - 1) + "├ " : "";
+  return `<li><button type="button" data-i="${i}" style="padding-left:${10 + d * 6}px"><span class="nm"><span class="g">${guide}</span>${escH(label(e))}</span><span class="sd">${escH(e.s)}</span><span class="tg ${e.k}">${TAG[e.k]}</span></button></li>`;
+}).join("");
+
+function renderSide() {
+  const e = E[S.cur];
+  q("fx-box").className = "sv-explain " + e.k;
+  q("fx-explain").innerHTML = `<p class="lbl">${parent(e) ? "อยู่ใน " + escH(parent(e).p) : "ระดับบนสุด"}</p><h3>${escH(title(e))}<span class="fx-badge tg ${e.k}">${TAG[e.k]}</span></h3><p class="w">${escH(e.s)}</p>${e.x}`;
+  cmds.innerHTML = e.L.map((l, li) => {
+    const st = S.done || li < S.exec ? "done" : li === S.exec ? "act" : "pend";
+    return `<li class="hc ${st}"><span class="mk">${st === "done" ? "✓" : st === "act" ? "▸" : "·"}</span><code>${escH(l.c)}</code><button type="button" class="cp" data-li="${li}">คัดลอก</button>${l.n ? `<span class="nt">${l.n}</span>` : ""}</li>`;
+  }).join("");
+  tree.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", +b.dataset.i === S.cur));
+  const on = tree.querySelector('[aria-current="true"]');
+  if (on) { const r = on.getBoundingClientRect(), t = tree.getBoundingClientRect(); if (r.top < t.top || r.bottom > t.bottom) tree.scrollTop += r.top - t.top - t.height / 2; }
+  q("fx-pos").textContent = `${S.cur + 1} จาก ${E.length}`;
+  q("fx-where").textContent = e.p === "/etc/files" ? "/etc" : e.p === "/bin" ? "/bin → /usr/bin" : e.p;
+  q("fx-prev").disabled = S.cur === 0;
+  q("fx-next").disabled = S.cur === E.length - 1;
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const scrollEnd = () => { scr.scrollTop = scr.scrollHeight; };
+function line(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; scr.appendChild(d); return d; }
+function promptLine() {
+  const d = document.createElement("div"); d.className = "ln";
+  const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = PROMPT;
+  const cm = document.createElement("span"); cm.className = "cm";
+  d.append(pr, cm); scr.appendChild(d); return { d, cm };
+}
+function header(e) { scr.innerHTML = ""; line("hd", `# ${e.p === "/etc/files" ? "/etc (ไฟล์สำคัญ)" : e.p} · ${TAG[e.k]} · ${e.s}`); }
+
+function instant() {
+  S.run++;
+  const e = E[S.cur];
+  header(e);
+  e.L.forEach(l => { promptLine().cm.textContent = l.c; if (l.o) line("op", l.o); });
+  const end = promptLine(), c = document.createElement("span"); c.className = "cursor"; end.d.appendChild(c);
+  S.exec = e.L.length; S.done = true; scrollEnd(); renderSide();
+}
+
+async function animate() {
+  if (reduce) { instant(); return; }
+  const id = ++S.run, e = E[S.cur], ok = () => id === S.run;
+  S.done = false; S.exec = 0; header(e); renderSide();
+  await wait(250); if (!ok()) return;
+  for (let i = 0; i < e.L.length; i++) {
+    const l = e.L[i];
+    S.exec = i; renderSide();
+    const { d, cm } = promptLine(), cur = document.createElement("span");
+    cur.className = "cursor"; d.appendChild(cur); scrollEnd();
+    const per = Math.min(28, 1300 / Math.max(l.c.length, 1));
+    await wait(200); if (!ok()) return;
+    for (const ch of l.c) { cm.textContent += ch; await wait(per); if (!ok()) return; }
+    await wait(180); if (!ok()) return;
+    cur.remove();
+    // the command "runs": a short pause, longer for sudo, du and docker which touch the disk
+    const o = document.createElement("div"), txt = document.createTextNode("");
+    o.className = "op"; o.append(txt, cur); scr.appendChild(o); scrollEnd();
+    await wait(/\b(du|docker|journalctl|apt)\b/.test(l.c) ? 900 : 250); if (!ok()) return;
+    const out = l.o ? l.o.split("\n") : [];
+    for (let k = 0; k < out.length; k++) {
+      txt.data += (k ? "\n" : "") + out[k]; scrollEnd();
+      await wait(out.length > 10 ? 18 : 40); if (!ok()) return;
+    }
+    cur.remove(); if (!out.length) o.remove();
+    await wait(500); if (!ok()) return;
+  }
+  S.exec = e.L.length; S.done = true;
+  const end = promptLine(), c = document.createElement("span"); c.className = "cursor"; end.d.appendChild(c);
+  scrollEnd(); renderSide();
+}
+
+function reveal() {
+  if (!matchMedia("(min-width:900px)").matches) return;
+  const box = q("fx-box"), hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+  if (box.getBoundingClientRect().top < hdr) box.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
+
+function go(i) {
+  S.cur = Math.max(0, Math.min(E.length - 1, i));
+  try { history.replaceState(null, "", "#" + E[S.cur].p); } catch (err) {}
+  q("fx-title").textContent = "ssh ubuntu@my-server";
+  renderSide(); reveal(); animate();
+}
+
+tree.onclick = ev => { const b = ev.target.closest("button[data-i]"); if (b) go(+b.dataset.i); };
+q("fx-prev").onclick = () => go(S.cur - 1);
+q("fx-next").onclick = () => go(S.cur + 1);
+q("fx-again").onclick = () => animate();
+q("fx-skip").onclick = () => instant();
+cmds.onclick = ev => {
+  const cp = ev.target.closest(".cp"); if (!cp) return;
+  const text = E[S.cur].L[+cp.dataset.li].c;
+  const ok = () => { cp.textContent = "คัดลอกแล้ว"; setTimeout(() => { cp.textContent = "คัดลอก"; }, 1200); };
+  const fail = () => { cp.textContent = "เลือกข้อความ + ⌘C"; };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, fail); else fail();
+};
+document.addEventListener("keydown", ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest("input, textarea, select")) return;
+  const inTree = ev.target.closest("#fx-tree");
+  if (ev.key === "ArrowRight" || (inTree && ev.key === "ArrowDown")) { ev.preventDefault(); go(S.cur + 1); tree.querySelector('[aria-current="true"]')?.focus({ preventScroll: true }); }
+  else if (ev.key === "ArrowLeft" || (inTree && ev.key === "ArrowUp")) { ev.preventDefault(); go(S.cur - 1); tree.querySelector('[aria-current="true"]')?.focus({ preventScroll: true }); }
+});
+
+const h = decodeURIComponent(location.hash.slice(1));
+go(Math.max(0, E.findIndex(e => e.p === h)));
+})();
+</script>
+</body>
+</html>

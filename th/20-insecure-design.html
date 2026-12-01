@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>20 Insecure Design and Business Logic · Web Security</title>
+<title>20 · การออกแบบที่ไม่ปลอดภัยและ business logic · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="20-insecure-design">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 20-insecure-design</b></p>
 <h1>20 · การออกแบบที่ไม่ปลอดภัยและ business logic</h1>
 <p class="lede">บั๊กบางตัวไม่ใช่ความผิดพลาดในการเขียนโค้ด โค้ดทำตามสเปกทุกอย่าง แต่ไม่มีใครถามว่า "ผู้โจมตีจะทำอะไร?" ไม่มีตัวสแกนไหนหาเจอ</p>
+<div class="tldr">เครื่องมือสแกนหาบั๊กเชิงตรรกะธุรกิจไม่เจอ ห้ามเชื่อราคา จำนวน หรือลำดับขั้นตอนที่ส่งมาจากเบราว์เซอร์ คิดมุมผู้โจมตีตั้งแต่เริ่มออกแบบ และกันปัญหาส่งซ้ำพร้อมกัน (Race Condition) ด้วยการล็อกแถว, Atomic Update หรือ Unique Index</div>
 <h2 class="h-danger">20.1 ข้อบกพร่องในการออกแบบ เทียบกับบั๊กในการเขียนโค้ด</h2>
 <p>การออกแบบเองไม่ปลอดภัย แม้โค้ดจะสมบูรณ์แบบ:</p>
 <ul>
@@ -113,13 +114,17 @@ add_check_constraint :order_items, "qty BETWEEN 1 AND 10", name: "qty_range"
 <span class="c"># never take prices from the request</span>
 item.price = Product.find_by!(sku: line[:sku]).price</pre>
 </div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไมการใส่แค่ <code>validates :code, uniqueness: true</code> ใน Model ถึงกันคนยิงใช้คูปองใบเดียวกันพร้อมกัน 2 คำขอในเสี้ยววินาทีไม่ได้?</p><div class="opts"><button type="button">เพราะ validation ไม่ทำงานตอนเรียก <code>save!</code></button><button type="button">เพราะ PostgreSQL ไม่รู้จัก Rails validation</button><button type="button">เพราะทั้ง 2 เธรดรัน <code>SELECT</code> เช็กในเสี้ยววินาทีเดียวกัน เห็นว่ายังไม่มีใครใช้ทั้งคู่ แล้วสั่งบันทึกผ่านทั้งคู่ (Race Condition)</button><button type="button">เพราะเช็กเฉพาะตัวพิมพ์เล็ก</button></div><p class="explain">ต้องบังคับระดับฐานข้อมูลให้ทำเช็กและอัปเดตเป็นคำสั่งเดียวที่แบ่งแยกไม่ได้ เช่น Unique Index, <code>with_lock</code> หรือ <code>where(used: false).update_all(used: true)</code></p></div>
+<div class="quiz" data-a="1"><p>แอปมือถือส่งคำสั่งซื้อ <code>POST /orders { items: [{ sku: "PRO", qty: 1, unit_price: 9.99 }] }</code> เซิร์ฟเวอร์ควรคำนวณยอดเงินอย่างไร?</p><div class="opts"><button type="button">เอา <code>qty * unit_price</code> ได้เลยหลังจากเช็กว่า <code>unit_price &gt; 0</code></button><button type="button">เมินค่า <code>unit_price</code> ที่ส่งมาทั้งหมด เช็กว่า <code>qty</code> เป็นจำนวนเต็มบวกไม่เกินเพดาน แล้วดึงราคาจริงของ <code>sku</code> จากฐานข้อมูลฝั่งเซิร์ฟเวอร์เท่านั้น</button><button type="button">เข้ารหัส JSON ในแอปมือถือก่อนส่ง</button><button type="button">เซฟราคาไว้ใน localStorage</button></div><p class="explain">ข้อมูลจากฝั่ง Client เชื่อถือไม่ได้ กฎทางธุรกิจทั้งหมด (ราคา ส่วนลด จำนวน ลำดับขั้นตอน) ต้องคำนวณและบังคับฝั่งเซิร์ฟเวอร์เสมอ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-20-insecure-design"> ทำเครื่องหมายว่าอ่านหัวข้อ 20 แล้ว</label><div class="pager"><a href="19-misconfiguration-and-errors.html">◀ 19 การตั้งค่าผิดพลาดและการจัดการ error</a><a href="21-logging-and-incident-response.html">21 Logging การแจ้งเตือน และการรับมือเหตุการณ์ ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/20-insecure-design.js?v=0c4205ad91"></script>
 </body>
 </html>

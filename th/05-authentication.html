@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>05 Authentication · Web Security</title>
+<title>05 · การยืนยันตัวตน (Authentication) · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="05-authentication">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 05-authentication</b></p>
 <h1>05 · การยืนยันตัวตน (Authentication)</h1>
 <p class="lede">Authentication ถามเรื่องเดียว: คุณคือคนนั้นจริงไหม ถ้าทำถูก ฐานข้อมูลที่ถูกขโมยก็ไร้ค่า หน้าล็อกอินไม่หลุดอะไร และการรีเซ็ตรหัสไม่กลายเป็นประตูหลัง</p>
+<div class="tldr">เก็บรหัสผ่านด้วย hash ที่ช้าและมี salt เสมอ (<code>has_secure_password</code> ความยาวอย่างน้อย 12 ตัวอักษร) ตอบข้อความและใช้เวลาเท่าเดิมไม่ว่าอีเมลจะมีในระบบหรือไม่ (<code>authenticate_by</code>) ตั้งอายุลิงก์รีเซ็ตให้สั้น และเปิดใช้ MFA</div>
 <div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) ให้รหัสผ่านที่ hash แล้ว, session ในฐานข้อมูล, ล็อกอินที่จำกัดอัตรา และลิงก์รีเซ็ตที่ปลอดภัย ที่ต้องเพิ่มเอง: ความยาวขั้นต่ำ, ตรวจรหัสที่เคยรั่ว, MFA</div>
 <h2 class="h-fix">5.1 ห้ามเก็บรหัสผ่านตรงๆ</h2>
 <p>ฐานข้อมูลรั่วได้ และถ้ารหัสผ่านเก็บแบบตรงๆ ก็รั่วตาม คนชอบใช้รหัสซ้ำด้วย เราจึงเก็บ <b>hash</b> คือการแปลงทางเดียว ตอนล็อกอินก็ hash ที่พิมพ์มาแล้วเทียบ</p>
@@ -145,7 +146,7 @@ end</pre>
 });</pre>
 </div>
 <div class="rp yes"><code>User.authenticate_by</code> คำนวณ hash แม้ไม่มีอีเมลนั้น เวลาจึงเท่ากัน ถ้าเขียนค้นหาเอง จะเสียตรงนี้ไป</div>
-<h2>5.3 การรีเซ็ตรหัสผ่าน</h2>
+<h2 class="h-fix">5.3 การรีเซ็ตรหัสผ่าน</h2>
 <p>"ลืมรหัสผ่าน" คือทางล็อกอินทางที่สอง จึงต้องแข็งแรงเท่าทางแรก ขั้นตอนรีเซ็ตที่ปลอดภัย:</p>
 <ol>
 <li>แสดงข้อความเดียวกันไม่ว่าอีเมลจะมีอยู่หรือไม่: "ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ไปให้แล้ว"</li>
@@ -158,7 +159,7 @@ end</pre>
 <div class="out" id="rtout" style="margin-top:10px">No token yet.</div>
 </div></div>
 <div class="rp yes">reset token ของ Rails 8 ลงนามแล้ว หมดอายุใน 15 นาที และใช้ไม่ได้ทันทีเมื่อเปลี่ยนรหัส</div>
-<h2>5.4 การยืนยันตัวตนหลายปัจจัย (MFA)</h2>
+<h2 class="h-fix">5.4 การยืนยันตัวตนหลายปัจจัย (MFA)</h2>
 <p>รหัสผ่านโดนหลอก โดนเดา และถูกใช้ซ้ำ ปัจจัยที่สองทำให้รหัสที่ถูกขโมยอย่างเดียวไม่พอ เรียงคร่าวๆ จากอ่อนไปแข็ง:</p>
 <ul>
 <li><b>รหัสทาง SMS</b>: ดีกว่าไม่มี แต่เสี่ยงต่อการโจมตีแบบ SIM swap และ phishing</li>
@@ -168,15 +169,19 @@ end</pre>
 </ul>
 <p>ให้ recovery code บังคับ MFA สำหรับพนักงาน และถือว่า "ปิด MFA" เป็นเรื่องละเอียดอ่อน</p>
 <div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="ทำไม passkey ต้านทาน phishing ได้"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "ผู้ใช้อยู่บนเว็บปลอมที่ส่งต่อทุกอย่างไปยังธนาคารจริงแบบเรียลไทม์"}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "รหัสยังใช้ได้อีกไม่กี่วินาที ธนาคารจึงยอมรับ"}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP ถูก phishing<\/b> ตอนนี้ผู้โจมตีได้ session ที่ล็อกอินแล้ว"}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "คราวนี้บัญชีของผู้ใช้ใช้ passkey แทน"}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "proxy ขอให้เบราว์เซอร์ลงนาม challenge ของธนาคาร"}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "เบราว์เซอร์ฝัง <b>origin จริง<\/b> ไว้ในลายเซ็น และไม่มีวันลงนามในนาม bank.test บนโดเมนอื่น"}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test ตรวจ origin ในข้อมูลที่ลงนาม เห็นว่าเป็น evil.test จึงปฏิเสธ <b>phishing ล้มเหลว<\/b>"}]</script></div><div class="rp no">ไม่มี MFA ในตัว ใช้ <code>rotp</code> (แอป authenticator) หรือ <code>webauthn</code> (passkey) หรือ <code>devise-two-factor</code> ถ้าใช้ Devise</div>
-<h2>5.5 หลังล็อกอิน: session</h2>
+<h2 class="h-how">5.5 หลังล็อกอิน: session</h2>
 <p>หลังล็อกอิน เบราว์เซอร์จะถือคุกกี้ที่บอกว่า "ยังเป็น Alice อยู่" หัวข้อถัดไปคือการกันไม่ให้คุกกี้นี้ตกไปอยู่ในมือคนอื่น</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไมควรใช้ <code>User.authenticate_by(email_address:, password:)</code> แทนการเขียน <code>User.find_by(...)&amp;.authenticate(...)</code> เอง?</p><div class="opts"><button type="button">เพราะเปลี่ยนไปใช้ SHA-512 แทน bcrypt</button><button type="button">เพราะมันคำนวณ bcrypt หลอกๆ ให้แม้ไม่พบอีเมล ทำให้เวลาตอบเท่ากันและไม่รั่วว่าอีเมลไหนมีอยู่จริง</button><button type="button">เพราะส่งรหัส MFA ให้อัตโนมัติ</button><button type="button">เพราะล็อกบัญชีให้หลังผิด 3 ครั้ง</button></div><p class="explain">ถ้าไม่คำนวณ hash หลอก อีเมลที่ไม่มีในระบบจะตอบกลับใน 2 ms ส่วนอีเมลที่มีจริงจะใช้เวลา 250 ms ผู้โจมตีจับเวลาแยกแยะรายชื่อผู้ใช้ได้ทันที</p></div>
+<div class="quiz" data-a="2"><p>ทำไม Passkey (WebAuthn) ถึงป้องกันเว็บปลอมแบบส่งต่อข้อมูลสด (Real-time Phishing Proxy) ได้ ในขณะที่รหัส TOTP 6 หลักยังโดนหลอกเอาไปใช้ต่อได้?</p><div class="opts"><button type="button">เพราะ Passkey ใช้ตัวเลขยาว 12 หลัก</button><button type="button">เพราะใช้งานได้เฉพาะบน Wi-Fi บริษัท</button><button type="button">เพราะเบราว์เซอร์ผูกลายเซ็นดิจิทัลเข้ากับชื่อโดเมนจริงที่เปิดอยู่ เว็บปลอมจึงได้ลายเซ็นที่ใช้กับเว็บจริงไม่ได้</button><button type="button">เพราะรหัสเปลี่ยนทุก 5 วินาที</button></div><p class="explain">ต่อให้ผู้ใช้หลงเข้าเว็บปลอม เบราว์เซอร์จะลงนามให้ชื่อโดเมนปลอมเท่านั้น เมื่อผู้โจมตีส่งต่อไปที่เว็บจริง เว็บจริงจะปฏิเสธทันที</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-05-authentication"> ทำเครื่องหมายว่าอ่านหัวข้อ 05 แล้ว</label><div class="pager"><a href="04-xss-and-other-injection.html">◀ 04 XSS และ injection แบบอื่น</a><a href="05b-mfa.html">05b การยืนยันตัวตนหลายปัจจัย ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/05-authentication.js?v=626dcbac5e"></script>
 </body>
 </html>

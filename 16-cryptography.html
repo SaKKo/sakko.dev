@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="16-cryptography">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · Cryptography and Data Protection</h1>
 <p class="lede">Crypto bugs are rarely broken math. They're mix-ups: encoding mistaken for encryption, fast hashes for passwords, guessable random numbers, keys sitting next to the data.</p>
+<div class="tldr">Base64 is not encryption, and SHA-256 is not for passwords. Use <code>encrypts</code> (AES-GCM) for secret columns, <code>SecureRandom</code> for tokens, and <code>secure_compare</code> when checking signatures or secrets.</div>
 <h2 class="h-ref">16.1 Four different tools</h2>
 <div class="tablewrap"><table><thead><tr><th>tool</th><th>reversible?</th><th>needs a key?</th><th>use it for</th></tr></thead><tbody>
 <tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>yes, by anyone</td><td>no</td><td>making bytes safe to transport. <span class="r">Not secrecy.</span></td></tr>
@@ -87,13 +88,13 @@ end
 <span class="c"># active_record_encryption:</span>
 <span class="c">#   primary_key: …   deterministic_key: …   key_derivation_salt: …</span></pre>
 </div>
-<h2>16.3 Keys</h2>
+<h2 class="h-fix">16.3 Keys</h2>
 <ul>
 <li>Keep keys <b>away from the data</b>: credentials or a secret manager.</li>
 <li><b>One key per job</b>, so one leak doesn't open everything.</li>
 <li>Plan <b>rotation</b> before you need it.</li>
 </ul>
-<h2>16.4 Randomness</h2>
+<h2 class="h-fix">16.4 Randomness</h2>
 <p>Tokens must be unguessable. <code>rand</code> and <code>Math.random()</code> are for games; with enough samples, attackers predict the next one. Use the crypto generator.</p>
 <div class="tablewrap"><table><thead><tr><th></th><th>predictable (don't)</th><th>cryptographic (do)</th></tr></thead><tbody>
 <tr><td>Ruby</td><td><code>rand</code>, <code>Random.new</code>, <code>Array#sample</code></td><td><code>SecureRandom.urlsafe_base64(32)</code>, <code>SecureRandom.uuid</code></td></tr>
@@ -135,13 +136,17 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
 <li>MD5 and SHA-1 are fine for cache keys, not for security.</li>
 <li>Don't invent token formats. If you use JWT, reject <code>alg: none</code>.</li>
 </ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You need to store national ID numbers in PostgreSQL so a leaked database backup doesn't expose them, AND you still need exact-match lookup <code>User.find_by(national_id: x)</code>. What do you use?</p><div class="opts"><button type="button">Base64 encoding before save</button><button type="button"><code>encrypts :national_id, deterministic: true</code> (Active Record Encryption)</button><button type="button"><code>BCrypt::Password.create(national_id)</code></button><button type="button"><code>Digest::MD5.hexdigest(national_id)</code></button></div><p class="explain">Active Record Encryption keeps keys out of the database; <code>deterministic: true</code> enables exact equality queries while non-deterministic (default) is strongest for fields you never search.</p></div>
+<div class="quiz" data-a="2"><p>Why must webhook HMAC signatures be verified with <code>ActiveSupport::SecurityUtils.secure_compare(a, b)</code> instead of <code>a == b</code>?</p><div class="opts"><button type="button"><code>==</code> ignores uppercase vs lowercase hex</button><button type="button"><code>==</code> fails on strings longer than 32 bytes</button><button type="button"><code>==</code> returns as soon as the first mismatched byte is found, leaking how many leading characters an attacker guessed right</button><button type="button"><code>secure_compare</code> automatically parses JSON</button></div><p class="explain">Constant-time comparison checks every byte in equal time so timing side channels reveal nothing.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-16-cryptography"> mark section 16 as read</label><div class="pager"><a href="15-environmental-security.html">◀ 15 Environmental Security</a><a href="17-dependencies-and-cves.html">17 Dependencies and CVEs ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/16-cryptography.js?v=d6f72f6bf0"></script>
 </body>
 </html>

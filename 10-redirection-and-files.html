@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="10-redirection-and-files">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 10-redirection-and-files</b></p>
 <h1>10 · Redirection and Files</h1>
 <p class="lede">Both turn user input into a place: a URL to go to, or a file on disk. Let users pick the place, and attackers will pick one you didn't plan for.</p>
+<div class="tldr">Keep redirects on your own origin (<code>url_from</code>), never trust uploaded filenames or <code>Content-Type</code> headers, store uploads outside <code>public/</code> with random keys (Active Storage), and authorize file downloads by database ID rather than file path.</div>
 <h2 class="h-danger">10.1 Redirection</h2>
 <p>Lots of apps have <code>/login?next=/dashboard</code>. If we redirect to whatever <code>next</code> says, attackers can craft a link that starts on our site and ends on theirs:</p>
 <pre class="plain">https://bank.test/login?next=https://bank-secure-login.evil.test/</pre>
@@ -181,13 +182,17 @@ app.get("/download", (req, res) =&gt; {
 <span class="c">// Express's res.sendFile(name, { root: BASE }) also rejects "../" escapes.</span></pre>
 </div>
 <div class="rp no"><code>send_file</code> doesn't check paths. Prefer <code>current_user.documents.find(params[:id])</code>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why does checking <code>params[:next].start_with?("/")</code> FAIL to prevent open redirects?</p><div class="opts"><button type="button"><code>//evil.test/phish</code> starts with <code>/</code>, and browsers treat <code>//</code> as a protocol-relative URL to <code>evil.test</code></button><button type="button">Relative paths don't work with HTTPS</button><button type="button">Query strings strip leading slashes</button><button type="button"><code>redirect_to</code> ignores leading slashes</button></div><p class="explain">Use Rails' <code>url_from(params[:next]) || root_path</code> or parse with a real URL parser and verify the origin matches yours.</p></div>
+<div class="quiz" data-a="2"><p>Why is serving user-uploaded <code>.svg</code> files inline from your own domain dangerous?</p><div class="opts"><button type="button">SVGs are too large and slow down the CDN</button><button type="button">Old browsers can't display SVGs</button><button type="button">An SVG is XML that can contain <code>&lt;script&gt;</code> tags — opening it inline runs JavaScript on your origin (stored XSS)</button><button type="button">SVGs overwrite <code>schema.rb</code></button></div><p class="explain">Serve untrusted types like SVG and HTML with <code>Content-Disposition: attachment</code> (Active Storage's default) or from a separate sandbox domain.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-10-redirection-and-files"> mark section 10 as read</label><div class="pager"><a href="09-mass-assignment-and-authorization.html">◀ 09 Mass Assignment and Authorization</a><a href="11-http-security-headers.html">11 HTTP Security Headers ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/10-redirection-and-files.js?v=cdd9130bc3"></script>
 </body>
 </html>

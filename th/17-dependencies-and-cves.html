@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>17 Dependencies and CVEs · Web Security</title>
+<title>17 · Dependency และ CVE · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>npm audit</b></p>
 <h1>17 · Dependency และ CVE</h1>
 <p class="lede">แอปหนึ่งดึงไลบรารีมาเป็นร้อย ทุกตัวรันด้วยสิทธิ์เต็ม เมื่อตัวใดมีช่องโหว่ที่เปิดเผย ผู้โจมตีเริ่มสแกนภายในไม่กี่วัน</p>
+<div class="tldr">ไลบรารีที่ถูกดึงมาต่อๆ กันมีสิทธิ์เท่าโค้ดของเรา ต้อง commit lockfile รัน <code>bundler-audit</code> กับ Dependabot ใน CI และเมื่อมีแพตช์ความปลอดภัย ให้อัปเดตเฉพาะแพ็กเกจที่มีปัญหาแบบกระทบส่วนอื่นน้อยที่สุดเพื่อขึ้นระบบให้ไว</div>
 <h2 class="h-danger">ไม่มีใครอัปเดต dependency ให้คุณ</h2>
 <p>เมื่อไลบรารีออกตัวแก้ช่องโหว่ แอปเราจะยังไม่เปลี่ยนอะไรจนกว่า <i>เรา</i> จะอัปเดตเอง ระหว่างนั้น lockfile จะติดตั้งเวอร์ชันเก่าที่มีช่องโหว่ต่อไป</p>
 <div class="rp tool">รัน <code>bundler-audit</code> และ <code>brakeman</code> เปิด Dependabot และใช้เวอร์ชัน Rails ที่ยังได้แพตช์ความปลอดภัย</div>
@@ -101,13 +102,17 @@
 <li><b>เลือก gem ใหม่อย่างระวัง</b> ระวังชื่อที่สะกดคล้ายกัน</li>
 <li><b>ติดตั้งจาก lockfile</b> ใน CI และ production</li>
 </ul>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>bundler-audit</code> แจ้งเตือนช่องโหว่รุนแรงใน gem <code>nokogiri</code> วันนี้ วิธีไหนปลอดภัยที่สุดในการปล่อยแพตช์ขึ้น production บ่ายนี้เลย?</p><div class="opts"><button type="button">รัน <code>bundle update</code> อัปเกรดทุก gem ทั้งโปรเจกต์รวดเดียว</button><button type="button">รัน <code>bundle update --conservative nokogiri</code> เพื่อขยับเฉพาะตัวที่มีปัญหา รันเทสต์ แล้วรีบ deploy</button><button type="button">ลบไฟล์ <code>Gemfile.lock</code> ทิ้งแล้วลงใหม่</button><button type="button">รอรอบอัปเกรดใหญ่ไตรมาสหน้า</button></div><p class="explain">การอัปเดตแบบ conservative เปลี่ยนแปลงโค้ดส่วนอื่นน้อยที่สุด จึงทดสอบง่าย ไม่เสี่ยงพังเรื่องอื่น และเอาแพตช์ขึ้นระบบได้ไวที่สุด</p></div>
+<div class="quiz" data-a="0"><p>ทำไมบน CI และ Production ถึงควรตั้งค่าให้ติดตั้งจาก lockfile เท่านั้น (เช่น <code>deployment true</code> หรือ <code>npm ci</code>)?</p><div class="opts"><button type="button">เพื่อบังคับลงเวอร์ชันตรงตามไฟล์ lockfile ที่ผ่านการตรวจสอบและเทสต์มาแล้วเป๊ะๆ ไม่แอบขยับเวอร์ชันเองตอน deploy</button><button type="button">เพื่อข้ามการโหลดแพตช์ความปลอดภัย</button><button type="button">เพื่อคอมไพล์ Ruby ใหม่ทุกครั้ง</button><button type="button">เพื่อปิด Brakeman</button></div><p class="explain">การล็อกตาม lockfile ทำให้มั่นใจว่าโค้ดที่รันจริงตรงกับชุดที่เราสแกนช่องโหว่และรันเทสต์ผ่านแล้ว 100%</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-17-dependencies-and-cves"> ทำเครื่องหมายว่าอ่านหัวข้อ 17 แล้ว</label><div class="pager"><a href="16-cryptography.html">◀ 16 การเข้ารหัสและการปกป้องข้อมูล</a><a href="18-intranet-and-admin.html">18 ความปลอดภัยของ intranet และ admin ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/17-dependencies-and-cves.js?v=c939d21fd0"></script>
 </body>
 </html>

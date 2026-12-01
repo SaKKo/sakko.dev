@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>02 SQL Injection · Web Security</title>
+<title>02 · SQL Injection · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="02-sql-injection">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -181,13 +181,17 @@ grep -rn 'Arel.sql' app lib</pre>
 <li><b>แจ้ง:</b> ข้อมูลส่วนบุคคลที่รั่วอาจต้องแจ้ง สคส. ภายใน 72 ชั่วโมง (PDPA) ดึงฝ่ายกฎหมายเข้ามาตั้งแต่เนิ่นๆ</li>
 <li><b>เรียนรู้:</b> เพิ่ม regression test ที่ส่ง payload ของการโจมตี และเพิ่ม Brakeman ใน CI ถ้ายังไม่มี</li>
 </ol>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>โค้ด Rails ข้อไหนเรียงลำดับสินค้าตาม <code>params[:sort]</code> ได้อย่างปลอดภัย?</p><div class="opts"><button type="button"><code>Product.order("#{params[:sort]} ASC")</code></button><button type="button"><code>Product.order(ALLOWED_SORTS.fetch(params[:sort], { created_at: :desc }))</code></button><button type="button"><code>Product.order(Arel.sql(params[:sort]))</code></button><button type="button"><code>Product.order(params[:sort].gsub("'", ""))</code></button></div><p class="explain">ชื่อคอลัมน์และทิศทางการเรียงส่งเป็น parameter ไม่ได้ จึงต้องแมปจาก allowlist ที่เรากำหนดไว้ล่วงหน้าเท่านั้น</p></div>
+<div class="quiz" data-a="2"><p>หน้าล็อกอินซ่อนข้อความ error ของฐานข้อมูลทั้งหมดและตอบแค่ <code>"Invalid login"</code> เสมอ ถ้ามีช่องโหว่ SQL injection ผู้โจมตียังดึงข้อมูลออกได้ไหม?</p><div class="opts"><button type="button">ไม่ได้ เพราะไม่เห็นผลลัพธ์จากตารางหรือข้อความ error เลย</button><button type="button">ได้เฉพาะกรณีมีบัญชี admin อยู่แล้ว</button><button type="button">ได้ — Blind SQL injection ใช้ผลล็อกอินผ่าน/ไม่ผ่าน หรือความช้าเร็วในการตอบ ค่อยๆ ถามทีละตัวอักษรจนได้ทั้งตาราง</button><button type="button">ทำได้เฉพาะบน SQLite เท่านั้น</button></div><p class="explain">แค่ระบบตอบต่างกันเพียงเล็กน้อย (ผ่าน/ไม่ผ่าน หรือช้า/เร็ว) เครื่องมืออย่าง sqlmap ก็ยิงคำถามใช่/ไม่ใช่อัตโนมัติจนดึงข้อมูลได้ทั้งหมด</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-02-sql-injection"> ทำเครื่องหมายว่าอ่านหัวข้อ 02 แล้ว</label><div class="pager"><a href="01-introduction.html">◀ 01 บทนำ</a><a href="03-unsafe-query-generation.html">03 การสร้าง query ที่ไม่ปลอดภัย ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/02-sql-injection.js?v=d14bed56aa"></script>
 </body>
 </html>

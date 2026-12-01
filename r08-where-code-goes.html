@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="r08-where-code-goes">
 <div class="win">
@@ -42,7 +42,8 @@
 <p class="prompt">guest@websec ~ % <b>man r08-where-code-goes</b></p>
 <h1>Controllers, Models or Services?</h1>
 <p class="lede">Most code-review comments in a Rails app are about <i>where</i> code lives, not whether it works. Here is how we decide.</p>
-<div class="tablewrap"><table><thead><tr><th>layer</th><th>owns</th><th>must not</th></tr></thead><tbody><tr><td><b>controller</b></td><td>HTTP: params, who is calling, which records they may touch, status code, which JSON shape</td><td>business rules, SQL beyond simple finds, calling external systems</td></tr><tr><td><b>model</b></td><td>data rules: validations, associations, state, derived values, JSON shapes, record-level behaviour</td><td>read <code>params</code>, cookies or the request; call external services directly</td></tr><tr><td><b>service</b></td><td>the outside world (company directory, JWT, payment, S3) or a stateless algorithm, behind a small API</td><td>own a table; know about HTTP requests</td></tr><tr><td><b>job</b></td><td>slow or retryable side effects: webhooks, emails, syncs</td><td>be required for the response to be correct</td></tr><tr><td><b>concern</b></td><td>behaviour shared by several models or controllers (<code>SoftDeletable</code>)</td><td>be a dumping ground for one model's code</td></tr></tbody></table></div><h2>One feature, three layers</h2><p>Admin login checks the password against the company directory, syncs the user, verifies 2FA and sets a cookie. Here is the same feature written badly, then the way it actually is:</p><div class="tabs"><div role="tablist"><button role="tab">✗ all in the controller</button><button role="tab">✓ split by layer</button></div><div role="tabpanel"><div class="code" data-label="ruby · ✗ untestable, unsafe, duplicated"><pre>def create
+<div class="tldr">Controllers speak HTTP (params, scoping, status codes), models own data rules and JSON shapes, services wrap external systems or stateless algorithms (<code>DirectoryService</code>, <code>TokenService</code>), and jobs handle slow or retryable side effects.</div>
+<div class="tablewrap"><table><thead><tr><th>layer</th><th>owns</th><th>must not</th></tr></thead><tbody><tr><td><b>controller</b></td><td>HTTP: params, who is calling, which records they may touch, status code, which JSON shape</td><td>business rules, SQL beyond simple finds, calling external systems</td></tr><tr><td><b>model</b></td><td>data rules: validations, associations, state, derived values, JSON shapes, record-level behaviour</td><td>read <code>params</code>, cookies or the request; call external services directly</td></tr><tr><td><b>service</b></td><td>the outside world (company directory, JWT, payment, S3) or a stateless algorithm, behind a small API</td><td>own a table; know about HTTP requests</td></tr><tr><td><b>job</b></td><td>slow or retryable side effects: webhooks, emails, syncs</td><td>be required for the response to be correct</td></tr><tr><td><b>concern</b></td><td>behaviour shared by several models or controllers (<code>SoftDeletable</code>)</td><td>be a dumping ground for one model's code</td></tr></tbody></table></div><h2 class="h-style">One feature, three layers</h2><p>Admin login checks the password against the company directory, syncs the user, verifies 2FA and sets a cookie. Here is the same feature written badly, then the way it actually is:</p><div class="tabs"><div role="tablist"><button role="tab">✗ all in the controller</button><button role="tab">✓ split by layer</button></div><div role="tabpanel"><div class="code" data-label="ruby · ✗ untestable, unsafe, duplicated"><pre>def create
   client = SomeDirectoryGem::Client.new(host: ENV["DIRECTORY_HOST"], password: ENV["DIRECTORY_PASSWORD"])
   entry = client.login(params[:username], params[:password])      <span class="c"># raw client, raw errors, no timeout</span>
   return render json: { error: "bad login" }, status: 401 unless entry
@@ -81,7 +82,7 @@ class DirectoryService
   rescue SomeDirectoryGem::Error =&gt; e
     raise AppError.new("Directory unavailable")                 # our error, no internals leaked
   end
-end</pre></div></div></div><h2>Why services?</h2><ul><li><b>One door to the outside world.</b> Connection settings, timeouts, credentials and error translation for the directory live in <code>DirectoryService</code> only. When the directory changes, one file changes.</li><li><b>Errors in our language.</b> Network errors from a client gem or <code>JWT::DecodeError</code> become <code>AppError</code>, which the API already knows how to render.</li><li><b>Easy to fake in tests.</b> <code>DirectoryService.stub :authenticate!, entry do … end</code>: model and controller tests run without the real directory.</li><li><b>Reusable.</b> The same service method runs from a controller, a job, <code>bin/rails runner</code> or the console.</li><li><b>Models stay about data.</b> Loading a model never opens a socket.</li></ul><h3>Our service style</h3><div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
+end</pre></div></div></div><h2 class="h-how">Why services?</h2><ul><li><b>One door to the outside world.</b> Connection settings, timeouts, credentials and error translation for the directory live in <code>DirectoryService</code> only. When the directory changes, one file changes.</li><li><b>Errors in our language.</b> Network errors from a client gem or <code>JWT::DecodeError</code> become <code>AppError</code>, which the API already knows how to render.</li><li><b>Easy to fake in tests.</b> <code>DirectoryService.stub :authenticate!, entry do … end</code>: model and controller tests run without the real directory.</li><li><b>Reusable.</b> The same service method runs from a controller, a job, <code>bin/rails runner</code> or the console.</li><li><b>Models stay about data.</b> Loading a model never opens a socket.</li></ul><h3>Our service style</h3><div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
   HMAC_SECRET = Rails.application.credentials.dig(:token_service_jwt_secret)   <span class="c"># config read once</span>
 
   def self.encode(hmac_secret, payload, exp = 8.hours.from_now)                <span class="c"># class methods,</span>
@@ -121,8 +122,8 @@ end</pre></div><p>The model’s <code>after_commit</code> only calls <code>notif
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), API-only parts, and the conventions in our own codebase. Code samples are adapted from our real code for teaching.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 
-<script src="assets/widgets.js?v=3b599c53c6"></script>
+<script src="assets/widgets.js?v=3fa516c92d"></script>
 </body>
 </html>

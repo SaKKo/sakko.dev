@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>13 Server-Side Request Forgery · Web Security</title>
+<title>13 · Server-Side Request Forgery (SSRF) · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="13-ssrf">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 13-ssrf</b></p>
 <h1>13 · Server-Side Request Forgery (SSRF)</h1>
 <p class="lede">ฟีเจอร์ไหนก็ตามที่เซิร์ฟเวอร์เราไปดึง URL ของผู้ใช้ (รูปจากลิงก์, webhook, ตัวอย่างลิงก์, render PDF) ถูกใช้ย้อนกลับมาได้ ผู้โจมตีเข้าเครือข่ายภายในเราไม่ได้ แต่เซิร์ฟเวอร์เราเข้าได้ และ SSRF ทำให้มันไปดึงให้เขา</p>
+<div class="tldr">ทุกครั้งที่เซิร์ฟเวอร์ดึง URL ตามที่ผู้ใช้ส่งมา ให้ระวังการแอบเจาะเครือข่ายภายในและ Cloud Metadata (<code>169.254.169.254</code>) ต้องแปลง DNS แล้วบล็อก IP ภายใน ปิดการตาม redirect (ใช้ <code>ssrf_filter</code>) และเปิด IMDSv2 เสมอ</div>
 
 <h2 class="h-danger">ผู้โจมตีเล็งอะไร</h2>
 <ul>
@@ -115,13 +116,17 @@ import { useAgent } from "request-filtering-agent";
 const res = await fetch(url, { agent: useAgent(url), redirect: "manual" });
 <span class="bad">await fetch(req.body.url);    // SSRF</span></pre>
 </div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ฟีเจอร์ทดสอบ Webhook เขียนเช็กห้ามมีคำว่า <code>localhost</code> หรือ <code>127.0.0.1</code> ในสตริงก่อนสั่งดึง URL ผู้โจมตียังเจาะเข้าเครือข่ายภายในได้อย่างไร?</p><div class="opts"><button type="button">เจาะไม่ได้แล้ว เพราะบล็อก loopback ครบ</button><button type="button">เจาะได้เฉพาะผ่าน HTTPS</button><button type="button">ส่งเป็นตัวเลขฐานสิบ <code>http://2130706433/</code>, ยิงไป <code>http://169.254.169.254/</code>, ใช้ชื่อโดเมนที่ชี้เข้า IP ภายใน หรือสั่ง 302 Redirect เข้าข้างใน</button><button type="button">เปลี่ยนไปส่งเป็น POST แทน</button></div><p class="explain">ห้ามเช็กแค่ตัวอักษรใน URL ต้องแปลง DNS เป็น IP จริง บล็อกช่วง IP ภายในทั้งหมด ล็อก IP นั้นไว้ และห้ามตาม Redirect (ใช้ <code>ssrf_filter</code>)</p></div>
+<div class="quiz" data-a="1"><p>นอกจากการแก้โค้ดป้องกัน SSRF แล้ว การตั้งค่าระดับ Cloud ข้อไหนช่วยกันไม่ให้คำขอ GET ธรรมดาขโมยกุญแจสิทธิ์ของเครื่องเซิร์ฟเวอร์ (AWS EC2) ได้?</p><div class="opts"><button type="button">ย้ายเซิร์ฟเวอร์ไปไว้ใน Public Subnet</button><button type="button">บังคับใช้ IMDSv2 (ซึ่งต้องขอ token ด้วยคำสั่ง <code>PUT</code> พร้อม header พิเศษก่อนอ่าน metadata)</button><button type="button">เปิด S3 Versioning</button><button type="button">เปลี่ยนพอร์ต SSH</button></div><p class="explain">IMDSv2 บล็อกการยิง GET ตรงๆ เข้า <code>169.254.169.254</code> ซึ่งเป็นท่ามาตรฐานของการขโมยคีย์ผ่าน SSRF</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-13-ssrf"> ทำเครื่องหมายว่าอ่านหัวข้อ 13 แล้ว</label><div class="pager"><a href="12-transport-cookies-third-party.html">◀ 12 การรับส่งข้อมูล คุกกี้ และสคริปต์บุคคลที่สาม</a><a href="14-deserialization-and-xxe.html">14 Deserialization และ XXE ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/13-ssrf.js?v=64634cb586"></script>
 </body>
 </html>

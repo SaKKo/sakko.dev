@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15 Environmental Security · Web Security</title>
+<title>15 · ความปลอดภัยของสภาพแวดล้อม · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="15-environmental-security">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · ความปลอดภัยของสภาพแวดล้อม</h1>
 <p class="lede">การเสริมความแข็งแรงเซิร์ฟเวอร์เป็นงานเฉพาะ แต่นักพัฒนาทุกคนรับผิดชอบส่วนหนึ่ง: secret ที่แอปใช้ ต้องไม่ไปอยู่ในที่ที่ผู้โจมตีอ่านได้</p>
+<div class="tldr">ห้ามเอาคีย์ความลับเข้า Git เด็ดขาด ตั้งให้แอปหยุดทำงานทันทีตอนเริ่มรันหากคีย์หาย (<code>credentials.key!</code> หรือ <code>ENV.fetch</code>) และถ้าคีย์เผลอหลุดขึ้น Git หรือ log ต้องยกเลิกและเปลี่ยนคีย์ใหม่ทันที การลบ commit ไม่ช่วย</div>
 <h2 class="h-ref">อะไรนับเป็น secret</h2>
 <ul>
 <li>URL และรหัสผ่านของฐานข้อมูล</li>
@@ -141,13 +142,17 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 + const color = "#28FE14";</textarea>
 <div class="out" id="sc-out" style="margin-top:10px"></div>
 </div></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไมการเขียนโค้ด <code>ENV["JWT_SECRET"] || "default_secret"</code> ถึงเป็นช่องโหว่ร้ายแรง?</p><div class="opts"><button type="button">เพราะถ้าลืมตั้งค่าตัวแปรบน production แอปจะรันต่อเงียบๆ โดยใช้คีย์สำรองที่ใครๆ ก็เดาได้ในการปลอมแปลง token!</button><button type="button">เพราะอ่านค่าจาก ENV ช้ากว่าค่าคงที่</button><button type="button">เพราะ Ruby ล็อกค่าสตริงใน ENV</button><button type="button">เพราะทำให้รัน <code>bin/rails routes</code> ไม่ผ่าน</button></div><p class="explain">ต้องใช้ <code>ENV.fetch("JWT_SECRET")</code> หรือ <code>credentials.jwt_secret!</code> เพื่อให้แอปฟ้องและหยุดบูตทันทีที่ตั้งค่าคีย์ตกหล่น</p></div>
+<div class="quiz" data-a="2"><p>นักพัฒนาเผลอ push คีย์ AWS จริงขึ้น GitHub แล้วรีบ <code>git push --force</code> ทับภายใน 45 วินาที ต้องทำอะไรต่อ?</p><div class="opts"><button type="button">ไม่ต้องทำอะไร เพราะไม่มี commit นั้นบน <code>main</code> แล้ว</button><button type="button">แค่เปลี่ยนชื่อไฟล์ใหม่ก็พอ</button><button type="button">ยกเลิกคีย์เดิมและออกคีย์ใหม่ทันที เช็ก log ว่าถูกนำไปใช้หรือยัง แล้วติดตัวสแกน secret ก่อน commit</button><button type="button">รอเปลี่ยน repo เป็น private ในวันพรุ่งนี้</button></div><p class="explain">บอตดักจับคีย์บน GitHub ทำงานในระดับวินาที ทันทีที่คีย์หลุดขึ้น Git ต้องถือว่าคีย์นั้นรั่วแล้วเสมอ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-15-environmental-security"> ทำเครื่องหมายว่าอ่านหัวข้อ 15 แล้ว</label><div class="pager"><a href="14-deserialization-and-xxe.html">◀ 14 Deserialization และ XXE</a><a href="16-cryptography.html">16 การเข้ารหัสและการปกป้องข้อมูล ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/15-environmental-security.js?v=344f3c2bcb"></script>
 </body>
 </html>

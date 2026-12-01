@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>03 Unsafe Query Generation · Web Security</title>
+<title>03 · การสร้าง query ที่ไม่ปลอดภัย · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="03-unsafe-query-generation">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 03-unsafe-query-generation</b></p>
 <h1>03 · การสร้าง query ที่ไม่ปลอดภัย</h1>
 <p class="lede">query ของคุณ parameterize แล้ว แต่ยังได้แถวผิด ทำไม? เพราะตัว parse request แปลง "สตริง" เป็น <code>null</code>, array หรือ object</p>
+<div class="tldr">Query แบบ parameterize กันได้แค่การแทรกคำสั่ง SQL แต่กันการเปลี่ยนชนิดข้อมูลไม่ได้ ต้องตรวจให้แน่ใจเสมอว่าค่าที่ใช้ค้นหา (เช่น token หรือ ID) เป็นสตริงที่ไม่ว่างเปล่าก่อนส่งเข้า <code>find_by</code> หรือ <code>where</code></div>
 <h2 class="h-danger">ปัญหา: ตัว parse request สร้างชนิดข้อมูลขึ้นมา</h2>
 <p>HTTP ส่งข้อความ แต่เฟรมเวิร์กช่วยแปลงเป็นชนิดอื่นให้:</p>
 <div class="tablewrap"><table><thead><tr><th>request</th><th>parse ได้เป็น</th><th>ที่ไหน</th></tr></thead><tbody>
@@ -71,6 +72,7 @@
 <tr><td><code>{"token": {"$gt": ""}}</code></td><td>object</td><td>JSON API ทุกตัว</td></tr>
 </tbody></table></div>
 <p>แล้ว query builder ก็ทำหน้าที่ของมัน: <code>null</code> กลายเป็น <code>IS NULL</code>, array กลายเป็น <code>IN (…)</code> และใน MongoDB <code>{"$ne": null}</code> ตรงกับทุกคน</p>
+<div class="note"><b>ทำไม Parameterized Query ถึงกันเรื่องนี้ไม่ได้?</b> เพราะ Parameterization แค่กันไม่ให้ค่าหลุดออกจากเครื่องหมาย quote แต่ ORM ทำงาน <i>ก่อน</i> ส่ง SQL ไปฐานข้อมูล โดยดูชนิดตัวแปร (<code>String</code>, <code>nil</code>, <code>Array</code>) เพื่อเลือกตัวดำเนินการ (<code>= $1</code>, <code>IS NULL</code>, <code>IN (…)</code>) ให้เอง</div>
 <h2 class="h-danger">ทำไมจึงสำคัญ</h2>
 <p>การรีเซ็ตรหัสค้นผู้ใช้ด้วย token ผู้ใช้ส่วนใหญ่ไม่มี token (<code>NULL</code>) ส่ง <code>null</code> ไปก็ได้ผู้ใช้สุ่มสักคน แล้วรีเซ็ตรหัสเขา บั๊กนี้เคยเกิดกับ Rails มาแล้วหลายครั้ง</p>
 <div class="anim" data-actors="Attacker|Rack param parser|Active Record|Database" data-title="null ที่รีเซ็ตรหัสผ่านของคนอื่น"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /reset  {\"token\": null, \"password\": \"pwned\"}", "k": "a", "c": "JSON body ที่มี <code>null<\/code> หรือ <code>token[]=<\/code> ใน query string"}, {"n": 1, "l": "params[:token] → nil", "c": "parser สร้าง <code>nil<\/code> ของ Ruby ออกมาตามนั้น"}, {"f": 1, "t": 2, "l": "User.find_by(reset_token: nil)", "k": "a", "c": "controller ส่งมันเข้าไปในการค้นหาตรงๆ"}, {"f": 2, "t": 3, "l": "WHERE reset_token IS NULL LIMIT 1", "k": "a", "c": "Active Record แปลง <code>nil<\/code> เป็น <code>IS NULL<\/code> อย่างถูกต้อง ซึ่งตรงกับผู้ใช้ทุกคนที่ไม่ได้ขอรีเซ็ต"}, {"f": 3, "t": 2, "l": "ceo@corp.test", "k": "a", "c": "<b>ผู้โจมตีรีเซ็ตรหัสผ่านของคนแปลกหน้า<\/b>"}, {"n": 1, "l": "fix: require a non-blank String, or a signed token", "k": "k", "c": "เช็กชนิดก่อน หรือใช้ <code>find_by_password_reset_token!<\/code> ซึ่งตรวจลายเซ็นแทน"}, {"f": 1, "t": 2, "l": "400 Bad Request (no query runs)", "k": "b", "c": "รูปแบบไม่ถูกต้อง: ไม่มีการค้นหาเกิดขึ้น"}]</script></div>
@@ -134,13 +136,17 @@ app.post("/reset", async (req, res) =&gt; {
 });</pre>
 </div>
 
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ผู้โจมตีส่ง JSON <code>{"token": null}</code> เข้ามาที่ <code>User.find_by(reset_token: params[:token])</code> Active Record จะสร้าง SQL อะไร?</p><div class="opts"><button type="button"><code>WHERE reset_token = ''</code></button><button type="button"><code>WHERE reset_token IS NULL LIMIT 1</code> ซึ่งไปตรงกับผู้ใช้คนแรกที่ไม่ได้ขอรีเซ็ตรหัสผ่าน!</button><button type="button">โยน <code>TypeError</code> ให้อัตโนมัติ</button><button type="button"><code>WHERE reset_token = 'null'</code></button></div><p class="explain">ค่า <code>nil</code> ในเงื่อนไขแบบ hash จะถูกแปลงเป็น <code>IS NULL</code> อย่างถูกต้องตามหลัก ORM จึงต้องเช็ก <code>token.is_a?(String) &amp;&amp; token.present?</code> ก่อนเสมอ</p></div>
+<div class="quiz" data-a="0"><p>การใช้ <code>params.permit(:token)</code> ช่วยกรองอะไรให้ ซึ่งการเรียก <code>params[:token]</code> ตรงๆ ไม่ได้กรอง?</p><div class="opts"><button type="button">ตัดค่าที่เป็น Array หรือ Hash ซ้อนข้างในทิ้ง เหลือเฉพาะค่าเดี่ยว (Scalar)</button><button type="button">รับประกันว่าค่าไม่เป็น <code>nil</code> หรือสตริงว่าง</button><button type="button">ตรวจลายเซ็นดิจิทัลของ token ให้</button><button type="button">จำกัดความเร็วในการสุ่มเดา token</button></div><p class="explain"><code>permit(:token)</code> ช่วยตัด Array และ Hash ทิ้ง แต่เรายังต้องเช็กเองว่าค่าที่ได้ไม่เป็น <code>nil</code> หรือค่าว่างก่อนนำไปค้นหา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-03-unsafe-query-generation"> ทำเครื่องหมายว่าอ่านหัวข้อ 03 แล้ว</label><div class="pager"><a href="02-sql-injection.html">◀ 02 SQL Injection</a><a href="04-xss-and-other-injection.html">04 XSS และ injection แบบอื่น ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/03-unsafe-query-generation.js?v=d3a74f3c84"></script>
 </body>
 </html>

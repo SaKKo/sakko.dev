@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="index">
 <div class="win">
@@ -59,8 +59,8 @@
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>cat README</b></p>
 <h1>Developer Field Guide</h1>
-<p class="lede">Training for our Rails team, in three tracks.</p>
-<div class="tracks"><a href="#security"><span class="n">track #1 · 23 topics + 2 questionnaires</span><span class="h">Web Security</span><span class="s">Each topic explains an attack in plain terms, then tells you straight: does Rails handle this, or do we?</span></a><a href="#server"><span class="n">track #2 · 2 lessons</span><span class="h">Ubuntu Server Setup</span><span class="s">From a fresh server to ready: SSH, a sudo user, root login off, firewall, Docker, nvm, rvm and pyenv.</span></a><a href="#rails"><span class="n">track #3 · 10 lessons</span><span class="h">Ruby on Rails API Guide</span><span class="s">How we build API-only Rails apps: commands, migrations, models, controllers, services, routes and tests.</span></a></div>
+<p class="lede">Practical security, server hardening, and Rails API engineering for our team — organized into three hands-on tracks. Press <kbd>/</kbd> (or <kbd>⌘K</kbd>) anytime to search every topic.</p>
+<div class="tracks"><a href="#security"><span class="n">track #1 · 23 topics + 2 surveys</span><span class="h">Web Security</span><span class="s">Every lesson breaks down one real-world attack in plain English, lets you try it live, and states clearly: does Rails protect us, or is it our job?</span></a><a href="#server"><span class="n">track #2 · 2 interactive lessons</span><span class="h">Ubuntu Server Setup</span><span class="s">Take a brand-new Ubuntu 24.04 box to production-ready: SSH keys, sudo user, root disabled, firewall, Docker, Node, Ruby and Python.</span></a><a href="#rails"><span class="n">track #3 · 10 interactive lessons</span><span class="h">Ruby on Rails API Guide</span><span class="s">How we structure and build API-only Rails apps: commands, migrations, models, callbacks, base controllers, services, routes and tests.</span></a></div>
 <pre aria-hidden="true" class="ascii">
  _       __     __       _____                      _ __
 | |     / /__  / /_     / ___/___  _______  _______(_) /___  __
@@ -69,23 +69,25 @@
 |__/|__/\___/_.___/   /____/\___/\___/\__,_/_/  /_/\__/\__, /
                                                       /____/
 </pre>
-<h2 class="h-track" id="security">#1 · Web Security: how to use it</h2>
-<ul>
-<li>One topic per page. One or two a week works well for a team session. Go in order: later lessons build on earlier ones.</li>
-<li>Hit <b>▶ play</b> on the animations to watch an attack step by step. Green boxes are little simulations you can poke at.</li>
-<li>Code samples default to <b>Rails</b>. The <code>code:</code> switch in the title bar shows the Node version where one exists.</li>
-<li>Coloured boxes show Rails' status on each topic:</li>
-</ul>
-<div class="rp yes">Rails handles this out of the box. Know what not to undo.</div>
-<div class="rp partial">Rails gives you the tools, but you must enable, configure or finish the job.</div>
-<div class="rp no">Rails does nothing here. It's entirely our code and process.</div>
+<h2 class="h-track" id="security">#1 · Web Security: how to read this guide</h2>
+<p>Each page covers one topic in 5–10 minutes. Going in order (1–2 topics per week for team sessions) works best because later chapters build on earlier ones.</p>
+<div class="guide-key">
+<div class="gk" style="--c:var(--green)"><b>★ TL;DR &amp; Checklists</b>Every lesson starts with the single rule to remember and ends with quick self-check questions.</div>
+<div class="gk" style="--c:var(--cyan)"><b>▶ Sequence Flows</b>Step through animated request/response diagrams (or click any numbered step) to trace an attack and its fix.</div>
+<div class="gk" style="--c:var(--purple)"><b>⚡ Interactive Labs</b>Purple boxes run safe, real simulations in your browser — test payloads and flip defenses on and off.</div>
+<div class="gk" style="--c:var(--slate)"><b>Rails / Node Code</b>Code blocks default to <b>Rails</b>; click <b>Node</b> on any dual-language block (or in the top bar) to compare.</div>
 </div>
-<div class="group-h">part 1 · start here: injection</div><div class="cards" id="cards-start" style="max-width:1000px;margin:12px auto"></div>
-<div class="group-h">part 2 · accounts and access control</div><div class="cards" id="cards-access" style="max-width:1000px;margin:12px auto"></div>
-<div class="group-h">part 3 · files, browsers and headers</div><div class="cards" id="cards-browser" style="max-width:1000px;margin:12px auto"></div>
-<div class="group-h">part 4 · server side and secrets</div><div class="cards" id="cards-server" style="max-width:1000px;margin:12px auto"></div>
-<div class="group-h">part 5 · operations and design</div><div class="cards" id="cards-ops" style="max-width:1000px;margin:12px auto"></div>
-<div class="group-h">part 6 · questionnaires</div><div class="cards" id="cards-survey" style="max-width:1000px;margin:12px auto"></div>
+<p>Every topic also shows where Rails stands so nobody assumes the framework is handling something it isn't:</p>
+<div class="rp yes">Rails handles this out of the box. Know what not to bypass or undo.</div>
+<div class="rp partial">Rails gives you safe building blocks, but you must enable, configure or finish the job.</div>
+<div class="rp no">Rails does nothing here. Protection comes entirely from our own code, architecture and process.</div>
+</div>
+<div class="group-h"><span>part 1 · start here: injection</span><span class="gh-sub">When untrusted input gets interpreted as SQL, HTML, JS, or shell commands</span></div><div class="cards" id="cards-start" style="max-width:1000px;margin:12px auto"></div>
+<div class="group-h"><span>part 2 · accounts and access control</span><span class="gh-sub">Proving who the user is (AuthN) and enforcing what they may touch (AuthZ)</span></div><div class="cards" id="cards-access" style="max-width:1000px;margin:12px auto"></div>
+<div class="group-h"><span>part 3 · files, browsers and headers</span><span class="gh-sub">Hardening redirects, file uploads, browser policies, TLS, and cookies</span></div><div class="cards" id="cards-browser" style="max-width:1000px;margin:12px auto"></div>
+<div class="group-h"><span>part 4 · server side and secrets</span><span class="gh-sub">Outbound fetches, unsafe parsers, secret keys, cryptography, and gem CVEs</span></div><div class="cards" id="cards-server" style="max-width:1000px;margin:12px auto"></div>
+<div class="group-h"><span>part 5 · operations and design</span><span class="gh-sub">Admin isolation, safe error handling, business-logic races, and incident response</span></div><div class="cards" id="cards-ops" style="max-width:1000px;margin:12px auto"></div>
+<div class="group-h"><span>part 6 · questionnaires</span><span class="gh-sub">Private self-assessments to check what stuck</span></div><div class="cards" id="cards-survey" style="max-width:1000px;margin:12px auto"></div>
 <div class="col">
 <h2 class="h-ref">OWASP Top 10:2025 at a glance</h2>
 <p>The OWASP Top 10 is the industry's list of the biggest web risks. Here's where each one lives in this guide, and how much Rails helps:</p>
@@ -103,40 +105,40 @@
 <p>Set up a fresh Ubuntu server step by step, with an animated terminal that shows every command running.</p>
 </div>
 <div class="cards" style="max-width:1000px;margin:12px auto">
-<a class="card" data-slug="s01-ubuntu-server-setup" href="s01-ubuntu-server-setup.html"><span class="n">lesson s01</span><span class="h">Ubuntu Server Setup</span><span class="s">SSH, sudo user, root login off, ufw, Docker, nvm, rvm, pyenv</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="s02-ubuntu-server-folders" href="s02-ubuntu-server-folders.html"><span class="n">lesson s02</span><span class="h">Ubuntu Server Folders</span><span class="s">What every folder from / is for, what you may touch, and where things live</span><span class="st">[ ] unread</span></a>
+<a class="card" data-slug="s01-ubuntu-server-setup" href="s01-ubuntu-server-setup.html"><span class="n">lesson s01</span><span class="h">Ubuntu Server Setup</span><span class="s">SSH, sudo user, root login off, ufw, Docker, nvm, rvm, pyenv</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="s02-ubuntu-server-folders" href="s02-ubuntu-server-folders.html"><span class="n">lesson s02</span><span class="h">Ubuntu Server Folders</span><span class="s">What every folder from / is for, what you may touch, and where things live</span><span class="st">○ unread</span></a>
 </div>
 <div class="col">
 <h2 class="h-track" id="rails">#3 · Ruby on Rails API Guide</h2>
 <p>How we build API-only Rails apps, based on our real code. Every lesson has terminals you can run, interactive simulators and short quizzes. Go in order: basics → models → controllers → routes and tests.</p>
 </div>
-<div class="group-h">part 1 · basics</div><div class="cards" style="max-width:1000px;margin:12px auto">
-<a class="card" data-slug="r01-rails-api-app" href="r01-rails-api-app.html"><span class="n">lesson r01</span><span class="h">A Rails API App</span><span class="s">What API-only mode is and how our project is laid out</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r02-rails-commands" href="r02-rails-commands.html"><span class="n">lesson r02</span><span class="h">Rails Commands</span><span class="s">server, console, generators, routes, test: see each one run</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r03-migrations" href="r03-migrations.html"><span class="n">lesson r03</span><span class="h">Migrations</span><span class="s">Change the database safely: generate, migrate, roll back</span><span class="st">[ ] unread</span></a>
+<div class="group-h"><span>part 1 · basics</span><span class="gh-sub">Project layout, daily CLI commands, and safe schema changes</span></div><div class="cards" style="max-width:1000px;margin:12px auto">
+<a class="card" data-slug="r01-rails-api-app" href="r01-rails-api-app.html"><span class="n">lesson r01</span><span class="h">A Rails API App</span><span class="s">What API-only mode is and how our project is laid out</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r02-rails-commands" href="r02-rails-commands.html"><span class="n">lesson r02</span><span class="h">Rails Commands</span><span class="s">server, console, generators, routes, test: see each one run</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r03-migrations" href="r03-migrations.html"><span class="n">lesson r03</span><span class="h">Migrations</span><span class="s">Change the database safely: generate, migrate, roll back</span><span class="st">○ unread</span></a>
 </div>
-<div class="group-h">part 2 · models</div><div class="cards" style="max-width:1000px;margin:12px auto">
-<a class="card" data-slug="r04-models" href="r04-models.html"><span class="n">lesson r04</span><span class="h">Models and ApplicationRecord</span><span class="s">Associations, validations, scopes, serializers, state machines</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r05-model-callbacks" href="r05-model-callbacks.html"><span class="n">lesson r05</span><span class="h">Model Callbacks</span><span class="s">Every Active Record hook, in the order it fires</span><span class="st">[ ] unread</span></a>
+<div class="group-h"><span>part 2 · models</span><span class="gh-sub">Data rules, ApplicationRecord defaults, and callback execution order</span></div><div class="cards" style="max-width:1000px;margin:12px auto">
+<a class="card" data-slug="r04-models" href="r04-models.html"><span class="n">lesson r04</span><span class="h">Models and ApplicationRecord</span><span class="s">Associations, validations, scopes, serializers, state machines</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r05-model-callbacks" href="r05-model-callbacks.html"><span class="n">lesson r05</span><span class="h">Model Callbacks</span><span class="s">Every Active Record hook, in the order it fires</span><span class="st">○ unread</span></a>
 </div>
-<div class="group-h">part 3 · controllers and services</div><div class="cards" style="max-width:1000px;margin:12px auto">
-<a class="card" data-slug="r06-controllers" href="r06-controllers.html"><span class="n">lesson r06</span><span class="h">Controllers and the API Hierarchy</span><span class="s">ActionController::API, our base controllers, params, rendering</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r07-controller-callbacks" href="r07-controller-callbacks.html"><span class="n">lesson r07</span><span class="h">Controller Callbacks</span><span class="s">before_action, skip, around, and how a request is filtered</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r08-where-code-goes" href="r08-where-code-goes.html"><span class="n">lesson r08</span><span class="h">Controllers, Models or Services?</span><span class="s">Where each piece of code belongs, and why we use services</span><span class="st">[ ] unread</span></a>
+<div class="group-h"><span>part 3 · controllers and services</span><span class="gh-sub">Request filtering, base controllers, and clean layer boundaries</span></div><div class="cards" style="max-width:1000px;margin:12px auto">
+<a class="card" data-slug="r06-controllers" href="r06-controllers.html"><span class="n">lesson r06</span><span class="h">Controllers and the API Hierarchy</span><span class="s">ActionController::API, our base controllers, params, rendering</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r07-controller-callbacks" href="r07-controller-callbacks.html"><span class="n">lesson r07</span><span class="h">Controller Callbacks</span><span class="s">before_action, skip, around, and how a request is filtered</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r08-where-code-goes" href="r08-where-code-goes.html"><span class="n">lesson r08</span><span class="h">Controllers, Models or Services?</span><span class="s">Where each piece of code belongs, and why we use services</span><span class="st">○ unread</span></a>
 </div>
-<div class="group-h">part 4 · routes and tests</div><div class="cards" style="max-width:1000px;margin:12px auto">
-<a class="card" data-slug="r09-rest-routes" href="r09-rest-routes.html"><span class="n">lesson r09</span><span class="h">RESTful and Resourceful Routes</span><span class="s">Design API paths, read rails routes, use named helpers</span><span class="st">[ ] unread</span></a>
-<a class="card" data-slug="r10-testing" href="r10-testing.html"><span class="n">lesson r10</span><span class="h">Testing the API</span><span class="s">Fixtures, model tests, and integration tests with named paths</span><span class="st">[ ] unread</span></a>
+<div class="group-h"><span>part 4 · routes and tests</span><span class="gh-sub">RESTful URL design, named helpers, and Minitest integration tests</span></div><div class="cards" style="max-width:1000px;margin:12px auto">
+<a class="card" data-slug="r09-rest-routes" href="r09-rest-routes.html"><span class="n">lesson r09</span><span class="h">RESTful and Resourceful Routes</span><span class="s">Design API paths, read rails routes, use named helpers</span><span class="st">○ unread</span></a>
+<a class="card" data-slug="r10-testing" href="r10-testing.html"><span class="n">lesson r10</span><span class="h">Testing the API</span><span class="s">Fixtures, model tests, and integration tests with named paths</span><span class="st">○ unread</span></a>
 </div>
 <div class="col"><div class="pager"><span></span><a href="01-introduction.html">01 Introduction ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script>
 
 const CARDS = [{"slug": "01-introduction", "num": "01", "title": "Introduction", "blurb": "Why security is your job, not your framework's", "grp": "start"}, {"slug": "02-sql-injection", "num": "02", "title": "SQL Injection", "blurb": "Start here: how it works, how to find it, how to fix it", "grp": "start"}, {"slug": "03-unsafe-query-generation", "num": "03", "title": "Unsafe Query Generation", "blurb": "When request parsing changes your query's shape", "grp": "start"}, {"slug": "04-xss-and-other-injection", "num": "04", "title": "XSS and Other Injection", "blurb": "XSS, CSS, Markdown, shell and header injection", "grp": "start"}, {"slug": "05-authentication", "num": "05", "title": "Authentication", "blurb": "Storing passwords, logging in, MFA, resets", "grp": "access"}, {"slug": "05b-mfa", "num": "05b", "title": "Multi-Factor Authentication", "blurb": "How TOTP works, and why a home-made random code isn't MFA", "grp": "access"}, {"slug": "06-sessions", "num": "06", "title": "Sessions", "blurb": "Hijacking, fixation, replay and expiry", "grp": "access"}, {"slug": "07-csrf", "num": "07", "title": "Cross-Site Request Forgery", "blurb": "When another site clicks buttons on yours", "grp": "access"}, {"slug": "08-user-management", "num": "08", "title": "User Management", "blurb": "Brute force, takeover, CAPTCHAs, logs, regex, IDOR", "grp": "access"}, {"slug": "09-mass-assignment-and-authorization", "num": "09", "title": "Mass Assignment and Authorization", "blurb": "Who may set which field, and who may do what", "grp": "access"}, {"slug": "10-redirection-and-files", "num": "10", "title": "Redirection and Files", "blurb": "Open redirects, uploads, path traversal", "grp": "browser"}, {"slug": "11-http-security-headers", "num": "11", "title": "HTTP Security Headers", "blurb": "CSP, HSTS, framing, CORS and friends", "grp": "browser"}, {"slug": "12-transport-cookies-third-party", "num": "12", "title": "Transport, Cookies and Third-Party Scripts", "blurb": "TLS, cookie prefixes, mixed content, SRI", "grp": "browser"}, {"slug": "13-ssrf", "num": "13", "title": "Server-Side Request Forgery", "blurb": "When your server fetches a URL for the attacker", "grp": "server"}, {"slug": "14-deserialization-and-xxe", "num": "14", "title": "Deserialization and XXE", "blurb": "Data formats that can run code or read files", "grp": "server"}, {"slug": "15-environmental-security", "num": "15", "title": "Environmental Security", "blurb": "Secrets, keys and config files", "grp": "server"}, {"slug": "16-cryptography", "num": "16", "title": "Cryptography and Data Protection", "blurb": "Hashing vs encryption, keys, randomness, timing", "grp": "server"}, {"slug": "17-dependencies-and-cves", "num": "17", "title": "Dependencies and CVEs", "blurb": "Keeping third-party code patched", "grp": "server"}, {"slug": "18-intranet-and-admin", "num": "18", "title": "Intranet and Admin Security", "blurb": "Protecting the keys to the kingdom", "grp": "ops"}, {"slug": "19-misconfiguration-and-errors", "num": "19", "title": "Misconfiguration and Error Handling", "blurb": "Debug modes, defaults, failing open", "grp": "ops"}, {"slug": "20-insecure-design", "num": "20", "title": "Insecure Design and Business Logic", "blurb": "Race conditions, abuse cases, threat modeling", "grp": "ops"}, {"slug": "21-logging-and-incident-response", "num": "21", "title": "Logging, Alerting and Incident Response", "blurb": "Noticing attacks and responding well", "grp": "ops"}, {"slug": "22-additional-resources", "num": "22", "title": "Additional Resources", "blurb": "Where to keep learning", "grp": "ops"}, {"slug": "q1-developer-survey", "num": "Q1", "title": "Developer Security Survey", "blurb": "Individual knowledge check for the dev team", "grp": "survey"}, {"slug": "q2-awareness-survey", "num": "Q2", "title": "Cyber Threat Awareness Survey", "blurb": "For everyone, including non-technical staff", "grp": "survey"}];
-const HOME = {"q": "questionnaire ", "s": "section ", "take": "take it ▶", "unread": "[ ] unread", "read": "[x] read", "covered": "covered in:"};
+const HOME = {"q": "questionnaire ", "s": "section ", "take": "take it ▶", "unread": "○ unread", "read": "✓ read", "covered": "covered in:"};
 const LAYERS = {
  "Browser": ["Where our HTML and JS run, next to the attacker's tabs.", ["04 XSS","07 CSRF","11 CSP, framing, CORS","12 cookies, SRI"]],
  "Network": ["Wi-Fi, proxies and ISPs between user and server.", ["06 hijacking","11 HSTS","12 TLS"]],
@@ -145,6 +147,6 @@ const LAYERS = {
  "Secrets": ["Keys, passwords and tokens that unlock everything else.", ["15 environmental security","16 keys"]],
  "Supply chain & ops": ["Gems, CDNs, CI, logs and the people who respond.", ["12 third-party scripts","17 dependencies","21 logging & response"]]};
 </script>
-<script src="assets/home.js?v=caff702fee"></script>
+<script src="assets/home.js?v=b66626d553"></script>
 </body>
 </html>

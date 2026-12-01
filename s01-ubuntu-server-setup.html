@@ -10,16 +10,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
-<link rel="stylesheet" href="assets/server.css?v=ce39e4336f">
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
+<link rel="stylesheet" href="assets/server.css?v=3b25c542cb">
 </head>
 <body data-slug="s01-ubuntu-server-setup">
 <div class="win">
   <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/s01-ubuntu-server-setup — zsh — 100×40</span>
     <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
     <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
-    <span class="lsw" role="group" aria-label="Language"><a href="s01-ubuntu-server-setup.html" aria-current="true" data-setlang="en">EN</a></span></div>
+    <span class="lsw" role="group" aria-label="Language"><a href="s01-ubuntu-server-setup.html" aria-current="true" data-setlang="en">EN</a><a href="th/s01-ubuntu-server-setup.html" data-setlang="th">TH</a></span></div>
   <nav class="top" aria-label="Lessons"><a href="index.html#server" title="Home">~/</a>
 <a class="trk" href="index.html#security">#1 security</a>
 <a class="trk on" href="s01-ubuntu-server-setup.html">#2 server</a>
@@ -48,6 +48,7 @@
   <p class="prompt">guest@websec ~ % <b>man s01-ubuntu-server-setup</b></p>
   <h1>Ubuntu Server Setup</h1>
   <p class="lede">Turn a fresh Ubuntu 24.04 server into a safe one: key login, no root, a firewall, Docker, Node, Ruby and Python. Pick a topic below, or press ▶ play to run them all.</p>
+  <div class="tldr">Patch packages first, create a non-root <code>sudo</code> user with your Ed25519 SSH key, test login in a <b>second terminal tab</b> before disabling root &amp; password SSH, allow OpenSSH <i>before</i> enabling <code>ufw</code>, and bind Docker databases to <code>127.0.0.1</code> so they don't bypass your firewall.</div>
   <div class="sv-setup">
     <span class="d">my server came with:</span>
     <div class="sv-seg" role="group" aria-label="Starting point" id="sv-mode">
@@ -105,7 +106,7 @@
   </main>
   <footer class="site">Commands follow the official docs for <a href="https://ubuntu.com/server/docs">Ubuntu Server</a>, <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>, <a href="https://github.com/nvm-sh/nvm">nvm</a>, <a href="https://rvm.io/rvm/install">RVM</a> and <a href="https://github.com/pyenv/pyenv">pyenv</a>. Terminal output is illustrative: version numbers on your server will be newer.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script>
 (() => {
 // ---------- data ----------

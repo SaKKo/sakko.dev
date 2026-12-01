@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · Transport, Cookies and Third-Party Scripts</h1>
 <p class="lede">Browser-side hardening from Mozilla's checklist: HTTPS, cookies, and not trusting CDNs blindly.</p>
+<div class="tldr">Serve everything over HTTPS, lock session cookies to your exact host with the <code>__Host-</code> prefix, pin third-party CDN scripts with Subresource Integrity (<code>integrity=</code>) or self-host them, and never treat <code>robots.txt</code> as access control.</div>
 <h2 class="h-fix">12.1 TLS everywhere</h2>
 <p>HTTPS for every site, even "static" ones. Plain HTTP pages can be read or changed on the way.</p>
 <ul>
@@ -73,7 +74,7 @@
 <h3>Mixed content</h3>
 <p>One <code>http://</code> script on an HTTPS page undoes it. Load everything over HTTPS.</p>
 <div class="rp partial"><code>force_ssl</code> covers redirects and HSTS. Certificates and TLS live at the proxy, not in Rails.</div>
-<h2>12.2 Cookies: attributes and prefixes</h2>
+<h2 class="h-fix">12.2 Cookies: attributes and prefixes</h2>
 <p>Lock cookies down as tight as possible:</p>
 <div class="tablewrap"><table><thead><tr><th>attribute</th><th>what it does</th><th>recommendation</th></tr></thead><tbody>
 <tr><td><code>Secure</code></td><td>only sent over HTTPS</td><td>always</td></tr>
@@ -104,7 +105,7 @@ Rails.application.config.session_store :cookie_store, key: "__Host-myapp_session
 cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
                                        secure: true, same_site: :strict, expires: 30.days }</pre>
 </div>
-<h2>12.3 Third-party scripts and Subresource Integrity (SRI)</h2>
+<h2 class="h-fix">12.3 Third-party scripts and Subresource Integrity (SRI)</h2>
 <p>Every CDN script runs with full access to our page. If the CDN gets hacked, so do we. In 2024, <code>polyfill.io</code> changed owners and started serving malware to more than 100,000 sites.</p>
 <p><b>SRI</b> pins a script to its hash. If the file changes, the browser won't run it.</p>
 <div class="demo"><header><b>sim: SRI check</b><span>real SHA-384 in your browser</span></header><div class="body">
@@ -125,13 +126,17 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <div class="rp partial">Importmap and jsbundling serve JS from our own domain, which avoids this. For CDN tags, add <code>integrity:</code> and <code>crossorigin:</code>.</div>
 <h2 class="h-danger">12.4 robots.txt is not a security control</h2>
 <p>It's public, and attackers read it first. Listing secret paths there just advertises them. Use real auth.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>What does naming your session cookie <code>__Host-session</code> guarantee in modern browsers?</p><div class="opts"><button type="button">It must have <code>Secure</code>, <code>Path=/</code>, and NO <code>Domain</code> attribute — so a compromised subdomain cannot overwrite it</button><button type="button">It encrypts the cookie value automatically</button><button type="button">It makes JavaScript able to read the cookie</button><button type="button">It shares the session across all subdomains</button></div><p class="explain">The <code>__Host-</code> prefix locks the cookie strictly to that single host over HTTPS.</p></div>
+<div class="quiz" data-a="1"><p>You load a charting script from a public CDN and add <code>integrity="sha384-…" crossorigin="anonymous"</code>. What happens if the CDN is hacked and the file is modified?</p><div class="opts"><button type="button">The browser logs a warning and runs the script anyway</button><button type="button">The browser's hash check fails and it refuses to execute the modified script</button><button type="button">The server automatically downloads a backup copy</button><button type="button">Only source maps are blocked</button></div><p class="explain">Subresource Integrity (SRI) ensures the browser only executes the exact byte-for-byte file you vetted.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-12-transport-cookies-third-party"> mark section 12 as read</label><div class="pager"><a href="11-http-security-headers.html">◀ 11 HTTP Security Headers</a><a href="13-ssrf.html">13 Server-Side Request Forgery ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/12-transport-cookies-third-party.js?v=9315000ac6"></script>
 </body>
 </html>

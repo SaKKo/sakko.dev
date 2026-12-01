@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>npm audit</b></p>
 <h1>17 · Dependencies and CVEs</h1>
 <p class="lede">An app pulls in hundreds of libraries, all running with full power. When one gets a known hole, attackers start scanning within days.</p>
+<div class="tldr">Transitive gems run with full app privileges. Commit your lockfile, run <code>bundler-audit</code> and Dependabot in CI, and ship security fixes fast using minimal, conservative single-package updates.</div>
 <h2 class="h-danger">Nobody updates your dependencies for you</h2>
 <p>When a library ships a security fix, nothing changes in our app until <i>we</i> update. Until then, the lockfile keeps installing the old, vulnerable version.</p>
 <div class="rp tool">Run <code>bundler-audit</code> and <code>brakeman</code>, turn on Dependabot, and stay on a Rails version that still gets security fixes.</div>
@@ -101,13 +102,17 @@
 <li><b>Be picky about new gems.</b> Watch for look-alike names.</li>
 <li><b>Install from the lockfile</b> in CI and production.</li>
 </ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p><code>bundler-audit</code> reports a high-severity CVE in <code>nokogiri</code> today. What is the safest way to ship the fix this afternoon?</p><div class="opts"><button type="button">Run <code>bundle update</code> to upgrade every gem in the project at once</button><button type="button">Run <code>bundle update --conservative nokogiri</code>, run tests, and deploy just that security bump</button><button type="button">Delete <code>Gemfile.lock</code> and reinstall</button><button type="button">Wait until next quarter's major Rails upgrade</button></div><p class="explain">A conservative update touches only the vulnerable gem (and minimal required sub-deps), avoiding unrelated breaking changes when speed matters.</p></div>
+<div class="quiz" data-a="0"><p>Why should production and CI run <code>bundle config set --local deployment true</code> (or <code>npm ci</code>)?</p><div class="opts"><button type="button">It installs the exact versions from the committed lockfile and fails if the lockfile is out of sync</button><button type="button">It skips downloading security patches</button><button type="button">It compiles Ruby from source</button><button type="button">It disables Brakeman</button></div><p class="explain">Lockfile-enforced installs guarantee production runs the exact dependency tree you audited and tested.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-17-dependencies-and-cves"> mark section 17 as read</label><div class="pager"><a href="16-cryptography.html">◀ 16 Cryptography and Data Protection</a><a href="18-intranet-and-admin.html">18 Intranet and Admin Security ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/17-dependencies-and-cves.js?v=c939d21fd0"></script>
 </body>
 </html>

@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="r08-where-code-goes">
 <div class="win">
@@ -21,7 +21,7 @@
     <span class="lsw" role="group" aria-label="ภาษา"><a href="../r08-where-code-goes.html" data-setlang="en">EN</a><a href="r08-where-code-goes.html" aria-current="true" data-setlang="th">TH</a></span></div>
   <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
 <a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk on" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">| พื้นฐาน:</span>
 <a href="r01-rails-api-app.html" title="แอป Rails แบบ API">r01·api-app</a>
@@ -42,7 +42,8 @@
 <p class="prompt">guest@websec ~ % <b>man r08-where-code-goes</b></p>
 <h1>Controller, Model หรือ Service?</h1>
 <p class="lede">comment ส่วนใหญ่ตอนรีวิวโค้ดในแอป Rails เป็นเรื่องว่าโค้ด<i>อยู่ที่ไหน</i> ไม่ใช่ว่ามันทำงานหรือเปล่า นี่คือวิธีที่เราตัดสินใจ</p>
-<div class="tablewrap"><table><thead><tr><th>ชั้น</th><th>รับผิดชอบ</th><th>ห้าม</th></tr></thead><tbody><tr><td><b>controller</b></td><td>HTTP: params, ใครเรียก, record ไหนที่แตะได้, status code, ใช้ JSON รูปแบบไหน</td><td>กฎทางธุรกิจ, SQL ที่ซับซ้อนกว่าการ find ธรรมดา, การเรียกระบบภายนอก</td></tr><tr><td><b>model</b></td><td>กฎของข้อมูล: validation, association, สถานะ, ค่าที่คำนวณได้, รูปแบบ JSON, พฤติกรรมระดับ record</td><td>อ่าน <code>params</code>, cookie หรือ request; เรียก service ภายนอกโดยตรง</td></tr><tr><td><b>service</b></td><td>โลกภายนอก (directory ขององค์กร, JWT, payment, S3) หรือ algorithm ที่ไม่มีสถานะ ซ่อนอยู่หลัง API เล็กๆ</td><td>เป็นเจ้าของตาราง; รู้เรื่อง HTTP request</td></tr><tr><td><b>job</b></td><td>side effect ที่ช้าหรือต้อง retry: webhook, email, sync</td><td>เป็นสิ่งที่ต้องเสร็จก่อน response จึงจะถูกต้อง</td></tr><tr><td><b>concern</b></td><td>พฤติกรรมที่หลาย model หรือ controller ใช้ร่วมกัน (<code>SoftDeletable</code>)</td><td>เป็นที่ทิ้งโค้ดของ model ตัวเดียว</td></tr></tbody></table></div><h2>หนึ่ง feature สามชั้น</h2><p>การ login ของ admin ตรวจรหัสผ่านกับ directory ขององค์กร, sync ข้อมูล user, ตรวจ 2FA และตั้ง cookie นี่คือ feature เดียวกันที่เขียนไม่ดี แล้วตามด้วยแบบที่เขียนจริง:</p><div class="tabs"><div role="tablist"><button role="tab">✗ ทั้งหมดใน controller</button><button role="tab">✓ แยกตามชั้น</button></div><div role="tabpanel"><div class="code" data-label="ruby · ✗ untestable, unsafe, duplicated"><pre>def create
+<div class="tldr">แยกหน้าที่ให้ชัด: Controller ดูแลเรื่อง HTTP และพารามิเตอร์, Model ดูแลกฎของข้อมูลและรูปทรง JSON, Service ห่อหุ้มการคุยกับระบบภายนอกหรืออัลกอริทึมกลาง (เช่น <code>DirectoryService</code>, <code>TokenService</code>) และ Job รับผิดชอบงานช้าหรืองานที่ต้องลองซ้ำเมื่อเน็ตหลุด</div>
+<div class="tablewrap"><table><thead><tr><th>ชั้น</th><th>รับผิดชอบ</th><th>ห้าม</th></tr></thead><tbody><tr><td><b>controller</b></td><td>HTTP: params, ใครเรียก, record ไหนที่แตะได้, status code, ใช้ JSON รูปแบบไหน</td><td>กฎทางธุรกิจ, SQL ที่ซับซ้อนกว่าการ find ธรรมดา, การเรียกระบบภายนอก</td></tr><tr><td><b>model</b></td><td>กฎของข้อมูล: validation, association, สถานะ, ค่าที่คำนวณได้, รูปแบบ JSON, พฤติกรรมระดับ record</td><td>อ่าน <code>params</code>, cookie หรือ request; เรียก service ภายนอกโดยตรง</td></tr><tr><td><b>service</b></td><td>โลกภายนอก (directory ขององค์กร, JWT, payment, S3) หรือ algorithm ที่ไม่มีสถานะ ซ่อนอยู่หลัง API เล็กๆ</td><td>เป็นเจ้าของตาราง; รู้เรื่อง HTTP request</td></tr><tr><td><b>job</b></td><td>side effect ที่ช้าหรือต้อง retry: webhook, email, sync</td><td>เป็นสิ่งที่ต้องเสร็จก่อน response จึงจะถูกต้อง</td></tr><tr><td><b>concern</b></td><td>พฤติกรรมที่หลาย model หรือ controller ใช้ร่วมกัน (<code>SoftDeletable</code>)</td><td>เป็นที่ทิ้งโค้ดของ model ตัวเดียว</td></tr></tbody></table></div><h2 class="h-style">หนึ่ง feature สามชั้น</h2><p>การ login ของ admin ตรวจรหัสผ่านกับ directory ขององค์กร, sync ข้อมูล user, ตรวจ 2FA และตั้ง cookie นี่คือ feature เดียวกันที่เขียนไม่ดี แล้วตามด้วยแบบที่เขียนจริง:</p><div class="tabs"><div role="tablist"><button role="tab">✗ ทั้งหมดใน controller</button><button role="tab">✓ แยกตามชั้น</button></div><div role="tabpanel"><div class="code" data-label="ruby · ✗ untestable, unsafe, duplicated"><pre>def create
   client = SomeDirectoryGem::Client.new(host: ENV["DIRECTORY_HOST"], password: ENV["DIRECTORY_PASSWORD"])
   entry = client.login(params[:username], params[:password])      <span class="c"># raw client, raw errors, no timeout</span>
   return render json: { error: "bad login" }, status: 401 unless entry
@@ -81,7 +82,7 @@ class DirectoryService
   rescue SomeDirectoryGem::Error =&gt; e
     raise AppError.new("Directory unavailable")                 # our error, no internals leaked
   end
-end</pre></div></div></div><h2>ทำไมต้องมี service?</h2><ul><li><b>ประตูเดียวสู่โลกภายนอก</b> การตั้งค่าการเชื่อมต่อ, timeout, credential และการแปลง error ของ directory อยู่ใน <code>DirectoryService</code> ที่เดียว ถ้า directory เปลี่ยน ก็แก้ไฟล์เดียว</li><li><b>error ในภาษาของเรา</b> error ด้านเครือข่ายจาก client gem หรือ <code>JWT::DecodeError</code> ถูกแปลงเป็น <code>AppError</code> ซึ่ง API รู้วิธี render อยู่แล้ว</li><li><b>ปลอมได้ง่ายใน test</b> <code>DirectoryService.stub :authenticate!, entry do … end</code>: test ของ model และ controller รันได้โดยไม่ต้องมี directory จริง</li><li><b>ใช้ซ้ำได้</b> method ของ service ตัวเดียวกันรันได้จาก controller, job, <code>bin/rails runner</code> หรือ console</li><li><b>model ยังคงเป็นเรื่องของข้อมูล</b> การโหลด model ไม่เคยเปิด socket</li></ul><h3>สไตล์ service ของเรา</h3><div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
+end</pre></div></div></div><h2 class="h-how">ทำไมต้องมี service?</h2><ul><li><b>ประตูเดียวสู่โลกภายนอก</b> การตั้งค่าการเชื่อมต่อ, timeout, credential และการแปลง error ของ directory อยู่ใน <code>DirectoryService</code> ที่เดียว ถ้า directory เปลี่ยน ก็แก้ไฟล์เดียว</li><li><b>error ในภาษาของเรา</b> error ด้านเครือข่ายจาก client gem หรือ <code>JWT::DecodeError</code> ถูกแปลงเป็น <code>AppError</code> ซึ่ง API รู้วิธี render อยู่แล้ว</li><li><b>ปลอมได้ง่ายใน test</b> <code>DirectoryService.stub :authenticate!, entry do … end</code>: test ของ model และ controller รันได้โดยไม่ต้องมี directory จริง</li><li><b>ใช้ซ้ำได้</b> method ของ service ตัวเดียวกันรันได้จาก controller, job, <code>bin/rails runner</code> หรือ console</li><li><b>model ยังคงเป็นเรื่องของข้อมูล</b> การโหลด model ไม่เคยเปิด socket</li></ul><h3>สไตล์ service ของเรา</h3><div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
   HMAC_SECRET = Rails.application.credentials.dig(:token_service_jwt_secret)   <span class="c"># config read once</span>
 
   def self.encode(hmac_secret, payload, exp = 8.hours.from_now)                <span class="c"># class methods,</span>
@@ -121,8 +122,8 @@ end</pre></div><p><code>after_commit</code> ของ model แค่เรี�
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) เฉพาะส่วนที่ใช้กับแอปแบบ API-only และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงจากโค้ดจริงเพื่อใช้สอน</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 
-<script src="../assets/widgets.js?v=3b599c53c6"></script>
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
 </body>
 </html>

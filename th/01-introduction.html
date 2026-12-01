@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>01 Introduction · Web Security</title>
+<title>01 · บทนำ · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="01-introduction">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" aria-current="page" title="บทนำ">01·บทนำ</a>
@@ -80,15 +80,19 @@
 <div class="out" id="chain-msg" style="margin-top:10px"></div>
 </div></div>
 <div class="anim" data-actors="Attacker|Our Rails app|Database" data-title="ค่าเริ่มต้นป้องกันไว้ได้ แต่โค้ดของเราไม่"><script type="application/json">[{"f": 0, "t": 1, "l": "comment: <script>steal()<\/script>", "k": "b", "c": "ERB escape ความคิดเห็นตอนแสดงผล สคริปต์จึงไม่ทำงาน <b>ค่าเริ่มต้นของ Rails<\/b>"}, {"f": 0, "t": 1, "l": "forged POST /transfers", "k": "b", "c": "ไม่มี authenticity token ที่ถูกต้อง <code>protect_from_forgery<\/code> จึงปฏิเสธ <b>ค่าเริ่มต้นของ Rails<\/b>"}, {"f": 0, "t": 1, "l": "GET /invoices/1043", "k": "a", "c": "เราเขียน <code>Invoice.find(params[:id])<\/code> โดยไม่ตรวจเจ้าของ Rails ไม่รู้หรอกว่า 1043 ไม่ใช่ของเขา"}, {"f": 1, "t": 2, "l": "SELECT … WHERE id = 1043", "c": "query ที่ parameterize อย่างถูกต้อง ไม่ใช่ injection แค่ขาดกฎการตรวจสิทธิ์"}, {"f": 2, "t": 1, "l": "another customer's invoice", "c": "ฐานข้อมูลคืนสิ่งที่เราขอ"}, {"f": 1, "t": 0, "l": "200 OK (data leak)", "k": "a", "c": "ค่าเริ่มต้นของเฟรมเวิร์กป้องกันไว้ได้ <b>โค้ดของเราเอง<\/b> ต่างหากที่เป็นจุดอ่อน ซึ่งเป็นสิ่งที่คู่มือนี้พูดถึงเป็นส่วนใหญ่"}]</script></div>
-<h2>เนื้อหาส่วนที่เหลือของคู่มือ</h2>
+<h2 class="h-ref">เนื้อหาส่วนที่เหลือของคู่มือ</h2>
 <p>บทเรียนแบ่งเป็นห้าส่วน เรียงสำหรับทีมที่เพิ่งเริ่มเรื่องความปลอดภัย: injection มาก่อน (02–04 เริ่มจาก SQL injection ที่ทีมเราเคยโดน) ต่อด้วยบัญชีผู้ใช้และการควบคุมสิทธิ์ (05–09) ฝั่งเบราว์เซอร์ (10–12) ฝั่งเซิร์ฟเวอร์และ secret (13–17) และการดูแลระบบ (18–22) แบบทดสอบอยู่ท้ายสุด ให้อ่านตามลำดับ เพราะบทหลังๆ ต่อยอดจากบทก่อนหน้า</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>Rails ทำการ escape ใน ERB และเปิดกัน CSRF มาให้ตั้งแต่ต้น แต่ช่องโหว่ข้อไหนยังเกิดขึ้นได้ทันทีในแอป Rails ใหม่?</p><div class="opts"><button type="button">Reflected XSS ในแท็ก <code>&lt;%= user.name %&gt;</code> ปกติ</button><button type="button">ฟอร์มปลอมข้ามเว็บแบบ POST ทั้งที่ไม่ได้ปิดค่าเริ่มต้น</button><button type="button">ดูใบแจ้งหนี้ของลูกค้าคนอื่นผ่าน <code>Invoice.find(params[:id])</code></button><button type="button">คุกกี้ session เป็นข้อความเปล่าที่เปิดอ่านได้ทันที</button></div><p class="explain">Rails เดาไม่ได้ว่าข้อมูลชิ้นไหนเป็นของใคร การจำกัดขอบเขตคิวรีผ่าน <code>current_user</code> จึงเป็นหน้าที่ของเราเสมอ</p></div>
+<div class="quiz" data-a="1"><p>ระบบของคุณวางตัวป้องกันไว้แน่นหนา 9 จุด แต่เผลอเปิดให้คนนอกอ่านไฟล์ <code>.env</code> ที่มีรหัสผ่านฐานข้อมูลได้ 1 จุด ความปลอดภัยรวมเป็นอย่างไร?</p><div class="opts"><button type="button">ปลอดภัย 90% ตามค่าเฉลี่ย</button><button type="button">อ่อนแอเท่าจุดที่รั่วที่สุด คือไฟล์ <code>.env</code> ใบนั้น</button><button type="button">ยังปลอดภัยตราบใดที่ใช้ Parameterized Query</button><button type="button">ยังปลอดภัยถ้าเปิด HTTPS</button></div><p class="explain">ผู้โจมตีไม่เสียเวลาเจาะด่านที่แข็งแกร่งที่สุด แต่จะเดินเข้าทางจุดที่ง่ายที่สุดเสมอ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-01-introduction"> ทำเครื่องหมายว่าอ่านหัวข้อ 01 แล้ว</label><div class="pager"><a href="index.html">◀ คู่มือความปลอดภัยเว็บแอปพลิเคชัน</a><a href="02-sql-injection.html">02 SQL Injection ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/01-introduction.js?v=2f44588e39"></script>
 </body>
 </html>

@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="02-sql-injection">
 <div class="win">
@@ -181,13 +181,17 @@ grep -rn 'Arel.sql' app lib</pre>
 <li><b>Notify:</b> a personal-data leak may have to be reported to the regulator within 72 hours (PDPA). Bring in legal early.</li>
 <li><b>Learn:</b> add a regression test that sends the attack payload, and add Brakeman to CI if it isn't there yet.</li>
 </ol>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which Rails query safely sorts products according to <code>params[:sort]</code>?</p><div class="opts"><button type="button"><code>Product.order("#{params[:sort]} ASC")</code></button><button type="button"><code>Product.order(ALLOWED_SORTS.fetch(params[:sort], { created_at: :desc }))</code></button><button type="button"><code>Product.order(Arel.sql(params[:sort]))</code></button><button type="button"><code>Product.order(params[:sort].gsub("'", ""))</code></button></div><p class="explain">SQL identifiers like column names and sort directions cannot be bound as parameters — map user input through a fixed allowlist.</p></div>
+<div class="quiz" data-a="2"><p>Your login endpoint catches all SQL exceptions and only ever renders <code>"Invalid login"</code>. Can SQL injection there still dump your database?</p><div class="opts"><button type="button">No — the attacker never sees database rows or error text</button><button type="button">Only if they already have an admin account</button><button type="button">Yes — blind SQL injection extracts data bit by bit via login success/failure or response timing</button><button type="button">Only on SQLite</button></div><p class="explain">Any observable difference (200 vs 401, fast vs slow <code>pg_sleep</code>) answers thousands of automated yes/no questions.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-02-sql-injection"> mark section 02 as read</label><div class="pager"><a href="01-introduction.html">◀ 01 Introduction</a><a href="03-unsafe-query-generation.html">03 Unsafe Query Generation ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/02-sql-injection.js?v=d14bed56aa"></script>
 </body>
 </html>

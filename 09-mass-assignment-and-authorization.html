@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="09-mass-assignment-and-authorization">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 09-mass-assignment-and-authorization</b></p>
 <h1>09 · Mass Assignment and Authorization</h1>
 <p class="lede">Broken access control is the #1 web risk. Two questions on every request: which fields may this user set, and what may they do to which records?</p>
+<div class="tldr">Whitelist permitted input fields explicitly (never <code>permit!</code>), scope every record lookup to the caller's tenant/user (stopping IDOR/BOLA), and enforce role permissions on the server for every action (stopping BFLA).</div>
 <div class="toc"><b>on this page</b><ol><li><a href="#mass">Mass assignment</a></li><li><a href="#authz">Authorization: objects and functions</a></li><li><a href="#design">Designing authorization that holds</a></li></ol></div>
 <h2 class="h-danger" id="mass">9.1 Mass assignment</h2>
 <p>It's tempting to copy the whole form onto the model: <code>User.update(params[:user])</code>. But the attacker writes that form. They can just add <code>role: "admin"</code>.</p>
@@ -91,13 +92,18 @@ const { name, email } = req.body;              <span class="ok">// pick fields e
 await User.update({ name, email }, { where: { id: req.user.id } });
 <span class="bad">await User.update(req.body, { where: { id: req.user.id } });   // mass assignment</span></pre>
 </div>
-<h2 id="authz">9.2 Authorization: objects and functions</h2>
+<h2 class="h-danger" id="authz">9.2 Authorization: objects and functions</h2>
 <p>Authentication = who you are. Authorization = what you may do. Two ways it breaks:</p>
 <ul>
 <li><b>Wrong record</b> (BOLA/IDOR): allowed to view invoices, just not <i>that</i> one.</li>
 <li><b>Wrong action</b> (BFLA): a normal user calls <code>POST /admin/refunds</code> because we only hid the button.</li>
 </ul>
 <p>Also watch for: changing <code>account_id</code> in a request, skipping steps in a flow, and API endpoints that missed the checks the HTML page has.</p>
+<div class="tablewrap"><table><thead><tr><th>question on every request</th><th>bug name if missing</th><th>HTTP status</th><th>Rails fix</th></tr></thead><tbody>
+<tr><td>1. Who is calling?</td><td>Broken Authentication</td><td><code>401 Unauthorized</code></td><td><code>before_action :require_login</code></td></tr>
+<tr><td>2. May their role call this action?</td><td><b>BFLA</b> (Function-Level)</td><td><code>403 Forbidden</code></td><td>Policy check (<code>authorize :refund?</code> / permission filter)</td></tr>
+<tr><td>3. May they touch <i>this specific</i> record?</td><td><b>BOLA / IDOR</b> (Object-Level)</td><td><code>404 Not Found</code></td><td>Scope through caller: <code>current_account.orders.find(params[:id])</code></td></tr>
+</tbody></table></div>
 <div class="demo"><header><b>sim: who can do what?</b><span>pick a role and an action</span></header><div class="body">
 <div class="row"><label for="az-role">signed in as</label><select id="az-role" style="width:auto"><option value="viewer">viewer (Acme)</option><option selected="" value="member">member (Acme)</option><option value="manager">manager (Acme)</option><option value="admin">admin (Acme)</option><option value="other">member (Globex)</option></select>
 <label><input checked="" id="az-policy" type="checkbox"/> server checks a policy on every action</label></div>
@@ -134,13 +140,17 @@ end</pre>
 <li><b>Test it</b>: sign in as each role and check you get 403/404.</li>
 <li><b>Prefer 404 over 403</b> so IDs can't be probed.</li>
 </ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>A controller runs <code>@order = Order.find(params[:id])</code> after verifying the user is logged in. Which vulnerability is this?</p><div class="opts"><button type="button">Mass assignment</button><button type="button">Broken Function-Level Authorization (BFLA)</button><button type="button">Broken Object-Level Authorization (BOLA / IDOR) — any logged-in user can read another customer's order</button><button type="button">Unsafe query generation</button></div><p class="explain">Scope the query through the authenticated caller: <code>current_user.orders.find(params[:id])</code> (or a policy scope).</p></div>
+<div class="quiz" data-a="1"><p>Why do we return <code>404 Not Found</code> (via scoped <code>find</code>) instead of <code>403 Forbidden</code> when a user requests a record belonging to another tenant?</p><div class="opts"><button type="button">404 uses less bandwidth</button><button type="button">403 confirms that the secret record ID exists; 404 reveals nothing</button><button type="button">Browsers retry 403 automatically</button><button type="button">Rails cannot render 403</button></div><p class="explain">Scoping with <code>current_tenant.records.find(params[:id])</code> raises <code>RecordNotFound</code> → <code>404</code> automatically and avoids leaking whether an ID exists.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-09-mass-assignment-and-authorization"> mark section 09 as read</label><div class="pager"><a href="08-user-management.html">◀ 08 User Management</a><a href="10-redirection-and-files.html">10 Redirection and Files ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/09-mass-assignment-and-authorization.js?v=d40b19d56f"></script>
 </body>
 </html>

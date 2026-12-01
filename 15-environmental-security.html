@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="15-environmental-security">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · Environmental Security</h1>
 <p class="lede">Server hardening is its own job. But every developer owns one part: the secrets the app runs on. They must never end up where an attacker can read them.</p>
+<div class="tldr">Keep keys out of Git (<code>.gitignore</code> + secret scanning), fail fast at startup if a required secret is missing (<code>credentials.key!</code> or <code>ENV.fetch</code>), and if a key ever hits a repo or log, revoke and rotate it immediately.</div>
 <h2 class="h-ref">What counts as a secret</h2>
 <ul>
 <li>Database URLs and passwords</li>
@@ -141,13 +142,17 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 + const color = "#28FE14";</textarea>
 <div class="out" id="sc-out" style="margin-top:10px"></div>
 </div></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why is <code>ENV["JWT_SECRET"] || "default_secret"</code> a critical vulnerability?</p><div class="opts"><button type="button">If the environment variable is missing in production, the app boots quietly and signs/accepts tokens with a publicly known secret</button><button type="button">Environment variables are slower than constants</button><button type="button">Ruby freezes strings in <code>ENV</code></button><button type="button">It breaks <code>bin/rails routes</code></button></div><p class="explain">Use <code>ENV.fetch("JWT_SECRET")</code> or <code>Rails.application.credentials.jwt_secret!</code> so missing secrets fail fast on boot.</p></div>
+<div class="quiz" data-a="2"><p>A developer accidentally pushes a live AWS key to GitHub and runs <code>git push --force</code> 45 seconds later to erase the commit. What must happen next?</p><div class="opts"><button type="button">Nothing — the commit is no longer on <code>main</code></button><button type="button">Squash the branch and rename the file</button><button type="button">Revoke and rotate the AWS key immediately, check cloud audit logs for abuse, and add secret scanning</button><button type="button">Make the repository private tomorrow</button></div><p class="explain">Bots mirror public pushes within seconds, and GitHub retains unreferenced commits. Once a secret touches Git, treat it as burned.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-15-environmental-security"> mark section 15 as read</label><div class="pager"><a href="14-deserialization-and-xxe.html">◀ 14 Deserialization and XXE</a><a href="16-cryptography.html">16 Cryptography and Data Protection ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/15-environmental-security.js?v=344f3c2bcb"></script>
 </body>
 </html>

@@ -1,41 +1,41 @@
 /* server track (s01, s02): full-screen split with a pinned terminal on the left */
 .sv{margin:0 auto}
-.sv-setup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 4px;font-size:13px}
-.sv-setup>.d{white-space:nowrap}
-.sv-seg{display:flex;flex-wrap:wrap;border:1px solid var(--faint);border-radius:6px;overflow:hidden}
-.sv-seg button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:0;border-right:1px solid var(--faint);padding:4px 10px;cursor:pointer}
+.sv-setup{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 6px;font-size:13.5px}
+.sv-setup>.d{white-space:nowrap;font-weight:600}
+.sv-seg{display:flex;flex-wrap:wrap;border:1px solid var(--faint);border-radius:7px;overflow:hidden}
+.sv-seg button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:0;border-right:1px solid var(--faint);padding:5px 11px;cursor:pointer}
 .sv-seg button:last-child{border-right:0}
-.sv-seg button:hover{color:var(--bright)}
+.sv-seg button:hover{color:var(--bright);background:var(--bg)}
 .sv-seg button[aria-pressed="true"]{background:var(--bright);color:var(--card);font-weight:700}
-.sv-vals{font-size:13px;margin:6px 0 0}
+.sv-vals{font-size:13px;margin:8px 0 0;padding:8px 12px;border:1px solid var(--faint);border-radius:8px;background:var(--bg)}
 .sv-vals summary{cursor:pointer;color:var(--cyan);width:max-content;font-weight:600}
-.sv-vals .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px;margin-top:8px}
-.sv-vals label{display:flex;flex-direction:column;gap:2px;color:var(--dim)}
+.sv-vals .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 14px;margin-top:10px}
+.sv-vals label{display:flex;flex-direction:column;gap:3px;color:var(--dim);font-weight:600;font-size:12px}
 .sv-vals label.wide{grid-column:1/-1}
-.sv-vals input{font-family:var(--font);font-size:13px;background:var(--card);color:var(--bright);border:1px solid var(--faint);border-radius:5px;padding:4px 8px;min-width:0;width:100%}
+.sv-vals input{font-family:var(--font);font-size:13px;background:var(--card);color:var(--bright);border:1px solid var(--faint);border-radius:5px;padding:5px 8px;min-width:0;width:100%;font-weight:400}
 .sv-vals input:focus{border-color:var(--cyan);outline:2px solid var(--cyan-bg)}
 
 #sv-explain-box{scroll-margin-top:calc(var(--hdr-h,0px) + 12px)}
 .sv-stage{position:sticky;top:var(--hdr-h,0px);z-index:40;background:var(--card);padding:10px 0 8px;border-bottom:1px solid var(--faint)}
-.sv-term{border:1px solid #1d2a1a;border-radius:8px;overflow:hidden;background:var(--bg)}
-.sv-term>header{display:flex;align-items:center;gap:10px;padding:4px 10px;border-bottom:1px solid var(--dim);font-size:12px;color:var(--dim)}
-.sv-term>header b{flex:1;font-weight:normal;color:var(--white);text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sv-term>header .where{color:var(--yellow);white-space:nowrap}
-.sv-scr{margin:0;padding:10px 12px;height:clamp(190px,40vh,440px);overflow:auto;font-family:var(--font);font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--fg)}
+.sv-term{border:1px solid #2d3542;border-radius:9px;overflow:hidden;background:#14181f}
+.sv-term>header{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#1c222c;border-bottom:1px solid #2d3542;font-size:12px;color:#8b949e}
+.sv-term>header b{flex:1;font-weight:600;color:#c9d1d9;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-term>header .where{color:#f2cc60;white-space:nowrap;font-weight:600}
+.sv-scr{margin:0;padding:12px 14px;height:clamp(190px,40vh,440px);overflow:auto;font-family:var(--font);font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--fg)}
 .sv-scr .ln{margin-top:8px}
 .sv-scr .ln:first-child{margin-top:0}
-.sv-scr .pr{color:var(--cyan)}
-.sv-scr .cm{color:var(--bright)}
-.sv-scr .op{color:var(--fg)}
-.sv-scr .hd{color:var(--dim)}
-.sv-scr .tab{color:var(--yellow);margin-top:10px}
-/* output lines worth noticing: errors red, good news white */
-.sv-scr .er{color:#ff5f56}
-.sv-scr .ok{color:#fff}
+.sv-scr .pr{color:#79c0ff;font-weight:600}
+.sv-scr .cm{color:#ffffff}
+.sv-scr .op{color:#c9d1d9}
+.sv-scr .hd{color:#8b949e}
+.sv-scr .tab{color:#f2cc60;margin-top:10px;font-weight:600}
+/* output lines worth noticing: errors red, good news green */
+.sv-scr .er{color:#ff7b72}
+.sv-scr .ok{color:#56d364}
 
 .sv-ctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
-.sv-ctl .btn{font-size:12px;padding:2px 9px}
-.sv-ctl .pos{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap}
+.sv-ctl .btn{font-size:12.5px;padding:3px 10px}
+.sv-ctl .pos{margin-left:auto;font-size:12px;color:var(--dim);white-space:nowrap;font-family:var(--font)}
 
 /* importance by group: the colour carries from the topic row to the step header */
 [data-g="connect"]{--gc:var(--cyan);--gbg:var(--cyan-bg)}
@@ -45,66 +45,64 @@
 [data-g="extras"]{--gc:var(--dim);--gbg:var(--tint)}
 
 /* topic picker (s01): one row per group */
-.sv-topics{margin:16px 0 8px;font-size:13px}
-.sv-topics .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 6px;padding:5px 0;border-bottom:1px solid var(--faint)}
+.sv-topics{margin:16px 0 10px;font-size:13px;border:1px solid var(--faint);border-radius:8px;padding:4px 12px;background:var(--bg)}
+.sv-topics .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 6px;padding:6px 0;border-bottom:1px solid var(--faint)}
 .sv-topics .row:last-child{border-bottom:0}
-.sv-topics .gl{flex:none;width:10ch;color:var(--gc,var(--dim));font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.sv-topics button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--faint);border-radius:999px;padding:2px 11px;cursor:pointer;white-space:nowrap}
+.sv-topics .gl{flex:none;width:11ch;color:var(--gc,var(--dim));font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.sv-topics button{font:inherit;font-size:13px;background:var(--card);color:var(--fg);border:1px solid var(--faint);border-radius:999px;padding:2px 11px;cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s,color .12s}
 .sv-topics button:hover{color:var(--gc);border-color:var(--gc)}
-.sv-topics button.done{color:var(--dim);background:var(--bg)}
-.sv-topics button.done::before{content:"✓ ";color:var(--green)}
+.sv-topics button.done{color:var(--dim);background:var(--card)}
+.sv-topics button.done::before{content:"✓ ";color:var(--green);font-weight:700}
 .sv-topics button.opt{border-style:dashed}
 .sv-topics button[aria-current="step"]{background:var(--gc);color:#fff;border-color:var(--gc);font-weight:700}
 .sv-topics button[aria-current="step"]::before{color:#fff}
-.sv-explain .sv-next{margin-top:6px;font-size:13px}
+.sv-explain .sv-next{margin-top:8px;font-size:13.5px}
 
 .sv-panes{padding-top:6px}
-.sv-panes h2{margin-top:30px;font-size:18px}
+.sv-panes h2{margin-top:32px;font-size:18.5px}
 /* the current step: a card whose top bar and tag carry the group's importance */
-.sv-explain{border:1px solid var(--faint);border-top:4px solid var(--gc,var(--bright));border-radius:8px;padding:12px 16px 14px;margin-top:10px;background:var(--card)}
+.sv-explain{border:1px solid var(--faint);border-top:4px solid var(--gc,var(--bright));border-radius:9px;padding:14px 16px;margin-top:10px;background:var(--card);box-shadow:0 2px 8px rgba(20,20,10,.04)}
 .sv-explain .lbl{color:var(--dim);font-size:12.5px;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .sv-explain .imp{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--gc,var(--dim));color:#fff;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .sv-explain h3{margin:6px 0 8px;font-size:21px;color:var(--bright)}
 .sv-explain>h2{margin-top:0}
 .sv-explain .opt-tag{font-size:11px;color:var(--dim);border:1px dashed var(--dim);border-radius:999px;padding:0 7px}
 
-/* commands: the command itself is a little terminal strip, the explanation stays in reading style */
+/* commands: crisp dark command strip + clear reading explanation */
 .sv-hist{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:8px}
-.sv-hist .hc{display:grid;grid-template-columns:1.6ch minmax(0,1fr) auto;gap:6px 8px;align-items:start;padding:8px 10px;background:var(--card);border:1px solid var(--faint);border-left:4px solid var(--faint);border-radius:0 8px 8px 0}
-.sv-hist .hc .mk{color:var(--dim);padding-top:5px}
-.sv-hist .hc>code{white-space:pre-wrap;word-break:break-word;font-size:13px;padding:5px 9px;border-radius:5px;background:#000;border:1px solid #1d2a1a;color:#38FE27}
-.sv-hist .hc .at{font-size:11px;color:#E5E500;margin-right:6px}
-.sv-hist .hc .nt{grid-column:2/4;color:var(--white);font-size:13.5px;line-height:1.55}
+.sv-hist .hc{display:grid;grid-template-columns:1.6ch minmax(0,1fr) auto;gap:6px 8px;align-items:start;padding:9px 11px;background:var(--card);border:1px solid var(--faint);border-left:4px solid var(--faint);border-radius:0 8px 8px 0}
+.sv-hist .hc .mk{color:var(--dim);padding-top:6px;font-family:var(--font)}
+.sv-hist .hc>code{white-space:pre-wrap;word-break:break-word;font-size:13px;padding:6px 10px;border-radius:6px;background:#14181f;border:1px solid #2d3542;color:#e6edf3}
+.sv-hist .hc .at{font-size:11px;color:#f2cc60;margin-right:6px;font-weight:600}
+.sv-hist .hc .nt{grid-column:2/4;color:var(--white);font-size:13.5px;line-height:1.58}
 .sv-hist .hc.done{border-left-color:var(--green)}
 .sv-hist .hc.done .mk{color:var(--green)}
 .sv-hist .hc.act{border-left-color:var(--gc,var(--green));background:var(--gbg,var(--green-bg))}
 .sv-hist .hc.act .mk{color:var(--gc,var(--green))}
-.sv-hist .cp{font:inherit;font-size:11px;background:var(--card);color:var(--dim);border:1px solid var(--faint);border-radius:4px;padding:2px 8px;cursor:pointer;margin-top:3px}
-.sv-hist .cp:hover{color:var(--cyan);border-color:var(--cyan)}
-/* "Wrong way" / "Right way" in a note */
+.sv-hist .cp{font:inherit;font-size:11.5px;background:var(--bg);color:var(--dim);border:1px solid var(--faint);border-radius:5px;padding:3px 9px;cursor:pointer;margin-top:3px}
+.sv-hist .cp:hover{color:var(--cyan);border-color:var(--cyan);background:var(--cyan-bg)}
 .sv-hist .nt b.no{color:var(--red);background:none}
 .sv-hist .nt b.yes{color:var(--green);background:none}
-.sv-empty{color:var(--dim);font-size:13px}
+.sv-empty{color:var(--dim);font-size:13.5px}
 
 /* folder explorer (s02): terminal on top of a clickable tree, both pinned on the left */
 .fx-tree{list-style:none;margin:8px 0 0;padding:6px 0;border:1px solid var(--faint);border-radius:8px;background:var(--card);font-family:var(--font);font-size:13px;overflow:auto;max-height:42vh}
 .fx-tree li{margin:0}
-.fx-tree button{font:inherit;display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:0;border-left:2px solid transparent;color:var(--fg);padding:2px 10px;cursor:pointer;text-align:left}
+.fx-tree button{font:inherit;display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:0;border-left:3px solid transparent;color:var(--fg);padding:3px 10px;cursor:pointer;text-align:left}
 .fx-tree button:hover{background:var(--tint);color:var(--bright)}
-.fx-tree button[aria-current="true"]{background:var(--bright);color:var(--card)}
+.fx-tree button[aria-current="true"]{background:var(--bright);color:var(--card);border-left-color:var(--cyan)}
 .fx-tree button[aria-current="true"] .tg{color:var(--card)}
 .fx-tree .nm{white-space:nowrap}
 .fx-tree .nm .g{color:var(--faint)}
 .fx-tree button[aria-current="true"] .nm .g{color:var(--dim)}
 .fx-tree .sd{flex:1;min-width:0;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fx-tree button[aria-current="true"] .sd{color:var(--faint)}
-/* tag = how careful to be: the colour also tops the explanation card */
 .tg{font-size:11px;font-weight:700;white-space:nowrap;color:var(--gc)}
 .yours{--gc:var(--green);--gbg:var(--green-bg)}.config{--gc:var(--cyan);--gbg:var(--cyan-bg)}.data{--gc:var(--purple);--gbg:var(--purple-bg)}.system{--gc:var(--red);--gbg:var(--red-bg)}.virtual{--gc:var(--yellow);--gbg:var(--yellow-bg)}.temp{--gc:var(--dim);--gbg:var(--tint)}
 .fx-badge{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--gc);color:#fff;border-radius:999px;padding:1px 8px;margin-left:10px;vertical-align:3px}
-.fx-legend{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:12px 0 0;color:var(--white)}
-.fx-legend dt{background:var(--gbg);border-radius:4px;padding:0 7px;text-align:center}
-.fx-legend dt{margin:0}.fx-legend dd{margin:0}
+.fx-legend{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:14px;margin:12px 0 0;color:var(--white);padding:10px 12px;border:1px solid var(--faint);border-radius:8px;background:var(--bg)}
+.fx-legend dt{background:var(--gbg);border-radius:4px;padding:1px 8px;text-align:center;margin:0}
+.fx-legend dd{margin:0}
 @media (min-width:900px){
   .fx .sv-left{position:sticky;top:calc(var(--hdr-h,0px) + 16px);height:calc(100vh - var(--hdr-h,0px) - 32px);display:flex;flex-direction:column;align-self:start}
   .fx .sv-stage{position:static;height:auto;flex:1 1 52%;min-height:0}
@@ -114,22 +112,20 @@
 /* desktop: full-screen window, terminal pinned on the left, notes and history scroll on the right */
 @media (min-width:900px){
   .win{max-width:none;margin:20px auto}
-  main.sv-main{padding:16px 20px 40px}
-  .sv{max-width:1800px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);gap:28px}
+  main.sv-main{padding:16px 22px 40px}
+  .sv{max-width:1800px;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(400px,1fr);gap:28px}
   .sv-stage{top:calc(var(--hdr-h,0px) + 16px);height:calc(100vh - var(--hdr-h,0px) - 32px);display:flex;flex-direction:column;padding:0;border-bottom:0}
   .sv-term{flex:1;display:flex;flex-direction:column;min-height:0}
   .sv-scr{flex:1;height:auto;min-height:0;font-size:13.5px}
   .sv-right{min-width:0}
   .sv-right .prompt{margin-top:2px}
-  .sv-right h1{font-size:24px}
+  .sv-right h1{font-size:26px}
 }
-/* narrow: intro and setup above the pinned terminal, the rest below it */
 @media (max-width:899px){
   .sv{display:flex;flex-direction:column}
   .sv-left,.sv-right{display:contents}
   .sv-intro{order:-1;margin-bottom:6px}
 }
-
 @media (max-width:600px){
   .sv-scr{height:32vh;font-size:12px;padding:8px 10px}
   .sv-ctl .pos{margin-left:0;width:100%}

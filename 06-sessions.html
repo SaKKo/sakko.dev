@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="06-sessions">
 <div class="win">
@@ -60,9 +60,10 @@
 <p class="prompt">guest@websec ~ % <b>man 06-sessions</b></p>
 <h1>06 · Sessions</h1>
 <p class="lede">HTTP forgets you between requests. A session is how the app remembers. Whoever holds the session cookie <i>is</i> you, as far as the server knows.</p>
+<div class="tldr">A session cookie is as good as a password: send it over HTTPS only (<code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>), issue a brand-new session ID at login (<code>reset_session</code>), keep balances/roles in the database, and enforce server-side expiry.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#what">What a session is</a></li><li><a href="#hijack">Session hijacking</a></li><li><a href="#storage">Where session data lives</a></li><li><a href="#rotate">Rotating keys</a></li><li><a href="#replay">Replay attacks</a></li><li><a href="#fixation">Session fixation</a></li><li><a href="#expiry">Session expiry</a></li></ol></div>
-<h2 id="what">6.1 What a session is</h2>
+<h2 class="h-how" id="what">6.1 What a session is</h2>
 <p>After login the browser gets a cookie and sends it back every time. Two common designs:</p>
 <ul>
 <li><b>Server-side</b>: the cookie is just a random ID; data lives on the server.</li>
@@ -117,7 +118,7 @@ app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span
   req.secure ? next() : res.redirect(301, "https://" + req.headers.host + req.url));</pre>
 </div>
 <div class="rp partial"><code>force_ssl</code> handles HTTPS, HSTS and Secure cookies (check it's on in <code>production.rb</code>). Session cookies are already HttpOnly and SameSite=Lax. Logout and XSS are on us.</div>
-<h2 id="storage">6.3 Where session data lives</h2>
+<h2 class="h-how" id="storage">6.3 Where session data lives</h2>
 <p>Rails keeps sessions in an encrypted cookie by default. Handy, but with catches:</p>
 <ul>
 
@@ -133,6 +134,12 @@ app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span
 </div>
 </div></div>
 <div class="note">Rule of thumb: cookies hold IDs, the database holds anything valuable.</div>
+<div class="tablewrap"><table><thead><tr><th>question</th><th>encrypted cookie (<code>CookieStore</code>)</th><th>database-backed session ID</th></tr></thead><tbody>
+<tr><td>Can the user read or edit it?</td><td><span class="pill safe">No</span> (AES-GCM encrypted)</td><td><span class="pill safe">No</span> (random opaque ID)</td></tr>
+<tr><td>Can an old copied cookie be replayed?</td><td><span class="pill bad">Yes</span> until expiry</td><td><span class="pill safe">No</span> — state lives on the server</td></tr>
+<tr><td>Does "Log out everywhere" work immediately?</td><td><span class="pill bad">No</span> unless you rotate the key or check a DB token version</td><td><span class="pill safe">Yes</span> — delete the session row</td></tr>
+<tr><td>Extra DB query per request?</td><td>None</td><td>1 indexed primary-key lookup</td></tr>
+</tbody></table></div>
 <div class="rp partial">Default <code>CookieStore</code> is encrypted but replayable and not revocable. The Rails 8 generator does better: a DB row per session, so you can log people out.</div>
 <h2 class="h-fix" id="rotate">6.4 Rotating keys and algorithms</h2>
 <p>Someday you'll need a new secret. Swap it cold and everyone gets logged out. Instead, <b>rotate</b>: sign with the new key, still accept the old one for a while.</p>
@@ -200,13 +207,17 @@ end
 <div class="row"><button class="btn" data-adv="10" type="button">+10 min idle</button><button class="btn" data-adv="45" type="button">+45 min idle</button><button class="btn" data-ping="1" type="button">user clicks (activity)</button><button class="btn red" data-bot="1" type="button">attacker pings every 20 min for a day</button><button class="btn" id="ex-reset" type="button">new login</button></div>
 <div class="out" id="ex-out" style="margin-top:10px"></div>
 </div></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>An attacker tricks a user into starting with a known anonymous session cookie before signing in. Which single call in your login controller defeats this?</p><div class="opts"><button type="button"><code>reset_session</code> right before setting <code>session[:user_id]</code></button><button type="button"><code>cookies.encrypted[:sid]</code></button><button type="button"><code>config.force_ssl = true</code></button><button type="button">Setting <code>HttpOnly</code> on the cookie</button></div><p class="explain"><code>reset_session</code> issues a brand-new session ID on login, leaving the attacker's pre-planted session ID unauthenticated.</p></div>
+<div class="quiz" data-a="2"><p>Rails' default <code>CookieStore</code> signs and encrypts the session cookie. Why must you still NEVER put coupon credits or role flags inside <code>session[:credits]</code>?</p><div class="opts"><button type="button">Users can decrypt AES-GCM in DevTools</button><button type="button">Cookies aren't sent on POST requests</button><button type="button">A user can save today's valid encrypted cookie and replay it tomorrow to restore old credits or roles</button><button type="button">Encrypted cookies are limited to 64 bytes</button></div><p class="explain">Encryption stops reading and tampering, not replaying an older cookie that your own server validly encrypted earlier.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-06-sessions"> mark section 06 as read</label><div class="pager"><a href="05b-mfa.html">◀ 05b Multi-Factor Authentication</a><a href="07-csrf.html">07 Cross-Site Request Forgery ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/06-sessions.js?v=e257fb8a0a"></script>
 </body>
 </html>

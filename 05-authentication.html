@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="05-authentication">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 05-authentication</b></p>
 <h1>05 · Authentication</h1>
 <p class="lede">Authentication asks one thing: are you really you? Get it right and a stolen database is useless, login leaks nothing, and password reset isn't a back door.</p>
+<div class="tldr">Hash passwords with a slow, salted algorithm (<code>has_secure_password</code> + minimum 12 characters), return the exact same message and timing whether an email exists or not (<code>authenticate_by</code>), expire reset links fast, and add MFA.</div>
 <div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) gives you hashed passwords, DB-backed sessions, rate-limited login and safe reset links. You still add: minimum length, breached-password checks, MFA.</div>
 <h2 class="h-fix">5.1 Never store the password itself</h2>
 <p>Databases leak. When they do, plain passwords leak too, and people reuse them everywhere. So we store a <b>hash</b>: a one-way scramble. At login, hash what they typed and compare.</p>
@@ -145,7 +146,7 @@ end</pre>
 });</pre>
 </div>
 <div class="rp yes"><code>User.authenticate_by</code> runs the hash even when the email doesn't exist, so timing stays flat. Hand-rolled lookups lose that.</div>
-<h2>5.3 Password reset</h2>
+<h2 class="h-fix">5.3 Password reset</h2>
 <p>"Forgot password" is a second way to log in, so it must be as strong as the first. A safe reset flow:</p>
 <ol>
 <li>Show the same message whether or not the email exists: "If that address has an account, we've sent a link."</li>
@@ -158,7 +159,7 @@ end</pre>
 <div class="out" id="rtout" style="margin-top:10px">No token yet.</div>
 </div></div>
 <div class="rp yes">Rails 8 reset tokens are signed, expire in 15 minutes, and die when the password changes.</div>
-<h2>5.4 Multi-factor authentication (MFA)</h2>
+<h2 class="h-fix">5.4 Multi-factor authentication (MFA)</h2>
 <p>Passwords get phished, guessed and reused. A second factor means a stolen password isn't enough. From weakest to strongest (roughly):</p>
 <ul>
 <li><b>SMS codes</b>: better than nothing, but vulnerable to SIM-swap attacks and phishing.</li>
@@ -168,15 +169,19 @@ end</pre>
 </ul>
 <p>Give recovery codes, require MFA for staff, and treat "turn off MFA" as a sensitive action.</p>
 <div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="Why passkeys resist phishing"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "The user is on a look-alike site that relays everything to the real bank in real time."}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "The code is still valid for a few seconds, so the bank accepts it."}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP phished.<\/b> The attacker now holds a logged-in session."}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "Now the user's account uses a passkey instead."}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "The proxy asks the browser to sign the bank's challenge."}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "The browser bakes the <b>real origin<\/b> into the signature. It never signs as bank.test on another domain."}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test checks the origin in the signed data, sees evil.test, and rejects it. <b>Phishing fails.<\/b>"}]</script></div><div class="rp no">No MFA built in. Reach for <code>rotp</code> (authenticator apps) or <code>webauthn</code> (passkeys), or <code>devise-two-factor</code> with Devise.</div>
-<h2>5.5 After login: sessions</h2>
+<h2 class="h-how">5.5 After login: sessions</h2>
 <p>After login, the browser carries a cookie that says "still Alice". The next section is about keeping that cookie out of the wrong hands.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why should login use <code>User.authenticate_by(email_address:, password:)</code> instead of <code>User.find_by(email_address:)&amp;.authenticate(password)</code>?</p><div class="opts"><button type="button">It uses SHA-512 instead of bcrypt</button><button type="button">It runs a dummy bcrypt hash when the email doesn't exist, preventing timing-based user enumeration</button><button type="button">It automatically sends an MFA code</button><button type="button">It locks the account after 3 tries</button></div><p class="explain">Without dummy hashing, unknown emails return in ~2 ms while real emails take ~250 ms for bcrypt — leaking your user list via response time.</p></div>
+<div class="quiz" data-a="2"><p>Why do WebAuthn passkeys stop real-time phishing proxies that defeat 6-digit authenticator-app codes?</p><div class="opts"><button type="button">Passkeys use 12-digit numbers instead of 6</button><button type="button">Passkeys only work on company Wi-Fi</button><button type="button">The browser binds the real website origin into the cryptographic signature, so a fake domain gets an invalid signature</button><button type="button">Passkeys change every 5 seconds</button></div><p class="explain">Even if a victim is tricked onto <code>evil-login.test</code>, the browser signs for <code>evil-login.test</code>, which the real server immediately rejects.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-05-authentication"> mark section 05 as read</label><div class="pager"><a href="04-xss-and-other-injection.html">◀ 04 XSS and Other Injection</a><a href="05b-mfa.html">05b Multi-Factor Authentication ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/05-authentication.js?v=626dcbac5e"></script>
 </body>
 </html>

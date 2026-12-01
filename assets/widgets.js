@@ -1,11 +1,11 @@
 // ---------- rails track widgets ----------
 const RT = TH
-  ? { play: "▶ เล่น", stop: "❚❚ หยุดชั่วคราว", restart: "↺ เริ่มใหม่", step: "ทีละคำสั่ง ⏭", hint: "เล่นอัตโนมัติเมื่อเลื่อนมาถึง กดหยุดชั่วคราวได้ทุกเมื่อ หรือกดทีละคำสั่ง", right: "ถูก", wrong: "ยังไม่ใช่", score: "คะแนน", notrun: "ไม่ได้รัน", skipped: "ข้าม", response: "response" }
-  : { play: "▶ play", stop: "❚❚ pause", restart: "↺ restart", step: "step ⏭", hint: "Plays automatically when you scroll here. Pause any time, or step through it.", right: "right", wrong: "not quite", score: "score", notrun: "not run", skipped: "skipped", response: "response" };
+  ? { play: "▶ รันคำสั่ง", stop: "❚❚ หยุด", restart: "↺ รันใหม่", step: "ทีละคำสั่ง ⏭", hint: "รันอัตโนมัติเมื่อเลื่อนมาถึง หรือกดทีละคำสั่งเพื่อดูผลลัพธ์ช้าๆ", right: "ถูกต้อง", wrong: "ยังไม่ใช่", score: "คะแนน", notrun: "ไม่ได้รัน", skipped: "ข้าม", response: "response" }
+  : { play: "▶ Run", stop: "❚❚ Pause", restart: "↺ Replay", step: "Step ⏭", hint: "Runs once when scrolled into view. Pause any time, or step one command at a time.", right: "Right", wrong: "Not quite", score: "Score", notrun: "not run", skipped: "skipped", response: "response" };
 const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
 const jsonOf = el => JSON.parse($(":scope > script[type='application/json']", el).textContent);
 
-// terminal player
+// terminal player (stops cleanly after finishing instead of wiping the output in an infinite loop)
 function colorize(t) {
   const e = esc(t);
   let m;
@@ -26,8 +26,7 @@ $$(".term").forEach(box => {
   const steps = jsonOf(box);
   box.insertAdjacentHTML("beforeend", `<header><span class="dots"><i></i><i></i><i></i></span><b>${esc(box.dataset.title || "zsh")}</b><span class="ctl"><button class="btn play" type="button" data-a="play">${RT.play}</button><button class="btn stop" type="button" data-a="stop">${RT.stop}</button><button class="btn" type="button" data-a="restart">${RT.restart}</button><button class="btn" type="button" data-a="step">${RT.step}</button></span></header><pre class="screen"></pre><div class="tcap">${RT.hint}</div>`);
   const scr = $(".screen", box), cap = $(".tcap", box);
-  let i = 0, gen = 0, busy = false, looping = false, visible = false, auto = !reduceMotion;
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let i = 0, gen = 0, busy = false, looping = false, autoRan = false;
   async function playStep(s, g) {
     const added = [], add = el => { scr.appendChild(el); added.push(el); }, cancel = () => { added.forEach(el => el.remove()); return false; };
     const ln = document.createElement("div"); ln.className = "tl-cmd";
@@ -35,18 +34,18 @@ $$(".term").forEach(box => {
     add(ln);
     const cm = $(".cm", ln);
     if (reduceMotion) cm.textContent = s.c;
-    else for (const ch of s.c) { if (g !== gen) return cancel(); cm.textContent += ch; await wait(16); }
+    else for (const ch of s.c) { if (g !== gen) return cancel(); cm.textContent += ch; await wait(14); }
     $(".cursor", ln).remove();
-    // console prompts ("myapp(dev)>") take Ruby, shell prompts ("~/myapp %") take bash
     if (s.c) cm.innerHTML = HL.tok(s.c, /[>]\s*$/.test(s.p || "") ? "ruby" : "bash");
-    await wait(220);
+    await wait(200);
     if (s.o !== undefined) for (const line of s.o.split("\n")) {
       if (g !== gen) return cancel();
       const d = document.createElement("div"); d.innerHTML = colorize(line) || " "; add(d);
-      scr.scrollTop = scr.scrollHeight; await wait(26);
+      scr.scrollTop = scr.scrollHeight; await wait(22);
     }
     if (g !== gen) return cancel();
-    cap.innerHTML = s.n || ""; scr.scrollTop = scr.scrollHeight;
+    if (s.n) cap.innerHTML = s.n;
+    scr.scrollTop = scr.scrollHeight;
     return true;
   }
   async function next() {
@@ -59,36 +58,24 @@ $$(".term").forEach(box => {
   }
   function clear() { i = 0; scr.textContent = ""; cap.textContent = RT.hint; }
   function pause() { gen++; busy = false; looping = false; box.classList.remove("is-playing"); }
-  // autoplay while visible; after the last command hold 2 s, then start over
-  async function loop() {
+  async function runAll() {
     if (looping) return;
     looping = true; box.classList.add("is-playing");
     const g = gen;
-    while (g === gen) {
-      if (i >= steps.length) { await sleep(2000); if (g !== gen) break; clear(); }
+    while (g === gen && i < steps.length) {
       if (!(await next())) break;
-      await wait(650);
+      if (i < steps.length) await wait(550);
     }
     if (g === gen) pause();
   }
-  $("[data-a=play]", box).onclick = () => { auto = true; if (i >= steps.length && !looping) clear(); loop(); };
-  $("[data-a=stop]", box).onclick = () => { auto = false; pause(); };
-  $("[data-a=restart]", box).onclick = () => { auto = true; pause(); clear(); loop(); };
-  $("[data-a=step]", box).onclick = () => { auto = false; pause(); if (i >= steps.length) clear(); next(); };
+  $("[data-a=play]", box).onclick = () => { if (i >= steps.length && !looping) clear(); runAll(); };
+  $("[data-a=stop]", box).onclick = () => pause();
+  $("[data-a=restart]", box).onclick = () => { pause(); clear(); runAll(); };
+  $("[data-a=step]", box).onclick = () => { pause(); if (i >= steps.length) clear(); next(); };
   if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => {
-    visible = e.isIntersecting;
-    if (visible && auto && !looping) loop();
-    if (!visible && looping) pause();
-  }), { threshold: 0.35 }).observe(box);
-});
-
-// quizzes
-$$(".quiz").forEach(q => {
-  const bs = $$(".opts button", q), a = +q.dataset.a;
-  bs.forEach((b, j) => b.addEventListener("click", () => {
-    if (q.classList.contains("done")) return;
-    q.classList.add("done"); b.classList.add(j === a ? "right" : "wrong"); bs[a].classList.add("right");
-  }));
+    if (e.isIntersecting && !autoRan && !looping) { autoRan = true; runAll(); }
+    if (!e.isIntersecting && looping) pause();
+  }), { threshold: 0.25 }).observe(box);
 });
 
 // list -> explanation picker (folder tour etc.)
@@ -132,7 +119,7 @@ $$(".cbx").forEach(w => {
     hint.innerHTML = d.ops.find(o => o.id === op).hint || "";
     ol.innerHTML = seq.steps.map((s, j) => `<li class="${s.k || "cb"}"><span class="no">${j + 1}</span><code>${esc(s.h)}</code><span class="ex">${s.x || d.ex[s.h] || ""}</span></li>`).join("");
     res.innerHTML = "";
-    for (const li of $$("li", ol)) { if (r !== run) return; li.classList.add("in"); await wait(110); }
+    for (const li of $$("li", ol)) { if (r !== run) return; li.classList.add("in"); await wait(90); }
     if (r === run) res.innerHTML = `<span class="st${seq.bad ? " bad" : ""}">${esc(seq.ret)}</span>`;
   }
   w.addEventListener("click", e => {
@@ -160,7 +147,7 @@ $$(".chain").forEach(w => {
     });
     if (s.rescue) rows.push(`<li class="rescue"><span class="no">↳</span><span><span class="cls">Api::AppController</span><code>${esc(s.rescue)}</code></span><span class="ex">${s.rx || ""}</span></li>`);
     ol.innerHTML = rows.join(""); res.innerHTML = "";
-    for (const li of $$("li", ol)) { if (r !== run) return; li.classList.add("in"); await wait(140); }
+    for (const li of $$("li", ol)) { if (r !== run) return; li.classList.add("in"); await wait(110); }
     if (r === run) res.innerHTML = `<span class="st${s.code >= 400 ? " bad" : ""}">${s.code}</span><div class="out">${esc(s.body)}</div>`;
   }
   w.addEventListener("click", e => {
@@ -325,7 +312,6 @@ $$(".rbuild").forEach(w => {
     if (on("u_member")) inner.push(...res("user", "users", pp, np, [], "users", ["toggle_admin"]).filter(r => /toggle_admin/.test(r.name)));
     if (on("ur")) inner.push(...res("user_role", "user_roles", `${pp}/users/:user_id`, `${np}user_`, urActs, "user_roles", on("ur_member") ? ["activate", "inactivate"] : [], "{ user_role: { role_id: @role.id } }"));
     rows.push(...inner, ...res("user", "users", pp, np, uActs, "users", []));
-    // routes.rb text
     const ind = n => "  ".repeat(n), lv = ns.length;
     const onlyStr = acts => only ? `, only: %i[ ${acts.join(" ")} ]` : "";
     let t = "Rails.application.routes.draw do\n";

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>11 HTTP Security Headers · Web Security</title>
+<title>11 · HTTP Security Header · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="11-http-security-headers">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,10 +60,19 @@
 <p class="prompt">guest@websec ~ % <b>curl -I https://app.example.com</b></p>
 <h1>11 · HTTP Security Header</h1>
 <p class="lede">header ไม่กี่บรรทัดบอกเบราว์เซอร์ว่าต้องเข้มงวดกับหน้าเราแค่ไหน ไม่มีต้นทุน แต่กันการโจมตีได้ทั้งหมวด</p>
+<div class="tldr">เปิดใช้ header พื้นฐานและ HSTS ของ Rails (<code>force_ssl</code>) ตั้งค่า Content-Security-Policy แบบ nonce เพื่อบล็อกสคริปต์แปลกปลอม และห้ามสะท้อนค่า <code>Origin</code> ใดๆ กลับไปพร้อมกับ <code>Allow-Credentials: true</code> ใน CORS</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#defaults">header พื้นฐาน</a></li><li><a href="#hsts">Strict-Transport-Security</a></li><li><a href="#csp">Content-Security-Policy</a></li><li><a href="#perm">Permissions-Policy</a></li><li><a href="#cors">CORS</a></li><li><a href="#setup">การตั้งค่าใน stack ของคุณ</a></li></ol></div>
 <h2 class="h-fix" id="defaults">11.1 header พื้นฐาน</h2>
 <p>Rails ส่งส่วนใหญ่ให้ฟรี ลองเปิดปิดแต่ละตัวเพื่อดูว่ามันกันอะไร:</p>
+<div class="tablewrap"><table><thead><tr><th>Header</th><th>ป้องกันการโจมตีอะไร</th><th>สถานะใน Rails</th></tr></thead><tbody>
+<tr><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td><td>Clickjacking (เอาหน้าเราไปซ้อนใน iframe ล่องหน)</td><td><span class="pill safe">เปิดมาให้</span> (<code>SAMEORIGIN</code>)</td></tr>
+<tr><td><code>X-Content-Type-Options: nosniff</code></td><td>การเดาชนิดไฟล์เอง (เช่น อ่านไฟล์รูปที่มี HTML เป็นหน้าเว็บ)</td><td><span class="pill safe">เปิดมาให้</span></td></tr>
+<tr><td><code>Referrer-Policy</code></td><td>URL ที่มี token ลับหลุดไปกับ header <code>Referer</code> เวลาคลิกลิงก์ออกนอกเว็บ</td><td><span class="pill safe">เปิดมาให้</span> (<code>strict-origin-when-cross-origin</code>)</td></tr>
+<tr><td><code>Strict-Transport-Security</code> (HSTS)</td><td>การดักฟังจังหวะเปิดเว็บด้วย HTTP ครั้งแรกบน Wi-Fi</td><td><span class="pill meh">มาพร้อม <code>force_ssl = true</code></span></td></tr>
+<tr><td><code>Content-Security-Policy</code> (CSP)</td><td>การรันสคริปต์ XSS แปลกปลอมที่หลุดรอดการ escape</td><td><span class="pill bad">ปิดอยู่ ต้องเปิดตั้งค่าเอง</span></td></tr>
+<tr><td><code>Permissions-Policy</code></td><td>การแอบขอใช้กล้อง ไมโครโฟน หรือพิกัดตำแหน่ง</td><td><span class="pill bad">ปิดอยู่ ต้องเปิดตั้งค่าเอง</span></td></tr>
+</tbody></table></div>
 <div class="demo"><header><b>sim: ตัวตรวจ response header</b><span>เปิด/ปิด header แล้วอ่านผลที่ตามมา</span></header><div class="body">
 <div class="grid2">
 <div id="hd-toggles" style="display:grid;gap:6px"></div>
@@ -104,10 +113,10 @@
 <h3>การเปลี่ยนค่าเริ่มต้น</h3>
 <p>ค่าเริ่มต้นเหล่านี้อยู่ใน <code>config.action_dispatch.default_headers</code> ปกติแทบไม่ต้องแตะ หัวข้อสุดท้ายของหน้านี้แสดงวิธีปรับให้เข้มขึ้น</p>
 
-<h2 id="hsts">11.2 Strict-Transport-Security (HSTS)</h2>
+<h2 class="h-fix" id="hsts">11.2 Strict-Transport-Security (HSTS)</h2>
 <p>การ redirect ไป HTTPS ยังทิ้ง request แรกสุดไว้บน HTTP ธรรมดา ซึ่งถูกดักได้ HSTS บอกเบราว์เซอร์ว่า "ใช้ HTTPS กับเว็บนี้เสมอ" ไปหนึ่งปี</p>
 <div class="rp partial"><code>force_ssl</code> เพิ่ม HSTS ให้ เปิด <code>preload</code> เมื่อทุก subdomain ใช้ HTTPS แล้วเท่านั้น</div>
-<h2 id="csp">11.3 Content-Security-Policy (CSP)</h2>
+<h2 class="h-fix" id="csp">11.3 Content-Security-Policy (CSP)</h2>
 <p>CSP คือรายการว่าสคริปต์มาจากที่ไหนได้บ้าง ถ้า XSS หลุดเข้ามา เบราว์เซอร์ก็ยังไม่ยอมรันสคริปต์ที่ถูกแทรก</p>
 <div class="anim" data-actors="Victim's browser|app.example.com|evil.test" data-title="CSP บล็อกสคริปต์ที่ถูกแทรก"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /posts/7", "c": "การเปิดหน้าตามปกติ"}, {"f": 1, "t": 0, "l": "HTML + Content-Security-Policy: script-src 'self' 'nonce-r4nd'", "k": "k", "c": "response มี policy มาด้วย สคริปต์ต้องมาจาก origin ของเรา หรือมี nonce ของ response นี้"}, {"n": 0, "l": "page contains injected <script src=//evil.test/x.js>", "k": "a", "c": "สมมติว่ามีบั๊ก XSS หลุดมาและแทรกแท็ก script"}, {"f": 0, "t": 2, "l": "GET /x.js", "k": "b", "c": "evil.test ไม่อยู่ใน <code>script-src<\/code> เบราว์เซอร์จึงไม่โหลดและไม่รัน"}, {"f": 0, "t": 1, "l": "POST /csp-violation-report", "k": "k", "c": "เบราว์เซอร์รายงานการละเมิด เราจึงรู้ว่ามีบั๊ก"}, {"n": 0, "l": "<script nonce=\"r4nd\">init()<\/script> runs", "c": "สคริปต์ที่มี nonce ของเราทำงานตามปกติ"}]</script></div>
 <div class="demo"><header><b>sim: ตัวประเมิน CSP</b><span>แก้ policy แล้วแต่ละการทดสอบจะถูกตรวจทันที</span></header><div class="body">
@@ -152,14 +161,14 @@ app.use(helmet.contentSecurityPolicy({ directives: {
 }, reportOnly: false }));
 <span class="c">// template: &lt;script nonce="&lt;%= nonce %&gt;"&gt;…&lt;/script&gt;</span></pre>
 </div>
-<h2 id="perm">11.4 Permissions-Policy (เดิมชื่อ Feature-Policy)</h2>
+<h2 class="h-fix" id="perm">11.4 Permissions-Policy (เดิมชื่อ Feature-Policy)</h2>
 <p>ปิดฟีเจอร์ของเบราว์เซอร์ที่ไม่ได้ใช้ (กล้อง ไมค์ ตำแหน่ง) โค้ดที่ถูกแทรกจะได้ขอใช้ไม่ได้</p>
 <div class="demo"><header><b>sim: ตัวสร้าง Permissions-Policy</b><span>อนุญาตเฉพาะที่ใช้</span></header><div class="body">
 <div class="tablewrap"><table id="pp-tbl"></table></div>
 <div class="out" id="pp-out" style="margin-top:10px"></div>
 </div></div>
 <div class="rp no">สร้างมาแบบคอมเมนต์ไว้เหมือนกัน ปิดอยู่จนกว่าเราจะเปิด</div>
-<h2 id="cors">11.5 Cross-Origin Resource Sharing (CORS)</h2>
+<h2 class="h-danger" id="cors">11.5 Cross-Origin Resource Sharing (CORS)</h2>
 <p>โดยค่าเริ่มต้น JS บนเว็บหนึ่งอ่าน response ของอีกเว็บไม่ได้ CORS คือวิธีที่ API บอกว่า "เว็บนี้อ่านฉันได้" ถ้าไม่ใช่ request แบบง่าย เบราว์เซอร์จะถามก่อน (<b>preflight</b>)</p>
 <p>CORS ผ่อนความปลอดภัยลง จึงต้องระบุ origin ให้ตรง อย่าสะท้อน origin อะไรก็ได้กลับไปพร้อมอนุญาตคุกกี้ เพราะทุกเว็บจะอ่านข้อมูลผู้ใช้ได้</p>
 <div class="rp no">ค่าเริ่มต้นไม่มี CORS ซึ่งปลอดภัย ถ้าเพิ่ม <code>rack-cors</code> ให้ระบุรายการให้ตรง</div>
@@ -230,13 +239,17 @@ app.use((req, res, next) =&gt; {
 });</pre>
 </div>
 <p>จากนั้นตรวจสอบ: นำเว็บไปผ่าน HTTP Observatory ของ Mozilla หรือ <code>curl -I</code> ใน production</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>นักพัฒนาเปิดใช้ CSP โดยตั้งค่า <code>script-src 'self' 'unsafe-inline'</code> นโยบายนี้ช่วยกันสคริปต์ฝังหน้าเว็บแบบ <code>&lt;script&gt;...&lt;/script&gt;</code> ได้แค่ไหน?</p><div class="opts"><button type="button">กันได้เต็มที่ ตราบใดที่ไม่โหลดไฟล์จากเว็บอื่น</button><button type="button">แทบไม่ช่วยเลย เพราะ <code>'unsafe-inline'</code> อนุญาตให้สคริปต์ที่ถูกฉีดฝังลงในหน้าเว็บรันได้อย่างอิสระ</button><button type="button">กันได้เฉพาะบน production</button><button type="button">กันได้เฉพาะบน HTTP</button></div><p class="explain">อย่าใส่ <code>'unsafe-inline'</code> ให้เปลี่ยนไปใช้ค่าสุ่ม nonce ต่อคำขอ (<code>content_security_policy_nonce_generator</code>) แทน</p></div>
+<div class="quiz" data-a="2"><p>การตั้งค่า CORS แบบไหนที่ทำให้เว็บ <code>evil.test</code> แอบอ่านข้อมูลส่วนตัวของผู้ใช้ที่ล็อกอินอยู่ใน API ของเราได้ทันที?</p><div class="opts"><button type="button">ตั้ง <code>Access-Control-Allow-Origin: *</code> โดยไม่เปิด credentials</button><button type="button">ระบุ <code>Access-Control-Allow-Origin: https://app.example.com</code> ตายตัวพร้อม <code>Allow-Credentials: true</code></button><button type="button">สะท้อนค่า <code>Origin</code> อะไรก็ได้ที่ส่งมา กลับไปพร้อมกับ <code>Access-Control-Allow-Credentials: true</code></button><button type="button">ไม่ส่ง CORS header ใดๆ เลย</button></div><p class="explain">การสะท้อนทุก Origin คู่กับการยอมรับคุกกี้ (Credentials) เท่ากับการปลดล็อกให้ทุกเว็บในโลกอ่านข้อมูลผู้ใช้ของเราได้</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-11-http-security-headers"> ทำเครื่องหมายว่าอ่านหัวข้อ 11 แล้ว</label><div class="pager"><a href="10-redirection-and-files.html">◀ 10 Redirect และไฟล์</a><a href="12-transport-cookies-third-party.html">12 การรับส่งข้อมูล คุกกี้ และสคริปต์บุคคลที่สาม ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/11-http-security-headers.js?v=4c8fa35d50"></script>
 </body>
 </html>

@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="21-logging-and-incident-response">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 21-logging-and-incident-response</b></p>
 <h1>21 · Logging, Alerting and Incident Response</h1>
 <p class="lede">Every defense eventually fails somewhere. What matters is how fast you notice and how well you respond.</p>
+<div class="tldr">Log security events as structured JSON (never raw string interpolation, and never passwords or tokens), wire high-signal spikes to owned alerts, and keep a runbook ready: <b>contain first</b>, preserve logs, rotate secrets, and check 72-hour PDPA/GDPR duties.</div>
 <h2 class="h-fix">21.1 What to log</h2>
 <p>Log security events with <b>who</b>, <b>what</b>, <b>when</b>, <b>from where</b> and <b>result</b>.</p>
 <div class="grid2">
@@ -105,13 +106,17 @@ SecurityLog.event("admin.role_changed", target_id: user.id, from: "member", to: 
 <div class="out" id="ir-out" style="margin-top:10px"></div>
 <div class="row" style="margin-top:8px"><button class="btn" id="ir-reset" type="button">reset drill</button></div>
 </div></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why should you NEVER log the submitted password on a failed login attempt?</p><div class="opts"><button type="button">It makes log files too big</button><button type="button">Users frequently type their real password with a one-character typo (or paste another site's password), exposing secrets to anyone with log access</button><button type="button">bcrypt hashes crash JSON loggers</button><button type="button">Rails crashes if <code>password</code> is logged</button></div><p class="explain">Keep passwords, tokens, session IDs, and card numbers in <code>config.filter_parameters</code> and never log them manually.</p></div>
+<div class="quiz" data-a="0"><p>At 03:00 you confirm an attacker is actively exploiting an IDOR endpoint to download customer records. What do you do FIRST?</p><div class="opts"><button type="button">Contain the bleeding: block the attacker / disable the compromised account or route, preserve logs, and escalate to lead + legal</button><button type="button">Spend 4 hours refactoring every controller in the app before touching production</button><button type="button">Delete the production logs so personal data isn't stored twice</button><button type="button">Wait until Monday's standup to mention it</button></div><p class="explain">Stop active data loss first and preserve forensic logs — remember PDPA/GDPR's 72-hour breach-notification clock.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-21-logging-and-incident-response"> mark section 21 as read</label><div class="pager"><a href="20-insecure-design.html">◀ 20 Insecure Design and Business Logic</a><a href="22-additional-resources.html">22 Additional Resources ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/21-logging-and-incident-response.js?v=153df5d3e9"></script>
 </body>
 </html>

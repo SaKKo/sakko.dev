@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=45734ccf2b">
-<script src="assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="assets/site.css?v=011d9e8f6d">
+<script src="assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="20-insecure-design">
 <div class="win">
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 20-insecure-design</b></p>
 <h1>20 · Insecure Design and Business Logic</h1>
 <p class="lede">Some bugs aren't coding mistakes. The code does exactly what the spec said, but nobody asked "what would an attacker do?". No scanner finds these.</p>
+<div class="tldr">Scanners can't catch flawed business logic. Never trust prices, quantities or step order from the browser, threat-model features before coding, and prevent race-condition double-spends with row locks, atomic <code>UPDATE … WHERE</code>, or unique indexes.</div>
 <h2 class="h-danger">20.1 Design flaws vs implementation bugs</h2>
 <p>The design itself is unsafe, even if the code is perfect:</p>
 <ul>
@@ -113,13 +114,17 @@ add_check_constraint :order_items, "qty BETWEEN 1 AND 10", name: "qty_range"
 <span class="c"># never take prices from the request</span>
 item.price = Product.find_by!(sku: line[:sku]).price</pre>
 </div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why doesn't <code>validates :code, uniqueness: true</code> on a model stop two parallel requests from redeeming the same single-use coupon?</p><div class="opts"><button type="button">Active Record validations don't run on <code>save!</code></button><button type="button">PostgreSQL ignores Rails validations</button><button type="button">Both threads run <code>SELECT</code> at the same millisecond, both see 0 existing rows, and both <code>INSERT</code> before either commits (TOCTOU race)</button><button type="button">Uniqueness only checks lowercase strings</button></div><p class="explain">Enforce uniqueness and single-use claims atomically in the database: a unique index, <code>with_lock</code>, or <code>Coupon.where(id:, used: false).update_all(used: true)</code>.</p></div>
+<div class="quiz" data-a="1"><p>A mobile app sends <code>POST /orders { items: [{ sku: "PRO", qty: 1, unit_price: 9.99 }] }</code>. How should the backend calculate the order total?</p><div class="opts"><button type="button">Multiply <code>qty * unit_price</code> after checking <code>unit_price &gt; 0</code></button><button type="button">Ignore <code>unit_price</code> from the client completely, validate <code>qty</code> is a positive integer within limits, and look up the price of <code>sku</code> on the server</button><button type="button">Encrypt the JSON payload in the mobile app</button><button type="button">Sign the price in localStorage</button></div><p class="explain">Clients are untrusted; business rules (prices, discounts, state transitions, quotas) live strictly on the server.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-20-insecure-design"> mark section 20 as read</label><div class="pager"><a href="19-misconfiguration-and-errors.html">◀ 19 Misconfiguration and Error Handling</a><a href="21-logging-and-incident-response.html">21 Logging, Alerting and Incident Response ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=534952a2d5"></script>
+<script src="assets/site.js?v=5f3647236f"></script>
 <script src="assets/pages/20-insecure-design.js?v=0c4205ad91"></script>
 </body>
 </html>

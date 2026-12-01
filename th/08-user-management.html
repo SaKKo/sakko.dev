@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>08 User Management · Web Security</title>
+<title>08 · การจัดการผู้ใช้ · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="08-user-management">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 08-user-management</b></p>
 <h1>08 · การจัดการผู้ใช้</h1>
 <p class="lede">บัญชีผู้ใช้ดึงดูดการโจมตีง่ายๆ: เดารหัสผ่าน เปลี่ยนอีเมลคนอื่น แก้ ID ใน URL และการรั่วแบบไม่รู้ตัวอีกสองแบบ: log กับ regex</p>
+<div class="tldr">จำกัดจำนวนครั้งล็อกอินทั้งต่อ IP และต่อบัญชี ถามรหัสผ่านปัจจุบันก่อนแก้รหัสผ่านหรืออีเมล กรองข้อมูลลับออกจาก log ใช้ <code>\A…\z</code> กับ regex ใน Ruby และค้นหาข้อมูลผ่านผู้ใช้ปัจจุบันเสมอเพื่อกัน IDOR</div>
 <div class="rp partial">generator และ Devise ดูแลพื้นฐานให้ Devise ล็อกบัญชีได้ด้วย (<code>:lockable</code>) แต่ไม่มีตัวไหนเพิ่ม MFA ให้</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#brute">การ brute force บัญชี</a></li><li><a href="#hijack">การยึดบัญชี</a></li><li><a href="#captcha">CAPTCHA</a></li><li><a href="#logging">การบันทึก log</a></li><li><a href="#regex">Regular expression</a></li><li><a href="#priv">การยกระดับสิทธิ์</a></li></ol></div>
@@ -123,7 +124,7 @@ app.post("/login", loginLimiter, loginHandler);
 <div class="log" id="ah-log" style="margin-top:10px"></div>
 </div></div>
 <div class="rp partial">Devise ขอรหัสปัจจุบันให้แล้ว ถ้าเป็นโค้ดตั้งค่าที่เราเขียนเอง ให้เช็ก <code>user.authenticate(params[:current_password])</code></div>
-<h2 id="captcha">8.3 CAPTCHA</h2>
+<h2 class="h-fix" id="captcha">8.3 CAPTCHA</h2>
 <p>มีสองแบบ:</p>
 <ul>
 <li><b>แบบที่เห็น</b> (reCAPTCHA, Turnstile): ให้คนพิสูจน์ตัว ได้ผล แต่น่ารำคาญ</li>
@@ -149,7 +150,7 @@ app.post("/login", loginLimiter, loginHandler);
 </div>
 <div class="out" id="hp-out" style="margin-top:10px"></div>
 </div></div>
-<h2 id="logging">8.4 การบันทึก log</h2>
+<h2 class="h-fix" id="logging">8.4 การบันทึก log</h2>
 <p>เฟรมเวิร์ก log พารามิเตอร์ของ request ทำให้รหัสผ่านและเลขบัตรไปอยู่ในไฟล์ log แบบอ่านออก ซึ่งถูกแชร์และเก็บไว้หลายเดือน</p>
 <p>ปิดบังพารามิเตอร์ที่ละเอียดอ่อนก่อนถูกบันทึก</p>
 <div class="demo"><header><b>sim: ตัวกรอง request log</b><span>แก้รายการตัวกรอง</span></header><div class="body">
@@ -221,13 +222,17 @@ const p = await db.query(
 if (!p.rows.length) return res.sendStatus(404);</pre>
 </div>
 <div class="rp no">ไม่มี authorization ในตัว ให้ค้นผ่าน <code>current_user</code> หรือใช้ Pundit ดูเพิ่มที่หัวข้อ 09</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ใน Ruby นักพัฒนาตรวจชื่อผู้ใช้ด้วย regex <code>/^[a-z0-9_]+$/</code> ถ้ามีคนส่งค่า <code>"alice\n&lt;script&gt;alert(1)&lt;/script&gt;"</code> เข้ามาจะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">ไม่ผ่าน เพราะมีเครื่องหมาย <code>&lt;</code></button><button type="button">ผ่านเฉยเลย! เพราะใน Ruby <code>^</code> และ <code>$</code> เช็กแค่ต้น/ท้ายของบรรทัดใดบรรทัดหนึ่ง ต้องใช้ <code>\A</code> และ <code>\z</code> เท่านั้น</button><button type="button">เกิด <code>RegexpError</code> ทันที</button><button type="button">บรรทัดที่สองถูกลบทิ้งอัตโนมัติ</button></div><p class="explain">ในภาษา Ruby ต้องใช้ <code>\A</code> และ <code>\z</code> เสมอเมื่อต้องการตรวจข้อความตั้งแต่ต้นจนจบทั้งสตริง</p></div>
+<div class="quiz" data-a="2"><p>ทำไมการจำกัดจำนวนครั้งต่อ IP เพียงอย่างเดียว (เช่น 10 ครั้งใน 3 นาทีต่อ IP) ถึงยังหยุดการเดารหัสผ่านจาก Botnet ไม่ได้?</p><div class="opts"><button type="button">เพราะหลัง Load Balancer อ่านค่า IP ไม่ได้</button><button type="button">เพราะทำให้ผู้ใช้ทั่วไปช้าลง</button><button type="button">เพราะ Botnet ที่มี 20,000 IP สามารถลองรหัสผ่านกับบัญชีเดียวได้ 20,000 ครั้ง โดยแต่ละ IP ยิงมาแค่ครั้งเดียว</button><button type="button">เพราะคำขอแบบ POST ไม่ถูกนับ</button></div><p class="explain">ต้องจำกัดควบคู่กันทั้งต่อ IP และต่อชื่อบัญชีผู้ใช้ (เช่น ใช้ Rack::Attack นับตามอีเมล/username) ร่วมกับการเปิด MFA</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-08-user-management"> ทำเครื่องหมายว่าอ่านหัวข้อ 08 แล้ว</label><div class="pager"><a href="07-csrf.html">◀ 07 Cross-Site Request Forgery</a><a href="09-mass-assignment-and-authorization.html">09 Mass Assignment และ Authorization ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/08-user-management.js?v=f8b4b2df6d"></script>
 </body>
 </html>

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>04 XSS and Other Injection · Web Security</title>
+<title>04 · XSS and Other Injection · คู่มือความปลอดภัยเว็บ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=45734ccf2b">
-<script src="../assets/consent.js?v=9320b4a322"></script>
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="04-xss-and-other-injection">
 <div class="win">
@@ -22,7 +22,7 @@
     <span class="langsw" role="group" aria-label="Code examples language"><span class="d">โค้ด:</span><button type="button" data-l="rails">rails</button><button type="button" data-l="node">node</button></span></div>
   <nav class="top" aria-label="Sections"><a href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน">~/</a>
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
-<a class="trk" href="../s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
@@ -60,6 +60,7 @@
 <p class="prompt">guest@websec ~ % <b>man 04-xss-and-other-injection</b></p>
 <h1>04 · XSS and Other Injection</h1>
 <p class="lede">หัวข้อ 02 พูดถึง SQL ไปแล้ว บั๊กแบบเดียวกันเกิดได้ทุกที่ที่ข้อมูลถูกรันเป็นโค้ด: HTML และ JavaScript (XSS), CSS, Markdown, คำสั่ง shell และ HTTP header ทางแก้ขึ้นกับว่าข้อมูลไปตกอยู่ที่ไหนเสมอ</p>
+<div class="tldr">Escape ข้อมูลขาออกให้ตรงกับบริบทที่นำไปวางเสมอ ห้ามใช้ <code>raw</code> หรือ <code>html_safe</code> กับข้อความจากผู้ใช้ ตรวจลิงก์ให้ขึ้นต้นด้วย <code>http(s)://</code> และส่งอาร์กิวเมนต์คำสั่ง Shell เป็นอาเรย์แทนการต่อสตริง</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#lists">Allowlist เทียบกับ blocklist</a></li><li><a href="#xss">Cross-site scripting (XSS)</a></li><li><a href="#css">CSS injection</a></li><li><a href="#markup">Markup injection (Markdown, Textile…)</a></li><li><a href="#ajax">Injection ผ่าน Ajax / API response</a></li><li><a href="#cmd">Command-line injection</a></li><li><a href="#header">Header injection</a></li></ol></div>
 <h2 class="h-fix" id="lists">4.1 Allowlist เทียบกับ blocklist</h2>
@@ -136,6 +137,13 @@ div.innerHTML = DOMPurify.sanitize(userHtml,
 <span class="c">// server templates (EJS): &lt;%= x %&gt; escapes, &lt;%- x %&gt; does NOT</span></pre>
 </div>
 <div class="rp partial"><code>&lt;%= %&gt;</code> escape ให้ ระวัง <code>raw</code>, <code>html_safe</code> และ <code>&lt;%==</code> ส่วน <code>link_to</code> ไม่บล็อก URL แบบ <code>javascript:</code> และ Rails ป้องกัน JS ที่เราเขียนเองไม่ได้ ลอง grep หา <code>html_safe</code> กับ <code>innerHTML</code></div>
+<div class="tablewrap"><table><thead><tr><th>ตำแหน่งที่นำข้อมูลผู้ใช้ไปวาง</th><th>วิธีที่ปลอดภัย</th><th>กับดักที่พบบ่อย</th></tr></thead><tbody>
+<tr><td>ข้อความใน HTML ปกติ</td><td><code>&lt;%= text %&gt;</code> / <code>el.textContent = text</code></td><td><code>raw</code>, <code>html_safe</code>, <code>&lt;%==</code>, <code>innerHTML</code></td></tr>
+<tr><td>ค่าใน HTML attribute</td><td>ใส่เครื่องหมายคำพูดเสมอ: <code>title="&lt;%= text %&gt;"</code></td><td>ไม่ใส่เครื่องหมายคำพูด: <code>title=&lt;%= text %&gt;</code></td></tr>
+<tr><td>URL ในลิงก์หรือรูป (<code>href</code>, <code>src</code>)</td><td>ตรวจให้ขึ้นต้นด้วย <code>Ahttps?://</code> ก่อนแสดงผล</td><td><code>link_to "site", user.url</code> ยอมให้รัน <code>javascript:alert(1)</code> ได้</td></tr>
+<tr><td>ส่งค่าให้ JavaScript อ่าน</td><td>ฝากไว้ใน <code>data-*</code> attribute แล้วอ่านด้วย <code>dataset</code></td><td>แทรกค่าลงในแท็ก <code>&lt;script&gt;</code> หรือ <code>onclick="..."</code> ตรงๆ</td></tr>
+<tr><td>ข้อความที่มีแท็ก HTML (Rich text)</td><td>ใช้ <code>sanitize</code> แบบระบุแท็กที่อนุญาต หรือ DOMPurify</td><td>เขียน regex ลบแท็ก <code>&lt;script&gt;</code> เอง</td></tr>
+</tbody></table></div>
 <h3>กลเม็ดการพรางและการ encode</h3>
 <p>เบราว์เซอร์ใจกว้างมาก: ถอด entity ไม่สนตัวพิมพ์ รัน handler ได้บนแท็กหลายสิบแบบ ตัวกรองสตริงจึงพลาดเสมอ sanitizer จริงจะ parse HTML ก่อน</p>
 <h3>การ encode output ขึ้นกับบริบท</h3>
@@ -317,13 +325,17 @@ app.use((req, res, next) =&gt; ALLOWED.has(req.hostname) ? next() : res.sendStat
 const resetUrl = new URL(`/reset?token=${token}`, process.env.APP_BASE_URL);</pre>
 </div>
 <div class="rp partial"><code>config.hosts</code> เปิดแค่ใน development ให้ตั้งใน <code>production.rb</code> พร้อม <code>action_mailer.default_url_options</code></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>หน้าโปรไฟล์ใช้ <code>&lt;%= link_to "Website", @user.website %&gt;</code> ทั้งที่เปิด ERB auto-escape ไว้แล้ว ทำไมยังเกิด XSS ได้?</p><div class="opts"><button type="button">เพราะ <code>link_to</code> ปิดการ escape ทั้งหมด</button><button type="button">เพราะเครื่องหมายคำพูดใน URL ไม่ถูกแปลง</button><button type="button">เพราะ URL แบบ <code>javascript:fetch(...)</code> ไม่ได้ใช้แท็ก HTML เลย การ escape จึงไม่ช่วย และโค้ดจะรันทันทีที่มีคนคลิก</button><button type="button">เพราะ ERB กันเฉพาะแท็ก <code>&lt;script&gt;</code></button></div><p class="explain">การแปลงอักขระ HTML ไม่ได้บล็อก scheme อันตราย ต้องตรวจให้ URL ขึ้นต้นด้วย <code>\Ahttps?://</code> ก่อนนำไปสร้างลิงก์เสมอ</p></div>
+<div class="quiz" data-a="1"><p>ต้องสั่งรันโปรแกรมแปลงรูปกับไฟล์ที่ผู้ใช้อัปโหลด โค้ด Ruby ข้อไหนปลอดภัยจาก Command Injection?</p><div class="opts"><button type="button"><code>system("convert #{filename} -resize 200x200 out.png")</code></button><button type="button"><code>system("convert", filename, "-resize", "200x200", "out.png")</code></button><button type="button"><code>`convert '#{filename}' -resize 200x200 out.png`</code></button><button type="button"><code>Open3.capture2("convert " + filename)</code></button></div><p class="explain">การส่งอาร์กิวเมนต์แยกแต่ละตัวให้ <code>system</code> จะเรียกโปรแกรมตรงๆ โดยไม่ผ่าน Shell ทำให้สัญลักษณ์อย่าง <code>;</code>, <code>|</code> หรือ <code>$()</code> ไม่มีผลเป็นคำสั่ง</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-04-xss-and-other-injection"> ทำเครื่องหมายว่าอ่านหัวข้อ 04 แล้ว</label><div class="pager"><a href="03-unsafe-query-generation.html">◀ 03 การสร้าง query ที่ไม่ปลอดภัย</a><a href="05-authentication.html">05 การยืนยันตัวตน ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=534952a2d5"></script>
+<script src="../assets/site.js?v=5f3647236f"></script>
 <script src="../assets/pages/04-xss-and-other-injection.js?v=4ff1234583"></script>
 </body>
 </html>

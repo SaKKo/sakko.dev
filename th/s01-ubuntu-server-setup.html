@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตั้งค่า Ubuntu Server · คู่มือเซิร์ฟเวอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+<link rel="stylesheet" href="../assets/server.css?v=3b25c542cb">
+</head>
+<body data-slug="s01-ubuntu-server-setup">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/s01-ubuntu-server-setup/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../s01-ubuntu-server-setup.html" data-setlang="en">EN</a><a href="s01-ubuntu-server-setup.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#server" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk on" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<span class="grp">| ตั้งค่า:</span>
+<a href="s01-ubuntu-server-setup.html" aria-current="page" title="ตั้งค่า Ubuntu Server">s01·ubuntu-server</a>
+<a href="s02-ubuntu-server-folders.html" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a></nav></header>
+  <main class="sv-main">
+<div class="sv">
+  <div class="sv-left">
+  <div class="sv-stage">
+    <div class="sv-term">
+      <header><span class="dots"><i></i><i></i><i></i></span><b id="sv-title">ssh</b><span class="where" id="sv-where"></span></header>
+      <div class="sv-scr" id="sv-scr" aria-live="off"></div>
+    </div>
+    <div class="sv-ctl">
+      <button type="button" class="btn on" id="sv-play" title="เล่น / หยุดชั่วคราว (space)">▶ เล่น</button>
+      <button type="button" class="btn" id="sv-skip" title="แสดงผลลัพธ์ของหัวข้อนี้ทันที">⏭ ข้ามแอนิเมชัน</button>
+      <button type="button" class="btn" id="sv-speed" title="ความเร็วในการพิมพ์">ความเร็ว 1×</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="sv-right">
+  <div class="sv-intro">
+  <p class="prompt">guest@websec ~ % <b>man s01-ubuntu-server-setup</b></p>
+  <h1>ตั้งค่า Ubuntu Server</h1>
+  <p class="lede">เปลี่ยนเซิร์ฟเวอร์ Ubuntu 24.04 เครื่องใหม่ให้ปลอดภัยพร้อมใช้งาน: ล็อกอินด้วย key, ปิดการใช้ root, เปิดไฟร์วอลล์ และติดตั้ง Docker, Node, Ruby และ Python เลือกหัวข้อด้านล่าง หรือกด ▶ เล่น เพื่อรันดูทีละขั้น</p>
+  <div class="tldr">อัปเดตแพ็กเกจก่อนเป็นอันดับแรก สร้างผู้ใช้ทั่วไปที่มีสิทธิ์ <code>sudo</code> พร้อมผูก SSH key แบบ Ed25519 ทดสอบล็อกอินใน<b>แท็บเทอร์มินัลที่สอง</b>ก่อนปิด root และการล็อกอินด้วยรหัสผ่าน เปิด OpenSSH <i>ก่อน</i>สั่งเปิด <code>ufw</code> และผูกฐานข้อมูลใน Docker ไว้ที่ <code>127.0.0.1</code> เพื่อไม่ให้ข้ามไฟร์วอลล์ออกไปได้</div>
+  <div class="sv-setup">
+    <span class="d">เซิร์ฟเวอร์ของฉันเริ่มต้นด้วย:</span>
+    <div class="sv-seg" role="group" aria-label="จุดเริ่มต้น" id="sv-mode">
+      <button type="button" data-m="pw">root + รหัสผ่าน</button>
+      <button type="button" data-m="key">root + SSH key</button>
+      <button type="button" data-m="cloud">ผู้ใช้ ubuntu + key (บน cloud)</button>
+    </div>
+  </div>
+  <details class="sv-vals">
+    <summary>⚙ ใช้ค่าของฉันเองในคำสั่ง</summary>
+    <div class="grid">
+      <label>IP ของเซิร์ฟเวอร์<input data-v="IP" autocomplete="off" spellcheck="false"></label>
+      <label>ชื่อผู้ใช้ sudo<input data-v="USER" autocomplete="off" spellcheck="false"></label>
+      <label>hostname ของเซิร์ฟเวอร์<input data-v="HOST" autocomplete="off" spellcheck="false"></label>
+      <label>ไฟล์ key จากผู้ให้บริการ<input data-v="KEY" autocomplete="off" spellcheck="false"></label>
+      <label class="wide">public key ของคุณ (เนื้อหาใน ~/.ssh/id_ed25519.pub)<input data-v="PUB" autocomplete="off" spellcheck="false"></label>
+    </div>
+  </details>
+  </div>
+
+  <div class="sv-panes">
+    <nav class="sv-topics" id="sv-topics" aria-label="หัวข้อ"></nav>
+    <section class="sv-explain" id="sv-explain-box" aria-live="polite">
+      <div id="sv-explain"></div>
+    </section>
+    <section>
+      <h2 class="h-ref">คำสั่ง</h2>
+      <ul class="sv-hist" id="sv-hist"></ul>
+    </section>
+
+<h2 class="h-alert">ถ้าเผลอล็อกตัวเองเข้าเซิร์ฟเวอร์ไม่ได้</h2>
+<div class="warn">เปิด <b>web console</b> บนหน้าเว็บของผู้ให้บริการ (ใช้งานได้แม้ไม่มี SSH) ล็อกอินด้วยรหัสผ่านของผู้ใช้ แล้วสั่งยกเลิก: <code>sudo ufw disable</code> หรือ <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code></div>
+
+<h2 class="h-ref">สรุปคำสั่ง</h2>
+<div class="tablewrap"><table><thead><tr><th>ขั้นตอน</th><th>คำสั่ง</th></tr></thead><tbody>
+<tr><td>เชื่อมต่อ</td><td><code>ssh -i key.pem user@IP</code> (ไฟล์ key ต้องตั้งสิทธิ์ <code>chmod 600</code>)</td></tr>
+<tr><td>อัปเดตแพ็กเกจ</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td></tr>
+<tr><td>สร้างผู้ใช้ sudo</td><td><code>adduser ubuntu &amp;&amp; usermod -aG sudo ubuntu</code></td></tr>
+<tr><td>สลับผู้ใช้</td><td><code>su - ubuntu</code> · กลับไปเป็น root: <code>exit</code> · เปิด root shell: <code>sudo -i</code></td></tr>
+<tr><td>เพิ่ม SSH key</td><td><code>~/.ssh</code> = 700, <code>~/.ssh/authorized_keys</code> = 600, หนึ่ง key ต่อบรรทัด ต่อท้ายด้วย <code>&gt;&gt;</code></td></tr>
+<tr><td>ล็อกค่า sshd</td><td><code>/etc/ssh/sshd_config.d/00-hardening.conf</code> → <code>sudo sshd -t</code> → <code>sudo systemctl restart ssh</code></td></tr>
+<tr><td>ปิดรหัสผ่าน sudo</td><td><code>/etc/sudoers.d/90-ubuntu</code> ใส่ <code>ubuntu ALL=(ALL) NOPASSWD:ALL</code> แล้วตรวจด้วย <code>sudo visudo -c</code></td></tr>
+<tr><td>ไฟร์วอลล์</td><td><code>sudo ufw allow OpenSSH</code> <b>ก่อนเสมอ</b> ตามด้วย <code>80/tcp</code>, <code>443/tcp</code> แล้วค่อย <code>sudo ufw enable</code></td></tr>
+<tr><td>จัดการกฎไฟร์วอลล์</td><td><code>ufw status numbered</code> · <code>ufw delete N</code> · <code>ufw allow from IP to any port P proto tcp</code></td></tr>
+<tr><td>docker</td><td><code>curl -fsSL https://get.docker.com | sudo sh</code> · <code>sudo usermod -aG docker $USER</code> · เปิด port แบบ <code>-p 127.0.0.1:P:P</code></td></tr>
+<tr><td>node</td><td><code>nvm install --lts</code> · <code>nvm use 22</code> · <code>nvm alias default 22</code></td></tr>
+<tr><td>ruby</td><td><code>rvm install 3.4</code> · <code>rvm use 3.4 --default</code> · <code>rvm list</code></td></tr>
+<tr><td>python</td><td><code>pyenv install 3.13</code> · <code>pyenv global 3.13</code> · <code>pyenv local 3.12</code> (เฉพาะโฟลเดอร์)</td></tr>
+</tbody></table></div>
+
+<label class="readmark"><input type="checkbox" id="read-s01-ubuntu-server-setup"> ทำเครื่องหมายว่าอ่านบท s01 แล้ว</label><div class="pager"><a href="index.html#server">◀ ~/ หน้าแรก</a><a href="s02-ubuntu-server-folders.html">s02 โครงสร้างโฟลเดอร์ Ubuntu Server ▶</a></div>
+  </div>
+  </div>
+</div>
+  </main>
+  <footer class="site">คำสั่งอ้างอิงตามเอกสารทางการของ <a href="https://ubuntu.com/server/docs">Ubuntu Server</a>, <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>, <a href="https://github.com/nvm-sh/nvm">nvm</a>, <a href="https://rvm.io/rvm/install">RVM</a> และ <a href="https://github.com/pyenv/pyenv">pyenv</a> ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างประกอบการเรียนรู้ เลขเวอร์ชันจริงบนเซิร์ฟเวอร์ของคุณจะใหม่กว่านี้</footer>
+</div>
+<script src="../assets/site.js?v=5f3647236f"></script>
+<script>
+(() => {
+// ---------- data ----------
+// line: p = prompt (L laptop, R admin on server: root or the cloud user, U sudo user), c = command, o = output,
+// n = note, tab = divider shown before the line, only / not = starting modes it applies to.
+// {TOKENS} are replaced with the reader's values.
+const WELCOME = `Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.8.0-87-generic x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+  System load:  0.08              Processes:             112
+  Usage of /:   6.1% of 24.05GB   Users logged in:       0
+  Memory usage: 9%                IPv4 address for eth0: {IP}
+  Swap usage:   0%
+
+Last login: Wed Nov 18 09:12:44 2026 from 198.51.100.7`;
+const WELCOME_SHORT = "Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.8.0-87-generic x86_64)\n...";
+const HOSTKEY = `The authenticity of host '{IP} ({IP})' can't be established.
+ED25519 key fingerprint is SHA256:q7Lc0XrZb2m9V4yK1Jf8sTn3dWpA6hE5uGxR0iOaZkM.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '{IP}' (ED25519) to the list of known hosts.`;
+const CLOUD_PUB = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHc2fJ0LpQ8xVb7mN4kR1sT6yW9zA3dE5gH2jK8lP0qU my-cloud-key";
+
+const STEPS = [
+{ id: "1.1", g: "connect", k: "ล็อกอิน", t: "SSH เข้าด้วย root + รหัสผ่าน", only: ["pw"],
+  x: `<p>ล็อกอินด้วย IP และรหัสผ่าน root ที่ผู้ให้บริการส่งมา ตอบ <code>yes</code> เพื่อเชื่อถือ host key ในการเชื่อมต่อครั้งแรก</p>
+<div class="note">การล็อกอินด้วยรหัสผ่านใช้แค่วันนี้เท่านั้น เราจะปิดมันในหัวข้อ <b>ปิด root login</b></div>`,
+  L: [
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "ssh root@{IP}", o: HOSTKEY + "\nroot@{IP}'s password: \n" + WELCOME, n: "ตอนพิมพ์รหัสผ่านหน้าจอจะไม่แสดงตัวอักษรใดๆ เป็นเรื่องปกติ" },
+    { p: "R", c: "whoami && hostname", o: "root\n{HOST}", n: "เช็กเสมอว่าเราเป็นผู้ใช้ไหนและอยู่บนเครื่องอะไรก่อนรันคำสั่งดูแลระบบ" }
+  ] },
+{ id: "1.2", g: "connect", k: "ล็อกอิน", t: "SSH เข้าด้วยไฟล์ key ที่ได้รับมา", only: ["key", "cloud"],
+  x: `<p>ล็อกอินด้วยไฟล์ key ที่ผู้ให้บริการให้มา ในชื่อ <code>root</code> หรือ <code>ubuntu</code> (บน cloud ส่วนใหญ่) ทั้งนี้ ssh จะปฏิเสธไฟล์ key ที่คนอื่นอ่านได้ จึงต้องสั่ง <code>chmod 600</code> ก่อน</p>`,
+  L: [
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "ssh -i {KEY} {LOGIN}@{IP}", o: `@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for '{KEY}' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "{KEY}": bad permissions
+{LOGIN}@{IP}: Permission denied (publickey).`, n: "0644 แปลว่าใครๆ บนโน้ตบุ๊กก็อ่านไฟล์ key นี้ได้ ssh จึงไม่ยอมใช้" },
+    { p: "L", c: "chmod 600 {KEY}", o: "", n: "600 แปลว่ามีแค่คุณคนเดียวที่อ่านและเขียนไฟล์นี้ได้" },
+    { p: "L", c: "ssh -i {KEY} {LOGIN}@{IP}", o: HOSTKEY + "\n" + WELCOME, n: "พิมพ์ <code>yes</code> เพื่อเชื่อถือ host key ในครั้งแรก" },
+    { p: "R", c: "whoami && hostname", o: "{LOGIN}\n{HOST}", n: "เช็กว่าเราเป็นผู้ใช้ไหนและอยู่บนเครื่องอะไร" }
+  ] },
+{ id: "1.3", g: "connect", k: "อัปเดต", t: "อัปเดตแพ็กเกจก่อนเป็นอันดับแรก",
+  x: `<p>image ของเซิร์ฟเวอร์มักสร้างไว้หลายสัปดาห์แล้ว ควรติดตั้งแพตช์ความปลอดภัยก่อน และรีบูตเครื่องหากมี kernel ตัวใหม่ถูกติดตั้ง</p>`,
+  L: [
+    { p: "R", c: "{S}apt update", o: `Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease
+Get:2 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+Get:3 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1,402 kB]
+Fetched 1,912 kB in 2s (956 kB/s)
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+37 packages can be upgraded. Run 'apt list --upgradable' to see them.`, n: "ดึงรายการแพ็กเกจล่าสุด ยังไม่ได้ติดตั้งอะไร" },
+    { p: "R", c: "{S}apt upgrade -y", o: `Reading package lists... Done
+Building dependency tree... Done
+Calculating upgrade... Done
+The following NEW packages will be installed:
+  linux-image-6.8.0-88-generic linux-modules-6.8.0-88-generic
+The following packages will be upgraded:
+  curl libcurl4t64 libssl3t64 linux-generic openssh-client openssh-server
+  openssh-sftp-server openssl sudo systemd ...
+37 upgraded, 2 newly installed, 0 to remove and 0 not upgraded.
+...
+Setting up openssh-server (1:9.6p1-3ubuntu13.14) ...
+Setting up linux-image-6.8.0-88-generic (6.8.0-88.89) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.6) ...`, n: "<code>-y</code> คือตอบตกลง (yes) ให้คำถามยืนยันโดยอัตโนมัติ" },
+    { p: "R", c: "ls /var/run/reboot-required 2>/dev/null && {S}reboot", o: "/var/run/reboot-required\nConnection to {IP} closed by remote host.", n: "รีบูตเฉพาะเมื่อมีไฟล์นี้อยู่ รอประมาณ 30 วินาทีให้เครื่องกลับมา" },
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "{SSH}", o: WELCOME_SHORT, n: "เชื่อมต่อกลับเข้าไปใหม่ด้วยวิธีเดิม" }
+  ] },
+{ id: "2", g: "user", k: "ผู้ใช้ sudo", t: "สร้างผู้ใช้ที่มีสิทธิ์ sudo", not: ["cloud"],
+  x: `<p>อย่าทำงานในฐานะ root ให้สร้างผู้ใช้ทั่วไปพร้อมรหัสผ่านที่คาดเดายาก แล้วเพิ่มเข้ากลุ่ม <code>sudo</code></p>`,
+  L: [
+    { p: "R", c: "adduser {USER}", o: `info: Adding user \`{USER}' ...
+info: Selecting UID/GID from range 1000 to 59999 ...
+info: Adding new group \`{USER}' (1000) ...
+info: Adding new user \`{USER}' (1000) with group \`{USER} (1000)' ...
+info: Creating home directory \`/home/{USER}' ...
+info: Copying files from \`/etc/skel' ...
+New password:
+Retype new password:
+passwd: password updated successfully
+Changing the user information for {USER}
+Enter the new value, or press ENTER for the default
+	Full Name []:
+	Room Number []:
+	Work Phone []:
+	Home Phone []:
+	Other []:
+Is the information correct? [Y/n] y
+info: Adding new user \`{USER}' to supplemental / extra groups \`users' ...
+info: Adding user \`{USER}' to group \`users' ...`, n: "กด Enter ข้ามคำถาม Full Name, Room Number… ไปได้เลย" },
+    { p: "R", c: "usermod -aG sudo {USER}", o: "", n: "<code>-aG</code> คือเพิ่มเข้ากลุ่มต่อท้ายของเดิม ถ้าลืม <code>-a</code> ผู้ใช้จะหลุดออกจากกลุ่มอื่นทั้งหมด" },
+    { p: "R", c: "groups {USER}", o: "{USER} : {USER} sudo users", n: "มี <code>sudo</code> อยู่ในรายชื่อ แปลว่าเรียบร้อย" }
+  ] },
+{ id: "3", g: "user", k: "สลับผู้ใช้", t: "สลับจาก root ไปเป็นผู้ใช้ sudo",
+  x: `<p><code>su - {USER}</code> จะสลับไปเป็นผู้ใช้นั้น (สัญลักษณ์ prompt เปลี่ยนจาก <code>#</code> เป็น <code>$</code>) ต่อจากนี้ให้เติม <code>sudo</code> หน้าคำสั่งที่ต้องใช้สิทธิ์ดูแลระบบ</p>`,
+  xcloud: `<p>คุณล็อกอินเป็น <code>{USER}</code> อยู่แล้ว และ cloud image ตั้งค่า sudo แบบไม่ถามรหัสผ่านไว้ให้แล้ว แค่ทดสอบดูว่าใช้งานได้</p>`,
+  L: [
+    { p: "R", c: "su - {USER}", o: "", n: "root สลับไปเป็นคนอื่นได้โดยไม่ต้องใส่รหัสผ่าน", not: ["cloud"] },
+    { p: "U", c: "whoami && pwd", o: "{USER}\n/home/{USER}", n: "ตอนนี้คุณเป็นผู้ใช้ใหม่ และอยู่ในโฟลเดอร์ home ของผู้ใช้นั้นแล้ว" },
+    { p: "U", c: "sudo whoami", o: "[sudo] password for {USER}: \nroot", n: "ถามรหัสผ่านที่คุณตั้งไว้ในหัวข้อ <b>ผู้ใช้ sudo</b> จากนั้น sudo จะจำสิทธิ์ไว้ให้ 15 นาที", not: ["cloud"] },
+    { p: "U", c: "sudo whoami", o: "root", n: "ไม่ถามรหัสผ่าน เพราะ cloud image ตั้งค่า sudo แบบไม่ต้องใช้รหัสไว้ให้แล้ว", only: ["cloud"] }
+  ] },
+{ id: "4", g: "user", k: "SSH key", t: "เพิ่ม SSH key ของคุณลงใน /home/{USER}/.ssh/authorized_keys",
+  x: `<p>คัดลอก <b>public</b> key (<code>.pub</code>) จากโน้ตบุ๊กของคุณไปใส่ใน <code>~/.ssh/authorized_keys</code> บนเซิร์ฟเวอร์ ตั้งสิทธิ์โฟลเดอร์เป็น <code>700</code> และไฟล์เป็น <code>600</code> ไม่อย่างนั้น sshd จะไม่ยอมอ่านไฟล์นี้</p>
+<div class="warn">ทดสอบล็อกอินในแท็บ<b>ใหม่</b> เปิดแท็บเก่าค้างไว้จนกว่าจะเข้าได้สำเร็จ</div>`,
+  L: [
+    { tab: "โน้ตบุ๊กของคุณ · แท็บใหม่", p: "L", c: "ssh-keygen -t ed25519 -C \"you@laptop\"", o: `Generating public/private ed25519 key pair.
+Enter file in which to save the key (/Users/you/.ssh/id_ed25519):
+Enter passphrase for "/Users/you/.ssh/id_ed25519" (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in /Users/you/.ssh/id_ed25519
+Your public key has been saved in /Users/you/.ssh/id_ed25519.pub
+The key fingerprint is:
+SHA256:3vYdLk0T8bq1uWm7ZxH2cR5nPa9sJe4fGi6oKtB0lQw you@laptop`, n: "ข้ามคำสั่งนี้ได้ถ้ามีไฟล์ <code>~/.ssh/id_ed25519</code> อยู่แล้ว แนะนำให้ตั้ง passphrase ด้วย โดย ssh-agent / macOS Keychain จะช่วยจำให้" },
+    { p: "L", c: "cat ~/.ssh/id_ed25519.pub", o: "{PUB}", n: "คัดลอกทั้งบรรทัดนี้ ส่งต่อได้เฉพาะไฟล์ที่ลงท้ายด้วย <code>.pub</code> เท่านั้น" },
+    { tab: "กลับมาที่แท็บเซิร์ฟเวอร์", p: "U", c: "mkdir -p ~/.ssh && chmod 700 ~/.ssh", o: "", n: "<code>-p</code>: ไม่แจ้ง error ถ้ามีโฟลเดอร์นี้อยู่แล้ว" },
+    { p: "U", c: "echo '{PUB}' >> ~/.ssh/authorized_keys", o: "", n: "<code>&gt;&gt;</code> คือเขียนต่อท้าย ถ้าใช้ <code>&gt;</code> ตัวเดียวจะลบ key เดิมที่มีอยู่ทิ้งหมด" },
+    { p: "U", c: "chmod 600 ~/.ssh/authorized_keys", o: "", n: "sshd จะเพิกเฉยต่อไฟล์นี้ถ้าผู้ใช้อื่นมีสิทธิ์เขียนทับได้" },
+    { p: "U", c: "cat ~/.ssh/authorized_keys", o: "{PUB}", n: "หนึ่ง key ต่อหนึ่งบรรทัด", not: ["cloud"] },
+    { p: "U", c: "cat ~/.ssh/authorized_keys", o: CLOUD_PUB + "\n{PUB}", n: "key ของ cloud ยังอยู่ในบรรทัดที่ 1 ส่วนของคุณอยู่ในบรรทัดที่ 2", only: ["cloud"] },
+    { tab: "โน้ตบุ๊กของคุณ · เปิดแท็บใหม่อีกแท็บ (อย่าเพิ่งปิดแท็บเซิร์ฟเวอร์!)", p: "L", c: "ssh {USER}@{IP}", o: WELCOME_SHORT, n: "ไม่ต้องระบุ <code>-i</code> เพราะ ssh จะลองใช้ <code>~/.ssh/id_ed25519</code> ให้เอง ถ้าเข้าไม่ได้ให้แก้ตอนนี้เลยขณะที่ session เดิมยังเปิดอยู่" }
+  ] },
+{ id: "5", g: "lock down", k: "ปิด root login", t: "ปิดการล็อกอินเป็น root (และปิดการล็อกอินด้วยรหัสผ่าน)",
+  x: `<p>ปิดการล็อกอินด้วย root และรหัสผ่านด้วยไฟล์ drop-in ตั้งชื่อขึ้นต้นด้วย <code>00-…</code> เพื่อให้มีลำดับชนะค่าเริ่มต้นของ cloud และรัน <code>sshd -t</code> ตรวจความถูกต้องก่อนรีสตาร์ตเสมอ</p>`,
+  L: [
+    { p: "U", c: "ls /etc/ssh/sshd_config.d/", o: "50-cloud-init.conf", n: "ดูว่ามีไฟล์ drop-in อะไรอยู่บ้าง ชื่อไฟล์ของคุณต้องเรียงมาก่อนไฟล์เหล่านี้" },
+    { p: "U", c: "sudo tee /etc/ssh/sshd_config.d/00-hardening.conf <<'EOF'\nPermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nEOF", o: "PermitRootLogin no\nPasswordAuthentication no\nKbdInteractiveAuthentication no", n: "<code>sudo tee</code> เขียนไฟล์ในนาม root พร้อมแสดงเนื้อหาออกมา ถ้าใช้ <code>sudo echo … &gt; file</code> จะพัง เพราะส่วน <code>&gt;</code> รันด้วยสิทธิ์ผู้ใช้ปกติของคุณ" },
+    { p: "U", c: "sudo sshd -t && echo config OK", o: "config OK", n: "ตรวจสอบไวยากรณ์ ห้ามรีสตาร์ต sshd โดยไม่เช็กคำสั่งนี้เด็ดขาด" },
+    { p: "U", c: "sudo systemctl restart ssh", o: "", n: "เริ่มใช้ค่าใหม่ โดย session ที่คุณเปิดค้างไว้จะไม่หลุด" },
+    { p: "U", c: "sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication)'", o: "permitrootlogin no\npasswordauthentication no", n: "<code>-T</code> แสดงค่าที่แท้จริงหลังจากรวมทุกไฟล์เข้าด้วยกันแล้ว" },
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "ssh root@{IP}", o: "root@{IP}: Permission denied (publickey).", n: "root ถูกปฏิเสธ และไม่เปิดให้กรอกรหัสผ่านเลย แบบนี้แหละที่เราต้องการ" },
+    { p: "L", c: "ssh {USER}@{IP}", o: WELCOME_SHORT, n: "key ของคุณยังเข้าได้ตามปกติ" }
+  ] },
+{ id: "6", g: "lock down", k: "ปิดรหัส sudo", t: "ปิดการถามรหัสผ่าน sudo สำหรับ {USER}",
+  x: `<p>เมื่อบังคับล็อกอินด้วย key เท่านั้นแล้ว รหัสผ่าน sudo มักกลายเป็นตัวขวางเวลาทำระบบอัตโนมัติ ให้เพิ่มกฎใน <code>/etc/sudoers.d/</code> แล้วตรวจสอบด้วย <code>visudo -c</code></p>
+<div class="warn">ข้อแลกเปลี่ยน: ใครที่ได้ไฟล์ key ของคุณไปจะได้สิทธิ์เทียบเท่า root ทันที จึงควรตั้ง passphrase ล็อก key ไว้เสมอ</div>`,
+  L: [
+    { p: "U", c: "sudo -k; sudo -n true && echo passwordless || echo needs password", o: "sudo: a password is required\nneeds password", n: "<code>-k</code> ล้างรหัสผ่านที่จำไว้ชั่วคราว ส่วน <code>-n</code> ให้ล้มเหลวทันทีแทนการถามรหัส", not: ["cloud"] },
+    { p: "U", c: "sudo -k; sudo -n true && echo passwordless || echo needs password", o: "passwordless", n: "cloud image ตั้งไว้ให้แล้ว (ใน <code>/etc/sudoers.d/90-cloud-init-users</code>) ข้ามคำสั่งที่เหลือของหัวข้อนี้ได้เลย", only: ["cloud"] },
+    { p: "U", c: "echo '{USER} ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/90-{USER}", o: "[sudo] password for {USER}: \n{USER} ALL=(ALL) NOPASSWD:ALL", n: "ใส่รหัสผ่านเป็นครั้งสุดท้าย", not: ["cloud"] },
+    { p: "U", c: "echo '{USER} ALL=(ALL) NOPASSWD:ALL' | sudo tee /etc/sudoers.d/90-{USER}", o: "{USER} ALL=(ALL) NOPASSWD:ALL", n: "รันซ้ำได้ไม่มีผลเสียแม้ตั้งไว้แล้ว", only: ["cloud"] },
+    { p: "U", c: "sudo chmod 440 /etc/sudoers.d/90-{USER}", o: "", n: "sudo จะไม่ยอมอ่านไฟล์ที่ตั้ง permission ผิด" },
+    { p: "U", c: "sudo visudo -c", o: "/etc/sudoers: parsed OK\n/etc/sudoers.d/90-{USER}: parsed OK\n/etc/sudoers.d/README: parsed OK", n: "ตรวจสอบความถูกต้องของไฟล์ sudoers ทุกไฟล์" },
+    { p: "U", c: "sudo -k; sudo whoami", o: "root", n: "ไม่ถามรหัสผ่านแล้ว แม้เพิ่งสั่งล้าง cache ไป" }
+  ] },
+{ id: "7", g: "lock down", k: "ไฟร์วอลล์", t: "เปิดไฟร์วอลล์สำหรับ port 22, 80, 443",
+  x: `<p>บล็อกการเชื่อมต่อขาเข้าทั้งหมดก่อน แล้วเปิดเฉพาะ port 22 (SSH), 80 และ 443</p>
+<div class="warn"><b>ต้องอนุญาต SSH ก่อนสั่ง <code>ufw enable</code> เสมอ</b> ไม่อย่างนั้นคุณจะตัดขาดตัวเองออกจากเซิร์ฟเวอร์ และอย่าลืมเปิด port บนไฟร์วอลล์ฝั่งผู้ให้บริการ cloud ด้วย</div>`,
+  L: [
+    { p: "U", c: "sudo ufw status", o: "Status: inactive", n: "ค่าเริ่มต้นคือปิดอยู่" },
+    { p: "U", c: "sudo ufw default deny incoming", o: "Default incoming policy changed to 'deny'\n(be sure to update your rules accordingly)" },
+    { p: "U", c: "sudo ufw default allow outgoing", o: "Default outgoing policy changed to 'allow'\n(be sure to update your rules accordingly)", n: "เซิร์ฟเวอร์ยังเชื่อมต่อไปหา apt, Docker Hub, GitHub… ข้างนอกได้ตามปกติ" },
+    { p: "U", c: "sudo ufw allow OpenSSH", o: "Rules updated\nRules updated (v6)", n: "<b>ทำก่อนเป็นอันดับแรก</b> มีผลเหมือน <code>ufw allow 22/tcp</code> โดยเพิ่มกฎให้ทั้ง IPv4 และ IPv6" },
+    { p: "U", c: "sudo ufw allow 80/tcp", o: "Rules updated\nRules updated (v6)" },
+    { p: "U", c: "sudo ufw allow 443/tcp", o: "Rules updated\nRules updated (v6)", n: "เพิ่ม <code>443/udp</code> ด้วยถ้าเว็บเซิร์ฟเวอร์ของคุณใช้ HTTP/3" },
+    { p: "U", c: "sudo ufw enable", o: "Command may disrupt existing ssh connections. Proceed with operation (y|n)? y\nFirewall is active and enabled on system startup", n: "ตอบ y ได้อย่างปลอดภัย เพราะเราอนุญาต SSH ไว้แล้ว" },
+    { p: "U", c: "sudo ufw status verbose", o: `Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp (OpenSSH)           ALLOW IN    Anywhere
+80/tcp                     ALLOW IN    Anywhere
+443/tcp                    ALLOW IN    Anywhere
+22/tcp (OpenSSH (v6))      ALLOW IN    Anywhere (v6)
+80/tcp (v6)                ALLOW IN    Anywhere (v6)
+443/tcp (v6)               ALLOW IN    Anywhere (v6)`, n: "อ่านจากบนลงล่าง กฎข้อแรกที่ตรงเงื่อนไขจะมีผลทันที" }
+  ] },
+{ id: "7.1", g: "lock down", k: "เปิด port เพิ่ม", t: "การเปิด port อื่นเพิ่มเติม",
+  x: `<p>เปิด port เท่าที่จำเป็น: เจาะจง port เดียว เป็นช่วง port หรือจำกัดเฉพาะ IP ต้นทาง ส่วนเวลาลบกฎจะลบตามข้อความกฎหรือลบตามหมายเลขก็ได้</p>
+<div class="warn">ห้ามเปิดฐานข้อมูลเป็น <code>Anywhere</code> เด็ดขาด ให้จำกัดเฉพาะ IP ที่อนุญาต หรือเข้าผ่าน SSH tunnel แทน</div>`,
+  L: [
+    { p: "U", c: "sudo ufw allow 3000/tcp", o: "Rule added\nRule added (v6)", n: "เช่น เปิดให้แอป Node ชั่วคราวระหว่างทดสอบ" },
+    { p: "U", c: "sudo ufw allow 6000:6010/tcp", o: "Rule added\nRule added (v6)", n: "เปิดเป็นช่วง port" },
+    { p: "U", c: "sudo ufw allow from 198.51.100.7 to any port 5432 proto tcp", o: "Rule added", n: "ให้เฉพาะ IP ออฟฟิศของคุณเข้าถึง Postgres ได้ สังเกตว่าไม่มีกฎ (v6) เพราะต้นทางเป็น IPv4" },
+    { p: "U", c: "sudo ufw limit OpenSSH", o: "Rule updated\nRule updated (v6)", n: "เปลี่ยนกฎ SSH ให้มีการจำกัดอัตราการเชื่อมต่อซ้ำๆ (rate limit)" },
+    { p: "U", c: "sudo ufw status numbered", o: `Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] OpenSSH                    LIMIT IN    Anywhere
+[ 2] 80/tcp                     ALLOW IN    Anywhere
+[ 3] 443/tcp                    ALLOW IN    Anywhere
+[ 4] 3000/tcp                   ALLOW IN    Anywhere
+[ 5] 6000:6010/tcp              ALLOW IN    Anywhere
+[ 6] 5432/tcp                   ALLOW IN    198.51.100.7
+[ 7] OpenSSH (v6)               LIMIT IN    Anywhere (v6)
+[ 8] 80/tcp (v6)                ALLOW IN    Anywhere (v6)
+[ 9] 443/tcp (v6)               ALLOW IN    Anywhere (v6)
+[10] 3000/tcp (v6)              ALLOW IN    Anywhere (v6)
+[11] 6000:6010/tcp (v6)         ALLOW IN    Anywhere (v6)` },
+    { p: "U", c: "sudo ufw delete allow 3000/tcp", o: "Rule deleted\nRule deleted (v6)", n: "การลบด้วยข้อความกฎจะลบทั้งฝั่ง IPv4 และ IPv6 ไปพร้อมกัน" },
+    { p: "U", c: "sudo ufw delete 5", o: "Deleting:\n allow 6000:6010/tcp\nProceed with operation (y|n)? y\nRule deleted", n: "การลบด้วยหมายเลขจะลบเฉพาะบรรทัดนั้น หลังจากลบข้อก่อนหน้าไปแล้ว หมายเลข [5] จึงเลื่อนมาเป็นกฎ 6000:6010 ฝั่ง IPv4" }
+  ] },
+{ id: "8", g: "tools", k: "docker", t: "ติดตั้ง Docker",
+  x: `<p>ติดตั้งด้วยสคริปต์ทางการของ Docker จากนั้นเพิ่มผู้ใช้เข้ากลุ่ม <code>docker</code> (ต้องล็อกอินใหม่หนึ่งรอบเพื่อให้มีผล)</p>
+<div class="warn"><b>Docker ข้ามกฎของ ufw ได้</b> เวลาเปิด port ให้ผูกเป็น <code>-p 127.0.0.1:P:P</code> ไม่ใช่ <code>-p P:P</code> คำสั่งช่วงท้ายแสดงให้เห็นว่าเพราะอะไร</div>`,
+  L: [
+    { p: "U", c: "curl -fsSL https://get.docker.com | sudo sh", o: `# Executing docker install script, commit: 7d96bd3c5235ab2121bcb855dd7b3f3f37128ed4
++ sh -c apt-get -qq update >/dev/null
++ sh -c DEBIAN_FRONTEND=noninteractive apt-get -y -qq install ca-certificates curl >/dev/null
++ sh -c install -m 0755 -d /etc/apt/keyrings
++ sh -c curl -fsSL "https://download.docker.com/linux/ubuntu/gpg" -o /etc/apt/keyrings/docker.asc
++ sh -c chmod a+r /etc/apt/keyrings/docker.asc
++ sh -c echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list
++ sh -c apt-get -qq update >/dev/null
++ sh -c DEBIAN_FRONTEND=noninteractive apt-get -y -qq install docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-ce-rootless-extras docker-buildx-plugin >/dev/null
++ sh -c docker version
+Client: Docker Engine - Community
+ Version:           29.0.2
+ API version:       1.52
+ OS/Arch:           linux/amd64
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.0.2
+  API version:      1.52 (minimum version 1.44)
+ containerd:
+  Version:          v2.1.5
+
+================================================================================
+
+To run Docker as a non-privileged user, consider setting up the
+Docker daemon in rootless mode for your user:
+
+    dockerd-rootless-setuptool.sh install
+
+================================================================================`, n: "<code>-f</code>: หยุดเมื่อเจอ HTTP error · <code>-sS</code>: ไม่แสดงแถบโหลดแต่ยังแจ้ง error · <code>-L</code>: ตามลิงก์ redirect" },
+    { p: "U", c: "sudo usermod -aG docker $USER", o: "", n: "<code>$USER</code> คือชื่อผู้ใช้ปัจจุบันของคุณ" },
+    { p: "U", c: "exit", o: "logout\nConnection to {IP} closed.", n: "การเปลี่ยนกลุ่มจะมีผลในการล็อกอินครั้งถัดไป" },
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "ssh {USER}@{IP}", o: WELCOME_SHORT },
+    { p: "U", c: "docker run --rm hello-world", o: `Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+e6590344b1a5: Pull complete
+Digest: sha256:ec153840d1e635ac434fab5e377081f17e0e15afab27beb3f726c3265039cfff
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.`, n: "รันได้โดยไม่ต้องใช้ sudo ส่วน <code>--rm</code> จะลบ container ทิ้งทันทีเมื่อทำงานเสร็จ" },
+    { p: "U", c: "docker compose version", o: "Docker Compose version v2.40.3", n: "Compose v2 มาในรูป plugin: พิมพ์ <code>docker compose</code> เว้นวรรค ไม่ใช่ <code>docker-compose</code>" },
+    { p: "U", c: "docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "Unable to find image 'postgres:17' locally\n17: Pulling from library/postgres\n...\n3f1c9b0d6e2a41c8a7e5b2f9d0c3e6a1b4d7f8e9c2a5b6d3e0f1a2b4c5d6e7f8", n: "<b class=\"no\">วิธีที่ผิด:</b> เปิด port 5432 ออกสู่อินเทอร์เน็ตทั้งโลก" },
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "nc -zv -w 3 {IP} 5432", o: "Connection to {IP} port 5432 [tcp/postgresql] succeeded!", n: "ทั้งที่ ufw ไม่เคยเปิด 5432 แต่คนนอกก็เชื่อมต่อเข้ามาได้อยู่ดี" },
+    { tab: "กลับมาที่แท็บเซิร์ฟเวอร์", p: "U", c: "docker rm -f db && docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=secret postgres:17", o: "db\n9a2e4c7b1d0f3e6a8b5c2d9e0f1a4b7c3d6e8f0a2b5c7d9e1f3a4b6c8d0e2f4a", n: "<b class=\"yes\">วิธีที่ถูก:</b> เข้าถึงได้เฉพาะจากตัวเซิร์ฟเวอร์เอง (หรือผ่าน SSH tunnel) เท่านั้น" },
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "nc -zv -w 3 {IP} 5432", w: 3000, o: "nc: connectx to {IP} port 5432 (tcp) failed: Operation timed out", n: "มองจากข้างนอกถูกปิดสนิทตามที่ควรเป็น" }
+  ] },
+{ id: "9", g: "tools", k: "node", t: "ติดตั้ง nvm (Node.js)",
+  x: `<p><b>nvm</b> ติดตั้ง Node เวอร์ชันต่างๆ ไว้ในโฟลเดอร์ home ของคุณเอง จึงไม่ต้องใช้ <code>sudo npm</code> เลย เช็ก <a href="https://github.com/nvm-sh/nvm/releases">เลขเวอร์ชันล่าสุด</a> ก่อนรันได้</p>`,
+  L: [
+    { p: "U", c: "curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash", o: `  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100 16631  100 16631    0     0   142k      0 --:--:-- --:--:-- --:--:--  143k
+=> Downloading nvm from git to '/home/{USER}/.nvm'
+=> Cloning into '/home/{USER}/.nvm'...
+* (HEAD detached at FETCH_HEAD)
+  master
+=> Compressing and cleaning up git repository
+
+=> Appending nvm source string to /home/{USER}/.bashrc
+=> Appending bash_completion source string to /home/{USER}/.bashrc
+=> Close and reopen your terminal to start using nvm or run the following to use it now:
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \\. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \\. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion`, n: "ไม่ต้องใช้ sudo เพราะติดตั้งไว้ในโฟลเดอร์ home ของคุณเท่านั้น" },
+    { p: "U", c: "source ~/.bashrc", o: "", n: "โหลด nvm เข้าสู่ shell ปัจจุบันทันที" },
+    { p: "U", c: "nvm install --lts", o: `Installing latest LTS version.
+Downloading and installing node v24.11.1...
+Downloading https://nodejs.org/dist/v24.11.1/node-v24.11.1-linux-x64.tar.xz...
+######################################################################## 100.0%
+Computing checksum with sha256sum
+Checksums matched!
+Now using node v24.11.1 (npm v11.6.2)
+Creating default alias: default -> lts/* (-> v24.11.1)`, n: "เวอร์ชันแรกที่ติดตั้งจะถูกตั้งเป็นค่าเริ่มต้น (default) ให้โดยอัตโนมัติ" },
+    { p: "U", c: "node -v && npm -v", o: "v24.11.1\n11.6.2" },
+    { p: "U", c: "nvm install 22 && nvm alias default 22", o: "Downloading and installing node v22.21.1...\nNow using node v22.21.1 (npm v10.9.4)\ndefault -> 22 (-> v22.21.1)", n: "ถ้าต้องการล็อกเวอร์ชันหลัก เช่น 22 ก็ติดตั้งและตั้งเป็น default ได้ ส่วนในโฟลเดอร์โปรเจกต์ สั่ง <code>nvm use</code> เพื่ออ่านเวอร์ชันจากไฟล์ <code>.nvmrc</code>" }
+  ] },
+{ id: "10", g: "tools", k: "ruby", t: "ติดตั้ง rvm (Ruby)",
+  x: `<p><b>rvm</b> ติดตั้ง Ruby ไว้ใน <code>~/.rvm</code> เริ่มจากนำเข้า GPG key ก่อนเพื่อตรวจยืนยันตัวติดตั้ง คำสั่ง <code>rvm install</code> จะคอมไพล์ Ruby จากซอร์สโค้ด ใช้เวลาราว 3–10 นาที และกิน RAM ประมาณ 1 GB</p>`,
+  L: [
+    { p: "U", c: "gpg --keyserver hkp://keyserver.ubuntu.com --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB", o: `gpg: directory '/home/{USER}/.gnupg' created
+gpg: keybox '/home/{USER}/.gnupg/pubring.kbx' created
+gpg: key 105BD0E739499BDB: public key "Piotr Kuczynski <piotr.kuczynski@gmail.com>" imported
+gpg: key 3804BB82D39DC0E3: public key "Michal Papis (RVM signing) <mpapis@gmail.com>" imported
+gpg: Total number processed: 2
+gpg:               imported: 2`, n: "ถ้าเชื่อมต่อ keyserver ไม่สำเร็จ (timeout) ให้ใช้วิธีสำรองจาก rvm.io/rvm/security แทน: <code>curl -sSL https://rvm.io/mpapis.asc | gpg --import -</code>" },
+    { p: "U", c: "\\curl -sSL https://get.rvm.io | bash -s stable", o: `Downloading https://github.com/rvm/rvm/archive/1.29.12.tar.gz
+Downloading https://github.com/rvm/rvm/releases/download/1.29.12/1.29.12.tar.gz.asc
+gpg: Signature made Fri 15 Jan 2021 06:46:22 PM UTC
+gpg:                using RSA key 7D2BAF1CF37B13E2069D6956105BD0E739499BDB
+gpg: Good signature from "Piotr Kuczynski <piotr.kuczynski@gmail.com>" [unknown]
+GPG verified '/home/{USER}/.rvm/archives/rvm-1.29.12.tgz'
+Installing RVM to /home/{USER}/.rvm/
+    Adding rvm PATH line to /home/{USER}/.profile /home/{USER}/.mkshrc /home/{USER}/.bashrc /home/{USER}/.zshrc.
+    Adding rvm loading line to /home/{USER}/.profile /home/{USER}/.bash_profile /home/{USER}/.zlogin.
+Installation of RVM in /home/{USER}/.rvm/ is almost complete:
+
+  * To start using RVM you need to run \`source /home/{USER}/.rvm/scripts/rvm\`
+    in all your open shell windows, in rare cases you need to reopen all shell windows.`, n: "\"Good signature\" แปลว่าไฟล์ที่ดาวน์โหลดมาตรงกับลายเซ็นของ key ที่นำเข้าไว้" },
+    { p: "U", c: "source ~/.rvm/scripts/rvm", o: "", n: "โหลด rvm เข้าสู่ shell นี้" },
+    { p: "U", c: "rvm get master", o: "Downloading https://get.rvm.io\n...\nUpgrading the RVM installation in /home/{USER}/.rvm/\n...\nRVM reloaded!", n: "อัปเดตตัว rvm เองให้รู้จัก Ruby เวอร์ชันใหม่ล่าสุด" },
+    { p: "U", c: "rvm install 3.4", o: `Searching for binary rubies, this might take some time.
+No binary rubies available for: ubuntu/24.04/x86_64/ruby-3.4.7.
+Continuing with compilation. Please read 'rvm help mount' to obtain more details on binary rubies.
+Checking requirements for ubuntu.
+Installing requirements for ubuntu.
+Updating system....
+Installing required packages: libyaml-dev, libffi-dev, libgmp-dev, autoconf, bison, libreadline-dev, libssl-dev, zlib1g-dev....
+Requirements installation successful.
+Installing Ruby from source to: /home/{USER}/.rvm/rubies/ruby-3.4.7, this may take a while depending on your cpu(s)...
+ruby-3.4.7 - #downloading ruby-3.4.7, this may take a while depending on your connection...
+ruby-3.4.7 - #extracting ruby-3.4.7 to /home/{USER}/.rvm/src/ruby-3.4.7.....
+ruby-3.4.7 - #configuring....................................................
+ruby-3.4.7 - #post-configuration..
+ruby-3.4.7 - #compiling..........................................................
+ruby-3.4.7 - #installing.........
+ruby-3.4.7 - #gemset created /home/{USER}/.rvm/gems/ruby-3.4.7@global
+ruby-3.4.7 - #importing gemset /home/{USER}/.rvm/gemsets/global.gems...........
+ruby-3.4.7 - #generating global wrappers........
+Install of ruby-3.4.7 - #complete`, n: "\"3.4\" หมายถึงเวอร์ชันย่อยล่าสุดของสาย 3.4.x แวะไปชงกาแฟได้เลย ขั้นตอนนี้คอมไพล์นานหน่อย" },
+    { p: "U", c: "rvm use 3.4 --default", o: "Using /home/{USER}/.rvm/gems/ruby-3.4.7", n: "<code>--default</code> ตั้งให้ใช้เวอร์ชันนี้ทุกครั้งที่เปิด shell ใหม่" },
+    { p: "U", c: "ruby -v && which ruby", o: "ruby 3.4.7 (2025-10-08 revision 7a5688e2a2) +PRISM [x86_64-linux]\n/home/{USER}/.rvm/rubies/ruby-3.4.7/bin/ruby", n: "Ruby ที่รันมาจาก <code>~/.rvm</code> ไม่ใช่ตัวติดระบบ" }
+  ] },
+{ id: "11", g: "tools", k: "python", t: "ติดตั้ง pyenv (Python)",
+  x: `<p><b>pyenv</b> คอมไพล์ Python เก็บไว้ใน <code>~/.pyenv</code> โดยไม่ไปแตะ Python ของระบบ ต้องติดตั้งแพ็กเกจสำหรับ build ก่อน ไม่อย่างนั้นโมดูลอย่าง <code>ssl</code> และ <code>sqlite3</code> จะหายไป</p>`,
+  L: [
+    { p: "U", c: "sudo apt install -y build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev git", o: `Reading package lists... Done
+Building dependency tree... Done
+The following NEW packages will be installed:
+  build-essential g++ gcc libbz2-dev libffi-dev liblzma-dev libncurses-dev
+  libreadline-dev libsqlite3-dev libssl-dev libxml2-dev libxmlsec1-dev make tk-dev ...
+0 upgraded, 74 newly installed, 0 to remove and 0 not upgraded.
+...
+Setting up build-essential (12.10ubuntu1) ...`, n: "รายการแพ็กเกจตาม wiki ของ pyenv โดยแพ็กเกจที่ลงท้ายด้วย <code>-dev</code> แต่ละตัวใช้เปิดโมดูลมาตรฐานของ Python" },
+    { p: "U", c: "curl -fsSL https://pyenv.run | bash", o: `Cloning into '/home/{USER}/.pyenv'...
+Cloning into '/home/{USER}/.pyenv/plugins/pyenv-doctor'...
+Cloning into '/home/{USER}/.pyenv/plugins/pyenv-update'...
+Cloning into '/home/{USER}/.pyenv/plugins/pyenv-virtualenv'...
+
+WARNING: seems you still have not added 'pyenv' to the load path.
+
+# Load pyenv automatically by appending
+# the following to
+# ~/.bash_profile if it exists, otherwise ~/.profile (for login shells)
+# and ~/.bashrc (for interactive shells) :
+
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - bash)"`, n: "ติดตั้ง pyenv พร้อมปลั๊กอินเสริม update, doctor และ virtualenv" },
+    { p: "U", c: "cat >> ~/.bashrc <<'EOF'\nexport PYENV_ROOT=\"$HOME/.pyenv\"\n[[ -d $PYENV_ROOT/bin ]] && export PATH=\"$PYENV_ROOT/bin:$PATH\"\neval \"$(pyenv init - bash)\"\nEOF", o: "", n: "การใส่เครื่องหมายคำพูดครอบ <code>'EOF'</code> ทำให้ <code>$HOME</code> และ <code>$(…)</code> ถูกเขียนลงไฟล์ตามตัวอักษรตรงๆ โดยไม่ถูกแทนค่าทันที" },
+    { p: "U", c: "source ~/.bashrc", o: "" },
+    { p: "U", c: "pyenv install 3.13", o: `Downloading Python-3.13.9.tar.xz...
+-> https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz
+Installing Python-3.13.9...
+Installed Python-3.13.9 to /home/{USER}/.pyenv/versions/3.13.9`, n: "เลือก 3.13.x ตัวล่าสุดมาคอมไพล์ (ใช้เวลาไม่กี่นาที) ถ้ามีคำเตือนว่าโมดูลบางตัวหาย แปลว่ายังขาดแพ็กเกจสำหรับ build" },
+    { p: "U", c: "pyenv global 3.13", o: "", n: "ตั้งเป็นเวอร์ชันเริ่มต้นสำหรับผู้ใช้ของคุณ" },
+    { p: "U", c: "python -V && which python", o: "Python 3.13.9\n/home/{USER}/.pyenv/shims/python", n: "shim คือสคริปต์ตัวคั่นเล็กๆ ที่คอยเรียก Python เวอร์ชันที่ pyenv เลือกไว้สำหรับโฟลเดอร์ปัจจุบัน" }
+  ] },
+{ id: "12", g: "extras", k: "อัปเดตอัตโนมัติ", opt: true, t: "อัปเดตแพตช์ความปลอดภัยอัตโนมัติ",
+  x: `<p>เช็กให้แน่ใจว่าการอัปเดตแพตช์ความปลอดภัยรายวันเปิดทำงานอยู่ ซึ่งปกติ Ubuntu จะเปิดมาให้แล้ว</p>`,
+  L: [
+    { p: "U", c: "systemctl is-enabled unattended-upgrades", o: "enabled" },
+    { p: "U", c: "cat /etc/apt/apt.conf.d/20auto-upgrades", o: "APT::Periodic::Update-Package-Lists \"1\";\nAPT::Periodic::Unattended-Upgrade \"1\";", n: "\"1\" คือทำทุกวัน ส่วน \"0\" คือปิด" },
+    { p: "U", c: "sudo unattended-upgrade --dry-run -v | tail -2", o: "Allowed origins are: o=Ubuntu,a=noble, o=Ubuntu,a=noble-security, o=UbuntuESMApps,a=noble-apps-security, o=UbuntuESM,a=noble-infra-security\nNo packages found that can be upgraded unattended and no pending auto-removals", n: "โหมดซ้อมรัน (dry run) แสดงว่าจะทำอะไรบ้าง ตอนนี้ไม่มีค้างอยู่เพราะเราเพิ่งอัปเดตไปตั้งแต่ตอนแรกแล้ว" }
+  ] },
+{ id: "13", g: "extras", k: "fail2ban", opt: true, t: "ตั้งค่า fail2ban ป้องกัน SSH",
+  x: `<p>แบน IP ที่พยายามเดารหัสหรือล็อกอิน SSH พลาดซ้ำๆ ใส่ค่าตั้งไว้ในไฟล์ <code>jail.local</code> และเพิ่ม IP ของคุณเองไว้ใน <code>ignoreip</code></p>`,
+  L: [
+    { p: "U", c: "sudo apt install -y fail2ban", o: "Reading package lists... Done\n...\nSetting up fail2ban (1.0.2-3ubuntu0.1) ...\nCreated symlink /etc/systemd/system/multi-user.target.wants/fail2ban.service → /usr/lib/systemd/system/fail2ban.service." },
+    { p: "U", c: "sudo tee /etc/fail2ban/jail.local <<'EOF'\n[sshd]\nenabled  = true\nbackend  = systemd\nmaxretry = 5\nfindtime = 10m\nbantime  = 1h\nignoreip = 127.0.0.1/8 ::1 198.51.100.7\nEOF", o: "[sshd]\nenabled  = true\nbackend  = systemd\nmaxretry = 5\nfindtime = 10m\nbantime  = 1h\nignoreip = 127.0.0.1/8 ::1 198.51.100.7", n: "ล็อกอินพลาด 5 ครั้งภายใน 10 นาทีจะโดนแบน 1 ชั่วโมง อย่าลืมแก้ 198.51.100.7 เป็น IP ของคุณเอง" },
+    { p: "U", c: "sudo systemctl restart fail2ban", o: "" },
+    { p: "U", c: "sudo fail2ban-client status sshd", o: "Status for the jail: sshd\n|- Filter\n|  |- Currently failed:\t2\n|  |- Total failed:\t9\n|  `- Journal matches:\t_SYSTEMD_UNIT=sshd.service + _COMM=sshd\n`- Actions\n   |- Currently banned:\t1\n   |- Total banned:\t1\n   `- Banned IP list:\t192.0.2.44", n: "ผ่านไปไม่กี่นาที บอตตัวแรกก็โดนแบนเรียบร้อย" }
+  ] },
+{ id: "14", g: "extras", k: "swap", opt: true, t: "เพิ่มไฟล์ swap (สำหรับเซิร์ฟเวอร์ขนาดเล็ก)",
+  x: `<p>เซิร์ฟเวอร์สเปกเล็กมักไม่มี swap มาให้ ทำให้ตอนคอมไพล์ Ruby หรือ Python อาจ RAM เต็มจนโปรเซสถูกตัดจบ ควรเพิ่ม swap ขนาด 2 GB <b>ก่อน</b>ทำหัวข้อเหล่านั้น</p>`,
+  L: [
+    { p: "U", c: "free -h", o: "               total        used        free      shared  buff/cache   available\nMem:           961Mi       312Mi       271Mi       1.0Mi       531Mi       649Mi\nSwap:             0B          0B          0B", n: "ยังไม่มี swap เลย" },
+    { p: "U", c: "sudo fallocate -l 2G /swapfile", o: "", n: "จองพื้นที่บนดิสก์ขนาด 2 GB ทันที" },
+    { p: "U", c: "sudo chmod 600 /swapfile", o: "", n: "ใน swap อาจมีรหัสผ่านจากหน่วยความจำหลงเหลืออยู่ จึงต้องให้เฉพาะ root อ่านได้เท่านั้น" },
+    { p: "U", c: "sudo mkswap /swapfile", o: "Setting up swapspace version 1, size = 2 GiB (2147479552 bytes)\nno label, UUID=5b0c3e1a-7d2f-4c6b-9e8a-1f0d2c3b4a59" },
+    { p: "U", c: "sudo swapon /swapfile", o: "", n: "เปิดใช้งานแล้วตอนนี้ แต่พอบูตเครื่องใหม่ก็จะหายไป…" },
+    { p: "U", c: "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab", o: "/swapfile none swap sw 0 0", n: "…จึงต้องเพิ่มลงใน <code>/etc/fstab</code> ด้วย สังเกต <code>-a</code> คือเขียนต่อท้าย ถ้าลืมใส่ tee จะเขียนทับไฟล์ fstab เดิมหายหมด" },
+    { p: "U", c: "free -h", o: "               total        used        free      shared  buff/cache   available\nMem:           961Mi       318Mi       265Mi       1.0Mi       531Mi       643Mi\nSwap:          2.0Gi          0B       2.0Gi" }
+  ] },
+{ id: "15", g: "extras", k: "SSH alias", opt: true, t: "ตั้งชื่อย่อ SSH บนโน้ตบุ๊กของคุณ",
+  x: `<p>เพิ่มบล็อก <code>Host</code> ลงในไฟล์ <code>~/.ssh/config</code> บนโน้ตบุ๊ก หลังจากนั้นเวลาเชื่อมต่อแค่พิมพ์สั้นๆ ว่า <code>ssh {HOST}</code></p>`,
+  L: [
+    { tab: "โน้ตบุ๊กของคุณ", p: "L", c: "cat >> ~/.ssh/config <<'EOF'\n\nHost {HOST}\n  HostName {IP}\n  User {USER}\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\nEOF", o: "", n: "เขียนบล็อกการตั้งค่าของเซิร์ฟเวอร์นี้ต่อท้ายไฟล์เดิม" },
+    { p: "L", c: "ssh {HOST}", o: WELCOME_SHORT, n: "ต่อจากนี้พิมพ์สั้นๆ แค่นี้พอ" },
+    { p: "U", c: "exit", o: "logout\nConnection to {IP} closed." },
+    { p: "L", c: "scp ./backup.sql {HOST}:~/", o: "backup.sql                                    100% 2148KB   4.2MB/s   00:00", n: "ชื่อย่อนี้ใช้กับการคัดลอกไฟล์ด้วย scp ได้เหมือนกัน" }
+  ] }
+];
+
+// ---------- state ----------
+const DEF = { IP: "203.0.113.10", USER: "ubuntu", HOST: "my-server", KEY: "~/.ssh/my-cloud.pem", PUB: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK8wq3Zt9yR2mVhLxP4cD1nE7sB0aJ6fG5uT2kW9oQ3r you@laptop" };
+const get = (k, d) => { try { const v = localStorage.getItem("websec:sv:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem("websec:sv:" + k, JSON.stringify(v)); } catch (e) {} };
+const S = { mode: get("mode", "pw"), vals: Object.assign({}, DEF, get("vals", {})), cur: 0, run: 0, exec: -1, done: false, auto: false, paused: false, speed: 1 };
+const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+const q = id => document.getElementById(id);
+const scr = q("sv-scr"), hist = q("sv-hist"), topics = q("sv-topics"), playBtn = q("sv-play");
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const tok = () => {
+  const v = S.vals, cloud = S.mode === "cloud";
+  const login = cloud ? v.USER : "root";
+  return Object.assign({}, v, { S: cloud ? "sudo " : "", LOGIN: login, SSH: S.mode === "pw" ? `ssh root@${v.IP}` : `ssh -i ${v.KEY} ${login}@${v.IP}` });
+};
+const sub = (s, html) => { const t = tok(); return String(s).replace(/\{([A-Z]+)\}/g, (m, k) => k in t ? (html ? escH(t[k]) : t[k]) : m); };
+const prompt = p => {
+  const v = S.vals;
+  if (p === "L") return "you@laptop ~ %";
+  if (p === "R" && S.mode !== "cloud") return `root@${v.HOST}:~#`;
+  return `${v.USER}@${v.HOST}:~$`;
+};
+const where = p => p === "L" ? "โน้ตบุ๊ก" : (p === "R" && S.mode !== "cloud" ? "เซิร์ฟเวอร์ · root" : "เซิร์ฟเวอร์ · " + S.vals.USER);
+const fits = o => (!o.only || o.only.includes(S.mode)) && (!o.not || !o.not.includes(S.mode));
+const steps = () => STEPS.filter(fits);
+const lines = s => s.L.filter(fits);
+
+// ---------- rendering ----------
+// how much each group matters; the colour per group is in server.css ([data-g])
+const GLAB = { connect: "เชื่อมต่อ", user: "ผู้ใช้", "lock down": "ล็อกระบบ", tools: "ติดตั้งเครื่องมือ", extras: "ส่วนเสริม" };
+const IMP = { connect: "เริ่มที่นี่", user: "สำคัญ", "lock down": "สำคัญมาก", tools: "ติดตั้ง", extras: "ไม่บังคับ" };
+// topics grouped by s.g, one row per group
+function renderTopics() {
+  let html = "", g = null;
+  steps().forEach((s, i) => {
+    if (s.g !== g) { html += `${g === null ? "" : "</div>"}<div class="row" data-g="${escH(s.g)}"><span class="gl">${escH(GLAB[s.g] || s.g)}</span>`; g = s.g; }
+    html += `<button type="button" data-i="${i}" title="${escH(sub(s.t))}" class="${s.opt ? "opt" : ""}${i < S.cur ? " done" : ""}"${i === S.cur ? ' aria-current="step"' : ""}>${escH(s.k)}</button>`;
+  });
+  topics.innerHTML = html + "</div>";
+}
+
+function renderExplain() {
+  const list = steps(), s = list[S.cur], nx = list[S.cur + 1];
+  const x = S.mode === "cloud" && s.xcloud ? s.xcloud : s.x;
+  q("sv-explain-box").dataset.g = s.g;
+  q("sv-explain").innerHTML = `<p class="lbl"><span class="imp">${IMP[s.g]}</span>${escH(GLAB[s.g] || s.g)} · ${escH(s.k)}${s.opt ? '<span class="opt-tag">ไม่บังคับ</span>' : ""}</p><h3>${escH(sub(s.t))}</h3>${sub(x, true)}`
+    + (nx ? `<button type="button" class="btn sv-next" data-i="${S.cur + 1}">ถัดไป: ${escH(nx.k)} ▶</button>` : "");
+}
+
+function renderHist() {
+  const si = S.cur;
+  hist.innerHTML = lines(steps()[si]).map((l, li) => {
+    const st = S.done || li < S.exec ? "done" : li === S.exec ? "act" : "pend";
+    const mk = st === "done" ? "✓" : st === "act" ? "▸" : "·";
+    return `<li class="hc ${st}"><span class="mk">${mk}</span><code>${l.p === "L" ? '<span class="at">[โน้ตบุ๊ก]</span>' : ""}${escH(sub(l.c))}</code><button type="button" class="cp" data-c="${si}:${li}">คัดลอก</button>${l.n ? `<span class="nt">${sub(l.n, true)}</span>` : ""}</li>`;
+  }).join("");
+}
+
+function setWhere(p) {
+  q("sv-title").textContent = p === "L" ? "zsh — you@laptop" : `ssh ${p === "R" && S.mode !== "cloud" ? "root" : S.vals.USER}@${S.vals.IP}`;
+  q("sv-where").textContent = where(p);
+}
+
+function renderPlay() { playBtn.textContent = S.auto && !S.paused ? "❚❚ หยุดชั่วคราว" : "▶ เล่น"; }
+
+// ---------- animation ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function sleep(ms, id) {
+  await wait(ms / S.speed);
+  while (S.paused && id === S.run) await wait(120);
+  return id === S.run;
+}
+const scrollEnd = () => { scr.scrollTop = scr.scrollHeight; };
+const show = c => c.replace(/\n/g, "\n> ");
+
+// how long each command "runs" at 1× before its output finishes; a line's own w wins
+const RUNTIME = [
+  [/^ssh-keygen/, 600], [/^ssh /, 1600], [/^scp /, 1400],
+  [/apt update/, 2600], [/apt upgrade/, 7000], [/apt install/, 5000], [/reboot/, 1500],
+  [/get\.docker\.com/, 9000], [/docker rm/, 1500], [/hello-world/, 3000], [/docker run/, 4000],
+  [/nvm\/v[\d.]+\/install/, 3000], [/nvm install/, 4000],
+  [/^gpg /, 2200], [/get\.rvm\.io/, 3500], [/rvm get/, 3000], [/rvm install/, 10000],
+  [/pyenv\.run/, 3500], [/pyenv install/, 8000],
+  [/systemctl restart|ufw enable/, 900], [/fail2ban-client|unattended-upgrade --dry/, 1200],
+  [/^adduser/, 700], [/fallocate|mkswap/, 500], [/ufw /, 400]
+];
+const runtime = l => {
+  if (l.w) return l.w;
+  const c = sub(l.c), hit = RUNTIME.find(([re]) => re.test(c));
+  return hit ? hit[1] : 250;
+};
+// output lines where a person answers a prompt get a typing pause
+const ASK = /(password[^:]*|passphrase[^:]*|again|save the key[^:]*): ?$|\? (y|yes)$|\[Y\/n\] y$/i;
+const FIELD = /\[\]: ?$/;
+
+function addLine(l) {
+  if (l.tab) { const t = document.createElement("div"); t.className = "tab"; t.textContent = `── ${sub(l.tab)} ──`; scr.appendChild(t); }
+  const d = document.createElement("div"); d.className = "ln";
+  const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = prompt(l.p) + " ";
+  const cm = document.createElement("span"); cm.className = "cm";
+  d.append(pr, cm); scr.appendChild(d);
+  setWhere(l.p);
+  return cm;
+}
+// output lines that matter get a colour: errors red, good news white
+const ER = /denied|WARNING|too open|bad permissions|ignored|failed|timed out|refused|required$|needs password/i;
+const OK = /parsed OK|config OK|Good signature|Checksums matched|Firewall is active|Hello from Docker|^passwordless$|password updated successfully/;
+function outLine(o, text, k, before) {
+  const cls = ER.test(text) ? "er" : OK.test(text) ? "ok" : "";
+  const node = cls ? Object.assign(document.createElement("span"), { className: cls, textContent: text }) : document.createTextNode(text);
+  o.insertBefore(document.createTextNode(k ? "\n" : ""), before || null);
+  o.insertBefore(node, before || null);
+}
+function addOut(text) {
+  if (!text) return null;
+  const o = document.createElement("div"); o.className = "op";
+  text.split("\n").forEach((t, k) => outLine(o, t, k));
+  scr.appendChild(o); return o;
+}
+
+function header(s) {
+  scr.innerHTML = "";
+  const h = document.createElement("div"); h.className = "hd";
+  h.textContent = `# ${GLAB[s.g] || s.g} · ${s.k} — ${sub(s.t)}`;
+  scr.appendChild(h);
+}
+
+function instant() {
+  const id = ++S.run, s = steps()[S.cur];
+  header(s);
+  lines(s).forEach(l => { addLine(l).textContent = show(sub(l.c)); addOut(sub(l.o)); });
+  S.exec = lines(s).length; S.done = true;
+  scrollEnd(); renderHist(); renderTopics();
+  return id;
+}
+
+async function animate() {
+  if (reduce) { instant(); return; }
+  const id = ++S.run, s = steps()[S.cur], ls = lines(s);
+  S.done = false; S.exec = 0;
+  header(s); renderHist(); renderTopics();
+  if (!await sleep(350, id)) return;
+  for (let i = 0; i < ls.length; i++) {
+    const l = ls[i];
+    S.exec = i; renderHist();
+    const cm = addLine(l), cur = document.createElement("span");
+    cur.className = "cursor"; cm.after(cur); scrollEnd();
+    const text = show(sub(l.c)), per = Math.min(32, 2600 / Math.max(text.length, 1));
+    if (!await sleep(250, id)) return;
+    for (let k = 0; k < text.length; k++) {
+      cm.textContent += text[k];
+      if (k % 3 === 0) scrollEnd();
+      if (!await sleep(per, id)) return;
+    }
+    if (!await sleep(200, id)) return;
+    // "Enter": the cursor drops to the next line and waits while the command runs
+    const o = document.createElement("div");
+    o.className = "op"; o.append(cur); scr.appendChild(o); scrollEnd();
+    const out = l.o ? sub(l.o).split("\n") : [], total = runtime(l);
+    const gap = out.length ? Math.max(15, total * 0.65 / out.length) : 0;
+    if (!await sleep(out.length ? total * 0.35 : total, id)) return;
+    for (let k = 0; k < out.length; k++) {
+      outLine(o, out[k], k, cur);
+      scrollEnd();
+      if (!await sleep(ASK.test(out[k]) ? 900 : FIELD.test(out[k]) ? 350 : gap, id)) return;
+    }
+    cur.remove();
+    if (!out.length) o.remove();
+    if (!await sleep(600, id)) return;
+  }
+  S.exec = ls.length; S.done = true;
+  const c = document.createElement("span"); c.className = "cursor";
+  const ln = document.createElement("div"); ln.className = "ln";
+  const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = prompt(ls[ls.length - 1].p) + " ";
+  ln.append(pr, c); scr.appendChild(ln); scrollEnd();
+  renderHist(); renderTopics();
+  if (S.auto && S.cur < steps().length - 1) {
+    if (!await sleep(1600, id)) return;
+    go(S.cur + 1);
+  } else if (S.auto) { S.auto = false; renderPlay(); }
+}
+
+// ---------- navigation ----------
+function go(i, opts = {}) {
+  const n = steps().length;
+  S.cur = Math.max(0, Math.min(n - 1, i));
+  S.paused = false;
+  try { history.replaceState(null, "", "#s-" + steps()[S.cur].id); } catch (e) {}
+  renderExplain(); renderPlay(); reveal();
+  if (opts.instant) instant(); else animate();
+}
+
+// desktop: if the reader scrolled the right column past the explanation, bring the new step's text back into view
+function reveal() {
+  if (!matchMedia("(min-width:900px)").matches) return;
+  const box = q("sv-explain-box"), hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+  if (box.getBoundingClientRect().top < hdr) box.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
+
+q("sv-skip").onclick = () => { S.auto = false; S.paused = false; renderPlay(); instant(); };
+q("sv-speed").onclick = e => { S.speed = S.speed >= 4 ? 1 : S.speed * 2; e.currentTarget.textContent = `ความเร็ว ${S.speed}×`; };
+playBtn.onclick = () => {
+  if (S.auto && !S.paused) { S.paused = true; S.auto = false; renderPlay(); return; }
+  S.auto = true;
+  const last = S.cur === steps().length - 1;
+  if (S.paused) { S.paused = false; renderPlay(); return; }
+  renderPlay();
+  if (S.done) go(last ? 0 : S.cur + 1); else if (S.exec < 0) go(S.cur);
+};
+topics.onclick = q("sv-explain").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) { S.auto = false; go(+b.dataset.i); } };
+hist.onclick = e => {
+  const cp = e.target.closest(".cp");
+  if (cp) {
+    const [si, li] = cp.dataset.c.split(":").map(Number);
+    const text = sub(lines(steps()[si])[li].c);
+    const ok = () => { cp.textContent = "คัดลอกแล้ว"; setTimeout(() => { cp.textContent = "คัดลอก"; }, 1200); };
+    const fail = () => { cp.textContent = "เลือก + ⌘C"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, fail); else fail();
+    return;
+  }
+};
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, button, summary, a")) return;
+  if (e.key === "ArrowRight" && S.cur < steps().length - 1) { e.preventDefault(); S.auto = false; go(S.cur + 1); }
+  else if (e.key === "ArrowLeft" && S.cur > 0) { e.preventDefault(); S.auto = false; go(S.cur - 1); }
+  else if (e.key === " ") { e.preventDefault(); playBtn.click(); }
+});
+
+// starting point
+const modeBtns = Array.from(document.querySelectorAll("#sv-mode button"));
+const markMode = () => modeBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.m === S.mode));
+modeBtns.forEach(b => b.onclick = () => {
+  if (b.dataset.m === S.mode) return;
+  const curId = steps()[S.cur].id;
+  S.mode = b.dataset.m; put("mode", S.mode); markMode();
+  const list = steps();
+  let i = list.findIndex(s => s.id === curId);
+  if (i < 0) i = list.findIndex(s => parseFloat(s.id) >= parseFloat(curId));
+  S.auto = false; go(Math.max(0, i));
+});
+
+// own values
+let tmr;
+document.querySelectorAll(".sv-vals input").forEach(inp => {
+  const k = inp.dataset.v;
+  inp.value = S.vals[k]; inp.placeholder = DEF[k];
+  inp.oninput = () => {
+    S.vals[k] = inp.value.trim() || DEF[k];
+    put("vals", S.vals);
+    clearTimeout(tmr);
+    tmr = setTimeout(() => { S.auto = false; renderExplain(); renderPlay(); instant(); }, 300);
+  };
+});
+
+// start
+markMode();
+const h = decodeURIComponent(location.hash.replace(/^#s-/, ""));
+const start = Math.max(0, steps().findIndex(s => s.id === h));
+go(start);
+})();
+</script>
+</body>
+</html>
