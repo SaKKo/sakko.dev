@@ -34,8 +34,10 @@
     return arr.reduce((s, x) => s + fn(x), 0) / arr.length;
   }
 
+  const STACK_KEYS = ["js", "python", "csharp", "go", "rust", "rails", "git", "bash", "linux"];
+
   function renderFilters() {
-    const tOpts = [["all", "stack:*"], ...["js", "git", "bash", "linux", "rails"].map(k => [k, k])];
+    const tOpts = [["all", "stack:*"], ...STACK_KEYS.map(k => [k, C.TOPICS[k] ? C.TOPICS[k].en : k])];
     fTopics.innerHTML = tOpts.map(([k, lbl]) =>
       `<button type="button" class="ty-chip${selTopic === k ? " on" : ""}" data-ft="${k}">${esc(lbl)}</button>`
     ).join("");
@@ -185,11 +187,12 @@
   }
 
   function renderTopicBreakdown(allRounds) {
-    const stacks = ["all", "js", "git", "bash", "linux", "rails"];
+    const stacks = ["all", ...STACK_KEYS];
     topicBody.innerHTML = stacks.map(sk => {
       const list = allRounds.filter(r => r.topic === sk);
+      const disp = sk === "all" ? "all" : (C.TOPICS[sk] ? C.TOPICS[sk].en : sk);
       if (!list.length) {
-        return `<tr><td><code>${esc(sk)}</code></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+        return `<tr><td><code>${esc(disp)}</code></td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
       }
       const first = list[0].wpm;
       const latest = list[list.length - 1].wpm;
@@ -199,7 +202,7 @@
       const avgAcc = avgOf(list, r => r.acc).toFixed(1) + "%";
       const bench = C.classifyWpm(latest, list[list.length - 1].tier);
       return `<tr>
-        <td><code>${esc(sk)}</code></td>
+        <td><code>${esc(disp)}</code></td>
         <td>${list.length}</td>
         <td>${first} -&gt; <b>${latest}</b><span style="color:${diff >= 0 ? "#56d364" : "#ff7b72"};font-weight:700">${esc(diffStr)}</span></td>
         <td><b style="color:#56d364">${best}</b></td>

@@ -1,231 +1,626 @@
-// Homebrew TUI Coding Typing Game (t02-typing-trainer): game-first layout, live WPM, 5s pause reset, live keyboard heatmap & round history
+// Homebrew TUI Coding Typing Game (t02-typing-trainer): 9 coding stacks, common/uncommon efficiency-weighted scheduler, live WPM & 5s reset
 (() => {
   const C = window.TypingCore;
   if (!C) return;
 
-  // 180 single-line coding prompts (zero newlines, light on nested brackets)
+  // 9 stacks x 3 tiers x (8 common + 8 uncommon) = 432 single-line prompts (0 newlines, light on nested brackets)
+  // c = common high-frequency daily tokens/statements; u = uncommon / specialized stdlib & advanced idioms
   const BANK = {
     js: {
-      keywords: [
-        "const let async await return export default",
-        "import from typeof instanceof Promise Object Array",
-        "map filter reduce find some every includes",
-        "try catch finally throw new Error console.error",
-        "fetch headers status ok json text abort",
-        "setTimeout clearTimeout requestAnimationFrame performance.now",
-        "localStorage getItem setItem removeItem JSON.stringify",
-        "addEventListener removeEventListener preventDefault stopPropagation",
-        "querySelector querySelectorAll classList toggle dataset",
-        "URLSearchParams encodeURIComponent decodeURIComponent crypto.randomUUID",
-        "Object.keys Object.values Object.entries Object.assign",
-        "Promise.all Promise.allSettled structuredClone Number.isFinite"
-      ],
-      oneliners: [
-        "const response = await fetch(apiUrl);",
-        "const activeUsers = users.filter(u => u.isActive);",
-        "export default async function handleRequest(req, res)",
-        "const token = req.headers.authorization || \"\";",
-        "if (!response.ok) throw new Error(\"Request failed\");",
-        "const ids = records.map(item => item.id);",
-        "localStorage.setItem(\"theme\", preferredTheme);",
-        "const port = Number(process.env.PORT) || 3000;",
-        "const clean = rawInput.trim().toLowerCase();",
-        "const controller = new AbortController();",
-        "el.classList.toggle(\"is-open\", isExpanded);",
-        "const total = prices.reduce((sum, n) => sum + n, 0);"
-      ],
-      power: [
-        "const slug = title.trim().toLowerCase().replace(/\\s+/g, \"-\");",
-        "const byId = new Map(items.map(x => [x.id, x]));",
-        "const res = await fetch(url, { method: \"POST\", body: payload });",
-        "const unique = Array.from(new Set(tags.filter(Boolean)));",
-        "const delay = ms => new Promise(r => setTimeout(r, ms));",
-        "const host = window.location.hostname || \"localhost\";",
-        "const isExpired = Date.now() - session.issuedAt > ttlMs;",
-        "const params = new URLSearchParams(window.location.search);",
-        "export const formatUsd = cents => (cents / 100).toFixed(2);",
-        "const safe = String(input ?? \"\").slice(0, 255);",
-        "const settled = await Promise.allSettled(pendingJobs);",
-        "const env = process.env.NODE_ENV ?? \"development\";"
-      ]
+      keywords: {
+        c: [
+          "const let var if else for while return",
+          "function async await import export default from",
+          "true false null undefined this new class",
+          "map filter find includes push slice length",
+          "try catch throw Error console.log JSON.parse",
+          "fetch response status ok headers json text",
+          "Object.keys Object.values Array.isArray Promise.all",
+          "addEventListener querySelector classList dataset value"
+        ],
+        u: [
+          "WeakMap WeakSet Symbol BigInt Reflect Proxy",
+          "Promise.allSettled Promise.any queueMicrotask structuredClone",
+          "Object.fromEntries Object.freeze Object.defineProperty",
+          "AbortController Intl.DateTimeFormat ResizeObserver MutationObserver",
+          "requestAnimationFrame performance.now crypto.randomUUID",
+          "Uint8Array TextEncoder TextDecoder URLSearchParams",
+          "instanceof typeof void delete debugger yield",
+          "encodeURIComponent decodeURIComponent Number.isSafeInteger"
+        ]
+      },
+      oneliners: {
+        c: [
+          "const res = await fetch(apiUrl);",
+          "const active = users.filter(u => u.isActive);",
+          "if (!res.ok) throw new Error(\"Request failed\");",
+          "const ids = items.map(item => item.id);",
+          "export default async function handler(req, res)",
+          "const port = Number(process.env.PORT) || 3000;",
+          "const clean = input.trim().toLowerCase();",
+          "const total = prices.reduce((sum, n) => sum + n, 0);"
+        ],
+        u: [
+          "const ctrl = new AbortController();",
+          "const clone = structuredClone(initialState);",
+          "const params = new URLSearchParams(location.search);",
+          "const settled = await Promise.allSettled(tasks);",
+          "const bytes = new TextEncoder().encode(payload);",
+          "queueMicrotask(() => flushPendingUpdates());",
+          "const fmt = new Intl.NumberFormat(\"en-US\");",
+          "Object.freeze(defaultConfig);"
+        ]
+      },
+      power: {
+        c: [
+          "const slug = title.trim().toLowerCase().replace(/\\s+/g, \"-\");",
+          "const token = req.headers.authorization ?? \"\";",
+          "const unique = Array.from(new Set(tags.filter(Boolean)));",
+          "export const formatUsd = cents => (cents / 100).toFixed(2);",
+          "const isExpired = Date.now() - session.issuedAt > ttlMs;",
+          "localStorage.setItem(\"theme\", userTheme);",
+          "el.classList.toggle(\"is-open\", isExpanded);",
+          "const env = process.env.NODE_ENV ?? \"development\";"
+        ],
+        u: [
+          "const byId = Object.fromEntries(rows.map(r => [r.id, r]));",
+          "const sig = await crypto.subtle.digest(\"SHA-256\", data);",
+          "const observer = new IntersectionObserver(onIntersect);",
+          "const elapsed = (performance.now() - startMs).toFixed(1);",
+          "const safe = String(raw ?? \"\").normalize(\"NFKC\").slice(0, 120);",
+          "Reflect.defineProperty(target, \"id\", { writable: false });",
+          "const stream = response.body.pipeThrough(new TextDecoderStream());",
+          "const id = crypto.randomUUID().replace(/-/g, \"\");"
+        ]
+      }
     },
-    git: {
-      keywords: [
-        "git status diff add commit push pull fetch",
-        "git switch branch merge rebase cherry-pick restore",
-        "git stash pop list apply drop show blame",
-        "git log reflog reset revert tag remote clone",
-        "HEAD origin main upstream --staged --oneline",
-        "--amend --no-edit --force-with-lease --rebase --prune",
-        "git bisect start bad good reset worktree",
-        "git clean -fd --hard --soft --mixed --stat",
-        "git config --global user.name user.email alias",
-        "git fetch --all --tags --prune origin main",
-        "git diff --cached --name-only --word-diff",
-        "git shortlog -sn --no-merges HEAD~10..HEAD"
-      ],
-      oneliners: [
-        "git switch -c feat/typing-trainer",
-        "git log --oneline --graph --decorate -n 15",
-        "git commit -m \"Add rate limit to login endpoint\"",
-        "git commit --amend --no-edit",
-        "git push --force-with-lease origin feat/auth",
-        "git restore --staged config/routes.rb",
-        "git rebase -i HEAD~4",
-        "git stash push -m \"wip: refactor token service\"",
-        "git diff --staged app/controllers/",
-        "git pull --rebase origin main",
-        "git branch -d feat/old-experiment",
-        "git cherry-pick -x 3f0c5bf"
-      ],
-      power: [
-        "git log -S \"authenticate_by\" --oneline -p",
-        "git fetch origin --prune && git rebase origin/main",
-        "git reset --soft HEAD~1 && git status -s",
-        "git blame -L 40,65 app/models/user.rb",
-        "git diff main...HEAD --stat",
-        "git rev-parse --short HEAD",
-        "git tag -a v1.4.2 -m \"Release v1.4.2\"",
-        "git push origin --delete feat/legacy-modal",
-        "git checkout -b hotfix/ssl-renew origin/main",
-        "git log --author=\"SaKKo\" --since=\"2 weeks ago\" --oneline",
-        "git ls-files --others --exclude-standard",
-        "git config --global pull.rebase true"
-      ]
+    python: {
+      keywords: {
+        c: [
+          "def return if elif else for in while",
+          "import from as class self None True False",
+          "and or not is pass break continue raise",
+          "try except finally with async await lambda",
+          "list dict set tuple str int float bool",
+          "len range enumerate zip print open super",
+          "append extend items keys values get pop",
+          "isinstance getattr setattr hasattr property staticmethod"
+        ],
+        u: [
+          "yield nonlocal global del assert __init__ __repr__",
+          "dataclass field TypedDict Protocol Literal Optional",
+          "itertools functools collections pathlib contextlib asyncio",
+          "defaultdict Counter deque namedtuple lru_cache partial",
+          "classmethod abstractmethod __enter__ __exit__ __slots__",
+          "splitlines partition rstrip removeprefix removesuffix",
+          "bisect heapq secrets hashlib hmac traceback",
+          "Callable Sequence Iterable Mapping Generator Any"
+        ]
+      },
+      oneliners: {
+        c: [
+          "def get_active_users(users: list) -> list:",
+          "names = [u.name for u in users if u.is_active]",
+          "with open(\"config.json\", \"r\") as f:",
+          "user_id = payload.get(\"user_id\", None)",
+          "if not token or len(token) < 16:",
+          "for idx, row in enumerate(records):",
+          "return {\"status\": \"ok\", \"count\": total}",
+          "items.sort(key=lambda x: x.created_at, reverse=True)"
+        ],
+        u: [
+          "from dataclasses import dataclass, field",
+          "from collections import defaultdict, Counter",
+          "token = secrets.token_urlsafe(32)",
+          "counts = Counter(event.kind for event in events)",
+          "path = Path(__file__).resolve().parent / \"data\"",
+          "results = await asyncio.gather(*pending_tasks)",
+          "with contextlib.suppress(FileNotFoundError):",
+          "@functools.lru_cache(maxsize=256)"
+        ]
+      },
+      power: {
+        c: [
+          "clean_email = raw_email.strip().lower()",
+          "logger.info(\"Processed %d items in %.2fs\", count, elapsed)",
+          "raise ValueError(f\"Invalid status: {status}\")",
+          "env = os.environ.get(\"APP_ENV\", \"development\")",
+          "by_id = {row.id: row for row in rows}",
+          "chunks = [data[i:i + 50] for i in range(0, len(data), 50)]",
+          "if isinstance(val, str) and val.startswith(\"Bearer \"):",
+          "updated_at = datetime.now(timezone.utc).isoformat()"
+        ],
+        u: [
+          "digest = hmac.compare_digest(actual_sig, expected_sig)",
+          "grouped = itertools.groupby(sorted_rows, key=lambda r: r.org_id)",
+          "proc = subprocess.run([\"git\", \"rev-parse\", \"HEAD\"], check=True)",
+          "slug = re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")",
+          "conn_timeout = aiohttp.ClientTimeout(total=10.0)",
+          "__all__ = [\"Client\", \"AuthError\", \"parse_token\"]",
+          "next_item = next((x for x in items if x.ready), None)",
+          "os.chmod(key_path, 0o600)"
+        ]
+      }
     },
-    bash: {
-      keywords: [
-        "echo printf read export unset env source alias",
-        "grep sed awk cut sort uniq wc head tail",
-        "xargs tr tee basename dirname realpath which",
-        "if then else elif fi for in do done",
-        "set -euo pipefail exit return shift local",
-        "true false test && || 2>&1 /dev/null",
-        "curl -fsSL -X POST -H -d -o --retry",
-        "jq -r .status .data .items length keys",
-        "date +%Y-%m-%d_%H-%M-%S sleep time watch",
-        "history fc type command builtin shopt",
-        "mktemp trap kill wait jobs bg fg",
-        "sha256sum base64 openssl rand -hex 32"
-      ],
-      oneliners: [
-        "#!/usr/bin/env bash",
-        "set -euo pipefail",
-        "export PATH=\"$HOME/.local/bin:$PATH\"",
-        "grep -rn \"SECRET_KEY\" config/ app/",
-        "cat access.log | cut -d' ' -f1 | sort | uniq -c",
-        "curl -I -s https://example.com | head -n 5",
-        "openssl rand -hex 32",
-        "for f in *.log; do gzip \"$f\"; done",
-        "echo \"Deploy finished at $(date -u)\"",
-        "tail -n 100 -f log/production.log",
-        "wc -l app/models/*.rb | sort -nr",
-        "cp .env.example .env && chmod 600 .env"
-      ],
-      power: [
-        "curl -fsSL https://api.example.com/health | jq -r .status",
-        "grep -E \"50[0-4]\" /var/log/nginx/access.log | tail -n 20",
-        "PORT=${PORT:-3000} RAILS_ENV=production bin/rails s",
-        "find . -type f -name \"*.orig\" -print -delete",
-        "sed -i.bak 's/http:/https:/g' config/deploy.yml",
-        "command -v certbot >/dev/null 2>&1 || exit 1",
-        "awk '{print $1, $9}' access.log | sort | uniq -c | head",
-        "tar -czf backup_$(date +%F).tar.gz ./storage",
-        "diff -u config/nginx.conf.old config/nginx.conf",
-        "xargs -a urls.txt -n 1 -P 4 curl -fsSO",
-        "export RAILS_MASTER_KEY=$(cat config/master.key)",
-        "history | grep \"docker\" | tail -n 15"
-      ]
+    csharp: {
+      keywords: {
+        c: [
+          "using namespace public private class var return",
+          "if else foreach for while switch case break",
+          "async await Task string int bool void null",
+          "new this base static readonly const override",
+          "List Dictionary IEnumerable FirstOrDefault Where Select",
+          "try catch finally throw Exception Console.WriteLine",
+          "get set init required record interface enum",
+          "true false is as nameof typeof ToList"
+        ],
+        u: [
+          "sealed abstract virtual internal protected partial struct",
+          "Span ReadOnlySpan Memory ValueTask CancellationToken IAsyncEnumerable",
+          "ConfigureAwait Interlocked SemaphoreSlim Channel ConcurrentDictionary",
+          "StringComparison CultureInfo TimeSpan Guid DateTimeOffset",
+          "OrderByDescending GroupBy SelectMany Any All DistinctBy",
+          "JsonSerializer HttpClient ILogger IServiceCollection AddScoped",
+          "stackalloc unsafe fixed volatile ref out in",
+          "ArgumentNullException InvalidOperationException NotImplementedException"
+        ]
+      },
+      oneliners: {
+        c: [
+          "public async Task<User?> GetUserByIdAsync(Guid id)",
+          "var active = users.Where(u => u.IsActive).ToList();",
+          "if (string.IsNullOrWhiteSpace(email)) return null;",
+          "private readonly ILogger<AuthService> _logger;",
+          "public record LoginRequest(string Email, string Password);",
+          "var count = await _db.Users.CountAsync(ct);",
+          "foreach (var item in order.LineItems)",
+          "return Ok(new { Status = \"ok\", Id = user.Id });"
+        ],
+        u: [
+          "await stream.CopyToAsync(output, ct).ConfigureAwait(false);",
+          "using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);",
+          "private static readonly SemaphoreSlim Gate = new(1, 1);",
+          "ReadOnlySpan<char> slice = input.AsSpan(0, 16);",
+          "var map = items.ToDictionary(x => x.Id, x => x.Name);",
+          "public async IAsyncEnumerable<LogEntry> ReadLogsAsync()",
+          "ArgumentNullException.ThrowIfNull(request);",
+          "var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();"
+        ]
+      },
+      power: {
+        c: [
+          "builder.Services.AddScoped<ITokenService, TokenService>();",
+          "var conn = builder.Configuration.GetConnectionString(\"Default\");",
+          "var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == id);",
+          "if (!ModelState.IsValid) return BadRequest(ModelState);",
+          "var ids = records.Select(r => r.Id).Distinct().ToArray();",
+          "_logger.LogInformation(\"Order {OrderId} paid\", order.Id);",
+          "var port = Environment.GetEnvironmentVariable(\"PORT\") ?? \"8080\";",
+          "return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);"
+        ],
+        u: [
+          "bool match = CryptographicOperations.FixedTimeEquals(a, b);",
+          "var eq = string.Equals(a, b, StringComparison.OrdinalIgnoreCase);",
+          "Interlocked.Increment(ref _activeConnections);",
+          "var json = JsonSerializer.Serialize(payload, JsonDefaults.Web);",
+          "app.MapGet(\"/healthz\", () => Results.Ok(\"healthy\"));",
+          "var top = scores.OrderByDescending(s => s.Points).Take(10);",
+          "byte[] key = RandomNumberGenerator.GetBytes(32);",
+          "await _db.Database.BeginTransactionAsync(ct);"
+        ]
+      }
     },
-    linux: {
-      keywords: [
-        "sudo su passwd usermod adduser chown chmod",
-        "systemctl status restart reload enable disable",
-        "journalctl -u -f --since --no-pager dmesg",
-        "ufw status allow deny enable reload ssh",
-        "apt update upgrade install remove autoremove",
-        "ls -la cd pwd mkdir rm cp mv ln -sf",
-        "df -h du -sh free -m top htop ps aux",
-        "ss -tulpn lsof netstat dig curl ping ip a",
-        "nginx certbot --dry-run ssh-keygen ssh-copy-id",
-        "/etc/nginx /var/log /var/www /home /srv /tmp",
-        "crontab -e systemctl list-timers logrotate",
-        "docker ps logs exec compose up -d --build"
-      ],
-      oneliners: [
-        "sudo apt update && sudo apt upgrade -y",
-        "sudo systemctl restart nginx",
-        "sudo journalctl -u puma -f --lines 50",
-        "chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys",
-        "sudo ufw allow 443/tcp && sudo ufw status",
-        "df -h && du -sh /var/log/*",
-        "sudo nginx -t && sudo systemctl reload nginx",
-        "sudo certbot renew --dry-run",
-        "lsof -i :3000",
-        "ssh-keygen -t ed25519 -C \"deploy@server\"",
-        "sudo chown -R deploy:deploy /var/www/myapp",
-        "docker compose up -d --build"
-      ],
-      power: [
-        "sudo ss -tulpn | grep -E \":80|:443|:3000\"",
-        "sudo find /var/log -type f -name \"*.gz\" -mtime +14 -delete",
-        "sudo journalctl -u nginx --since \"1 hour ago\" --no-pager",
-        "rsync -avz --delete ./public/ deploy@server:/var/www/html/",
-        "dig +short TXT _acme-challenge.example.com",
-        "ps aux --sort=-%mem | head -n 10",
-        "sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/",
-        "sudo tail -f /var/log/nginx/error.log",
-        "openssl x509 -in fullchain.pem -noout -dates -subject",
-        "sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile",
-        "docker ps --format \"table {{.Names}}\\t{{.Status}}\"",
-        "sudo systemctl list-timers --all | grep certbot"
-      ]
+    go: {
+      keywords: {
+        c: [
+          "package import func return var const type struct",
+          "if else for range switch case default defer",
+          "nil true false err string int bool byte",
+          "make append len cap map slice interface chan",
+          "go select break continue fallthrough error fmt",
+          "context http json time strings strconv errors",
+          "Sprintf Errorf Println New Read Write Close",
+          "StatusOK StatusBadRequest StatusUnauthorized Header Set"
+        ],
+        u: [
+          "sync Mutex RWMutex WaitGroup Once atomic Pool",
+          "WithCancel WithTimeout WithDeadline Background TODO",
+          "io.Reader io.Writer io.Copy bufio.Scanner bytes.Buffer",
+          "errors.Is errors.As fmt.Errorf slog.Info slog.Error",
+          "filepath.Join os.ReadFile os.WriteFile os.Getenv",
+          "slices.Sort slices.Contains maps.Clone net.Listen",
+          "Unmarshal Marshal NewDecoder NewEncoder http.NewRequestWithContext",
+          "uint64 int64 float64 uintptr rune chan<- <-chan"
+        ]
+      },
+      oneliners: {
+        c: [
+          "if err != nil { return nil, err }",
+          "ctx := r.Context()",
+          "defer resp.Body.Close()",
+          "users := make([]User, 0, len(rows))",
+          "w.Header().Set(\"Content-Type\", \"application/json\")",
+          "id, err := strconv.Atoi(r.PathValue(\"id\"))",
+          "for i, item := range items {",
+          "port := os.Getenv(\"PORT\")"
+        ],
+        u: [
+          "ctx, cancel := context.WithTimeout(ctx, 5*time.Second)",
+          "defer cancel()",
+          "var mu sync.RWMutex",
+          "if errors.Is(err, sql.ErrNoRows) { return nil, ErrNotFound }",
+          "req, err := http.NewRequestWithContext(ctx, \"GET\", url, nil)",
+          "var wg sync.WaitGroup",
+          "slog.Info(\"server listening\", \"addr\", srv.Addr)",
+          "b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))"
+        ]
+      },
+      power: {
+        c: [
+          "if err := json.NewDecoder(r.Body).Decode(&req); err != nil {",
+          "return fmt.Errorf(\"query user %s: %w\", userID, err)",
+          "http.Error(w, \"unauthorized\", http.StatusUnauthorized)",
+          "token := strings.TrimPrefix(authHeader, \"Bearer \")",
+          "srv := &http.Server{Addr: \":8080\", Handler: mux}",
+          "now := time.Now().UTC().Format(time.RFC3339)",
+          "rows, err := db.QueryContext(ctx, query, orgID)",
+          "_ = json.NewEncoder(w).Encode(resp)"
+        ],
+        u: [
+          "ok := subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1",
+          "ch := make(chan Job, 64)",
+          "atomic.AddInt64(&metrics.totalRequests, 1)",
+          "slices.SortFunc(items, func(a, b Item) int { return a.Seq - b.Seq })",
+          "sig := make(chan os.Signal, 1)",
+          "buf := bytes.NewBuffer(make([]byte, 0, 4096))",
+          "if !utf8.ValidString(input) { return ErrInvalidUTF8 }",
+          "err := srv.Shutdown(shutdownCtx)"
+        ]
+      }
+    },
+    rust: {
+      keywords: {
+        c: [
+          "fn let mut pub struct enum impl match",
+          "if else for in while loop return break",
+          "use mod crate super self Self const static",
+          "Some None Ok Err Option Result Vec String",
+          "str usize i32 u64 bool char true false",
+          "clone copy iter collect map filter unwrap_or",
+          "async await move ref where type trait dyn",
+          "println! format! vec! todo! unreachable! derive"
+        ],
+        u: [
+          "Arc Mutex RwLock Rc RefCell Cell Cow Box",
+          "PhantomData Pin Future Stream Send Sync Sized",
+          "From Into TryFrom AsRef Deref Drop Default",
+          "HashMap HashSet BTreeMap VecDeque BinaryHeap PathBuf",
+          "serde Serialize Deserialize tokio spawn select join",
+          "anyhow bail Context thiserror tracing info warn",
+          "unwrap_or_else ok_or_else and_then map_err inspect",
+          "#[derive(Debug, Clone)] #[allow(dead_code)] 'static"
+        ]
+      },
+      oneliners: {
+        c: [
+          "let mut items = Vec::with_capacity(16);",
+          "let name = user.name.trim().to_lowercase();",
+          "let port: u16 = env_port.parse().unwrap_or(8080);",
+          "for (idx, line) in input.lines().enumerate()",
+          "pub async fn fetch_user(id: u64) -> Result<User, AppError>",
+          "if let Some(token) = req.headers().get(\"authorization\")",
+          "let ids: Vec<u64> = rows.iter().map(|r| r.id).collect();",
+          "match status { Status::Active => true, _ => false }"
+        ],
+        u: [
+          "let state = Arc::new(RwLock::new(AppState::default()));",
+          "let cfg: Config = serde_json::from_slice(&bytes)?;",
+          "use std::collections::{HashMap, HashSet};",
+          "let guard = shared.lock().expect(\"mutex poisoned\");",
+          "let label: Cow<'_, str> = Cow::Borrowed(\"default\");",
+          "tokio::time::timeout(Duration::from_secs(5), fut).await?",
+          "let path = Path::new(&root).join(\"storage\");",
+          "#[derive(Debug, Clone, Serialize, Deserialize)]"
+        ]
+      },
+      power: {
+        c: [
+          "let user = repo.find_by_id(id).await?.ok_or(Error::NotFound)?;",
+          "let active_count = users.iter().filter(|u| u.active).count();",
+          "let body = axum::Json(StatusResponse { ok: true });",
+          "let host = std::env::var(\"HOST\").unwrap_or_else(|_| \"0.0.0.0\".into());",
+          "if payload.is_empty() { return Err(Error::EmptyBody); }",
+          "let header = format!(\"Bearer {}\", api_token);",
+          "let mut buf = String::with_capacity(256);",
+          "tracing::info!(user_id = %user.id, \"session created\");"
+        ],
+        u: [
+          "let handle = tokio::spawn(async move { worker.run().await });",
+          "let content = tokio::fs::read_to_string(&config_path).await?;",
+          "let mut map: HashMap<String, usize> = HashMap::with_capacity(64);",
+          "let bytes = bytes.as_ref().chunks(1024);",
+          "impl From<sqlx::Error> for AppError {",
+          "let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();",
+          "let shared = Arc::clone(&app_state);",
+          "anyhow::ensure!(len <= MAX_BYTES, \"payload too large\");"
+        ]
+      }
     },
     rails: {
-      keywords: [
-        "bin/rails server console routes db:migrate test",
-        "belongs_to has_many has_one through dependent",
-        "validates presence uniqueness numericality format",
-        "before_action after_commit around_action skip_before_action",
-        "where find_by order limit pluck includes joins",
-        "params expect permit require head render status",
-        "ApplicationRecord ActionController::API ActiveJob",
-        "has_secure_password authenticate_by generates_token_for",
-        "transaction with_lock update! create! destroy!",
-        "scope -> lambda freeze to_sym present? blank?",
-        "Rails.logger Rails.application.credentials Rails.env",
-        "assert_response assert_difference Minitest::Test"
-      ],
-      oneliners: [
-        "bin/rails g migration AddRoleToUsers role:string",
-        "bin/rails db:migrate && bin/rails db:migrate:status",
-        "User.where(active: true).order(created_at: :desc)",
-        "belongs_to :organization, optional: false",
-        "validates :email, presence: true, uniqueness: true",
-        "before_action :authenticate_user!, except: :index",
-        "render json: { status: \"ok\" }, status: :ok",
-        "const_ids = Account.active.pluck(:id)",
-        "bin/rails console --sandbox",
-        "bin/rails routes -g api_v1_users",
-        "head :no_content",
-        "Rails.logger.info \"Processed webhook #{event_id}\""
-      ],
-      power: [
-        "user = User.authenticate_by(email: email, password: password)",
-        "params.expect(user: [:name, :email, :display_role])",
-        "scope :recent, -> { where(\"created_at >= ?\", 7.days.ago) }",
-        "Order.includes(:line_items).where(status: :paid).limit(50)",
-        "rescue_from ActiveRecord::RecordNotFound, with: :render_not_found",
-        "rate_limit to: 10, within: 3.minutes, only: :create",
-        "ActiveSupport::SecurityUtils.secure_compare(sig, expected)",
-        "bin/rails credentials:edit --environment production",
-        "account.with_lock { account.decrement!(:balance, amount) }",
-        "after_commit :enqueue_welcome_email, on: :create",
-        "bin/rails test test/integration/sessions_test.rb",
-        "has_many :sessions, dependent: :destroy"
-      ]
+      keywords: {
+        c: [
+          "def end class module if unless return nil",
+          "belongs_to has_many has_one dependent validates",
+          "where find_by order limit pluck includes create!",
+          "before_action params render json status head",
+          "bin/rails server console routes db:migrate test",
+          "presence uniqueness allow_nil optional scope",
+          "ApplicationRecord ActionController::API Rails.env",
+          "present? blank? to_s to_i to_sym freeze"
+        ],
+        u: [
+          "has_secure_password authenticate_by generates_token_for",
+          "after_commit around_action skip_before_action rescue_from",
+          "with_lock transaction update_all upsert_all find_each",
+          "ActiveJob perform_later retry_on discard_on queue_as",
+          "ActiveSupport::SecurityUtils secure_compare rate_limit",
+          "delegate_missing_to mattr_accessor class_attribute concern",
+          "ActionDispatch::Request ActiveStorage::Blob Nokogiri",
+          "assert_difference assert_no_difference Minitest::Test"
+        ]
+      },
+      oneliners: {
+        c: [
+          "User.where(active: true).order(created_at: :desc)",
+          "belongs_to :organization, optional: false",
+          "validates :email, presence: true, uniqueness: true",
+          "before_action :authenticate_user!, except: :index",
+          "render json: { status: \"ok\" }, status: :ok",
+          "bin/rails g migration AddRoleToUsers role:string",
+          "bin/rails db:migrate && bin/rails db:migrate:status",
+          "ids = Account.active.pluck(:id)"
+        ],
+        u: [
+          "user = User.authenticate_by(email: email, password: password)",
+          "rate_limit to: 10, within: 3.minutes, only: :create",
+          "rescue_from ActiveRecord::RecordNotFound, with: :not_found",
+          "after_commit :enqueue_welcome_email, on: :create",
+          "bin/rails console --sandbox",
+          "User.in_batches(of: 500).update_all(archived: true)",
+          "generates_token_for :password_reset, expires_in: 15.minutes",
+          "bin/rails credentials:edit --environment production"
+        ]
+      },
+      power: {
+        c: [
+          "params.expect(user: [:name, :email, :role])",
+          "Order.includes(:line_items).where(status: :paid).limit(50)",
+          "scope :recent, -> { where(\"created_at >= ?\", 7.days.ago) }",
+          "Rails.logger.info \"Processed webhook #{event_id}\"",
+          "bin/rails routes -g api_v1_users",
+          "has_many :sessions, dependent: :destroy",
+          "head :no_content",
+          "bin/rails test test/integration/sessions_test.rb"
+        ],
+        u: [
+          "ActiveSupport::SecurityUtils.secure_compare(sig, expected)",
+          "account.with_lock { account.decrement!(:balance, amount) }",
+          "sanitize_sql_like(params[:q].to_s)",
+          "ActiveRecord::Base.connected_to(role: :reading) do",
+          "expires_in 5.minutes, public: true, stale_while_revalidate: 30.seconds",
+          "SendInvoiceJob.set(wait: 2.minutes).perform_later(order.id)",
+          "add_index :users, :email, unique: true, algorithm: :concurrently",
+          "request.headers[\"X-Request-Id\"]"
+        ]
+      }
+    },
+    git: {
+      keywords: {
+        c: [
+          "git status diff add commit push pull fetch",
+          "git switch branch merge checkout restore clone",
+          "git log stash pop list show remote",
+          "HEAD origin main --staged --oneline -m",
+          "git reset --soft --hard --amend --no-edit",
+          "git rebase --continue --abort cherry-pick",
+          "git tag -a -d --tags --prune",
+          "git rm mv clean -fd .gitignore"
+        ],
+        u: [
+          "git reflog bisect worktree submodule sparse-checkout",
+          "--force-with-lease --autosquash --autostash --ff-only",
+          "git blame shortlog rev-parse ls-files describe",
+          "git format-patch am apply range-diff notes",
+          "git fsck gc prune maintenance archive bundle",
+          "--word-diff --stat --name-status --no-merges",
+          "HEAD@{1} origin/HEAD refs/heads refs/tags",
+          "--recurse-submodules --shallow-since --filter=blob:none"
+        ]
+      },
+      oneliners: {
+        c: [
+          "git switch -c feat/typing-trainer",
+          "git status -s && git diff --stat",
+          "git commit -m \"Fix session timeout check\"",
+          "git pull --rebase origin main",
+          "git log --oneline --graph -n 15",
+          "git restore --staged config/routes.rb",
+          "git stash push -m \"wip: auth middleware\"",
+          "git branch -d feat/old-banner"
+        ],
+        u: [
+          "git push --force-with-lease origin feat/auth",
+          "git commit --amend --no-edit",
+          "git rebase -i HEAD~4 --autosquash",
+          "git cherry-pick -x 3f0c5bf",
+          "git worktree add ../hotfix hotfix/tls-cert",
+          "git bisect start HEAD v1.2.0",
+          "git reflog -n 20",
+          "git clone --depth 1 https://github.com/org/repo.git"
+        ]
+      },
+      power: {
+        c: [
+          "git fetch origin --prune && git rebase origin/main",
+          "git reset --soft HEAD~1 && git status -s",
+          "git diff main...HEAD --stat",
+          "git push origin --delete feat/legacy-modal",
+          "git checkout -b hotfix/ssl-renew origin/main",
+          "git tag -a v1.4.2 -m \"Release v1.4.2\"",
+          "git config --global pull.rebase true",
+          "git diff --staged app/controllers/"
+        ],
+        u: [
+          "git log -S \"authenticate_by\" --oneline -p",
+          "git blame -L 40,65 app/models/user.rb",
+          "git ls-files --others --exclude-standard",
+          "git rev-parse --short HEAD",
+          "git log --since=\"2 weeks ago\" --no-merges --oneline",
+          "git stash apply stash@{1}",
+          "git archive --format=tar.gz -o release.tar.gz HEAD",
+          "git range-diff origin/main HEAD~3 HEAD"
+        ]
+      }
+    },
+    bash: {
+      keywords: {
+        c: [
+          "echo cd ls pwd cp mv rm mkdir",
+          "cat head tail grep find sort wc",
+          "export env source alias which history clear",
+          "if then else fi for in do done",
+          "curl -s -I -X POST -H -d -o",
+          "true false && || | > >> 2>&1",
+          "chmod chown tar gzip zip unzip ln",
+          "read sleep date exit return local shift"
+        ],
+        u: [
+          "set -euo pipefail IFS trap mktemp wait",
+          "awk sed cut tr uniq xargs tee paste",
+          "jq -r --arg select map keys length",
+          "shopt builtin command type realpath dirname basename",
+          "openssl sha256sum base64 xxd od strings",
+          "nohup disown jobs fg bg killall pkill",
+          "/dev/null /dev/urandom /proc/self/fd",
+          "getopts printf declare readonly unset exec"
+        ]
+      },
+      oneliners: {
+        c: [
+          "#!/usr/bin/env bash",
+          "export PATH=\"$HOME/.local/bin:$PATH\"",
+          "grep -rn \"SECRET_KEY\" config/ app/",
+          "tail -n 100 -f log/production.log",
+          "curl -I -s https://example.com | head -n 5",
+          "cp .env.example .env && chmod 600 .env",
+          "for f in *.log; do gzip \"$f\"; done",
+          "wc -l app/models/*.rb | sort -nr"
+        ],
+        u: [
+          "set -euo pipefail",
+          "openssl rand -hex 32",
+          "tmp_dir=$(mktemp -d) && trap 'rm -rf \"$tmp_dir\"' EXIT",
+          "cat access.log | cut -d' ' -f1 | sort | uniq -c | sort -nr",
+          "jq -r '.items[] | .id' response.json",
+          "xargs -a urls.txt -n 1 -P 4 curl -fsSO",
+          "command -v certbot >/dev/null 2>&1 || exit 1",
+          "sha256sum release.tar.gz > release.tar.gz.sha256"
+        ]
+      },
+      power: {
+        c: [
+          "curl -fsSL https://api.example.com/health | jq -r .status",
+          "PORT=${PORT:-3000} RAILS_ENV=production bin/rails s",
+          "tar -czf backup_$(date +%F).tar.gz ./storage",
+          "find . -type f -name \"*.log\" -mtime +7 -delete",
+          "diff -u config/nginx.conf.old config/nginx.conf",
+          "history | grep \"docker\" | tail -n 15",
+          "echo \"Deploy finished at $(date -u)\"",
+          "export RAILS_MASTER_KEY=$(cat config/master.key)"
+        ],
+        u: [
+          "grep -E \" 50[0-4] \" /var/log/nginx/access.log | tail -n 20",
+          "awk '{print $1, $9}' access.log | sort | uniq -c | head -n 10",
+          "sed -i.bak 's/http:/https:/g' config/deploy.yml",
+          "find . -name \"*.rb\" -print0 | xargs -0 wc -l | tail -n 1",
+          "while IFS= read -r line; do echo \"$line\"; done < hosts.txt",
+          "base64 -d <<< \"$ENCODED_CERT\" > cert.pem",
+          "curl --retry 3 --max-time 10 -fsSL \"$WEBHOOK_URL\"",
+          "printf '%s\\n' \"${ servers[@] }\" | sort -u"
+        ]
+      }
+    },
+    linux: {
+      keywords: {
+        c: [
+          "sudo apt update upgrade install remove autoremove",
+          "systemctl status start stop restart reload enable",
+          "ls -la df -h du -sh free -m top ps aux",
+          "chmod chown adduser usermod passwd su id",
+          "ssh scp rsync curl ping dig host",
+          "docker ps logs exec compose up -d --build",
+          "ufw status allow deny enable reload",
+          "/etc/nginx /var/log /var/www /home /tmp"
+        ],
+        u: [
+          "journalctl --since --until --vacuum-time -u -f",
+          "ss -tulpn lsof netstat ip route traceroute tcpdump",
+          "certbot --nginx --dry-run renew list-timers",
+          "crontab logrotate fail2ban-client unattended-upgrades",
+          "lsblk blkid mount umount fstab fallocate mkswap",
+          "uname -a lscpu vmstat iostat dmesg sysctl",
+          "nohup tmux screen strace nice renice ulimit",
+          "/etc/systemd/system /etc/ssh/sshd_config /proc/meminfo"
+        ]
+      },
+      oneliners: {
+        c: [
+          "sudo apt update && sudo apt upgrade -y",
+          "sudo systemctl restart nginx",
+          "sudo nginx -t && sudo systemctl reload nginx",
+          "df -h && free -m",
+          "docker compose up -d --build",
+          "chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys",
+          "sudo chown -R deploy:deploy /var/www/myapp",
+          "sudo tail -f /var/log/nginx/error.log"
+        ],
+        u: [
+          "sudo journalctl -u puma -f --lines 50",
+          "sudo ufw allow 443/tcp && sudo ufw status",
+          "sudo certbot renew --dry-run",
+          "lsof -i :3000",
+          "ssh-keygen -t ed25519 -C \"deploy@server\"",
+          "ps aux --sort=-%mem | head -n 10",
+          "sudo systemctl list-timers --all | grep certbot",
+          "du -sh /var/log/* | sort -hr | head -n 10"
+        ]
+      },
+      power: {
+        c: [
+          "rsync -avz --delete ./public/ deploy@server:/var/www/html/",
+          "sudo ln -sf /etc/nginx/sites-available/app /etc/nginx/sites-enabled/",
+          "docker ps --format \"table {{.Names}}\\t{{.Status}}\"",
+          "sudo journalctl -u nginx --since \"1 hour ago\" --no-pager",
+          "docker exec -it app-db-1 psql -U postgres",
+          "scp -P 2222 backup.sql.gz deploy@server:/srv/backups/",
+          "sudo systemctl enable --now docker",
+          "grep -i \"failed password\" /var/log/auth.log | tail -n 10"
+        ],
+        u: [
+          "sudo ss -tulpn | grep -E \":80|:443|:3000\"",
+          "sudo find /var/log -type f -name \"*.gz\" -mtime +14 -delete",
+          "dig +short TXT _acme-challenge.example.com",
+          "openssl x509 -in fullchain.pem -noout -dates -subject",
+          "sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile",
+          "sudo journalctl --vacuum-time=7d",
+          "sudo fail2ban-client status sshd",
+          "sudo sysctl -w net.core.somaxconn=1024"
+        ]
+      }
     }
   };
+
+  const ALL_STACKS = ["js", "python", "csharp", "go", "rust", "rails", "git", "bash", "linux"];
 
   const T = TH ? {
     topicLbl: "[STACK]",
@@ -299,6 +694,7 @@
   const inp = $("#tg-input", root);
   const charsEl = $("#tg-chars", root);
   const topicBadge = $("#tg-cur-topic", root);
+  const metaRight = $("#tg-meta-right", root);
   const nextPreview = $("#tg-next", root);
 
   const wpmVal = $("#tg-wpm", root);
@@ -343,7 +739,6 @@
   const wpmModal = $("#tg-wpm-modal", root);
   const wpmModalClose = $("#tg-wpm-close", root);
 
-  // Below-game Keyboard Heatmap + Saved Round History & Data Controls on t02
   const heatKb = $("#tg-heat-kb", root);
   const heatSummary = $("#tg-heat-summary", root);
   const histBody = $("#tg-hist-tbody", root);
@@ -356,6 +751,7 @@
   const statusMsg = $("#tg-status-msg", root);
 
   let prefs = C.Prefs.get();
+  if (!C.TOPICS[prefs.topic]) prefs = C.Prefs.set({ topic: "all" });
 
   C.renderKeyboard(kbHost, { compact: true });
   C.renderHands(handsHost);
@@ -427,9 +823,11 @@
   }
   requestAnimationFrame(stepParticles);
 
-  // ---------- Game State ----------
+  // ---------- Game State & Adaptive Efficiency Scheduler ----------
   const IDLE_LIMIT_MS = 5000;
-  let queue = [];
+  let curPrompt = null;
+  let nextPrompt = null;
+  let recentTexts = [];
   let qIdx = 0;
   let typed = "";
   let roundFinished = false;
@@ -449,28 +847,72 @@
   let maxCombo = 0;
   let idleResets = 0;
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+  // Efficiency score (0..100): combines speed vs programmer benchmark & accuracy.
+  // Low/normal efficiency -> mostly common prompts; High efficiency (>=68%) -> uncommon prompts appear frequently!
+  function scoreEfficiencyFrom(wpm, accPct, tier) {
+    const targetWpm = tier === "keywords" ? 55 : 42;
+    if (wpm <= 0) return 0;
+    // Accuracy penalty: sloppy typing (<86%) keeps efficiency low so common fundamentals are reinforced first
+    if (accPct < 86) return Math.min(25, Math.round((wpm / targetWpm) * 20));
+    const accFactor = Math.max(0, Math.min(1, (accPct - 80) / 18)); // 98%+ => 1.0, 92% => 0.67
+    const spdFactor = Math.max(0, Math.min(1.28, wpm / targetWpm));
+    return Math.max(0, Math.min(100, Math.round(spdFactor * accFactor * 82)));
   }
 
-  function buildQueue() {
-    const tKey = prefs.topic;
-    const tier = prefs.tier;
-    const topics = tKey === "all" ? ["js", "git", "bash", "linux", "rails"] : [tKey];
-    let pool = [];
-    topics.forEach(tp => {
-      const list = (BANK[tp] && BANK[tp][tier]) || [];
-      list.forEach(text => pool.push({ topic: tp, text }));
-    });
-    pool = shuffle(pool);
-    const needed = prefs.roundLen === 0 ? 60 : prefs.roundLen;
-    while (pool.length < needed + 2) pool = pool.concat(shuffle(pool));
-    return pool.slice(0, needed + 2);
+  function getHistoricalEfficiency() {
+    const all = C.Telemetry.getRounds();
+    if (!all.length) return 0;
+    const matching = prefs.topic === "all" ? all : all.filter(r => r.topic === prefs.topic);
+    const src = (matching.length ? matching : all).slice(-3);
+    const avgWpm = src.reduce((s, r) => s + r.wpm, 0) / src.length;
+    const avgAcc = src.reduce((s, r) => s + r.acc, 0) / src.length;
+    return scoreEfficiencyFrom(avgWpm, avgAcc, prefs.tier);
+  }
+
+  function getCurrentEfficiency() {
+    const histEff = getHistoricalEfficiency();
+    if (roundTotalKeys < 15) return histEff;
+    const now = performance.now();
+    const activeMs = Math.max(1200, roundBankedMs + (winStartAt ? Math.max(0, (lastKeyAt || now) - winStartAt) : 0));
+    const sessWpm = (roundCorrectChars / 5) / (activeMs / 60000);
+    const sessAcc = ((roundTotalKeys - roundErrors) / roundTotalKeys) * 100;
+    const liveEff = scoreEfficiencyFrom(sessWpm, sessAcc, prefs.tier);
+    return histEff > 0 ? Math.round(liveEff * 0.75 + histEff * 0.25) : liveEff;
+  }
+
+  function uncommonProbability(eff) {
+    // Low efficiency (<45%): 88% common, 12% uncommon
+    // Medium efficiency (45..67%): 15%..35% uncommon
+    // High efficiency (68..100%): ramps sharply from 48% up to 74% uncommon!
+    if (eff < 45) return 0.12;
+    if (eff < 68) return 0.15 + ((eff - 45) / 23) * 0.20;
+    return Math.min(0.74, 0.48 + ((eff - 68) / 32) * 0.26);
+  }
+
+  function drawAdaptivePrompt() {
+    const eff = getCurrentEfficiency();
+    const uProb = uncommonProbability(eff);
+    const wantUncommon = Math.random() < uProb;
+    const stacks = prefs.topic === "all" ? ALL_STACKS : [prefs.topic];
+    const chosenStack = stacks[Math.floor(Math.random() * stacks.length)];
+    const bucket = (BANK[chosenStack] && BANK[chosenStack][prefs.tier]) || BANK.js.oneliners;
+    const primaryPool = wantUncommon ? bucket.u : bucket.c;
+    const fallbackPool = wantUncommon ? bucket.c : bucket.u;
+
+    let candidates = primaryPool.filter(t => !recentTexts.includes(t));
+    let isRare = wantUncommon;
+    if (!candidates.length) {
+      candidates = fallbackPool.filter(t => !recentTexts.includes(t));
+      isRare = !wantUncommon;
+    }
+    if (!candidates.length) {
+      candidates = primaryPool;
+      isRare = wantUncommon;
+    }
+    const text = candidates[Math.floor(Math.random() * candidates.length)];
+    recentTexts.push(text);
+    if (recentTexts.length > 14) recentTexts.shift();
+    return { topic: chosenStack, text, rare: isRare };
   }
 
   function renderToolbar() {
@@ -629,11 +1071,24 @@
   });
 
   function currentItem() {
-    return queue[qIdx] || { topic: "js", text: "" };
+    return curPrompt || { topic: "js", text: "", rare: false };
+  }
+
+  function updateMetaRow() {
+    const cur = currentItem();
+    const tpName = C.TOPICS[cur.topic] ? C.TOPICS[cur.topic].en.toUpperCase() : cur.topic.toUpperCase();
+    topicBadge.textContent = cur.rare ? `[${tpName} · UNCOMMON]` : `[${tpName} · COMMON]`;
+    topicBadge.style.borderColor = cur.rare ? "rgba(227, 179, 65, 0.55)" : "rgba(63, 185, 80, 0.4)";
+    topicBadge.style.color = cur.rare ? "#e3b341" : "#56d364";
+    if (metaRight) {
+      const eff = getCurrentEfficiency();
+      const poolMode = eff >= 68 ? "uncommon:high" : eff >= 45 ? "uncommon:med" : "common:focus";
+      metaRight.textContent = `eff:${eff}% (${poolMode}) · backspace:on`;
+    }
   }
 
   function startNewRound() {
-    queue = buildQueue();
+    recentTexts = [];
     qIdx = 0;
     typed = "";
     roundFinished = false;
@@ -650,6 +1105,8 @@
     combo = 0;
     maxCombo = 0;
     idleResets = 0;
+    curPrompt = drawAdaptivePrompt();
+    nextPrompt = drawAdaptivePrompt();
     roundCard.hidden = true;
     idleWrap.classList.remove("warn", "reset-flash");
     idleTxt.textContent = T.idleReady;
@@ -664,22 +1121,21 @@
   }
 
   function loadPrompt(idx) {
-    if (prefs.roundLen === 0 && idx >= queue.length - 2) {
-      queue = queue.concat(buildQueue());
+    if (idx > 0) {
+      curPrompt = nextPrompt || drawAdaptivePrompt();
+      nextPrompt = drawAdaptivePrompt();
     }
     qIdx = idx;
     typed = "";
     inp.value = "";
     const cur = currentItem();
-    const tpName = C.TOPICS[cur.topic] ? C.TOPICS[cur.topic].en.toUpperCase() : cur.topic;
-    topicBadge.textContent = `[${tpName}]`;
+    updateMetaRow();
     charsEl.innerHTML = Array.from(cur.text).map(ch =>
       `<span class="ty-ch${ch === " " ? " space" : ""}">${esc(ch)}</span>`
     ).join("") + `<span class="ty-caret idle" id="tg-caret"></span>`;
 
-    const nxt = queue[qIdx + 1];
     const hasMore = prefs.roundLen === 0 || (qIdx + 1 < prefs.roundLen);
-    nextPreview.innerHTML = (nxt && hasMore) ? `<b>${esc(T.nextUp)}</b> ${esc(nxt.text)}` : "";
+    nextPreview.innerHTML = (nextPrompt && hasMore) ? `<b>${esc(T.nextUp)}</b> ${esc(nextPrompt.text)}` : "";
     btnSaveNow.hidden = !(prefs.roundLen === 0 && qIdx >= 1);
     syncPromptDOM(false);
   }
@@ -813,6 +1269,8 @@
     benchMinLbl.textContent = "0";
     benchAvgLbl.textContent = `avg[${b.rangeStr}]`;
     benchMaxLbl.textContent = b.scaleMax + "+";
+
+    updateMetaRow();
   }
 
   function calcRoundFinalStats() {
@@ -836,6 +1294,7 @@
 
     const prevRounds = C.Telemetry.getRounds();
     const stats = calcRoundFinalStats();
+    const finalEff = scoreEfficiencyFrom(stats.wpm, stats.acc, prefs.tier);
     const saved = C.Telemetry.saveRound({
       topic: prefs.topic,
       tier: prefs.tier,
@@ -859,6 +1318,7 @@
         wpm: saved.wpm,
         raw_wpm: saved.rawWpm,
         acc: saved.acc,
+        efficiency: finalEff,
         chars: saved.chars,
         errors: saved.errors,
         max_combo: saved.maxCombo,
@@ -880,12 +1340,12 @@
     roundCard.hidden = false;
     roundCard.innerHTML = `
       <h3>${esc(T.roundSaved)}</h3>
-      <div style="font-size:12.5px;color:#c9d1d9;margin-bottom:6px"><b>${esc(bench.label)}</b> · ${impHtml}</div>
+      <div style="font-size:12.5px;color:#c9d1d9;margin-bottom:6px"><b>${esc(bench.label)}</b> · eff:${finalEff}% · ${impHtml}</div>
       <div class="ty-round-grid">
         <div class="ty-round-cell"><div class="lbl">NET_WPM</div><div class="val" style="color:#56d364">${saved.wpm}</div></div>
         <div class="ty-round-cell"><div class="lbl">${esc(T.accTitle)}</div><div class="val" style="color:#79c0ff">${saved.acc}%</div></div>
+        <div class="ty-round-cell"><div class="lbl">EFFICIENCY</div><div class="val" style="color:#22d3ee">${finalEff}%</div></div>
         <div class="ty-round-cell"><div class="lbl">${esc(T.comboTitle)}</div><div class="val" style="color:#e3b341">${saved.maxCombo}x</div></div>
-        <div class="ty-round-cell"><div class="lbl">TIME</div><div class="val">${saved.sec}s</div></div>
       </div>
       <div class="row" style="margin-top:8px">
         <button type="button" class="ty-chip on" id="tg-next-round">${esc(T.nextRoundBtn)}</button>
@@ -1005,7 +1465,7 @@
       if (typed.length >= cur.text.length) {
         C.AudioFX.lineComplete();
         C.updateHeatmap(heatKb, heatSummary);
-        if (window.trackEvent) window.trackEvent("typing_line_complete", { topic: cur.topic, tier: prefs.tier, line_index: qIdx + 1, live_wpm: liveWpm, combo });
+        if (window.trackEvent) window.trackEvent("typing_line_complete", { topic: cur.topic, rare: !!cur.rare, tier: prefs.tier, line_index: qIdx + 1, live_wpm: liveWpm, efficiency: getCurrentEfficiency(), combo });
         if (prefs.fx && sweepEl) {
           sweepEl.classList.remove("run");
           void sweepEl.offsetWidth;

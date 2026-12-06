@@ -472,10 +472,14 @@ window.TypingCore = (() => {
   const TOPICS = {
     all: { en: "all", th: "รวม" },
     js: { en: "js", th: "js" },
+    python: { en: "python", th: "python" },
+    csharp: { en: "c#", th: "c#" },
+    go: { en: "go", th: "go" },
+    rust: { en: "rust", th: "rust" },
+    rails: { en: "rails", th: "rails" },
     git: { en: "git", th: "git" },
     bash: { en: "bash", th: "bash" },
-    linux: { en: "linux", th: "linux" },
-    rails: { en: "rails", th: "rails" }
+    linux: { en: "linux", th: "linux" }
   };
 
   const TIERS = {
