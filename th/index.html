@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=011d9e8f6d">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
 <script src="../assets/consent.js?v=62a9ee9371"></script>
 </head>
 <body data-slug="index">
@@ -24,6 +24,7 @@
 <a class="trk on" href="index.html#security">#1 ความปลอดภัย</a>
 <a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
 <span class="grp">|</span>
 <a href="01-introduction.html" title="บทนำ">01·บทนำ</a>
 <a href="02-sql-injection.html" title="SQL Injection">02·sql</a>
@@ -59,8 +60,8 @@
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>cat README</b></p>
 <h1>คู่มือนักพัฒนา</h1>
-<p class="lede">คู่มือฝึกปฏิบัติจริงด้านความปลอดภัย การตั้งค่าเซิร์ฟเวอร์ และการพัฒนา Rails API สำหรับทีมของเรา แบ่งเป็น 3 Track กด <kbd>/</kbd> (หรือ <kbd>⌘K</kbd>) ได้ทุกเมื่อเพื่อค้นหาบทเรียน</p>
-<div class="tracks"><a href="#security"><span class="n">track #1 · 23 หัวข้อ + แบบสอบถาม 2 ชุด</span><span class="h">ความปลอดภัยเว็บ</span><span class="s">อธิบายแต่ละช่องโหว่ด้วยภาษาง่ายๆ มีตัวจำลองให้ลองเจาะจริง และแยกชัดว่าเรื่องไหน Rails ช่วยแล้ว เรื่องไหนเราต้องทำเอง</span></a><a href="#server"><span class="n">track #2 · 4 บทเรียนแบบโต้ตอบ</span><span class="h">Ubuntu Server &amp; SSL</span><span class="s">จากเซิร์ฟเวอร์เปล่าสู่การใช้งานจริง: SSH key, firewall, โครงสร้างโฟลเดอร์, ขอ SSL ด้วย Let's Encrypt (1 โดเมน &amp; wildcard) และกลไก TLS</span></a><a href="#rails"><span class="n">track #3 · 10 บทเรียนแบบโต้ตอบ</span><span class="h">คู่มือ Ruby on Rails (API)</span><span class="s">แนวทางสร้างแอป Rails แบบ API-only ของทีมเรา ตั้งแต่คำสั่งพื้นฐาน migration, model, controller, service, route ถึง test</span></a></div>
+<p class="lede">คู่มือฝึกปฏิบัติจริงด้านความปลอดภัย การตั้งค่าเซิร์ฟเวอร์ การพัฒนา Rails API และการพิมพ์สัมผัสเขียนโค้ดสำหรับทีมของเรา แบ่งเป็น 4 Track กด <kbd>/</kbd> (หรือ <kbd>⌘K</kbd>) ได้ทุกเมื่อเพื่อค้นหาบทเรียน</p>
+<div class="tracks"><a href="#security"><span class="n">track #1 · 23 หัวข้อ + แบบสอบถาม 2 ชุด</span><span class="h">ความปลอดภัยเว็บ</span><span class="s">อธิบายแต่ละช่องโหว่ด้วยภาษาง่ายๆ มีตัวจำลองให้ลองเจาะจริง และแยกชัดว่าเรื่องไหน Rails ช่วยแล้ว เรื่องไหนเราต้องทำเอง</span></a><a href="#server"><span class="n">track #2 · 4 บทเรียนแบบโต้ตอบ</span><span class="h">Ubuntu Server &amp; SSL</span><span class="s">จากเซิร์ฟเวอร์เปล่าสู่การใช้งานจริง: SSH key, firewall, โครงสร้างโฟลเดอร์, ขอ SSL ด้วย Let's Encrypt (1 โดเมน &amp; wildcard) และกลไก TLS</span></a><a href="#rails"><span class="n">track #3 · 10 บทเรียนแบบโต้ตอบ</span><span class="h">คู่มือ Ruby on Rails (API)</span><span class="s">แนวทางสร้างแอป Rails แบบ API-only ของทีมเรา ตั้งแต่คำสั่งพื้นฐาน migration, model, controller, service, route ถึง test</span></a><a href="#typing"><span class="n">track #4 · บทเรียน + เกม + สถิติ</span><span class="h">ฝึกพิมพ์สัมผัสเขียนโค้ด</span><span class="s">วางนิ้วทั้ง 10 อย่างถูกวิธี ฝึกพิมพ์คำสั่งจริง JS, Git, Bash, Linux และ Rails วัด WPM สดเทียบค่าเฉลี่ยโปรแกรมเมอร์ พร้อมบันทึกพัฒนาการทุกรอบ</span></a></div>
 <pre aria-hidden="true" class="ascii">
  _       __     __       _____                      _ __
 | |     / /__  / /_     / ___/___  _______  _______(_) /___  __
@@ -132,11 +133,20 @@
 <a class="card" data-slug="r09-rest-routes" href="r09-rest-routes.html"><span class="n">บทที่ r09</span><span class="h">Route แบบ RESTful และ Resourceful</span><span class="s">ออกแบบ path ของ API อ่าน rails routes และใช้ named helper</span><span class="st">○ ยังไม่อ่าน</span></a>
 <a class="card" data-slug="r10-testing" href="r10-testing.html"><span class="n">บทที่ r10</span><span class="h">การทดสอบ API</span><span class="s">Fixture, model test และ integration test ด้วย named path</span><span class="st">○ ยังไม่อ่าน</span></a>
 </div>
+<div class="col">
+<h2 class="h-track" id="typing">#4 · ฝึกพิมพ์สัมผัสเขียนโค้ด (Coding Typing)</h2>
+<p>ฝึกพิมพ์โค้ดโดยไม่ต้องก้มมองแป้น เริ่มจากจัดระเบียบนิ้วทั้ง 10 และสัญลักษณ์โซนนิ้วก้อยขวา ไปจนถึงเกมวัด WPM แบบเรียลไทม์จากคำสั่งที่ใช้จริง (JavaScript, Git, Bash, Linux, Ruby on Rails) พร้อมหน้าสรุปกราฟพัฒนาการของคุณ</p>
+</div>
+<div class="cards" style="max-width:1000px;margin:12px auto">
+<a class="card" data-slug="t01-touch-typing" href="t01-touch-typing.html"><span class="n">บทที่ t01</span><span class="h">ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์</span><span class="s">แถวเหย้า F/J การกด Shift สลับมือ โซนสัญลักษณ์โค้ด และแบบฝึกโต้ตอบ 5 ด่าน</span><span class="st">○ ยังไม่อ่าน</span></a>
+<a class="card survey" data-slug="t02-typing-trainer" href="t02-typing-trainer.html"><span class="n">เกม t02</span><span class="h">เกมฝึกพิมพ์โค้ดและคำสั่ง</span><span class="s">คำสั่งจริง JS, Git, Bash, Linux, Rails · วัด WPM สดเทียบโปรแกรมเมอร์ · พักเกิน 5s รีเซ็ต</span><span class="st">เริ่มฝึก ▶</span></a>
+<a class="card survey" data-slug="t03-typing-progress" href="t03-typing-progress.html"><span class="n">สถิติ t03</span><span class="h">สถิติและพัฒนาการการพิมพ์</span><span class="s">บันทึกทุกรอบในเบราว์เซอร์ กราฟพัฒนาการ +WPM แยกหมวดภาษา และปุ่มที่กดพลาดบ่อย</span><span class="st">ดูสถิติ ▶</span></a>
+</div>
 <div class="col"><div class="pager"><span></span><a href="01-introduction.html">01 บทนำ ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=65aff15bdd"></script>
+<script src="../assets/site.js?v=a635093329"></script>
 <script>
 
 const CARDS = [{"slug": "01-introduction", "num": "01", "title": "บทนำ", "blurb": "ทำไมความปลอดภัยเป็นหน้าที่ของคุณ ไม่ใช่ของเฟรมเวิร์ก", "grp": "start"}, {"slug": "02-sql-injection", "num": "02", "title": "SQL Injection", "blurb": "เริ่มที่นี่: ทำงานอย่างไร หาเจอได้อย่างไร แก้อย่างไร", "grp": "start"}, {"slug": "03-unsafe-query-generation", "num": "03", "title": "การสร้าง query ที่ไม่ปลอดภัย", "blurb": "เมื่อการ parse request เปลี่ยนรูปร่างของ query", "grp": "start"}, {"slug": "04-xss-and-other-injection", "num": "04", "title": "XSS และ injection แบบอื่น", "blurb": "XSS, CSS, Markdown, shell และ header injection", "grp": "start"}, {"slug": "05-authentication", "num": "05", "title": "การยืนยันตัวตน", "blurb": "เก็บรหัสผ่าน ล็อกอิน MFA และรีเซ็ตรหัสผ่าน", "grp": "access"}, {"slug": "05b-mfa", "num": "05b", "title": "การยืนยันตัวตนหลายปัจจัย", "blurb": "TOTP ทำงานอย่างไร และทำไมรหัสสุ่มแบบทำเองถึงไม่ใช่ MFA", "grp": "access"}, {"slug": "06-sessions", "num": "06", "title": "Session", "blurb": "การขโมย, fixation, replay และการหมดอายุ", "grp": "access"}, {"slug": "07-csrf", "num": "07", "title": "Cross-Site Request Forgery", "blurb": "เมื่อเว็บอื่นกดปุ่มบนเว็บของคุณ", "grp": "access"}, {"slug": "08-user-management", "num": "08", "title": "การจัดการผู้ใช้", "blurb": "Brute force, ยึดบัญชี, CAPTCHA, log, regex, IDOR", "grp": "access"}, {"slug": "09-mass-assignment-and-authorization", "num": "09", "title": "Mass Assignment และ Authorization", "blurb": "ใครตั้งค่าฟิลด์ไหนได้ และใครทำอะไรได้", "grp": "access"}, {"slug": "10-redirection-and-files", "num": "10", "title": "Redirect และไฟล์", "blurb": "Open redirect, การอัปโหลด, path traversal", "grp": "browser"}, {"slug": "11-http-security-headers", "num": "11", "title": "HTTP Security Header", "blurb": "CSP, HSTS, framing, CORS และอื่นๆ", "grp": "browser"}, {"slug": "12-transport-cookies-third-party", "num": "12", "title": "การรับส่งข้อมูล คุกกี้ และสคริปต์บุคคลที่สาม", "blurb": "TLS, prefix ของคุกกี้, mixed content, SRI", "grp": "browser"}, {"slug": "13-ssrf", "num": "13", "title": "Server-Side Request Forgery", "blurb": "เมื่อเซิร์ฟเวอร์ไปดึง URL ให้ผู้โจมตี", "grp": "server"}, {"slug": "14-deserialization-and-xxe", "num": "14", "title": "Deserialization และ XXE", "blurb": "รูปแบบข้อมูลที่รันโค้ดหรืออ่านไฟล์ได้", "grp": "server"}, {"slug": "15-environmental-security", "num": "15", "title": "ความปลอดภัยของสภาพแวดล้อม", "blurb": "Secret, คีย์ และไฟล์ config", "grp": "server"}, {"slug": "16-cryptography", "num": "16", "title": "การเข้ารหัสและการปกป้องข้อมูล", "blurb": "Hash กับการเข้ารหัส คีย์ ความสุ่ม และเวลา", "grp": "server"}, {"slug": "17-dependencies-and-cves", "num": "17", "title": "Dependency และ CVE", "blurb": "อัปเดตแพตช์โค้ดของบุคคลที่สาม", "grp": "server"}, {"slug": "18-intranet-and-admin", "num": "18", "title": "ความปลอดภัยของ intranet และ admin", "blurb": "ปกป้องกุญแจของทั้งอาณาจักร", "grp": "ops"}, {"slug": "19-misconfiguration-and-errors", "num": "19", "title": "การตั้งค่าผิดพลาดและการจัดการ error", "blurb": "โหมด debug ค่าเริ่มต้น และ fail open", "grp": "ops"}, {"slug": "20-insecure-design", "num": "20", "title": "การออกแบบที่ไม่ปลอดภัยและ business logic", "blurb": "Race condition, abuse case, threat modeling", "grp": "ops"}, {"slug": "21-logging-and-incident-response", "num": "21", "title": "Logging การแจ้งเตือน และการรับมือเหตุการณ์", "blurb": "สังเกตการโจมตีและรับมืออย่างดี", "grp": "ops"}, {"slug": "22-additional-resources", "num": "22", "title": "แหล่งข้อมูลเพิ่มเติม", "blurb": "ที่ที่จะเรียนรู้ต่อ", "grp": "ops"}, {"slug": "q1-developer-survey", "num": "Q1", "title": "แบบสำรวจความปลอดภัยสำหรับนักพัฒนา", "blurb": "ทดสอบความรู้รายบุคคลสำหรับทีมพัฒนา", "grp": "survey"}, {"slug": "q2-awareness-survey", "num": "Q2", "title": "แบบสำรวจความตระหนักรู้ภัยไซเบอร์", "blurb": "สำหรับทุกคน รวมถึงพนักงานที่ไม่ใช่สายเทคนิค", "grp": "survey"}];
@@ -149,6 +159,6 @@ const LAYERS = {
  "Secret": ["คีย์ รหัสผ่าน และ token ที่ปลดล็อกทุกอย่าง", ["15 environmental security","16 keys"]],
  "Supply chain และ ops": ["Gem, CDN, CI, log และคนที่รับมือเหตุ", ["12 third-party scripts","17 dependencies","21 logging & response"]]};
 </script>
-<script src="../assets/home.js?v=a8028ac837"></script>
+<script src="../assets/home.js?v=c39e02234e"></script>
 </body>
 </html>

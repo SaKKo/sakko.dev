@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Typing Game · Coding Typing Guide</title>
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/typing.css?v=aaa48d4947">
+<script src="assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="t02-typing-trainer">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/t02-typing-trainer — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="t02-typing-trainer.html" aria-current="true" data-setlang="en">EN</a><a href="th/t02-typing-trainer.html" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#typing" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<a class="trk on" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| typing:</span>
+<a href="t01-touch-typing.html" title="Touch Typing for Programmers">t01·finger-guide</a>
+<a href="t02-typing-trainer.html" aria-current="page" title="Coding Typing Game">t02·typing-game</a>
+<a href="t03-typing-progress.html" title="Typing Progress &amp; Improvement">t03·progress</a></nav></header>
+  <main>
+<div class="ty-game-shell" id="tg-app">
+  <!-- 1. Game Arena immediately at top -->
+  <div class="ty-arena fx-on" id="tg-arena">
+    <canvas class="ty-fx-canvas" id="tg-canvas" aria-hidden="true"></canvas>
+    <div class="ty-sweep" id="tg-sweep"></div>
+
+    <div class="ty-hdr">
+      <div class="ty-hdr-title">
+        <span class="ty-hdr-dot idle" id="tg-dot"></span>
+        <span>tty://code-typing-trainer</span>
+      </div>
+      <div class="ty-hdr-actions">
+        <button type="button" class="ty-chip" id="tg-btn-wpminfo">[? wpm]</button>
+        <button type="button" class="ty-chip" id="tg-btn-strict"></button>
+        <button type="button" class="ty-chip" id="tg-btn-hint"></button>
+        <button type="button" class="ty-chip on" id="tg-btn-kb"></button>
+        <button type="button" class="ty-chip" id="tg-btn-sound"></button>
+        <button type="button" class="ty-chip" id="tg-btn-fx"></button>
+        <button type="button" class="ty-chip" id="tg-btn-savenow" hidden>save_run</button>
+        <button type="button" class="ty-chip on" id="tg-btn-restart">[reset]</button>
+      </div>
+    </div>
+
+    <div class="ty-toolbar">
+      <div class="ty-tgroup" id="tg-topics" role="group" aria-label="Coding topic"></div>
+      <div class="ty-tgroup" id="tg-tiers" role="group" aria-label="Difficulty tier"></div>
+      <div class="ty-tgroup" id="tg-lens" role="group" aria-label="Round length" style="margin-left:auto"></div>
+    </div>
+
+    <!-- Hardcoded-height HUD -->
+    <div class="ty-hud">
+      <div class="ty-stat wpm">
+        <div class="k"><span>WPM</span><button type="button" class="ty-chip" id="tg-wpm-q" style="padding:0 5px;font-size:10px;line-height:13px" title="How WPM is calculated">?</button></div>
+        <div class="v" id="tg-wpm">0<small>wpm</small></div>
+        <div class="sub" id="tg-wpm-sub">t:0.0s</div>
+      </div>
+      <div class="ty-stat">
+        <div class="k"><span>ACC</span></div>
+        <div class="v" id="tg-acc" style="color:#56d364">100<small>%</small></div>
+        <div class="sub" id="tg-acc-sub">err:0</div>
+      </div>
+      <div class="ty-stat combo" id="tg-combo-card">
+        <div class="k"><span>STREAK</span></div>
+        <div class="v" id="tg-combo">0<small>x1</small></div>
+        <div class="sub" id="tg-combo-sub">max:0</div>
+      </div>
+      <div class="ty-stat">
+        <div class="k"><span>ROUND</span></div>
+        <div class="v" id="tg-prog">1<small>/10</small></div>
+        <div class="sub" id="tg-prog-sub">t2:one-liners</div>
+      </div>
+      <div class="ty-hud-bench">
+        <div class="k">VS_NORMAL_PROGRAMMERS</div>
+        <div class="ty-bench-badge" id="tg-bench-badge">[IDLE] Dev avg: 35–50 WPM</div>
+        <div class="ty-bench-meter">
+          <div class="ty-bench-zone" id="tg-bench-zone"></div>
+          <div class="ty-bench-fill" id="tg-bench-fill"></div>
+        </div>
+        <div class="ty-bench-scale">
+          <span id="tg-bench-min">0</span>
+          <span id="tg-bench-avg" style="color:#56d364">avg[35–50 WPM]</span>
+          <span id="tg-bench-max">85+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ty-idle-wrap" id="tg-idle-wrap">
+      <span id="tg-idle-txt">IDLE_TTL :: 5.0s (type to start live WPM)</span>
+      <div class="ty-idle-bar"><i id="tg-idle-bar"></i></div>
+    </div>
+
+    <div class="ty-stage">
+      <input type="text" class="ty-hidden-input" id="tg-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the coding prompt">
+      <div class="ty-meta-row">
+        <span class="ty-topic-pill" id="tg-cur-topic">[JS]</span>
+        <span>backspace:on · 1-line</span>
+      </div>
+      <div class="ty-prompt-box">
+        <span class="ty-prompt-prefix">$</span>
+        <div class="ty-chars" id="tg-chars"><span class="ty-caret idle" id="tg-caret"></span></div>
+      </div>
+      <div class="ty-focus-banner">
+        <span class="focus-warn">[UNFOCUSED] click prompt box to capture keystrokes</span>
+      </div>
+      <div class="ty-next-preview" id="tg-next"></div>
+    </div>
+
+    <div class="ty-round-card" id="tg-round-card" hidden></div>
+
+    <div id="tg-kb-drawer" style="padding:0 14px 12px;position:relative;z-index:6">
+      <div class="ty-kb-wrap">
+        <div id="tg-kb"></div>
+        <div id="tg-hands"></div>
+      </div>
+    </div>
+
+    <div class="ty-subbar">
+      <div class="ty-finger-pill" id="tg-hint"></div>
+      <div class="ty-spark-wrap">
+        <span>wpm_trace</span>
+        <svg class="ty-spark" id="tg-spark" viewBox="0 0 150 26" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Keyboard Accuracy Heatmap directly below game -->
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ KEYBOARD_HEATMAP ]</b>
+      <span>&gt;=96% ok (green) · 88–95% warn (amber) · &lt;88% miss (red)</span>
+    </div>
+    <div class="ty-tui-body">
+      <div class="ty-kb-wrap" style="border:0;padding:4px 0;background:transparent">
+        <div id="tg-heat-kb"></div>
+      </div>
+      <div id="tg-heat-summary" style="margin-top:10px;padding-top:10px;border-top:1px dashed #242e3f;font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- 3. Saved Round-by-Round History & Data Controls -->
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ SAVED_ROUNDS &amp; DATA_CONTROLS ]</b>
+      <div class="ty-hdr-actions">
+        <a class="ty-chip purple on" href="t03-typing-progress.html">t03:charts ▶</a>
+        <button type="button" class="ty-chip" id="tg-export">export.json</button>
+        <button type="button" class="ty-chip" id="tg-import">import.json</button>
+        <input type="file" id="tg-import-file" accept="application/json,.json" hidden>
+        <button type="button" class="ty-chip danger" id="tg-clear">clear_storage</button>
+        <span id="tg-status-msg" style="font-size:11.5px"></span>
+      </div>
+    </div>
+    <div class="ty-tui-body">
+      <div id="tg-hist-empty" style="color:#6e7681;font-size:12px" hidden></div>
+      <div class="ty-tui-tablewrap" id="tg-hist-wrap">
+        <table class="ty-tui-table">
+          <thead><tr><th>#</th><th>timestamp</th><th>stack</th><th>tier</th><th>ln</th><th>wpm</th><th>acc</th><th>streak</th><th>resets</th><th>benchmark</th></tr></thead>
+          <tbody id="tg-hist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WPM Info Popup Modal -->
+  <div class="ty-modal" id="tg-wpm-modal" role="dialog" aria-modal="true" aria-label="WPM Calculation" hidden>
+    <div class="ty-modal-box">
+      <div class="ty-tui-bar">
+        <b>┌─ [ WPM_CALC &amp; DEV_BENCHMARKS ]</b>
+        <button type="button" class="ty-chip on" id="tg-wpm-close">[x esc]</button>
+      </div>
+      <div class="ty-modal-body">
+        <p><b style="color:#56d364">FORMULA ::</b> <code>Net WPM = (accurate_chars / 5) / active_minutes</code></p>
+        <p>Every <code>5</code> accurately typed characters count as <code>1</code> standard word. Mistyped characters are excluded. Pausing &gt; <code>5.0s</code> resets the live WPM &amp; streak counter.</p>
+        <div class="ty-tui-tablewrap" style="margin-top:10px">
+          <table class="ty-tui-table">
+            <thead><tr><th>tier</th><th>normal dev avg</th><th>fast dev</th><th>top 5%</th></tr></thead>
+            <tbody>
+              <tr><td><code>t1:keywords</code></td><td><b style="color:#56d364">50–65 WPM</b></td><td>66–84 WPM</td><td>85+ WPM</td></tr>
+              <tr><td><code>t2 / t3:code</code></td><td><b style="color:#56d364">35–50 WPM</b></td><td>51–69 WPM</td><td>70+ WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col"><div class="pager"><a href="t01-touch-typing.html">◀ t01 Touch Typing for Programmers</a><a href="t03-typing-progress.html">t03 Progress &amp; Improvement ▶</a></div></div>
+  </main>
+  <footer class="site">Developer Field Guide · Track #4 Coding Typing · local-only telemetry (<code>localStorage</code>).</footer>
+</div>
+<script src="assets/site.js?v=a635093329"></script>
+<script src="assets/typing-core.js?v=9ae1085842"></script>
+<script src="assets/pages/t02-typing-trainer.js?v=d176b35f8d"></script>
+</body>
+</html>

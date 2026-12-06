@@ -19,7 +19,7 @@ const L = TH ? {
   allSteps: "อ่านคำอธิบายครบทั้ง {n} ขั้น",
   searchBtn: "ค้นหา / บทเรียนทั้งหมด", searchPh: "ค้นหาบทเรียน หัวข้อ คำสั่ง หรือช่องโหว่ (เช่น SQL, XSS, JWT, CORS, ufw, migration)…",
   searchEmpty: "ไม่พบบทเรียนที่ตรงกับคำค้นนี้", close: "ปิด",
-  trk1: "Track #1 · ความปลอดภัยเว็บ (23 บท)", trk2: "Track #2 · Ubuntu Server & SSL (4 บท)", trk3: "Track #3 · คู่มือ Ruby on Rails API (10 บท)", trkQ: "แบบสำรวจและทดสอบความรู้"
+  trk1: "Track #1 · ความปลอดภัยเว็บ (23 บท)", trk2: "Track #2 · Ubuntu Server & SSL (4 บท)", trk3: "Track #3 · คู่มือ Ruby on Rails API (10 บท)", trk4: "Track #4 · ฝึกพิมพ์สัมผัสเขียนโค้ด (3 บท)", trkQ: "แบบสำรวจและทดสอบความรู้"
 } : {
   play: "▶ Play", stop: "❚❚ Pause", restart: "↺ Replay", stepPrev: "◀ Prev", stepNext: "Next ▶", all: "Show all",
   hint: "Click any numbered step (or press ▶ Play) to trace what happens at each stage.",
@@ -29,9 +29,9 @@ const L = TH ? {
   badCode: "✗ Vulnerable", okCode: "✓ Safe pattern", cmpCode: "✗ Bad vs ✓ Safe",
   legN: "normal", legA: "attack", legB: "blocked", legK: "defense / secret",
   allSteps: "Read all {n} step explanations",
-  searchBtn: "All lessons / Search", searchPh: "Search any topic, attack, Rails helper, or command (e.g. SQL, XSS, JWT, CORS, ufw, migration)…",
+  searchBtn: "All lessons / Search", searchPh: "Search any topic, attack, Rails helper, or command (e.g. SQL, XSS, JWT, CORS, ufw, migration, typing)…",
   searchEmpty: "No lessons match that search.", close: "Close",
-  trk1: "Track #1 · Web Security (23 topics)", trk2: "Track #2 · Ubuntu Server & SSL (4 lessons)", trk3: "Track #3 · Ruby on Rails API Guide (10 lessons)", trkQ: "Questionnaires & Self-Checks"
+  trk1: "Track #1 · Web Security (23 topics)", trk2: "Track #2 · Ubuntu Server & SSL (4 lessons)", trk3: "Track #3 · Ruby on Rails API Guide (10 lessons)", trk4: "Track #4 · Coding Typing (3 lessons)", trkQ: "Questionnaires & Self-Checks"
 };
 
 // Full curriculum catalog for quick search (⌘K / /) and progress indicators
@@ -73,6 +73,9 @@ const CATALOG = [
   { s: "r08-where-code-goes", n: "r08", g: "3", en: ["Controllers, Models or Services?", "Splitting HTTP, data rules, external services, and background jobs cleanly"], th: ["วางโค้ดไว้ที่ไหนดี: Controller, Model หรือ Service?", "หลักการแยกหน้าที่ระหว่าง HTTP, กฎข้อมูล, ระบบภายนอก และ Background Job"], kw: "architecture token_service directory_service activejob webhook" },
   { s: "r09-rest-routes", n: "r09", g: "3", en: ["RESTful and Resourceful Routes", "Designing clean API paths, member actions, reading rails routes, helpers"], th: ["การออกแบบ Route แบบ RESTful", "ตั้งชื่อ URL ให้ถูกหลัก, member/collection route และการใช้ Named Helper"], kw: "resources namespace _path _url member collection verbs" },
   { s: "r10-testing", n: "r10", g: "3", en: ["Testing the API", "Fixtures, model unit tests, integration tests, stubbing external services"], th: ["การเขียนชุดทดสอบ API (Minitest)", "การใช้ Fixture, ทดสอบ Model, ทดสอบ Endpoint จริง และการ Stub Service"], kw: "minitest assert_response admin_integration_test parallel" },
+  { s: "t01-touch-typing", n: "t01", g: "4", en: ["Touch Typing for Programmers", "10-finger home row, opposite-hand Shift, coding symbols & 5 interactive drills"], th: ["ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์", "แถวเหย้า F/J การกด Shift สลับมือ โซนสัญลักษณ์นิ้วก้อยขวา และแบบฝึก 5 ด่าน"], kw: "typing keyboard wpm qwerty fingers touch home row shift symbols" },
+  { s: "t02-typing-trainer", n: "t02", g: "4", noRead: 1, en: ["Coding Typing Game", "Real-time WPM trainer for JS, Git, Bash, Linux & Rails with 5s pause reset"], th: ["เกมฝึกพิมพ์โค้ดและคำสั่ง", "ฝึกพิมพ์คำสั่งจริง JS, Git, Bash, Linux, Rails วัด WPM สดเทียบค่าเฉลี่ยโปรแกรมเมอร์"], kw: "typing game wpm speed trainer javascript git bash linux rails benchmark" },
+  { s: "t03-typing-progress", n: "t03", g: "4", noRead: 1, en: ["Typing Progress & Improvement", "Saved round history, +WPM improvement chart, per-stack stats & weak-key heatmap"], th: ["สถิติและพัฒนาการการพิมพ์", "บันทึกทุกรอบในเบราว์เซอร์ กราฟพัฒนาการ WPM แยกหมวดภาษา และแผนผังปุ่มที่กดพลาด"], kw: "typing progress stats wpm history chart heatmap localstorage improvement" },
   { s: "q1-developer-survey", n: "Q1", g: "q", en: ["Developer Security Survey", "50-question hands-on security check across all chapters"], th: ["แบบทดสอบความปลอดภัยสำหรับนักพัฒนา", "50 ข้อวัดความเข้าใจครบทุกบท พร้อมเฉลยละเอียด"], kw: "quiz exam test assessment developer" },
   { s: "q2-awareness-survey", n: "Q2", g: "q", en: ["Cyber Threat Awareness Survey", "10-minute phishing, password, AI & device safety check for everyone"], th: ["แบบสำรวจความตระหนักรู้ภัยไซเบอร์", "สำหรับพนักงานทุกคน เช็กความรู้และพฤติกรรมปลอดภัยในชีวิตประจำวัน"], kw: "phishing wifi usb qr deepfake habits non-technical" }
 ];
@@ -414,7 +417,7 @@ $$(".anim").forEach(box => {
 // Auto Table of Contents & anchor IDs on multi-section lessons
 (() => {
   const slug = document.body.dataset.slug || "";
-  if (!/^(0|1|2|s0|r0|r1)/.test(slug) || slug === "index") return;
+  if (!/^(0|1|2|s0|r0|r1|t0)/.test(slug) || slug === "index") return;
   const col = $("main > .col"); if (!col) return;
   const h2s = $$(":scope > h2", col);
   if (h2s.length < 3) return;
@@ -445,9 +448,9 @@ function refreshNavReadState() {
     if (!m || m[1] === "index") return;
     a.classList.toggle("is-read", !!store.get("read:" + m[1], false));
   });
-  const counts = { "1": [0, 0], "2": [0, 0], "3": [0, 0] };
+  const counts = { "1": [0, 0], "2": [0, 0], "3": [0, 0], "4": [0, 0] };
   CATALOG.forEach(it => {
-    if (!counts[it.g]) return;
+    if (!counts[it.g] || it.noRead) return;
     counts[it.g][1]++;
     if (store.get("read:" + it.s, false)) counts[it.g][0]++;
   });
@@ -548,14 +551,15 @@ function refreshNavReadState() {
     }
     function renderList(q) {
       const needle = q.trim().toLowerCase();
-      const groups = [["1", L.trk1], ["2", L.trk2], ["3", L.trk3], ["q", L.trkQ]];
+      const groups = [["1", L.trk1], ["2", L.trk2], ["3", L.trk3], ["4", L.trk4], ["q", L.trkQ]];
       let html = "";
       groups.forEach(([gid, gtitle]) => {
         const list = CATALOG.filter(it => it.g === gid && (!needle ||
           `${it.n} ${it.s} ${it.en[0]} ${it.en[1]} ${it.th[0]} ${it.th[1]} ${it.kw}`.toLowerCase().includes(needle)));
         if (!list.length) return;
-        const doneCnt = list.filter(it => store.get("read:" + it.s, false)).length;
-        html += `<div class="nav-sec-h"><span>${esc(gtitle)}</span><span>${gid !== "q" ? `${doneCnt}/${list.length}` : ""}</span></div><div class="nav-grid">` +
+        const readable = list.filter(it => !it.noRead);
+        const doneCnt = readable.filter(it => store.get("read:" + it.s, false)).length;
+        html += `<div class="nav-sec-h"><span>${esc(gtitle)}</span><span>${gid !== "q" && readable.length ? `${doneCnt}/${readable.length}` : ""}</span></div><div class="nav-grid">` +
           list.map(it => {
             const [t, b] = TH ? it.th : it.en;
             const isDone = store.get("read:" + it.s, false), isCur = it.s === slug;

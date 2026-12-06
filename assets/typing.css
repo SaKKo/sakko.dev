@@ -1,0 +1,1287 @@
+/* Track #4 · Coding Typing — Homebrew Geek TUI Theme + Realistic 1u×1u Sculpted Mechanical Keyboard */
+
+:root {
+  --f-lp: #ff6b81; /* left pinky */
+  --f-lr: #f59f00; /* left ring */
+  --f-lm: #40c057; /* left middle */
+  --f-li: #339af0; /* left index */
+  --f-th: #ae3ec9; /* thumbs */
+  --f-ri: #15aabf; /* right index */
+  --f-rm: #40c057; /* right middle */
+  --f-rr: #f59f00; /* right ring */
+  --f-rp: #f06595; /* right pinky */
+}
+
+/* ---------- Desktop-wide layout for Track #4 ---------- */
+body[data-slug="t02-typing-trainer"] .win {
+  width: calc(100% - 28px);
+  max-width: 1540px;
+}
+body[data-slug="t02-typing-trainer"] main {
+  padding: 14px 20px 36px;
+}
+body[data-slug="t02-typing-trainer"] .col {
+  max-width: 1440px;
+}
+.ty-game-shell {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto 18px;
+}
+body[data-slug="t01-touch-typing"] .win,
+body[data-slug="t03-typing-progress"] .win {
+  width: calc(100% - 28px);
+  max-width: 1440px;
+}
+body[data-slug="t03-typing-progress"] main {
+  padding: 16px 20px 36px;
+}
+body[data-slug="t01-touch-typing"] .col,
+body[data-slug="t03-typing-progress"] #tp-app {
+  max-width: 1360px;
+}
+
+/* ---------- Homebrew TUI Geek Panels ---------- */
+.ty-tui-panel {
+  border: 1px solid #27313f;
+  border-radius: 4px;
+  background: #0c1016;
+  color: #c9d1d9;
+  font-family: var(--font);
+  margin: 16px 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.ty-tui-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 7px 12px;
+  background: #121821;
+  border-bottom: 1px dashed #283445;
+  font-family: var(--font);
+  font-size: 12px;
+  color: #8b949e;
+}
+.ty-tui-bar b {
+  color: #56d364;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.ty-tui-body {
+  padding: 14px;
+}
+
+/* Geek TUI dark tables inside dark panels */
+.ty-tui-tablewrap {
+  overflow-x: auto;
+  border: 1px solid #232d3b;
+  border-radius: 3px;
+  background: #0a0d12;
+}
+.ty-tui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font);
+  font-size: 12.5px;
+  color: #c9d1d9;
+}
+.ty-tui-table th {
+  text-align: left;
+  padding: 7px 10px;
+  background: #131923;
+  color: #79c0ff;
+  border-bottom: 1px solid #263142;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.ty-tui-table td {
+  padding: 6px 10px;
+  border-bottom: 1px dashed #1c2432;
+  color: #c9d1d9;
+}
+.ty-tui-table tr:last-child td { border-bottom: 0; }
+.ty-tui-table tr:hover td { background: rgba(56, 139, 253, 0.07); }
+.ty-tui-table code {
+  background: #161e2b;
+  border: 1px solid #2a3649;
+  color: #e3b341;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+/* ---------- Homebrew Terminal Arena ---------- */
+.ty-arena {
+  position: relative;
+  border: 1px solid #2b3848;
+  border-radius: 4px;
+  background: #0a0e13;
+  color: #d0d7de;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  margin: 0 0 16px;
+  font-family: var(--font);
+}
+
+/* subtle CRT phosphor grid + scanline */
+.ty-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(86, 211, 100, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 211, 100, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.ty-arena.fx-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.16) 3px);
+  opacity: 0.6;
+}
+
+.ty-arena.overdrive-1 { border-color: #3fb950; box-shadow: 0 0 18px rgba(63, 185, 80, 0.2); }
+.ty-arena.overdrive-2 { border-color: #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.25); }
+.ty-arena.overdrive-3 { border-color: #e3b341; box-shadow: 0 0 30px rgba(227, 179, 65, 0.3); }
+
+@keyframes tyShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  60% { transform: translateX(3px); }
+}
+.ty-arena.fx-on.is-err { animation: tyShake 0.15s ease-out; border-color: #ff5f56; }
+
+@keyframes tyScanSweep {
+  0% { transform: translateX(-105%); opacity: 0.9; }
+  100% { transform: translateX(105%); opacity: 0; }
+}
+.ty-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(63, 185, 80, 0.2), rgba(88, 166, 255, 0.25), transparent);
+  transform: translateX(-110%);
+  z-index: 4;
+}
+.ty-sweep.run { animation: tyScanSweep 0.48s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.ty-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ---------- Arena TUI Top Bar & Controls ---------- */
+.ty-hdr {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 7px 14px;
+  background: #11161f;
+  border-bottom: 1px dashed #293546;
+  font-size: 12px;
+  color: #8b949e;
+}
+.ty-hdr-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #56d364;
+}
+.ty-hdr-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #56d364;
+  box-shadow: 0 0 6px #56d364;
+}
+.ty-hdr-dot.idle { background: #e3b341; box-shadow: none; }
+.ty-hdr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+/* Crisp square TUI switch buttons */
+.ty-chip {
+  font-family: var(--font);
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid #2b3748;
+  background: #11161f;
+  color: #9ca7b4;
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s, color 0.1s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ty-chip:hover { border-color: #56d364; color: #e6edf3; background: #161e2a; }
+.ty-chip.on, .ty-chip[aria-pressed="true"] {
+  background: rgba(63, 185, 80, 0.16);
+  border-color: #3fb950;
+  color: #56d364;
+  font-weight: 700;
+}
+.ty-chip.purple.on {
+  background: rgba(88, 166, 255, 0.16);
+  border-color: #58a6ff;
+  color: #79c0ff;
+}
+.ty-chip.danger {
+  border-color: #6e2c2b;
+  color: #ff7b72;
+}
+.ty-chip.danger:hover {
+  background: rgba(248, 81, 73, 0.2);
+  border-color: #ff7b72;
+  color: #fff;
+}
+
+.ty-toolbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 7px 14px;
+  border-bottom: 1px solid #1c2430;
+  background: #0d1219;
+}
+.ty-tgroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ty-tlbl {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6e7681;
+  margin-right: 4px;
+}
+
+/* ---------- Live Telemetry HUD (hardcoded dimensions — zero layout shift) ---------- */
+.ty-hud {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 480px;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #1c2430;
+  background: #0b0f15;
+}
+@media (max-width: 1080px) {
+  .ty-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ty-hud-bench { grid-column: 1 / -1; width: 100%; min-width: 0; max-width: none; }
+}
+.ty-stat {
+  height: 98px;
+  min-height: 98px;
+  max-height: 98px;
+  min-width: 0;
+  overflow: hidden;
+  background: #0f141c;
+  border: 1px solid #242f3f;
+  border-radius: 3px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ty-stat .k {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  height: 15px;
+  line-height: 15px;
+  flex: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6e7681;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+}
+.ty-stat .v {
+  font-family: var(--font);
+  font-size: 24px;
+  font-weight: 800;
+  height: 32px;
+  line-height: 32px;
+  flex: none;
+  color: #e6edf3;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-stat .v small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6e7681;
+  margin-left: 4px;
+}
+.ty-stat .sub {
+  font-family: var(--font);
+  font-size: 11px;
+  height: 15px;
+  line-height: 15px;
+  flex: none;
+  color: #7d8590;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-stat.wpm .v { color: #56d364; text-shadow: 0 0 12px rgba(86, 211, 100, 0.3); }
+.ty-stat.combo.hot .v { color: #e3b341; text-shadow: 0 0 12px rgba(227, 179, 65, 0.35); }
+.ty-stat.combo.over .v { color: #58a6ff; text-shadow: 0 0 14px rgba(88, 166, 255, 0.45); }
+
+/* Programmer benchmark comparison meter — hardcoded 480x98 box so status messages never resize it */
+.ty-hud-bench {
+  width: 480px;
+  min-width: 480px;
+  max-width: 480px;
+  height: 98px;
+  min-height: 98px;
+  max-height: 98px;
+  overflow: hidden;
+  background: #0f141c;
+  border: 1px solid #242f3f;
+  border-radius: 3px;
+  padding: 8px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ty-hud-bench > .k {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6e7681;
+  height: 15px;
+  line-height: 15px;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-bench-badge {
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  height: 22px;
+  line-height: 22px;
+  flex: none;
+  color: #c9d1d9;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-bench-badge.warmup { color: #e3b341; }
+.ty-bench-badge.approaching { color: #79c0ff; }
+.ty-bench-badge.average { color: #56d364; }
+.ty-bench-badge.fast { color: #22d3ee; }
+.ty-bench-badge.elite { color: #ff9bce; }
+
+.ty-bench-meter {
+  position: relative;
+  height: 8px;
+  flex: none;
+  border-radius: 1px;
+  background: #080b10;
+  border: 1px solid #263244;
+  margin: 2px 0;
+  overflow: hidden;
+}
+.ty-bench-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(86, 211, 100, 0.22);
+  border-left: 1px dashed rgba(86, 211, 100, 0.75);
+  border-right: 1px dashed rgba(86, 211, 100, 0.75);
+}
+.ty-bench-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3fb950, #22d3ee, #e3b341);
+  transition: width 0.14s ease-out;
+}
+.ty-bench-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 15px;
+  line-height: 15px;
+  flex: none;
+  font-family: var(--font);
+  font-size: 10.5px;
+  color: #6e7681;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ---------- 5-Second Pause Countdown Bar ---------- */
+.ty-idle-wrap {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  padding: 0 14px;
+  background: #090c11;
+  border-bottom: 1px dashed #1f2937;
+  font-size: 11.5px;
+  color: #7d8590;
+  overflow: hidden;
+}
+.ty-idle-wrap > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+.ty-idle-bar {
+  flex: 1;
+  min-width: 120px;
+  height: 5px;
+  background: #141b25;
+  border: 1px solid #222d3d;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.ty-idle-bar > i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #3fb950;
+  transition: width 0.08s linear, background 0.15s;
+}
+.ty-idle-wrap.warn .ty-idle-bar > i { background: #e3b341; }
+.ty-idle-wrap.reset-flash {
+  background: rgba(248, 81, 73, 0.16);
+  color: #ff7b72;
+}
+
+/* ---------- Prompt & Typing Stage ---------- */
+.ty-stage {
+  position: relative;
+  z-index: 6;
+  padding: 18px 18px 14px;
+  cursor: text;
+}
+.ty-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #6e7681;
+}
+.ty-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  border-radius: 2px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(63, 185, 80, 0.12);
+  color: #56d364;
+  border: 1px solid rgba(63, 185, 80, 0.4);
+}
+
+.ty-prompt-box {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 3px;
+  background: #06080c;
+  border: 1px solid #263244;
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.ty-arena.focused .ty-prompt-box {
+  border-color: #3fb950;
+  box-shadow: inset 0 0 0 1px rgba(63, 185, 80, 0.25), 0 0 14px rgba(63, 185, 80, 0.1);
+}
+.ty-prompt-prefix {
+  color: #56d364;
+  font-weight: 700;
+  margin-right: 12px;
+  user-select: none;
+  font-size: 19px;
+}
+.ty-chars {
+  position: relative;
+  font-family: var(--font);
+  font-size: 21px;
+  line-height: 1.6;
+  letter-spacing: 0.025em;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: none;
+  flex: 1;
+}
+.ty-ch {
+  position: relative;
+  color: #545d68;
+  border-radius: 2px;
+  transition: color 0.05s, background 0.05s;
+}
+.ty-ch.ok {
+  color: #56d364;
+  text-shadow: 0 0 6px rgba(86, 211, 100, 0.28);
+}
+.ty-ch.err {
+  color: #ff7b72;
+  background: rgba(248, 81, 73, 0.26);
+  border-bottom: 2px solid #ff5f56;
+}
+.ty-ch.space.err {
+  background: rgba(248, 81, 73, 0.42);
+}
+
+/* Phosphor terminal block/beam caret */
+.ty-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  height: 1.3em;
+  background: #56d364;
+  box-shadow: 0 0 8px #56d364, 0 0 16px rgba(86, 211, 100, 0.65);
+  pointer-events: none;
+  transition: transform 0.05s cubic-bezier(0.2, 0.9, 0.2, 1), height 0.05s;
+  z-index: 3;
+}
+@keyframes tyCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.18; }
+}
+.ty-caret.idle { animation: tyCaretBlink 0.95s infinite; }
+.ty-arena:not(.focused) .ty-caret { opacity: 0.35; }
+
+.ty-focus-banner {
+  margin-top: 6px;
+  height: 18px;
+  line-height: 18px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  color: #e3b341;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ty-arena.focused .ty-focus-banner .focus-warn { visibility: hidden; }
+
+.ty-hidden-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  left: 0;
+  top: 0;
+}
+
+.ty-next-preview {
+  margin-top: 6px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 13px;
+  color: #545d68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-next-preview b {
+  color: #7d8590;
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+/* Sparkline + Finger Hint Footer inside Arena */
+.ty-subbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 14px;
+  border-top: 1px dashed #212b3a;
+  background: #0c1017;
+  font-size: 12px;
+  overflow: hidden;
+}
+.ty-finger-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font);
+  color: #c9d1d9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ty-fdot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: none;
+}
+.ty-spark-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6e7681;
+  font-size: 11px;
+  flex: none;
+}
+.ty-spark {
+  width: 150px;
+  height: 26px;
+  display: block;
+}
+
+/* ---------- Round Complete Summary Card ---------- */
+.ty-round-card {
+  position: relative;
+  z-index: 7;
+  margin: 12px 14px 14px;
+  padding: 14px 16px;
+  border-radius: 3px;
+  border: 1px solid #3fb950;
+  background: #0d1512;
+  font-family: var(--font);
+}
+.ty-round-card[hidden] { display: none; }
+.ty-round-card h3 {
+  margin: 0 0 6px;
+  color: #56d364;
+  font-family: var(--font);
+  font-size: 14.5px;
+}
+.ty-round-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.ty-round-cell {
+  background: #090d12;
+  border: 1px solid #243142;
+  border-radius: 2px;
+  padding: 7px 10px;
+}
+.ty-round-cell .lbl { font-size: 10.5px; color: #7d8590; text-transform: uppercase; }
+.ty-round-cell .val { font-size: 20px; font-weight: 800; color: #e6edf3; margin-top: 2px; }
+
+/* ---------- REALISTIC 60% MECHANICAL KEYBOARD (True 1u × 1u Square Keycaps) ---------- */
+.ty-kb-wrap {
+  background: #0d1117;
+  border: 1px solid #263140;
+  border-radius: 4px;
+  padding: 16px;
+  color: #e6edf3;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* Sunken anodized aluminum mechanical keyboard case bezel */
+.ty-kb-case {
+  display: inline-block;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #1b2028 0%, #11151b 100%);
+  border: 2px solid #2c3543;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.75),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+  text-align: left;
+}
+
+.ty-kb {
+  --u-px: 52px;
+  --gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: max-content;
+  padding: 6px;
+  background: #07090d; /* switch plate cavity */
+  border: 1px solid #040507;
+  border-radius: 5px;
+  user-select: none;
+}
+.ty-kb.ty-kb-compact {
+  --u-px: 46px;
+  --gap: 5px;
+}
+
+.ty-kb-row {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+}
+
+/* Outer 3D molded PBT keycap skirt — exact 1u = square (--u-px × --u-px) */
+.ty-key {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--u, 1) * var(--u-px) + (var(--u, 1) - 1) * var(--gap));
+  height: var(--u-px);
+  padding: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #2d3542 0%, #1a2029 65%, #13171e 100%);
+  border: 1px solid #0b0e13;
+  box-shadow:
+    0 3px 0 #090c10,
+    0 4px 5px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #d8dee9;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.08s ease, filter 0.08s ease;
+}
+
+/* Subtle finger-zone RGB switch underglow at bottom lip of keycap */
+.ty-key::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--fc, #339af0);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Sculpted cylindrical top finger dish */
+.ty-key .cap {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  right: 4px;
+  bottom: 7px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #232a35 0%, #2b3340 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 5px;
+  pointer-events: none;
+}
+
+/* Single-legend letter keys center cleanly like real Cherry/OEM keycaps */
+.ty-key.letter .cap {
+  justify-content: center;
+  align-items: flex-start;
+  padding-left: 6px;
+}
+.ty-key.mod .cap {
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 4px 6px;
+}
+.ty-key[data-kid="Space"] .cap {
+  background: linear-gradient(180deg, #2a323f 0%, #222934 100%);
+  justify-content: center;
+  align-items: center;
+}
+
+.ty-key .sh {
+  font-size: 10.5px;
+  line-height: 1;
+  color: #8b949e;
+  font-weight: 600;
+}
+.ty-key .pr {
+  font-size: 13.5px;
+  line-height: 1.05;
+  color: #eceff4;
+  font-weight: 700;
+}
+.ty-key.letter .pr {
+  font-size: 14.5px;
+}
+.ty-key.mod .pr {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #9ca7b4;
+  letter-spacing: 0.01em;
+}
+.ty-kb-compact .ty-key .sh { font-size: 9.5px; }
+.ty-kb-compact .ty-key .pr { font-size: 12px; }
+.ty-kb-compact .ty-key.letter .pr { font-size: 13px; }
+.ty-kb-compact .ty-key.mod .pr { font-size: 9.5px; }
+
+/* Physical raised tactile homing bar on F and J */
+.ty-key .homing {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 13px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--fc, #58a6ff);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+
+.ty-key.home .cap {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fc, #339af0) 14%, #232a35) 0%, color-mix(in srgb, var(--fc, #339af0) 20%, #2b3340) 100%);
+}
+
+.ty-key:hover {
+  filter: brightness(1.14);
+}
+
+/* Active target key: backlit switch glow + slight depression */
+.ty-key.target {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #090c10,
+    0 0 16px color-mix(in srgb, var(--fc, #56d364) 75%, transparent);
+  z-index: 2;
+}
+.ty-key.target .cap {
+  background: color-mix(in srgb, var(--fc, #56d364) 48%, #1d2430);
+  border-color: #ffffff;
+}
+.ty-key.target .pr, .ty-key.target .sh { color: #ffffff; font-weight: 800; }
+
+/* Opposite-hand Shift key highlight */
+.ty-key.shift-req {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090c10, 0 0 14px rgba(227, 179, 65, 0.65);
+}
+.ty-key.shift-req .cap {
+  background: rgba(227, 179, 65, 0.34);
+  border-color: #e3b341;
+}
+.ty-key.shift-req .pr { color: #fff8dc; font-weight: 800; }
+
+.ty-key.wrong {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #090c10, 0 0 16px rgba(255, 95, 86, 0.75) !important;
+}
+.ty-key.wrong .cap {
+  background: rgba(248, 81, 73, 0.52) !important;
+  border-color: #ff7b72 !important;
+}
+
+/* ---------- Heatmap states on realistic keycaps ---------- */
+.ty-key.heat-0 { opacity: 0.58; }
+.ty-key.heat-ok .cap {
+  background: linear-gradient(180deg, rgba(46, 160, 67, 0.34), rgba(35, 134, 54, 0.48));
+  border-color: rgba(86, 211, 100, 0.7);
+}
+.ty-key.heat-warn .cap {
+  background: linear-gradient(180deg, rgba(210, 153, 34, 0.38), rgba(187, 128, 9, 0.52));
+  border-color: rgba(227, 179, 65, 0.8);
+}
+.ty-key.heat-bad .cap {
+  background: linear-gradient(180deg, rgba(248, 81, 73, 0.46), rgba(218, 54, 51, 0.62));
+  border-color: #ff7b72;
+}
+.ty-key.heat-bad {
+  box-shadow: 0 3px 0 #090c10, 0 0 12px rgba(248, 81, 73, 0.42);
+}
+
+/* ---------- Finger Legend & 2-Hand SVG Guide ---------- */
+.ty-finger-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin: 8px 0 6px;
+  font-size: 11.5px;
+  font-family: var(--font);
+}
+.ty-fl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #11161f;
+  border: 1px solid #2b3547;
+  color: #c9d1d9;
+  font-family: var(--font);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.ty-fl-item:hover, .ty-fl-item.on {
+  border-color: #56d364;
+  background: rgba(63, 185, 80, 0.15);
+  color: #56d364;
+}
+
+.ty-hands-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 820px;
+  margin: 12px auto 0;
+  padding-top: 12px;
+  border-top: 1px dashed #242e3f;
+}
+@media (max-width: 680px) {
+  .ty-hands-panel { grid-template-columns: 1fr; }
+}
+.ty-hand-card {
+  background: #0a0e14;
+  border: 1px solid #242f3f;
+  border-radius: 3px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.ty-hand-card .htitle {
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  color: #7d8590;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.ty-hand-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.ty-hand-svg .palm {
+  fill: #151c27;
+  stroke: #2f3d52;
+  stroke-width: 1.8;
+}
+.ty-hand-svg g[data-hfinger] {
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.ty-hand-svg .fpad {
+  fill: color-mix(in srgb, var(--fc, #339af0) 20%, #151c27);
+  stroke: color-mix(in srgb, var(--fc, #339af0) 70%, #2f3d52);
+  stroke-width: 1.8;
+  transition: fill 0.12s ease, stroke 0.12s ease;
+}
+.ty-hand-svg .flabel {
+  fill: #e6edf3;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.ty-hand-svg g[data-hfinger].fg-active {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 0 8px var(--fc, #56d364));
+}
+.ty-hand-svg .fg-active .fpad {
+  fill: var(--fc, #56d364);
+  stroke: #ffffff;
+}
+.ty-hand-svg .fg-active .flabel {
+  fill: #090c10;
+  font-weight: 900;
+}
+
+/* ---------- Lesson 1 Stage Selector Cards ---------- */
+.ty-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+@media (max-width: 960px) {
+  .ty-stages { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
+.ty-stage-btn {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 3px;
+  border: 1px solid #283446;
+  background: #0e131b;
+  color: #c9d1d9;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: border-color 0.1s, background 0.1s;
+}
+.ty-stage-btn:hover { border-color: #56d364; }
+.ty-stage-btn.on {
+  border-color: #56d364;
+  background: rgba(63, 185, 80, 0.12);
+}
+.ty-stage-btn .sn {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #79c0ff;
+  font-weight: 700;
+}
+.ty-stage-btn.done .sn .chk { color: #56d364; }
+.ty-stage-btn .stitle {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e6edf3;
+  margin-top: 4px;
+}
+.ty-stage-btn .ssub {
+  display: block;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: #7d8590;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+/* ---------- Geek TUI Telemetry Dashboard (t03 & t02 widgets) ---------- */
+.ty-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+@media (max-width: 900px) {
+  .ty-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ty-kpi {
+  border: 1px solid #263142;
+  border-left: 3px solid #58a6ff;
+  border-radius: 3px;
+  background: #0d1118;
+  color: #e6edf3;
+  padding: 10px 13px;
+  font-family: var(--font);
+}
+.ty-kpi.up { border-left-color: #56d364; }
+.ty-kpi.purple { border-left-color: #d2a8ff; }
+.ty-kpi.yellow { border-left-color: #e3b341; }
+.ty-kpi .lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #7d8590;
+}
+.ty-kpi .big {
+  font-size: 24px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 4px 0 2px;
+}
+.ty-kpi .delta {
+  font-size: 11.5px;
+  color: #8b949e;
+}
+.ty-kpi .delta.pos { color: #56d364; font-weight: 700; }
+.ty-kpi .delta.neg { color: #ff7b72; font-weight: 700; }
+
+.ty-chart-box {
+  background: #0c1016;
+  border: 1px solid #27313f;
+  border-radius: 4px;
+  padding: 12px 14px;
+  color: #e6edf3;
+  font-family: var(--font);
+  margin: 14px 0;
+}
+.ty-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.ty-wpm-note {
+  font-family: var(--font);
+  font-size: 12.5px;
+  color: #8b949e;
+  background: #0c1016;
+  border: 1px dashed #283445;
+  border-radius: 3px;
+  padding: 9px 14px;
+  margin: 14px 0;
+}
+.ty-wpm-note code {
+  background: #151c27;
+  border: 1px solid #2b3748;
+  color: #56d364;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+
+/* ---------- Static Finger-by-Finger Reference Map (t01) ---------- */
+.ty-fmap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 860px) {
+  .ty-fmap-grid { grid-template-columns: 1fr; }
+}
+.ty-fmap-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ty-fmap-card {
+  display: grid;
+  grid-template-columns: 155px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: #0d1219;
+  border: 1px solid #242f3f;
+  border-left: 4px solid var(--fc, #339af0);
+  border-radius: 3px;
+  font-family: var(--font);
+}
+@media (max-width: 560px) {
+  .ty-fmap-card { grid-template-columns: 1fr; }
+}
+.ty-fmap-who .fn {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #e6edf3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ty-fmap-who .fa {
+  font-size: 11px;
+  color: #7d8590;
+  margin-top: 2px;
+}
+.ty-fmap-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ty-mini-cap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #252c37 0%, #1a2029 100%);
+  border: 1px solid #323d4f;
+  border-bottom: 3px solid color-mix(in srgb, var(--fc, #339af0) 68%, #0d1117);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color: #eceff4;
+  font-family: var(--font);
+  line-height: 1.05;
+}
+.ty-mini-cap.home {
+  border-color: var(--fc, #56d364);
+  background: color-mix(in srgb, var(--fc, #56d364) 22%, #1d2430);
+}
+.ty-mini-cap .ms {
+  font-size: 9px;
+  color: #8b949e;
+}
+.ty-mini-cap .mp {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.ty-mini-cap.mod .mp {
+  font-size: 10px;
+  color: #9ca7b4;
+}
+
+/* ---------- Homebrew TUI Info Popup Modal (t02 WPM Info) ---------- */
+.ty-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(5, 8, 12, 0.74);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ty-modal[hidden] { display: none; }
+.ty-modal-box {
+  width: 100%;
+  max-width: 640px;
+  background: #0c1016;
+  border: 1px solid #3fb950;
+  border-radius: 4px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+  color: #c9d1d9;
+  font-family: var(--font);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+.ty-modal-body {
+  padding: 14px 16px 16px;
+}
+.ty-modal-body p {
+  color: #c9d1d9;
+  margin: 0 0 10px;
+}
+.ty-modal-body code {
+  background: #161e2b;
+  border: 1px solid #2a3649;
+  color: #56d364;
+  padding: 1px 6px;
+  border-radius: 2px;
+}

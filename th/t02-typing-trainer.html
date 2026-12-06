@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เกมฝึกพิมพ์โค้ดและคำสั่ง · Coding Typing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/typing.css?v=aaa48d4947">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="t02-typing-trainer">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/t02-typing-trainer/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../t02-typing-trainer.html" data-setlang="en">EN</a><a href="t02-typing-trainer.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#typing" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<a class="trk on" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| พิมพ์สัมผัส:</span>
+<a href="t01-touch-typing.html" title="ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์">t01·วางนิ้ว</a>
+<a href="t02-typing-trainer.html" aria-current="page" title="เกมฝึกพิมพ์โค้ดและคำสั่ง">t02·เกมฝึกพิมพ์</a>
+<a href="t03-typing-progress.html" title="สถิติและพัฒนาการการพิมพ์">t03·สถิติพัฒนาการ</a></nav></header>
+  <main>
+<div class="ty-game-shell" id="tg-app">
+  <!-- 1. Game Arena immediately at top -->
+  <div class="ty-arena fx-on" id="tg-arena">
+    <canvas class="ty-fx-canvas" id="tg-canvas" aria-hidden="true"></canvas>
+    <div class="ty-sweep" id="tg-sweep"></div>
+
+    <div class="ty-hdr">
+      <div class="ty-hdr-title">
+        <span class="ty-hdr-dot idle" id="tg-dot"></span>
+        <span>tty://code-typing-trainer</span>
+      </div>
+      <div class="ty-hdr-actions">
+        <button type="button" class="ty-chip" id="tg-btn-wpminfo">[? wpm]</button>
+        <button type="button" class="ty-chip" id="tg-btn-strict"></button>
+        <button type="button" class="ty-chip" id="tg-btn-hint"></button>
+        <button type="button" class="ty-chip on" id="tg-btn-kb"></button>
+        <button type="button" class="ty-chip" id="tg-btn-sound"></button>
+        <button type="button" class="ty-chip" id="tg-btn-fx"></button>
+        <button type="button" class="ty-chip" id="tg-btn-savenow" hidden>save_run</button>
+        <button type="button" class="ty-chip on" id="tg-btn-restart">[reset]</button>
+      </div>
+    </div>
+
+    <div class="ty-toolbar">
+      <div class="ty-tgroup" id="tg-topics" role="group" aria-label="หมวดภาษา"></div>
+      <div class="ty-tgroup" id="tg-tiers" role="group" aria-label="ระดับความยาก"></div>
+      <div class="ty-tgroup" id="tg-lens" role="group" aria-label="จำนวนบรรทัด" style="margin-left:auto"></div>
+    </div>
+
+    <!-- Hardcoded-height HUD -->
+    <div class="ty-hud">
+      <div class="ty-stat wpm">
+        <div class="k"><span>WPM</span><button type="button" class="ty-chip" id="tg-wpm-q" style="padding:0 5px;font-size:10px;line-height:13px" title="วิธีคำนวณ WPM">?</button></div>
+        <div class="v" id="tg-wpm">0<small>wpm</small></div>
+        <div class="sub" id="tg-wpm-sub">t:0.0s</div>
+      </div>
+      <div class="ty-stat">
+        <div class="k"><span>ACC</span></div>
+        <div class="v" id="tg-acc" style="color:#56d364">100<small>%</small></div>
+        <div class="sub" id="tg-acc-sub">err:0</div>
+      </div>
+      <div class="ty-stat combo" id="tg-combo-card">
+        <div class="k"><span>STREAK</span></div>
+        <div class="v" id="tg-combo">0<small>x1</small></div>
+        <div class="sub" id="tg-combo-sub">max:0</div>
+      </div>
+      <div class="ty-stat">
+        <div class="k"><span>ROUND</span></div>
+        <div class="v" id="tg-prog">1<small>/10</small></div>
+        <div class="sub" id="tg-prog-sub">t2:บรรทัดจริง</div>
+      </div>
+      <div class="ty-hud-bench">
+        <div class="k">VS_NORMAL_PROGRAMMERS</div>
+        <div class="ty-bench-badge" id="tg-bench-badge">[IDLE] ค่าเฉลี่ย Dev: 35–50 WPM</div>
+        <div class="ty-bench-meter">
+          <div class="ty-bench-zone" id="tg-bench-zone"></div>
+          <div class="ty-bench-fill" id="tg-bench-fill"></div>
+        </div>
+        <div class="ty-bench-scale">
+          <span id="tg-bench-min">0</span>
+          <span id="tg-bench-avg" style="color:#56d364">avg[35–50 WPM]</span>
+          <span id="tg-bench-max">85+</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ty-idle-wrap" id="tg-idle-wrap">
+      <span id="tg-idle-txt">IDLE_TTL :: 5.0s (เริ่มพิมพ์เพื่อจับ WPM สด)</span>
+      <div class="ty-idle-bar"><i id="tg-idle-bar"></i></div>
+    </div>
+
+    <div class="ty-stage">
+      <input type="text" class="ty-hidden-input" id="tg-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="พิมพ์คำสั่งโค้ด">
+      <div class="ty-meta-row">
+        <span class="ty-topic-pill" id="tg-cur-topic">[JS]</span>
+        <span>backspace:on · EN layout</span>
+      </div>
+      <div class="ty-prompt-box">
+        <span class="ty-prompt-prefix">$</span>
+        <div class="ty-chars" id="tg-chars"><span class="ty-caret idle" id="tg-caret"></span></div>
+      </div>
+      <div class="ty-focus-banner">
+        <span class="focus-warn">[UNFOCUSED] คลิกกล่องด้านบนเพื่อเริ่มพิมพ์ (สลับแป้น EN)</span>
+      </div>
+      <div class="ty-next-preview" id="tg-next"></div>
+    </div>
+
+    <div class="ty-round-card" id="tg-round-card" hidden></div>
+
+    <div id="tg-kb-drawer" style="padding:0 14px 12px;position:relative;z-index:6">
+      <div class="ty-kb-wrap">
+        <div id="tg-kb"></div>
+        <div id="tg-hands"></div>
+      </div>
+    </div>
+
+    <div class="ty-subbar">
+      <div class="ty-finger-pill" id="tg-hint"></div>
+      <div class="ty-spark-wrap">
+        <span>wpm_trace</span>
+        <svg class="ty-spark" id="tg-spark" viewBox="0 0 150 26" aria-hidden="true"></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Keyboard Accuracy Heatmap directly below game -->
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ KEYBOARD_HEATMAP ]</b>
+      <span>&gt;=96% ok (เขียว) · 88–95% warn (เหลือง) · &lt;88% miss (แดง)</span>
+    </div>
+    <div class="ty-tui-body">
+      <div class="ty-kb-wrap" style="border:0;padding:4px 0;background:transparent">
+        <div id="tg-heat-kb"></div>
+      </div>
+      <div id="tg-heat-summary" style="margin-top:10px;padding-top:10px;border-top:1px dashed #242e3f;font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- 3. Saved Round-by-Round History & Data Controls -->
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ SAVED_ROUNDS &amp; DATA_CONTROLS ]</b>
+      <div class="ty-hdr-actions">
+        <a class="ty-chip purple on" href="t03-typing-progress.html">t03:charts ▶</a>
+        <button type="button" class="ty-chip" id="tg-export">export.json</button>
+        <button type="button" class="ty-chip" id="tg-import">import.json</button>
+        <input type="file" id="tg-import-file" accept="application/json,.json" hidden>
+        <button type="button" class="ty-chip danger" id="tg-clear">clear_storage</button>
+        <span id="tg-status-msg" style="font-size:11.5px"></span>
+      </div>
+    </div>
+    <div class="ty-tui-body">
+      <div id="tg-hist-empty" style="color:#6e7681;font-size:12px" hidden></div>
+      <div class="ty-tui-tablewrap" id="tg-hist-wrap">
+        <table class="ty-tui-table">
+          <thead><tr><th>#</th><th>timestamp</th><th>stack</th><th>tier</th><th>ln</th><th>wpm</th><th>acc</th><th>streak</th><th>resets</th><th>benchmark</th></tr></thead>
+          <tbody id="tg-hist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- WPM Info Popup Modal -->
+  <div class="ty-modal" id="tg-wpm-modal" role="dialog" aria-modal="true" aria-label="วิธีคำนวณ WPM" hidden>
+    <div class="ty-modal-box">
+      <div class="ty-tui-bar">
+        <b>┌─ [ WPM_CALC &amp; DEV_BENCHMARKS ]</b>
+        <button type="button" class="ty-chip on" id="tg-wpm-close">[x esc]</button>
+      </div>
+      <div class="ty-modal-body">
+        <p><b style="color:#56d364">FORMULA ::</b> <code>Net WPM = (accurate_chars / 5) / active_minutes</code></p>
+        <p>ทุกๆ <code>5</code> ตัวอักษรที่พิมพ์ถูกต้องนับเป็น <code>1</code> คำมาตรฐาน (ไม่นับตัวที่พิมพ์ผิด) และหากหยุดพักเกิน <code>5.0s</code> ตัวนับ WPM สดจะรีเซ็ตเป็น 0</p>
+        <div class="ty-tui-tablewrap" style="margin-top:10px">
+          <table class="ty-tui-table">
+            <thead><tr><th>tier</th><th>ค่าเฉลี่ยโปรแกรมเมอร์</th><th>พิมพ์คล่อง</th><th>top 5%</th></tr></thead>
+            <tbody>
+              <tr><td><code>t1:คำสั่งสั้น</code></td><td><b style="color:#56d364">50–65 WPM</b></td><td>66–84 WPM</td><td>85+ WPM</td></tr>
+              <tr><td><code>t2 / t3:โค้ดจริง</code></td><td><b style="color:#56d364">35–50 WPM</b></td><td>51–69 WPM</td><td>70+ WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="col"><div class="pager"><a href="t01-touch-typing.html">◀ t01 ฝึกวางนิ้วพิมพ์สัมผัส</a><a href="t03-typing-progress.html">t03 สถิติและพัฒนาการ ▶</a></div></div>
+  </main>
+  <footer class="site">คู่มือนักพัฒนา · Track #4 Coding Typing · เก็บข้อมูลใน <code>localStorage</code> เท่านั้น</footer>
+</div>
+<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/typing-core.js?v=9ae1085842"></script>
+<script src="../assets/pages/t02-typing-trainer.js?v=d176b35f8d"></script>
+</body>
+</html>

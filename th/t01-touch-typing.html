@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์ · Coding Typing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/typing.css?v=aaa48d4947">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="t01-touch-typing">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/t01-touch-typing/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../t01-touch-typing.html" data-setlang="en">EN</a><a href="t01-touch-typing.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#typing" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<a class="trk on" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| พิมพ์สัมผัส:</span>
+<a href="t01-touch-typing.html" aria-current="page" title="ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์">t01·วางนิ้ว</a>
+<a href="t02-typing-trainer.html" title="เกมฝึกพิมพ์โค้ดและคำสั่ง">t02·เกมฝึกพิมพ์</a>
+<a href="t03-typing-progress.html" title="สถิติและพัฒนาการการพิมพ์">t03·สถิติพัฒนาการ</a></nav></header>
+  <main>
+<div class="col">
+<div class="tldr"><b>กฎ 3 ข้อ:</b> (1) พักนิ้วที่ <code>A S D F</code> และ <code>J K L ;</code> แตะเช็กขีดนูนบน <b><code>F</code></b> / <b><code>J</code></b> แทนการก้มมองแป้น (2) กด <b><code>Shift</code> ด้วยนิ้วก้อยมือฝั่งตรงข้ามเสมอ</b> (3) ประคองนิ้วชี้ขวาใกล้ <code>J</code> ตอนเหยียดก้อยขวากดสัญลักษณ์</div>
+
+<div id="tt-lab">
+  <div class="ty-stages" id="tt-stages" role="tablist" aria-label="ด่านฝึกวางนิ้ว"></div>
+
+  <div class="ty-arena fx-on" id="tt-arena">
+    <div class="ty-sweep" id="tt-sweep"></div>
+    <div class="ty-hdr">
+      <div class="ty-hdr-title"><span class="ty-hdr-dot"></span><span>tty://finger-drill</span><span id="tt-line-prog" style="color:#79c0ff;margin-left:6px">ln:1/3</span></div>
+      <div class="ty-hdr-actions">
+        <a class="ty-chip purple on" href="t02-typing-trainer.html">t02:เกมฝึกพิมพ์ ▶</a>
+        <button type="button" class="ty-chip" id="tt-sound">sfx:on</button>
+        <button type="button" class="ty-chip on" id="tt-reset">[reset]</button>
+      </div>
+    </div>
+
+    <div class="ty-stage">
+      <input type="text" class="ty-hidden-input" id="tt-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="พิมพ์ตามตัวอย่าง">
+      <div class="ty-meta-row">
+        <div class="ty-finger-pill" id="tt-stroke"></div>
+        <span style="color:#56d364;font-weight:700" id="tt-acc">acc:100%</span>
+      </div>
+      <div class="ty-prompt-box">
+        <span class="ty-prompt-prefix">❯</span>
+        <div class="ty-chars" id="tt-chars"><span class="ty-caret idle" id="tt-caret"></span></div>
+      </div>
+      <div class="ty-focus-banner">
+        <span class="focus-warn">[UNFOCUSED] คลิกกล่องด้านบนเพื่อพิมพ์ (สลับแป้น EN)</span>
+      </div>
+    </div>
+
+    <div class="ty-round-card" id="tt-done" hidden></div>
+
+    <div style="padding:0 14px 14px;position:relative;z-index:6">
+      <div class="ty-kb-wrap">
+        <div id="tt-kb"></div>
+        <div id="tt-hands"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ty-tui-panel">
+  <div class="ty-tui-bar">
+    <b>┌─ [ FINGER_ZONE_REFERENCE_MAP ]</b>
+    <span>มือซ้าย [A S D F] · space [นิ้วโป้ง] · มือขวา [J K L ;]</span>
+  </div>
+  <div class="ty-tui-body" id="tt-fmap"></div>
+</div>
+
+<label class="readmark"><input type="checkbox" id="read-t01-touch-typing"> ทำเครื่องหมายว่าอ่านบทที่ t01 แล้ว</label>
+<div class="pager"><a href="index.html#typing">◀ ~/ Track #4</a><a href="t02-typing-trainer.html">t02 เกมฝึกพิมพ์โค้ด ▶</a></div>
+</div>
+  </main>
+  <footer class="site">คู่มือนักพัฒนา · Track #4 Coding Typing · ANSI US QWERTY.</footer>
+</div>
+<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/typing-core.js?v=9ae1085842"></script>
+<script src="../assets/pages/t01-touch-typing.js?v=d475409c62"></script>
+</body>
+</html>

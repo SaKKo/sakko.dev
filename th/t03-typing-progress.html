@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>t03 :: typing_telemetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/typing.css?v=aaa48d4947">
+<script src="../assets/consent.js?v=62a9ee9371"></script>
+</head>
+<body data-slug="t03-typing-progress">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/t03-typing-progress/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../t03-typing-progress.html" data-setlang="en">EN</a><a href="t03-typing-progress.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#typing" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r01-rails-api-app.html">#3 rails</a>
+<a class="trk on" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| พิมพ์สัมผัส:</span>
+<a href="t01-touch-typing.html" title="ฝึกวางนิ้วพิมพ์สัมผัสสำหรับโปรแกรมเมอร์">t01·วางนิ้ว</a>
+<a href="t02-typing-trainer.html" title="เกมฝึกพิมพ์โค้ดและคำสั่ง">t02·เกมฝึกพิมพ์</a>
+<a href="t03-typing-progress.html" aria-current="page" title="สถิติและพัฒนาการการพิมพ์">t03·สถิติพัฒนาการ</a></nav></header>
+  <main>
+<div class="col" id="tp-app">
+  <p class="prompt" style="margin-bottom:10px">guest@websec ~ % <b>jq . localStorage["websec:typing:*"]</b></p>
+
+  <div class="ty-kpi-grid" id="tp-kpis"></div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ WPM_SERIES &amp; SMA_3 ]</b>
+      <div class="ty-hdr-actions">
+        <div class="ty-tgroup" id="tp-filter-topic" role="group" aria-label="Filter stack"></div>
+        <div class="ty-tgroup" id="tp-filter-tier" role="group" aria-label="Filter tier"></div>
+      </div>
+    </div>
+    <div class="ty-tui-body">
+      <svg class="ty-chart-svg" id="tp-chart" viewBox="0 0 760 200" aria-label="WPM series"></svg>
+      <div id="tp-chart-cap" style="font-size:11.5px;color:#7d8590;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ STACK_MATRIX ]</b>
+      <span>code_avg[35–50] · kw_avg[50–65]</span>
+    </div>
+    <div class="ty-tui-body">
+      <div class="ty-tui-tablewrap">
+        <table class="ty-tui-table">
+          <thead><tr><th>stack</th><th>n</th><th>first -&gt; last</th><th>peak</th><th>mean_acc</th><th>class</th></tr></thead>
+          <tbody id="tp-topic-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ KEYBOARD_HEATMAP ]</b>
+      <span>&gt;=96% ok · 88–95% warn · &lt;88% miss</span>
+    </div>
+    <div class="ty-tui-body">
+      <div class="ty-kb-wrap" style="border:0;padding:4px 0;background:transparent">
+        <div id="tp-heat-kb"></div>
+      </div>
+      <div id="tp-heat-summary" style="margin-top:10px;padding-top:10px;border-top:1px dashed #242e3f;font-size:12px"></div>
+    </div>
+  </div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar">
+      <b>┌─ [ ROUND_LOG &amp; STORAGE_IO ]</b>
+      <div class="ty-hdr-actions">
+        <a class="ty-chip on" href="t02-typing-trainer.html">t02:arena ▶</a>
+        <button type="button" class="ty-chip" id="tp-export">export.json</button>
+        <button type="button" class="ty-chip" id="tp-import">import.json</button>
+        <input type="file" id="tp-import-file" accept="application/json,.json" hidden>
+        <button type="button" class="ty-chip danger" id="tp-clear">clear_storage</button>
+        <span id="tp-status-msg" style="font-size:11.5px"></span>
+      </div>
+    </div>
+    <div class="ty-tui-body">
+      <div id="tp-hist-empty" style="color:#6e7681;font-size:12px" hidden></div>
+      <div class="ty-tui-tablewrap" id="tp-hist-wrap">
+        <table class="ty-tui-table">
+          <thead><tr><th>#</th><th>timestamp</th><th>stack</th><th>tier</th><th>ln</th><th>wpm</th><th>acc</th><th>streak</th><th>resets</th><th>class</th></tr></thead>
+          <tbody id="tp-hist-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="pager"><a href="t02-typing-trainer.html">◀ t02 เกมฝึกพิมพ์โค้ด</a><a href="index.html#typing">~/ ▶</a></div>
+</div>
+  </main>
+  <footer class="site">คู่มือนักพัฒนา · Track #4 Coding Typing · <code>localStorage</code> telemetry.</footer>
+</div>
+<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/typing-core.js?v=9ae1085842"></script>
+<script src="../assets/pages/t03-typing-progress.js?v=033c9d589a"></script>
+</body>
+</html>
