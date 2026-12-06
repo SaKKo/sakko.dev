@@ -243,6 +243,8 @@
     soundOff: "sfx:off",
     fxOn: "fx:on",
     fxOff: "fx:off",
+    fsEnter: "[⛶ fullscreen]",
+    fsExit: "[✕ exit_fs]",
     accTitle: "ACC",
     comboTitle: "STREAK",
     idleReady: "IDLE_TTL :: 5.0s (เริ่มพิมพ์เพื่อจับ WPM สด)",
@@ -270,6 +272,8 @@
     soundOff: "sfx:off",
     fxOn: "fx:on",
     fxOff: "fx:off",
+    fsEnter: "[⛶ fullscreen]",
+    fsExit: "[✕ exit_fs]",
     accTitle: "ACC",
     comboTitle: "STREAK",
     idleReady: "IDLE_TTL :: 5.0s (type to start live WPM)",
@@ -333,6 +337,7 @@
   const btnFx = $("#tg-btn-fx", root);
   const btnRestart = $("#tg-btn-restart", root);
   const btnSaveNow = $("#tg-btn-savenow", root);
+  const btnFs = $("#tg-btn-fs", root);
   const btnWpmInfo = $("#tg-btn-wpminfo", root);
   const btnWpmInfo2 = $("#tg-wpm-q", root);
   const wpmModal = $("#tg-wpm-modal", root);
@@ -537,6 +542,61 @@
   btnRestart.onclick = () => { if (window.trackEvent) window.trackEvent("typing_round_reset", { topic: prefs.topic, tier: prefs.tier }); startNewRound(); inp.focus({ preventScroll: true }); };
   btnSaveNow.onclick = () => { if (qIdx > 0 && !roundFinished) completeRound(); };
 
+  // ---------- Distraction-Free Arena Fullscreen Mode ----------
+  let fallbackFs = false;
+  function nativeFsEl() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function isArenaFs() {
+    return nativeFsEl() === arena || fallbackFs;
+  }
+  function syncFsState() {
+    const active = isArenaFs();
+    arena.classList.toggle("is-fs", fallbackFs);
+    document.body.classList.toggle("ty-fs-lock", fallbackFs);
+    if (btnFs) {
+      btnFs.textContent = active ? T.fsExit : T.fsEnter;
+      btnFs.classList.toggle("on", active);
+    }
+    setTimeout(() => {
+      resizeCanvas();
+      syncPromptDOM(false);
+      inp.focus({ preventScroll: true });
+    }, 40);
+  }
+  async function toggleFullscreen() {
+    if (isArenaFs()) {
+      fallbackFs = false;
+      if (nativeFsEl()) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (e) {}
+      }
+      syncFsState();
+      if (window.trackEvent) window.trackEvent("typing_fullscreen_toggle", { fullscreen: false });
+      return;
+    }
+    let enteredNative = false;
+    try {
+      if (arena.requestFullscreen) {
+        await arena.requestFullscreen();
+        enteredNative = true;
+      } else if (arena.webkitRequestFullscreen) {
+        arena.webkitRequestFullscreen();
+        enteredNative = true;
+      }
+    } catch (e) {
+      enteredNative = false;
+    }
+    if (!enteredNative) fallbackFs = true;
+    syncFsState();
+    if (window.trackEvent) window.trackEvent("typing_fullscreen_toggle", { fullscreen: true, mode: enteredNative ? "native" : "css" });
+  }
+  if (btnFs) btnFs.onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", syncFsState);
+  document.addEventListener("webkitfullscreenchange", syncFsState);
+
   function openWpmModal() {
     if (wpmModal) {
       wpmModal.hidden = false;
@@ -556,9 +616,15 @@
     wpmModal.addEventListener("click", e => { if (e.target === wpmModal) closeWpmModal(); });
   }
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && wpmModal && !wpmModal.hidden) {
-      e.preventDefault();
-      closeWpmModal();
+    if (e.key === "Escape") {
+      if (wpmModal && !wpmModal.hidden) {
+        e.preventDefault();
+        closeWpmModal();
+      } else if (fallbackFs) {
+        e.preventDefault();
+        fallbackFs = false;
+        syncFsState();
+      }
     }
   });
 

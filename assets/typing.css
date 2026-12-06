@@ -151,6 +151,79 @@ body[data-slug="t03-typing-progress"] #tp-app {
 .ty-arena.overdrive-2 { border-color: #22d3ee; box-shadow: 0 0 24px rgba(34, 211, 238, 0.25); }
 .ty-arena.overdrive-3 { border-color: #e3b341; box-shadow: 0 0 30px rgba(227, 179, 65, 0.3); }
 
+/* ---------- Distraction-Free Fullscreen Concentration Mode (#tg-arena) ---------- */
+body.ty-fs-lock {
+  overflow: hidden;
+}
+#tg-arena:fullscreen,
+#tg-arena:-webkit-full-screen,
+#tg-arena.is-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #06090d;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+#tg-arena:fullscreen .ty-hud,
+#tg-arena:-webkit-full-screen .ty-hud,
+#tg-arena.is-fs .ty-hud {
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  border-left: 1px solid #1c2430;
+  border-right: 1px solid #1c2430;
+}
+#tg-arena:fullscreen .ty-stage,
+#tg-arena:-webkit-full-screen .ty-stage,
+#tg-arena.is-fs .ty-stage {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px 28px 18px;
+}
+#tg-arena:fullscreen .ty-prompt-box,
+#tg-arena:-webkit-full-screen .ty-prompt-box,
+#tg-arena.is-fs .ty-prompt-box {
+  padding: 24px 26px;
+  min-height: 92px;
+}
+#tg-arena:fullscreen .ty-chars,
+#tg-arena:-webkit-full-screen .ty-chars,
+#tg-arena.is-fs .ty-chars {
+  font-size: 24px;
+}
+#tg-arena:fullscreen #tg-kb-drawer,
+#tg-arena:-webkit-full-screen #tg-kb-drawer,
+#tg-arena.is-fs #tg-kb-drawer {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+#tg-arena:fullscreen .ty-round-card,
+#tg-arena:-webkit-full-screen .ty-round-card,
+#tg-arena.is-fs .ty-round-card {
+  width: calc(100% - 32px);
+  max-width: 1448px;
+  margin: 12px auto;
+}
+#tg-arena:fullscreen .ty-subbar,
+#tg-arena:-webkit-full-screen .ty-subbar,
+#tg-arena.is-fs .ty-subbar {
+  margin-top: auto;
+}
+
 @keyframes tyShake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-3px); }

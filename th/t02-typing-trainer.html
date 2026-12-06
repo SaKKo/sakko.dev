@@ -37,7 +37,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
-<link rel="stylesheet" href="../assets/typing.css?v=aaa48d4947">
+<link rel="stylesheet" href="../assets/typing.css?v=d88e01239b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="t02-typing-trainer">
@@ -76,6 +76,7 @@
         <button type="button" class="ty-chip" id="tg-btn-fx"></button>
         <button type="button" class="ty-chip" id="tg-btn-savenow" hidden>save_run</button>
         <button type="button" class="ty-chip on" id="tg-btn-restart">[reset]</button>
+        <button type="button" class="ty-chip" id="tg-btn-fs" title="โหมดเต็มจอเพื่อสมาธิ">[⛶ fullscreen]</button>
       </div>
     </div>
 
@@ -159,6 +160,29 @@
         <svg class="ty-spark" id="tg-spark" viewBox="0 0 150 26" aria-hidden="true"></svg>
       </div>
     </div>
+
+    <!-- WPM Info Popup Modal (kept inside #tg-arena so it works in Fullscreen too) -->
+    <div class="ty-modal" id="tg-wpm-modal" role="dialog" aria-modal="true" aria-label="วิธีคำนวณ WPM" hidden>
+      <div class="ty-modal-box">
+        <div class="ty-tui-bar">
+          <b>┌─ [ WPM_CALC &amp; DEV_BENCHMARKS ]</b>
+          <button type="button" class="ty-chip on" id="tg-wpm-close">[x esc]</button>
+        </div>
+        <div class="ty-modal-body">
+          <p><b style="color:#56d364">FORMULA ::</b> <code>Net WPM = (accurate_chars / 5) / active_minutes</code></p>
+          <p>ทุกๆ <code>5</code> ตัวอักษรที่พิมพ์ถูกต้องนับเป็น <code>1</code> คำมาตรฐาน (ไม่นับตัวที่พิมพ์ผิด) และหากหยุดพักเกิน <code>5.0s</code> ตัวนับ WPM สดจะรีเซ็ตเป็น 0</p>
+          <div class="ty-tui-tablewrap" style="margin-top:10px">
+            <table class="ty-tui-table">
+              <thead><tr><th>tier</th><th>ค่าเฉลี่ยโปรแกรมเมอร์</th><th>พิมพ์คล่อง</th><th>top 5%</th></tr></thead>
+              <tbody>
+                <tr><td><code>t1:คำสั่งสั้น</code></td><td><b style="color:#56d364">50–65 WPM</b></td><td>66–84 WPM</td><td>85+ WPM</td></tr>
+                <tr><td><code>t2 / t3:โค้ดจริง</code></td><td><b style="color:#56d364">35–50 WPM</b></td><td>51–69 WPM</td><td>70+ WPM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 2. Keyboard Accuracy Heatmap directly below game -->
@@ -198,29 +222,6 @@
       </div>
     </div>
   </div>
-
-  <!-- WPM Info Popup Modal -->
-  <div class="ty-modal" id="tg-wpm-modal" role="dialog" aria-modal="true" aria-label="วิธีคำนวณ WPM" hidden>
-    <div class="ty-modal-box">
-      <div class="ty-tui-bar">
-        <b>┌─ [ WPM_CALC &amp; DEV_BENCHMARKS ]</b>
-        <button type="button" class="ty-chip on" id="tg-wpm-close">[x esc]</button>
-      </div>
-      <div class="ty-modal-body">
-        <p><b style="color:#56d364">FORMULA ::</b> <code>Net WPM = (accurate_chars / 5) / active_minutes</code></p>
-        <p>ทุกๆ <code>5</code> ตัวอักษรที่พิมพ์ถูกต้องนับเป็น <code>1</code> คำมาตรฐาน (ไม่นับตัวที่พิมพ์ผิด) และหากหยุดพักเกิน <code>5.0s</code> ตัวนับ WPM สดจะรีเซ็ตเป็น 0</p>
-        <div class="ty-tui-tablewrap" style="margin-top:10px">
-          <table class="ty-tui-table">
-            <thead><tr><th>tier</th><th>ค่าเฉลี่ยโปรแกรมเมอร์</th><th>พิมพ์คล่อง</th><th>top 5%</th></tr></thead>
-            <tbody>
-              <tr><td><code>t1:คำสั่งสั้น</code></td><td><b style="color:#56d364">50–65 WPM</b></td><td>66–84 WPM</td><td>85+ WPM</td></tr>
-              <tr><td><code>t2 / t3:โค้ดจริง</code></td><td><b style="color:#56d364">35–50 WPM</b></td><td>51–69 WPM</td><td>70+ WPM</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 
 <div class="col"><div class="pager"><a href="t01-touch-typing.html">◀ t01 ฝึกวางนิ้วพิมพ์สัมผัส</a><a href="t03-typing-progress.html">t03 สถิติและพัฒนาการ ▶</a></div></div>
@@ -229,6 +230,6 @@
 </div>
 <script src="../assets/site.js?v=3854db34ee"></script>
 <script src="../assets/typing-core.js?v=71dcf8812f"></script>
-<script src="../assets/pages/t02-typing-trainer.js?v=a821eb81e5"></script>
+<script src="../assets/pages/t02-typing-trainer.js?v=d496357c4e"></script>
 </body>
 </html>
