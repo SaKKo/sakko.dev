@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Model Callback · Rails Guide</title>
+<title>Model Callback · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="callback คือ method ที่ Active Record เรียกให้ ณ จังหวะที่กำหนดในชีวิตของ record: ก่อน validate หลัง save หลัง transaction commit…">
+<meta name="keywords" content="before_save, after_save, update_columns, define_model_callbacks, transaction, ruby on rails, rails api, activerecord, controller, minitest">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r05-model-callbacks.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r05-model-callbacks.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r05-model-callbacks.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r05-model-callbacks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Model Callback · Rails Guide | SaKKo">
+<meta property="og:description" content="callback คือ method ที่ Active Record เรียกให้ ณ จังหวะที่กำหนดในชีวิตของ record: ก่อน validate หลัง save หลัง transaction commit…">
+<meta property="og:url" content="https://www.sakko.dev/th/r05-model-callbacks.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Model Callback · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model Callback · Rails Guide | SaKKo">
+<meta name="twitter:description" content="callback คือ method ที่ Active Record เรียกให้ ณ จังหวะที่กำหนดในชีวิตของ record: ก่อน validate หลัง save หลัง transaction commit…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Model Callback","name":"Model Callback · Rails Guide | SaKKo","description":"callback คือ method ที่ Active Record เรียกให้ ณ จังหวะที่กำหนดในชีวิตของ record: ก่อน validate หลัง save หลัง transaction commit…","url":"https://www.sakko.dev/th/r05-model-callbacks.html","mainEntityOfPage":"https://www.sakko.dev/th/r05-model-callbacks.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r01-rails-api-app.html"},{"@type":"ListItem","position":3,"name":"Model Callback","item":"https://www.sakko.dev/th/r05-model-callbacks.html"}]}]}</script>
+<!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +37,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
-<script src="../assets/consent.js?v=62a9ee9371"></script>
+<script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="r05-model-callbacks">
 <div class="win">
@@ -114,7 +140,7 @@ end</pre></div><p>method เหล่านี้<b>ข้าม callback แล
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) เฉพาะส่วนที่ใช้กับแอปแบบ API-only และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงจากโค้ดจริงเพื่อใช้สอน</footer>
 </div>
-<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/site.js?v=3854db34ee"></script>
 
 <script src="../assets/widgets.js?v=3fa516c92d"></script>
 </body>

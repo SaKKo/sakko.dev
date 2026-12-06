@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Let's Encrypt SSL Certificates · Server Guide</title>
+<title>Let's Encrypt SSL Certificates · Server Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Issue free, automated TLS certificates on Ubuntu 24.04 using Certbot — separated into single-domain requests ( HTTP-01 ) and wildcard requests ( *.example.com…">
+<meta name="keywords" content="ssl, tls, https, certbot, letsencrypt, acme, http-01, dns-01, wildcard, fullchain, privkey, nginx, cloudflare, txt, renew, ubuntu 24.04, linux server, lets encrypt">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Let's Encrypt SSL Certificates · Server Guide | SaKKo">
+<meta property="og:description" content="Issue free, automated TLS certificates on Ubuntu 24.04 using Certbot — separated into single-domain requests ( HTTP-01 ) and wildcard requests ( *.example.com…">
+<meta property="og:url" content="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Let's Encrypt SSL Certificates · Server Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Let's Encrypt SSL Certificates · Server Guide | SaKKo">
+<meta name="twitter:description" content="Issue free, automated TLS certificates on Ubuntu 24.04 using Certbot — separated into single-domain requests ( HTTP-01 ) and wildcard requests ( *.example.com…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Let's Encrypt SSL Certificates","name":"Let's Encrypt SSL Certificates · Server Guide | SaKKo","description":"Issue free, automated TLS certificates on Ubuntu 24.04 using Certbot — separated into single-domain requests ( HTTP-01 ) and wildcard requests ( *.example.com…","url":"https://www.sakko.dev/s03-lets-encrypt-ssl.html","mainEntityOfPage":"https://www.sakko.dev/s03-lets-encrypt-ssl.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #2 · Ubuntu Server & SSL","item":"https://www.sakko.dev/s01-ubuntu-server-setup.html"},{"@type":"ListItem","position":3,"name":"Let's Encrypt SSL Certificates","item":"https://www.sakko.dev/s03-lets-encrypt-ssl.html"}]}]}</script>
+<!-- seo:end -->
 
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -11,7 +37,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
-<script src="assets/consent.js?v=62a9ee9371"></script>
+<script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="s03-lets-encrypt-ssl">
 <div class="win">
@@ -207,7 +233,7 @@ server {
   </main>
   <footer class="site">Based on the official <a href="https://letsencrypt.org/docs/">Let's Encrypt Documentation</a>, <a href="https://eff-certbot.readthedocs.io/">Certbot Docs</a>, and <a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a>. Terminal output is illustrative.</footer>
 </div>
-<script src="assets/site.js?v=a635093329"></script>
+<script src="assets/site.js?v=3854db34ee"></script>
 <script src="assets/widgets.js?v=3fa516c92d"></script>
 <script src="assets/pages/s03-lets-encrypt-ssl.js?v=250713ecec"></script>
 </body>

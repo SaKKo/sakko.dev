@@ -490,16 +490,19 @@
 
     $$("[data-topic]", topicBar).forEach(b => b.onclick = () => {
       prefs = C.Prefs.set({ topic: b.dataset.topic });
+      if (window.trackEvent) window.trackEvent("typing_filter_change", { filter_type: "topic", value: prefs.topic });
       startNewRound();
       inp.focus({ preventScroll: true });
     });
     $$("[data-tier]", tierBar).forEach(b => b.onclick = () => {
       prefs = C.Prefs.set({ tier: b.dataset.tier });
+      if (window.trackEvent) window.trackEvent("typing_filter_change", { filter_type: "tier", value: prefs.tier });
       startNewRound();
       inp.focus({ preventScroll: true });
     });
     $$("[data-len]", lenBar).forEach(b => b.onclick = () => {
       prefs = C.Prefs.set({ roundLen: +b.dataset.len });
+      if (window.trackEvent) window.trackEvent("typing_filter_change", { filter_type: "round_len", value: String(prefs.roundLen) });
       startNewRound();
       inp.focus({ preventScroll: true });
     });
@@ -526,15 +529,20 @@
     arena.classList.toggle("fx-on", prefs.fx);
   }
 
-  btnStrict.onclick = () => { prefs = C.Prefs.set({ strict: !prefs.strict }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
-  btnHint.onclick = () => { prefs = C.Prefs.set({ hint: !prefs.hint }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
-  btnKb.onclick = () => { prefs = C.Prefs.set({ liveKb: !prefs.liveKb }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
-  btnSound.onclick = () => { prefs = C.Prefs.set({ sound: !prefs.sound }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
-  btnFx.onclick = () => { prefs = C.Prefs.set({ fx: !prefs.fx }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
-  btnRestart.onclick = () => { startNewRound(); inp.focus({ preventScroll: true }); };
+  btnStrict.onclick = () => { prefs = C.Prefs.set({ strict: !prefs.strict }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "strict", enabled: prefs.strict }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
+  btnHint.onclick = () => { prefs = C.Prefs.set({ hint: !prefs.hint }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "hint", enabled: prefs.hint }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
+  btnKb.onclick = () => { prefs = C.Prefs.set({ liveKb: !prefs.liveKb }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "live_kb", enabled: prefs.liveKb }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
+  btnSound.onclick = () => { prefs = C.Prefs.set({ sound: !prefs.sound }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "sound", enabled: prefs.sound }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
+  btnFx.onclick = () => { prefs = C.Prefs.set({ fx: !prefs.fx }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "fx", enabled: prefs.fx }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
+  btnRestart.onclick = () => { if (window.trackEvent) window.trackEvent("typing_round_reset", { topic: prefs.topic, tier: prefs.tier }); startNewRound(); inp.focus({ preventScroll: true }); };
   btnSaveNow.onclick = () => { if (qIdx > 0 && !roundFinished) completeRound(); };
 
-  function openWpmModal() { if (wpmModal) wpmModal.hidden = false; }
+  function openWpmModal() {
+    if (wpmModal) {
+      wpmModal.hidden = false;
+      if (window.trackEvent) window.trackEvent("typing_wpm_info_open", {});
+    }
+  }
   function closeWpmModal() {
     if (wpmModal && !wpmModal.hidden) {
       wpmModal.hidden = true;
@@ -692,6 +700,7 @@
     idleWrap.classList.add("reset-flash");
     idleBar.style.width = "0%";
     idleTxt.textContent = T.idleResetMsg;
+    if (window.trackEvent) window.trackEvent("typing_idle_reset", { idle_resets: idleResets, topic: prefs.topic, tier: prefs.tier });
     syncPromptDOM(false);
     updateHud(now);
   }
@@ -776,6 +785,22 @@
     });
 
     const bench = C.classifyWpm(saved.wpm, prefs.tier);
+    if (window.trackEvent) {
+      window.trackEvent("typing_round_complete", {
+        topic: saved.topic,
+        tier: saved.tier,
+        prompts: saved.prompts,
+        wpm: saved.wpm,
+        raw_wpm: saved.rawWpm,
+        acc: saved.acc,
+        chars: saved.chars,
+        errors: saved.errors,
+        max_combo: saved.maxCombo,
+        resets: saved.resets,
+        duration_sec: saved.sec,
+        benchmark_class: bench.id
+      });
+    }
     let impHtml = `<span style="color:#8b949e">${esc(T.firstBaseline)}</span>`;
     if (prevRounds.length >= 1) {
       const baseSlice = prevRounds.slice(0, Math.min(3, prevRounds.length));
@@ -914,6 +939,7 @@
       if (typed.length >= cur.text.length) {
         C.AudioFX.lineComplete();
         C.updateHeatmap(heatKb, heatSummary);
+        if (window.trackEvent) window.trackEvent("typing_line_complete", { topic: cur.topic, tier: prefs.tier, line_index: qIdx + 1, live_wpm: liveWpm, combo });
         if (prefs.fx && sweepEl) {
           sweepEl.classList.remove("run");
           void sweepEl.offsetWidth;

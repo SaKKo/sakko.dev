@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ</title>
+<title>16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้…">
+<meta name="keywords" content="aes-gcm, sha256, hmac, securerandom, secure_compare, encrypts, active_record_encryption, web security, owasp top 10, application security, rails security, nodejs security">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/16-cryptography.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/16-cryptography.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/16-cryptography.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/16-cryptography.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ | SaKKo">
+<meta property="og:description" content="บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้…">
+<meta property="og:url" content="https://www.sakko.dev/th/16-cryptography.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ | SaKKo">
+<meta name="twitter:description" content="บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"16 · การเข้ารหัสและการปกป้องข้อมูล","name":"16 · การเข้ารหัสและการปกป้องข้อมูล · คู่มือความปลอดภัยเว็บ | SaKKo","description":"บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้…","url":"https://www.sakko.dev/th/16-cryptography.html","mainEntityOfPage":"https://www.sakko.dev/th/16-cryptography.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #1 · ความปลอดภัยเว็บแอปพลิเคชัน","item":"https://www.sakko.dev/th/#security"},{"@type":"ListItem","position":3,"name":"16 · การเข้ารหัสและการปกป้องข้อมูล","item":"https://www.sakko.dev/th/16-cryptography.html"}]}]}</script>
+<!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +37,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
-<script src="../assets/consent.js?v=62a9ee9371"></script>
+<script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="16-cryptography">
 <div class="win">
@@ -147,7 +173,7 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/site.js?v=3854db34ee"></script>
 <script src="../assets/pages/16-cryptography.js?v=d6f72f6bf0"></script>
 </body>
 </html>

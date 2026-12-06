@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์</title>
+<title>โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์ | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก / คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร…">
+<meta name="keywords" content="etc, var, usr, srv, home, opt, tmp, proc, systemd, nginx, postgres, journalctl, du, df, ubuntu 24.04, linux server, ssl, tls, lets encrypt, certbot">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/s02-ubuntu-server-folders.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/s02-ubuntu-server-folders.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/s02-ubuntu-server-folders.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/s02-ubuntu-server-folders.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta property="og:description" content="ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก / คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร…">
+<meta property="og:url" content="https://www.sakko.dev/th/s02-ubuntu-server-folders.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta name="twitter:description" content="ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก / คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"โครงสร้างโฟลเดอร์ Ubuntu Server","name":"โครงสร้างโฟลเดอร์ Ubuntu Server · คู่มือเซิร์ฟเวอร์ | SaKKo","description":"ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก / คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร…","url":"https://www.sakko.dev/th/s02-ubuntu-server-folders.html","mainEntityOfPage":"https://www.sakko.dev/th/s02-ubuntu-server-folders.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #2 · Ubuntu Server & SSL","item":"https://www.sakko.dev/th/s01-ubuntu-server-setup.html"},{"@type":"ListItem","position":3,"name":"โครงสร้างโฟลเดอร์ Ubuntu Server","item":"https://www.sakko.dev/th/s02-ubuntu-server-folders.html"}]}]}</script>
+<!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +37,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
-<script src="../assets/consent.js?v=62a9ee9371"></script>
+<script src="../assets/consent.js?v=037bb4728c"></script>
 <link rel="stylesheet" href="../assets/server.css?v=3b25c542cb">
 </head>
 <body data-slug="s02-ubuntu-server-folders">
@@ -130,7 +156,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a>, <code>man hier</code> และ <code>man file-hierarchy</code> บน Ubuntu 24.04 ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างประกอบการอธิบาย</footer>
 </div>
-<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/site.js?v=3854db34ee"></script>
 <script>
 (() => {
 // p = path (also the URL hash), n = label in the tree, k = tag, s = one-liner, x = explanation, L = commands run in the terminal

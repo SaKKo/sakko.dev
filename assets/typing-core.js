@@ -592,6 +592,7 @@ window.TypingCore = (() => {
 
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
+        if (window.trackEvent) window.trackEvent("typing_storage_export", { rounds_count: Telemetry.getRounds().length });
         const blob = new Blob([Telemetry.exportData()], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -613,6 +614,7 @@ window.TypingCore = (() => {
         reader.onload = () => {
           try {
             const cnt = Telemetry.importData(String(reader.result || ""));
+            if (window.trackEvent) window.trackEvent("typing_storage_import", { rounds_imported: cnt });
             if (statusEl) { statusEl.textContent = `[OK] imported ${cnt} rounds`; statusEl.style.color = "#56d364"; }
             if (onChanged) onChanged();
           } catch (e) {
@@ -635,6 +637,7 @@ window.TypingCore = (() => {
           return;
         }
         clearArmed = false;
+        if (window.trackEvent) window.trackEvent("typing_storage_clear", { previous_rounds: Telemetry.getRounds().length });
         Telemetry.clearAll();
         clearBtn.textContent = clearDefaultLbl;
         if (statusEl) { statusEl.textContent = "[WIPED] localStorage cleared"; statusEl.style.color = "#8b949e"; }

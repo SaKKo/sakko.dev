@@ -139,6 +139,7 @@
       $$("[data-sidx]", stagesHost).forEach(btn => {
         btn.addEventListener("click", () => {
           stageIdx = +btn.dataset.sidx;
+          if (window.trackEvent) window.trackEvent("typing_drill_stage_select", { stage_id: STAGES[stageIdx].id, stage_num: stageIdx + 1 });
           stageWeightedChars = 0;
           stageElapsedMs = 0;
           totalKeystrokes = 0;
@@ -217,12 +218,14 @@
       }
 
       if (lineIdx + 1 < STAGES[stageIdx].lines.length) {
+        if (window.trackEvent) window.trackEvent("typing_drill_line_complete", { stage_id: STAGES[stageIdx].id, line_num: lineIdx + 1 });
         loadLine(stageIdx, lineIdx + 1);
       } else {
         const mins = Math.max(stageElapsedMs / 60000, 1 / 120);
         const finalWpm = Math.round((stageWeightedChars / 5) / mins);
         const finalAcc = totalKeystrokes > 0 ? Math.round((totalCorrect / totalKeystrokes) * 100) : 100;
         C.Telemetry.saveDrill(STAGES[stageIdx].id, finalWpm, finalAcc);
+        if (window.trackEvent) window.trackEvent("typing_drill_stage_complete", { stage_id: STAGES[stageIdx].id, wpm: finalWpm, acc: finalAcc });
         renderStageTabs();
         C.highlightChar(lab, "");
         const hasNext = stageIdx + 1 < STAGES.length;

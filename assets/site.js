@@ -518,7 +518,8 @@ function refreshNavReadState() {
       if (!TH) return s + ".html";
       return s + ".html";
     };
-    function openModal() {
+    let searchTimer = null;
+    function openModal(trigger = "button") {
       if (!modal) {
         modal = document.createElement("div");
         modal.className = "nav-modal";
@@ -529,7 +530,16 @@ function refreshNavReadState() {
         document.body.appendChild(modal);
         modal.addEventListener("click", e => { if (e.target === modal || e.target.closest("[data-close]")) closeModal(); });
         const inp = $("input", modal);
-        inp.addEventListener("input", () => renderList(inp.value));
+        inp.addEventListener("input", () => {
+          renderList(inp.value);
+          clearTimeout(searchTimer);
+          const q = inp.value.trim();
+          if (q.length >= 2) {
+            searchTimer = setTimeout(() => {
+              if (window.trackEvent) window.trackEvent("search_query", { search_term: q.slice(0, 60), results_count: visibleLinks.length });
+            }, 500);
+          }
+        });
         inp.addEventListener("keydown", e => {
           if (e.key === "ArrowDown") { e.preventDefault(); moveSel(1); }
           else if (e.key === "ArrowUp") { e.preventDefault(); moveSel(-1); }
@@ -540,6 +550,7 @@ function refreshNavReadState() {
       const inp = $("input", modal);
       inp.value = "";
       renderList("");
+      if (window.trackEvent) window.trackEvent("search_open", { trigger });
       setTimeout(() => inp.focus(), 10);
     }
     function closeModal() { if (modal) modal.hidden = true; }
@@ -572,13 +583,13 @@ function refreshNavReadState() {
       activeIdx = 0;
       if (visibleLinks[0] && needle) visibleLinks[0].classList.add("act");
     }
-    sb.onclick = openModal;
+    sb.onclick = () => openModal("button");
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && modal && !modal.hidden) { e.preventDefault(); closeModal(); return; }
       const tag = (e.target && e.target.tagName) || "";
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable);
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal && !modal.hidden ? closeModal() : openModal(); }
-      else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") { e.preventDefault(); openModal(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal && !modal.hidden ? closeModal() : openModal("cmd_k"); }
+      else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") { e.preventDefault(); openModal("slash"); }
     });
   }
 

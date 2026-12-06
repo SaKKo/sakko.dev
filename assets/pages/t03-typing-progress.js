@@ -45,8 +45,16 @@
       `<button type="button" class="ty-chip${selTier === k ? " on" : ""}" data-fr="${k}">${esc(lbl)}</button>`
     ).join("");
 
-    $$("[data-ft]", fTopics).forEach(b => b.onclick = () => { selTopic = b.dataset.ft; renderAll(); });
-    $$("[data-fr]", fTiers).forEach(b => b.onclick = () => { selTier = b.dataset.fr; renderAll(); });
+    $$("[data-ft]", fTopics).forEach(b => b.onclick = () => {
+      selTopic = b.dataset.ft;
+      if (window.trackEvent) window.trackEvent("typing_telemetry_filter", { filter_type: "stack", value: selTopic });
+      renderAll();
+    });
+    $$("[data-fr]", fTiers).forEach(b => b.onclick = () => {
+      selTier = b.dataset.fr;
+      if (window.trackEvent) window.trackEvent("typing_telemetry_filter", { filter_type: "tier", value: selTier });
+      renderAll();
+    });
   }
 
   function renderKpis(allRounds, filtered) {

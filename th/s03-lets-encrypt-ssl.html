@@ -3,7 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์</title>
+<title>ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์ | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="วิธีขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot โดยแยกเป็น 2 ส่วนชัดเจน: แบบ 1 โดเมน ( HTTP-01 ) และ แบบ Wildcard ( *.example.com ผ่าน…">
+<meta name="keywords" content="ssl, tls, https, certbot, letsencrypt, acme, http-01, dns-01, wildcard, fullchain, privkey, nginx, cloudflare, txt, renew, ubuntu 24.04, linux server, lets encrypt">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/s03-lets-encrypt-ssl.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/s03-lets-encrypt-ssl.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta property="og:description" content="วิธีขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot โดยแยกเป็น 2 ส่วนชัดเจน: แบบ 1 โดเมน ( HTTP-01 ) และ แบบ Wildcard ( *.example.com ผ่าน…">
+<meta property="og:url" content="https://www.sakko.dev/th/s03-lets-encrypt-ssl.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์ | SaKKo">
+<meta name="twitter:description" content="วิธีขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot โดยแยกเป็น 2 ส่วนชัดเจน: แบบ 1 โดเมน ( HTTP-01 ) และ แบบ Wildcard ( *.example.com ผ่าน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ขอ SSL Certificate ด้วย Let's Encrypt","name":"ขอ SSL Certificate ด้วย Let's Encrypt · คู่มือเซิร์ฟเวอร์ | SaKKo","description":"วิธีขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot โดยแยกเป็น 2 ส่วนชัดเจน: แบบ 1 โดเมน ( HTTP-01 ) และ แบบ Wildcard ( *.example.com ผ่าน…","url":"https://www.sakko.dev/th/s03-lets-encrypt-ssl.html","mainEntityOfPage":"https://www.sakko.dev/th/s03-lets-encrypt-ssl.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #2 · Ubuntu Server & SSL","item":"https://www.sakko.dev/th/s01-ubuntu-server-setup.html"},{"@type":"ListItem","position":3,"name":"ขอ SSL Certificate ด้วย Let's Encrypt","item":"https://www.sakko.dev/th/s03-lets-encrypt-ssl.html"}]}]}</script>
+<!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -11,7 +37,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
 <link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
-<script src="../assets/consent.js?v=62a9ee9371"></script>
+<script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="s03-lets-encrypt-ssl">
 <div class="win">
@@ -207,7 +233,7 @@ server {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://letsencrypt.org/docs/">เอกสารทางการของ Let's Encrypt</a>, <a href="https://eff-certbot.readthedocs.io/">คู่มือ Certbot</a> และ <a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a> ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างเพื่อการเรียนรู้</footer>
 </div>
-<script src="../assets/site.js?v=a635093329"></script>
+<script src="../assets/site.js?v=3854db34ee"></script>
 <script src="../assets/widgets.js?v=3fa516c92d"></script>
 <script src="../assets/pages/s03-lets-encrypt-ssl.js?v=250713ecec"></script>
 </body>

@@ -22,12 +22,22 @@ function render() {
   progress();
 }
 function answers() { const a = {}; ids().forEach(id => { const r = $(`input[name="${id}"]:checked`); if (r) a[id] = +r.value; }); return a; }
+const firedSurveyPct = new Set();
 function progress() {
   const a = answers(), all = ids(), n = Object.keys(a).length;
   const cur = submitted ? null : all.find(id => !(id in a));
   $("#sv-prog").textContent = `${n}/${all.length} ${T.answered}`;
   $("#sv-submit").disabled = submitted || n < all.length;
   $("#sv-next").hidden = !cur;
+  if (!submitted && all.length > 0 && window.trackEvent) {
+    const pct = Math.round((n / all.length) * 100);
+    [25, 50, 75, 100].forEach(m => {
+      if (pct >= m && !firedSurveyPct.has(m)) {
+        firedSurveyPct.add(m);
+        window.trackEvent("survey_progress", { survey_kind: KIND, percent_answered: m, answered_count: n, total_questions: all.length });
+      }
+    });
+  }
   if (!submitted) {
     all.forEach(id => { const c = $("#c-" + id); c.classList.toggle("done", id in a); c.classList.toggle("cur", id === cur); });
     $("#sv-map").innerHTML = all.map(id => `<a href="#c-${id}" class="${id in a ? "done" : id === cur ? "cur" : ""}" title="${U.jump} ${label(id)}">${label(id)}</a>`).join("");
@@ -79,10 +89,26 @@ $("#sv-submit").addEventListener("click", () => {
   const a = answers(); if (Object.keys(a).length < ids().length) return;
   submitted = true; progress();
   const g = grade(a); showGrades(a);
+  if (window.trackEvent) {
+    window.trackEvent("survey_submit", {
+      survey_kind: KIND,
+      correct: g.correct,
+      total: g.total,
+      score_pct: Math.round((g.correct / g.total) * 100),
+      habit_pct: g.habit !== null ? g.habit : -1
+    });
+  }
   $("#sv-result").innerHTML = summaryHTML(g) + `<div class="row" style="margin-top:10px"><button class="btn" id="sv-copy" type="button">${T.copy}</button><button class="btn" id="sv-retake" type="button">${T.retake}</button></div>`;
   $("#sv-result").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  $("#sv-copy").onclick = async () => { try { await navigator.clipboard.writeText(resultText(g)); $("#sv-copy").textContent = T.copied; } catch (e) { $("#sv-copy").textContent = T.copyFail; } };
-  $("#sv-retake").onclick = () => { submitted = false; $("#sv-result").innerHTML = ""; render(); window.scrollTo(0, 0); };
+  $("#sv-copy").onclick = async () => {
+    if (window.trackEvent) window.trackEvent("survey_copy_result", { survey_kind: KIND });
+    try { await navigator.clipboard.writeText(resultText(g)); $("#sv-copy").textContent = T.copied; } catch (e) { $("#sv-copy").textContent = T.copyFail; }
+  };
+  $("#sv-retake").onclick = () => {
+    if (window.trackEvent) window.trackEvent("survey_retake", { survey_kind: KIND });
+    firedSurveyPct.clear();
+    submitted = false; $("#sv-result").innerHTML = ""; render(); window.scrollTo(0, 0);
+  };
 });
 // links inside the questionnaire open in a new tab, so answers are never lost
 document.querySelector("main").addEventListener("click", e => {
