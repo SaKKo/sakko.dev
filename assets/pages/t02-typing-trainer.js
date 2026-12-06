@@ -648,7 +648,7 @@
     nextUp: "NEXT >",
     roundSaved: "[SAVED] บันทึกรอบนี้ลง localStorage แล้ว",
     nextRoundBtn: "[ENTER] เริ่มรอบใหม่ ▶",
-    viewProgressBtn: "เปิดกราฟ t03 ▶",
+    viewProgressBtn: "t03:สถิติ ▶",
     vsBaseline: "DELTA vs BASELINE:",
     firstBaseline: "บันทึกค่าตั้งต้นรอบแรกแล้ว"
   } : {

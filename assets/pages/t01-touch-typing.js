@@ -61,7 +61,7 @@
     stageDone: "[DONE] ผ่านด่านนี้แล้ว",
     nextStage: "ด่านถัดไป ▶",
     retryStage: "[ฝึกซ้ำ]",
-    goGame: "t02:เริ่มเกมฝึกพิมพ์ ▶",
+    goGame: "t02:ทดสอบ ▶",
     soundOn: "sfx:on",
     soundOff: "sfx:off",
     restartLine: "[reset]",
@@ -351,29 +351,36 @@
     }
   }
 
-  // ---------- 2. Static Finger-by-Finger Reference Map (no toggling needed) ----------
+  // ---------- 2. Static Finger-by-Finger Reference Map (no toggling needed; shows optional Ring reaches for small hands) ----------
   const fmapHost = $("#tt-fmap");
   if (fmapHost) {
-    // Group keys from KB_ROWS by finger ID in row order
     const byFinger = {};
-    Object.keys(C.FINGERS).forEach(fid => { byFinger[fid] = []; });
+    const optByFinger = {};
+    Object.keys(C.FINGERS).forEach(fid => { byFinger[fid] = []; optByFinger[fid] = []; });
     C.KB_ROWS.forEach(row => {
       row.forEach(k => {
         if (k.id === "MetaLeft" || k.id === "MetaRight" || k.id === "AltLeft" || k.id === "AltRight" || k.id === "ControlLeft" || k.id === "ControlRight" || k.id === "Fn" || k.id === "CapsLock") return;
         if (byFinger[k.f]) byFinger[k.f].push(k);
+        if (k.altF && optByFinger[k.altF]) optByFinger[k.altF].push(k);
       });
     });
+
+    function renderMiniCap(k, color, isOpt = false) {
+      const isLetter = /^[a-z]$/.test(k.p);
+      const top = isOpt
+        ? `<span class="opt-tag">opt</span>`
+        : ((!isLetter && k.s) ? `<span class="ms">${esc(k.s)}</span>` : "");
+      const main = k.id === "Space" ? "SPACE" : (isLetter ? k.p.toUpperCase() : (!isLetter && k.s && isOpt ? `${k.p}${k.s}` : k.p));
+      const cls = ["ty-mini-cap", k.home ? "home" : "", k.mod ? "mod" : "", isOpt ? "opt" : ""].filter(Boolean).join(" ");
+      return `<span class="${cls}" style="--fc:${color}" title="${isOpt ? (TH ? "ทางเลือกสำหรับคนมือเล็ก" : "Optional reach for smaller hands") : ""}">${top}<span class="mp">${esc(main)}</span></span>`;
+    }
 
     function renderFingerCard(fid) {
       const f = C.FINGERS[fid];
       const keys = byFinger[fid] || [];
-      const capsHtml = keys.map(k => {
-        const isLetter = /^[a-z]$/.test(k.p);
-        const top = (!isLetter && k.s) ? `<span class="ms">${esc(k.s)}</span>` : "";
-        const main = k.id === "Space" ? "SPACE" : (isLetter ? k.p.toUpperCase() : k.p);
-        const cls = ["ty-mini-cap", k.home ? "home" : "", k.mod ? "mod" : ""].filter(Boolean).join(" ");
-        return `<span class="${cls}" style="--fc:${f.color}">${top}<span class="mp">${esc(main)}</span></span>`;
-      }).join("");
+      const optKeys = optByFinger[fid] || [];
+      const capsHtml = keys.map(k => renderMiniCap(k, f.color, false)).join("") +
+        optKeys.map(k => renderMiniCap(k, f.color, true)).join("");
 
       return `<div class="ty-fmap-card" style="--fc:${f.color}">
         <div class="ty-fmap-who">

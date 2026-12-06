@@ -13,10 +13,11 @@ window.TypingCore = (() => {
   };
 
   // True 60% mechanical ANSI US QWERTY — every row sums to exact 15.0u so 1u keys are true 1:1 squares
+  // `altF` marks far top-left / far top-right keys where smaller hands may optionally reach with Ring finger (lr / rr)
   const KB_ROWS = [
     [
-      { id: "Backquote", p: "`", s: "~", f: "lp" },
-      { id: "Digit1", p: "1", s: "!", f: "lp" },
+      { id: "Backquote", p: "`", s: "~", f: "lp", altF: "lr" },
+      { id: "Digit1", p: "1", s: "!", f: "lp", altF: "lr" },
       { id: "Digit2", p: "2", s: "@", f: "lr" },
       { id: "Digit3", p: "3", s: "#", f: "lm" },
       { id: "Digit4", p: "4", s: "$", f: "li" },
@@ -25,13 +26,13 @@ window.TypingCore = (() => {
       { id: "Digit7", p: "7", s: "&", f: "ri" },
       { id: "Digit8", p: "8", s: "*", f: "rm" },
       { id: "Digit9", p: "9", s: "(", f: "rr" },
-      { id: "Digit0", p: "0", s: ")", f: "rp" },
-      { id: "Minus", p: "-", s: "_", f: "rp" },
-      { id: "Equal", p: "=", s: "+", f: "rp" },
-      { id: "Backspace", p: "⌫ Back", f: "rp", u: 2.0, mod: true }
+      { id: "Digit0", p: "0", s: ")", f: "rp", altF: "rr" },
+      { id: "Minus", p: "-", s: "_", f: "rp", altF: "rr" },
+      { id: "Equal", p: "=", s: "+", f: "rp", altF: "rr" },
+      { id: "Backspace", p: "⌫ Back", f: "rp", altF: "rr", u: 2.0, mod: true }
     ],
     [
-      { id: "Tab", p: "Tab ⇥", f: "lp", u: 1.5, mod: true },
+      { id: "Tab", p: "Tab ⇥", f: "lp", altF: "lr", u: 1.5, mod: true },
       { id: "KeyQ", p: "q", s: "Q", f: "lp" },
       { id: "KeyW", p: "w", s: "W", f: "lr" },
       { id: "KeyE", p: "e", s: "E", f: "lm" },
@@ -42,9 +43,9 @@ window.TypingCore = (() => {
       { id: "KeyI", p: "i", s: "I", f: "rm" },
       { id: "KeyO", p: "o", s: "O", f: "rr" },
       { id: "KeyP", p: "p", s: "P", f: "rp" },
-      { id: "BracketLeft", p: "[", s: "{", f: "rp" },
-      { id: "BracketRight", p: "]", s: "}", f: "rp" },
-      { id: "Backslash", p: "\\", s: "|", f: "rp", u: 1.5 }
+      { id: "BracketLeft", p: "[", s: "{", f: "rp", altF: "rr" },
+      { id: "BracketRight", p: "]", s: "}", f: "rp", altF: "rr" },
+      { id: "Backslash", p: "\\", s: "|", f: "rp", altF: "rr", u: 1.5 }
     ],
     [
       { id: "CapsLock", p: "Caps", f: "lp", u: 1.75, mod: true },
@@ -94,14 +95,15 @@ window.TypingCore = (() => {
     row.forEach(k => {
       ID_MAP.set(k.id, k);
       if (k.ch === " ") {
-        CHAR_MAP.set(" ", { ch: " ", key: k, finger: FINGERS[k.f], shift: false, shiftKey: null, shiftFinger: null });
+        CHAR_MAP.set(" ", { ch: " ", key: k, finger: FINGERS[k.f], altFinger: null, shift: false, shiftKey: null, shiftFinger: null });
       } else if (!k.mod) {
         const fg = FINGERS[k.f];
-        CHAR_MAP.set(k.p, { ch: k.p, key: k, finger: fg, shift: false, shiftKey: null, shiftFinger: null });
+        const altFg = k.altF ? FINGERS[k.altF] : null;
+        CHAR_MAP.set(k.p, { ch: k.p, key: k, finger: fg, altFinger: altFg, shift: false, shiftKey: null, shiftFinger: null });
         if (k.s) {
           const oppShift = fg.hand === "L" ? "ShiftRight" : "ShiftLeft";
           const oppFinger = fg.hand === "L" ? FINGERS.rp : FINGERS.lp;
-          CHAR_MAP.set(k.s, { ch: k.s, key: k, finger: fg, shift: true, shiftKey: oppShift, shiftFinger: oppFinger });
+          CHAR_MAP.set(k.s, { ch: k.s, key: k, finger: fg, altFinger: altFg, shift: true, shiftKey: oppShift, shiftFinger: oppFinger });
         }
       }
     });
@@ -120,7 +122,10 @@ window.TypingCore = (() => {
     const info = infoForChar(ch);
     if (!info) return "";
     const keyDisp = ch === " " ? "SPACE" : ch;
-    const fname = fingerLabel(info.finger);
+    const altNote = info.altFinger
+      ? (TH ? ` / ${fingerLabel(info.altFinger)} ก็ได้` : ` / ${fingerLabel(info.altFinger)} opt`)
+      : "";
+    const fname = fingerLabel(info.finger) + altNote;
     if (!info.shift) {
       return TH
         ? `[ ${keyDisp} ] ← ${fname} (ฐาน ${info.finger.anchor})`
@@ -140,13 +145,15 @@ window.TypingCore = (() => {
     const html = `<div class="ty-kb-case"><div class="ty-kb${compact ? " ty-kb-compact" : ""}">` + KB_ROWS.map(row =>
       `<div class="ty-kb-row">` + row.map(k => {
         const fc = FINGERS[k.f] ? FINGERS[k.f].color : "#339af0";
+        const altFc = k.altF && FINGERS[k.altF] ? `;--altfc:${FINGERS[k.altF].color}` : "";
+        const altAttr = k.altF ? ` data-altf="${esc(k.altF)}"` : "";
         const isLetter = /^[a-z]$/.test(k.p);
         const cls = ["ty-key", isLetter ? "letter" : "", k.mod ? "mod" : "", k.home ? "home" : "", k.bump ? "bump" : ""].filter(Boolean).join(" ");
         // Realistic legends: single uppercase glyph on letter caps, dual top/bottom legends on number/symbol caps
         const top = (!isLetter && k.s) ? `<span class="sh">${esc(k.s)}</span>` : "";
         const main = isLetter ? k.p.toUpperCase() : k.p;
         const bump = k.bump ? `<i class="homing"></i>` : "";
-        return `<button type="button" class="${cls}" data-kid="${esc(k.id)}" data-f="${esc(k.f)}" style="--u:${k.u || 1};--fc:${fc}" tabindex="-1"><span class="cap">${top}<span class="pr">${esc(main)}</span>${bump}</span></button>`;
+        return `<button type="button" class="${cls}" data-kid="${esc(k.id)}" data-f="${esc(k.f)}"${altAttr} style="--u:${k.u || 1};--fc:${fc}${altFc}" tabindex="-1"><span class="cap">${top}<span class="pr">${esc(main)}</span>${bump}</span></button>`;
       }).join("") + `</div>`
     ).join("") + `</div></div>`;
     host.innerHTML = html;
@@ -217,18 +224,26 @@ window.TypingCore = (() => {
   function highlightChar(scope, ch) {
     if (!scope) return null;
     $$(".ty-key.target, .ty-key.shift-req", scope).forEach(el => el.classList.remove("target", "shift-req"));
-    $$("[data-hfinger].fg-active", scope).forEach(el => el.classList.remove("fg-active"));
+    $$("[data-hfinger].fg-active, [data-hfinger].fg-alt", scope).forEach(el => el.classList.remove("fg-active", "fg-alt"));
     if (!ch) return null;
     const info = infoForChar(ch);
     if (!info) return null;
     const kEl = $(`[data-kid="${info.key.id}"]`, scope);
     if (kEl) kEl.classList.add("target");
     $$(`[data-hfinger="${info.finger.id}"]`, scope).forEach(el => el.classList.add("fg-active"));
+    if (info.altFinger) {
+      $$(`[data-hfinger="${info.altFinger.id}"]`, scope).forEach(el => {
+        if (!el.classList.contains("fg-active")) el.classList.add("fg-alt");
+      });
+    }
     if (info.shift && info.shiftKey) {
       const sEl = $(`[data-kid="${info.shiftKey}"]`, scope);
       if (sEl) sEl.classList.add("shift-req");
       if (info.shiftFinger) {
-        $$(`[data-hfinger="${info.shiftFinger.id}"]`, scope).forEach(el => el.classList.add("fg-active"));
+        $$(`[data-hfinger="${info.shiftFinger.id}"]`, scope).forEach(el => {
+          el.classList.remove("fg-alt");
+          el.classList.add("fg-active");
+        });
       }
     }
     return info;
@@ -530,7 +545,7 @@ window.TypingCore = (() => {
 
     if (!summaryEl) return;
     if (totalRecorded < 5) {
-      summaryEl.innerHTML = `<span style="color:#6e7681">${esc(TH ? "[NO_DATA] พิมพ์อย่างน้อย 5 ตัวอักษรเพื่อสร้าง heatmap" : "[NO_DATA] Type >= 5 chars to populate key heatmap")}</span>`;
+      summaryEl.innerHTML = `<span style="color:#b1bac4">${esc(TH ? "[NO_DATA] พิมพ์อย่างน้อย 5 ตัวอักษรเพื่อสร้าง heatmap" : "[NO_DATA] Type >= 5 chars to populate key heatmap")}</span>`;
       return;
     }
 
@@ -538,8 +553,8 @@ window.TypingCore = (() => {
     const topWeak = weakList.slice(0, 6);
     const weakLbl = TH ? "WEAK_KEYS:" : "WEAK_KEYS:";
     const weakHtml = topWeak.length
-      ? `<div><b style="color:#7d8590">${weakLbl}</b> ` + topWeak.map(w =>
-          `<span class="ty-chip" style="margin:2px 4px 2px 0;cursor:default"><span class="ty-fdot" style="background:${w.finger.color}"></span><span style="color:#e6edf3">${esc(w.label)}</span> <span style="color:#ff7b72">${w.acc.toFixed(0)}%</span> <span style="color:#6e7681">(-${w.misses})</span></span>`
+      ? `<div><b style="color:#c9d1d9">${weakLbl}</b> ` + topWeak.map(w =>
+          `<span class="ty-chip" style="margin:2px 4px 2px 0;cursor:default"><span class="ty-fdot" style="background:${w.finger.color}"></span><span style="color:#e6edf3">${esc(w.label)}</span> <span style="color:#ff7b72">${w.acc.toFixed(0)}%</span> <span style="color:#b1bac4">(-${w.misses})</span></span>`
         ).join("") + `</div>`
       : `<div style="color:#56d364;font-weight:700">[OK] 0 weak keys (&gt;=96%)</div>`;
 
@@ -553,7 +568,7 @@ window.TypingCore = (() => {
       return `<span class="ty-chip" style="margin:2px 4px 2px 0;cursor:default"><span class="ty-fdot" style="background:${f.color}"></span>${esc(fingerLabel(f))} <b style="color:${col}">${acc}%</b></span>`;
     }).filter(Boolean).join("");
 
-    summaryEl.innerHTML = `${weakHtml}<div style="margin-top:6px"><b style="color:#7d8590">FINGERS:</b> ${fBadges}</div>`;
+    summaryEl.innerHTML = `${weakHtml}<div style="margin-top:6px"><b style="color:#c9d1d9">FINGERS:</b> ${fBadges}</div>`;
   }
 
   // ---------- Shared Round History Table & Backup/Clear Controls (used on t02 and t03) ----------
@@ -644,7 +659,7 @@ window.TypingCore = (() => {
         if (window.trackEvent) window.trackEvent("typing_storage_clear", { previous_rounds: Telemetry.getRounds().length });
         Telemetry.clearAll();
         clearBtn.textContent = clearDefaultLbl;
-        if (statusEl) { statusEl.textContent = "[WIPED] localStorage cleared"; statusEl.style.color = "#8b949e"; }
+        if (statusEl) { statusEl.textContent = "[WIPED] localStorage cleared"; statusEl.style.color = "#c9d1d9"; }
         if (onChanged) onChanged();
       });
     }
