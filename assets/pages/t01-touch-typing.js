@@ -161,12 +161,23 @@
       return { acc };
     }
 
+    function resetSentinel() {
+      inp.value = " ";
+      try { inp.setSelectionRange(1, 1); } catch (e) {}
+    }
+    function normCh(ch) {
+      if (ch === "\u2018" || ch === "\u2019" || ch === "\u02BC") return "'";
+      if (ch === "\u201C" || ch === "\u201D") return "\"";
+      if (ch === "\u00A0") return " ";
+      return ch;
+    }
+
     function loadLine(sIdx, lIdx) {
       stageIdx = sIdx;
       lineIdx = lIdx;
       typed = "";
       startedAt = 0;
-      inp.value = "";
+      resetSentinel();
       doneCard.hidden = true;
       renderStageTabs();
       const target = currentTargetText();
@@ -252,12 +263,46 @@
     }
 
     $(".ty-stage", arena).addEventListener("click", () => inp.focus({ preventScroll: true }));
-    inp.addEventListener("focus", () => arena.classList.add("focused"));
+    inp.addEventListener("focus", () => { arena.classList.add("focused"); resetSentinel(); });
     inp.addEventListener("blur", () => arena.classList.remove("focused"));
+
+    let lastKdAt = 0;
+    function drillBackspace() {
+      if (typed.length > 0) {
+        typed = typed.slice(0, -1);
+        syncVisuals();
+        updateStats();
+      }
+    }
+    function drillChar(rawCh) {
+      const ch = normCh(rawCh);
+      const target = currentTargetText();
+      if (!startedAt) startedAt = performance.now();
+      const exp = target[typed.length];
+      if (exp === undefined) return;
+      const ok = ch === exp;
+      totalKeystrokes++;
+      if (ok) {
+        totalCorrect++;
+        C.AudioFX.click(totalCorrect % 25);
+      } else {
+        C.AudioFX.error();
+        C.flashWrongKey(lab, ch);
+        arena.classList.remove("is-err");
+        void arena.offsetWidth;
+        arena.classList.add("is-err");
+      }
+      C.Telemetry.recordKey(exp, ok);
+      typed += ch;
+      syncVisuals();
+      updateStats();
+      if (typed.length >= target.length) finishLine();
+    }
 
     inp.addEventListener("keydown", e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Tab") return;
+      if (e.isComposing || e.key === "Unidentified" || e.keyCode === 229) return;
       if (!doneCard.hidden) {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -266,44 +311,44 @@
         }
         return;
       }
-      const target = currentTargetText();
       if (e.key === "Backspace") {
         e.preventDefault();
-        if (typed.length > 0) {
-          typed = typed.slice(0, -1);
-          syncVisuals();
-          updateStats();
-        }
+        lastKdAt = performance.now();
+        drillBackspace();
+        resetSentinel();
         return;
       }
       if (e.key.length === 1) {
         e.preventDefault();
-        if (!startedAt) startedAt = performance.now();
-        const exp = target[typed.length];
-        if (exp === undefined) return;
-        const ok = e.key === exp;
-        totalKeystrokes++;
-        if (ok) {
-          totalCorrect++;
-          C.AudioFX.click(totalCorrect % 25);
-        } else {
-          C.AudioFX.error();
-          C.flashWrongKey(lab, e.key);
-          arena.classList.remove("is-err");
-          void arena.offsetWidth;
-          arena.classList.add("is-err");
-        }
-        C.Telemetry.recordKey(exp, ok);
-        typed += e.key;
-        syncVisuals();
-        updateStats();
-        if (typed.length >= target.length) finishLine();
+        lastKdAt = performance.now();
+        drillChar(e.key);
+        resetSentinel();
+      }
+    });
+
+    inp.addEventListener("input", e => {
+      if (e.isComposing || !doneCard.hidden) { resetSentinel(); return; }
+      const now = performance.now();
+      const val = inp.value;
+      resetSentinel();
+      if (now - lastKdAt < 15 && val === " ") return;
+      if (val === "" || (e.inputType && e.inputType.startsWith("deleteContent"))) {
+        drillBackspace();
+        return;
+      }
+      const added = val.startsWith(" ") ? val.slice(1) : val;
+      for (const ch of added) {
+        if (ch === "\n" || ch === "\r") continue;
+        drillChar(ch);
+        if (!doneCard.hidden) break;
       }
     });
 
     addEventListener("resize", () => syncVisuals());
     loadLine(0, 0);
-    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    if (window.innerWidth > 768) {
+      setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
   }
 
   // ---------- 2. Static Finger-by-Finger Reference Map (no toggling needed) ----------

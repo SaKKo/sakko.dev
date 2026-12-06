@@ -752,6 +752,10 @@
 
   let prefs = C.Prefs.get();
   if (!C.TOPICS[prefs.topic]) prefs = C.Prefs.set({ topic: "all" });
+  const isMobileViewport = () => window.innerWidth <= 768;
+  // On phone screens, start with the secondary on-screen keyboard collapsed so the arena fits above the OS keyboard (without altering saved PC prefs)
+  let mobileKbOverride = isMobileViewport() ? false : null;
+  const isLiveKbVisible = () => (mobileKbOverride !== null ? mobileKbOverride : !!prefs.liveKb);
 
   C.renderKeyboard(kbHost, { compact: true });
   C.renderHands(handsHost);
@@ -964,9 +968,10 @@
     btnHint.textContent = prefs.hint ? T.hintOn : T.hintOff;
     btnHint.classList.toggle("on", prefs.hint);
 
-    btnKb.textContent = prefs.liveKb ? T.kbOn : T.kbOff;
-    btnKb.classList.toggle("on", prefs.liveKb);
-    kbDrawer.hidden = !prefs.liveKb;
+    const kbVis = isLiveKbVisible();
+    btnKb.textContent = kbVis ? T.kbOn : T.kbOff;
+    btnKb.classList.toggle("on", kbVis);
+    kbDrawer.hidden = !kbVis;
 
     btnSound.textContent = prefs.sound ? T.soundOn : T.soundOff;
     btnSound.classList.toggle("on", prefs.sound);
@@ -978,7 +983,15 @@
 
   btnStrict.onclick = () => { prefs = C.Prefs.set({ strict: !prefs.strict }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "strict", enabled: prefs.strict }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
   btnHint.onclick = () => { prefs = C.Prefs.set({ hint: !prefs.hint }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "hint", enabled: prefs.hint }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
-  btnKb.onclick = () => { prefs = C.Prefs.set({ liveKb: !prefs.liveKb }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "live_kb", enabled: prefs.liveKb }); syncToggleButtons(); syncPromptDOM(false); inp.focus({ preventScroll: true }); };
+  btnKb.onclick = () => {
+    const nextVis = !isLiveKbVisible();
+    if (isMobileViewport()) mobileKbOverride = nextVis;
+    else prefs = C.Prefs.set({ liveKb: nextVis });
+    if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "live_kb", enabled: nextVis });
+    syncToggleButtons();
+    syncPromptDOM(false);
+    inp.focus({ preventScroll: true });
+  };
   btnSound.onclick = () => { prefs = C.Prefs.set({ sound: !prefs.sound }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "sound", enabled: prefs.sound }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
   btnFx.onclick = () => { prefs = C.Prefs.set({ fx: !prefs.fx }); if (window.trackEvent) window.trackEvent("typing_setting_toggle", { setting: "fx", enabled: prefs.fx }); syncToggleButtons(); inp.focus({ preventScroll: true }); };
   btnRestart.onclick = () => { if (window.trackEvent) window.trackEvent("typing_round_reset", { topic: prefs.topic, tier: prefs.tier }); startNewRound(); inp.focus({ preventScroll: true }); };
@@ -1120,6 +1133,19 @@
     refreshBottomTelemetry();
   }
 
+  // Sentinel space in <input> allows Android/iOS soft keyboards to emit Backspace & character diffs via `input` events
+  function resetInputSentinel() {
+    inp.value = " ";
+    try { inp.setSelectionRange(1, 1); } catch (e) {}
+  }
+
+  function normalizeTypedChar(ch) {
+    if (ch === "\u2018" || ch === "\u2019" || ch === "\u02BC") return "'";
+    if (ch === "\u201C" || ch === "\u201D") return "\"";
+    if (ch === "\u00A0") return " ";
+    return ch;
+  }
+
   function loadPrompt(idx) {
     if (idx > 0) {
       curPrompt = nextPrompt || drawAdaptivePrompt();
@@ -1127,7 +1153,7 @@
     }
     qIdx = idx;
     typed = "";
-    inp.value = "";
+    resetInputSentinel();
     const cur = currentItem();
     updateMetaRow();
     charsEl.innerHTML = Array.from(cur.text).map(ch =>
@@ -1166,7 +1192,7 @@
     }
 
     const nextCh = cur.text[typed.length] || "";
-    if (prefs.liveKb) C.highlightChar(kbDrawer, nextCh);
+    if (isLiveKbVisible()) C.highlightChar(kbDrawer, nextCh);
     if (prefs.hint && nextCh) {
       const info = C.infoForChar(nextCh);
       if (info) {
@@ -1378,12 +1404,102 @@
   }, 100);
 
   $(".ty-stage", arena).addEventListener("click", () => inp.focus({ preventScroll: true }));
-  inp.addEventListener("focus", () => arena.classList.add("focused"));
+  inp.addEventListener("focus", () => { arena.classList.add("focused"); resetInputSentinel(); });
   inp.addEventListener("blur", () => arena.classList.remove("focused"));
 
+  let lastKeydownAt = 0;
+
+  function processBackspace(now) {
+    const cur = currentItem();
+    if (typed.length > 0) {
+      const removedIdx = typed.length - 1;
+      if (typed[removedIdx] === cur.text[removedIdx]) {
+        if (winCorrectChars > 0) winCorrectChars--;
+        if (roundCorrectChars > 0) roundCorrectChars--;
+      }
+      typed = typed.slice(0, -1);
+      if (winStartAt > 0) lastKeyAt = now;
+      syncPromptDOM(true);
+      updateHud(now);
+    }
+  }
+
+  function processChar(rawCh, now) {
+    const ch = normalizeTypedChar(rawCh);
+    const cur = currentItem();
+    const exp = cur.text[typed.length];
+    if (exp === undefined) return;
+
+    if (!winStartAt) {
+      winStartAt = now;
+      statusDot.classList.remove("idle");
+      idleWrap.classList.remove("reset-flash");
+    }
+    lastKeyAt = now;
+    winRawKeystrokes++;
+    roundTotalKeys++;
+
+    const ok = ch === exp;
+    C.Telemetry.recordKey(exp, ok);
+
+    if (ok) {
+      winCorrectChars++;
+      roundCorrectChars++;
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      C.AudioFX.click(combo);
+      updateOverdriveVisual();
+
+      typed += ch;
+      syncPromptDOM(true);
+      const pos = getCaretArenaCoords();
+      const sparkColor = combo >= 60 ? "#e3b341" : combo >= 30 ? "#22d3ee" : "#56d364";
+      spawnSparks(pos.x, pos.y, sparkColor, combo >= 30 ? 9 : 5);
+    } else {
+      roundErrors++;
+      combo = 0;
+      C.AudioFX.error();
+      updateOverdriveVisual();
+      if (isLiveKbVisible()) C.flashWrongKey(kbDrawer, ch);
+      arena.classList.remove("is-err");
+      void arena.offsetWidth;
+      arena.classList.add("is-err");
+      const pos = getCaretArenaCoords();
+      spawnSparks(pos.x, pos.y, "#ff5f56", 7);
+
+      if (!prefs.strict) {
+        typed += ch;
+        syncPromptDOM(true);
+      }
+    }
+
+    updateHud(now);
+
+    if (typed.length >= cur.text.length) {
+      C.AudioFX.lineComplete();
+      C.updateHeatmap(heatKb, heatSummary);
+      if (window.trackEvent) window.trackEvent("typing_line_complete", { topic: cur.topic, rare: !!cur.rare, tier: prefs.tier, line_index: qIdx + 1, live_wpm: liveWpm, efficiency: getCurrentEfficiency(), combo });
+      if (prefs.fx && sweepEl) {
+        sweepEl.classList.remove("run");
+        void sweepEl.offsetWidth;
+        sweepEl.classList.add("run");
+      }
+      const nextIdx = qIdx + 1;
+      if (prefs.roundLen > 0 && nextIdx >= prefs.roundLen) {
+        qIdx = nextIdx;
+        completeRound();
+      } else {
+        loadPrompt(nextIdx);
+      }
+    }
+  }
+
+  // 1. Desktop / Hardware Keyboard handler (exact PC behavior preserved)
   inp.addEventListener("keydown", e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Tab") return;
+    // Android / IME virtual keyboards emit Unidentified / 229 on keydown — let the `input` listener handle them
+    if (e.isComposing || e.key === "Unidentified" || e.keyCode === 229) return;
 
     if (roundFinished) {
       if (e.key === "Enter") {
@@ -1394,94 +1510,49 @@
     }
 
     const now = performance.now();
-    const cur = currentItem();
-
     if (e.key === "Backspace") {
       e.preventDefault();
-      if (typed.length > 0) {
-        const removedIdx = typed.length - 1;
-        if (typed[removedIdx] === cur.text[removedIdx]) {
-          if (winCorrectChars > 0) winCorrectChars--;
-          if (roundCorrectChars > 0) roundCorrectChars--;
-        }
-        typed = typed.slice(0, -1);
-        if (winStartAt > 0) lastKeyAt = now;
-        syncPromptDOM(true);
-        updateHud(now);
-      }
+      lastKeydownAt = now;
+      processBackspace(now);
+      resetInputSentinel();
       return;
     }
 
     if (e.key.length === 1) {
       e.preventDefault();
-      const exp = cur.text[typed.length];
-      if (exp === undefined) return;
+      lastKeydownAt = now;
+      processChar(e.key, now);
+      resetInputSentinel();
+    }
+  });
 
-      if (!winStartAt) {
-        winStartAt = now;
-        statusDot.classList.remove("idle");
-        idleWrap.classList.remove("reset-flash");
-      }
-      lastKeyAt = now;
-      winRawKeystrokes++;
-      roundTotalKeys++;
+  // 2. Mobile Soft Keyboard (Android Gboard / Samsung / iOS Safari) fallback via `input` diff against sentinel " "
+  inp.addEventListener("input", e => {
+    if (e.isComposing) return;
+    const now = performance.now();
+    if (roundFinished) {
+      if (inp.value.includes("\n")) startNewRound();
+      else resetInputSentinel();
+      return;
+    }
+    const val = inp.value;
+    resetInputSentinel();
+    if (now - lastKeydownAt < 15 && val === " ") return;
 
-      const ok = e.key === exp;
-      C.Telemetry.recordKey(exp, ok);
-
-      if (ok) {
-        winCorrectChars++;
-        roundCorrectChars++;
-        combo++;
-        if (combo > maxCombo) maxCombo = combo;
-        C.AudioFX.click(combo);
-        updateOverdriveVisual();
-
-        typed += e.key;
-        syncPromptDOM(true);
-        const pos = getCaretArenaCoords();
-        const sparkColor = combo >= 60 ? "#e3b341" : combo >= 30 ? "#22d3ee" : "#56d364";
-        spawnSparks(pos.x, pos.y, sparkColor, combo >= 30 ? 9 : 5);
-      } else {
-        roundErrors++;
-        combo = 0;
-        C.AudioFX.error();
-        updateOverdriveVisual();
-        if (prefs.liveKb) C.flashWrongKey(kbDrawer, e.key);
-        arena.classList.remove("is-err");
-        void arena.offsetWidth;
-        arena.classList.add("is-err");
-        const pos = getCaretArenaCoords();
-        spawnSparks(pos.x, pos.y, "#ff5f56", 7);
-
-        if (!prefs.strict) {
-          typed += e.key;
-          syncPromptDOM(true);
-        }
-      }
-
-      updateHud(now);
-
-      if (typed.length >= cur.text.length) {
-        C.AudioFX.lineComplete();
-        C.updateHeatmap(heatKb, heatSummary);
-        if (window.trackEvent) window.trackEvent("typing_line_complete", { topic: cur.topic, rare: !!cur.rare, tier: prefs.tier, line_index: qIdx + 1, live_wpm: liveWpm, efficiency: getCurrentEfficiency(), combo });
-        if (prefs.fx && sweepEl) {
-          sweepEl.classList.remove("run");
-          void sweepEl.offsetWidth;
-          sweepEl.classList.add("run");
-        }
-        const nextIdx = qIdx + 1;
-        if (prefs.roundLen > 0 && nextIdx >= prefs.roundLen) {
-          qIdx = nextIdx;
-          completeRound();
-        } else {
-          loadPrompt(nextIdx);
-        }
-      }
+    if (val === "" || (e.inputType && e.inputType.startsWith("deleteContent"))) {
+      processBackspace(now);
+      return;
+    }
+    const added = val.startsWith(" ") ? val.slice(1) : val;
+    for (const ch of added) {
+      if (ch === "\n" || ch === "\r") continue;
+      processChar(ch, performance.now());
+      if (roundFinished) break;
     }
   });
 
   startNewRound();
-  setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  if (!isMobileViewport()) {
+    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
 })();

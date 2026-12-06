@@ -1358,3 +1358,246 @@ body.ty-fs-lock {
   padding: 1px 6px;
   border-radius: 2px;
 }
+
+/* ---------- Mobile & Touch Screen Support (PC > 768px untouched) ---------- */
+@media (pointer: coarse), (max-width: 768px) {
+  .ty-prompt-box .ty-hidden-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: auto;
+    z-index: 8;
+    font-size: 16px; /* >=16px prevents iOS Safari auto-zoom on tap */
+    color: transparent;
+    background: transparent;
+    border: 0;
+    outline: none;
+    caret-color: transparent;
+  }
+}
+
+@media (max-width: 768px) {
+  body[data-slug="t01-touch-typing"] .win,
+  body[data-slug="t02-typing-trainer"] .win,
+  body[data-slug="t03-typing-progress"] .win {
+    width: calc(100% - 8px);
+    margin: 4px auto 12px;
+  }
+  body[data-slug="t01-touch-typing"] main,
+  body[data-slug="t02-typing-trainer"] main,
+  body[data-slug="t03-typing-progress"] main {
+    padding: 8px 8px 22px;
+  }
+  .ty-game-shell {
+    margin-bottom: 12px;
+  }
+
+  /* Compact header & horizontally scrollable filter strips */
+  .ty-hdr {
+    padding: 6px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .ty-hdr-title span:last-child {
+    font-size: 11px;
+  }
+  .ty-hdr-actions {
+    gap: 4px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .ty-hdr-actions::-webkit-scrollbar { display: none; }
+  .ty-chip {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .ty-toolbar {
+    padding: 5px 8px;
+    gap: 5px 8px;
+  }
+  .ty-tgroup {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .ty-tgroup::-webkit-scrollbar { display: none; }
+  .ty-tlbl {
+    font-size: 10px;
+    flex: none;
+  }
+
+  /* Compact 4-column HUD + fixed-height benchmark row on mobile */
+  .ty-hud {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .ty-stat {
+    height: 62px;
+    min-height: 62px;
+    max-height: 62px;
+    padding: 5px 6px;
+  }
+  .ty-stat .k {
+    font-size: 9.5px;
+    height: 13px;
+    line-height: 13px;
+  }
+  .ty-stat .v {
+    font-size: 16px;
+    height: 22px;
+    line-height: 22px;
+  }
+  .ty-stat .v small {
+    font-size: 9.5px;
+    margin-left: 2px;
+  }
+  .ty-stat .sub {
+    font-size: 9.5px;
+    height: 12px;
+    line-height: 12px;
+  }
+
+  .ty-hud-bench {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 68px;
+    min-height: 68px;
+    max-height: 68px;
+    padding: 5px 8px;
+  }
+  .ty-hud-bench > .k {
+    font-size: 9.5px;
+    height: 12px;
+    line-height: 12px;
+  }
+  .ty-bench-badge {
+    font-size: 11px;
+    height: 17px;
+    line-height: 17px;
+  }
+  .ty-bench-meter {
+    height: 6px;
+    margin: 1px 0;
+  }
+  .ty-bench-scale {
+    font-size: 9.5px;
+    height: 12px;
+    line-height: 12px;
+  }
+
+  .ty-idle-wrap {
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    padding: 0 8px;
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  /* Compact prompt stage sized comfortably above mobile soft keyboard */
+  .ty-stage {
+    padding: 10px 8px 8px;
+  }
+  .ty-meta-row {
+    font-size: 10.5px;
+    margin-bottom: 5px;
+  }
+  .ty-topic-pill {
+    font-size: 10px;
+    padding: 1px 6px;
+  }
+  .ty-prompt-box {
+    padding: 10px 10px;
+    min-height: 52px;
+  }
+  .ty-prompt-prefix {
+    font-size: 15px;
+    margin-right: 7px;
+  }
+  .ty-chars {
+    font-size: 15px;
+    line-height: 1.48;
+    letter-spacing: 0.01em;
+  }
+  .ty-focus-banner {
+    font-size: 10.5px;
+    height: 16px;
+    line-height: 16px;
+    margin-top: 4px;
+  }
+  .ty-next-preview {
+    font-size: 11px;
+    height: 17px;
+    line-height: 17px;
+    margin-top: 4px;
+  }
+  .ty-subbar {
+    height: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+  .ty-spark {
+    width: 90px;
+    height: 20px;
+  }
+
+  /* Scale mechanical 15u keyboard so it fits mobile screens cleanly */
+  .ty-kb-wrap {
+    padding: 6px 4px;
+  }
+  .ty-kb-case {
+    padding: 5px;
+    border-radius: 5px;
+  }
+  .ty-kb,
+  .ty-kb.ty-kb-compact {
+    --u-px: 20px;
+    --gap: 2px;
+    padding: 3px;
+  }
+  .ty-key {
+    border-radius: 3px;
+    box-shadow: 0 1px 0 #090c10;
+  }
+  .ty-key::before {
+    left: 2px;
+    right: 2px;
+    height: 1px;
+  }
+  .ty-key .cap {
+    top: 1px;
+    left: 1px;
+    right: 1px;
+    bottom: 2px;
+    padding: 1px 2px;
+    border-radius: 2px;
+  }
+  .ty-key.letter .cap { padding-left: 2px; }
+  .ty-key .sh,
+  .ty-kb-compact .ty-key .sh { font-size: 6.5px; }
+  .ty-key .pr,
+  .ty-key.letter .pr,
+  .ty-kb-compact .ty-key .pr,
+  .ty-kb-compact .ty-key.letter .pr { font-size: 8px; }
+  .ty-key.mod .pr,
+  .ty-kb-compact .ty-key.mod .pr { font-size: 6.5px; }
+  .ty-key .homing { width: 6px; height: 1px; bottom: 1px; }
+
+  .ty-tui-bar { padding: 6px 8px; font-size: 11px; }
+  .ty-tui-body { padding: 8px; }
+  .ty-tui-table { font-size: 11px; }
+  .ty-tui-table th, .ty-tui-table td { padding: 5px 6px; }
+}
