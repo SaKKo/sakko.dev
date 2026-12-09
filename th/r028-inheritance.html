@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subclass และการสืบทอด (Inheritance) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Inheritance ช่วยให้ class ใหม่ต่อยอดจาก class ที่มีอยู่แล้วแทนที่จะเริ่มเขียนจากศูนย์ ใน Rails ทุก model และ controller ที่คุณเขียนล้วนเป็น subclass ของ…">
+<meta name="keywords" content="inheritance, subclass, super, override, ancestors, superclass, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r028-inheritance.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r028-inheritance.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r028-inheritance.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r028-inheritance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Subclass และการสืบทอด (Inheritance) · Rails Guide | SaKKo">
+<meta property="og:description" content="Inheritance ช่วยให้ class ใหม่ต่อยอดจาก class ที่มีอยู่แล้วแทนที่จะเริ่มเขียนจากศูนย์ ใน Rails ทุก model และ controller ที่คุณเขียนล้วนเป็น subclass ของ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r028-inheritance.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Subclass และการสืบทอด (Inheritance) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Subclass และการสืบทอด (Inheritance) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Inheritance ช่วยให้ class ใหม่ต่อยอดจาก class ที่มีอยู่แล้วแทนที่จะเริ่มเขียนจากศูนย์ ใน Rails ทุก model และ controller ที่คุณเขียนล้วนเป็น subclass ของ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Subclass และการสืบทอด (Inheritance)","name":"Subclass และการสืบทอด (Inheritance) · Rails Guide | SaKKo","description":"Inheritance ช่วยให้ class ใหม่ต่อยอดจาก class ที่มีอยู่แล้วแทนที่จะเริ่มเขียนจากศูนย์ ใน Rails ทุก model และ controller ที่คุณเขียนล้วนเป็น subclass ของ…","url":"https://www.sakko.dev/th/r028-inheritance.html","mainEntityOfPage":"https://www.sakko.dev/th/r028-inheritance.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Subclass และการสืบทอด (Inheritance)","item":"https://www.sakko.dev/th/r028-inheritance.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r028-inheritance">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r028-inheritance/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r028-inheritance.html" data-setlang="en">EN</a><a href="r028-inheritance.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" aria-current="page" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r028-inheritance</b></p>
+<h1>Subclass และการสืบทอด (Inheritance)</h1>
+<p class="lede">Inheritance ช่วยให้ class ใหม่ต่อยอดจาก class ที่มีอยู่แล้วแทนที่จะเริ่มเขียนจากศูนย์ ใน Rails ทุก model และ controller ที่คุณเขียนล้วนเป็น subclass ของ base class จาก framework</p>
+<div class="tldr">ใช้ <code>class Child &lt; Parent</code> เพื่อสืบทอด method หากต้องการ override method ของแม่ให้เขียนนิยามซ้ำในลูก เรียก <code>super</code> เพื่อรันเวอร์ชันของแม่ และดูลำดับการค้นหา method ด้วย <code>.ancestors</code></div>
+
+<h2 class="h-how">สร้าง Subclass ด้วย <code>&lt;</code> และ <code>super</code></h2>
+<p>ต่อยอดจาก class <code>Book</code> ใน <a href="r027-classes-objects.html">Class และ Object</a> สมมติ <code>Magazine</code> คือ <code>Book</code> ชนิดหนึ่งที่มี <code>@price</code> เพิ่มเข้ามา แค่เขียน <code>&lt; Book</code> ก็จะสืบทอดทุกอย่างที่ <code>Book</code> นิยามไว้</p>
+
+<div class="code" data-label="ruby · Magazine &lt; Book"><pre>class Book
+  attr_reader :name
+
+  def initialize(name = "noname")
+    @name = name
+  end
+
+  def description
+    "Book: #{@name}"
+  end
+end
+
+class Magazine &lt; Book
+  attr_reader :price
+
+  def initialize(name, price)
+    super(name)                  <span class="c"># calls Book#initialize(name)</span>
+    @price = price
+  end
+
+  def description                <span class="c"># overrides Book#description</span>
+    "#{super} ($#{@price})"      <span class="c"># calls Book#description with no args</span>
+  end
+end</pre></div>
+
+<p>สังเกตวิธีทำงานของ <code>super</code> ทั้งสามแบบ:</p>
+<ul>
+  <li><code>super(name)</code> — ส่งไป<i>เฉพาะ</i> argument ที่คุณระบุ จำเป็นในเคสนี้เพราะ <code>Magazine#initialize</code> รับ 2 ตัว แต่ <code>Book#initialize</code> รับแค่ 1 ตัว</li>
+  <li><code>super</code> (ไม่มีวงเล็บ) — ส่งต่อ argument <b>ทั้งหมด</b>ที่ method ปัจจุบันได้รับมา ใน <code>description</code> คือ 0 ตัว</li>
+  <li><code>super()</code> (วงเล็บว่าง) — ระบุชัดเจนว่าส่ง <b>0</b> argument แม้ method ปัจจุบันจะได้รับ argument มาก็ตาม</li>
+</ul>
+
+<div class="warn">การเรียก <code>Magazine.new</code> โดยไม่ส่ง argument จะ raise <code>ArgumentError: wrong number of arguments (given 0, expected 2)</code> เพราะ <code>Magazine#initialize</code> ไปแทนที่ค่า default ของ <code>Book#initialize</code> แล้ว</div>
+
+<h2 class="h-how">สายโซ่ <code>ancestors</code> และ <code>is_a?</code></h2>
+<p>เมื่อคุณเรียก method บน object Ruby จะไล่หาตามสายโซ่ <b>ancestors</b> ของ class จากซ้ายไปขวา และรันนิยามแรกที่เจอ คุณเช็กได้ว่า object อยู่ใน class (หรือ superclass) ไหนด้วย <code>is_a?</code></p>
+
+<div class="term" data-title="irb — ancestors และ is_a?" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "m = Magazine.new(\"Hacker News\", 20)", "o": "=> #<Magazine:0x0000... @name=\"Hacker News\", @price=20>"},
+  {"p": "irb(main):002>", "c": "m.description", "o": "=> \"Book: Hacker News ($20)\""},
+  {"p": "irb(main):003>", "c": "Magazine.ancestors", "o": "=> [Magazine, Book, Object, Kernel, BasicObject]", "n": "Ruby ค้นหาใน <code>Magazine</code> แล้วไล่ไป <code>Book</code>, <code>Object</code>, <code>Kernel</code> และ <code>BasicObject</code>"},
+  {"p": "irb(main):004>", "c": "m.is_a?(Magazine)", "o": "=> true"},
+  {"p": "irb(main):005>", "c": "m.is_a?(Book)", "o": "=> true", "n": "<code>Magazine</code> ก็ถือเป็น <code>Book</code> (และ <code>Object</code>) ด้วย"}
+]</script></div>
+
+<h2 class="h-style">Rails ใช้ Inheritance อย่างไร</h2>
+<p>Ruby รองรับ <b>single inheritance</b> — หนึ่ง class มี superclass โดยตรงได้แค่ตัวเดียว Rails จึงวาง base class บางๆ ระดับแอปไว้คั่นกลางระหว่างโค้ดของคุณกับ framework:</p>
+
+<div class="code" data-label="ruby · Rails base classes"><pre><span class="c"># app/models/application_record.rb</span>
+class ApplicationRecord &lt; ActiveRecord::Base
+  primary_abstract_class
+end
+
+class User &lt; ApplicationRecord
+end
+
+<span class="c"># app/controllers/application_controller.rb (in an --api app)</span>
+class ApplicationController &lt; ActionController::API
+end
+
+class UsersController &lt; ApplicationController
+end</pre></div>
+
+<p>เพราะทุก model สืบทอดจาก <code>ApplicationRecord</code> และทุก controller สืบทอดจาก <code>ApplicationController</code> (ดู <a href="r011-api-only-mode.html">โหมด API-only</a>) คุณจึงมีจุดศูนย์กลางสำหรับเพิ่มพฤติกรรมที่ใช้ร่วมกัน เช่น authentication หรือการจัดการ error แต่ถ้าต้องแชร์พฤติกรรมข้าม class ที่ไม่ได้เกี่ยวข้องกันโดยไม่อยากสร้างลำดับชั้น inheritance ลึกๆ Ruby มี <a href="r029-modules.html">Module และ Mixin</a> ให้ใช้</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ภายใน <code>def greet(name, loud)</code> ถ้า class แม่นิยาม <code>def greet()</code> (รับ 0 argument) class ลูกควรเรียก <code>greet</code> ของแม่อย่างไร?</p><div class="opts"><button type="button"><code>super</code></button><button type="button"><code>super()</code></button><button type="button"><code>parent.greet</code></button><button type="button"><code>super(name, loud)</code></button></div><p class="explain"><code>super</code> เปล่าๆ จะส่งต่อ argument ทั้งหมด (<code>name, loud</code>) ซึ่งจะ raise <code>ArgumentError</code> ต้องใช้ <code>super()</code> ที่มีวงเล็บว่างเพื่อส่ง 0 argument</p></div>
+
+<div class="quiz" data-a="2"><p>ถ้า <code>class UsersController &lt; ApplicationController</code> และ <code>class ApplicationController &lt; ActionController::API</code> แล้ว <code>UsersController.new.is_a?(ActionController::API)</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button"><code>false</code></button><button type="button"><code>nil</code></button><button type="button"><code>true</code></button><button type="button">โยน <code>TypeError</code></button></div><p class="explain"><code>is_a?</code> ตรวจสอบทั้งสายโซ่ <code>ancestors</code> ไม่ใช่แค่ class ตัวมันเอง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r028-inheritance"> ทำเครื่องหมายว่าอ่านบท r028 แล้ว</label><div class="pager"><a href="r027-classes-objects.html">◀ r027 Class และ Object</a><a href="r029-modules.html">r029 Module และ Mixin ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

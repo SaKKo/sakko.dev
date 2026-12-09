@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง Ruby, Rails และ Nginx บน server · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ตอนนี้ server ของเราปลอดภัยขึ้นและมี user deploy แล้ว ขั้นต่อไปคือติดตั้ง runtime stack ที่ Rails API ต้องใช้ ได้แก่ Ruby (ให้ตรงกับโปรเจกต์), PostgreSQL…">
+<meta name="keywords" content="install, ruby, server, nginx, passenger, postgresql, bundler, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r149-install-rails-nginx.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r149-install-rails-nginx.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r149-install-rails-nginx.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r149-install-rails-nginx.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ติดตั้ง Ruby, Rails และ Nginx บน server · Rails Guide | SaKKo">
+<meta property="og:description" content="ตอนนี้ server ของเราปลอดภัยขึ้นและมี user deploy แล้ว ขั้นต่อไปคือติดตั้ง runtime stack ที่ Rails API ต้องใช้ ได้แก่ Ruby (ให้ตรงกับโปรเจกต์), PostgreSQL…">
+<meta property="og:url" content="https://www.sakko.dev/th/r149-install-rails-nginx.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ติดตั้ง Ruby, Rails และ Nginx บน server · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ติดตั้ง Ruby, Rails และ Nginx บน server · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ตอนนี้ server ของเราปลอดภัยขึ้นและมี user deploy แล้ว ขั้นต่อไปคือติดตั้ง runtime stack ที่ Rails API ต้องใช้ ได้แก่ Ruby (ให้ตรงกับโปรเจกต์), PostgreSQL…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ติดตั้ง Ruby, Rails และ Nginx บน server","name":"ติดตั้ง Ruby, Rails และ Nginx บน server · Rails Guide | SaKKo","description":"ตอนนี้ server ของเราปลอดภัยขึ้นและมี user deploy แล้ว ขั้นต่อไปคือติดตั้ง runtime stack ที่ Rails API ต้องใช้ ได้แก่ Ruby (ให้ตรงกับโปรเจกต์), PostgreSQL…","url":"https://www.sakko.dev/th/r149-install-rails-nginx.html","mainEntityOfPage":"https://www.sakko.dev/th/r149-install-rails-nginx.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ติดตั้ง Ruby, Rails และ Nginx บน server","item":"https://www.sakko.dev/th/r149-install-rails-nginx.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r149-install-rails-nginx">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r149-install-rails-nginx/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r149-install-rails-nginx.html" data-setlang="en">EN</a><a href="r149-install-rails-nginx.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" aria-current="page" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r149-install-rails-nginx</b></p>
+<h1>ติดตั้ง Ruby, Rails และ Nginx บน server</h1>
+<p class="lede">ตอนนี้ server ของเราปลอดภัยขึ้นและมี user <code>deploy</code> แล้ว ขั้นต่อไปคือติดตั้ง runtime stack ที่ Rails API ต้องใช้ ได้แก่ Ruby (ให้ตรงกับโปรเจกต์), PostgreSQL และ Nginx พร้อม Phusion Passenger</p>
+<div class="tldr">ติดตั้ง Ruby เวอร์ชันเดียวกับใน <code>.ruby-version</code> ของโปรเจกต์ด้วย <code>mise</code> ติดตั้ง PostgreSQL (<code>postgresql</code> + <code>libpq-dev</code>) แล้วติดตั้ง Nginx กับ Passenger จาก Phusion APT repository อย่างเป็นทางการ</div>
+
+<h2 class="h-how">Nginx, Passenger และ Rails ทำงานร่วมกันยังไง</h2>
+<p>ตอนพัฒนาบนเครื่องเรารัน <code>bin/rails server</code> (Puma) แต่บน Ubuntu VM แบบคลาสสิก <b>Nginx</b> จะอยู่หน้าสุดคอยรับพอร์ต 80/443 และ <b>Passenger</b> จะเสียบเข้ากับ Nginx โดยตรงเพื่อเปิดและจัดการ process ของ Rails ให้อัตโนมัติ</p>
+<div class="anim" data-actors="Client|Nginx|Passenger|Rails Workers" data-title="เส้นทางของ request ผ่าน Nginx + Passenger"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /users", "c": "ทุก HTTP request วิ่งเข้า Nginx ก่อนที่พอร์ต 80 (หรือ 443 เมื่อใช้ TLS)"},
+  {"f": 1, "t": 2, "l": "hand off", "c": "Nginx ส่งไฟล์ static ออกไปตรงๆ และส่งต่อ dynamic request ให้โมดูล Passenger"},
+  {"f": 2, "t": 3, "l": "route to idle worker", "c": "Passenger เลือก Rails process ที่ว่าง (หรือบูตตัวใหม่เมื่อต้องการ) และรีสตาร์ตตัวที่พังให้"},
+  {"f": 3, "t": 0, "l": "200 JSON", "k": "k", "c": "Rails API สร้าง JSON ส่งย้อนกลับผ่าน Passenger และ Nginx ไปยัง client"}
+]</script></div>
+
+<h2 class="h-style">1. ติดตั้ง Ruby (ให้ตรงกับเวอร์ชันของโปรเจกต์)</h2>
+<p>เวอร์ชัน Ruby บน server <b>ต้องตรงกับ</b> เวอร์ชันใน <code>.ruby-version</code> และ <code>Gemfile</code> ของ repo — ไม่อย่างนั้น <code>bundle install</code> จะไม่ยอมรัน ให้ล็อกอินเป็น <code>deploy</code> แล้วติดตั้ง <code>mise</code> (ดูพื้นฐานเพิ่มเติมใน <a href="r002-install-ruby.html">r002</a>) จากนั้นติดตั้ง Ruby 4:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "curl https://mise.run | sh", "o": "mise: installed successfully to /home/deploy/.local/bin/mise", "n": "ติดตั้ง <code>mise</code> ไว้ใน <code>/home/deploy</code> (ไม่ต้องใช้สิทธิ์ root)"},
+  {"c": "echo 'eval \"$(~/.local/bin/mise activate bash)\"' >> ~/.bashrc && source ~/.bashrc", "o": "", "n": "โหลด <code>mise</code> ทุกครั้งที่เปิด login shell"},
+  {"c": "mise use -g ruby@4.0", "o": "mise ruby@4.0.0 ✓ installed", "n": "ติดตั้ง Ruby 4.0 แบบ global สำหรับ <code>deploy</code> ถ้า <code>.ruby-version</code> ระบุ patch version ชัดเจนก็ปักหมุดให้ตรงกัน"},
+  {"c": "ruby -v && which ruby", "o": "ruby 4.0.0 (2025-12-25 revision ...) [x86_64-linux]\n/home/deploy/.local/share/mise/shims/ruby", "n": "จด path เต็มของ Ruby ไว้ — เราต้องเอาไปใส่ใน <code>passenger_ruby</code> ในบท <a href=\"r151-nginx-passenger.html\">r151</a>"}
+]</script></div>
+<div class="note">ในหนังสือติดตั้ง Ruby 3.0.0 ด้วย RVM (<code>\curl -sSL https://get.rvm.io | bash -s stable</code>) RVM ยังใช้งานได้อยู่ แต่ <code>mise</code> เร็วกว่า เบากว่า และอ่านไฟล์ <code>.ruby-version</code> ให้อัตโนมัติ</div>
+
+<h2 class="h-how">2. ติดตั้ง PostgreSQL</h2>
+<p>แอป Rails 8 API ใช้ PostgreSQL บน production ให้ติดตั้งตัว database server พร้อม <code>libpq-dev</code> (C header library ที่จำเป็นต่อการคอมไพล์ gem <code>pg</code>) แล้วสร้าง database role ให้ <code>deploy</code>:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo apt update && sudo apt install -y postgresql libpq-dev", "o": "Setting up postgresql (16+257build1) ...\nSetting up libpq-dev (16.4-0ubuntu0.24.04.1) ...", "n": "ติดตั้ง PostgreSQL และ header ที่ gem <code>pg</code> ต้องใช้"},
+  {"c": "sudo -u postgres createuser -s deploy", "o": "", "n": "สร้าง PostgreSQL role ชื่อ <code>deploy</code> เพื่อให้แอปสร้างและ migrate ฐานข้อมูล production ได้"}
+]</script></div>
+
+<h2 class="h-how">3. ติดตั้ง Nginx และ Passenger</h2>
+<p>APT repo เริ่มต้นของ Ubuntu มีแพ็กเกจ Passenger ที่ค่อนข้างเก่า ให้เพิ่ม APT repository อย่างเป็นทางการของ Phusion เพื่อให้ได้ <code>libnginx-mod-http-passenger</code> เวอร์ชันใหม่มาพร้อมกับ Nginx:</p>
+<div class="code" data-label="bash · install Phusion Passenger + Nginx on Ubuntu 24.04"><pre>sudo apt install -y dirmngr gnupg apt-transport-https ca-certificates curl
+
+<span class="c"># Add Phusion's signing key (modern signed-by keyring, replacing deprecated apt-key)</span>
+curl -fsSL https://oss-binaries.phusionpassenger.com/auto-software-signing-gpg-key.txt \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/phusion.gpg
+
+<span class="c"># Add the Passenger APT source for Ubuntu 24.04 (noble)</span>
+echo "deb [signed-by=/etc/apt/keyrings/phusion.gpg] https://oss-binaries.phusionpassenger.com/apt/passenger noble main" \
+  | sudo tee /etc/apt/sources.list.d/passenger.list
+
+sudo apt update
+sudo apt install -y nginx libnginx-mod-http-passenger</pre></div>
+<div class="note">ในหนังสือใช้ <code>apt-key adv</code> กับ <code>bionic</code> (Ubuntu 18.04) และ <code>nginx-extras</code> บน Ubuntu 24.04 คำสั่ง <code>apt-key</code> ถูกเลิกใช้แล้ว — ให้ใช้ <code>/etc/apt/keyrings/</code> และชุด <code>noble</code> แทน</div>
+
+<p>ตรวจสอบว่า Nginx รันอยู่และโหลด Passenger แล้ว ลองเปิด <code>http://&lt;your-server-ip&gt;</code> ในเบราว์เซอร์ (หรือรัน <code>curl</code>) — คุณควรเห็นหน้าเริ่มต้น <b>Welcome to nginx!</b>:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo /usr/bin/passenger-config validate-install --auto", "o": " * Checking whether this Passenger install is in PATH... ✓\n * Checking whether there are no other Passenger installations... ✓\nEverything looks good. :-)", "n": "ยืนยันว่า Passenger เชื่อมต่อกับ Nginx เรียบร้อยดี"},
+  {"c": "curl -s http://127.0.0.1 | grep -o 'Welcome to nginx!'", "o": "Welcome to nginx!", "n": "Nginx กำลังรับ request ที่พอร์ต 80 และพร้อมรับ config ของ Rails แล้ว"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมเราต้องติดตั้ง <code>libpq-dev</code> คู่กับ <code>postgresql</code> บน server?</p>
+  <div class="opts">
+    <button type="button">Nginx จะไม่ยอมสตาร์ตถ้าไม่มีแพ็กเกจนี้</button>
+    <button type="button">Bundler ต้องการ PostgreSQL C header เพื่อคอมไพล์ native gem <code>pg</code></button>
+    <button type="button">Passenger ใช้มันสำหรับเก็บ HTTP session cookie</button>
+  </div>
+  <p class="explain">Ruby gem <code>pg</code> ต้องคอมไพล์ C extension กับ <code>libpq</code> ถ้าไม่มี <code>libpq-dev</code> คำสั่ง <code>bundle install</code> จะพังตอน build <code>pg</code></p>
+</div>
+<div class="quiz" data-a="0">
+  <p>จะเกิดอะไรขึ้นถ้าบน server ติดตั้ง Ruby 3.2 ไว้ แต่ <code>.ruby-version</code> และ <code>Gemfile</code> ใน repo ระบุ Ruby 4.0?</p>
+  <div class="opts">
+    <button type="button"><code>bundle install</code> จะล้มเหลวทันทีพร้อม error แจ้งว่าเวอร์ชัน Ruby ไม่ตรงกัน</button>
+    <button type="button">Rails จะลดเวอร์ชันตัวเองลงเงียบๆ เพื่อให้ตรงกับ Ruby 3.2</button>
+    <button type="button">Nginx จะดาวน์โหลด Ruby 4.0 ให้อัตโนมัติเมื่อมี request แรก</button>
+  </div>
+  <p class="explain">Bundler จะตรวจเวอร์ชัน Ruby ที่ต้องการใน <code>Gemfile</code> / <code>Gemfile.lock</code> และหยุดทำงานทันทีถ้า Ruby ที่ใช้อยู่ไม่ตรงกัน</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r149-install-rails-nginx"> ทำเครื่องหมายว่าอ่านบท r149 แล้ว</label><div class="pager"><a href="r148-deploy-user.html">◀ r148 สร้าง user สำหรับ deploy</a><a href="r150-deploying-code.html">r150 Deploy โค้ดขึ้น server ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

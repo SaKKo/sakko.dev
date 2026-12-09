@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method และค่าที่ return · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุก controller action, model helper และ service call ใน Rails ล้วนเป็น Ruby method การเข้าใจวิธีที่ Ruby ส่ง argument และ return ค่า จะช่วยให้คุณอ่าน…">
+<meta name="keywords" content="def, method, argument, keyword, default, return, implicit, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r025-methods.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r025-methods.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r025-methods.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r025-methods.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Method และค่าที่ return · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุก controller action, model helper และ service call ใน Rails ล้วนเป็น Ruby method การเข้าใจวิธีที่ Ruby ส่ง argument และ return ค่า จะช่วยให้คุณอ่าน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r025-methods.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Method และค่าที่ return · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Method และค่าที่ return · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุก controller action, model helper และ service call ใน Rails ล้วนเป็น Ruby method การเข้าใจวิธีที่ Ruby ส่ง argument และ return ค่า จะช่วยให้คุณอ่าน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Method และค่าที่ return","name":"Method และค่าที่ return · Rails Guide | SaKKo","description":"ทุก controller action, model helper และ service call ใน Rails ล้วนเป็น Ruby method การเข้าใจวิธีที่ Ruby ส่ง argument และ return ค่า จะช่วยให้คุณอ่าน…","url":"https://www.sakko.dev/th/r025-methods.html","mainEntityOfPage":"https://www.sakko.dev/th/r025-methods.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Method และค่าที่ return","item":"https://www.sakko.dev/th/r025-methods.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r025-methods">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r025-methods/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r025-methods.html" data-setlang="en">EN</a><a href="r025-methods.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" aria-current="page" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r025-methods</b></p>
+<h1>Method และค่าที่ return</h1>
+<p class="lede">ทุก controller action, model helper และ service call ใน Rails ล้วนเป็น Ruby method การเข้าใจวิธีที่ Ruby ส่ง argument และ return ค่า จะช่วยให้คุณอ่าน codebase ของ Rails ได้โดยไม่ต้องเดา</p>
+<div class="tldr">method ใน Ruby ขึ้นต้นด้วย <code>def</code> จบด้วย <code>end</code> และ return ค่าของนิพจน์สุดท้ายให้อัตโนมัติ ใช้ <code>return</code> แบบชัดเจนเฉพาะตอน guard clause เพื่อออกก่อนจบ method นิยมใช้ keyword argument เมื่อ method รับ input มากกว่าสองตัว และตั้งชื่อ method ที่คืนค่า boolean ลงท้ายด้วย <code>?</code> ส่วนตัวที่อันตรายลงท้ายด้วย <code>!</code></div>
+
+<h2 class="h-how">การนิยาม method และค่าที่ return</h2>
+<p>นิยาม method ด้วย <code>def</code> และ <code>end</code> Ruby ใช้ <b>snake_case</b> สำหรับชื่อ method บรรทัดสุดท้ายประเมินออกมาเป็นค่าอะไร นั่นคือค่าที่ return — ไม่จำเป็นต้องเขียนคำว่า <code>return</code></p>
+
+<div class="code" data-label="ruby · implicit vs explicit return"><pre><span class="c"># Explicit return — works, but noisy for a one-liner</span>
+def happy?
+  return true
+end
+
+<span class="c"># Implicit return — idiomatic Ruby</span>
+def happy?
+  true
+end</pre></div>
+
+<p>ทั้งสองแบบ return <code>true</code> เหมือนกัน ใน Ruby เรามักละ <code>return</code> ที่ท้าย method แล้วเก็บ <code>return</code> แบบชัดเจนไว้ใช้กับ <b>guard clauses</b> — คือรีบออกจาก method ก่อนเมื่อเงื่อนไขเบื้องต้นไม่ผ่าน</p>
+
+<div class="code" data-label="ruby · early return guard clause"><pre>def send_welcome_email(user)
+  return if user.nil?              <span class="c"># guard clause: stop early, returns nil</span>
+  return if user.email.empty?
+
+  "Sent welcome email to #{user.email}"
+end</pre></div>
+
+<div class="note">ทำไม implicit return ถึงสำคัญ? API ของ Rails หลายตัว (เช่น caching block และ controller helper) จะเก็บค่าของนิพจน์สุดท้ายใน method หรือ block ถ้าเผลอใส่ <code>return</code> ไว้ใน block มันจะออกจาก <i>method ที่ครอบอยู่</i> ไม่ใช่แค่ block — ซึ่งเป็นจุดที่คนเจอบ่อยและเราจะไปเจาะลึกใน <a href="r026-blocks.html">Block, Proc และ yield</a></div>
+
+<h2 class="h-how">Positional, default และ keyword argument</h2>
+<p>method สามารถรับ positional argument (ตามลำดับ), กำหนดค่า default ให้ได้ หรือบังคับให้ส่งแบบระบุชื่อที่เรียกว่า <b>keyword argument</b></p>
+
+<div class="code" data-label="ruby · argument styles"><pre><span class="c"># 1. Positional with a default value</span>
+def greet(name, greeting = "Hello")
+  "#{greeting}, #{name}!"
+end
+
+greet("Ada")            <span class="c"># =&gt; "Hello, Ada!"</span>
+greet("Ada", "Hi")      <span class="c"># =&gt; "Hi, Ada!"</span>
+
+<span class="c"># 2. Keyword arguments (optional with default, or required with no default)</span>
+def create_token(user_id:, expires_in: 3600)
+  { user_id: user_id, expires_in: expires_in }
+end
+
+create_token(user_id: 42)                    <span class="c"># =&gt; {user_id: 42, expires_in: 3600}</span>
+create_token(user_id: 42, expires_in: 600)   <span class="c"># =&gt; {user_id: 42, expires_in: 600}</span>
+<span class="bad">create_token(expires_in: 600)                # ArgumentError: missing keyword: :user_id</span></pre></div>
+
+<p>keyword argument ถูกใช้ทั่วทั้ง Rails (เช่น <code>render json: @user, status: :created</code>, <code>validates :email, presence: true</code>) เพราะทำให้จุดที่เรียกใช้งานอ่านเข้าใจได้ในตัวเอง และส่ง option สลับลำดับกันได้</p>
+
+<div class="rs">ใช้ positional argument เมื่อมี input ชัดเจน 1–2 ตัว แต่ถ้า method มี boolean flag หรือมี parameter 3 ตัวขึ้นไป ให้เปลี่ยนเป็น keyword argument ทันที คนเรียกใช้จะได้ไม่ต้องจำลำดับ argument</div>
+
+<h2 class="h-how">Splat (<code>*</code>) และ double splat (<code>**</code>)</h2>
+<p>เมื่อ method ต้องรับ argument จำนวนไม่แน่นอน ให้ใส่ <code>*</code> หน้า parameter เพื่อรวบ positional argument ที่เกินมาเป็น Array หรือใส่ <code>**</code> เพื่อรวบ keyword argument ที่เกินมาเป็น Hash</p>
+
+<div class="code" data-label="ruby · *args and **kwargs"><pre>def log(level, *messages, **meta)
+  { level: level, messages: messages, meta: meta }
+end
+
+log(:info, "booted", "listening on 3000", env: "production", port: 3000)
+<span class="c"># =&gt; {level: :info, messages: ["booted", "listening on 3000"], meta: {env: "production", port: 3000}}</span></pre></div>
+
+<p>คุณยังใช้ <code>*</code> และ <code>**</code> ตอน<i>เรียก</i> method เพื่อแตก Array หรือ Hash ออกเป็น argument ได้ด้วย — สะดวกมากเวลาส่งต่อ option ไปยังอีก method หนึ่ง</p>
+
+<div class="term" data-title="irb — ทดลอง method" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "def price_with_tax(amount, rate: 0.07); (amount * (1 + rate)).round(2); end", "o": "=> :price_with_tax"},
+  {"p": "irb(main):002>", "c": "price_with_tax(100)", "o": "=> 107.0"},
+  {"p": "irb(main):003>", "c": "price_with_tax(100, rate: 0.10)", "o": "=> 110.0"},
+  {"p": "irb(main):004>", "c": "opts = { rate: 0.05 }; price_with_tax(200, **opts)", "o": "=> 210.0", "n": "Double splat <code>**opts</code> แตก Hash ออกเป็น keyword argument"}
+]</script></div>
+
+<h2 class="h-style">ธรรมเนียมการตั้งชื่อ: <code>?</code> และ <code>!</code></h2>
+<p>Ruby อนุญาตให้ลงท้ายชื่อ method ด้วย <code>?</code> และ <code>!</code> ได้ โดยถือเป็นส่วนหนึ่งของชื่อ method ไม่ใช่ syntax พิเศษ — มีไว้สื่อความตั้งใจให้คนอ่านโค้ดรู้ทันที:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>คำลงท้าย</th><th>ความหมาย</th><th>ตัวอย่างใน Ruby &amp; Rails</th></tr></thead>
+  <tbody>
+    <tr><td><code>?</code></td><td><b>Predicate</b>: คืนค่า <code>true</code> หรือ <code>false</code></td><td><code>empty?</code>, <code>nil?</code>, <code>valid?</code>, <code>admin?</code></td></tr>
+    <tr><td><code>!</code></td><td><b>Bang</b>: แก้ค่าเดิมในที่ (mutate) <i>หรือ</i>โยน exception เมื่อทำงานไม่สำเร็จ</td><td><code>upcase!</code>, <code>save!</code>, <code>find_by!</code>, <code>create!</code></td></tr>
+    <tr><td><code>=</code></td><td><b>Setter</b>: กำหนดค่า (จะเรียนใน <a href="r027-classes-objects.html">Class และ Object</a>)</td><td><code>user.email = "a@b.com"</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">ใน Rails <code>user.save</code> จะคืนค่า <code>false</code> เมื่อ validation ไม่ผ่าน ส่วน <code>user.save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code> อย่าเหมารวมว่า method ลงท้ายด้วย <code>!</code> จะ mutate เสมอไป — ให้เช็กว่ามัน mutate, raise หรือทำทั้งสองอย่าง</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>method นี้จะ return ค่าอะไรเมื่อเรียก <code>double(5)</code>?<br><code>def double(n); n * 2; "done"; end</code></p><div class="opts"><button type="button"><code>10</code></button><button type="button"><code>nil</code></button><button type="button"><code>"done"</code></button><button type="button">เกิด syntax error</button></div><p class="explain">Ruby จะ return ค่าของนิพจน์สุดท้ายที่ถูกประเมิน ในที่นี้ <code>n * 2</code> ถูกคำนวณแล้วทิ้งไป และค่าที่ return คือ <code>"done"</code></p></div>
+
+<div class="quiz" data-a="0"><p>signature แบบไหนที่บังคับให้คนเรียกต้องส่ง keyword argument ชื่อ <code>role</code> โดยไม่มีค่า default?</p><div class="opts"><button type="button"><code>def invite(email, role:)</code></button><button type="button"><code>def invite(email, role: :member)</code></button><button type="button"><code>def invite(email, role = :member)</code></button><button type="button"><code>def invite(email, **role)</code></button></div><p class="explain">เครื่องหมาย colon ต่อท้ายโดยไม่มีค่าตามหลัง (<code>role:</code>) หมายถึง required keyword argument ถ้าไม่ส่งจะ raise <code>ArgumentError</code></p></div>
+
+<div class="quiz" data-a="1"><p>ใน Rails <code>user.save</code> กับ <code>user.save!</code> ต่างกันอย่างไรเมื่อ validation ไม่ผ่าน?</p><div class="opts"><button type="button"><code>save!</code> ข้าม validation</button><button type="button"><code>save</code> คืนค่า <code>false</code> ส่วน <code>save!</code> โยน exception</button><button type="button"><code>save!</code> แก้ค่า user ส่วน <code>save</code> ไม่แก้</button></div><p class="explain">ใน ActiveRecord method สำหรับบันทึกข้อมูลแบบมี bang (<code>save!</code>, <code>create!</code>, <code>update!</code>) จะ raise <code>ActiveRecord::RecordInvalid</code> แทนที่จะคืนค่า <code>false</code> เงียบๆ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r025-methods"> ทำเครื่องหมายว่าอ่านบท r025 แล้ว</label><div class="pager"><a href="r024-map-select.html">◀ r024 map, select และเพื่อนๆ</a><a href="r026-blocks.html">r026 Block, Proc และ yield ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

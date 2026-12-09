@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue backends · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Active Job เป็นเพียง Ruby API — เรายังต้องมีตัวที่ทำหน้าที่เก็บ job ที่เข้าคิวและรันมันอยู่เบื้องหลัง ตัวนั้นเรียกว่า queue adapter (backend) ซึ่งใน Rails 8…">
+<meta name="keywords" content="solid, queue, sidekiq, good_job, delayed_job, queue, adapter, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r123-queue-backends.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r123-queue-backends.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r123-queue-backends.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r123-queue-backends.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Queue backends · Rails Guide | SaKKo">
+<meta property="og:description" content="Active Job เป็นเพียง Ruby API — เรายังต้องมีตัวที่ทำหน้าที่เก็บ job ที่เข้าคิวและรันมันอยู่เบื้องหลัง ตัวนั้นเรียกว่า queue adapter (backend) ซึ่งใน Rails 8…">
+<meta property="og:url" content="https://www.sakko.dev/th/r123-queue-backends.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Queue backends · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Queue backends · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Active Job เป็นเพียง Ruby API — เรายังต้องมีตัวที่ทำหน้าที่เก็บ job ที่เข้าคิวและรันมันอยู่เบื้องหลัง ตัวนั้นเรียกว่า queue adapter (backend) ซึ่งใน Rails 8…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Queue backends","name":"Queue backends · Rails Guide | SaKKo","description":"Active Job เป็นเพียง Ruby API — เรายังต้องมีตัวที่ทำหน้าที่เก็บ job ที่เข้าคิวและรันมันอยู่เบื้องหลัง ตัวนั้นเรียกว่า queue adapter (backend) ซึ่งใน Rails 8…","url":"https://www.sakko.dev/th/r123-queue-backends.html","mainEntityOfPage":"https://www.sakko.dev/th/r123-queue-backends.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Queue backends","item":"https://www.sakko.dev/th/r123-queue-backends.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r123-queue-backends">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r123-queue-backends/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r123-queue-backends.html" data-setlang="en">EN</a><a href="r123-queue-backends.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 16 · Background Jobs:</span>
+<a href="r122-activejob-basics.html" title="พื้นฐาน Active Job">r122·activejob-basics</a>
+<a href="r123-queue-backends.html" aria-current="page" title="Queue backends">r123·queue-backends</a>
+<a href="r124-jobs-with-mailer.html" title="ส่งอีเมลใน background ด้วย Mailer">r124·jobs-mailer</a>
+<a href="r125-job-retries.html" title="การ Retry, จัดการ Error และ Idempotency">r125·job-retries</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r123-queue-backends</b></p>
+<h1>Queue backends</h1>
+<p class="lede">Active Job เป็นเพียง Ruby API — เรายังต้องมีตัวที่ทำหน้าที่เก็บ job ที่เข้าคิวและรันมันอยู่เบื้องหลัง ตัวนั้นเรียกว่า <b>queue adapter</b> (backend) ซึ่งใน Rails 8 ได้เปลี่ยนค่าเริ่มต้นใหม่แล้ว</p>
+<div class="tldr">Rails 8 มาพร้อมกับ <b>Solid Queue</b> เป็น production backend ค่าเริ่มต้น โดยเก็บ job ไว้ในฐานข้อมูล SQL ของคุณและรันด้วย <code>bin/jobs</code> ทำให้ไม่ต้องใช้ Redis ส่วน <b>Sidekiq</b> (ใช้ Redis) เหมาะเมื่อคุณรัน Redis อยู่แล้วหรือต้องการ throughput สูงมาก</div>
+
+<h2 class="h-how">สิ่งที่หนังสือใช้ เทียบกับตัวเลือกในปี 2026</h2>
+<p>ในหนังสือ (Rails 6.1) ตัวเลือกที่แนะนำเป็นค่าเริ่มต้นคือ <b>Sidekiq</b> คู่กับ Redis คุณต้องเพิ่ม <code>gem "sidekiq"</code> ใน <code>Gemfile</code> ตั้งค่า <code>config.active_job.queue_adapter = :sidekiq</code> แล้วรัน process <code>sidekiq</code> แยกต่างหากคู่กับ Redis</p>
+<p>ในปี 2026 Sidekiq ก็ยังคงเสถียรและได้รับความนิยมสูง โดยเฉพาะกับแอปที่มีปริมาณงานเยอะ แต่จุดเปลี่ยนใหญ่ของ <b>Rails 8</b> คือแอปที่สร้างใหม่จะตั้งค่า <b>Solid Queue</b> มาให้เลย เป็น queue ที่เก็บข้อมูลในฐานข้อมูลซึ่งรองรับทั้ง PostgreSQL, MySQL หรือ SQLite โดยใช้ <code>FOR UPDATE SKIP LOCKED</code> และไม่ต้องดูแล infrastructure เพิ่มเติม</p>
+
+<div class="note">ในหนังสือมีการเพิ่ม <code>gem "sidekiq"</code> และต้องใช้ Redis จากบท <a href="r117-redis-install.html">Installing Redis</a> แต่ใน Rails 8 มี Solid Queue ติดตั้งมาให้เป็นค่าเริ่มต้นแล้ว — คุณค่อยใช้ Redis และ Sidekiq ก็ต่อเมื่อตั้งใจเลือกใช้เอง</div>
+
+<div class="tablewrap"><table><thead><tr><th>adapter</th><th>ที่เก็บข้อมูล</th><th>ควรใช้เมื่อไร</th></tr></thead><tbody>
+<tr><td><code>:solid_queue</code></td><td>ฐานข้อมูล SQL (PostgreSQL / MySQL / SQLite)</td><td><b>ค่าเริ่มต้นของ Rails 8</b> สำหรับ production เหมาะกับแอปส่วนใหญ่ ไม่ต้องมี Redis server</td></tr>
+<tr><td><code>:sidekiq</code></td><td>Redis</td><td>ต้องการ throughput สูง (หลายพัน jobs/วินาที), ecosystem แข็งแรง หรือรัน Redis อยู่แล้ว</td></tr>
+<tr><td><code>:good_job</code></td><td>PostgreSQL</td><td>ทางเลือกยอดนิยมที่ออกแบบมาเพื่อ Postgres โดยเฉพาะ ใช้ <code>LISTEN</code>/<code>NOTIFY</code></td></tr>
+<tr><td><code>:async</code></td><td>RAM ภายใน process</td><td>ค่าเริ่มต้นใน <code>development</code> ไม่ต้องตั้งค่าเพิ่ม แต่ job ในคิวจะหายหมดถ้ารีสตาร์ทเซิร์ฟเวอร์</td></tr>
+<tr><td><code>:inline</code></td><td>ไม่มี (รันทันที)</td><td>รัน job แบบ synchronous ใน process เดียวกัน สะดวกตอน debug แต่ห้ามใช้ใน production</td></tr>
+<tr><td><code>:test</code></td><td>Array ในหน่วยความจำ</td><td>ค่าเริ่มต้นใน <code>test</code> บันทึก job ที่ถูกส่งเข้าคิวไว้เพื่อให้เทสต์ assert ได้โดยไม่ต้องรัน worker</td></tr>
+</tbody></table></div>
+
+<h2 class="h-how">Solid Queue: ค่าเริ่มต้นของ Rails 8</h2>
+<p>แอป Rails 8 ที่สร้างใหม่จะมี <code>gem "solid_queue"</code>, ไฟล์ <code>config/queue.yml</code> และคำสั่ง <code>bin/jobs</code> มาให้พร้อม ใน production Rails จะชี้ Active Job ไปที่ Solid Queue:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># Rails 8 default: store jobs in the database via Solid Queue</span>
+config.active_job.queue_adapter = :solid_queue
+config.solid_queue.connects_to = { database: { writing: :queue } }</pre></div>
+
+<p>เพราะ Active Job ซ่อนรายละเอียดของ backend ไว้หลังอินเทอร์เฟซเดียวกัน คลาสของ job (<code>NotifyJob.perform_later(...)</code>) จึงไม่ต้องแก้โค้ดเลยหากคุณเปลี่ยนไปมาระหว่าง Solid Queue กับ Sidekiq ในภายหลัง</p>
+
+<div class="rs">เริ่มต้นด้วย Solid Queue ใน Rails 8 ไปก่อน ค่อยเพิ่ม Redis และ Sidekiq เมื่อปริมาณ job โตเกินกว่าที่ฐานข้อมูลจะรับไหวจริง หรือเมื่อทีมของคุณดูแล Redis สำหรับ caching และ rate limiting อยู่แล้ว</div>
+
+<h2 class="h-how">Sidekiq คู่กับ Redis</h2>
+<p>หากคุณเลือกใช้ Sidekiq (เหมือนในหนังสือ) ให้เพิ่ม gem ติดตั้ง แล้วกำหนด adapter:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "sidekiq"</pre></div>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.active_job.queue_adapter = :sidekiq</pre></div>
+
+<p>Sidekiq จะอ่านค่า <code>REDIS_URL</code> จาก environment (ค่าเริ่มต้นคือ <code>redis://localhost:6379/0</code>) อย่าลืมตรวจสอบว่า Redis รันอยู่ก่อนเปิด worker</p>
+
+<h2 class="h-style">การตั้งค่า queue_adapter แยกตาม environment</h2>
+<p>เราแทบไม่เคยใช้ adapter ตัวเดียวกันในทุก environment การตั้งค่ามาตรฐานของ Rails 8 จะเป็นแบบนี้:</p>
+
+<div class="tablewrap"><table><thead><tr><th>environment</th><th>ไฟล์</th><th>adapter ที่แนะนำ</th></tr></thead><tbody>
+<tr><td><code>development</code></td><td><code>config/environments/development.rb</code></td><td><code>:async</code> (ค่าเริ่มต้น ไม่ต้องรัน process เพิ่ม) หรือ <code>:solid_queue</code> เมื่ออยากทดสอบ queue จริง</td></tr>
+<tr><td><code>test</code></td><td><code>config/environments/test.rb</code></td><td><code>:test</code> (ค่าเริ่มต้น ใช้ร่วมกับ <code>assert_enqueued_with</code> ได้)</td></tr>
+<tr><td><code>production</code></td><td><code>config/environments/production.rb</code></td><td><code>:solid_queue</code> (ค่าเริ่มต้น) หรือ <code>:sidekiq</code></td></tr>
+</tbody></table></div>
+
+<div class="warn"><b>ห้ามใช้ <code>:async</code> ใน production เด็ดขาด</b> เพราะคิวของมันอยู่ใน RAM ของ Puma: แค่ deploy ใหม่หรือเซิร์ฟเวอร์แครช job ที่ค้างอยู่ทั้งหมดจะหายไปทันที และ job ที่ตั้งเวลาไว้ (<code>wait: 1.day</code>) ก็จะหายไปเมื่อรีสตาร์ทครั้งถัดไป</div>
+
+<h2 class="h-how">การรัน worker ใน development</h2>
+<p>ถ้าใช้ <code>:async</code> ตัว job จะรันอยู่ภายใน process ของ <code>bin/rails server</code> โดยอัตโนมัติ แต่เมื่อคุณเปลี่ยน development มาใช้ <code>:solid_queue</code> หรือ <code>:sidekiq</code> เพื่อให้เหมือน production ให้เปิด terminal อีกหน้าต่างเพื่อรัน worker:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="~/project6 %"><script type="application/json">[
+ {"c": "bin/jobs", "o": "SolidQueue-1.1.0 Started Supervisor (12.4ms)  pid: 48210, hostname: \"macbook.local\"\nSolidQueue-1.1.0 Started Dispatcher (4.1ms)   pid: 48212, polling_interval: 1\nSolidQueue-1.1.0 Started Worker (3.8ms)       pid: 48213, queues: \"*\", threads: 3", "n": "เปิด supervisor, dispatcher (สำหรับ job ที่ตั้งเวลาไว้) และ worker threads ของ Solid Queue"},
+ {"c": "bundle exec sidekiq", "o": "2026-12-09T03:40:12.110Z pid=48305 tid=18p INFO: Booted Rails 8.0.2 application in development environment\n2026-12-09T03:40:12.115Z pid=48305 tid=18p INFO: Booting Sidekiq 7.3 with Redis at redis://localhost:6379/0\n2026-12-09T03:40:12.120Z pid=48305 tid=18p INFO: Starting processing, hit Ctrl-C to stop", "n": "ถ้าใช้ Sidekiq แทน ให้รัน <code>bundle exec sidekiq</code> ใน terminal แยกอีกหน้าต่าง"}
+]</script></div>
+
+<p>ใน production บนเซิร์ฟเวอร์เครื่องเดียว (เช่น ใช้ <a href="r154-kamal.html">Kamal</a>) Solid Queue สามารถรันภายใน Puma ได้เลยโดยตั้งค่า <code>SOLID_QUEUE_IN_PUMA=1</code> หรือจะรันเป็น container แยกด้วย <code>bin/jobs</code> ก็ได้</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>production queue adapter ค่าเริ่มต้นใน Rails 8 คือตัวไหน?</p><div class="opts"><button type="button"><code>:sidekiq</code></button><button type="button"><code>:solid_queue</code></button><button type="button"><code>:async</code></button></div><p class="explain">Rails 8 ใช้ Solid Queue เป็นค่าเริ่มต้น โดยเก็บ job ในฐานข้อมูล SQL โดยไม่ต้องพึ่ง Redis</p></div>
+
+<div class="quiz" data-a="2"><p>ทำไมถึงไม่ควรใช้ <code>:async</code> adapter ใน production?</p><div class="opts"><button type="button">มันใช้ได้กับ SQLite เท่านั้น</button><button type="button">มันรัน mailer job ไม่ได้</button><button type="button">job อยู่ในหน่วยความจำของ process และจะหายหมดทุกครั้งที่รีสตาร์ทหรือแครช</button></div><p class="explain"><code>:async</code> ใช้ thread pool ภายใน process ดังนั้นการ deploy, รีสตาร์ท หรือแครช จะทำให้ job ที่ค้างคิวและที่ตั้งเวลาไว้หายทั้งหมด</p></div>
+
+<div class="quiz" data-a="0"><p>ถ้าเปลี่ยนจาก Solid Queue ไปใช้ Sidekiq คุณต้องแก้อะไรในคลาสของ job บ้าง?</p><div class="opts"><button type="button">ไม่ต้องแก้อะไรเลย — Active Job ใช้ API เดิมทั้งหมด</button><button type="button">เปลี่ยน <code>perform_later</code> เป็น <code>perform_async</code> ทุกจุด</button><button type="button">เขียนทุก job ใหม่ให้สืบทอดจาก <code>Sidekiq::Job</code></button></div><p class="explain">Active Job แยกโค้ดของแอปออกจาก queue backend แค่เปลี่ยน <code>config.active_job.queue_adapter</code> ก็พอแล้ว</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r123-queue-backends"> ทำเครื่องหมายว่าอ่านบท r123 แล้ว</label><div class="pager"><a href="r122-activejob-basics.html">◀ r122 พื้นฐาน Active Job</a><a href="r124-jobs-with-mailer.html">r124 ส่งอีเมลใน background ด้วย Mailer ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

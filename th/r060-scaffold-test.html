@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทดสอบ API ที่สร้างจาก scaffold · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ generate และ migrate scaffold ของ Book เรียบร้อยแล้ว ให้สตาร์ต bin/rails s แล้วลองยิงทั้ง 5 endpoint ด้วย curl การเห็นทุก request และ status code…">
+<meta name="keywords" content="scaffold, test, curl, postman, endpoints, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r060-scaffold-test.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r060-scaffold-test.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r060-scaffold-test.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r060-scaffold-test.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ทดสอบ API ที่สร้างจาก scaffold · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ generate และ migrate scaffold ของ Book เรียบร้อยแล้ว ให้สตาร์ต bin/rails s แล้วลองยิงทั้ง 5 endpoint ด้วย curl การเห็นทุก request และ status code…">
+<meta property="og:url" content="https://www.sakko.dev/th/r060-scaffold-test.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ทดสอบ API ที่สร้างจาก scaffold · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ทดสอบ API ที่สร้างจาก scaffold · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ generate และ migrate scaffold ของ Book เรียบร้อยแล้ว ให้สตาร์ต bin/rails s แล้วลองยิงทั้ง 5 endpoint ด้วย curl การเห็นทุก request และ status code…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ทดสอบ API ที่สร้างจาก scaffold","name":"ทดสอบ API ที่สร้างจาก scaffold · Rails Guide | SaKKo","description":"เมื่อ generate และ migrate scaffold ของ Book เรียบร้อยแล้ว ให้สตาร์ต bin/rails s แล้วลองยิงทั้ง 5 endpoint ด้วย curl การเห็นทุก request และ status code…","url":"https://www.sakko.dev/th/r060-scaffold-test.html","mainEntityOfPage":"https://www.sakko.dev/th/r060-scaffold-test.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ทดสอบ API ที่สร้างจาก scaffold","item":"https://www.sakko.dev/th/r060-scaffold-test.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r060-scaffold-test">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r060-scaffold-test/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r060-scaffold-test.html" data-setlang="en">EN</a><a href="r060-scaffold-test.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" aria-current="page" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r060-scaffold-test</b></p>
+<h1>ทดสอบ API ที่สร้างจาก scaffold</h1>
+<p class="lede">เมื่อ generate และ migrate scaffold ของ <code>Book</code> เรียบร้อยแล้ว ให้สตาร์ต <code>bin/rails s</code> แล้วลองยิงทั้ง 5 endpoint ด้วย <code>curl</code> การเห็นทุก request และ status code พร้อมกันยังช่วยให้เห็นชัดขึ้นด้วยว่า scaffold เหลืออะไรไว้ให้เราทำต่อ</p>
+
+<div class="tldr">API scaffold ที่เพิ่งสร้างใหม่รองรับ CRUD แบบ happy-path ครบทั้ง 5 ตัว (<code>201</code>, <code>200</code>, <code>204</code>) และกรอง params ที่ไม่ได้รับอนุญาตให้ — แต่ยัง<b>ไม่มี validation</b>, <b>ไม่มี JSON error 404/400 แบบกำหนดเอง</b> และ<b>ไม่มี authentication</b></div>
+
+<h2 class="h-try">ลองยิงทั้ง 5 endpoint ด้วย curl</h2>
+<p>ไล่ดูวงจรชีวิตครบทั้งชุดของหนังสือ <code>id: 1</code> — สร้าง, ดูรายการ, ดูรายละเอียด, อัปเดตบางส่วน และลบ:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -i -X POST http://localhost:3000/books -H 'Content-Type: application/json' -d '{\"book\":{\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"author\":\"sakko\"}}'",
+    "o": "HTTP/1.1 201 Created\nLocation: http://localhost:3000/books/1\nContent-Type: application/json; charset=utf-8\n\n{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}",
+    "n": "<b>Create:</b> status คือ <code>201 Created</code> (ไม่ใช่ 200), header <code>Location</code> ชี้ไปที่ resource ใหม่ และ <code>author</code> ถูกตัดออกโดย <code>book_params</code>"
+  },
+  {
+    "c": "curl -s http://localhost:3000/books",
+    "o": "[{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}]",
+    "n": "<b>Index:</b> status <code>200 OK</code> พร้อม JSON array"
+  },
+  {
+    "c": "curl -s http://localhost:3000/books/1",
+    "o": "{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}",
+    "n": "<b>Show:</b> status <code>200 OK</code> พร้อม JSON object เดี่ยว ๆ"
+  },
+  {
+    "c": "curl -s -X PATCH http://localhost:3000/books/1 -H 'Content-Type: application/json' -d '{\"book\":{\"description\":\"learn programming with sakko\"}}'",
+    "o": "{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming with sakko\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:42:07.641Z\"}",
+    "n": "<b>Update:</b> เปลี่ยนเฉพาะ <code>description</code> — ส่วน <code>name</code> และ <code>pages</code> ยังอยู่ครบเพราะ <code>book_params</code>"
+  },
+  {
+    "c": "curl -i -X DELETE http://localhost:3000/books/1",
+    "o": "HTTP/1.1 204 No Content\nX-Request-Id: 4a1b9c2e-...\n",
+    "n": "<b>Destroy:</b> status <code>204 No Content</code> พร้อม body ว่างเปล่า"
+  }
+]</script></div>
+
+<div class="note">ในหนังสือ ผู้เขียนแก้ <code>books#destroy</code> โดยเพิ่ม <code>render json: { success: true }</code> เพื่อคืน <code>200 OK</code> พร้อม JSON แทน <code>204</code> อย่างที่คุยกันใน <a href="r058-users-destroy.html">DELETE /users/:id</a> ทั้งสองแบบใช้ได้เหมือนกัน ขอแค่ให้สม่ำเสมอกันทั้ง API</div>
+
+<h2 class="h-ref">สรุป status code ที่ควรได้</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>action</th><th>request</th><th>status เมื่อสำเร็จ</th><th>body</th></tr></thead>
+  <tbody>
+    <tr><td><code>index</code></td><td><code>GET /books</code></td><td><code>200 OK</code></td><td>JSON array <code>[...]</code></td></tr>
+    <tr><td><code>create</code></td><td><code>POST /books</code></td><td><code>201 Created</code></td><td>JSON object ที่เพิ่งสร้าง + <code>Location</code> header</td></tr>
+    <tr><td><code>show</code></td><td><code>GET /books/:id</code></td><td><code>200 OK</code></td><td>JSON object เดี่ยว <code>{...}</code></td></tr>
+    <tr><td><code>update</code></td><td><code>PATCH /books/:id</code></td><td><code>200 OK</code></td><td>JSON object ที่อัปเดตแล้ว <code>{...}</code></td></tr>
+    <tr><td><code>destroy</code></td><td><code>DELETE /books/:id</code></td><td><code>204 No Content</code></td><td>ว่างเปล่า</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-danger">สิ่งที่ scaffold ไม่ได้จัดการให้</h2>
+<p>Scaffold ช่วยให้คุณได้ prototype ที่ทำงานได้ใน 10 วินาที แต่ยังไม่ใช่ production API ลองส่งข้อมูลผิด ๆ เข้าไปตอนนี้จะเห็นช่องโหว่ 3 จุดทันที:</p>
+
+<ol>
+  <li><b>ยังไม่มี validation (เลยไม่มีทางได้ <code>422</code>):</b> <code>BooksController</code> มี <code>render json: @book.errors, status: :unprocessable_content</code> รอไว้แล้วก็จริง แต่ <code>app/models/book.rb</code> ยังว่างเปล่า ถ้าคุณยิง <code>POST /books</code> ด้วย <code>{"book": {"name": "", "pages": -10}}</code> Rails ก็จะเซฟให้อย่างสบายใจแล้วคืน <code>201 Created</code> ฝั่ง <code>422</code> จะทำงานก็ต่อเมื่อคุณเพิ่ม validation ใน <a href="r069-validation-basics.html">Validations: ทำไมและอย่างไร</a> และ <a href="r072-validation-errors-api.html">การคืนค่า validation errors จาก API</a></li>
+  <li><b>Error ดิบสำหรับ 404 และ 400:</b> การเรียก <code>GET /books/999</code> หรือลืมห่อด้วย key <code>"book"</code> ตอน <code>POST /books</code> จะ raise <code>ActiveRecord::RecordNotFound</code> (404) หรือ <code>ActionController::ParameterMissing</code> (400) คุณยังต้องเพิ่ม <code>rescue_from</code> ใน <code>ApplicationController</code> เพื่อคืน JSON error ที่สะอาด (ดู <a href="r100-rescue-from.html">ดักจับ error ใน controller</a>)</li>
+  <li><b>ไม่มี authentication หรือสิทธิ์การเข้าถึง:</b> ใครก็ได้ในเครือข่ายสามารถสร้าง แก้ไข หรือลบหนังสือทุกเล่มได้จนกว่าคุณจะเพิ่มระบบ auth</li>
+</ol>
+
+<div class="rs">มอง <code>rails g scaffold</code> เป็นจุดเริ่มต้น ไม่ใช่ฟีเจอร์ที่เสร็จแล้ว ให้รีบเพิ่ม model validation, ตัด route ที่ไม่ได้ใช้ออกด้วย <code>only:</code> และเขียน automated test ทันที (ดู <a href="r136-integration-tests.html">Integration tests สำหรับ endpoints</a>)</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+  <p><code>POST /books</code> ที่สร้างจาก scaffold คืน HTTP status code อะไรเมื่อสร้างหนังสือสำเร็จ?</p>
+  <div class="opts">
+    <button type="button"><code>200 OK</code></button>
+    <button type="button"><code>201 Created</code></button>
+    <button type="button"><code>204 No Content</code></button>
+  </div>
+  <p class="explain"><code>render json: @book, status: :created, location: @book</code> ส่ง <code>201 Created</code> พร้อม <code>Location</code> header</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไมการส่ง <code>{"book": {"name": ""}}</code> ไปที่ <code>POST /books</code> ที่เพิ่ง scaffold ใหม่ถึงได้ <code>201 Created</code> แทนที่จะเป็น <code>422</code>?</p>
+  <div class="opts">
+    <button type="button">เพราะ <code>curl</code> ปิดการทำงานของ Rails validation</button>
+    <button type="button">เพราะ controller ที่สร้างจาก scaffold ลืมเช็ก <code>if @book.save</code></button>
+    <button type="button">เพราะ model <code>Book</code> ที่สร้างขึ้นยังไม่มี validation ทำให้ <code>@book.save</code> ผ่าน</button>
+  </div>
+  <p class="explain">Controller เช็ก <code>if @book.save</code> อยู่แล้ว แต่เมื่อยังไม่มี <code>validates :name, presence: true</code> ใน <code>app/models/book.rb</code> ชื่อที่เป็นค่าว่างจึงถือว่าถูกต้อง</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>เมื่อส่ง <code>PATCH /books/1</code> พร้อม <code>{"book": {"description": "new"}}</code> จะเกิดอะไรขึ้นกับ <code>name</code> และ <code>pages</code>?</p>
+  <div class="opts">
+    <button type="button">ยังคงค่าเดิมไว้ เพราะ <code>book_params</code> มีเฉพาะ key ที่ถูกส่งมา</button>
+    <button type="button">ถูกเขียนทับด้วย <code>null</code></button>
+    <button type="button">Request ล้มเหลวด้วย <code>400 Bad Request</code></button>
+  </div>
+  <p class="explain"><code>book_params</code> คืนค่าเฉพาะ <code>{"description" =&gt; "new"}</code> ดังนั้น <code>@book.update(book_params)</code> จึงอัปเดตแค่ <code>description</code></p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r060-scaffold-test"> ทำเครื่องหมายว่าอ่านบท r060 แล้ว</label><div class="pager"><a href="r059-scaffold.html">◀ r059 rails g scaffold</a><a href="r061-resourceful-routing.html">r061 Resourceful routing ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

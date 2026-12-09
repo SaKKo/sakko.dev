@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class และ Object · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกอย่างใน Ruby เป็น object — แม้แต่ nil (NilClass) และ true (TrueClass) ส่วน class คือพิมพ์เขียวที่คุณเขียนขึ้นเพื่อรวมข้อมูลและพฤติกรรมไว้ด้วยกัน และทุก…">
+<meta name="keywords" content="class, object, initialize, instance, variable, attr_accessor, attr_reader, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r027-classes-objects.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r027-classes-objects.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r027-classes-objects.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r027-classes-objects.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Class และ Object · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกอย่างใน Ruby เป็น object — แม้แต่ nil (NilClass) และ true (TrueClass) ส่วน class คือพิมพ์เขียวที่คุณเขียนขึ้นเพื่อรวมข้อมูลและพฤติกรรมไว้ด้วยกัน และทุก…">
+<meta property="og:url" content="https://www.sakko.dev/th/r027-classes-objects.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Class และ Object · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Class และ Object · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกอย่างใน Ruby เป็น object — แม้แต่ nil (NilClass) และ true (TrueClass) ส่วน class คือพิมพ์เขียวที่คุณเขียนขึ้นเพื่อรวมข้อมูลและพฤติกรรมไว้ด้วยกัน และทุก…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Class และ Object","name":"Class และ Object · Rails Guide | SaKKo","description":"ทุกอย่างใน Ruby เป็น object — แม้แต่ nil (NilClass) และ true (TrueClass) ส่วน class คือพิมพ์เขียวที่คุณเขียนขึ้นเพื่อรวมข้อมูลและพฤติกรรมไว้ด้วยกัน และทุก…","url":"https://www.sakko.dev/th/r027-classes-objects.html","mainEntityOfPage":"https://www.sakko.dev/th/r027-classes-objects.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Class และ Object","item":"https://www.sakko.dev/th/r027-classes-objects.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r027-classes-objects">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r027-classes-objects/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r027-classes-objects.html" data-setlang="en">EN</a><a href="r027-classes-objects.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" aria-current="page" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r027-classes-objects</b></p>
+<h1>Class และ Object</h1>
+<p class="lede">ทุกอย่างใน Ruby เป็น object — แม้แต่ <code>nil</code> (<code>NilClass</code>) และ <code>true</code> (<code>TrueClass</code>) ส่วน class คือพิมพ์เขียวที่คุณเขียนขึ้นเพื่อรวมข้อมูลและพฤติกรรมไว้ด้วยกัน และทุก model กับ controller ใน Rails ก็คือ Ruby class</p>
+<div class="tldr">สร้างพิมพ์เขียวด้วย <code>class Name ... end</code> ตั้งค่าเริ่มต้นของแต่ละ object ใน <code>initialize</code> โดยใช้ <code>@instance_variables</code> เปิดให้เข้าถึง attribute ด้วย <code>attr_reader</code>/<code>attr_accessor</code> และใช้ <code>def self.foo</code> สำหรับ class method</div>
+
+<h2 class="h-how"><code>class</code>, <code>new</code> และ <code>initialize</code></h2>
+<p>ชื่อ class ใช้ <b>PascalCase</b> (<code>Book</code>, <code>User</code>, <code>ClientApplication</code>) การเรียก <code>Book.new(...)</code> จะจอง object ใหม่และรัน method <code>initialize</code> ให้อัตโนมัติ — ซึ่งเป็น constructor ของ Ruby</p>
+
+<div class="code" data-label="ruby · Book class"><pre>class Book
+  def self.blank_book           <span class="c"># class method: called on Book itself</span>
+    new("blank")
+  end
+
+  def initialize(name = "noname")
+    @name = name                <span class="c"># instance variable: private to this object</span>
+  end
+
+  def description               <span class="c"># instance method: called on a Book object</span>
+    "Book: #{@name}"
+  end
+end
+
+b0 = Book.blank_book
+b1 = Book.new
+b2 = Book.new("ruby")
+
+b0.description  <span class="c"># =&gt; "Book: blank"</span>
+b1.description  <span class="c"># =&gt; "Book: noname"</span>
+b2.description  <span class="c"># =&gt; "Book: ruby"</span></pre></div>
+
+<div class="note">ตัวอย่าง <code>Book</code> ในหนังสือบางเล่มวาง <code>@id = nil</code> และ <code>@@book_count = 0</code> ไว้ด้านบนสุดของตัว class เคล็ดลับ Ruby ยุคใหม่ 2 ข้อ: (1) <code>@vars</code> ที่เขียนตรงๆ ใน <code>class</code> จะเป็นของ <i>class object</i> ไม่ใช่ของ instance — ให้กำหนด instance variable ใน <code>initialize</code> เสมอ (2) หลีกเลี่ยง <code>@@class_variables</code> เพราะมันถูกแชร์ข้ามทุก subclass จนอาจเกิดพฤติกรรมที่คาดไม่ถึง</div>
+
+<h2 class="h-how">Instance variable และ <code>attr_*</code></h2>
+<p>instance variable อย่าง <code>@name</code> เป็นส่วนตัวของ object นั้นๆ — โค้ดข้างนอกอ่านหรือเขียน <code>b2.@name</code> ตรงๆ ไม่ได้ ถ้าอยากเปิดให้เข้าถึง ต้องเขียน getter/setter method หรือให้ Ruby สร้างให้อัตโนมัติด้วย macro 3 ตัวนี้:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>macro</th><th>สร้าง method</th><th>ใช้เมื่อ…</th></tr></thead>
+  <tbody>
+    <tr><td><code>attr_reader :email</code></td><td><code>def email; @email; end</code></td><td>ให้คนเรียกอ่านค่าได้อย่างเดียว ห้ามแก้</td></tr>
+    <tr><td><code>attr_writer :email</code></td><td><code>def email=(v); @email = v; end</code></td><td>ไม่ค่อยใช้; เขียนอย่างเดียว</td></tr>
+    <tr><td><code>attr_accessor :email</code></td><td>ทั้ง getter และ setter</td><td>ให้คนเรียกทั้งอ่านและแก้ค่าได้</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">Instance method เทียบกับ class method, <code>to_s</code> และ <code>private</code></h2>
+<p><b>instance method</b> (<code>def full_name</code>) ทำงานบน object ตัวใดตัวหนึ่ง ส่วน <b>class method</b> (<code>def self.find_by_email</code>) ทำงานบนตัว class เอง — เหมาะกับตอนที่เรายังไม่มี instance</p>
+<p>ภายใน class method <code>to_s</code> กำหนดว่า object จะแปลงเป็น String อย่างไร (สำหรับ <code>puts</code> และ <code>#{}</code> interpolation) ส่วนอะไรก็ตามที่อยู่ใต้ keyword <code>private</code> จะเรียกได้เฉพาะจากภายใน method ของ class เองเท่านั้น — เรียกจากข้างนอกไม่ได้</p>
+
+<div class="code" data-label="ruby · a tiny User class"><pre>class User
+  attr_reader :email
+  attr_accessor :name
+
+  def self.from_hash(attrs)
+    new(name: attrs[:name], email: attrs[:email])
+  end
+
+  def initialize(name:, email:)
+    @name = name
+    @email = normalize_email(email)
+  end
+
+  def to_s
+    "#{@name} &lt;#{@email}&gt;"
+  end
+
+  private
+
+  def normalize_email(raw)
+    raw.strip.downcase
+  end
+end</pre></div>
+
+<div class="term" data-title="irb — ทดลอง User" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "u = User.from_hash(name: \"Ada\", email: \"  ADA@Example.COM \")", "o": "=> #<User:0x0000... @name=\"Ada\", @email=\"ada@example.com\">"},
+  {"p": "irb(main):002>", "c": "puts u", "o": "Ada <ada@example.com>\n=> nil", "n": "<code>puts</code> เรียก <code>u.to_s</code> ให้อัตโนมัติ"},
+  {"p": "irb(main):003>", "c": "u.name = \"Ada Lovelace\"; u.name", "o": "=> \"Ada Lovelace\""},
+  {"p": "irb(main):004>", "c": "u.normalize_email(\"TEST\")", "o": "NoMethodError: private method 'normalize_email' called for an instance of User", "n": "helper ที่เป็น private จะถูกซ่อนจากคนเรียกภายนอก class"}
+]</script></div>
+
+<p>ต่อมาใน <a href="r041-activerecord.html">ActiveRecord คืออะไร</a> class <code>User</code> ธรรมดานี้จะสืบทอดจาก <code>ApplicationRecord</code> และผูกเข้ากับตาราง <code>users</code> ในฐานข้อมูลโดยตรง — พร้อมสร้าง getter และ setter ให้อัตโนมัติสำหรับทุกคอลัมน์</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>method ไหนที่จะรันอัตโนมัติเมื่อคุณเรียก <code>User.new(name: "Ada", email: "a@b.com")</code>?</p><div class="opts"><button type="button"><code>constructor</code></button><button type="button"><code>self.new</code> อย่างเดียว ไม่มีอย่างอื่น</button><button type="button"><code>initialize</code></button><button type="button"><code>to_s</code></button></div><p class="explain"><code>Class#new</code> จะจอง object และเรียก <code>initialize</code> ทันทีพร้อมส่ง argument ชุดเดียวกันเข้าไป</p></div>
+
+<div class="quiz" data-a="0"><p>คุณอยากให้คนเรียกอ่าน <code>user.email</code> ได้ แต่ห้ามแก้ค่าด้วย <code>user.email = ...</code> ควรใช้ macro ตัวไหน?</p><div class="opts"><button type="button"><code>attr_reader :email</code></button><button type="button"><code>attr_writer :email</code></button><button type="button"><code>attr_accessor :email</code></button><button type="button"><code>private :email</code></button></div><p class="explain"><code>attr_reader</code> สร้างเฉพาะ getter method ทำให้ attribute นั้นอ่านได้อย่างเดียวจากภายนอก</p></div>
+
+<div class="quiz" data-a="1"><p>นิยาม class method (ที่เรียกเป็น <code>User.from_hash(...)</code>) อย่างไร?</p><div class="opts"><button type="button"><code>def User::from_hash</code></button><button type="button"><code>def self.from_hash</code></button><button type="button"><code>static def from_hash</code></button></div><p class="explain">ภายในตัว <code>class</code> <code>self</code> หมายถึงตัว class เอง ดังนั้น <code>def self.method_name</code> จึงเป็นการนิยาม class method</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r027-classes-objects"> ทำเครื่องหมายว่าอ่านบท r027 แล้ว</label><div class="pager"><a href="r026-blocks.html">◀ r026 Block, Proc และ yield</a><a href="r028-inheritance.html">r028 Subclass และการสืบทอด (Inheritance) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โปรเจกต์ 3: หนังสือและผู้เขียน · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แอปพลิเคชันจริงแทบไม่เคยมีแค่ตารางเดียว ในส่วนนี้เราจะเริ่ม project3 และออกแบบตารางที่มีความสัมพันธ์กันโดยใช้ primary key, foreign key และ…">
+<meta name="keywords" content="relationships, project3, database, design, foreign, key, one, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r064-relationship-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r064-relationship-project.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r064-relationship-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r064-relationship-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="โปรเจกต์ 3: หนังสือและผู้เขียน · Rails Guide | SaKKo">
+<meta property="og:description" content="แอปพลิเคชันจริงแทบไม่เคยมีแค่ตารางเดียว ในส่วนนี้เราจะเริ่ม project3 และออกแบบตารางที่มีความสัมพันธ์กันโดยใช้ primary key, foreign key และ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r064-relationship-project.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โปรเจกต์ 3: หนังสือและผู้เขียน · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="โปรเจกต์ 3: หนังสือและผู้เขียน · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แอปพลิเคชันจริงแทบไม่เคยมีแค่ตารางเดียว ในส่วนนี้เราจะเริ่ม project3 และออกแบบตารางที่มีความสัมพันธ์กันโดยใช้ primary key, foreign key และ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"โปรเจกต์ 3: หนังสือและผู้เขียน","name":"โปรเจกต์ 3: หนังสือและผู้เขียน · Rails Guide | SaKKo","description":"แอปพลิเคชันจริงแทบไม่เคยมีแค่ตารางเดียว ในส่วนนี้เราจะเริ่ม project3 และออกแบบตารางที่มีความสัมพันธ์กันโดยใช้ primary key, foreign key และ…","url":"https://www.sakko.dev/th/r064-relationship-project.html","mainEntityOfPage":"https://www.sakko.dev/th/r064-relationship-project.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"โปรเจกต์ 3: หนังสือและผู้เขียน","item":"https://www.sakko.dev/th/r064-relationship-project.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r064-relationship-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r064-relationship-project/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r064-relationship-project.html" data-setlang="en">EN</a><a href="r064-relationship-project.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 7 · ความสัมพันธ์ของ Model:</span>
+<a href="r064-relationship-project.html" aria-current="page" title="โปรเจกต์ 3: หนังสือและผู้เขียน">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to และ has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="API สำหรับ record ที่เกี่ยวข้องกัน">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one และ has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Association ที่เราใช้จริงบน production">r068·associations-practice</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r064-relationship-project</b></p>
+<h1>โปรเจกต์ 3: หนังสือและผู้เขียน</h1>
+<p class="lede">แอปพลิเคชันจริงแทบไม่เคยมีแค่ตารางเดียว ในส่วนนี้เราจะเริ่ม <code>project3</code> และออกแบบตารางที่มีความสัมพันธ์กันโดยใช้ primary key, foreign key และ entity-relationship diagram (ERD)</p>
+<div class="tldr"><b>foreign key</b> คือคอลัมน์ในตารางลูก (เช่น <code>author_id</code> ใน <code>books</code>) ที่เก็บ <code>id</code> ของแถวแม่ ออกแบบตารางและความเชื่อมโยงให้เรียบร้อยก่อนรัน generator แรกเสมอ</div>
+
+<h2 class="h-how">เริ่มจากความต้องการของระบบ</h2>
+<p>ก่อนเขียนโค้ด Rails แม้แต่บรรทัดเดียว ให้เขียนออกมาว่าฐานข้อมูลต้องจำอะไรบ้าง สำหรับ <code>project3</code> เราจะเริ่มจากโดเมนแบบ one-to-many ที่เข้าใจง่าย: ผู้เขียน (authors) และหนังสือของพวกเขา (books)</p>
+<ul>
+  <li>เก็บข้อมูล <b>authors</b> (name, bio) และ <b>books</b> (title, pages, ปีที่ตีพิมพ์)</li>
+  <li>หนังสือแต่ละเล่มเขียนโดย <b>ผู้เขียนหนึ่งคน</b></li>
+  <li>ผู้เขียนหนึ่งคนสามารถเขียนได้ <b>หลายเล่ม</b> (ศูนย์ หนึ่ง หรือหลายสิบเล่ม)</li>
+  <li>เมื่อดึงข้อมูลผู้เขียน เราอยากดูรายการหนังสือของเขาได้ และเมื่อดึงข้อมูลหนังสือ เราอยากรู้ว่าใครเป็นคนเขียน</li>
+</ul>
+<div class="note"><code>project3</code> ในหนังสือจะกระโดดไปที่ความสัมพันธ์แบบ many-to-many สามตารางเลย (<code>User</code>, <code>Book</code> และตารางกลาง <code>UserBook</code> สำหรับหนังสือโปรด) แต่ที่นี่เราเริ่มจาก one-to-many (<code>Author</code> &rarr; <code>Book</code>) เพื่อให้พื้นฐานชัดเจนก่อน แล้วค่อยสร้างตารางกลางแบบ many-to-many ในบท <a href="r067-has-many-through.html">has_one และ has_many :through</a></div>
+
+<h2 class="h-how">ERD: ตารางและความสัมพันธ์</h2>
+<p><b>Entity-Relationship Diagram (ERD)</b> ใช้ร่างภาพแต่ละตาราง คอลัมน์ และเส้นที่เชื่อมกัน สัญลักษณ์ตีนกา (<code>&lt;</code>) จะอยู่ฝั่ง "many":</p>
+<pre class="plain">+---------------------+          +-------------------------+
+|       authors       |          |          books          |
++---------------------+          +-------------------------+
+| PK  id              | 1      * | PK  id                  |
+|     name            |---------&lt;| FK  author_id           |
+|     bio             |          |     title               |
+|     created_at      |          |     pages               |
+|     updated_at      |          |     created_at          |
++---------------------+          |     updated_at          |
+                                 +-------------------------+</pre>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr><th>ตาราง</th><th>model</th><th>บทบาท</th><th>คอลัมน์สำคัญ</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>authors</code></td><td><code>Author</code></td><td>แม่ (ฝั่ง "one")</td><td><code>id</code> (PK), <code>name</code>, <code>bio</code></td></tr>
+      <tr><td><code>books</code></td><td><code>Book</code></td><td>ลูก (ฝั่ง "many")</td><td><code>id</code> (PK), <code>author_id</code> (FK &rarr; <code>authors.id</code>), <code>title</code>, <code>pages</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h-how">foreign key คืออะไรกันแน่</h2>
+<p><b>primary key (PK)</b> ใช้ระบุแถวแต่ละแถวในตารางของตัวเองแบบไม่ซ้ำกัน — ใน Rails คือคอลัมน์ <code>id</code> ส่วน <b>foreign key (FK)</b> คือคอลัมน์ในอีกตารางหนึ่งที่ชี้ไปยัง primary key นั้น</p>
+<p>สังเกตว่าตารางไหนถือ foreign key: <b>ฝั่ง "many" จะถือคอลัมน์ <code>_id</code> เสมอ</b> การเอา <code>book_id</code> ไปไว้บน <code>authors</code> จะทำให้ผู้เขียนมีหนังสือได้แค่เล่มเดียว แต่การเอา <code>author_id</code> ไว้บน <code>books</code> ทำให้แถวหนังสือจำนวนกี่เล่มก็ได้ชี้ไปหาผู้เขียนคนเดียวกันได้</p>
+<ul>
+  <li><b>กฎการตั้งชื่อ:</b> Rails คาดหวังชื่อแบบ <code>&lt;singular_parent&gt;_id</code> — ดังนั้น <code>author_id</code> จะชี้ไปที่ <code>authors.id</code></li>
+  <li><b>ข้อจำกัดระดับฐานข้อมูล (Database constraint):</b> SQL foreign key constraint จริงๆ จะช่วยป้องกันแถวกำพร้า (orphan rows) ฐานข้อมูลจะปฏิเสธการเพิ่มหนังสือที่มี <code>author_id = 999</code> หากไม่มีผู้เขียนที่ <code>id = 999</code> อยู่จริง</li>
+  <li><b>Index:</b> คอลัมน์ foreign key ทุกตัวควรมี index เพื่อให้การค้นหาอย่าง "หนังสือทั้งหมดของผู้เขียน 42" ทำงานได้เร็ว</li>
+</ul>
+
+<div class="warn"><b>ลำดับการสร้างสำคัญมาก</b> ต้องสร้างตารางแม่ (<code>authors</code>) <i>ก่อน</i> ตารางลูก (<code>books</code>) เสมอ ถ้า migration ของ <code>books</code> พยายามเพิ่ม foreign key ที่อ้างถึง <code>authors</code> ก่อนที่ <code>authors</code> จะถูกสร้าง <code>bin/rails db:migrate</code> จะพังทันที</div>
+
+<h2 class="h-style">สร้าง project3</h2>
+<p>สร้างโปรเจกต์ Rails 8 API ใหม่พร้อม PostgreSQL เพื่อให้มี workspace สะอาดๆ สำหรับสามบทถัดไป (ดู <a href="r005-new-project.html">rails new</a> หากต้องการทบทวน)</p>
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+ {"c": "rails new project3 --api --database=postgresql", "o": "      create  \n      create  README.md\n      create  Gemfile\n      ...\n         run  bundle install"},
+ {"c": "cd project3 && bin/rails db:create", "p": "~ %", "o": "Created database 'project3_development'\nCreated database 'project3_test'", "n": "บทหน้าเราจะ generate <code>Author</code> ก่อน แล้วค่อยสร้าง <code>Book</code> ด้วย <code>author:references</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ในความสัมพันธ์แบบ one-to-many ที่ <code>Author</code> หนึ่งคนมีได้หลาย <code>Book</code> ตารางไหนถือคอลัมน์ foreign key?</p>
+  <div class="opts">
+    <button type="button"><code>authors</code> ถือ <code>book_id</code></button>
+    <button type="button">ทั้งสองตารางถือ <code>_id</code> ของกันและกัน</button>
+    <button type="button"><code>books</code> ถือ <code>author_id</code></button>
+    <button type="button">ไม่มีตารางไหนถือ; Rails เก็บความเชื่อมโยงไว้ใน memory</button>
+  </div>
+  <p class="explain">ฝั่ง "many" (<code>books</code>) จะถือ foreign key (<code>author_id</code>) ที่ชี้ไปยัง primary key ของฝั่งแม่ (<code>authors.id</code>) เสมอ</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ทำไมต้อง generate และ migrate <code>authors</code> ก่อน <code>books</code> เมื่อ <code>books</code> มี foreign key ชี้ไปยัง <code>authors</code>?</p>
+  <div class="opts">
+    <button type="button">ฐานข้อมูลไม่สามารถสร้าง foreign key constraint ไปยังตารางที่ยังไม่มีอยู่ได้</button>
+    <button type="button">Rails บังคับให้ generate model เรียงตามตัวอักษร</button>
+    <button type="button">PostgreSQL อนุญาตให้มีแค่หนึ่งตารางต่อหนึ่ง migration</button>
+    <button type="button"><code>author_id</code> จะถูกตั้งชื่อตามตารางแรกโดยอัตโนมัติ</button>
+  </div>
+  <p class="explain">foreign key constraint จะอ้างอิงไปยังตารางปลายทางตอนรัน migration หาก <code>authors</code> ยังไม่ถูกสร้าง migration ของ <code>books</code> จะล้มเหลว</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r064-relationship-project"> ทำเครื่องหมายว่าอ่านบท r064 แล้ว</label><div class="pager"><a href="r063-reading-routes.html">◀ r063 การอ่าน rails routes และ named helpers</a><a href="r065-defining-relationships.html">r065 belongs_to และ has_many ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

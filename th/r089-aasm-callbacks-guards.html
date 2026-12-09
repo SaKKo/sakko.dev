@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AASM callbacks, guards และ persistence · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Workflow จริงต้องการมากกว่าแค่ลูกศรระหว่าง state: สินค้าไม่ควรถูกส่งรีวิวถ้ายังไม่มีชื่อ, การอนุมัติควรบันทึกเวลา approved_at และ request…">
+<meta name="keywords" content="aasm, callbacks, guard, after_commit, whiny, persistence, lock, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r089-aasm-callbacks-guards.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r089-aasm-callbacks-guards.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r089-aasm-callbacks-guards.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r089-aasm-callbacks-guards.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="AASM callbacks, guards และ persistence · Rails Guide | SaKKo">
+<meta property="og:description" content="Workflow จริงต้องการมากกว่าแค่ลูกศรระหว่าง state: สินค้าไม่ควรถูกส่งรีวิวถ้ายังไม่มีชื่อ, การอนุมัติควรบันทึกเวลา approved_at และ request…">
+<meta property="og:url" content="https://www.sakko.dev/th/r089-aasm-callbacks-guards.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AASM callbacks, guards และ persistence · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AASM callbacks, guards และ persistence · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Workflow จริงต้องการมากกว่าแค่ลูกศรระหว่าง state: สินค้าไม่ควรถูกส่งรีวิวถ้ายังไม่มีชื่อ, การอนุมัติควรบันทึกเวลา approved_at และ request…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"AASM callbacks, guards และ persistence","name":"AASM callbacks, guards และ persistence · Rails Guide | SaKKo","description":"Workflow จริงต้องการมากกว่าแค่ลูกศรระหว่าง state: สินค้าไม่ควรถูกส่งรีวิวถ้ายังไม่มีชื่อ, การอนุมัติควรบันทึกเวลา approved_at และ request…","url":"https://www.sakko.dev/th/r089-aasm-callbacks-guards.html","mainEntityOfPage":"https://www.sakko.dev/th/r089-aasm-callbacks-guards.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"AASM callbacks, guards และ persistence","item":"https://www.sakko.dev/th/r089-aasm-callbacks-guards.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r089-aasm-callbacks-guards">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r089-aasm-callbacks-guards/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r089-aasm-callbacks-guards.html" data-setlang="en">EN</a><a href="r089-aasm-callbacks-guards.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" aria-current="page" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r089-aasm-callbacks-guards</b></p>
+<h1>AASM callbacks, guards และ persistence</h1>
+<p class="lede">Workflow จริงต้องการมากกว่าแค่ลูกศรระหว่าง state: สินค้าไม่ควรถูกส่งรีวิวถ้ายังไม่มีชื่อ, การอนุมัติควรบันทึกเวลา <code>approved_at</code> และ request สองตัวที่เข้ามาพร้อมกันต้องไม่มีทางอนุมัติ record เดียวกันซ้ำสองรอบ</p>
+<div class="tldr">ใช้ <b>guards</b> (<code>if:</code> / <code>guard:</code>) เพื่อบล็อก transition เมื่อข้อมูลยังไม่ครบ, ใช้ <b>AASM callbacks</b> (<code>before</code>, <code>after</code>, <code>after_commit</code>) สำหรับ side effect, เปิด <code>whiny_persistence: true</code> เพื่อให้การ save ที่ล้มเหลว raise exception และใช้ <code>with_lock</code> ครอบ transition ที่ห้ามเกิด race condition</div>
+
+<h2 class="h-how">Guards: เงื่อนไขก่อนเปลี่ยนสถานะ</h2>
+<p><b>Guard</b> คือ predicate method ที่ต้องคืนค่า truthy ก่อนจึงจะอนุญาตให้ transition เกิดขึ้นได้ ตัวอย่างเช่น <code>Product</code> ควรถูกส่งรีวิวได้ก็ต่อเมื่อกรอกทั้ง <code>name</code> และ <code>description</code> ครบแล้วเท่านั้น:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>class Product &lt; ApplicationRecord
+  include AASM
+
+  aasm column: "status" do
+    state :draft, initial: true
+    state :submitted_for_review, :approved, :on_sale, :disapproved, :canceled
+
+    event :submit_for_review do
+      transitions from: [:draft, :canceled],
+                  to: :submitted_for_review,
+                  guard: :has_content?          <span class="c"># alias: if: :has_content?</span>
+    end
+  end
+
+  def has_content?
+    name.present? &amp;&amp; description.present?
+  end
+end</pre></div>
+<p>ทั้ง <code>guard:</code> และ <code>if:</code> ทำงานเหมือนกันทุกประการ (และส่งเป็น array ของชื่อ method หรือใช้ <code>unless:</code> ก็ได้) ที่ดีที่สุดคือ <code>may_submit_for_review?</code> จะประเมิน guard ให้ด้วย ทำให้ actionables ของ API ตรงกับกฎของคุณเสมอ</p>
+
+<h2 class="h-how">Event และ state callbacks</h2>
+<p>AASM มี callback ให้ทั้งระดับ <b>event</b> (<code>before</code>, <code>after</code>, <code>after_commit</code>) และระดับ <b>state</b> (<code>before_enter</code>, <code>after_enter</code>, <code>before_exit</code>, <code>after_exit</code>)</p>
+<p>สมมติว่าการอนุมัติสินค้าควรประทับเวลาลงในคอลัมน์ <code>approved_at</code> ขั้นแรกเพิ่มคอลัมน์ก่อน:</p>
+<div class="code" data-label="bash"><pre>bin/rails generate migration AddApprovedAtToProducts approved_at:datetime
+bin/rails db:migrate</pre></div>
+<p>จากนั้นผูก callback เข้ากับ event <code>:approve</code>:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>event :approve do
+  before do
+    Rails.logger.info("Approving product #{id}")
+  end
+
+  after do
+    self.approved_at = Time.current
+  end
+
+  after_commit do
+    ProductMailer.approved(self).deliver_later
+  end
+
+  transitions from: :submitted_for_review, to: :approved
+end</pre></div>
+<div class="note">ในหนังสือใช้ <code>DateTime.current</code> ในบล็อก <code>after</code> แต่ใน Rails ยุคใหม่ให้ใช้ <code>Time.current</code> เสมอ (ซึ่งอิงตาม time zone ที่ตั้งไว้ในแอปและทำงานเร็วกว่า)</div>
+<p>สังเกตว่าหลักการเหมือนกับ Active Record callbacks (<a href="r085-callbacks-practice.html">Callbacks ในการใช้งานจริง</a>): กำหนดค่าคอลัมน์ใน <code>before</code> หรือ <code>after</code> (ซึ่งรันก่อนที่การ save จะ commit) และ enqueue อีเมล, webhook หรือ background job ใน <code>after_commit</code></p>
+<div class="term" data-title="zsh — ~/project8"><script type="application/json">[
+  {"p": "project8(dev)>", "c": "p = Product.create!", "o": "=> #<Product id: 2, name: nil, description: nil, status: \"draft\">"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> false", "n": "Guard <code>:has_content?</code> บล็อก transition ไว้ตราบใดที่ <code>name</code> หรือ <code>description</code> ยังว่างอยู่"},
+  {"p": "project8(dev)>", "c": "p.update!(name: \"Ruby\", description: \"Rails 8 guide\")", "o": "=> true"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> true"},
+  {"p": "project8(dev)>", "c": "p.submit_for_review! && p.approve!", "o": "Approving product 2\n=> true"},
+  {"p": "project8(dev)>", "c": "p.approved_at", "o": "=> 2026-12-09 03:15:42.104812 UTC", "n": "Callback <code>after</code> ประทับเวลา <code>approved_at</code> และบันทึกลงฐานข้อมูลไปพร้อมกับ transition"}
+]</script></div>
+
+<h2 class="h-danger">Persistence, <code>whiny_persistence</code> และ locking</h2>
+<p>โดยค่าเริ่มต้น AASM จะ raise <code>AASM::InvalidTransition</code> เมื่อ transition ผิดกฎ (<code>whiny_transitions: true</code>) แต่ถ้า transition ถูกกฎแล้วทว่าการ <code>save</code> ข้างในไม่ผ่าน model validation ตัว <code>approve!</code> จะคืนค่า <code>false</code> เว้นแต่คุณจะเปิด <code>whiny_persistence: true</code>:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>aasm column: "status", whiny_persistence: true do
+  <span class="c"># now approve! raises ActiveRecord::RecordInvalid if a validation fails</span>
+  ...
+end</pre></div>
+<p>อย่างที่สองคือต้องระวัง <b>race conditions</b> ถ้ามี HTTP request สองตัวเรียก <code>product.approve!</code> ในเสี้ยววินาทีเดียวกัน ทั้งคู่จะโหลดได้ <code>status == "submitted_for_review"</code>, ผ่านการตรวจ transition ทั้งคู่ และสั่งยิง <code>after_commit</code> job ซ้ำสองรอบ (เช่น ตัดบัตรซ้ำหรือส่งอีเมลสองฉบับ)</p>
+<p>ให้ครอบ transition สำคัญๆ ด้วย <code>with_lock</code> ซึ่งจะยิง row lock แบบ <code>SELECT ... FOR UPDATE</code> ใน PostgreSQL และโหลด record ใหม่ภายใน transaction:</p>
+<div class="code" data-label="ruby · app/controllers/products_controller.rb"><pre>def approve
+  @product.with_lock do
+    @product.approve!
+  end
+  render json: @product
+end</pre></div>
+<p>Request แรกจะล็อกแถว, เปลี่ยนสถานะเป็น <code>approved</code> แล้ว commit ส่วน request ที่สองจะรอจนปลดล็อก, โหลด <code>@product</code> ใหม่, เห็นว่า <code>status == "approved"</code> แล้ว และ raise <code>AASM::InvalidTransition</code> ออกมาอย่างสะอาดตา</p>
+
+<h2 class="h-fix">การเขียนเทสต์ให้ state machine</h2>
+<p>State machine เขียน unit test ด้วย Minitest ได้ง่ายมาก ควรเทสต์ 4 อย่างเสมอ: สถานะเริ่มต้น (initial state), transition ที่ถูกต้อง, transition ที่ห้ามทำ และ guards/callbacks:</p>
+<div class="code" data-label="ruby · test/models/product_test.rb"><pre>require "test_helper"
+
+class ProductTest &lt; ActiveSupport::TestCase
+  test "starts in draft" do
+    product = Product.new
+    assert product.draft?
+  end
+
+  test "cannot submit without name and description" do
+    product = Product.create!
+    assert_not product.may_submit_for_review?
+    assert_raises(AASM::InvalidTransition) { product.submit_for_review! }
+  end
+
+  test "approve transitions from submitted_for_review and sets approved_at" do
+    product = Product.create!(name: "Ruby", description: "Guide")
+    product.submit_for_review!
+    product.approve!
+
+    assert product.approved?
+    assert_not_nil product.approved_at
+  end
+
+  test "cannot publish directly from draft" do
+    product = Product.create!(name: "Ruby", description: "Guide")
+    assert_raises(AASM::InvalidTransition) { product.publish! }
+  end
+end</pre></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>Transition หนึ่งมี <code>guard: :has_content?</code> และ <code>has_content?</code> คืนค่า <code>false</code> ตัว <code>product.may_submit_for_review?</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button"><code>false</code></button><button type="button"><code>true</code> เพราะ guard จะทำงานเฉพาะตอนสั่งรัน event เท่านั้น</button><button type="button">มันจะ raise <code>AASM::InvalidTransition</code></button><button type="button"><code>nil</code></button></div><p class="explain"><code>may_&lt;event&gt;?</code> ตรวจทั้งสถานะปัจจุบันและ guard ทั้งหมด ดังนั้นมันจึงคืนค่า <code>false</code> เมื่อ guard ไม่ผ่าน</p></div>
+<div class="quiz" data-a="2"><p>ทำไมคุณควรครอบ transition ที่เกี่ยวกับการโอนเงินหรือการส่งอีเมลด้วย <code>record.with_lock { record.approve! }</code>?</p><div class="opts"><button type="button">AASM บังคับว่าต้องมี lock เพื่อให้ <code>after_commit</code> ทำงาน</button><button type="button">เพื่อข้าม Active Record validation ให้ทำงานเร็วขึ้น</button><button type="button">เพื่อป้องกันไม่ให้ request สองตัวที่เข้ามาพร้อมกันอ่านสถานะเก่าแล้วยิง transition ซ้ำสองรอบ</button><button type="button">เพื่อเปลี่ยน <code>AASM::InvalidTransition</code> ให้เป็น <code>false</code></button></div><p class="explain"><code>with_lock</code> จะล็อกระดับแถว (row-level lock) และโหลด record ใหม่ภายใน transaction ทำให้ request ที่สองเห็นสถานะที่อัปเดตแล้วและล้มเหลวอย่างเรียบร้อย</p></div>
+<div class="quiz" data-a="1"><p>เมื่อ AASM event ทำงาน ควร enqueue background job หรือส่งอีเมลไว้ที่ไหน?</p><div class="opts"><button type="button">ใน <code>before</code></button><button type="button">ใน <code>after_commit</code></button><button type="button">ใน guard method</button><button type="button">ใน <code>before_exit</code></button></div><p class="explain">มีเพียง <code>after_commit</code> เท่านั้นที่รับประกันว่า database transaction commit เรียบร้อยแล้ว ทำให้ background job เห็นสถานะใหม่และไม่ทำงานหาก transition ถูก roll back</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r089-aasm-callbacks-guards"> ทำเครื่องหมายว่าอ่านบท r089 แล้ว</label><div class="pager"><a href="r088-aasm-states-events.html">◀ r088 State machines ด้วย AASM: states และ events</a><a href="r090-controller-hierarchy.html">r090 ลำดับชั้นของ Controller ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

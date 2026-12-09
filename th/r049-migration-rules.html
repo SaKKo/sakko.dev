@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กฎการทำ migration ที่เรายึดถือ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Migration แตะต้อง production database ที่กำลังใช้งานอยู่จริง การเปลี่ยนแปลงที่ไม่ระวังอาจล็อกตารางหรือทำให้ server ที่รันอยู่พังได้…">
+<meta name="keywords" content="migration, rules, safe, strong_migrations, reversible, data, migration, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r049-migration-rules.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r049-migration-rules.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r049-migration-rules.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r049-migration-rules.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="กฎการทำ migration ที่เรายึดถือ · Rails Guide | SaKKo">
+<meta property="og:description" content="Migration แตะต้อง production database ที่กำลังใช้งานอยู่จริง การเปลี่ยนแปลงที่ไม่ระวังอาจล็อกตารางหรือทำให้ server ที่รันอยู่พังได้…">
+<meta property="og:url" content="https://www.sakko.dev/th/r049-migration-rules.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="กฎการทำ migration ที่เรายึดถือ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="กฎการทำ migration ที่เรายึดถือ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Migration แตะต้อง production database ที่กำลังใช้งานอยู่จริง การเปลี่ยนแปลงที่ไม่ระวังอาจล็อกตารางหรือทำให้ server ที่รันอยู่พังได้…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"กฎการทำ migration ที่เรายึดถือ","name":"กฎการทำ migration ที่เรายึดถือ · Rails Guide | SaKKo","description":"Migration แตะต้อง production database ที่กำลังใช้งานอยู่จริง การเปลี่ยนแปลงที่ไม่ระวังอาจล็อกตารางหรือทำให้ server ที่รันอยู่พังได้…","url":"https://www.sakko.dev/th/r049-migration-rules.html","mainEntityOfPage":"https://www.sakko.dev/th/r049-migration-rules.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"กฎการทำ migration ที่เรายึดถือ","item":"https://www.sakko.dev/th/r049-migration-rules.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r049-migration-rules">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r049-migration-rules/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r049-migration-rules.html" data-setlang="en">EN</a><a href="r049-migration-rules.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" aria-current="page" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r049-migration-rules</b></p>
+<h1>กฎการทำ migration ที่เรายึดถือ</h1>
+<p class="lede">Migration แตะต้อง production database ที่กำลังใช้งานอยู่จริง การเปลี่ยนแปลงที่ไม่ระวังอาจล็อกตารางหรือทำให้ server ที่รันอยู่พังได้ เช็กลิสต์นี้สรุปกฎที่เราทำตามทุกครั้งที่เขียน migration</p>
+<div class="tldr">ห้ามแก้ migration ที่ ship ไปแล้ว แยกการแก้ schema ออกจากการ backfill ข้อมูล ทดสอบ rollback ด้วย <code>db:migrate:redo</code> และให้ <code>strong_migrations</code> ช่วยดักคำสั่งอันตรายตั้งแต่เนิ่น ๆ</div>
+
+<h2 class="h-fix">กฎที่เรายึดถือ</h2>
+<ul>
+  <li><b>ห้ามแก้ migration ที่ ship ไปแล้ว</b> เมื่อ migration ถูก merge และรันบนเครื่องคนอื่นหรือ production แล้ว Rails จะบันทึก timestamp ของมันไว้ใน <code>schema_migrations</code> และจะไม่รันไฟล์นั้นซ้ำอีก ให้เขียน migration ใหม่เพื่อแก้ไขหรือปรับเปลี่ยนเสมอ</li>
+  <li><b>Commit <code>db/schema.rb</code> ไปพร้อมกับ migration</b> คนรีวิวโค้ดจะอ่าน diff ของ schema ด้วย ไม่ใช่แค่ไฟล์ migration เพื่อดูสถานะสุดท้ายของตาราง</li>
+  <li><b>หนึ่งการเปลี่ยนแปลงต่อหนึ่ง migration</b> และตั้งชื่อตามสิ่งที่มันทำ migration ขนาดเล็กรีวิวง่าย deploy ง่าย และ rollback ง่ายกว่า</li>
+  <li><b>รัน <code>bin/rails db:migrate:redo</code></b> ก่อน push เพื่อพิสูจน์ว่า rollback ทำงานได้จริง (ดู <a href="r045-migrate-rollback.html">Migrate, rollback และ reset</a>)</li>
+  <li><b>สร้าง index ให้ foreign key และทุก column ที่ใช้ filter</b> (<code>status</code>, <code>deleted_at</code>) และใช้ <code>algorithm: :concurrently</code> บนตารางขนาดใหญ่ (ดู <a href="r048-soft-delete-indexes.html">Partial index สำหรับ soft delete</a>)</li>
+  <li>หลัง migrate ถ้าโปรเจกต์ใช้ gem <code>annotaterb</code> ให้ commit คอมเมนต์ <code>== Schema Information</code> ที่อัปเดตใหม่ด้านบนของแต่ละ model ด้วย</li>
+</ul>
+
+<h2 class="h-danger">แยกข้อมูลออกจาก schema migration</h2>
+<p>Migration ควรเปลี่ยนแค่<i>โครงสร้าง</i>ของ database (ตาราง, column, index) ไม่ใช่การ backfill ข้อมูลแอปพลิเคชันนับล้านแถว การเอาการแก้ข้อมูลมาปนกับ schema migration มักทำให้เกิดปัญหา 3 อย่าง:</p>
+<ul>
+  <li><b>Model ในแอปเปลี่ยนไปตามเวลา</b> ถ้า migration เรียก <code>User.where(...).update_all(...)</code> แล้ววันหนึ่งมีคนเปลี่ยนชื่อ column เพิ่ม validation หรือลบคลาส <code>User</code> ทิ้ง migration เก่าก็จะพัง</li>
+  <li><b>ล็อกนานและ deploy ช้า</b> การอัปเดตตารางขนาดใหญ่ใน migration transaction จะถือล็อกค้างไว้และทำให้การ deploy ไม่เสร็จสักที</li>
+  <li><b>Rollback พัง</b> การเปลี่ยนแปลงข้อมูลแทบจะย้อนกลับแบบสะอาด ๆ ไม่ได้เลย</li>
+</ul>
+<div class="rs">เอาการ backfill ข้อมูลไปไว้ใน Rake task, สคริปต์รันครั้งเดียว หรือ background job ที่อัปเดตเป็น batch แทน แต่ถ้า migration เล็ก ๆ จำเป็นต้องแตะข้อมูลจริง ๆ ให้ประกาศ local class ขนาดเล็กไว้ใน migration แทนการอ้างอิง <code>app/models/</code></div>
+<div class="code" data-label="ruby · db/migrate/20261106090000_backfill_default_status.rb"><pre>class BackfillDefaultStatus &lt; ActiveRecord::Migration[8.1]
+  class Role &lt; ApplicationRecord; end   <span class="c"># isolated from app/models/role.rb</span>
+
+  def up
+    Role.where(status: nil).in_batches(of: 1000).update_all(status: "active")
+  end
+
+  def down
+    <span class="c"># no-op: data backfill is not reversed</span>
+  end
+end</pre></div>
+
+<h2 class="h-style">ดัก migration ที่ไม่ปลอดภัยด้วย strong_migrations</h2>
+<p>แม้แต่ทีมที่มีประสบการณ์ก็อาจลืมได้ว่าคำสั่ง PostgreSQL ไหนที่ล็อกตารางหรือทำให้ zero-downtime deploy พัง gem <a href="https://github.com/ankane/strong_migrations"><code>strong_migrations</code></a> จะเข้าไปดักตอนรัน <code>db:migrate</code> และบล็อกคำสั่งอันตรายตั้งแต่ในเครื่อง dev ก่อนจะหลุดขึ้น production:</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "strong_migrations"</pre></div>
+<p>มันช่วยจับปัญหาอย่างเช่น การเพิ่ม index โดยไม่ใส่ <code>algorithm: :concurrently</code> การลบ column ขณะที่ app server ที่รันอยู่อาจยัง select มันอยู่ หรือการเปลี่ยนชนิด column แบบที่ต้องเขียนใหม่ทั้งตาราง พร้อมพิมพ์วิธีทำหลายขั้นตอนที่ปลอดภัยให้ดูด้วย</p>
+<div class="note">เมื่อเราตั้งใจรันคำสั่งที่ถูกเตือนบนตารางใหม่เอี่ยมหรือตารางขนาดเล็กมาก ให้ครอบด้วย <code>safety_assured { ... }</code> เพื่อให้คนรีวิวเห็นว่าเราตรวจสอบแล้ว</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ชื่อ column ใน migration เมื่อเดือนที่แล้วพิมพ์ผิด และ migration นั้นขึ้น production ไปแล้ว เราควรทำอย่างไร?</p><div class="opts"><button type="button">แก้คำผิดในไฟล์ migration เก่า</button><button type="button">เขียน migration ใหม่โดยใช้ <code>rename_column</code></button><button type="button">แก้ไฟล์ <code>db/schema.rb</code> โดยตรง</button><button type="button">รัน <code>bin/rails db:reset</code></button></div><p class="explain">Production จะไม่รันไฟล์เก่าซ้ำอีก และ <code>schema.rb</code> เป็นไฟล์ที่ถูก generate ขึ้นมา การเขียน migration ใหม่คือวิธีเดียวที่การเปลี่ยนแปลงจะไปถึงทุก database</p></div>
+<div class="quiz" data-a="1"><p>ทำไม <code>remove_column :users, :legacy_code</code> ถึงพังตอน rollback?</p><div class="opts"><button type="button">ตาราง <code>users</code> ไม่อนุญาตให้ rollback</button><button type="button">Rails ไม่รู้ว่าต้องสร้าง column กลับคืนมาด้วยชนิดข้อมูลอะไร</button><button type="button">Column ไม่สามารถถูกลบได้</button><button type="button">ต้องใส่ <code>disable_ddl_transaction!</code></button></div><p class="explain">ให้ระบุชนิดข้อมูลไปด้วย (<code>remove_column :users, :legacy_code, :text</code>) เพื่อให้ Rails รู้วิธีย้อนกลับ — ดู <a href="r044-changing-schema.html">การเปลี่ยนโครงสร้างภายหลัง</a></p></div>
+<div class="quiz" data-a="2"><p>ทำไมเราควรหลีกเลี่ยงการเรียกใช้ <code>app/models/user.rb</code> ภายใน migration?</p><div class="opts"><button type="button">ActiveRecord model เชื่อมต่อ PostgreSQL ระหว่างทำ migration ไม่ได้</button><button type="button">จะทำให้ <code>db/schema.rb</code> ไม่อัปเดต</button><button type="button">การแก้ไข model ในอนาคตอาจทำให้ migration เก่าพังได้</button><button type="button"><code>strong_migrations</code> ห้ามเขียนโค้ด Ruby ใน migration</button></div><p class="explain">Model เปลี่ยนแปลงไปตามแอป Validation, callback หรือ method ที่เปลี่ยนชื่อในอีกหลายเดือนข้างหน้าอาจทำให้ migration เก่าพังได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r049-migration-rules"> ทำเครื่องหมายว่าอ่านบท r049 แล้ว</label><div class="pager"><a href="r048-soft-delete-indexes.html">◀ r048 Partial index สำหรับ soft delete</a><a href="r050-console-data.html">r050 การเขียนข้อมูลใน Rails console ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

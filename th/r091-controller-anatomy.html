@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โครงสร้างของ Resource Controller · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ class แม่จัดการเรื่อง auth, สิทธิ์ และรูปแบบ error ให้หมดแล้ว leaf resource controller จึงเหลือหน้าที่เดียว: โหลด record ที่ถูกต้อง, ตรวจกรอง params,…">
+<meta name="keywords" content="resource, controller, anatomy, actions, set_, scoped, lookup, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r091-controller-anatomy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r091-controller-anatomy.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r091-controller-anatomy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r091-controller-anatomy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="โครงสร้างของ Resource Controller · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ class แม่จัดการเรื่อง auth, สิทธิ์ และรูปแบบ error ให้หมดแล้ว leaf resource controller จึงเหลือหน้าที่เดียว: โหลด record ที่ถูกต้อง, ตรวจกรอง params,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r091-controller-anatomy.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โครงสร้างของ Resource Controller · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="โครงสร้างของ Resource Controller · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ class แม่จัดการเรื่อง auth, สิทธิ์ และรูปแบบ error ให้หมดแล้ว leaf resource controller จึงเหลือหน้าที่เดียว: โหลด record ที่ถูกต้อง, ตรวจกรอง params,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"โครงสร้างของ Resource Controller","name":"โครงสร้างของ Resource Controller · Rails Guide | SaKKo","description":"เมื่อ class แม่จัดการเรื่อง auth, สิทธิ์ และรูปแบบ error ให้หมดแล้ว leaf resource controller จึงเหลือหน้าที่เดียว: โหลด record ที่ถูกต้อง, ตรวจกรอง params,…","url":"https://www.sakko.dev/th/r091-controller-anatomy.html","mainEntityOfPage":"https://www.sakko.dev/th/r091-controller-anatomy.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"โครงสร้างของ Resource Controller","item":"https://www.sakko.dev/th/r091-controller-anatomy.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r091-controller-anatomy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r091-controller-anatomy/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r091-controller-anatomy.html" data-setlang="en">EN</a><a href="r091-controller-anatomy.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 11 · Controller และ Service:</span>
+<a href="r090-controller-hierarchy.html" title="ลำดับชั้นของ Controller">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" aria-current="page" title="โครงสร้างของ Resource Controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller Callback (Filter)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="สายโซ่การยืนยันตัวตนและสิทธิ์">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action และ after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controller, Model หรือ Service?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service Object และ Background Job">r096·service-objects</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r091-controller-anatomy</b></p>
+<h1>โครงสร้างของ Resource Controller</h1>
+<p class="lede">เมื่อ class แม่จัดการเรื่อง auth, สิทธิ์ และรูปแบบ error ให้หมดแล้ว leaf resource controller จึงเหลือหน้าที่เดียว: โหลด record ที่ถูกต้อง, ตรวจกรอง params, เรียกใช้ model และ render JSON</p>
+<div class="tldr">action ของ resource controller ควรทำแค่: โหลด record ที่ scope ตามสิ่งที่ผู้เรียกมีสิทธิ์เห็น, ส่ง params ที่ผ่าน whitelist ให้ model หรือ service ด้วย <code>save!</code> / <code>update!</code> และ render JSON ตามรูปแบบที่ model กำหนด</div>
+
+<h2 class="h-style">โครงสร้างของ resource controller</h2>
+<p>นี่คือ leaf controller แบบเต็มใต้ <code>Api::V1::Admin</code> สังเกตว่าทุก action สั้นมาก: ไม่มีเงื่อนไข <code>if @role.save</code> และไม่มีโค้ดตรวจ auth ปนอยู่เลย</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/roles_controller.rb"><pre>class Api::V1::Admin::RolesController &lt; Api::V1::Admin::AppController
+  before_action :set_client_application                 <span class="c"># parent from the URL</span>
+  before_action :set_role, only: %i[ show update ]      <span class="c"># the record, scoped to the parent</span>
+
+  <span class="c"># GET /api/v1/admin/client_applications/:client_application_id/roles</span>
+  def index
+    result = @client_application.roles
+    total_count = result.count
+    key_mapping = {
+      "created_at" =&gt; "created_at",
+    }
+    result = sort_with_mapping(result, key_mapping) if result.present?
+    result, total_pages = paginate(result)
+    render json: { roles: result.map(&amp;:as_admin_json), total_pages:, total_count: }
+  end
+
+  def show
+    render json: { role: @role.as_admin_json }
+  end
+
+  def create
+    @role = Role.new(role_params)
+    @role.save!                                         <span class="c"># raises → rescue_from → 400</span>
+    render json: { role: @role.as_admin_json }, status: :created
+  end
+
+  def update
+    @role.update!(role_params)
+    render json: { role: @role.as_admin_json }
+  end
+
+  private
+
+  def set_client_application
+    @client_application = ClientApplication.find(params[:client_application_id])
+  end
+
+  def set_role
+    @role = @client_application.roles.find(params[:id])   <span class="c"># not Role.find!</span>
+  end
+
+  def role_params
+    p = params.require(:role).permit(:name, :description, :status, permissions: [])
+    p[:client_application_id] = @client_application.id if action_name == "create"
+    p
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>รูปแบบ</th><th>เหตุผล</th></tr></thead><tbody><tr><td><code>set_* before_actions</code></td><td>โหลด record ครั้งเดียวก่อน action รัน; ถ้า <code>find</code> ไม่เจอจะ raise → 404 อัตโนมัติ</td></tr><tr><td><code>@client_application.roles.find</code></td><td>scope ผ่าน record แม่: ถ้าส่ง role id ของแอปอื่นมาจะได้ 404 ไม่ใช่ข้อมูลรั่ว (IDOR)</td></tr><tr><td><code>save! / update!</code></td><td>ไม่ต้องเขียน <code>if/else</code>; ถ้าไม่ผ่านจะ raise แล้วกลายเป็น 400 JSON มาตรฐาน</td></tr><tr><td><code>require(:role).permit(…)</code></td><td>whitelist; field อื่นใน body จะถูกตัดทิ้ง (กัน mass assignment)</td></tr><tr><td><code>p[:client_application_id] = …</code></td><td>record แม่ต้องมาจาก URL ที่ผู้เรียกได้รับอนุญาต ห้ามรับจาก body</td></tr><tr><td><code>as_admin_json</code></td><td>model เป็นคนกำหนดโครงสร้าง JSON (<a href="r082-json-shapes.html">JSON shapes</a>); controller แค่เลือกใช้</td></tr><tr><td><code>{ roles:, total_pages:, total_count: }</code></td><td>ทุก list ใช้โครงสร้างเดียวกัน เพื่อให้ front end ใช้ table component ตัวเดียวได้</td></tr></tbody></table></div>
+
+<h2 class="h-try">ลองดู response จริง</h2>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"Content Manager\",\"permissions\":[\"read_articles\"]}}'", "o": "{\"role\":{\"id\":\"0193a7b1-...\",\"name\":\"Content Manager\",\"client_application_id\":\"0193a6f2-...\",\"description\":\"\",\"status\":\"active\",\"permissions\":[\"read_articles\"],...}}", "n": "201 Created. <code>client_application_id</code> มาจาก URL ไม่ใช่จาก body"}, {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"\"}}'", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordInvalid\",\"error\":\"Validation failed: Name can't be blank\",\"details\":{\"name\":[\"can't be blank\"]}}", "n": "400. <code>save!</code> raise ออกมา แล้ว <code>rescue_from</code> render โครงสร้างมาตรฐานพร้อม <code>details</code> ราย field สำหรับฟอร์ม"}, {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"name\":\"no wrapper\"}'", "o": "{\"success\":false,\"type\":\"ActionController::ParameterMissing\",\"error\":\"param is missing or the value is empty or invalid: role\"}", "n": "400 จาก <code>params.require(:role)</code>"}, {"c": "curl -s localhost:3000/api/v1/admin/client_applications/not-a-real-id/roles -b cookies.txt", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordNotFound\",\"error\":\"Couldn't find ClientApplication with 'id'=\\\"not-a-real-id\\\"\"}", "n": "404 จาก <code>set_client_application</code> โดย action ไม่เคยถูกรัน"}]</script></div>
+
+<h2 class="h-how">สรุป Params แบบสั้นๆ</h2>
+<p>Rails รวม path segment, query string และ JSON body เข้ามาไว้ใน object <code>params</code> ตัวเดียว (อ่านเต็มๆ ใน <a href="r039-params.html">Params และ strong parameters</a>):</p>
+<div class="code" data-label="ruby"><pre>params[:id]                                   <span class="c"># from the path: /users/:id</span>
+params[:page]                                 <span class="c"># from the query string: ?page=2</span>
+params.require(:role)                         <span class="c"># JSON body {"role": {...}}; raises if missing</span>
+      .permit(:name, :status, permissions: [])<span class="c"># arrays need [] ; nested hashes need { }</span>
+params.permit(:sort_field, :sort_order)       <span class="c"># optional query params, no require</span>
+params[:info].to_bool                         <span class="c"># query values are strings</span>
+action_name                                   <span class="c"># "create", "update", ...</span></pre></div>
+
+<div class="note">Rails 8 เพิ่ม <code>params.expect(role: [:name, :description, :status, permissions: []])</code> มาเป็นทางลัดที่เข้มงวดกว่าของ <code>require + permit</code> (จะ raise <code>ActionController::ParameterMissing</code> ทันทีถ้าโครงสร้างผิด เช่น ส่ง string มาแทน hash) ใน Rails 8 ใช้ได้ทั้งสองแบบ</div>
+
+<h2 class="h-ref">Status code ที่เราใช้</h2>
+<div class="tablewrap"><table><thead><tr><th>status</th><th>เมื่อไร</th><th>มาจาก</th></tr></thead><tbody><tr><td><code>200 :ok</code></td><td>อ่าน / อัปเดตสำเร็จ</td><td><code>render json:</code></td></tr><tr><td><code>201 :created</code></td><td>สร้างใหม่สำเร็จ</td><td><code>render json:, status: :created</code></td></tr><tr><td><code>400 :bad_request</code></td><td>ข้อมูลไม่ถูกต้อง, param หาย, เปลี่ยนสถานะไม่ได้</td><td><code>AppError, RecordInvalid, ParameterMissing, AASM::InvalidTransition</code></td></tr><tr><td><code>401 :unauthorized</code></td><td>ยังไม่ได้ login / token ไม่ถูกต้อง</td><td><code>AppAuthenticationError, JWT errors</code></td></tr><tr><td><code>403 :forbidden</code></td><td>login แล้วแต่ไม่มีสิทธิ์</td><td><code>AppPermissionDenied</code></td></tr><tr><td><code>404 :not_found</code></td><td>ไม่พบ record (หรือไม่ใช่ของคุณ)</td><td><code>ActiveRecord::RecordNotFound</code></td></tr></tbody></table></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ผู้ใช้เรียก <code>GET /client_applications/A/roles/R</code> โดยที่ role R เป็นของแอป B จะเกิดอะไรขึ้นกับ <code>set_role</code> ของเรา?</p><div class="opts"><button type="button">200 พร้อมข้อมูล role R</button><button type="button">404 เพราะการค้นหาถูก scope ไว้ที่แอป A</button><button type="button">403</button><button type="button">500</button></div><p class="explain"><code>@client_application.roles.find(id)</code> จะเพิ่ม <code>WHERE client_application_id = A</code> ถ้าใช้ <code>Role.find(id)</code> แทนจะได้ 200 ซึ่งคือช่องโหว่ IDOR</p></div>
+
+<div class="quiz" data-a="2"><p><code>client_application_id</code> ของ role ที่สร้างใหม่ควรมาจากไหน?</p><div class="opts"><button type="button"><code>permit(:client_application_id)</code> จาก body</button><button type="button">hidden form field</button><button type="button">record แม่จาก URL โดยกำหนดค่าใน <code>role_params</code></button><button type="button">ค่าเริ่มต้นของ model</button></div><p class="explain">ผู้ใช้ได้รับอนุญาตสำหรับ record แม่ใน URL ถ้าไป permit id จาก body ผู้ใช้จะสามารถสร้าง role ให้แอปไหนก็ได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r091-controller-anatomy"> ทำเครื่องหมายว่าอ่านบท r091 แล้ว</label><div class="pager"><a href="r090-controller-hierarchy.html">◀ r090 ลำดับชั้นของ Controller</a><a href="r092-controller-filters.html">r092 Controller Callback (Filter) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

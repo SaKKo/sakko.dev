@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>if / else / elsif / unless · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เงื่อนไขช่วยให้โปรแกรมเลือกเส้นทางทำงานตามการตรวจสอบ Ruby มีทั้งบล็อก if / elsif / else ที่คุ้นเคย รวมถึง unless และ modifier…">
+<meta name="keywords" content="if, else, elsif, unless, ternary, and, or, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r021-conditionals.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r021-conditionals.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r021-conditionals.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r021-conditionals.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta property="og:description" content="เงื่อนไขช่วยให้โปรแกรมเลือกเส้นทางทำงานตามการตรวจสอบ Ruby มีทั้งบล็อก if / elsif / else ที่คุ้นเคย รวมถึง unless และ modifier…">
+<meta property="og:url" content="https://www.sakko.dev/th/r021-conditionals.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เงื่อนไขช่วยให้โปรแกรมเลือกเส้นทางทำงานตามการตรวจสอบ Ruby มีทั้งบล็อก if / elsif / else ที่คุ้นเคย รวมถึง unless และ modifier…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"if / else / elsif / unless","name":"if / else / elsif / unless · Rails Guide | SaKKo","description":"เงื่อนไขช่วยให้โปรแกรมเลือกเส้นทางทำงานตามการตรวจสอบ Ruby มีทั้งบล็อก if / elsif / else ที่คุ้นเคย รวมถึง unless และ modifier…","url":"https://www.sakko.dev/th/r021-conditionals.html","mainEntityOfPage":"https://www.sakko.dev/th/r021-conditionals.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"if / else / elsif / unless","item":"https://www.sakko.dev/th/r021-conditionals.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r021-conditionals">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r021-conditionals/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r021-conditionals.html" data-setlang="en">EN</a><a href="r021-conditionals.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" aria-current="page" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r021-conditionals</b></p>
+<h1>if / else / elsif / unless</h1>
+<p class="lede">เงื่อนไขช่วยให้โปรแกรมเลือกเส้นทางทำงานตามการตรวจสอบ Ruby มีทั้งบล็อก <code>if / elsif / else</code> ที่คุ้นเคย รวมถึง <code>unless</code> และ modifier แบบบรรทัดเดียวที่อ่านลื่นเหมือนภาษาอังกฤษ</p>
+<div class="tldr">ใน Ruby มีแค่ <code>false</code> และ <code>nil</code> เท่านั้นที่เป็น falsy — อย่างอื่นเป็น truthy ทั้งหมด ใช้ <code>if / elsif / else / end</code> สำหรับการแยกเงื่อนไข ใช้ <code>unless</code> สำหรับเงื่อนไขเชิงลบเดี่ยวๆ และใช้ <code>&amp;&amp;</code> / <code>||</code> แทน <code>and</code> / <code>or</code> ในเงื่อนไขเสมอ</div>
+
+<h2 class="h-how">if, elsif, else และ unless</h2>
+<p>สังเกตตัวสะกดให้ดี: Ruby ใช้ <code>elsif</code> (ไม่มีตัว <code>e</code> ตัวที่สอง) และทุกบล็อกปิดท้ายด้วย <code>end</code> ส่วนวงเล็บรอบเงื่อนไขจะใส่หรือไม่ใส่ก็ได้ แต่นิยมละไว้</p>
+<div class="code" data-label="ruby"><pre>name = "sakko"
+
+if name.nil? || name.length == 0
+  puts "please input name"
+elsif name.length &gt; 32
+  puts "name is too long"
+else
+  puts "your name is #{name}."
+end</pre></div>
+
+<p>เมื่อต้องการรันโค้ดเฉพาะตอนที่เงื่อนไขเป็น <em>เท็จ</em> ให้ใช้ <code>unless</code> แทน <code>if !</code>:</p>
+<div class="code" data-label="ruby"><pre>unless user.active?
+  puts "account suspended"
+end</pre></div>
+<div class="rs">อย่าเขียน <code>unless ... else</code> เด็ดขาด ถ้าต้องมีฝั่ง <code>else</code> ให้กลับเงื่อนไขแล้วใช้ <code>if / else</code> แทน — การซ้อนปฏิเสธสองชั้นอ่านยากมาก</div>
+
+<h2 class="h-style">Modifier บรรทัดเดียว และ ternary operator</h2>
+<p>สำหรับคำสั่งสั้นๆ บรรทัดเดียว (โดยเฉพาะ early return) Ruby ให้เอา <code>if</code> หรือ <code>unless</code> ไปไว้ท้ายบรรทัดได้ ส่วนการเลือกค่าระหว่างสองอย่างสั้นๆ ให้ใช้ <strong>ternary operator</strong> (<code>condition ? when_true : when_false</code>)</p>
+<div class="code" data-label="ruby"><pre><span class="c"># Modifier if / unless (great for guard clauses)</span>
+return if user.nil?
+puts "welcome" unless banned
+
+<span class="c"># Ternary: returns one of two values</span>
+status = score &gt;= 50 ? "pass" : "fail"</pre></div>
+<p>จำไว้ว่าใน Ruby ตัว <code>if</code> เองเป็น expression ที่คืนค่าของฝั่งที่ทำงาน — คุณจึงนำผลจาก <code>if</code> หลายบรรทัดมากำหนดให้ตัวแปรได้โดยตรงถ้า ternary ยาวเกินไป</p>
+
+<h2 class="h-ref">Boolean, การเปรียบเทียบ และ &lt;=&gt;</h2>
+<p>Ruby ไม่มี class ชื่อ <code>Boolean</code> ตัวเดียว แต่ <code>true</code> เป็น instance เดียวของ <code>TrueClass</code> และ <code>false</code> เป็น instance เดียวของ <code>FalseClass</code> ทั้งคู่สืบทอดจาก <code>Object</code> และไม่มีตัวไหนเป็น <code>nil</code></p>
+<div class="term" data-title="irb — booleans and comparisons" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "true.class", "o": "=> TrueClass"},
+ {"c": "false.class", "o": "=> FalseClass"},
+ {"c": "false.nil?", "o": "=> false", "n": "<code>false</code> และ <code>nil</code> เป็น falsy ทั้งคู่ แต่เป็นคนละ object กัน"},
+ {"c": "10 == 10.0", "o": "=> true", "n": "<code>==</code> ตรวจความเท่ากันของค่า (แปลงเทียบระหว่าง Integer กับ Float ให้)"},
+ {"c": "10.eql?(10.0)", "o": "=> false", "n": "<code>eql?</code> ตรวจทั้งค่าและชนิดข้อมูล"},
+ {"c": "1 &lt;=&gt; 2", "o": "=> -1", "n": "ตัวดำเนินการ spaceship <code>&lt;=&gt;</code> คืน <code>-1</code> (น้อยกว่า), <code>0</code> (เท่ากัน), <code>1</code> (มากกว่า) หรือ <code>nil</code> ถ้าเทียบกันไม่ได้"}
+]</script></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>ตัวดำเนินการ</th><th>ความหมาย</th><th>ตัวอย่าง</th></tr></thead>
+<tbody>
+<tr><td><code>==</code> / <code>!=</code></td><td>เท่ากับ / ไม่เท่ากับตามค่า</td><td><code>role == "admin"</code></td></tr>
+<tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>เปรียบเทียบน้อยกว่า / มากกว่า</td><td><code>age &gt;= 18</code></td></tr>
+<tr><td><code>&lt;=&gt;</code></td><td>เปรียบเทียบแบบรวม (ใช้โดย <code>sort</code>)</td><td><code>5 &lt;=&gt; 5</code> =&gt; <code>0</code></td></tr>
+<tr><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td><td>ตรรกะ AND, OR, NOT</td><td><code>logged_in &amp;&amp; !banned</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-danger">กับดักลำดับความสำคัญของ and / or</h2>
+<p>Ruby มีคำภาษาอังกฤษ <code>and</code> กับ <code>or</code> ด้วย แต่มี <strong>ลำดับความสำคัญ (precedence) ต่ำกว่า <code>=</code></strong> (การกำหนดค่า) การเอาไปใช้ในเงื่อนไข boolean จึงทำให้เกิดบั๊กที่สังเกตยาก:</p>
+<div class="code" data-label="ruby"><pre><span class="bad">a = true and false   # parsed as (a = true) and false  =&gt; a is true!</span>
+<span class="ok">b = true &amp;&amp; false    # parsed as b = (true &amp;&amp; false)   =&gt; b is false</span></pre></div>
+<div class="warn">ใช้ <code>&amp;&amp;</code>, <code>||</code> และ <code>!</code> สำหรับตรรกะ boolean เสมอ เก็บ <code>and</code> / <code>or</code> ไว้เฉพาะตอนตั้งใจใช้ควบคุม flow เท่านั้น (และถึงอย่างนั้น หลายทีมก็เลี่ยงไม่ใช้เลย)</div>
+<p>เมื่อมีหลายเงื่อนไขที่ตรวจค่าตัวเดิม ให้ใช้ <a href="r022-case-when.html">case / when</a> แทนการต่อ <code>elsif</code> ยาวๆ</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คีย์เวิร์ดใดที่ใช้เพิ่มเงื่อนไขถัดไปในบล็อก <code>if</code> ของ Ruby?</p><div class="opts"><button type="button">elif</button><button type="button">elsif</button><button type="button">elseif</button><button type="button">else if</button></div><p class="explain">Ruby สะกดว่า <code>elsif</code> — ไม่มีตัว <code>e</code> ตัวที่สองและไม่เว้นวรรค</p></div>
+
+<div class="quiz" data-a="2"><p>หลังรัน <code>x = false or true</code> แล้ว <code>x</code> มีค่าเป็นอะไร?</p><div class="opts"><button type="button">true</button><button type="button">nil</button><button type="button">false</button><button type="button">SyntaxError</button></div><p class="explain">เพราะ <code>or</code> มีลำดับความสำคัญต่ำกว่า <code>=</code> Ruby จึงตีความเป็น <code>(x = false) or true</code> ทำให้ <code>x</code> ยังเป็น <code>false</code> ควรใช้ <code>||</code> แทน</p></div>
+
+<div class="quiz" data-a="0"><p><code>10 &lt;=&gt; 5</code> คืนค่าอะไร?</p><div class="opts"><button type="button">1</button><button type="button">-1</button><button type="button">0</button><button type="button">true</button></div><p class="explain">ตัวดำเนินการ spaceship คืน <code>1</code> เมื่อฝั่งซ้ายมากกว่าฝั่งขวา คืน <code>0</code> เมื่อเท่ากัน และคืน <code>-1</code> เมื่อน้อยกว่า</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r021-conditionals"> ทำเครื่องหมายว่าอ่านบท r021 แล้ว</label><div class="pager"><a href="r020-hashes.html">◀ r020 Hash</a><a href="r022-case-when.html">r022 case / when ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เช็กลิสต์ก่อนขึ้น Production · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การปล่อย Rails API ขึ้นใช้งานจริงมีมากกว่าการ push โค้ดขึ้นเซิร์ฟเวอร์ เช็กลิสต์นี้ร้อยเรียงเนื้อหาทั้ง track เข้าด้วยกัน เพื่อไม่ให้คุณลืม SSL, secrets,…">
+<meta name="keywords" content="checklist, production, launch, brakeman, bundler-audit, force_ssl, credentials, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r159-launch-checklist.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r159-launch-checklist.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r159-launch-checklist.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r159-launch-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เช็กลิสต์ก่อนขึ้น Production · Rails Guide | SaKKo">
+<meta property="og:description" content="การปล่อย Rails API ขึ้นใช้งานจริงมีมากกว่าการ push โค้ดขึ้นเซิร์ฟเวอร์ เช็กลิสต์นี้ร้อยเรียงเนื้อหาทั้ง track เข้าด้วยกัน เพื่อไม่ให้คุณลืม SSL, secrets,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r159-launch-checklist.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เช็กลิสต์ก่อนขึ้น Production · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เช็กลิสต์ก่อนขึ้น Production · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การปล่อย Rails API ขึ้นใช้งานจริงมีมากกว่าการ push โค้ดขึ้นเซิร์ฟเวอร์ เช็กลิสต์นี้ร้อยเรียงเนื้อหาทั้ง track เข้าด้วยกัน เพื่อไม่ให้คุณลืม SSL, secrets,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เช็กลิสต์ก่อนขึ้น Production","name":"เช็กลิสต์ก่อนขึ้น Production · Rails Guide | SaKKo","description":"การปล่อย Rails API ขึ้นใช้งานจริงมีมากกว่าการ push โค้ดขึ้นเซิร์ฟเวอร์ เช็กลิสต์นี้ร้อยเรียงเนื้อหาทั้ง track เข้าด้วยกัน เพื่อไม่ให้คุณลืม SSL, secrets,…","url":"https://www.sakko.dev/th/r159-launch-checklist.html","mainEntityOfPage":"https://www.sakko.dev/th/r159-launch-checklist.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เช็กลิสต์ก่อนขึ้น Production","item":"https://www.sakko.dev/th/r159-launch-checklist.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r159-launch-checklist">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r159-launch-checklist/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r159-launch-checklist.html" data-setlang="en">EN</a><a href="r159-launch-checklist.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 22 · API ระดับ Production:</span>
+<a href="r155-api-versioning.html" title="การทำเวอร์ชันให้ API">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="การเขียนเอกสาร API">r156·api-docs</a>
+<a href="r157-throttling.html" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health check และ observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" aria-current="page" title="เช็กลิสต์ก่อนขึ้น Production">r159·launch-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r159-launch-checklist</b></p>
+<h1>เช็กลิสต์ก่อนขึ้น Production</h1>
+<p class="lede">การปล่อย Rails API ขึ้นใช้งานจริงมีมากกว่าการ push โค้ดขึ้นเซิร์ฟเวอร์ เช็กลิสต์นี้ร้อยเรียงเนื้อหาทั้ง track เข้าด้วยกัน เพื่อไม่ให้คุณลืม SSL, secrets, rate limit, การสำรองข้อมูล หรือวิธี rollback ในวันเปิดตัว</p>
+<div class="tldr">ก่อนปล่อยผู้ใช้จริงเข้ามาที่ API ให้ตรวจ secrets และ SSL, ล็อก CORS และ rate limit ให้แน่น, รัน <code>brakeman</code> กับ <code>bundler-audit</code> ใน CI, เปิด log และ error tracking รวมถึงทดสอบทั้งการกู้คืน database backup และคำสั่ง rollback</div>
+
+<h2 class="h-ref">1. ความปลอดภัยและการตั้งค่า</h2>
+<p>ไล่เช็กทุกรายการใน <code>config/environments/production.rb</code> และค่า environment บนเซิร์ฟเวอร์ก่อนเปิดใช้งานจริง:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>รายการตรวจ</th><th>สิ่งที่ต้องยืนยัน</th><th>บทเรียน</th></tr></thead>
+  <tbody>
+    <tr><td><b>Secrets &amp; env</b></td><td>ตั้งค่า <code>RAILS_MASTER_KEY</code> และ env var บนเครื่องแล้ว; ไม่มี secret หรือไฟล์ <code>.env</code> หลุดเข้า Git; แยก credentials ตามแต่ละ environment</td><td><a href="r144-credentials.html">Credentials</a> &middot; <a href="r146-env-vars.html">Env vars</a></td></tr>
+    <tr><td><b>HTTPS / SSL</b></td><td>ตั้ง <code>config.force_ssl = true</code> (และ <code>assume_ssl = true</code> เมื่ออยู่หลัง proxy ที่จบ TLS); มีใบรับรอง Let's Encrypt หรือ Kamal ที่ใช้งานได้</td><td><a href="r152-ssl-config.html">ตั้งค่า SSL</a></td></tr>
+    <tr><td><b>CORS origins</b></td><td>ระบุ allowlist ของ frontend origin ชัดเจนใน <code>config/initializers/cors.rb</code>; ห้ามใช้ <code>origins "*"</code> คู่กับ credentials</td><td><a href="r037-cors.html">CORS</a></td></tr>
+    <tr><td><b>Rate limits</b></td><td>ตั้ง <code>Rack::Attack</code> throttle ตาม IP/token โดยใช้ Redis หรือ Solid Cache และตั้งลิมิตเข้มขึ้นสำหรับ auth endpoint</td><td><a href="r157-throttling.html">Throttling</a> &middot; <a href="r112-auth-rate-limit.html">Auth limits</a></td></tr>
+    <tr><td><b>Parameter filtering</b></td><td>ใส่รหัสผ่าน, token และ secret ไว้ใน <code>config.filter_parameters</code> เพื่อไม่ให้หลุดลง log</td><td><a href="r158-health-checks.html">Health &amp; logs</a></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-fix">2. CI, observability และการกู้คืน</h2>
+<p>Rails 8 มาพร้อม <code>brakeman</code> (ตัวสแกนความปลอดภัยแบบ static) และ GitHub Actions workflow ให้ตั้งแต่แรก นำมาใช้คู่กับ <code>bundler-audit</code> เพื่อจับ gem ที่มีช่องโหว่ในทุก pull request:</p>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "bin/rails test", "o": "Running 84 tests in parallel using 4 processes\n....................................................................................\n\nFinished in 2.41s, 34.85 runs/s.\n84 runs, 219 assertions, 0 failures, 0 errors", "n": "test suite ทั้งหมดต้องผ่านใน CI ก่อน deploy ทุกครั้ง"},
+  {"c": "bin/brakeman --no-pager", "o": "Security Warnings: 0", "n": "สแกนโค้ด Ruby หาช่องโหว่ SQL injection, mass assignment และ unsafe redirect"},
+  {"c": "bin/bundler-audit check --update", "o": "Updating ruby-advisory-db ...\nNo vulnerabilities found", "n": "ตรวจ Gemfile.lock เทียบกับฐานข้อมูล CVE ของ Ruby gem"}
+]</script></div>
+<ul>
+  <li><b>Logs &amp; health checks</b> &mdash; <code>/up</code> และ <code>/ready</code> ตอบกลับเรียบร้อย, JSON log (<code>lograge</code>) มี <code>request_id</code> และตั้งค่า log retention/rotation ไว้แล้ว</li>
+  <li><b>Error tracking</b> &mdash; เชื่อมต่อ Sentry, Honeybadger หรือ AppSignal และลองโยน test exception จริงเพื่อให้มั่นใจว่าการแจ้งเตือนส่งถึงคุณ</li>
+  <li><b>Automated backups</b> &mdash; สำรองข้อมูล PostgreSQL แบบเข้ารหัสทุกวันไว้คนละเครื่อง และ<b>ทดสอบ restore</b> ลงฐานข้อมูลใหม่เรียบร้อยแล้ว</li>
+  <li><b>Rollback plan</b> &mdash; รู้คำสั่งที่แน่นอนสำหรับย้อนกลับเมื่อ release มีปัญหา (เช่น <code>kamal rollback</code> ใน <a href="r154-kamal.html">Kamal</a>) และ migration ยังคง backward-compatible (<a href="r049-migration-rules.html">กฎของ Migration</a>)</li>
+</ul>
+
+<h2 class="h-try">จัดกลุ่มรายการเช็กก่อนเปิดตัว</h2>
+<p>ลองจัดกลุ่มงานก่อนขึ้น production แต่ละข้อให้อยู่ในหมวดที่ถูกต้อง:</p>
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "sec", "label": "ความปลอดภัย & การตั้งค่า"},
+    {"id": "ci", "label": "CI & คุณภาพโค้ด"},
+    {"id": "ops", "label": "ปฏิบัติการ & การกู้คืน"}
+  ],
+  "items": [
+    {"t": "ตั้ง config.force_ssl = true และจำกัด CORS origins", "a": "sec", "why": "ความปลอดภัยระดับการส่งข้อมูลและ allowlist ของ origin เป็นการตั้งค่า production"},
+    {"t": "รัน bin/brakeman และ bin/bundler-audit ในทุก PR", "a": "ci", "why": "การตรวจความปลอดภัยอัตโนมัติควรอยู่ใน CI เพื่อไม่ให้โค้ดที่มีช่องโหว่ถูก merge"},
+    {"t": "ทดสอบ restore backup ของ PostgreSQL ลงฐานข้อมูลใหม่", "a": "ops", "why": "backup ที่ไม่เคยลองกู้คืนไม่นับว่าเป็น backup; การซ้อมกู้คืนเป็นงานด้านปฏิบัติการ"},
+    {"t": "ตรวจสอบว่า kamal rollback ใช้งานได้บน staging", "a": "ops", "why": "การรู้วิธีย้อนกลับ deploy ที่มีปัญหาเป็นส่วนหนึ่งของแผน rollback"},
+    {"t": "เช็กว่าไม่ได้ commit RAILS_MASTER_KEY ลง Git", "a": "sec", "why": "การจัดการ secret เป็นหัวใจของการตรวจความปลอดภัยและการตั้งค่า"}
+  ]
+}</script></div>
+
+<h2 class="h-how">ก้าวต่อไป: Track ความปลอดภัยเว็บ</h2>
+<p>คุณเรียนจบ Rails API track แล้ว &mdash; ตั้งแต่ <code>rails new --api</code> จนถึงบริการบน production ที่มี versioning, เอกสาร, throttle และ observability ครบถ้วน หากอยากเสริมทักษะการป้องกันแบบหลายชั้นต่อ แนะนำให้ไปต่อที่ <a href="01-introduction.html">Web Security track</a> โดยเฉพาะบทเหล่านี้:</p>
+<ul>
+  <li><a href="15-environmental-security.html">ความปลอดภัยของสภาพแวดล้อม</a> &mdash; secrets, keys และการตั้งค่า production ให้รัดกุม</li>
+  <li><a href="17-dependencies-and-cves.html">Dependencies และ CVE</a> &mdash; การดูแลช่องโหว่ของ gem ในระยะยาว</li>
+  <li><a href="19-misconfiguration-and-errors.html">การตั้งค่าผิดพลาดและข้อผิดพลาด</a> &mdash; ค่าเริ่มต้นที่ปลอดภัยและการตอบกลับ error</li>
+  <li><a href="21-logging-and-incident-response.html">การบันทึก log และการรับมือเหตุการณ์</a> &mdash; อะไรควรเก็บใน log และรับมืออย่างไรเมื่อเกิดปัญหา</li>
+</ul>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>brakeman</code> กับ <code>bundler-audit</code> ใน CI ต่างกันอย่างไร?</p><div class="opts"><button type="button"><code>brakeman</code> รัน unit test ส่วน <code>bundler-audit</code> จัดฟอร์แมตโค้ด Ruby</button><button type="button"><code>brakeman</code> สแกนโค้ด Ruby ของแอปหาบั๊กความปลอดภัย ส่วน <code>bundler-audit</code> ตรวจ <code>Gemfile.lock</code> หา CVE ที่รู้จัก</button><button type="button">ทั้งสองตัวทำหน้าที่เหมือนกันทุกอย่าง</button></div><p class="explain">ควรใช้ทั้งคู่: Brakeman จับช่องโหว่ในโค้ดที่คุณเขียนเอง (เช่น SQL injection) ส่วน bundler-audit จับ gem จากภายนอกที่มีช่องโหว่</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมแค่ "เรามี backup ฐานข้อมูลทุกคืน" ถึงยังไม่พอสำหรับเช็กลิสต์ก่อนเปิดตัว?</p><div class="opts"><button type="button">เพราะยังไม่ได้พิสูจน์ว่าไฟล์ backup สามารถ restore กลับมาใช้งานได้จริง</button><button type="button">เพราะ PostgreSQL ไม่สามารถ backup ระหว่างที่รันอยู่ได้</button><button type="button">เพราะ Rails backup ฐานข้อมูลให้อัตโนมัติทุกครั้งที่ deploy</button></div><p class="explain">สคริปต์ backup พังเงียบๆ ได้บ่อยมาก (สิทธิ์ผิด ไฟล์ว่าง ลืมกุญแจถอดรหัส) ต้องทดสอบ restore ให้ผ่านก่อนเปิดใช้งานจริงเสมอ</p></div>
+
+<div class="quiz" data-a="2"><p>ควรตรวจการตั้งค่าใดใน <code>config/initializers/cors.rb</code> ก่อนปล่อย production API ที่ใช้ auth credentials?</p><div class="opts"><button type="button">เปิด <code>origins "*"</code> เพื่อให้ทุกโดเมนใช้งานได้</button><button type="button">ปิด CORS ทั้งหมดบน production</button><button type="button">จำกัด <code>origins</code> ให้ตรงกับโดเมน frontend ของคุณเท่านั้น</button></div><p class="explain">อนุญาตเฉพาะ origin ที่ต้องเรียก API จากเบราว์เซอร์จริงๆ และห้ามใช้ wildcard <code>*</code> ร่วมกับ credentials เด็ดขาด</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r159-launch-checklist"> ทำเครื่องหมายว่าอ่านบท r159 แล้ว</label><div class="pager"><a href="r158-health-checks.html">◀ r158 Health check และ observability</a><a href="index.html#rails">ทุกบทเรียน ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

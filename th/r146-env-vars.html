@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment variables และการตั้งค่า · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ไม่ใช่ค่าตั้งค่าทุกตัวที่ควรอยู่ใน Rails credentials ค่าบางอย่างเหมาะกับ environment variable และบางอย่างเหมาะกับไฟล์ YAML ธรรมดาที่ commit ขึ้น Git">
+<meta name="keywords" content="env, fetch, dotenv, config_for, settings, environment, variables, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r146-env-vars.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r146-env-vars.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r146-env-vars.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r146-env-vars.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Environment variables และการตั้งค่า · Rails Guide | SaKKo">
+<meta property="og:description" content="ไม่ใช่ค่าตั้งค่าทุกตัวที่ควรอยู่ใน Rails credentials ค่าบางอย่างเหมาะกับ environment variable และบางอย่างเหมาะกับไฟล์ YAML ธรรมดาที่ commit ขึ้น Git">
+<meta property="og:url" content="https://www.sakko.dev/th/r146-env-vars.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Environment variables และการตั้งค่า · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Environment variables และการตั้งค่า · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ไม่ใช่ค่าตั้งค่าทุกตัวที่ควรอยู่ใน Rails credentials ค่าบางอย่างเหมาะกับ environment variable และบางอย่างเหมาะกับไฟล์ YAML ธรรมดาที่ commit ขึ้น Git">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Environment variables และการตั้งค่า","name":"Environment variables และการตั้งค่า · Rails Guide | SaKKo","description":"ไม่ใช่ค่าตั้งค่าทุกตัวที่ควรอยู่ใน Rails credentials ค่าบางอย่างเหมาะกับ environment variable และบางอย่างเหมาะกับไฟล์ YAML ธรรมดาที่ commit ขึ้น Git","url":"https://www.sakko.dev/th/r146-env-vars.html","mainEntityOfPage":"https://www.sakko.dev/th/r146-env-vars.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Environment variables และการตั้งค่า","item":"https://www.sakko.dev/th/r146-env-vars.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r146-env-vars">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r146-env-vars/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r146-env-vars.html" data-setlang="en">EN</a><a href="r146-env-vars.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 20 · การตั้งค่าและ Secrets:</span>
+<a href="r144-credentials.html" title="Rails credentials">r144·credentials</a>
+<a href="r145-credentials-per-env.html" title="Credentials แยกตาม environment">r145·credentials-per-env</a>
+<a href="r146-env-vars.html" aria-current="page" title="Environment variables และการตั้งค่า">r146·env-vars</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r146-env-vars</b></p>
+<h1>Environment variables และการตั้งค่า</h1>
+<p class="lede">ไม่ใช่ค่าตั้งค่าทุกตัวที่ควรอยู่ใน Rails credentials ค่าบางอย่างเหมาะกับ environment variable และบางอย่างเหมาะกับไฟล์ YAML ธรรมดาที่ commit ขึ้น Git</p>
+<div class="tldr">เก็บ secret ไว้ใน Rails credentials เก็บค่าปรับจูนระดับเครื่อง/runtime ไว้ใน <code>ENV</code> (อ่านด้วย <code>ENV.fetch</code>) และเก็บค่าตั้งค่าที่มีโครงสร้างแต่ไม่ใช่ความลับไว้ใน <code>config/*.yml</code> (อ่านด้วย <code>config_for</code>) ใช้ <code>dotenv</code> เฉพาะตอน development และให้ fail fast ตั้งแต่ตอน boot</div>
+
+<h2 class="h-ref">Credentials vs <code>ENV</code> vs <code>config/*.yml</code></h2>
+<p>Rails มีที่เก็บ configuration ให้ 3 แบบ การเลือกใช้ให้ถูกที่จะช่วยให้ secret ปลอดภัยและ deploy คาดเดาได้ง่ายขึ้น:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>กลไก</th><th>Commit ขึ้น Git ไหม?</th><th>เหมาะกับอะไร</th><th>ตัวอย่าง</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Rails credentials</strong><br><code>config/credentials/*.yml.enc</code></td>
+      <td>ใช่ (เข้ารหัสแล้ว)</td>
+      <td>Secret ของแอปที่ใช้ร่วมกันทั้งทีมและเก็บเวอร์ชันคู่กับโค้ด</td>
+      <td>API key ของบริการภายนอก, JWT signing secret, รหัสผ่าน SMTP, <code>secret_key_base</code></td>
+    </tr>
+    <tr>
+      <td><strong>Environment variables</strong><br><code>ENV</code></td>
+      <td>ไม่</td>
+      <td>ค่าปรับจูน runtime ระดับเครื่อง/container และ connection string ของ infrastructure</td>
+      <td><code>RAILS_MASTER_KEY</code>, <code>DATABASE_URL</code>, <code>PORT</code>, <code>RAILS_MAX_THREADS</code>, <code>WEB_CONCURRENCY</code></td>
+    </tr>
+    <tr>
+      <td><strong>ไฟล์ YAML config</strong><br><code>config/*.yml</code> + <code>config_for</code></td>
+      <td>ใช่ (plain text)</td>
+      <td>ค่าตั้งค่าของแอปที่มีโครงสร้าง ไม่ใช่ความลับ และต่างกันไปตาม environment</td>
+      <td>Base URL ของ API ภายนอก, timeout, ค่าเริ่มต้นของ pagination, feature flag</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>ลองฝึกจัดหมวดหมู่ค่าตั้งค่าจริงให้ลงกล่องที่ถูกต้อง:</p>
+
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "cred", "label": "Rails credentials"},
+    {"id": "env", "label": "ENV variable"},
+    {"id": "yml", "label": "config/*.yml"}
+  ],
+  "items": [
+    {"t": "Stripe secret API key", "a": "cred", "why": "เป็น secret ที่แอปใช้ร่วมกัน ควรเข้ารหัสเก็บไว้ใน credentials"},
+    {"t": "RAILS_MAX_THREADS สำหรับ Puma", "a": "env", "why": "เป็นค่าปรับจูนระดับ container ที่ทีม ops อาจปรับเปลี่ยนได้โดยไม่ต้อง deploy โค้ดใหม่"},
+    {"t": "ขนาดหน้าเริ่มต้น (25) และสูงสุด (100)", "a": "yml", "why": "เป็นค่าตั้งค่าของแอปที่มีโครงสร้างและไม่ใช่ความลับ เก็บเป็น YAML ธรรมดาใน Git จะรีวิวได้ง่ายที่สุด"},
+    {"t": "RAILS_MASTER_KEY", "a": "env", "why": "ตัวคีย์ถอดรหัสเองไม่มีทางอยู่ในไฟล์ที่เข้ารหัสได้—ต้องส่งเข้ามาผ่าน ENV เท่านั้น"},
+    {"t": "JWT signing secret", "a": "cred", "why": "เป็นความลับเชิง cryptographic ควรเก็บไว้ใน credentials ที่เข้ารหัส"},
+    {"t": "Timeout ของ API ภายนอกเป็นวินาที (dev: 10, prod: 3)", "a": "yml", "why": "เป็นค่าตั้งค่าแยกตาม environment ที่ไม่ใช่ความลับ เหมาะกับ config_for มาก"}
+  ]
+}</script></div>
+
+<h2 class="h-how">การอ่าน <code>ENV</code> อย่างปลอดภัยด้วย <code>ENV.fetch</code></h2>
+<p>หลีกเลี่ยงการใช้ <code>ENV["KEY"]</code> เพราะถ้าตัวแปรไม่ได้ตั้งค่าไว้หรือสะกดผิด <code>ENV["KEY"]</code> จะคืน <code>nil</code> ออกมาเงียบๆ แล้วไปพังแบบงงๆ ทีหลังใน controller หรือ background job ให้ใช้ <code>ENV.fetch</code> เสมอ:</p>
+
+<div class="code" data-label="ruby · ENV.fetch patterns"><pre><span class="c"># Required: raises KeyError immediately if unset</span>
+webhook_url = ENV.fetch("PAYMENT_WEBHOOK_URL")
+
+<span class="c"># Optional with a sensible default</span>
+max_threads = ENV.fetch("RAILS_MAX_THREADS", 3).to_i
+
+<span class="c"># Boolean flag (remember: ENV values are always Strings, and "false" is truthy in Ruby!)</span>
+strict_ssl = ActiveModel::Type::Boolean.new.cast(ENV.fetch("FORCE_SSL", "true"))</pre></div>
+
+<div class="warn">ทุกค่าใน <code>ENV</code> เป็น <code>String</code> การเขียน <code>if ENV["ENABLE_CACHE"]</code> เป็นบั๊กสุดคลาสสิก เพราะสตริง <code>"false"</code> ใน Ruby มีค่าเป็น truthy ให้แปลง boolean ด้วย <code>ActiveModel::Type::Boolean.new.cast(...)</code> และแปลงตัวเลขด้วย <code>.to_i</code></div>
+
+<h2 class="h-how">ค่าตั้งค่าแบบมีโครงสร้างด้วย <code>config_for</code></h2>
+<p>เมื่อคุณมีค่าตั้งค่าที่ไม่ใช่ความลับและต่างกันระหว่าง development, test และ production ให้เก็บไว้ใน <code>config/&lt;name&gt;.yml</code> แล้วโหลดด้วย <code>Rails.application.config_for(:&lt;name&gt;)</code> Rails จะ merge บล็อก <code>shared:</code> เข้ากับบล็อกของ <code>RAILS_ENV</code> ปัจจุบันให้ และรองรับ ERB ด้วย:</p>
+
+<div class="code" data-label="yaml · config/payment.yml"><pre>shared:
+  timeout_seconds: 5
+  currency: THB
+
+development:
+  base_url: https://sandbox.payments.example.com
+
+test:
+  base_url: https://test.payments.example.com
+
+production:
+  base_url: &lt;%= ENV.fetch("PAYMENT_BASE_URL", "https://api.payments.example.com") %&gt;
+  timeout_seconds: 3</pre></div>
+
+<div class="code" data-label="ruby · config/application.rb"><pre>config.payment = config_for(:payment)</pre></div>
+
+<div class="code" data-label="ruby · anywhere in the app"><pre>Rails.configuration.payment.base_url         <span class="c"># =&gt; "https://sandbox.payments.example.com"</span>
+Rails.configuration.payment.timeout_seconds  <span class="c"># =&gt; 5</span></pre></div>
+
+<h2 class="h-style">ใช้ <code>dotenv</code> เฉพาะตอน dev และ fail fast ตอน boot</h2>
+<p>ในเครื่อง development การมานั่งพิมพ์ environment variable ห้าตัวก่อนรัน <code>bin/rails s</code> ทุกครั้งคงน่าเบื่อมาก gem <code>dotenv</code> จะช่วยโหลดไฟล์ <code>.env</code> บนเครื่องเข้า <code>ENV</code> ให้อัตโนมัติ—แต่ให้ติดตั้งไว้เฉพาะในกลุ่ม <code>development</code> และ <code>test</code> เท่านั้น:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>group :development, :test do
+  gem "dotenv"
+end</pre></div>
+
+<div class="rs">เพิ่ม <code>.env</code> ลงใน <code>.gitignore</code> แล้ว commit ไฟล์ <code>.env.example</code> ที่มีค่าตัวอย่างปลอมๆ เพื่อให้เพื่อนร่วมทีมรู้ว่าต้องตั้งตัวแปรอะไรบ้าง ห้ามใช้ <code>dotenv</code> บน production เด็ดขาด: production server, <a href="r153-docker.html">Docker</a> container และ <a href="r154-kamal.html">Kamal</a> จะส่ง environment variable จริงเข้ามาให้โดยตรง</div>
+
+<p>สุดท้ายคือ <strong>fail fast ตอน boot</strong> ถ้าตัวแปร <code>ENV</code> หรือ credential หายไป process ควรพังตั้งแต่ตอนเริ่มรัน—ไม่ใช่ไปพังตอนมี request จากผู้ใช้จริงเข้ามาตอนตี 3 ใช้ <code>config.require_master_key = true</code> (จากบท <a href="r145-credentials-per-env.html">Credentials แยกตาม environment</a>) คู่กับโค้ดเช็กสั้นๆ ตอน boot:</p>
+
+<div class="code" data-label="ruby · config/initializers/00_required_config.rb"><pre>if Rails.env.production?
+  ENV.fetch("DATABASE_URL")
+  Rails.application.credentials.secret_key_base!
+end</pre></div>
+
+<p>ถ้าการ deploy ครั้งไหนลืมตั้ง <code>DATABASE_URL</code> หรือ <code>RAILS_MASTER_KEY</code> Puma จะไม่ยอมสตาร์ต health check จะไม่ผ่าน และระบบจะ rollback กลับอย่างสะอาดก่อนที่ traffic จริงจะวิ่งเข้า container ที่พัง อ่านเพิ่มเติมเรื่องการปกป้อง secret และ environment ได้ที่ <a href="15-environmental-security.html">Environmental Security</a> และ <a href="r144-credentials.html">Rails credentials</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม <code>ENV.fetch("API_HOST")</code> ถึงปลอดภัยกว่า <code>ENV["API_HOST"]</code> สำหรับค่าตั้งค่าที่จำเป็นต้องมี?</p><div class="opts"><button type="button"><code>ENV.fetch</code> ถอดรหัสค่าให้อัตโนมัติ</button><button type="button"><code>ENV.fetch</code> โยน <code>KeyError</code> ทันทีถ้าตัวแปรหายไป แทนที่จะคืน <code>nil</code></button><button type="button"><code>ENV.fetch</code> แปลงค่าเป็น integer ให้</button></div><p class="explain"><code>ENV["API_HOST"]</code> จะคืน <code>nil</code> แบบเงียบๆ เมื่อไม่ได้ตั้งค่าไว้ ส่วน <code>ENV.fetch</code> ที่ไม่มีค่า default จะพังแบบชัดเจนด้วย <code>KeyError</code></p></div>
+
+<div class="quiz" data-a="0"><p>คุณตั้ง <code>FEATURE_X=false</code> ใน shell แล้วเขียน <code>if ENV["FEATURE_X"]</code> ใน Ruby จะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">โค้ดในบล็อก <code>if</code> จะทำงาน เพราะสตริง <code>"false"</code> เป็น truthy ใน Ruby</button><button type="button">โค้ดในบล็อก <code>if</code> จะถูกข้าม</button><button type="button">Ruby จะโยน <code>TypeError</code></button></div><p class="explain">ใน Ruby มีแค่ <code>nil</code> และ <code>false</code> เท่านั้นที่เป็น falsy สตริงทุกตัว—รวมถึง <code>"false"</code>—เป็น truthy หมด ให้แปลง boolean ด้วย <code>ActiveModel::Type::Boolean.new.cast</code></p></div>
+
+<div class="quiz" data-a="2"><p>ควรวาง gem <code>dotenv</code> ไว้ตรงไหนใน <code>Gemfile</code>?</p><div class="opts"><button type="button">ไว้ชั้นนอกสุดเพื่อให้ production อ่าน <code>.env</code> ได้ด้วย</button><button type="button">ไว้ใน <code>group :production</code> เท่านั้น</button><button type="button">ไว้ใน <code>group :development, :test</code> เท่านั้น</button></div><p class="explain"><code>dotenv</code> เป็นตัวช่วยอำนวยความสะดวกตอนพัฒนาบนเครื่องและรันเทสต์เท่านั้น บน production ควรรับ environment variable จริงจาก host, container หรือเครื่องมือ deploy</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r146-env-vars"> ทำเครื่องหมายว่าอ่านบท r146 แล้ว</label><div class="pager"><a href="r145-credentials-per-env.html">◀ r145 Credentials แยกตาม environment</a><a href="r147-server-prep.html">r147 เตรียม Ubuntu server ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

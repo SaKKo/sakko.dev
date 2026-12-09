@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ตอนนี้เรามีโปรเจกต์ Rails ใหม่เอี่ยมอยู่บนเครื่องแล้ว มาลองสตาร์ท web server ส่ง HTTP request จริงๆ เข้าไป อ่าน log output ที่มันพิมพ์ออกมา…">
+<meta name="keywords" content="rails, server, puma, port, 3000, up, health, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r006-first-run.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r006-first-run.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r006-first-run.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r006-first-run.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ · Rails Guide | SaKKo">
+<meta property="og:description" content="ตอนนี้เรามีโปรเจกต์ Rails ใหม่เอี่ยมอยู่บนเครื่องแล้ว มาลองสตาร์ท web server ส่ง HTTP request จริงๆ เข้าไป อ่าน log output ที่มันพิมพ์ออกมา…">
+<meta property="og:url" content="https://www.sakko.dev/th/r006-first-run.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ตอนนี้เรามีโปรเจกต์ Rails ใหม่เอี่ยมอยู่บนเครื่องแล้ว มาลองสตาร์ท web server ส่ง HTTP request จริงๆ เข้าไป อ่าน log output ที่มันพิมพ์ออกมา…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ","name":"รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ · Rails Guide | SaKKo","description":"ตอนนี้เรามีโปรเจกต์ Rails ใหม่เอี่ยมอยู่บนเครื่องแล้ว มาลองสตาร์ท web server ส่ง HTTP request จริงๆ เข้าไป อ่าน log output ที่มันพิมพ์ออกมา…","url":"https://www.sakko.dev/th/r006-first-run.html","mainEntityOfPage":"https://www.sakko.dev/th/r006-first-run.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ","item":"https://www.sakko.dev/th/r006-first-run.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r006-first-run">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r006-first-run/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r006-first-run.html" data-setlang="en">EN</a><a href="r006-first-run.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" aria-current="page" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r006-first-run</b></p>
+<h1>รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ</h1>
+<p class="lede">ตอนนี้เรามีโปรเจกต์ Rails ใหม่เอี่ยมอยู่บนเครื่องแล้ว มาลองสตาร์ท web server ส่ง HTTP request จริงๆ เข้าไป อ่าน log output ที่มันพิมพ์ออกมา และเรียนรู้วิธีแก้ 3-4 error ยอดฮิตที่มือใหม่แทบทุกคนต้องเจอ</p>
+
+<div class="tldr">รัน <code>bin/rails server</code> (หรือ <code>bin/rails s</code>) เพื่อสตาร์ท <b>Puma</b> บนพอร์ต 3000 ทดสอบด้วย <code>curl -i http://localhost:3000/up</code> และหยุดการทำงานด้วย <code>Ctrl+C</code></div>
+
+<h2 class="h-how">สตาร์ทเซิร์ฟเวอร์ด้วย Puma</h2>
+<p>แอป Rails เป็นแค่ไฟล์ Ruby ธรรมดาจนกว่าจะมี <b>web server</b> มาเปิดรอรับการเชื่อมต่อบน network port แล้วส่งต่อ HTTP request ที่เข้ามาให้แอปจัดการ Rails มาพร้อมกับ <b>Puma</b> เป็น web server ค่าเริ่มต้น ให้เข้าไปในโฟลเดอร์โปรเจกต์ที่สร้างไว้ในบท <a href="r005-new-project.html">สร้างโปรเจกต์ด้วย rails new</a> แล้วสตาร์ทด้วยคำสั่ง <code>bin/rails server</code> (หรือแบบย่อ <code>bin/rails s</code>)</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+  {"p": "~ %", "c": "cd project1", "o": ""},
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Puma version: 6.6.0 (\"Return to Forever\")\n* Ruby version: ruby 4.0.0\n*  Min threads: 3\n*  Max threads: 3\n*  Environment: development\n*          PID: 48210\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "ตอนนี้ Puma กำลังรันและรอรับ request อยู่ที่ <code>http://127.0.0.1:3000</code> เปิดหน้าต่าง terminal นี้ทิ้งไว้ได้เลย"},
+  {"p": "", "c": "^C", "o": "- Gracefully stopping, waiting for requests to finish\n=== puma shutdown: 2026-04-01 10:18:04 +0700 ===\n- Goodbye!\nExiting", "n": "กด <code>Ctrl+C</code> ใน terminal ของเซิร์ฟเวอร์เมื่อไหร่ก็ได้ที่อยากปิด Puma อย่างปลอดภัย"}
+]</script></div>
+
+<p>สังเกตว่าเรารัน <code>bin/rails</code> แทนที่จะเป็น <code>rails</code> เฉยๆ สคริปต์ในโฟลเดอร์ <code>bin/</code> (เรียกว่า <b>binstub</b>) จะรับประกันว่าคุณกำลังรัน Rails เวอร์ชันเดียวกับที่ล็อกไว้ใน <code>Gemfile.lock</code> ของโปรเจกต์นี้เป๊ะๆ ต่อให้ในเครื่องจะมี Rails ติดตั้งไว้หลายเวอร์ชันก็ตาม เราจะพูดถึงคำสั่ง <code>bin/rails</code> อื่นๆ ในบท <a href="r032-commands-daily.html">คำสั่ง Rails ที่ใช้ประจำวัน</a></p>
+
+<h3>การเปลี่ยนพอร์ตและ bind address</h3>
+<p>โดยค่าเริ่มต้น Puma จะรอรับการเชื่อมต่อที่พอร์ต <code>3000</code> และ IP <code>127.0.0.1</code> (<code>localhost</code> — เข้าถึงได้จากเครื่องของคุณเองเท่านั้น) มี 2 flag ที่ใช้เปลี่ยนค่านี้ได้:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>flag</th><th>ตัวอย่าง</th><th>หน้าที่</th></tr></thead>
+  <tbody>
+    <tr><td><code>-p</code> (port)</td><td><code>bin/rails s -p 4000</code></td><td>รอรับการเชื่อมต่อที่พอร์ต 4000 แทน 3000 สะดวกมากเวลารันแอป Rails สองตัวพร้อมกัน</td></tr>
+    <tr><td><code>-b</code> (binding)</td><td><code>bin/rails s -b 0.0.0.0</code></td><td>รอรับการเชื่อมต่อจากทุก network interface ไม่ใช่แค่ <code>127.0.0.1</code> จำเป็นเวลาใช้งานใน Docker หรือเวลาทดสอบจากมือถือที่อยู่ใน Wi-Fi เดียวกัน</td></tr>
+    <tr><td>ใช้คู่กัน</td><td><code>bin/rails s -p 4000 -b 0.0.0.0</code></td><td>รอรับการเชื่อมต่อที่พอร์ต 4000 บนทุก interface</td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">หลีกเลี่ยงการใช้ <code>-b 0.0.0.0</code> บน Wi-Fi สาธารณะหรือร้านกาแฟ เพราะใครก็ตามที่อยู่ในวงเน็ตเวิร์กเดียวกันจะเข้าถึง development server ของคุณได้ ใช้ค่าเริ่มต้น <code>127.0.0.1</code> ไว้ก่อน ยกเว้นว่าคุณจำเป็นต้องให้เครื่องอื่นเข้ามาทดสอบจริงๆ</div>
+
+<h2 class="h-how">ยิง /up แล้วอ่าน log</h2>
+<p>Rails 8 สร้าง <b>health check endpoint</b> ในตัวไว้ที่ <code>/up</code> ให้ทุกโปรเจกต์ใหม่ ลองเปิดไฟล์ <code>config/routes.rb</code> ดูจะเห็นว่ามันถูกผูก route ไว้เรียบร้อยแล้ว:</p>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="c"># Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.</span>
+  <span class="c"># Can be used by load balancers and uptime monitors to verify that the app is live.</span>
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+end</pre></div>
+
+<p>เวลา load balancer, Docker container หรือ uptime monitor ยิง <code>GET /up</code> เข้ามา Rails จะตอบกลับด้วย <code>200 OK</code> ถ้าแอปบูตได้สมบูรณ์ หรือ <code>500 Internal Server Error</code> ถ้ามีบางอย่างพัง เพราะมันมีอยู่แล้วตั้งแต่นาทีแรก นี่จึงเป็นวิธีที่เร็วที่สุดในการเช็กว่าเซิร์ฟเวอร์ทำงานปกติไหม</p>
+
+<p>ปล่อยให้ Puma รันอยู่ใน terminal แรก แล้วเปิด <b>terminal ที่สอง</b> มายิง <code>/up</code> ด้วย <code>curl</code> (เราจะเจาะลึก <code>curl</code> ในบท <a href="r036-curl.html">เรียก API ด้วย curl</a>):</p>
+
+<div class="term" data-title="zsh — terminal 2" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\ncontent-type: text/html; charset=utf-8\ncache-control: no-cache\nx-request-id: 9f4c1b2a-7e3d-4c88-a10f-3e2d1c4b5a6f\nx-runtime: 0.002145\ncontent-length: 62\n\n<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "<code>-i</code> จะพิมพ์ HTTP response headers ออกมาด้านบนของ body ด้วย <code>HTTP/1.1 200 OK</code> เป็นตัวยืนยันว่า Rails ทำงานอยู่"}
+]</script></div>
+
+<p>ทีนี้สลับกลับไปดูที่ terminal แรก ทุก request ที่เข้ามาจะพิมพ์ชุด log สั้นๆ ออกมาบนหน้าจอ (และบันทึกลงท้ายไฟล์ <code>log/development.log</code> ด้วย):</p>
+
+<div class="code" data-label="text · Puma server log"><pre>Started GET "/up" for 127.0.0.1 at 2026-04-01 10:15:22 +0700
+Processing by Rails::HealthController#show as */*
+  Rendering html template
+  Rendered html template (Duration: 0.1ms | GC: 0.0ms)
+Completed 200 OK in 2ms (Views: 0.4ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>บรรทัด log</th><th>บอกอะไรเราบ้าง</th></tr></thead>
+  <tbody>
+    <tr><td><code>Started GET "/up" for 127.0.0.1 …</code></td><td>HTTP verb, path, IP ของฝั่ง client และเวลาที่รับ request</td></tr>
+    <tr><td><code>Processing by Rails::HealthController#show</code></td><td>controller class และ action method ไหนที่เป็นคนจัดการ request นี้</td></tr>
+    <tr><td><code>Completed 200 OK in 2ms …</code></td><td>HTTP status code ที่ส่งกลับ เวลาที่ใช้ทั้งหมด รวมถึงเวลาที่ใช้ใน views, SQL queries (<code>ActiveRecord</code>) และ Ruby garbage collection (<code>GC</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>โน้ตจากหนังสือ:</b> ใน Rails 6 หนังสือจะเปิด <code>http://localhost:3000</code> ในเบราว์เซอร์เพื่อดูหน้าต้อนรับ "Yay! You're on Rails!" แล้วค่อยเพิ่ม route <code>hello_world</code> เพื่อดู JSON ใน Rails 8 หน้าต้อนรับก็ยังมีอยู่ในโหมด development เหมือนเดิม แต่เพิ่ม <code>/up</code> มาให้ตั้งแต่ต้นเพื่อให้ทดสอบด้วย <code>curl</code> ได้ทันที</div>
+
+<h3>เสริม: ทำ JSON "hello, world" ใน 5 บรรทัด</h3>
+<p>ถ้าอยากเห็น JSON response ของตัวเองทันที (เหมือนตอนท้ายบทที่ 2 ในหนังสือ) ให้เพิ่ม <code>root</code> route และ action ใน <code>ApplicationController</code>:</p>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+  root to: "application#hello_world"
+end</pre></div>
+
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  def hello_world
+    render json: { text: "hello, world" }
+  end
+end</pre></div>
+
+<p>คุณไม่จำเป็นต้องรีสตาร์ท Puma ด้วยซ้ำ — ในโหมด development ตัว Rails จะโหลดโค้ดใหม่ให้อัตโนมัติใน request ถัดไป ลองรัน <code>curl http://localhost:3000</code> แล้วจะได้ <code>{"text":"hello, world"}</code> กลับมา เดี๋ยวเราจะไปสร้าง controller และ route แบบจริงจังกันในบท <a href="r034-static-endpoint.html">สร้าง static API endpoint แรกของคุณ</a></p>
+
+<h2 class="h-danger">Error ยอดฮิตตอนสตาร์ทเซิร์ฟเวอร์</h2>
+<p>เวลา <code>bin/rails server</code> ไม่ยอมสตาร์ท หรือยิง request เข้าไปแล้วได้ <code>500</code> กลับมา สาเหตุมักจะหนีไม่พ้น 4 อย่างนี้:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>error ที่เห็น</th><th>เกิดอะไรขึ้น</th><th>วิธีแก้</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>Address already in use - bind(2) for "127.0.0.1" port 3000 (Errno::EADDRINUSE)</code></td>
+      <td>มีโปรเซสอื่น (มักจะเป็น Puma ตัวเก่าที่เปิดค้างไว้ในแท็บอื่น) ใช้พอร์ต 3000 อยู่แล้ว</td>
+      <td>กด <code>Ctrl+C</code> ใน terminal อีกแท็บ หรือเปลี่ยนไปใช้พอร์ตอื่นด้วย <code>bin/rails s -p 3001</code> ถ้าอยากหาว่าอะไรจองพอร์ต 3000 อยู่บน macOS/Linux ให้รัน <code>lsof -i :3000</code></td>
+    </tr>
+    <tr>
+      <td><code>ActiveRecord::NoDatabaseError</code><br>(เช่น <code>database "project1_development" does not exist</code>)</td>
+      <td>PostgreSQL รันอยู่แล้ว แต่ยังไม่ได้สร้างฐานข้อมูลของโปรเจกต์นี้ (SQLite สร้างไฟล์ให้อัตโนมัติ ปัญหานี้เลยมักเจอกับ PostgreSQL)</td>
+      <td>รัน <code>bin/rails db:create</code> (หรือ <code>bin/rails db:prepare</code> ซึ่งจะสร้างฐานข้อมูลและรัน migration ให้ในขั้นตอนเดียว)</td>
+    </tr>
+    <tr>
+      <td><code>ActiveRecord::PendingMigrationError</code></td>
+      <td>มีไฟล์ migration ใน <code>db/migrate/</code> ที่ยังไม่ได้รันลงฐานข้อมูล</td>
+      <td>รัน <code>bin/rails db:migrate</code> แล้วยิง request ใหม่อีกครั้ง ดูรายละเอียดเรื่อง migration ได้ในบท <a href="r043-code-first-migration.html">Code-first migration</a></td>
+    </tr>
+    <tr>
+      <td><code>PG::ConnectionBad</code> (<code>connection to server on socket … failed</code>)</td>
+      <td>ตัว service ของ PostgreSQL เองยังไม่ได้รัน</td>
+      <td>สตาร์ทมันขึ้นมา: <code>brew services start postgresql</code> บน macOS หรือ <code>sudo service postgresql start</code> บน Ubuntu/WSL</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>ตอนนี้แอปของคุณบูตขึ้นและตอบกลับได้แล้ว มาดูข้างในโฟลเดอร์ที่ Rails สร้างให้กันต่อในบท <a href="r007-root-folder.html">โฟลเดอร์ root ของโปรเจกต์</a></p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+  <p>คุณมีแอป Rails รันอยู่แล้วตัวหนึ่งบนพอร์ต 3000 และอยากสตาร์ทอีกตัวบนพอร์ต 4000 ต้องรันคำสั่งไหน?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails s -b 4000</code></button>
+    <button type="button"><code>bin/rails s -p 4000</code></button>
+    <button type="button"><code>bin/rails new -p 4000</code></button>
+  </div>
+  <p class="explain"><code>-p</code> ใช้ตั้งค่าพอร์ต ส่วน <code>-b</code> ใช้ตั้งค่า bind IP address (เช่น <code>0.0.0.0</code>) และ <code>rails new</code> เอาไว้สร้างโปรเจกต์ใหม่ ไม่ใช่สตาร์ทเซิร์ฟเวอร์</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>route <code>/up</code> ที่มีมาให้ในตัวของ Rails 8 เอาไว้ทำอะไร?</p>
+  <div class="opts">
+    <button type="button">อัปโหลดไฟล์เข้า Active Storage</button>
+    <button type="button">อัปเกรดเวอร์ชันของ Rails อัตโนมัติ</button>
+    <button type="button">ทำ health check ที่ตอบกลับ 200 OK ถ้าแอปบูตได้โดยไม่มี exception</button>
+  </div>
+  <p class="explain"><code>get "up" =&gt; "rails/health#show"</code> คือ health check ในตัวของ Rails 8 สำหรับ load balancer, Docker และ uptime monitor — แถมยังเป็นวิธีเช็กแบบเร็วๆ ว่าเซิร์ฟเวอร์ตอบกลับได้ปกติ</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>คุณยิง API บนโปรเจกต์ PostgreSQL ที่เพิ่งสร้างใหม่แล้วเจอ <code>ActiveRecord::NoDatabaseError</code> ควรรันคำสั่งไหน?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails db:create</code> (หรือ <code>bin/rails db:prepare</code>)</button>
+    <button type="button"><code>bin/rails s -p 5432</code></button>
+    <button type="button"><code>gem install pg</code></button>
+  </div>
+  <p class="explain"><code>NoDatabaseError</code> แปลว่าติดต่อ PostgreSQL ได้แล้ว แต่ยังไม่ได้สร้างฐานข้อมูลของแอป คำสั่ง <code>bin/rails db:create</code> (หรือ <code>bin/rails db:prepare</code>) จะสร้างฐานข้อมูลนั้นให้</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r006-first-run"> ทำเครื่องหมายว่าอ่านบท r006 แล้ว</label><div class="pager"><a href="r005-new-project.html">◀ r005 สร้างโปรเจกต์ด้วย rails new</a><a href="r007-root-folder.html">r007 โฟลเดอร์ root ของโปรเจกต์ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

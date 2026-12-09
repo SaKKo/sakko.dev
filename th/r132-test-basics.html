@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เขียน Test แรกใน Rails · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test…">
+<meta name="keywords" content="minitest, rails, test, assert, assert_equal, test, directory, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r132-test-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r132-test-basics.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r132-test-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r132-test-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เขียน Test แรกใน Rails · Rails Guide | SaKKo">
+<meta property="og:description" content="Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test…">
+<meta property="og:url" content="https://www.sakko.dev/th/r132-test-basics.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เขียน Test แรกใน Rails · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เขียน Test แรกใน Rails · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เขียน Test แรกใน Rails","name":"เขียน Test แรกใน Rails · Rails Guide | SaKKo","description":"Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test…","url":"https://www.sakko.dev/th/r132-test-basics.html","mainEntityOfPage":"https://www.sakko.dev/th/r132-test-basics.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เขียน Test แรกใน Rails","item":"https://www.sakko.dev/th/r132-test-basics.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r132-test-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r132-test-basics/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r132-test-basics.html" data-setlang="en">EN</a><a href="r132-test-basics.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" aria-current="page" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r132-test-basics</b></p>
+<h1>เขียน Test แรกใน Rails</h1>
+<p class="lede">Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test คู่กันให้ทุกครั้งที่เราสร้าง model หรือ controller ใหม่</p>
+<div class="tldr">วางไฟล์ test ไว้ใต้ <code>test/</code> สืบทอดจาก <code>ActiveSupport::TestCase</code> ตรวจสอบผลลัพธ์ด้วย <code>assert_*</code> แล้วรันด้วย <code>bin/rails test</code> (หรือระบุ <code>file:line</code> เพื่อรันแค่เคสเดียว)</div>
+
+<h2 class="h-how">ทำไมต้องเขียน test</h2>
+<p>ยิ่ง API โตขึ้นเท่าไร ก็ยิ่งเผลอทำ endpoint เก่าพังตอนเพิ่มของใหม่ได้ง่ายขึ้นเท่านั้น การกด Postman หรือรัน <code>curl</code> เองทีละเส้นพอไหวถ้ามีแค่ route เดียว แต่ไม่ไหวแน่ถ้ามีห้าสิบเส้น Automated test จะช่วยให้คุณได้สามอย่างนี้:</p>
+<ul>
+  <li><b>ความมั่นใจ</b> — พิสูจน์ได้ว่า validation, edge case และ endpoint ทำงานตรงตามที่เราคิดไว้จริง</li>
+  <li><b>Deploy ได้อย่างสบายใจ</b> — รัน test ทั้งหมดได้ในไม่กี่วินาทีก่อนปล่อยของขึ้น production</li>
+  <li><b>ความปลอดภัยเวลาทำงานเป็นทีม</b> — เมื่อหลายคนแก้ codebase เดียวกัน test จะช่วยจับ regression ที่เผลอทำพังได้ทันที</li>
+</ul>
+
+<h2 class="h-style">ไฟล์ test อยู่ที่ไหน</h2>
+<p>Rails จะจัดโครงสร้างโฟลเดอร์ใน <code>test/</code> ให้ล้อกับ <code>app/</code> ทุก generator อย่าง <code>rails g model</code> หรือ <code>rails g controller</code> จะสร้างไฟล์ test ตั้งต้นและไฟล์ fixture มาให้พร้อมกัน</p>
+<div class="code" data-label="text · โครงสร้าง test/"><pre>test/
+├── test_helper.rb        <span class="c"># boots Rails in test env, loads fixtures, configures parallel workers</span>
+├── fixtures/*.yml        <span class="c"># sample database rows loaded before each test</span>
+├── models/               <span class="c"># unit tests for models (ActiveSupport::TestCase)</span>
+│   └── user_test.rb
+├── controllers/          <span class="c"># integration tests for endpoints (ActionDispatch::IntegrationTest)</span>
+├── services/             <span class="c"># unit tests for service objects</span>
+└── support/              <span class="c"># shared test helpers and base classes</span></pre></div>
+
+<p>ไฟล์ <code>test/test_helper.rb</code> จะถูก require ไว้ที่บรรทัดแรกของทุกไฟล์ test มันทำหน้าที่ตั้งค่า <code>RAILS_ENV=test</code> โหลดแอป เปิดใช้งาน fixtures และตั้งค่าการรันแบบ parallel:</p>
+<div class="code" data-label="ruby · test/test_helper.rb"><pre>ENV["RAILS_ENV"] ||= "test"
+require_relative "../config/environment"
+require "rails/test_help"
+
+module ActiveSupport
+  class TestCase
+    <span class="c"># Run tests in parallel with specified workers</span>
+    parallelize(workers: :number_of_processors)
+
+    <span class="c"># Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.</span>
+    fixtures :all
+  end
+end</pre></div>
+
+<h2 class="h-how">รัน test ครั้งแรก</h2>
+<p>สมมติว่าเราสร้าง model <code>User</code> ที่มี <code>first_name</code>, <code>last_name</code> และ <code>email</code> ตัว Rails จะสร้าง <code>test/models/user_test.rb</code> มาให้ด้วย เนื่องจาก environment ของ test ใช้ฐานข้อมูลแยกต่างหาก (ตั้งค่าไว้ใน <code>config/database.yml</code>) จึงต้องแน่ใจว่ารัน migration แล้วก่อนเริ่มรัน test ครั้งแรก</p>
+
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails g model User first_name:text last_name:text email:text:index", "o": "      invoke  active_record\n      create    db/migrate/20260115100000_create_users.rb\n      create    app/models/user.rb\n      invoke    test_unit\n      create      test/models/user_test.rb\n      create      test/fixtures/users.yml", "n": "ตัว model generator จะสร้างทั้งไฟล์ model และไฟล์ <code>test/models/user_test.rb</code> คู่กันให้เลย"},
+  {"c": "bin/rails test", "o": "Migrations are pending. To resolve this issue, run:\n\n        bin/rails db:migrate RAILS_ENV=test\n\nYou have 1 pending migration:\n\n20260115100000_create_users.rb", "n": "development กับ test ใช้ฐานข้อมูลคนละตัว ถ้ายังมี migration ค้างอยู่จะรัน test ไม่ผ่าน"},
+  {"c": "bin/rails db:migrate RAILS_ENV=test", "o": "== 20260115100000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0042s\n== 20260115100000 CreateUsers: migrated (0.0043s) =============================", "n": "รัน migration ลงในฐานข้อมูลของ test"},
+  {"c": "bin/rails test", "o": "Run options: --seed 9179\n\n# Running:\n\n\n\nFinished in 0.256461s, 0.0000 runs/s, 0.0000 assertions/s.\n0 runs, 0 assertions, 0 failures, 0 errors, 0 skips", "n": "ได้ 0 ทั้งหมด เพราะไฟล์ที่ generator สร้างมามีแค่ตัวอย่าง test ที่คอมเมนต์ไว้"}
+]</script></div>
+
+<div class="note"><b>หมายเหตุสำหรับ Rails 8:</b> ใน Rails 8 การรัน <code>bin/rails db:migrate</code> ใน development จะอัปเดต <code>db/schema.rb</code> ให้อัตโนมัติ และ <code>bin/rails test</code> จะเรียก <code>ActiveRecord::Migration.maintain_test_schema!</code> เพื่อโหลด schema เข้าฐานข้อมูล test ให้เอง แต่ถ้าคุณยังไม่ได้ migrate ฝั่ง development ก็จะยังเห็นข้อความแจ้ง pending migration แบบด้านบนอยู่</div>
+
+<h2 class="h-how">ActiveSupport::TestCase และ assertions</h2>
+<p>ทุก model test หรือ unit test จะสืบทอดจาก <code>ActiveSupport::TestCase</code> และประกาศเคสด้วย <code>test "description" do ... end</code> ข้างในแต่ละ test เราจะเขียน <b>assertion</b> อย่างน้อยหนึ่งข้อ ซึ่งเป็นเงื่อนไขที่ต้องเป็นจริงเพื่อให้ test ผ่าน</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+end</pre></div>
+
+<p>Minitest มีชุด assertion ขนาดกะทัดรัดที่ครอบคลุมการใช้งานแทบทั้งหมด:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>assertion</th><th>ผ่านเมื่อ</th></tr></thead>
+  <tbody>
+    <tr><td><code>assert expr, msg</code></td><td><code>expr</code> เป็น truthy (ค่าอะไรก็ได้ที่ไม่ใช่ <code>false</code> หรือ <code>nil</code>)</td></tr>
+    <tr><td><code>assert_not expr, msg</code></td><td><code>expr</code> เป็น falsy (<code>false</code> หรือ <code>nil</code>) — อ่านง่ายกว่า <code>assert !expr</code></td></tr>
+    <tr><td><code>assert_equal expected, actual</code></td><td><code>expected == actual</code> (เอาค่าที่คาดหวังไว้ตัวแรก เพื่อให้ diff ตอนพังอ่านเข้าใจง่าย)</td></tr>
+    <tr><td><code>assert_nil expr</code></td><td><code>expr</code> เป็น <code>nil</code></td></tr>
+    <tr><td><code>assert_includes collection, item</code></td><td><code>collection.include?(item)</code></td></tr>
+    <tr><td><code>assert_raises(ErrorClass) { ... }</code></td><td>โค้ดในบล็อก raise error ชนิด <code>ErrorClass</code></td></tr>
+    <tr><td><code>assert_difference "User.count", 1 do ... end</code></td><td>ค่าของนิพจน์เปลี่ยนไป <code>1</code> หลังรันบล็อก (ใช้ <code>assert_no_difference</code> เมื่อต้องการให้เปลี่ยน <code>0</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">รันทีละไฟล์ ทีละบรรทัด และวิธีอ่านผลเมื่อพัง</h2>
+<p>การรัน <code>bin/rails test</code> จะรัน test ทั้งหมดใน <code>test/</code> แต่ตอนกำลังพัฒนา model ตัวเดียว คุณสามารถส่ง path ของไฟล์, <code>file:line</code> หรือตัวกรองชื่อด้วย <code>-n</code> เพื่อรับผลลัพธ์ได้ในไม่ถึงวินาที:</p>
+
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails test test/models/user_test.rb", "o": "Run options: --seed 50151\n\n# Running:\n\nF\n\nFailure:\nUserTest#test_email_must_not_be_blank [test/models/user_test.rb:6]:\nuser.email must not be blank\n\nbin/rails test test/models/user_test.rb:4\n\nFinished in 0.233497s, 4.2827 runs/s, 4.2827 assertions/s.\n1 runs, 1 assertions, 1 failures, 0 errors, 0 skips", "n": "<code>F</code> หมายถึง failure ตัว Minitest จะบอกบรรทัดที่พัง (<code>:6</code>) พร้อมคำสั่งสำหรับรันซ้ำเฉพาะเคสนั้น (<code>:4</code>)"},
+  {"c": "bin/rails test test/models/user_test.rb:4", "o": "Run options: --seed 18422\n\n# Running:\n\n.\n\nFinished in 0.203308s, 4.9186 runs/s, 4.9186 assertions/s.\n1 runs, 1 assertions, 0 failures, 0 errors, 0 skips", "n": "พอเพิ่ม <code>validates :email, presence: true</code> แล้ว จุด (<code>.</code>) แปลว่า test ผ่านเรียบร้อย"}
+]</script></div>
+
+<p>เวลาอ่านผลลัพธ์ของ Minitest จะมีสัญลักษณ์ 4 ตัวที่บอกว่าเกิดอะไรขึ้นกับแต่ละ test:</p>
+<ul>
+  <li><code>.</code> — ผ่าน (passed)</li>
+  <li><code>F</code> — <b>Failure</b>: assertion คืนค่าเป็น false (โค้ดทำงานไม่ตรงกับที่คาดหวัง)</li>
+  <li><code>E</code> — <b>Error</b>: เกิด exception ที่ไม่ได้ดักไว้ (เช่น syntax error, <code>NoMethodError</code> หรือไม่มีคอลัมน์นั้น)</li>
+  <li><code>S</code> — <b>Skip</b>: เคสนั้นเรียก <code>skip</code> จึงถูกข้ามไป</li>
+</ul>
+<p>สังเกตเลข <code>--seed</code> ด้านบนด้วย: Minitest จะสุ่มลำดับการรัน test ทุกครั้งเพื่อช่วยจับ dependency ที่ซ่อนอยู่ระหว่าง test ถ้าเจอเคสที่พังเฉพาะบางลำดับ ให้รันซ้ำด้วย <code>bin/rails test --seed 50151</code> เพื่อจำลองปัญหาเดิมได้เลย</p>
+
+<p>บทต่อไป: เอาลูปนี้ไปลองสร้างฟีเจอร์แบบเขียน test ก่อนใน <a href="r133-tdd.html">Test-driven development</a> หรือข้ามไปดู <a href="r138-parallel-tests.html">การรัน test และทำ parallel</a> สำหรับงาน CI และ parallel workers</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p><code>F</code> กับ <code>E</code> ในผลลัพธ์ของ Minitest ต่างกันอย่างไร?</p>
+  <div class="opts">
+    <button type="button"><code>F</code> คือ test ที่รันเร็ว ส่วน <code>E</code> คือ test ที่รันช้า</button>
+    <button type="button"><code>F</code> คือ fixture error ส่วน <code>E</code> คือ endpoint error</button>
+    <button type="button"><code>F</code> คือ assertion ไม่ผ่าน ส่วน <code>E</code> คือเกิด exception ที่ไม่ได้ดักไว้</button>
+    <button type="button">ความหมายเหมือนกัน</button>
+  </div>
+  <p class="explain">Failure (<code>F</code>) เกิดเมื่อ <code>assert_*</code> คืนค่าเป็น false ส่วน Error (<code>E</code>) เกิดเมื่อ Ruby โยน exception ที่ test ไม่ได้คาดคิดออกมา</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ถ้าอยากรันเฉพาะ test ที่อยู่บรรทัด 18 ของไฟล์ <code>test/models/user_test.rb</code> ต้องใช้คำสั่งไหน?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails test test/models/user_test.rb:18</code></button>
+    <button type="button"><code>bin/rails test --line 18 test/models/user_test.rb</code></button>
+    <button type="button"><code>bin/rails test user_test#18</code></button>
+    <button type="button">รันไม่ได้ ต้องรันทั้งไฟล์เท่านั้น</button>
+  </div>
+  <p class="explain">การต่อท้าย <code>:LINE</code> หลัง path ของไฟล์จะรันเฉพาะ test ที่บรรทัดนั้น ซึ่ง Minitest เองก็พิมพ์คำสั่งนี้มาให้ทุกครั้งที่ test พัง</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>ทำไม <code>assert_equal expected, actual</code> ถึงต้องใส่ค่าที่คาดหวัง (expected) ไว้ตัวแรก?</p>
+  <div class="opts">
+    <button type="button">ถ้าสลับที่ Ruby จะแจ้ง syntax error</button>
+    <button type="button">Minitest จะพิมพ์ข้อความ "Expected X, actual Y" เวลาพัง</button>
+    <button type="button">มันประเมินผลแค่ argument ตัวแรกเท่านั้น</button>
+  </div>
+  <p class="explain">ถึงจะสลับตำแหน่งกันมันก็ยังเทียบด้วย <code>==</code> ได้เหมือนเดิม แต่ข้อความแจ้งพังจะกลับด้าน ("Expected actual, actual expected") ซึ่งชวนงงเวลาดีบัก</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r132-test-basics"> ทำเครื่องหมายว่าอ่านบท r132 แล้ว</label><div class="pager"><a href="r131-storage-config.html">◀ r131 การตั้งค่า Storage Service</a><a href="r133-tdd.html">r133 การพัฒนาแบบ Test-Driven (TDD) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

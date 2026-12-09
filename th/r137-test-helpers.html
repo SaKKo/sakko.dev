@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test helpers และการ sign in · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="API endpoint จริงมักต้องใช้ custom header, cookie หรือ signed token การมี test helper เล็กๆ จะช่วยให้ integration test ทุกตัวอ่านง่าย ในขณะที่ยังคงทดสอบ…">
+<meta name="keywords" content="test, helper, sign, in, stub, integration, test, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r137-test-helpers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r137-test-helpers.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r137-test-helpers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r137-test-helpers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Test helpers และการ sign in · Rails Guide | SaKKo">
+<meta property="og:description" content="API endpoint จริงมักต้องใช้ custom header, cookie หรือ signed token การมี test helper เล็กๆ จะช่วยให้ integration test ทุกตัวอ่านง่าย ในขณะที่ยังคงทดสอบ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r137-test-helpers.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Test helpers และการ sign in · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test helpers และการ sign in · Rails Guide | SaKKo">
+<meta name="twitter:description" content="API endpoint จริงมักต้องใช้ custom header, cookie หรือ signed token การมี test helper เล็กๆ จะช่วยให้ integration test ทุกตัวอ่านง่าย ในขณะที่ยังคงทดสอบ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Test helpers และการ sign in","name":"Test helpers และการ sign in · Rails Guide | SaKKo","description":"API endpoint จริงมักต้องใช้ custom header, cookie หรือ signed token การมี test helper เล็กๆ จะช่วยให้ integration test ทุกตัวอ่านง่าย ในขณะที่ยังคงทดสอบ…","url":"https://www.sakko.dev/th/r137-test-helpers.html","mainEntityOfPage":"https://www.sakko.dev/th/r137-test-helpers.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Test helpers และการ sign in","item":"https://www.sakko.dev/th/r137-test-helpers.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r137-test-helpers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r137-test-helpers/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r137-test-helpers.html" data-setlang="en">EN</a><a href="r137-test-helpers.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" aria-current="page" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r137-test-helpers</b></p>
+<h1>Test helpers และการ sign in</h1>
+<p class="lede">API endpoint จริงมักต้องใช้ custom header, cookie หรือ signed token การมี test helper เล็กๆ จะช่วยให้ <a href="r136-integration-tests.html">integration test</a> ทุกตัวอ่านง่าย ในขณะที่ยังคงทดสอบ authentication และ permission check จริงของเราอยู่ครบ</p>
+<div class="tldr">ใส่ค่า default ของ request ที่ใช้ร่วมกันไว้ใน base class อย่าง <code>AdminIntegrationTest</code> และ stub เฉพาะขั้นตอนการดึง token/cookie เพื่อให้ <code>set_current_user</code> และ <code>check_permissions</code> ยังคงทำงานจริง</div>
+
+<h2 class="h-style">AdminIntegrationTest</h2>
+<p>Admin write endpoint ต้องมี header <code>X-Requested-With</code> เพื่อป้องกัน <a href="07-csrf.html">CSRF</a> การต้องใส่ header นี้ซ้ำในทุก test ทำให้โค้ดรก เราจึงสร้าง subclass ของ <code>ActionDispatch::IntegrationTest</code> ไว้ที่ <code>test/support/admin_integration_test.rb</code> แล้ว require จาก <code>test/test_helper.rb</code></p>
+<div class="code" data-label="ruby · test/support/admin_integration_test.rb"><pre>class AdminIntegrationTest &lt; ActionDispatch::IntegrationTest
+  DEFAULT_CUSTOM_HEADER = "XMLHttpRequest"
+
+  <span class="c"># every write request gets X-Requested-With automatically...</span>
+  [:post, :put, :patch, :delete].each do |method_name|
+    define_method(method_name) do |url, **args|
+      args[:headers] ||= {}
+      unless args.delete(:skip_custom_header)          <span class="c"># ...unless a test opts out</span>
+        args[:headers]["X-Requested-With"] ||= DEFAULT_CUSTOM_HEADER
+      end
+      super(url, **args)
+    end
+  end
+end
+
+<span class="c"># negative test:</span>
+post api_v1_admin_client_applications_url, params: { ... }, skip_custom_header: true
+assert_response :forbidden</pre></div>
+<p>Admin controller test ทุกไฟล์จะสืบทอดจาก <code>AdminIntegrationTest</code> แทน <code>ActionDispatch::IntegrationTest</code> ทำให้ write test ปกติสะอาดตา ส่วน negative test ก็ยังทดสอบ guard นี้ได้ด้วยการส่ง <code>skip_custom_header: true</code></p>
+
+<h2 class="h-how">การ sign in โดยไม่ต้องพึ่ง login backend จริง</h2>
+<p>Admin test ส่วนใหญ่ไม่ได้ต้องการทดสอบ login endpoint เอง แค่ต้องการ admin user ที่ sign in แล้วเท่านั้น แทนที่จะเรียก external identity provider หรือยิง <code>POST /sessions</code> ในทุก test เราใช้ helper ที่ stub เฉพาะการดึง cookie และ JWT</p>
+<div class="code" data-label="ruby · test/support/admin_integration_test.rb"><pre>def sign_in_as_admin(user)
+  Api::AppController.define_method(:fetch_cookies) { |_type| "mock_jwt_token" }   <span class="c"># any cookie</span>
+  User.stub :find_by_jwt, user do                                                 <span class="c"># resolves to this user</span>
+    user.stub :is_admin?, true do
+      user.stub :jwt, "refreshed_mock_jwt_token" do
+        yield
+      end
+    end
+  end
+ensure
+  Api::AppController.remove_method(:fetch_cookies) if Api::AppController.instance_methods(false).include?(:fetch_cookies)
+end</pre></div>
+<p><code>stub</code> ของ Minitest จะแทนที่ method เฉพาะภายใน block และคืนค่า method เดิมทันทีที่ออกจาก block เพราะเรา stub แค่ตรงขอบนอก (<code>fetch_cookies</code> และ <code>User.find_by_jwt</code>) ทำให้ <a href="r093-auth-chain.html">before_action chain</a> จริงอย่าง <code>set_current_user</code> และ <code>check_permissions</code> ใน controller ยังคงทำงานจริงทุก request</p>
+
+<div class="anim" data-actors="Test|AdminIntegrationTest|AppController|User" data-title="สิ่งที่ทำงานภายใน sign_in_as_admin(@admin_user)"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "post roles_url", "c": "test ของคุณส่ง write request ภายใน block ของ <code>sign_in_as_admin</code>"},
+ {"n": 1, "l": "+ X-Requested-With", "k": "k", "c": "<code>AdminIntegrationTest</code> แทรก custom header ให้อัตโนมัติ เว้นแต่จะส่ง <code>skip_custom_header: true</code>"},
+ {"f": 1, "t": 2, "l": "POST /api/v1/admin/.../roles", "c": "request วิ่งเข้า router และ filter chain จริงของ controller"},
+ {"f": 2, "t": 3, "l": "User.find_by_jwt(token)", "c": "<code>set_current_user</code> อ่าน cookie ที่ stub ไว้แล้วเรียก <code>User.find_by_jwt</code>"},
+ {"f": 3, "t": 2, "l": "คืนค่า @admin_user", "k": "k", "c": "<code>stub</code> ของ Minitest คืนค่า fixture user โดยไม่ต้องเรียก external login service"},
+ {"n": 2, "l": "check_permissions ทำงานจริง", "k": "k", "c": "logic ตรวจสอบสิทธิ์จริงยังคงทำงาน ทำให้ test กรณีไม่มีสิทธิ์จับ bug จริงได้"},
+ {"f": 2, "t": 0, "l": "201 Created", "k": "k", "c": "test ได้รับ HTTP status และ JSON response จริงกลับมา"}
+]</script></div>
+
+<div class="warn">ทำความสะอาด method ที่นิยามชั่วคราวไว้ใน <code>ensure</code> block เสมอ (เช่น <code>remove_method(:fetch_cookies)</code> ด้านบน) มิฉะนั้นถ้า test พัง mock อาจรั่วไปกระทบ test ถัดไปใน worker เดียวกันได้</div>
+
+<h2 class="h-style">Client API tests</h2>
+<p>Client endpoint แบบ machine-to-machine ไม่ได้ใช้ admin cookie แต่ยืนยันตัวตนด้วย app key และ <a href="r104-jwt-explained.html">signed JWT</a> ใน request header เราสร้าง header เหล่านี้ครั้งเดียวใน <code>setup</code> แล้วละเว้นไว้ตอนเขียน test กรณีไม่ได้ยืนยันตัวตน:</p>
+<div class="code" data-label="ruby · test/controllers/api/v1/client/roles_controller_test.rb"><pre>setup do
+  @client_application = client_applications(:one)
+  @headers = {
+    "X-App-Key" =&gt; @client_application.app_key,
+    "X-App-Secret" =&gt; JWT.encode({ sub: @client_application.app_key }, @client_application.api_secret, "HS256"),
+  }
+end
+
+test "GET #index returns unauthorized when authentication headers are missing" do
+  get api_v1_client_roles_url
+  assert_response :unauthorized
+end</pre></div>
+<p>สำหรับ request ที่ยืนยันตัวตนแล้ว ให้ส่ง <code>headers: @headers</code> ไปกับ <code>get</code> หรือ <code>post</code> เนื่องจาก token ถูก sign ด้วย <code>api_secret</code> จริงของ fixture ทำให้ <a href="r108-authenticate-requests.html">การตรวจสอบ token</a> ของ controller ทำงานแบบ end-to-end โดยไม่ต้อง stub อะไรเลย</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>เมื่อใช้ <code>AdminIntegrationTest</code> จะทดสอบอย่างไรว่า POST ที่ไม่มี <code>X-Requested-With</code> ถูกปฏิเสธ?</p><div class="opts"><button type="button">ส่ง <code>headers: {}</code></button><button type="button">ส่ง <code>skip_custom_header: true</code></button><button type="button">ใช้ <code>get</code> แทน</button><button type="button">ทดสอบไม่ได้</button></div><p class="explain"><code>post</code> ที่ override ไว้จะเพิ่ม header ให้อัตโนมัติ เว้นแต่เราจะ opt out ด้วย <code>skip_custom_header: true</code></p></div>
+<div class="quiz" data-a="2"><p>ทำไม <code>sign_in_as_admin</code> ถึง stub <code>User.find_by_jwt</code> แทนที่จะข้าม <code>before_action :set_current_user</code>?</p><div class="opts"><button type="button">Minitest ข้าม controller callback ไม่ได้</button><button type="button">การ stub <code>User</code> เร็วกว่าการข้าม callback</button><button type="button">เพื่อให้ filter <code>set_current_user</code> และ <code>check_permissions</code> ยังคงทำงานจริง และได้ทดสอบ logic การตรวจสิทธิ์จริง</button><button type="button"><code>skip_before_action</code> ใช้ได้เฉพาะใน development</button></div><p class="explain">การ stub เฉพาะการดึง token/cookie จากภายนอกทำให้การตรวจสอบ authentication และ permission จริงของ controller ยังอยู่ในเส้นทางที่ถูกทดสอบ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r137-test-helpers"> ทำเครื่องหมายว่าอ่านบท r137 แล้ว</label><div class="pager"><a href="r136-integration-tests.html">◀ r136 Integration Tests สำหรับ Endpoints</a><a href="r138-parallel-tests.html">r138 การรัน test และการรันแบบ parallel ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

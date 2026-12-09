@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เจาะลึก create_table · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="บล็อก create_table ในงานจริงทำมากกว่าแค่ระบุชื่อ column — มันกำหนดชนิด primary key, foreign key, ค่า default, nullability, timestamps และ check constraint…">
+<meta name="keywords" content="create_table, references, foreign_key, uuid, timestamps, default, null, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r046-create-table-details.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r046-create-table-details.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r046-create-table-details.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r046-create-table-details.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เจาะลึก create_table · Rails Guide | SaKKo">
+<meta property="og:description" content="บล็อก create_table ในงานจริงทำมากกว่าแค่ระบุชื่อ column — มันกำหนดชนิด primary key, foreign key, ค่า default, nullability, timestamps และ check constraint…">
+<meta property="og:url" content="https://www.sakko.dev/th/r046-create-table-details.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เจาะลึก create_table · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เจาะลึก create_table · Rails Guide | SaKKo">
+<meta name="twitter:description" content="บล็อก create_table ในงานจริงทำมากกว่าแค่ระบุชื่อ column — มันกำหนดชนิด primary key, foreign key, ค่า default, nullability, timestamps และ check constraint…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เจาะลึก create_table","name":"เจาะลึก create_table · Rails Guide | SaKKo","description":"บล็อก create_table ในงานจริงทำมากกว่าแค่ระบุชื่อ column — มันกำหนดชนิด primary key, foreign key, ค่า default, nullability, timestamps และ check constraint…","url":"https://www.sakko.dev/th/r046-create-table-details.html","mainEntityOfPage":"https://www.sakko.dev/th/r046-create-table-details.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เจาะลึก create_table","item":"https://www.sakko.dev/th/r046-create-table-details.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r046-create-table-details">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r046-create-table-details/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r046-create-table-details.html" data-setlang="en">EN</a><a href="r046-create-table-details.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" aria-current="page" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r046-create-table-details</b></p>
+<h1>เจาะลึก create_table</h1>
+<p class="lede">บล็อก <code>create_table</code> ในงานจริงทำมากกว่าแค่ระบุชื่อ column — มันกำหนดชนิด primary key, foreign key, ค่า default, nullability, timestamps และ check constraint ระดับ database เพื่อกันไม่ให้ข้อมูลเสียหลุดเข้ามาได้</p>
+<div class="tldr">ใช้ <code>create_table</code> เพื่อบังคับความถูกต้องของข้อมูลตั้งแต่ชั้น database: <code>id: :uuid</code>, <code>t.references ... foreign_key: true</code>, <code>null: false</code>, ค่า <code>default:</code> ที่เหมาะสม, <code>t.timestamps</code> และ <code>t.check_constraint</code></div>
+
+<h2 class="h-style">ตัวอย่าง create_table migration ในงานจริง</h2>
+<p>นี่คือหน้าตาของ table migration จริงใน codebase PostgreSQL API ของเรา:</p>
+
+<div class="code" data-label="ruby · db/migrate/20261101090100_create_roles.rb"><pre>class CreateRoles &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :roles, id: :uuid do |t|           <span class="c"># uuidv7() default from our initializer</span>
+      t.references :client_application, null: false, foreign_key: true, type: :uuid
+      t.text :name, null: false
+      t.text :description, default: ""
+      t.text :permissions, array: true, default: [], null: false
+      t.text :status, default: "active", null: false
+      t.datetime :deleted_at                         <span class="c"># required by SoftDeletable</span>
+
+      t.timestamps                                   <span class="c"># created_at, updated_at</span>
+
+      t.check_constraint "status IN ('active', 'inactive')", name: "roles_status_check"
+    end
+    add_index :roles, :status
+    add_index :roles, :deleted_at
+  end
+end</pre></div>
+
+<div class="rs">ทุกตารางควรมี <code>id: :uuid</code>, <code>deleted_at</code> พร้อม index และ <code>t.timestamps</code> ส่วน column ที่จำเป็นต้องมีค่าให้ใส่ <code>null: false</code> และ column แบบ boolean, array หรือ status ควรมี <code>default</code> เพื่อให้ database ปฏิเสธข้อมูลเสียได้แม้ model validation จะถูกข้ามไป</div>
+
+<h2 class="h-how">อธิบายทีละบรรทัด</h2>
+<div class="demo"><header><b>สำรวจ create_table</b><span>คลิกแต่ละตัวเลือกเพื่อดูว่ามันทำอะไร</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "id: :uuid", "dir": false, "d": "ใช้ UUID เป็น primary key แทน <code>bigint</code> แบบ auto-increment เมื่อใช้คู่กับการตั้งค่า generator ตอน boot (ดู <a href=\"r014-boot-conventions.html\">Boot-time conventions</a>) Postgres จะสร้าง ID แบบ <code>uuidv7()</code> ที่เรียงตามเวลาให้โดยอัตโนมัติ"},
+ {"k": "t.references :client_application, null: false, foreign_key: true, type: :uuid", "dir": false, "d": "เพิ่ม column <code>client_application_id</code> สร้าง index ให้ และเพิ่ม database foreign key ชี้ไปที่ <code>client_applications.id</code> <b>สำคัญ:</b> ต้องใส่ <code>type: :uuid</code> ทุกครั้งที่ตารางแม่ใช้ UUID primary key ไม่อย่างนั้น Postgres จะ error เพราะชนิดข้อมูลไม่ตรงกัน"},
+ {"k": "null: false & default:", "dir": false, "d": "<code>null: false</code> ห้ามค่า <code>NULL</code> ในระดับ database ส่วน <code>default:</code> จะเติมค่าเริ่มต้นให้เมื่อไม่ได้ระบุ (เช่น <code>default: \"active\"</code> หรือ <code>default: []</code> สำหรับ Postgres array)"},
+ {"k": "t.timestamps", "dir": false, "d": "เพิ่ม column <code>created_at</code> และ <code>updated_at</code> แบบ <code>datetime</code> ที่ห้ามเป็น null โดย ActiveRecord จะเติมและอัปเดตให้โดยอัตโนมัติ"},
+ {"k": "t.check_constraint", "dir": false, "d": "เพิ่ม SQL <code>CHECK</code> constraint ที่บังคับใช้ทุกครั้งที่มีการ insert และ update — แม้จะเป็น raw SQL หรือ <code>update_all</code> ที่ข้าม model validation ก็ตาม"}
+]</script></div></div></div>
+
+<h2 class="h-how">References และ foreign key</h2>
+<p>คำสั่ง <code>t.references :client_application, null: false, foreign_key: true, type: :uuid</code> ทำ 3 อย่างในบรรทัดเดียว:</p>
+<ol>
+<li>สร้าง column <code>client_application_id</code> (ให้ตรงกับชนิด <code>uuid</code> ของตารางแม่)</li>
+<li>สร้าง database index บน <code>client_application_id</code> เพื่อให้การค้นหาอย่าง <code>client_application.roles</code> ยังทำงานได้เร็ว (ดู <a href="r047-indexes.html">Index และ unique constraint</a>)</li>
+<li>เพิ่ม <b>foreign key constraint</b> เพื่อให้ database ปฏิเสธการ insert role ที่ชี้ไปยัง <code>client_application_id</code> ที่ไม่มีอยู่จริง และป้องกันการลบแถวแม่ที่ยังมีแถวลูกอ้างอิงอยู่</li>
+</ol>
+
+<div class="note">ถ้าไม่ใส่ <code>foreign_key: true</code> คำสั่ง <code>t.references</code> จะสร้างแค่ column กับ index เท่านั้น — database จะยอมรับ ID ที่ไม่มีตารางแม่ (orphan ID) ได้ ควรใส่ <code>foreign_key: true</code> เสมอเว้นแต่จะมีเหตุผลเฉพาะ</div>
+
+<h2 class="h-fix">Check constraint</h2>
+<p>Model validation ช่วยป้องกันการเขียนข้อมูลผ่าน Rails ปกติ แต่ <code>update_all</code>, <code>insert_all</code> หรือการยิง SQL โดยตรงจะข้าม validation ไป <b>check constraint</b> จึงนำกฎไปฝังไว้ใน database โดยตรง:</p>
+<div class="code" data-label="ruby · inside create_table or standalone"><pre><span class="c"># inside create_table</span>
+t.check_constraint "price &gt;= 0", name: "books_price_non_negative"
+t.check_constraint "status IN ('active', 'inactive')", name: "roles_status_check"
+
+<span class="c"># or added to an existing table later</span>
+add_check_constraint :books, "price &gt;= 0", name: "books_price_non_negative"</pre></div>
+<p>ควรระบุ <code>name:</code> อย่างชัดเจนเสมอ เพื่อให้ข้อความ error และการ rollback ชัดเจนและคาดเดาได้</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>เมื่อ <code>client_applications</code> ใช้ <code>id: :uuid</code> จะเกิดอะไรขึ้นถ้าเราเขียน <code>t.references :client_application, foreign_key: true</code> โดยไม่ใส่ <code>type: :uuid</code>?</p><div class="opts"><button type="button">Rails จะแปลง <code>client_applications.id</code> เป็น <code>bigint</code> ให้อัตโนมัติ</button><button type="button">ไม่มีอะไรเกิดขึ้น — foreign key ไม่สนชนิดของ column</button><button type="button">Migration จะพังเพราะ <code>bigint</code> ไม่สามารถอ้างอิง <code>uuid</code> primary key ได้</button><button type="button">มันจะข้ามการสร้าง index</button></div><p class="explain">หากไม่ได้ตั้งค่า generator default ไว้ทั้งโปรเจกต์ <code>t.references</code> จะใช้ <code>bigint</code> เป็นค่าเริ่มต้น ซึ่งชนิดของ foreign key ต้องตรงกับ primary key ที่อ้างอิง (<code>type: :uuid</code>)</p></div>
+<div class="quiz" data-a="0"><p><code>foreign_key: true</code> บน <code>t.references</code> รับประกันอะไร?</p><div class="opts"><button type="button">Database จะปฏิเสธแถวที่มี foreign key ไม่ตรงกับแถวแม่ที่มีอยู่จริง</button><button type="button">Column นั้นจะกลายเป็น unique โดยอัตโนมัติ</button><button type="button">Rails จะลบแถวแม่เมื่อแถวลูกถูกลบ</button><button type="button">Column นั้นจะถูกเข้ารหัสใน disk</button></div><p class="explain">Foreign key constraint บังคับความสมบูรณ์ของการอ้างอิง (referential integrity) ในตัว database เอง ช่วยป้องกันข้อมูลกำพร้า (orphan record)</p></div>
+<div class="quiz" data-a="1"><p>ทำไมต้องเพิ่ม <code>t.check_constraint</code> ทั้งที่มี model validation อยู่แล้ว?</p><div class="opts"><button type="button">Model validation ไม่ทำงานใน Rails 8</button><button type="button">Check constraint ยังคงทำงานแม้ model validation จะถูกข้าม (เช่น <code>update_all</code> หรือ raw SQL)</button><button type="button">Check constraint ทำให้ <code>SELECT</code> เร็วขึ้นเหมือน index</button><button type="button">Check constraint สร้าง API error JSON ให้อัตโนมัติ</button></div><p class="explain">Constraint ระดับ database คือตาข่ายนิรภัยชั้นสุดท้าย — ไม่มีอะไรเขียนข้อมูลผิดกฎผ่านมันไปได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r046-create-table-details"> ทำเครื่องหมายว่าอ่านบท r046 แล้ว</label><div class="pager"><a href="r045-migrate-rollback.html">◀ r045 Migrate, rollback และ reset</a><a href="r047-indexes.html">r047 Index และ unique constraint ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

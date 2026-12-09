@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แอปที่มีระบบยืนยันตัวตนทุกตัวต้องมี endpoint &quot;ฉันคือใคร?&quot; เพื่อให้ client ดึงและอัปเดตข้อมูลโปรไฟล์ของ user ที่ sign in อยู่ได้ กฎเหล็กนั้นเรียบง่ายมาก:…">
+<meta name="keywords" content="profile, me, current_user, show, update, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r109-profile-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r109-profile-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r109-profile-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r109-profile-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Profile API · Rails Guide | SaKKo">
+<meta property="og:description" content="แอปที่มีระบบยืนยันตัวตนทุกตัวต้องมี endpoint &quot;ฉันคือใคร?&quot; เพื่อให้ client ดึงและอัปเดตข้อมูลโปรไฟล์ของ user ที่ sign in อยู่ได้ กฎเหล็กนั้นเรียบง่ายมาก:…">
+<meta property="og:url" content="https://www.sakko.dev/th/r109-profile-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Profile API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Profile API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แอปที่มีระบบยืนยันตัวตนทุกตัวต้องมี endpoint &quot;ฉันคือใคร?&quot; เพื่อให้ client ดึงและอัปเดตข้อมูลโปรไฟล์ของ user ที่ sign in อยู่ได้ กฎเหล็กนั้นเรียบง่ายมาก:…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Profile API","name":"Profile API · Rails Guide | SaKKo","description":"แอปที่มีระบบยืนยันตัวตนทุกตัวต้องมี endpoint \"ฉันคือใคร?\" เพื่อให้ client ดึงและอัปเดตข้อมูลโปรไฟล์ของ user ที่ sign in อยู่ได้ กฎเหล็กนั้นเรียบง่ายมาก:…","url":"https://www.sakko.dev/th/r109-profile-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r109-profile-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Profile API","item":"https://www.sakko.dev/th/r109-profile-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r109-profile-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r109-profile-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r109-profile-api.html" data-setlang="en">EN</a><a href="r109-profile-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" aria-current="page" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r109-profile-api</b></p>
+<h1>Profile API</h1>
+<p class="lede">แอปที่มีระบบยืนยันตัวตนทุกตัวต้องมี endpoint "ฉันคือใคร?" เพื่อให้ client ดึงและอัปเดตข้อมูลโปรไฟล์ของ user ที่ sign in อยู่ได้ กฎเหล็กนั้นเรียบง่ายมาก: ระบุตัวตนของ user จาก token ที่ผ่านการตรวจสอบแล้วเสมอ ห้ามใช้ ID ที่ส่งมาจาก request เด็ดขาด</p>
+<div class="tldr">เปิด endpoint <code>GET /me</code> และ <code>PATCH /me</code> โดยอ้างอิงจาก <code>current_user</code> ที่ได้จาก JWT ห้ามรับ <code>user_id</code> จาก URL หรือ body สำหรับ "โปรไฟล์ของฉัน" และอนุญาตเฉพาะคอลัมน์ที่แก้ไขได้อย่างปลอดภัยด้วย <code>params.expect</code></div>
+
+<h2 class="h-how">Routes และ ProfilesController</h2>
+<p>ในบท <a href="r107-sign-in-api.html">sign in</a> เราได้ผูก route <code>GET /me</code> และ <code>PATCH /me</code> ไปยัง <code>ProfilesController</code> และเนื่องจาก <code>ApplicationController</code> รัน <code>before_action :authenticate!</code> ให้อยู่แล้ว (จาก<a href="r108-authenticate-requests.html">บทก่อนหน้า</a>) จึงมั่นใจได้ว่า <code>current_user</code> ถูกตั้งค่าไว้เรียบร้อยก่อนที่ทั้งสอง action จะทำงาน:</p>
+<div class="code" data-label="ruby · app/controllers/profiles_controller.rb"><pre>class ProfilesController &lt; ApplicationController
+  def show
+    render json: { user: profile_json(current_user) }
+  end
+
+  def update
+    if current_user.update(profile_params)
+      render json: { user: profile_json(current_user) }
+    else
+      render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def profile_params
+    params.expect(user: [:first_name, :last_name])
+  end
+
+  def profile_json(user)
+    {
+      id: user.id,
+      email: user.email,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      created_at: user.created_at
+    }
+  end
+end</pre></div>
+<p>สังเกต 2 จุดสำคัญ:</p>
+<ul>
+  <li><b>กำหนดโครงสร้าง JSON ให้ชัดเจน</b> — <code>profile_json</code> เลือกเฉพาะ field ที่ต้องการส่งออก ห้ามโยน <code>current_user.as_json</code> ดิบๆ โดยไม่มี allowlist เด็ดขาด ไม่อย่างนั้นอาจเผลอทำคอลัมน์ภายในอย่าง <code>password_digest</code> หรือ token รั่วไหลออกไปได้</li>
+  <li><b>จำกัด strong parameters ให้รัดกุม</b> — <code>profile_params</code> อนุญาตเฉพาะ <code>:first_name</code> และ <code>:last_name</code> ส่วน field ที่ละเอียดอ่อนอย่าง <code>:role</code>, <code>:admin</code> หรือ <code>:email</code> (ซึ่งต้องยืนยันตัวตนใหม่) จะถูกกันออกไว้</li>
+</ul>
+<div class="note">ในหนังสือวาง <code>def me</code> ไว้ใน <code>SessionsController</code> ที่ <code>GET /users/me</code> และ render <code>@current_user.as_json</code> (ซึ่งในภาพหน้าจอยังเผลอทำ <code>auth_token</code> รั่วออกมาด้วย!) การแยก profile endpoints ออกมาไว้ใน <code>ProfilesController</code> พร้อม JSON helper ที่ระบุ field ชัดเจนจึงทั้งสะอาดและปลอดภัยกว่า</div>
+
+<h2 class="h-danger">อย่าเชื่อ ID ที่ส่งมาจาก client สำหรับ "me"</h2>
+<p>ความผิดพลาดสุดคลาสสิกของมือใหม่คือการสร้าง <code>PATCH /users/:id</code> แล้วเขียนแบบนี้:</p>
+<div class="code" data-label="ruby · vulnerable to IDOR"><pre>def update
+  <span class="bad">user = User.find(params[:id])</span>
+  user.update!(profile_params)
+  render json: { user: profile_json(user) }
+end</pre></div>
+<p>user คนไหนก็ได้ที่ sign in อยู่สามารถเปลี่ยน <code>/users/42</code> เป็น <code>/users/1</code> แล้วแก้ไข account ของคนอื่นได้ทันที ช่องโหว่นี้เรียกว่า <b>IDOR</b> (Insecure Direct Object Reference หรือที่รู้จักกันอีกชื่อว่า Broken Object Level Authorization)</p>
+<p>การใช้ <code>GET /me</code> และ <code>PATCH /me</code> ร่วมกับ <code>current_user</code> ช่วยตัดปัญหานี้ออกไปตั้งแต่การออกแบบ เพราะไม่มี <code>params[:id]</code> เลย ตัว server อ่านตัวตนของ user จาก signed JWT ซึ่ง client ไม่สามารถปลอมแปลงได้</p>
+<div class="warn">อ่านเพิ่มเติมใน <a href="08-user-management.html">User Management</a> และ <a href="09-mass-assignment-and-authorization.html">Mass Assignment &amp; Authorization</a> ในแทร็ก security เพื่อเจาะลึกเรื่อง IDOR และการยกระดับสิทธิ์ผ่าน field ที่ไม่ได้รับอนุญาต</div>
+
+<h2 class="h-how">ลองยิง GET /me และ PATCH /me</h2>
+<p>ส่ง JWT ที่คุณได้จาก <code>POST /sessions</code> แนบไปใน <code>Authorization</code> header:</p>
+<div class="term" data-title="zsh — profile endpoints with curl" data-prompt="%"><script type="application/json">[
+ {"c": "TOKEN='eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTczOTAwMDAwMH0.abc123'", "o": "", "n": "เก็บ JWT ไว้ในตัวแปร shell เพื่อให้คำสั่งอ่านง่ายขึ้น"},
+ {"c": "curl -s http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\"", "o": "{\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"first_name\":\"Sakko\",\"last_name\":\"Sama\",\"created_at\":\"2026-01-10T08:59:37.130Z\"}}", "n": "<code>GET /me</code> คืนข้อมูลโปรไฟล์ของ user ที่ sign in อยู่"},
+ {"c": "curl -s -X PATCH http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\" -H 'Content-Type: application/json' -d '{\"user\":{\"first_name\":\"Tanasak\"}}'", "o": "{\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"first_name\":\"Tanasak\",\"last_name\":\"Sama\",\"created_at\":\"2026-01-10T08:59:37.130Z\"}}", "n": "<code>PATCH /me</code> อัปเดตเฉพาะ field ที่ได้รับอนุญาตบน <code>current_user</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไม <code>PATCH /me</code> ที่ใช้ <code>current_user</code> ถึงปลอดภัยกว่า <code>PATCH /users/:id</code> ที่ใช้ <code>User.find(params[:id])</code>?</p><div class="opts"><button type="button"><code>PATCH /me</code> พิมพ์สั้นกว่าใน curl</button><button type="button">Rails ไม่รองรับ <code>PATCH</code> บน <code>/users/:id</code></button><button type="button">user ID มาจาก signed JWT แทนที่จะมาจาก input ของ client ช่วยป้องกัน IDOR</button></div><p class="explain">เมื่อ server ระบุตัวตน user จาก token ที่ตรวจสอบแล้ว client จะไม่สามารถแก้ ID เพื่อแอบอ่านหรือแก้ไขโปรไฟล์ของคนอื่นได้</p></div>
+<div class="quiz" data-a="1"><p>client ส่ง <code>{"user": {"first_name": "Ada", "admin": true}}</code> มาที่ <code>PATCH /me</code> อะไรที่หยุดไม่ให้เขากลายเป็น admin?</p><div class="opts"><button type="button">JWT signature</button><button type="button">Strong parameters (<code>params.expect(user: [:first_name, :last_name])</code>) ที่ตัด <code>:admin</code> ทิ้ง</button><button type="button">ตัวกรอง <code>before_action :authenticate!</code></button></div><p class="explain">Authentication พิสูจน์แค่ว่า user คือใคร ส่วน strong parameters ช่วยป้องกัน mass assignment ของคอลัมน์ที่ละเอียดอ่อนอย่าง <code>admin</code> หรือ <code>role</code></p></div>
+<div class="quiz" data-a="0"><p>ทำไม <code>GET /me</code> ควรใช้ helper ที่ระบุ field ชัดเจนอย่าง <code>profile_json(current_user)</code> แทนที่จะใช้ <code>current_user.as_json</code> ดิบๆ?</p><div class="opts"><button type="button">เพื่อรับประกันว่าคอลัมน์ลับหรือคอลัมน์ภายในที่อาจเพิ่มเข้ามาในอนาคตจะไม่เผลอรั่วไหลออกไป</button><button type="button">เพราะ <code>as_json</code> ใช้ไม่ได้ใน Rails 8 API mode</button><button type="button">เพราะ <code>as_json</code> ไม่สามารถรวม timestamps เข้ามาได้</button></div><p class="explain">การทำ allowlist ของ field ใน response ช่วยปกป้องคุณแม้ในอนาคตจะมี migration เพิ่มคอลัมน์ที่ละเอียดอ่อนลงในตาราง <code>users</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r109-profile-api"> ทำเครื่องหมายว่าอ่านบท r109 แล้ว</label><div class="pager"><a href="r108-authenticate-requests.html">◀ r108 ยืนยันตัวตน request ด้วย token</a><a href="r110-sign-out-api.html">r110 Sign out และการยกเลิก token ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

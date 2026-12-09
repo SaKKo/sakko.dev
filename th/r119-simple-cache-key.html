@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การทำ Cache แบบง่ายด้วย Key · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="cache store ทุกตัวของ Rails — ไม่ว่าจะเป็น Solid Cache, Redis หรือ Memory Store — ใช้ API ชุดเล็กๆ เดียวกันหมดคือ read, write, delete และ fetch แค่เข้าใจ 4…">
+<meta name="keywords" content="rails.cache, fetch, write, read, expires_in, delete, key, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r119-simple-cache-key.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r119-simple-cache-key.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r119-simple-cache-key.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r119-simple-cache-key.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การทำ Cache แบบง่ายด้วย Key · Rails Guide | SaKKo">
+<meta property="og:description" content="cache store ทุกตัวของ Rails — ไม่ว่าจะเป็น Solid Cache, Redis หรือ Memory Store — ใช้ API ชุดเล็กๆ เดียวกันหมดคือ read, write, delete และ fetch แค่เข้าใจ 4…">
+<meta property="og:url" content="https://www.sakko.dev/th/r119-simple-cache-key.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การทำ Cache แบบง่ายด้วย Key · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การทำ Cache แบบง่ายด้วย Key · Rails Guide | SaKKo">
+<meta name="twitter:description" content="cache store ทุกตัวของ Rails — ไม่ว่าจะเป็น Solid Cache, Redis หรือ Memory Store — ใช้ API ชุดเล็กๆ เดียวกันหมดคือ read, write, delete และ fetch แค่เข้าใจ 4…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การทำ Cache แบบง่ายด้วย Key","name":"การทำ Cache แบบง่ายด้วย Key · Rails Guide | SaKKo","description":"cache store ทุกตัวของ Rails — ไม่ว่าจะเป็น Solid Cache, Redis หรือ Memory Store — ใช้ API ชุดเล็กๆ เดียวกันหมดคือ read, write, delete และ fetch แค่เข้าใจ 4…","url":"https://www.sakko.dev/th/r119-simple-cache-key.html","mainEntityOfPage":"https://www.sakko.dev/th/r119-simple-cache-key.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การทำ Cache แบบง่ายด้วย Key","item":"https://www.sakko.dev/th/r119-simple-cache-key.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r119-simple-cache-key">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r119-simple-cache-key/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r119-simple-cache-key.html" data-setlang="en">EN</a><a href="r119-simple-cache-key.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 15 · Caching:</span>
+<a href="r117-redis-install.html" title="การติดตั้ง Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="การตั้งค่า Rails Cache Store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" aria-current="page" title="การทำ Cache แบบง่ายด้วย Key">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="การ Cache Model และ Query">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP Caching: ETag และ Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r119-simple-cache-key</b></p>
+<h1>การทำ Cache แบบง่ายด้วย Key</h1>
+<p class="lede">cache store ทุกตัวของ Rails — ไม่ว่าจะเป็น Solid Cache, Redis หรือ Memory Store — ใช้ API ชุดเล็กๆ เดียวกันหมดคือ <code>read</code>, <code>write</code>, <code>delete</code> และ <code>fetch</code> แค่เข้าใจ 4 เมธอดนี้ คุณก็ cache อะไรก็ได้ใน Ruby แล้ว</p>
+<div class="tldr">ควรใช้ <code>Rails.cache.fetch(key, expires_in: ...) { ... }</code> แทนการเรียก <code>read</code>/<code>write</code> แยกกัน ตั้งชื่อ key ให้มี namespace และ version ชัดเจน กำหนด <code>expires_in</code> (และ <code>race_condition_ttl</code> สำหรับ key ที่ถูกเรียกถี่ๆ) และห้าม cache ความลับหรือข้อมูลเฉพาะผู้ใช้ภายใต้ key ที่ใช้ร่วมกันเด็ดขาด</div>
+
+<h2 class="h-how">read, write, delete และ fetch</h2>
+<p>เปิด <code>bin/rails console</code> (โดยเปิด cache ไว้แล้วจาก <a href="r118-configure-cache.html">r118</a>) แล้วลองเล่นคำสั่งพื้นฐานทั้ง 4 ตัวดูครับ:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil", "n": "Cache miss: ยังไม่มีข้อมูลเก็บไว้ใต้ key <code>\"abc\"</code>"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.write(\"abc\", \"hello, world\")", "o": "=> true"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> \"hello, world\""},
+  {"p": "myapp(dev)>", "c": "Rails.cache.delete(\"abc\")", "o": "=> true"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.fetch(\"greeting\", expires_in: 5.minutes) { \"computed once\" }", "o": "=> \"computed once\"", "n": "<code>fetch</code> จะลองอ่าน key ก่อน ถ้าไม่เจอจะรัน block แล้วเขียนผลลัพธ์ลง cache พร้อมคืนค่านั้นกลับมา"}
+]</script></div>
+
+<p>ในโค้ดจริง คุณจะใช้ <code>Rails.cache.fetch</code> เกือบ 95% ของเวลาทั้งหมด เพราะมันจัดการวงจร อ่าน-ไม่เจอ-คำนวณ-เขียน ให้ครบจบในคำสั่งเดียว:</p>
+
+<div class="code" data-label="ruby · app/services/exchange_rate_service.rb"><pre>def self.usd_to_thb
+  Rails.cache.fetch("exchange_rates/v1/USD_THB", expires_in: 15.minutes, race_condition_ttl: 10.seconds) do
+    RateApiClient.fetch_rate("USD", "THB")
+  end
+end</pre></div>
+
+<div class="warn">ห้ามเขียน <code>return</code> ภายใน block ของ <code>Rails.cache.fetch</code> เด็ดขาด! การใส่ <code>return</code> จะทำให้ Ruby ออกจากเมธอดที่ครอบอยู่ทันที ทำให้ข้ามขั้นตอนการเขียนลง cache ไปเลย ให้ใช้ implicit return ของ Ruby (expression สุดท้ายใน block) เสมอ</div>
+
+<h2 class="h-how">การตั้งเวลาหมดอายุและ race_condition_ttl</h2>
+<p><code>expires_in</code> ใช้กำหนดว่าข้อมูลใน cache จะอยู่ได้นานแค่ไหน — คุณสามารถส่ง ActiveSupport duration แบบไหนก็ได้ เช่น <code>30.seconds</code>, <code>5.minutes</code>, <code>1.hour</code> หรือ <code>1.week</code></p>
+<p>ทีนี้ลองนึกภาพ key ยอดฮิตที่หมดอายุตอน 12:00:00 พอดี แล้วมี 50 request ยิงเข้ามาในวินาทีเดียวกัน ถ้าไม่มีอะไรป้องกัน ทั้ง 50 request จะ cache miss พร้อมกันหมดแล้วพุ่งไปถล่มฐานข้อมูลหรือ API ภายนอกพร้อมกัน — อาการนี้เรียกว่า <b>cache stampede</b> (หรือ thundering herd)</p>
+<p>การเพิ่ม <code>race_condition_ttl: 10.seconds</code> แก้ปัญหานี้ได้อย่างสวยงาม: process แรกที่เจอว่า key หมดอายุจะต่ออายุ TTL ของค่าเดิมออกไปอีก 10 วินาทีระหว่างที่มันกำลังคำนวณค่าใหม่ ส่วนอีก 49 request ที่เหลือจะได้ค่าเดิมที่เก่ากว่านิดหน่อยกลับไปทันทีโดยไม่ต้องมารอคิวถล่มระบบ</p>
+
+<h2 class="h-style">การตั้งชื่อ cache key</h2>
+<p>การตั้งชื่อ key ที่ดีช่วยป้องกันไม่ให้ key ชนกันโดยไม่ตั้งใจ และทำให้ debug ง่ายขึ้นเยอะ:</p>
+<ul>
+  <li><b>ใส่ namespace ตาม domain:</b> ใช้ <code>"exchange_rates/v1/USD_THB"</code> แทนที่จะใช้แค่ <code>"rate"</code></li>
+  <li><b>ใส่ version ไว้ด้วย:</b> ถ้าคุณเปลี่ยนโครงสร้างของ hash ที่เก็บใน cache แค่ขยับ <code>v1</code> เป็น <code>v2</code> ข้อมูลเก่าก็จะถูกข้ามไปเองอัตโนมัติตอน deploy</li>
+  <li><b>ใส่ทุก parameter ที่มีผลต่อผลลัพธ์:</b> เช่น สกุลเงิน, ภาษา (locale), เลขหน้า หรือ <code>user.id</code> ถ้าเป็นข้อมูลเฉพาะผู้ใช้</li>
+</ul>
+<p>Rails ยังรับ key เป็น array แล้วเอามาต่อกันให้เองได้ด้วย เช่น <code>Rails.cache.fetch(["exchange_rates", "v1", from, to])</code></p>
+
+<h2 class="h-danger">อะไรควร cache — และอะไรห้าม cache</h2>
+<p>ไม่ใช่ทุกอย่างที่ควรเอาไปใส่ใน cache ลองจัดหมวดหมู่รายการต่อไปนี้เพื่อทดสอบเซนส์ของคุณดูครับ:</p>
+
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "yes", "label": "ควร cache"},
+    {"id": "no", "label": "ห้าม cache"}
+  ],
+  "items": [
+    {"t": "อัตราแลกเปลี่ยนรายวันจาก API ภายนอก", "a": "yes", "why": "เป็น external I/O ที่ช้าและไม่ได้เปลี่ยนบ่อย — เหมาะมากกับ TTL 15 นาที"},
+    {"t": "รหัสผ่านของผู้ใช้หรือ API secret token", "a": "no", "why": "ความลับไม่ควรอยู่ใน cache store ที่ใช้ร่วมกัน ควรเก็บแบบ hash/encrypt ไว้ในฐานข้อมูล"},
+    {"t": "ยอดเงินในบัญชีแบบเรียลไทม์ก่อนโอนเงิน", "a": "no", "why": "ข้อมูลการเงินที่ไม่อัปเดตอาจทำให้เกิดการใช้เงินซ้ำซ้อนหรือยอดติดลบได้ ต้องอ่านจากฐานข้อมูลหลักเสมอ"},
+    {"t": "รายการประเทศ/สกุลเงินสำหรับ dropdown", "a": "yes", "why": "ถูกอ่านแทบทุก request และแทบจะไม่เคยเปลี่ยนแปลงเลย"},
+    {"t": "โปรไฟล์ส่วนตัวของผู้ใช้ภายใต้ key \"profile\"", "a": "no", "why": "การใช้ key ร่วมกันโดยไม่มี user.id จะทำให้โปรไฟล์ของ Alice รั่วไปให้ Bob เห็นได้!"},
+    {"t": "ข้อมูลสรุป dashboard ที่คำนวณหนักๆ และอัปเดตทุก 5 นาที", "a": "yes", "why": "การรวมยอด (aggregation) จากตารางขนาดใหญ่เหมาะกับการ cache มาก ถ้ายอมรับความหน่วง 5 นาทีได้"}
+  ]
+}</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้าคุณใส่ <code>return value</code> ไว้ใน block ของ <code>Rails.cache.fetch</code>?</p><div class="opts"><button type="button">Rails จะ cache ค่า <code>value</code> ได้เร็วขึ้น</button><button type="button">Rails จะโยน <code>SyntaxError</code></button><button type="button">Ruby จะออกจากเมธอดที่ครอบอยู่ก่อนที่ <code>fetch</code> จะทันเขียน <code>value</code> ลง cache</button></div><p class="explain">ใน Ruby คำสั่ง <code>return</code> ใน block จะออกจากการทำงานของเมธอดที่ครอบอยู่ทันที ทำให้ข้ามขั้นตอนที่เหลือของ <code>fetch</code> — ผลลัพธ์จึงไม่ถูกบันทึกลง cache เลย</p></div>
+
+<div class="quiz" data-a="0"><p><code>race_condition_ttl: 10.seconds</code> ช่วยป้องกันปัญหาอะไร?</p><div class="opts"><button type="button">cache stampede ที่ request จำนวนมากเข้ามาคำนวณ key ที่หมดอายุพร้อมกัน</button><button type="button">Redis พื้นที่ดิสก์เต็ม</button><button type="button">key สองตัวมีชื่อซ้ำกัน</button></div><p class="explain"><code>race_condition_ttl</code> จะให้ worker แค่ตัวเดียวไปคำนวณค่าใหม่เมื่อ key หมดอายุ ส่วน request อื่นที่เข้ามาพร้อมกันจะได้ค่าเดิมที่เก่ากว่านิดหน่อยไปก่อนภายใน 10 วินาที</p></div>
+
+<div class="quiz" data-a="1"><p>คุณเปลี่ยนฟิลด์ที่คืนค่าใน hash ที่ถูก cache ไว้ใต้ key <code>"stats/v1/daily"</code> วิธีที่สะอาดที่สุดเพื่อไม่ให้ส่งโครงสร้างเก่าออกไปหลัง deploy คืออะไร?</p><div class="opts"><button type="button">ล้างข้อมูลใน Redis ทั้งหมดทุกครั้งที่ deploy</button><button type="button">ขยับ version ของ key เป็น <code>"stats/v2/daily"</code></button><button type="button">เอา <code>expires_in</code> ออก</button></div><p class="explain">การขยับ version ในชื่อ key ทำให้โค้ดใหม่อ่านและเขียน <code>v2</code> ได้ทันที ส่วนข้อมูล <code>v1</code> เก่าก็จะค่อยๆ หมดอายุหายไปเองตามธรรมชาติ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r119-simple-cache-key"> ทำเครื่องหมายว่าอ่านบท r119 แล้ว</label><div class="pager"><a href="r118-configure-cache.html">◀ r118 การตั้งค่า Rails Cache Store</a><a href="r120-caching-models.html">r120 การ Cache Model และ Query ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การ Render JSON และ Status Code · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุก controller action จะจบลงด้วย response หนึ่งครั้ง: JSON body (หรือ body ว่าง) คู่กับ HTTP status code ที่บอก client ว่าเกิดอะไรขึ้น">
+<meta name="keywords" content="render, json, head, status, 200, 201, 204, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r040-render-json.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r040-render-json.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r040-render-json.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r040-render-json.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การ Render JSON และ Status Code · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุก controller action จะจบลงด้วย response หนึ่งครั้ง: JSON body (หรือ body ว่าง) คู่กับ HTTP status code ที่บอก client ว่าเกิดอะไรขึ้น">
+<meta property="og:url" content="https://www.sakko.dev/th/r040-render-json.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การ Render JSON และ Status Code · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การ Render JSON และ Status Code · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุก controller action จะจบลงด้วย response หนึ่งครั้ง: JSON body (หรือ body ว่าง) คู่กับ HTTP status code ที่บอก client ว่าเกิดอะไรขึ้น">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การ Render JSON และ Status Code","name":"การ Render JSON และ Status Code · Rails Guide | SaKKo","description":"ทุก controller action จะจบลงด้วย response หนึ่งครั้ง: JSON body (หรือ body ว่าง) คู่กับ HTTP status code ที่บอก client ว่าเกิดอะไรขึ้น","url":"https://www.sakko.dev/th/r040-render-json.html","mainEntityOfPage":"https://www.sakko.dev/th/r040-render-json.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การ Render JSON และ Status Code","item":"https://www.sakko.dev/th/r040-render-json.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r040-render-json">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r040-render-json/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r040-render-json.html" data-setlang="en">EN</a><a href="r040-render-json.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 4 · คำสั่งและ Endpoint แรก:</span>
+<a href="r032-commands-daily.html" title="คำสั่ง Rails ที่ใช้ทุกวัน">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="API endpoint แบบ static ตัวแรกของคุณ">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง">r035·routes-basics</a>
+<a href="r036-curl.html" title="การเรียก API ด้วย curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS และ Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH และ DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params และ Strong Parameters">r039·params</a>
+<a href="r040-render-json.html" aria-current="page" title="การ Render JSON และ Status Code">r040·render-json</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r040-render-json</b></p>
+<h1>การ Render JSON และ Status Code</h1>
+<p class="lede">ทุก controller action จะจบลงด้วย response หนึ่งครั้ง: JSON body (หรือ body ว่าง) คู่กับ HTTP status code ที่บอก client ว่าเกิดอะไรขึ้น</p>
+<div class="tldr">ใช้ <code>render json:</code> สำหรับ response ที่มี body (ค่าเริ่มต้นคือ <code>200 :ok</code>) ส่ง <code>status: :created</code> (และใส่ <code>location:</code> เพิ่มได้) ตอนสร้าง record และใช้ <code>head :no_content</code> เมื่อไม่มี body ที่ต้องส่ง</div>
+
+<h2 class="h-how">render json:, status: และ head</h2>
+<p>ในแอป Rails แบบ API-only คุณแทบจะจบ action ด้วยหนึ่งใน 3 วิธีนี้เสมอ:</p>
+<div class="code" data-label="ruby · app/controllers/api/v1/roles_controller.rb"><pre><span class="c"># 1. Read or update — 200 OK with a JSON body</span>
+def show
+  render json: { role: @role.as_admin_json }
+end
+
+<span class="c"># 2. Create — 201 Created, optional Location header</span>
+def create
+  @role = @client_application.roles.create!(role_params)
+  render json: { role: @role.as_admin_json },
+         status: :created,
+         location: api_v1_role_url(@role)
+end
+
+<span class="c"># 3. Delete — 204 No Content (headers only, no body)</span>
+def destroy
+  @role.destroy!
+  head :no_content
+end</pre></div>
+<ul>
+  <li><b><code>render json:</code></b> แปลง hash หรือ model ของคุณเป็น JSON และตั้ง <code>Content-Type: application/json; charset=utf-8</code> ให้ ถ้าไม่ระบุ <code>status:</code> Rails จะส่ง <code>200 OK</code></li>
+  <li><b><code>status: :created</code></b> รับได้ทั้ง symbol (<code>:created</code>) หรือตัวเลข (<code>201</code>) แบบ symbol อ่านเข้าใจได้เร็วกว่า</li>
+  <li><b><code>location:</code></b> ตั้ง HTTP response header <code>Location</code> ให้ชี้ไปยัง URL ของ resource ที่เพิ่งสร้าง — เป็นธรรมเนียม REST ที่ดีเพื่อให้ client รู้ว่าจะไปดึงข้อมูลต่อได้ที่ไหน</li>
+  <li><b><code>head :no_content</code></b> ส่งเฉพาะ status line (<code>204 No Content</code>) และ header โดยไม่มี response body ห้ามส่ง JSON body คู่กับ <code>204</code> เพราะมาตรฐาน HTTP ไม่อนุญาต</li>
+</ul>
+<div class="warn">การเรียก <code>render</code> <b>ไม่ได้</b> หยุดการทำงานของ method ใน Ruby ถ้าคุณ render ก่อนจบในเงื่อนไข <code>if</code> ต้องใส่ <code>return</code> ด้วย (<code>render json: ..., status: :bad_request and return</code> หรือ <code>return render ...</code>) ไม่อย่างนั้น Rails จะโยน <code>AbstractController::DoubleRenderError</code></div>
+
+<h2 class="h-ref">Status code ที่เราใช้</h2>
+<p>คุณไม่จำเป็นต้องจำ HTTP status code ทั้ง 60 กว่าตัว API ส่วนใหญ่วนเวียนอยู่แค่ชุดเล็กๆ นี้:</p>
+<div class="tablewrap"><table><thead><tr><th>status</th><th>ใช้เมื่อ</th><th>มาจาก</th></tr></thead><tbody>
+<tr><td><code>200 :ok</code></td><td>อ่าน / อัปเดตสำเร็จ</td><td><code>render json:</code></td></tr>
+<tr><td><code>201 :created</code></td><td>สร้างสำเร็จ</td><td><code>render json:, status: :created</code></td></tr>
+<tr><td><code>204 :no_content</code></td><td>ลบ (หรือ action ที่ไม่ต้องคืนข้อมูล) สำเร็จ</td><td><code>head :no_content</code></td></tr>
+<tr><td><code>400 :bad_request</code></td><td>ข้อมูลไม่ถูกต้อง, param หาย, เปลี่ยนสถานะผิดกฎ</td><td><code>AppError, RecordInvalid, ParameterMissing, AASM::InvalidTransition</code></td></tr>
+<tr><td><code>401 :unauthorized</code></td><td>ยังไม่ได้ login / token ไม่ถูกต้อง</td><td><code>AppAuthenticationError, JWT errors</code></td></tr>
+<tr><td><code>403 :forbidden</code></td><td>login แล้วแต่ไม่มีสิทธิ์</td><td><code>AppPermissionDenied</code></td></tr>
+<tr><td><code>404 :not_found</code></td><td>ไม่พบ record (หรือไม่ใช่ของคุณ)</td><td><code>ActiveRecord::RecordNotFound</code></td></tr>
+</tbody></table></div>
+<div class="note">scaffold ค่าเริ่มต้นของ Rails ใช้ <code>422 :unprocessable_content</code> (เดิมคือ <code>:unprocessable_entity</code>) สำหรับ validation error ทั้ง <code>400</code> และ <code>422</code> ต่างก็ใช้ได้ทั้งคู่ — สิ่งสำคัญคือเลือกแนวทางเดียวแล้วใช้ให้สม่ำเสมอทั้ง API</div>
+
+<h2 class="h-try">ดูตัวอย่าง response จริง</h2>
+<p>นี่คือหน้าตาของ response จริงเมื่อ client ยิงเข้า resource controller ด้วยข้อมูลที่ถูกต้อง, ข้อมูลไม่ผ่าน validation, ขาด wrapper key และ ID ที่ไม่มีอยู่จริง:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"Content Manager\",\"permissions\":[\"read_articles\"]}}'", "o": "{\"role\":{\"id\":\"0193a7b1-...\",\"name\":\"Content Manager\",\"client_application_id\":\"0193a6f2-...\",\"description\":\"\",\"status\":\"active\",\"permissions\":[\"read_articles\"],...}}", "n": "201 Created โดย <code>client_application_id</code> มาจาก URL ไม่ได้มาจาก body"},
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"\"}}'", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordInvalid\",\"error\":\"Validation failed: Name can't be blank\",\"details\":{\"name\":[\"can't be blank\"]}}", "n": "400 จากการที่ <code>save!</code> โยน error แล้ว <code>rescue_from</code> render รูปแบบมาตรฐานพร้อม <code>details</code> ของแต่ละ field ให้ฟอร์มใช้งาน"},
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"name\":\"no wrapper\"}'", "o": "{\"success\":false,\"type\":\"ActionController::ParameterMissing\",\"error\":\"param is missing or the value is empty or invalid: role\"}", "n": "400 จาก <code>params.require(:role)</code> (หรือ <code>params.expect</code>)"},
+ {"c": "curl -s localhost:3000/api/v1/admin/client_applications/not-a-real-id/roles -b cookies.txt", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordNotFound\",\"error\":\"Couldn't find ClientApplication with 'id'=\\\"not-a-real-id\\\"\"}", "n": "404 จาก <code>set_client_application</code> โดยตัว action ยังไม่ทันได้รัน"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>action <code>DELETE /roles/42</code> ทำงานสำเร็จและไม่มีข้อมูลต้องส่งกลับใน body controller ควรเรียกคำสั่งไหน?</p><div class="opts"><button type="button"><code>render json: {}, status: :no_content</code></button><button type="button"><code>render json: nil, status: :ok</code></button><button type="button"><code>head :no_content</code></button><button type="button"><code>head :created</code></button></div><p class="explain"><code>head :no_content</code> จะส่ง <code>204 No Content</code> ที่มีแค่ header และ body ว่าง</p></div>
+<div class="quiz" data-a="1"><p>ผู้ใช้ที่ login แล้วพยายามเรียก endpoint เฉพาะ admin ที่ตัวเองไม่มีสิทธิ์ ควรตอบ status code ไหน?</p><div class="opts"><button type="button"><code>401 :unauthorized</code></button><button type="button"><code>403 :forbidden</code></button><button type="button"><code>404 :not_found</code></button><button type="button"><code>400 :bad_request</code></button></div><p class="explain"><code>401</code> หมายถึงยังไม่ยืนยันตัวตน (คุณคือใคร?) ส่วน <code>403</code> หมายถึงยืนยันตัวตนแล้ว แต่ไม่มีสิทธิ์ทำสิ่งนี้</p></div>
+<div class="quiz" data-a="0"><p>การส่ง <code>location: api_v1_role_url(@role)</code> เข้าไปใน <code>render json: ..., status: :created</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">เพิ่ม HTTP response header ชื่อ <code>Location</code> ที่ชี้ไปยัง URL ของ resource ใหม่</button><button type="button">redirect client ด้วย <code>302 Found</code></button><button type="button">เพิ่ม key ชื่อ <code>location</code> เข้าไปใน JSON body</button></div><p class="explain"><code>location:</code> จะตั้ง HTTP header <code>Location</code> โดยไม่เปลี่ยน status <code>201 Created</code> หรือเนื้อหา JSON body</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r040-render-json"> ทำเครื่องหมายว่าอ่านบท r040 แล้ว</label><div class="pager"><a href="r039-params.html">◀ r039 Params และ Strong Parameters</a><a href="r041-activerecord.html">r041 ActiveRecord คืออะไร ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

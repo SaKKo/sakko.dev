@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลำดับชั้นของ Controller · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="controller มีหน้าที่แปลง HTTP request หนึ่งครั้งให้เป็น JSON response หนึ่งชุด controller ของเราสั้นกระชับเพราะแต่ละชั้นในลำดับชั้นของ class…">
+<meta name="keywords" content="applicationcontroller, hierarchy, admin, client, public, base, controller, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r090-controller-hierarchy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r090-controller-hierarchy.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r090-controller-hierarchy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r090-controller-hierarchy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ลำดับชั้นของ Controller · Rails Guide | SaKKo">
+<meta property="og:description" content="controller มีหน้าที่แปลง HTTP request หนึ่งครั้งให้เป็น JSON response หนึ่งชุด controller ของเราสั้นกระชับเพราะแต่ละชั้นในลำดับชั้นของ class…">
+<meta property="og:url" content="https://www.sakko.dev/th/r090-controller-hierarchy.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ลำดับชั้นของ Controller · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ลำดับชั้นของ Controller · Rails Guide | SaKKo">
+<meta name="twitter:description" content="controller มีหน้าที่แปลง HTTP request หนึ่งครั้งให้เป็น JSON response หนึ่งชุด controller ของเราสั้นกระชับเพราะแต่ละชั้นในลำดับชั้นของ class…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ลำดับชั้นของ Controller","name":"ลำดับชั้นของ Controller · Rails Guide | SaKKo","description":"controller มีหน้าที่แปลง HTTP request หนึ่งครั้งให้เป็น JSON response หนึ่งชุด controller ของเราสั้นกระชับเพราะแต่ละชั้นในลำดับชั้นของ class…","url":"https://www.sakko.dev/th/r090-controller-hierarchy.html","mainEntityOfPage":"https://www.sakko.dev/th/r090-controller-hierarchy.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ลำดับชั้นของ Controller","item":"https://www.sakko.dev/th/r090-controller-hierarchy.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r090-controller-hierarchy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r090-controller-hierarchy/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r090-controller-hierarchy.html" data-setlang="en">EN</a><a href="r090-controller-hierarchy.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 11 · Controller และ Service:</span>
+<a href="r090-controller-hierarchy.html" aria-current="page" title="ลำดับชั้นของ Controller">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="โครงสร้างของ Resource Controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller Callback (Filter)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="สายโซ่การยืนยันตัวตนและสิทธิ์">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action และ after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controller, Model หรือ Service?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service Object และ Background Job">r096·service-objects</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r090-controller-hierarchy</b></p>
+<h1>ลำดับชั้นของ Controller</h1>
+<p class="lede">controller มีหน้าที่แปลง HTTP request หนึ่งครั้งให้เป็น JSON response หนึ่งชุด controller ของเราสั้นกระชับเพราะแต่ละชั้นในลำดับชั้นของ class ช่วยรับผิดชอบงานไปทีละอย่าง</p>
+<div class="tldr">leaf controller ทุกตัวสืบทอดจาก base controller ที่แยกตามกลุ่มผู้เรียก (<code>Admin::AppController</code>, <code>Client::AppController</code> หรือ <code>Public::AppController</code>) การยืนยันตัวตน สิทธิ์ และการแปลง error เป็น JSON อยู่ที่ class แม่ทั้งหมด ทำให้ leaf controller ไม่มีทางลืมทำ</div>
+
+<h2 class="h-style">ลำดับชั้นของ class</h2>
+<div class="code" data-label="text"><pre>ActionController::API
+└── ApplicationController                 health check, paginate, sort, safe render
+    └── Api::AppController                cookies + rescue_from → JSON errors
+        └── Api::V1::AppController        version seam (empty today)
+            ├── Api::V1::Admin::AppController    cookie login + permission check
+            │   ├── Api::V1::Admin::RolesController
+            │   ├── Api::V1::Admin::UsersController
+            │   └── Api::V1::Admin::SessionsController (skips login for create)
+            ├── Api::V1::Client::AppController   X-App-Key + signed JWT
+            │   ├── Api::V1::Client::RolesController
+            │   └── Api::V1::Client::AuthController
+            └── Api::V1::Public::AppController   no auth
+                └── Api::V1::Public::TwoFactorsController</pre></div>
+
+<div class="demo"><header><b>สิ่งที่แต่ละชั้นเพิ่มเข้ามา</b><span>คลิกที่ class</span></header><div class="body"><div class="pick"><script type="application/json">[{"k": "ApplicationController", "d": "<p>controller ตัวเดียวที่อนุญาตให้สืบทอดจาก <code>ActionController::API</code> โดยตรง เก็บสิ่งที่ทุก endpoint อาจต้องใช้:</p><ul><li><code>health</code> สำหรับ load balancer</li><li><code>paginate</code> และ <code>sort_with_mapping</code> (private helper)</li><li>override <code>render</code> เพื่อแทนที่ข้อความ error ที่เป็น SQL หรือ stack trace ด้วยข้อความทั่วไปใน production</li><li><code>append_info_to_payload</code> เพื่อเพิ่ม IP, user agent และ user id ลงใน request log</li></ul><pre class=\"out\" style=\"margin:0\">def sort_with_mapping(main_result, key_mapping)\n  sort_params = params.permit(:sort_field, :sort_order)\n  field = key_mapping[sort_params[:sort_field]]   # only mapped columns\n  ...\nend</pre>"}, {"k": "Api::AppController", "d": "<p>แปลง exception ให้เป็น JSON ทุก error response ใน API จะใช้โครงสร้างเดียวกันคือ <code>{ success: false, type:, error: }</code> (บวก <code>details</code> สำหรับ validation error) และเพิ่ม cookie กลับมา (<code>include ActionController::Cookies</code>) พร้อม helper <code>update_cookies</code> / <code>fetch_cookies</code> ที่เข้ารหัสเสมอ</p><pre class=\"out\" style=\"margin:0\">rescue_from AppError, with: :handle_app_error                       # 400\nrescue_from AppAuthenticationError, with: :handle_authentication_error # 401\nrescue_from AppPermissionDenied, with: :handle_forbidden_error       # 403\nrescue_from ActiveRecord::RecordNotFound, with: :handle_not_found_error # 404\nrescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid_error # 400\nrescue_from ActionController::ParameterMissing, with: :handle_other_error  # 400\nrescue_from AASM::InvalidTransition, with: :handle_invalid_transition_error # 400\nrescue_from JWT::DecodeError, with: :jwt_failed                     # 401</pre>"}, {"k": "Api::V1::AppController", "d": "<p>ปล่อยว่างไว้โดยตั้งใจ เมื่อเราต้องมี <code>/api/v2</code> ที่ใช้รูปแบบ error หรือ pagination ต่างออกไป <code>Api::V2::AppController</code> จะเปลี่ยนได้ทันทีโดยไม่กระทบ endpoint ของ v1</p>"}, {"k": "Api::V1::Admin::AppController", "d": "<p>ทุกอย่างที่ admin endpoint ต้องทำก่อน action จะรัน: ตัวกัน CSRF สำหรับ cookie auth (<code>X-Requested-With</code>), โหลดและต่ออายุ user ที่ login อยู่จาก encrypted cookie, ติดแท็กประวัติ audit และตรวจ <code>\"controller#action\"</code> กับสิทธิ์ของ user บท <a href=\"r093-auth-chain.html\">สายโซ่การยืนยันตัวตนและสิทธิ์</a> จะไล่ดูทีละขั้น</p>"}, {"k": "Api::V1::Client::AppController", "d": "<p>สำหรับ server-to-server: อ่าน <code>X-App-Key</code>, หา <code>ClientApplication</code>, ตรวจสอบ JWT ใน <code>X-App-Secret</code> ด้วย secret ของแอปนั้นเอง และเปิด <code>current_client_application</code> ให้ใช้งาน client controller ทุกตัวจะ scope ข้อมูลผ่านตัวนี้ ทำให้แอปหนึ่งไม่มีทางอ่าน role ของอีกแอปได้</p>"}, {"k": "Api::V1::Public::AppController", "d": "<p>ไม่มีการยืนยันตัวตน แต่ยังสืบทอดการจัดการ JSON error มาด้วย พยายามให้ public endpoint มีน้อยและเรียบง่ายที่สุด</p>"}, {"k": "Admin::RolesController", "d": "<p>leaf controller: รู้จักแค่เรื่องของ role ไม่ต้องตรวจ login หรือจัดรูปแบบ error เอง และไม่มีทางลืมทำ เพราะ class แม่ทำให้หมดแล้ว</p>"}]</script></div></div></div>
+
+<div class="rs">เมื่อ generate controller ใหม่ ให้เปลี่ยน class แม่เป็น <code>…::AppController</code> ที่ถูกต้องทันที leaf controller ที่สืบทอดจาก <code>ApplicationController</code> คือช่องโหว่ด้านความปลอดภัย เพราะไม่มีทั้งการตรวจ login และตรวจสิทธิ์</div>
+
+<h2 class="h-how">ทำไมต้องแยกตามกลุ่มผู้เรียก?</h2>
+<p>API แทบไม่เคยให้บริการผู้เรียกแค่กลุ่มเดียว admin login ผ่านเบราว์เซอร์ด้วย cookie และต้องตรวจสิทธิ์ราย action ส่วนบริการภายนอกเรียกแบบ server-to-server ด้วย API key และ JWT ที่เซ็นแล้ว และมีบาง endpoint (เช่น health check หรือการยืนยัน 2FA) ที่เป็นสาธารณะ</p>
+<p>ถ้าทั้งหมดใช้ base controller ตัวเดียวกัน ทุก action ก็จะต้องมีเงื่อนไข <code>if</code> หรือต้องคอยใส่ <code>before_action</code> เองเพื่อจำว่าต้องใช้กฎ auth แบบไหน การแยกลำดับชั้นตามกลุ่มผู้เรียกทำให้ค่าเริ่มต้นปลอดภัย: แค่วาง controller ไว้ใต้ <code>Api::V1::Admin</code> มันก็จะถูกล็อกสิทธิ์ให้อัตโนมัติ</p>
+<p>หลักการเดียวกันใช้กับโครงสร้างพื้นฐานที่ใช้ร่วมกันด้วย <a href="r100-rescue-from.html">การจัดการ error</a> อยู่ที่เดียวใน <code>Api::AppController</code>, <a href="r155-api-versioning.html">การทำ versioning</a> มีจุดเชื่อมต่อของตัวเองที่ <code>Api::V1::AppController</code> ส่วน leaf controller ก็โฟกัสแค่ resource เดียว ซึ่งเราจะดูโครงสร้างกันในบทถัดไป <a href="r091-controller-anatomy.html">โครงสร้างของ Resource Controller</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณรัน <code>bin/rails g controller Api::V1::Admin::AuditLogs</code> แล้วปล่อยให้ class แม่เป็น <code>ApplicationController</code> ปัญหาคืออะไร?</p><div class="opts"><button type="button">Rails จะไม่ยอมบูต</button><button type="button">route จะจับคู่ไม่เจอ</button><button type="button">มันจะข้ามการตรวจ admin login, การตรวจสิทธิ์ และการจัดการ JSON error</button><button type="button">มันจะ render JSON ไม่ได้</button></div><p class="explain"><code>ApplicationController</code> ไม่มี auth ไม่มีการตรวจสิทธิ์ และไม่มี <code>rescue_from</code> ของ <code>Api::AppController</code> ให้เปลี่ยน class แม่เป็น <code>Api::V1::Admin::AppController</code> เสมอ</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมต้องมี <code>Api::V1::AppController</code> ทั้งที่ตอนนี้มันว่างเปล่า?</p><div class="opts"><button type="button">เป็นจุดแยกเวอร์ชัน เพื่อให้ <code>Api::V2::AppController</code> เปลี่ยนพฤติกรรมได้โดยไม่กระทบ v1</button><button type="button">Rails บังคับให้มีหนึ่ง controller ต่อหนึ่งโฟลเดอร์</button><button type="button">ActiveRecord ต้องใช้มันเพื่อหา model</button><button type="button">เป็น class แม่สำหรับ public endpoint</button></div><p class="explain">การมี base class ระดับเวอร์ชันแทบไม่มีต้นทุนในตอนนี้ และช่วยให้เราเปลี่ยน pagination, header หรือรูปแบบ error ใน v2 ได้โดยไม่ทำให้ client ของ v1 พัง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r090-controller-hierarchy"> ทำเครื่องหมายว่าอ่านบท r090 แล้ว</label><div class="pager"><a href="r089-aasm-callbacks-guards.html">◀ r089 AASM callbacks, guards และ persistence</a><a href="r091-controller-anatomy.html">r091 โครงสร้างของ Resource Controller ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

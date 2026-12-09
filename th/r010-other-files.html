@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ไฟล์อื่นๆ ที่คุณจะได้เจอ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rails 8 สร้างไฟล์สำหรับ production, ความปลอดภัย และ CI หลายไฟล์ที่ไม่มีในเวอร์ชันเก่า คุณไม่จำเป็นต้องแก้ไฟล์เหล่านี้ตั้งแต่วันแรก…">
+<meta name="keywords" content="gitignore, ruby-version, dockerfile, rubocop, github, ci, readme, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r010-other-files.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r010-other-files.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r010-other-files.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r010-other-files.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ไฟล์อื่นๆ ที่คุณจะได้เจอ · Rails Guide | SaKKo">
+<meta property="og:description" content="Rails 8 สร้างไฟล์สำหรับ production, ความปลอดภัย และ CI หลายไฟล์ที่ไม่มีในเวอร์ชันเก่า คุณไม่จำเป็นต้องแก้ไฟล์เหล่านี้ตั้งแต่วันแรก…">
+<meta property="og:url" content="https://www.sakko.dev/th/r010-other-files.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ไฟล์อื่นๆ ที่คุณจะได้เจอ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ไฟล์อื่นๆ ที่คุณจะได้เจอ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rails 8 สร้างไฟล์สำหรับ production, ความปลอดภัย และ CI หลายไฟล์ที่ไม่มีในเวอร์ชันเก่า คุณไม่จำเป็นต้องแก้ไฟล์เหล่านี้ตั้งแต่วันแรก…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ไฟล์อื่นๆ ที่คุณจะได้เจอ","name":"ไฟล์อื่นๆ ที่คุณจะได้เจอ · Rails Guide | SaKKo","description":"Rails 8 สร้างไฟล์สำหรับ production, ความปลอดภัย และ CI หลายไฟล์ที่ไม่มีในเวอร์ชันเก่า คุณไม่จำเป็นต้องแก้ไฟล์เหล่านี้ตั้งแต่วันแรก…","url":"https://www.sakko.dev/th/r010-other-files.html","mainEntityOfPage":"https://www.sakko.dev/th/r010-other-files.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ไฟล์อื่นๆ ที่คุณจะได้เจอ","item":"https://www.sakko.dev/th/r010-other-files.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r010-other-files">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r010-other-files/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r010-other-files.html" data-setlang="en">EN</a><a href="r010-other-files.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 2 · โครงสร้างโปรเจกต์:</span>
+<a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์">r007·root-folder</a>
+<a href="r008-config-folder.html" title="โฟลเดอร์ config">r008·config-folder</a>
+<a href="r009-app-folder.html" title="โฟลเดอร์ app">r009·app-folder</a>
+<a href="r010-other-files.html" aria-current="page" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="โหมด API-only">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="หนึ่ง request ตั้งแต่ต้นจนจบ">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="สำรวจโครงสร้างโปรเจกต์จริง">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="ข้อตกลงที่ตั้งไว้ตอนบูต">r014·boot-conventions</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r010-other-files</b></p>
+<h1>ไฟล์อื่นๆ ที่คุณจะได้เจอ</h1>
+<p class="lede">Rails 8 สร้างไฟล์สำหรับ production, ความปลอดภัย และ CI หลายไฟล์ที่ไม่มีในเวอร์ชันเก่า คุณไม่จำเป็นต้องแก้ไฟล์เหล่านี้ตั้งแต่วันแรก แต่การรู้ว่าแต่ละไฟล์ทำอะไรจะช่วยให้ repository ของคุณสะอาดอยู่เสมอ</p>
+<div class="tldr">Rails 8 พร้อมขึ้น production ตั้งแต่แกะกล่องด้วย Docker, Kamal, GitHub Actions CI, RuboCop และ Brakeman ให้ commit ไฟล์ตั้งค่าและ lockfile ส่วนความลับ, log และไฟล์ชั่วคราวให้ ignore ไว้</div>
+
+<h2 class="h-style">ไฟล์ใหม่ที่ Rails 8 สร้างให้</h2>
+<p>ถ้าคุณเทียบโปรเจกต์ Rails 8 ใหม่กับบทเรียนเก่าๆ จะเห็นไฟล์และโฟลเดอร์ซ่อนเพิ่มเข้ามาที่ root หลายตัว ไฟล์เหล่านี้ช่วยให้คุณมีระบบ deploy, ตรวจสไตล์โค้ด และสแกนความปลอดภัยตั้งแต่วันแรก</p>
+
+<div class="tablewrap"><table><thead><tr><th>path</th><th>ใช้ทำอะไร</th></tr></thead><tbody>
+<tr><td><code>Dockerfile</code></td><td>คำสั่งสำหรับแพ็กแอป Rails ของคุณเป็น Docker container image สำหรับ production (ดู <a href="r153-docker.html">Docker</a>)</td></tr>
+<tr><td><code>.dockerignore</code></td><td>รายการไฟล์ (เช่น <code>.git</code>, <code>log/</code>, <code>tmp/</code>, <code>config/master.key</code>) ที่ Docker ต้องข้ามตอน build image</td></tr>
+<tr><td><code>.kamal/</code> &amp; <code>config/deploy.yml</code></td><td>การตั้งค่าและ hook สำหรับ <strong>Kamal</strong> เครื่องมือ deploy แบบ zero-downtime ที่มากับ Rails 8 (ดู <a href="r154-kamal.html">Kamal</a>)</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td>Workflow ของ GitHub Actions ที่พร้อมใช้งานทันที ช่วยรันตัวสแกนความปลอดภัย, ตรวจสไตล์โค้ด และชุดทดสอบทุกครั้งที่ push หรือเปิด pull request</td></tr>
+<tr><td><code>.rubocop.yml</code></td><td>ตั้งค่า <strong>RuboCop</strong> (ใช้ <code>rubocop-rails-omakase</code>) เพื่อคุมรูปแบบการเขียนโค้ด Ruby ให้สม่ำเสมอทั้งทีม</td></tr>
+<tr><td><code>.gitignore</code> &amp; <code>.gitattributes</code></td><td>บอก Git ว่าไฟล์ที่ถูกสร้างอัตโนมัติหรือไฟล์ความลับไหนที่ไม่ต้องเก็บ และจัดการเรื่อง line ending กับ diff</td></tr>
+</tbody></table></div>
+
+<div class="note">บทที่ 3 ของหนังสือเดิมปิดท้ายไว้ว่า "ตอนแรกคุณยังไม่ต้องแตะไฟล์ที่เหลือ — พอได้พื้นฐานแล้วคุณจะรู้เองว่าเมื่อไหร่ต้องใช้มัน" คำแนะนำนี้ยังใช้ได้กับ <code>Dockerfile</code>, <code>.kamal/</code> และ <code>ci.yml</code>: ปล่อยไว้แบบนั้นก่อนจนกว่าจะพร้อม deploy</div>
+
+<h2 class="h-how">สคริปต์ตัวช่วยใน bin/</h2>
+<p>Rails 8 ใส่สคริปต์ตัวช่วยที่รันได้ไว้ใน <code>bin/</code> ควรใช้ <code>bin/rails</code> แทน <code>rails</code> เปล่าๆ เสมอ เพื่อให้รันเวอร์ชันเป๊ะๆ ตามที่ล็อกไว้ใน <code>Gemfile.lock</code></p>
+<ul>
+<li><code>bin/setup</code> — สคริปต์เริ่มต้นโปรเจกต์ในคำสั่งเดียว: ติดตั้ง gem, เตรียมฐานข้อมูล, ล้าง log เก่า และสตาร์ทแอป</li>
+<li><code>bin/dev</code> — สตาร์ท process สำหรับ development (Puma และ background worker อื่นๆ ที่กำหนดใน <code>Procfile.dev</code>)</li>
+<li><code>bin/rubocop</code> — ตรวจสไตล์โค้ด Ruby ของคุณ และสามารถแก้ให้อัตโนมัติได้เกือบทั้งหมดด้วย <code>-A</code></li>
+<li><code>bin/brakeman</code> — ตัววิเคราะห์ความปลอดภัยแบบ static ที่สแกนโค้ด Rails หาช่องโหว่อย่าง SQL injection, mass assignment และอื่นๆ (ดู <a href="02-sql-injection.html">SQL Injection</a>)</li>
+</ul>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rubocop", "o": "Inspecting 28 files\n............................\n\n28 files inspected, no offenses detected", "n": "รัน RuboCop ตรวจสไตล์โค้ดโดยใช้ <code>.rubocop.yml</code> ของโปรเจกต์"},
+ {"c": "bin/brakeman --no-pager", "o": "== Brakeman Report ==\nApplication Path: /Users/dev/project1\nRails Version: 8.0.1\nSecurity Warnings: 0", "n": "สแกนโค้ดหาช่องโหว่ความปลอดภัยยอดฮิตของ Rails โดยไม่ต้องบูตแอปด้วยซ้ำ"}
+]</script></div>
+
+<h2 class="h-fix">อะไรควร commit vs. อะไรควร ignore</h2>
+<p>Rails สร้าง <code>.gitignore</code> ที่ดีมาให้อยู่แล้ว แต่ควรรู้หลักการเบื้องหลังไว้: commit ทุกอย่างที่จำเป็นต้องใช้ในการสร้างแอปขึ้นมาใหม่ให้เหมือนเดิม และ ignore ทุกอย่างที่ถูกสร้างตอนรันหรือเป็นความลับ</p>
+
+<div class="tablewrap"><table><thead><tr><th>commit เข้า Git</th><th>เก็บไว้ใน .gitignore</th></tr></thead><tbody>
+<tr><td><code>Gemfile</code> และ <code>Gemfile.lock</code></td><td><code>config/master.key</code> และไฟล์ <code>.env</code></td></tr>
+<tr><td><code>db/migrate/</code> และ <code>db/schema.rb</code></td><td><code>log/*.log</code> และ <code>tmp/</code></td></tr>
+<tr><td><code>config/credentials.yml.enc</code></td><td><code>storage/*</code> (ไฟล์อัปโหลดในเครื่อง / ฐานข้อมูล SQLite)</td></tr>
+<tr><td><code>Dockerfile</code>, <code>.rubocop.yml</code>, <code>.github/</code></td><td>โฟลเดอร์ของ editor (<code>.vscode/</code>, <code>.idea/</code>)</td></tr>
+</tbody></table></div>
+
+<div class="warn">ห้ามลบ <code>config/master.key</code> หรือ <code>.env</code> ออกจาก <code>.gitignore</code> เด็ดขาด ทันทีที่ความลับถูก push ขึ้น Git remote ให้ถือว่ามันหลุดไปแล้วและต้องเปลี่ยน (rotate) ทันที</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>สคริปต์ตัวไหนใน <code>bin/</code> ที่สแกนโค้ด Rails หาช่องโหว่ความปลอดภัยอย่าง SQL injection?</p><div class="opts"><button type="button"><code>bin/rubocop</code></button><button type="button"><code>bin/brakeman</code></button><button type="button"><code>bin/setup</code></button><button type="button"><code>bin/dev</code></button></div><p class="explain">Brakeman เป็นตัวสแกนความปลอดภัยแบบ static analysis ที่มากับ Rails 8 ส่วน RuboCop ใช้ตรวจสไตล์โค้ด</p></div>
+
+<div class="quiz" data-a="0"><p>ไฟล์ไหนที่ Rails 8 สร้างให้เพื่อรัน test, RuboCop และ Brakeman อัตโนมัติบน GitHub?</p><div class="opts"><button type="button"><code>.github/workflows/ci.yml</code></button><button type="button"><code>.dockerignore</code></button><button type="button"><code>.kamal/secrets</code></button></div><p class="explain"><code>.github/workflows/ci.yml</code> กำหนด continuous integration pipeline ของ GitHub Actions</p></div>
+
+<div class="quiz" data-a="2"><p>ข้อใดควรให้ Git <b>ignore</b>?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>db/schema.rb</code></button><button type="button"><code>log/development.log</code></button><button type="button"><code>.rubocop.yml</code></button></div><p class="explain">ไฟล์ log ถูกสร้างขึ้นตอนรันบนแต่ละเครื่องและโตขึ้นเรื่อยๆ จึงควรอยู่ใน <code>.gitignore</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r010-other-files"> ทำเครื่องหมายว่าอ่านบท r010 แล้ว</label><div class="pager"><a href="r009-app-folder.html">◀ r009 โฟลเดอร์ app</a><a href="r011-api-only-mode.html">r011 โหมด API-only ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

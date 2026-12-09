@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สายโซ่การยืนยันตัวตนและสิทธิ์ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="base controller ใช้สายโซ่ของ before_action เพื่อบังคับใช้การป้องกัน CSRF, การยืนยันตัวตน, การติดแท็ก audit และการตรวจสิทธิ์ราย action กับทุก endpoint…">
+<meta name="keywords" content="auth, chain, permissions, skip_before_action, check_permissions, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r093-auth-chain.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r093-auth-chain.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r093-auth-chain.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r093-auth-chain.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สายโซ่การยืนยันตัวตนและสิทธิ์ · Rails Guide | SaKKo">
+<meta property="og:description" content="base controller ใช้สายโซ่ของ before_action เพื่อบังคับใช้การป้องกัน CSRF, การยืนยันตัวตน, การติดแท็ก audit และการตรวจสิทธิ์ราย action กับทุก endpoint…">
+<meta property="og:url" content="https://www.sakko.dev/th/r093-auth-chain.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สายโซ่การยืนยันตัวตนและสิทธิ์ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สายโซ่การยืนยันตัวตนและสิทธิ์ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="base controller ใช้สายโซ่ของ before_action เพื่อบังคับใช้การป้องกัน CSRF, การยืนยันตัวตน, การติดแท็ก audit และการตรวจสิทธิ์ราย action กับทุก endpoint…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สายโซ่การยืนยันตัวตนและสิทธิ์","name":"สายโซ่การยืนยันตัวตนและสิทธิ์ · Rails Guide | SaKKo","description":"base controller ใช้สายโซ่ของ before_action เพื่อบังคับใช้การป้องกัน CSRF, การยืนยันตัวตน, การติดแท็ก audit และการตรวจสิทธิ์ราย action กับทุก endpoint…","url":"https://www.sakko.dev/th/r093-auth-chain.html","mainEntityOfPage":"https://www.sakko.dev/th/r093-auth-chain.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สายโซ่การยืนยันตัวตนและสิทธิ์","item":"https://www.sakko.dev/th/r093-auth-chain.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r093-auth-chain">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r093-auth-chain/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r093-auth-chain.html" data-setlang="en">EN</a><a href="r093-auth-chain.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 11 · Controller และ Service:</span>
+<a href="r090-controller-hierarchy.html" title="ลำดับชั้นของ Controller">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="โครงสร้างของ Resource Controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller Callback (Filter)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" aria-current="page" title="สายโซ่การยืนยันตัวตนและสิทธิ์">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action และ after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controller, Model หรือ Service?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service Object และ Background Job">r096·service-objects</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r093-auth-chain</b></p>
+<h1>สายโซ่การยืนยันตัวตนและสิทธิ์</h1>
+<p class="lede">base controller ใช้สายโซ่ของ <code>before_action</code> เพื่อบังคับใช้การป้องกัน CSRF, การยืนยันตัวตน, การติดแท็ก audit และการตรวจสิทธิ์ราย action กับทุก endpoint โดยอัตโนมัติ</p>
+<div class="tldr">บังคับใช้ auth และสิทธิ์ในสายโซ่ <code>before_action</code> ของ base controller หยุดการทำงานด้วยการ raise <code>App*Error</code> ที่มีชื่อชัดเจน และใส่ <code>only:</code> คู่กับ <code>skip_before_action</code> เสมอ</div>
+
+<h2 class="h-style">สายโซ่ฝั่ง admin ของเรา</h2>
+<p>admin controller ทุกตัวสืบทอดจาก <code>Api::V1::Admin::AppController</code> ซึ่งจะรัน filter สี่ตัวตามลำดับก่อนที่ action ใดๆ จะทำงาน:</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/app_controller.rb"><pre>class Api::V1::Admin::AppController &lt; Api::V1::AppController
+  before_action :verify_x_requested_with      <span class="c"># 1. CSRF guard for cookie auth</span>
+  before_action :set_current_user             <span class="c"># 2. who is calling?</span>
+  before_action :set_paper_trail_whodunnit    <span class="c"># 3. audit: who changed it</span>
+  before_action :check_permissions            <span class="c"># 4. may they call this action?</span>
+
+  def set_current_user(type = :bearer)
+    @current_user = User.find_by_jwt(fetch_cookies(type), type)
+    raise AppAuthenticationError.new("not logged in") if current_user.blank?
+    raise AppAuthenticationError.new("user not admin") if !current_user.is_admin?
+    update_cookies(type, current_user.jwt(type))       <span class="c"># sliding expiry</span>
+  end
+
+  def check_permissions
+    return if params[:action][0..2] == "my_"           <span class="c"># my_* actions are always allowed</span>
+    controller_action = "#{params[:controller]}##{params[:action]}"
+    return if controller_action.include?("api/v1/admin/sessions")
+    raise AppPermissionDenied.new("You are not allowed to call #{controller_action}") if !current_user.permissions.include?(controller_action)
+  end
+
+  private
+
+  def verify_x_requested_with
+    return if %w[GET HEAD OPTIONS].include?(request.request_method)
+    unless request.headers["X-Requested-With"] == "XMLHttpRequest"
+      render json: { error: "Missing required client header" }, status: :forbidden   <span class="c"># render halts</span>
+    end
+  end
+end</pre></div>
+
+<p>การหยุด request ใน <code>before_action</code> ทำได้สองวิธี: <b>render</b> (หรือ <code>head</code>) ซึ่งจะหยุดสายโซ่แล้วส่ง response นั้นทันที หรือ <b>raise</b> ซึ่งจะกระโดดตรงไปที่ <a href="r100-rescue-from.html"><code>rescue_from</code></a> เราชอบการ raise ด้วย custom error class ของเรา เพราะทุก error จะได้โครงสร้าง JSON แบบเดียวกันหมด</p>
+
+<h2 class="h-danger">การข้ามเฉพาะบาง action</h2>
+<p>บาง action — อย่างการ login หรือ logout — ยังไม่สามารถบังคับให้มี user ที่ login อยู่ได้ ให้ใช้ <code>skip_before_action</code> เพื่อยกเว้นเฉพาะ action เหล่านั้น:</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/sessions_controller.rb"><pre>class Api::V1::Admin::SessionsController &lt; Api::V1::Admin::AppController
+  skip_before_action :set_current_user, only: [:create, :destroy]
+  skip_before_action :set_paper_trail_whodunnit, only: [:create, :destroy]
+
+  def create   <span class="c"># login: nobody is logged in yet</span>
+    ...
+  end
+
+  def me       <span class="c"># still protected: needs current_user</span>
+    render json: { user: current_user.as_admin_profile_json }
+  end
+
+  def destroy  <span class="c"># logout: try to find the user, but never fail</span>
+    set_current_user rescue nil
+    current_user&amp;.reset_authentication_token
+    update_cookies(:bearer, "")
+    render json: { success: true }
+  end
+end</pre></div>
+
+<div class="warn">ต้องใส่ <code>only:</code> คู่กับ <code>skip_before_action</code> เสมอ การเขียน <code>skip_before_action :set_current_user</code> เปล่าๆ จะทำให้ทุก action ทั้งที่มีอยู่ตอนนี้และ<em>ที่จะเพิ่มในอนาคต</em>ใน controller นั้นกลายเป็นสาธารณะแบบเงียบๆ</div>
+
+<h2 class="h-style">สิทธิ์มาจากตาราง route</h2>
+<p>แทนที่จะคอยดูแลรายชื่อ permission ด้วยมือซึ่งมักจะหลุดไม่ตรงกับโค้ด เราสร้าง admin permission ทั้งหมดตรงๆ จากตาราง route ของ Rails:</p>
+
+<div class="code" data-label="ruby · app/models/permission.rb"><pre>def self.all_admin_permissions
+  Rails.application.routes.routes
+    .map { |r| { path: r.path.spec.to_s, controller: r.defaults[:controller], action: r.defaults[:action] } }
+    .select { |x| x[:path].include?("/api/v1/admin") }
+    .group_by { |x| x[:controller] }
+    .transform_values { |v| v.map { |x| x[:action] }.uniq.reject { |a| a.include?("my_") } }
+    .except("api/v1/admin/sessions")
+    .flat_map { |controller, actions| actions.map { |a| "#{controller}##{a}" } }
+end
+<span class="c"># =&gt; ["api/v1/admin/client_applications#index", "api/v1/admin/roles#create", ...]</span></pre></div>
+
+<p>แค่เพิ่ม route ใหม่ permission รูปแบบ <code>"controller#action"</code> ก็จะเกิดขึ้นโดยอัตโนมัติ และ <code>check_permissions</code> ก็เทียบกับ string เดียวกันนี้เป๊ะๆ ส่วน action ที่อยากให้ admin ทุกคนที่ login แล้วเรียกได้ (เช่น โปรไฟล์ของตัวเอง) ให้ตั้งชื่อขึ้นต้นด้วย <code>my_*</code></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม <code>skip_before_action :set_current_user</code> จึงควรใส่ <code>only:</code> เสมอ?</p><div class="opts"><button type="button">Rails จะแจ้ง syntax error ถ้าไม่ใส่</button><button type="button">ถ้าไม่ใส่ <code>only:</code> ทุก action ทั้งในปัจจุบันและอนาคตของ controller นั้นจะไม่ต้องยืนยันตัวตน</button><button type="button">มันจะข้าม <code>rescue_from</code> ไปด้วย</button><button type="button">ไม่งั้นมันจะทำงานเฉพาะกับ <code>POST</code> request</button></div><p class="explain">การเขียน <code>skip_before_action</code> เปล่าๆ จะปิด filter ทั้ง controller ทำให้ action ใหม่ที่เพิ่มเข้ามาทีหลังเปิดโล่งโดยไม่รู้ตัว</p></div>
+
+<div class="quiz" data-a="0"><p>คุณเพิ่ม admin route ใหม่ <code>POST /api/v1/admin/invoices</code> ที่ชี้ไปที่ <code>api/v1/admin/invoices#create</code> ตัว <code>check_permissions</code> จะมองหา permission string ชื่ออะไร?</p><div class="opts"><button type="button"><code>"api/v1/admin/invoices#create"</code></button><button type="button"><code>"invoices:create"</code></button><button type="button"><code>"POST /api/v1/admin/invoices"</code></button><button type="button">ยังไม่มี จนกว่าจะไปลงทะเบียนใน migration</button></div><p class="explain"><code>check_permissions</code> สร้าง string <code>"#{params[:controller]}##{params[:action]}"</code> ซึ่งตรงกับ string ที่ <code>Permission.all_admin_permissions</code> สร้างขึ้นมา</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r093-auth-chain"> ทำเครื่องหมายว่าอ่านบท r093 แล้ว</label><div class="pager"><a href="r092-controller-filters.html">◀ r092 Controller Callback (Filter)</a><a href="r094-around-after.html">r094 around_action และ after_action ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

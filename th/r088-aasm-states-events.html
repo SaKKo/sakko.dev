@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State machines ด้วย AASM: states และ events · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ record ต้องเดินผ่าน workflow จริงๆ — เช่น draft, review, approved, on sale, canceled — แค่ enum ธรรมดาคงไม่พอ state machine จะช่วยบังคับกฎว่า…">
+<meta name="keywords" content="aasm, state, machine, states, events, transitions, gem, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r088-aasm-states-events.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r088-aasm-states-events.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r088-aasm-states-events.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r088-aasm-states-events.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="State machines ด้วย AASM: states และ events · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ record ต้องเดินผ่าน workflow จริงๆ — เช่น draft, review, approved, on sale, canceled — แค่ enum ธรรมดาคงไม่พอ state machine จะช่วยบังคับกฎว่า…">
+<meta property="og:url" content="https://www.sakko.dev/th/r088-aasm-states-events.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="State machines ด้วย AASM: states และ events · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="State machines ด้วย AASM: states และ events · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ record ต้องเดินผ่าน workflow จริงๆ — เช่น draft, review, approved, on sale, canceled — แค่ enum ธรรมดาคงไม่พอ state machine จะช่วยบังคับกฎว่า…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"State machines ด้วย AASM: states และ events","name":"State machines ด้วย AASM: states และ events · Rails Guide | SaKKo","description":"เมื่อ record ต้องเดินผ่าน workflow จริงๆ — เช่น draft, review, approved, on sale, canceled — แค่ enum ธรรมดาคงไม่พอ state machine จะช่วยบังคับกฎว่า…","url":"https://www.sakko.dev/th/r088-aasm-states-events.html","mainEntityOfPage":"https://www.sakko.dev/th/r088-aasm-states-events.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"State machines ด้วย AASM: states และ events","item":"https://www.sakko.dev/th/r088-aasm-states-events.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r088-aasm-states-events">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r088-aasm-states-events/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r088-aasm-states-events.html" data-setlang="en">EN</a><a href="r088-aasm-states-events.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" aria-current="page" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r088-aasm-states-events</b></p>
+<h1>State machines ด้วย AASM: states และ events</h1>
+<p class="lede">เมื่อ record ต้องเดินผ่าน workflow จริงๆ — เช่น draft, review, approved, on sale, canceled — แค่ <a href="r087-enums.html">enum</a> ธรรมดาคงไม่พอ <b>state machine</b> จะช่วยบังคับกฎว่า transition ไหนถูกกฎหมาย เพื่อให้สถานะที่ผิดเพี้ยนไม่มีทางหลุดเข้าไปในฐานข้อมูล</p>
+<div class="tldr">เพิ่ม <code>gem "aasm"</code>, ประกาศ <code>state</code> และ <code>event</code> ทั้งหมดไว้ในบล็อก <code>aasm column: "status"</code> แล้วสั่งเปลี่ยนสถานะด้วย bang method อย่าง <code>product.submit_for_review!</code> ถ้า transition ผิดกฎระบบจะ raise <code>AASM::InvalidTransition</code></div>
+
+<h2 class="h-how">ทำไมต้องใช้ state machine?</h2>
+<p>ลองนึกภาพ model <code>Product</code> ที่มี <code>name</code>, <code>description</code> และ <code>status</code> คอลัมน์ <code>status</code> ไม่ใช่ข้อความอิสระ — แต่มันเป็นได้แค่ 1 ใน 6 ค่านี้ ซึ่งตั้งชื่อเป็น <code>snake_case</code> (มักใช้รูป past tense หรือ <code>-ing</code> เพื่อบอกว่าเกิดอะไรขึ้นกับ record):</p>
+<p><code>draft</code> · <code>submitted_for_review</code> · <code>approved</code> · <code>on_sale</code> · <code>disapproved</code> · <code>canceled</code></p>
+<p>ที่สำคัญกว่านั้นคือ product สามารถย้ายสถานะได้ตามลูกศรที่กำหนดเท่านั้น:</p>
+<pre class="plain">  [draft] ──submit_for_review──▶ [submitted_for_review] ──approve──▶ [approved] ──publish──▶ [on_sale]
+     ▲  │                            ▲     │      │                      │                       │
+     │  └──────────cancel────────────│─────│──────│──────────────────────┴─────────cancel────────┤
+     └────────withdraw_review────────┘     │      └──disapprove──▶ [disapproved] ──cancel────────▼
+                                           └────submit_for_review────────────────────────── [canceled]</pre>
+<p>ถ้าคุณเขียนบังคับกฎพวกนี้ด้วยมือโดยใช้ <code>if/else</code> แค่ transition เดียวก็กินไป 6 บรรทัดแล้ว และจะบานปลายเร็วมากเมื่อ workflow ซับซ้อนขึ้น:</p>
+<div class="code" data-label="ruby · without a state machine"><pre>class Product &lt; ApplicationRecord
+  def submit_for_review
+    if status == "draft"
+      self.status = "submitted_for_review"
+      save
+    else
+      raise "Cannot transition #{status} to submitted_for_review"
+    end
+  end
+end</pre></div>
+<p>Gem <b>AASM</b> (Acts As State Machine) เข้ามาแทนที่เงื่อนไขพวกนั้นทั้งหมดด้วยตารางประกาศ state และ event แบบ declarative</p>
+
+<h2 class="h-how">การตั้งค่า AASM และ states</h2>
+<p>เพิ่ม <code>aasm</code> ลงใน <code>Gemfile</code>, รัน <code>bundle install</code> และสร้าง model ที่มีคอลัมน์ <code>status</code> พร้อม index (<code>:index</code> จะเพิ่ม <code>add_index :products, :status</code> ให้ใน migration เพื่อให้การ filter ตาม status ทำงานได้เร็ว):</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "aasm"</pre></div>
+<div class="code" data-label="bash"><pre>bin/rails generate model Product name:text description:text status:text:index
+bin/rails db:migrate</pre></div>
+<p>Include <code>AASM</code> เข้าไปใน model แล้วไล่รายชื่อ state ที่อนุญาตทั้งหมด โดยระบุ <code>initial: true</code> ให้กับสถานะเริ่มต้นหนึ่งตัว:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>class Product &lt; ApplicationRecord
+  include AASM
+
+  aasm column: "status" do
+    state :draft, initial: true
+    state :submitted_for_review, :approved, :on_sale, :disapproved, :canceled
+  end
+end</pre></div>
+<p>แค่ไม่กี่บรรทัดนี้ AASM ก็จะตั้งค่า <code>status</code> เป็น <code>"draft"</code> ให้ทุก <code>Product</code> ใหม่, เพิ่ม validation ที่ปฏิเสธค่าที่ไม่รู้จัก (<code>"is invalid"</code>), และสร้าง predicate method อย่าง <code>product.draft?</code> รวมถึง scope อย่าง <code>Product.approved</code> ให้ทันที</p>
+
+<h2 class="h-how">การนิยาม events และ transitions</h2>
+<p>ขั้นต่อมา คือนิยามแต่ละ <b>event</b> (คำกริยาที่อธิบายการกระทำ) และ <code>transitions</code> ที่อนุญาต — ว่าจาก state <code>from:</code> ตัวไหนสามารถย้าย <code>to:</code> ไปยัง state ปลายทางตัวไหนได้บ้าง:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>class Product &lt; ApplicationRecord
+  include AASM
+
+  aasm column: "status" do
+    state :draft, initial: true
+    state :submitted_for_review, :approved, :on_sale, :disapproved, :canceled
+
+    event :submit_for_review do
+      transitions from: [:draft, :canceled], to: :submitted_for_review
+    end
+
+    event :withdraw_review do
+      transitions from: :submitted_for_review, to: :draft
+    end
+
+    event :approve do
+      transitions from: :submitted_for_review, to: :approved
+    end
+
+    event :disapprove do
+      transitions from: :submitted_for_review, to: :disapproved
+    end
+
+    event :publish do
+      transitions from: :approved, to: :on_sale
+    end
+
+    event :cancel do
+      transitions from: [:draft, :approved, :disapproved, :on_sale], to: :canceled
+    end
+  end
+end</pre></div>
+<p>ทุก event จะให้ method มา 3 ตัว:</p>
+<ul>
+  <li><code>product.submit_for_review</code> — เปลี่ยนสถานะในหน่วยความจำเท่านั้น (คุณต้องเรียก <code>product.save</code> เอง)</li>
+  <li><code>product.submit_for_review!</code> — เปลี่ยนสถานะ <b>และ</b> บันทึกลงฐานข้อมูลในขั้นตอนเดียว</li>
+  <li><code>product.may_submit_for_review?</code> — คืนค่า <code>true</code> ถ้า transition นี้ทำได้ในสถานะปัจจุบัน และ <code>false</code> ถ้าทำไม่ได้</li>
+</ul>
+<div class="term" data-title="zsh — ~/project8"><script type="application/json">[
+  {"p": "project8(dev)>", "c": "p = Product.create!(name: \"Ruby Book\", description: \"Rails 8 API\")", "o": "=> #<Product id: 1, name: \"Ruby Book\", status: \"draft\">"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> true"},
+  {"p": "project8(dev)>", "c": "p.submit_for_review!", "o": "  Product Update (0.5ms)  UPDATE \"products\" SET \"status\" = 'submitted_for_review', \"updated_at\" = ... WHERE \"products\".\"id\" = 1\n=> true"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> false"},
+  {"p": "project8(dev)>", "c": "p.submit_for_review!", "o": "AASM::InvalidTransition: Event 'submit_for_review' cannot transition from 'submitted_for_review'.", "n": "Transition ที่ผิดกฎจะ raise <code>AASM::InvalidTransition</code> ให้ rescue มันใน <code>ApplicationController</code> แล้วคืน HTTP 400/422"},
+  {"p": "project8(dev)>", "c": "p.status = \"something_else\"; p.valid?; p.errors.as_json", "o": "=> {status: [\"is invalid\"]}", "n": "การกำหนดค่า state ที่ไม่รู้จักตรงๆ ก็จะถูกปฏิเสธโดย validation ในตัวของ AASM เช่นกัน"}
+]</script></div>
+
+<h2 class="h-style">AASM ใน Production API</h2>
+<p>ใน API จริงๆ AASM เข้าคู่ได้ดีมากกับ 2 pattern นี้: <code>timestamps: true</code> (ซึ่งจะเติมคอลัมน์ <code>active_at</code> / <code>inactive_at</code> ให้อัตโนมัติถ้ามีคอลัมน์นั้นอยู่) และ helper <code>actionables</code> ที่บอก frontend ว่าควรแสดงปุ่มไหนบ้าง:</p>
+<div class="code" data-label="ruby · app/models/user_role.rb"><pre>class UserRole &lt; ApplicationRecord
+  include AASM
+
+  aasm :status, timestamps: true, column: "status" do   <span class="c"># sets active_at / inactive_at</span>
+    state :active, initial: true
+    state :inactive
+
+    event :activate do
+      transitions from: :inactive, to: :active
+    end
+
+    event :inactivate do
+      transitions from: :active, to: :inactive
+    end
+  end
+
+  def admin_actionables              <span class="c"># tells the admin UI which buttons to show</span>
+    rows = []
+    rows &lt;&lt; "activate" if may_activate?
+    rows &lt;&lt; "inactivate" if may_inactivate?
+    rows
+  end
+end</pre></div>
+<div class="rs">เปิด event ของ state machine ออกไปเป็น <b>member route</b> ที่ชัดเจน (เช่น <code>POST /products/:id/approve</code>) แทนที่จะให้ client ยิง <code>PATCH /products/:id</code> พร้อมส่ง string <code>status</code> อะไรก็ได้มาเอง</div>
+<p>ต่อไปเราจะเพิ่ม <b>guards</b>, <b>callbacks</b>, ตัวเลือก persistence และการทำ locking ใน <a href="r089-aasm-callbacks-guards.html">AASM callbacks, guards และ persistence</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ความแตกต่างระหว่าง <code>product.approve</code> กับ <code>product.approve!</code> ใน AASM คืออะไร?</p><div class="opts"><button type="button"><code>approve!</code> ข้าม validation</button><button type="button"><code>approve</code> เปลี่ยน status แค่ในหน่วยความจำ ส่วน <code>approve!</code> บันทึกลงฐานข้อมูลด้วย</button><button type="button"><code>approve</code> คืน <code>nil</code> เมื่อเกิด error ส่วน <code>approve!</code> คืน <code>false</code></button><button type="button">ไม่ต่างกันเลย</button></div><p class="explain">Event method แบบไม่มี bang (!) จะอัปเดต attribute แค่ในหน่วยความจำและรอให้คุณเรียก <code>save</code> ส่วนแบบมี bang จะบันทึกการเปลี่ยนสถานะลงฐานข้อมูลทันที</p></div>
+<div class="quiz" data-a="0"><p>จะเกิดอะไรขึ้นถ้าคุณเรียก <code>product.publish!</code> ในขณะที่ <code>product.status</code> เป็น <code>"draft"</code>?</p><div class="opts"><button type="button">AASM จะ raise <code>AASM::InvalidTransition</code></button><button type="button">AASM จะรัน <code>submit_for_review</code> และ <code>approve</code> ให้ก่อนอัตโนมัติ</button><button type="button">Status จะยังคงเป็น <code>"draft"</code> แบบเงียบๆ และคืนค่า <code>true</code></button><button type="button">Rails จะ raise <code>ActiveRecord::RecordNotFound</code></button></div><p class="explain"><code>publish</code> อนุญาตให้เปลี่ยนมาจาก <code>:approved</code> เท่านั้น การเรียกจาก <code>:draft</code> จึง raise <code>AASM::InvalidTransition</code></p></div>
+<div class="quiz" data-a="2"><p>จะตรวจสอบได้อย่างไรว่า event หนึ่งสามารถทำได้ในตอนนี้หรือไม่ โดยที่ยังไม่สั่งรันมัน?</p><div class="opts"><button type="button"><code>product.can?(:approve)</code></button><button type="button"><code>product.approve?</code></button><button type="button"><code>product.may_approve?</code></button><button type="button"><code>product.valid_event?(:approve)</code></button></div><p class="explain">AASM สร้าง predicate <code>may_&lt;event&gt;?</code> ให้ทุก event ซึ่งสะดวกมากในการส่งไปบอก UI ว่าควรเปิดใช้งานปุ่มไหนบ้าง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r088-aasm-states-events"> ทำเครื่องหมายว่าอ่านบท r088 แล้ว</label><div class="pager"><a href="r087-enums.html">◀ r087 Enums</a><a href="r089-aasm-callbacks-guards.html">r089 AASM callbacks, guards และ persistence ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

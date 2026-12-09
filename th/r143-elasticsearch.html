@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticsearch และ Searchkick · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อทราฟฟิกการค้นหาเริ่มทำให้ฐานข้อมูลหลักช้าลง — หรือคุณต้องการฟีเจอร์ทนการพิมพ์ผิด (typo tolerance), คำพ้องความหมาย (synonyms)…">
+<meta name="keywords" content="elasticsearch, searchkick, opensearch, reindex, fuzzy, typesense, meilisearch, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r143-elasticsearch.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r143-elasticsearch.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r143-elasticsearch.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r143-elasticsearch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Elasticsearch และ Searchkick · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อทราฟฟิกการค้นหาเริ่มทำให้ฐานข้อมูลหลักช้าลง — หรือคุณต้องการฟีเจอร์ทนการพิมพ์ผิด (typo tolerance), คำพ้องความหมาย (synonyms)…">
+<meta property="og:url" content="https://www.sakko.dev/th/r143-elasticsearch.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elasticsearch และ Searchkick · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Elasticsearch และ Searchkick · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อทราฟฟิกการค้นหาเริ่มทำให้ฐานข้อมูลหลักช้าลง — หรือคุณต้องการฟีเจอร์ทนการพิมพ์ผิด (typo tolerance), คำพ้องความหมาย (synonyms)…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Elasticsearch และ Searchkick","name":"Elasticsearch และ Searchkick · Rails Guide | SaKKo","description":"เมื่อทราฟฟิกการค้นหาเริ่มทำให้ฐานข้อมูลหลักช้าลง — หรือคุณต้องการฟีเจอร์ทนการพิมพ์ผิด (typo tolerance), คำพ้องความหมาย (synonyms)…","url":"https://www.sakko.dev/th/r143-elasticsearch.html","mainEntityOfPage":"https://www.sakko.dev/th/r143-elasticsearch.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Elasticsearch และ Searchkick","item":"https://www.sakko.dev/th/r143-elasticsearch.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r143-elasticsearch">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r143-elasticsearch/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r143-elasticsearch.html" data-setlang="en">EN</a><a href="r143-elasticsearch.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 19 · การค้นหาข้อมูล:</span>
+<a href="r140-seed-data.html" title="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)">r140·seed-data</a>
+<a href="r141-ransack.html" title="ค้นหาด้วย SQL ผ่าน Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" title="ค้นหาพร้อมกันหลายคอลัมน์">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" aria-current="page" title="Elasticsearch และ Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r143-elasticsearch</b></p>
+<h1>Elasticsearch และ Searchkick</h1>
+<p class="lede">เมื่อทราฟฟิกการค้นหาเริ่มทำให้ฐานข้อมูลหลักช้าลง — หรือคุณต้องการฟีเจอร์ทนการพิมพ์ผิด (typo tolerance), คำพ้องความหมาย (synonyms) และการจัดอันดับความเกี่ยวข้องแบบทันที — search engine เฉพาะทางอย่าง Elasticsearch จะช่วยแบ่งเบาภาระจาก PostgreSQL ได้ และใน Rails gem <code>searchkick</code> ก็ทำให้ใช้งานง่ายเหมือน ActiveRecord</p>
+<div class="tldr">มอง Elasticsearch เป็น <b>secondary search index</b> เสมอ ห้ามใช้เป็นฐานข้อมูลหลัก เพิ่ม <code>searchkick</code> ใน model, กำหนด <code>search_data</code>, รัน <code>Model.reindex</code> และคอยซิงก์ข้อมูลที่อัปเดตผ่าน background job</div>
+
+<h2 class="h-how">รัน Elasticsearch และเพิ่ม Searchkick</h2>
+<p>Elasticsearch เป็น server แยกที่เปิดรับการเชื่อมต่อบนพอร์ต <code>9200</code> โดยค่าเริ่มต้น ถ้าจะรันในเครื่อง วิธีที่เร็วที่สุดคือใช้ Docker (หรือ Homebrew บน macOS / <code>apt</code> บน Ubuntu ตามที่หนังสือแนะนำ) จากนั้นเพิ่ม <code>searchkick</code> ลงใน <code>Gemfile</code> แล้วรัน <code>bundle install</code>:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "searchkick"</pre></div>
+
+<p>ต่อมาเปิดใช้งาน <code>searchkick</code> ใน model แล้วบอกมันว่าอยากให้ index ฟิลด์ไหนบ้างผ่าน <code>search_data</code>:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  searchkick text_middle: [:name, :author]
+
+  def search_data
+    {
+      name: name,
+      author: author
+    }
+  end
+end</pre></div>
+
+<p>สังเกตตัวเลือก <code>text_middle</code> ให้ดี Searchkick แยกความต่างระหว่างการจับคู่แบบ <b>word</b> (ตัดคำตามช่องว่าง) กับแบบ <b>text</b> (มองทั้งข้อความเป็นก้อนเดียว) ตัวอย่างเช่น การค้นหา <code>"een app"</code> จะจับคู่กับ <code>"green apple"</code> ได้ถ้าใช้ <code>text_middle</code> แต่จะไม่เจอถ้าใช้ <code>word_middle</code></p>
+
+<h2 class="h-how">การ Reindex และการค้นหา</h2>
+<p>ฐานข้อมูลของคุณไม่ได้ซิงก์ไปยัง Elasticsearch เองโดยอัตโนมัติลับหลัง Rails หลังจากเพิ่ม <code>searchkick</code> — และ <b>ทุกครั้งที่คุณแก้ <code>search_data</code> หรือตัวเลือกของ Searchkick</b> — คุณต้องรัน <code>Book.reindex</code> เพื่อให้ Rails คัดลอก record ไปยัง Elasticsearch ทีละชุด 1,000 แถว:</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "Book.reindex", "o": "  Book Load (5.4ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT 1000\n  Book Import (412.1ms)  {\"count\":1000}\n  ...\n=> true", "n": "โหลดหนังสือ 10,000 เล่มทีละ 1,000 แถวแล้วนำเข้าสู่ Elasticsearch"},
+ {"p": "irb(main):002>", "c": "Book.search(\"and\").total_count", "o": "  Book Search (8.2ms)  books_development/_search {\"query\":...}\n=> 535", "n": "จำนวนที่เจอจะต่างจาก SQL <code>LIKE</code> เพราะ Elasticsearch มีการตัดคำ, หารากศัพท์ และจัดอันดับ"},
+ {"p": "irb(main):003>", "c": "Book.search(\"xnd\", misspellings: { edit_distance: 2 }).first.name", "o": "=> \"Arms and the Man\"", "n": "หาเจอแม้ผู้ใช้จะพิมพ์คำค้นหาผิด"}
+]</script></div>
+
+<p>Searchkick ยังรองรับการทำ pagination และการตัดคำรบกวนออกได้ทันทีโดยไม่ต้องเขียนเพิ่ม:</p>
+
+<div class="code" data-label="ruby · common Searchkick queries"><pre><span class="c"># Pagination: 10 results per page, starting at offset 50</span>
+Book.search("and", limit: 10, offset: 50)
+
+<span class="c"># Typo tolerance (fuzzy matching)</span>
+Book.search("xnd", misspellings: { edit_distance: 2 })
+
+<span class="c"># Exclude specific phrases (handy for noisy words or transliterations)</span>
+Book.search("and", exclude: ["sea sand"])</pre></div>
+
+<h2 class="h-fix">การรักษา index ให้ซิงก์อยู่เสมอ</h2>
+<p>โดยค่าเริ่มต้น Searchkick จะไปเกาะกับ ActiveRecord <code>after_commit</code> callback เพื่อให้การสร้าง แก้ไข หรือลบ <code>Book</code> อัปเดต Elasticsearch ตามไปด้วยอัตโนมัติ แต่บน production มี 2 เรื่องที่สำคัญมาก:</p>
+<ul>
+  <li><b>Reindex แบบ asynchronous</b> — ตั้งค่า <code>searchkick callbacks: :async</code> เพื่อไม่ให้ HTTP call ไปยัง Elasticsearch มาทำให้ request <code>POST</code> ของผู้ใช้ช้าลงหรือพัง โดยงานอัปเดตจะไปรันใน Active Job แทน</li>
+  <li><b>Bulk SQL ข้าม callback</b> — เมธอดอย่าง <code>update_all</code> หรือ <code>insert_all</code> (จากบท <a href="r140-seed-data.html">เติมข้อมูลเริ่มต้นในฐานข้อมูล</a>) ไม่ได้ยิง callback จึงต้องเรียก <code>Book.reindex</code> (หรือ reindex เฉพาะ ID ที่ได้รับผลกระทบ) ตามหลังด้วย</li>
+</ul>
+
+<div class="warn">การรัน <code>Model.reindex</code> บนตาราง production ขนาดมหึมาจะสร้างโหลดอ่านหนักมากให้ PostgreSQL และโหลดเขียนให้ Elasticsearch ควรใช้ async reindexing ของ Searchkick หรือรันในช่วงเวลาที่คนใช้งานน้อย (off-peak)</div>
+
+<h2 class="h-ref">ต้นทุนและทางเลือกยุคใหม่</h2>
+<p>Elasticsearch เร็วจริง แต่ไม่ได้ฟรี: มันเป็น JVM service ที่กิน RAM เป็นกิกะไบต์ ต้องมีระบบ backup/monitoring ของตัวเอง และต้องระวังเวลาอัปเกรด ก่อนจะนำมาใช้ ควรเช็กให้แน่ใจก่อนว่า <a href="r142-multi-column-search.html">PostgreSQL full-text search</a> เอาไม่อยู่จริง ๆ แต่ถ้าจำเป็นต้องใช้ engine แยก คุณก็มีหลายตัวเลือก:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>engine</th><th>จุดเด่น</th><th>ข้อควรพิจารณา</th></tr></thead>
+  <tbody>
+    <tr><td><b>Elasticsearch</b></td><td>ecosystem แข็งแกร่ง, ทำ aggregation ได้ซับซ้อน, รองรับ Searchkick</td><td>กิน RAM หนัก และการเปลี่ยน license ทำให้หลายทีมย้ายไปใช้ fork อื่น</td></tr>
+    <tr><td><b>OpenSearch</b></td><td>fork แบบ open-source ของ Elasticsearch ใช้แทนกันได้ทันทีกับ Searchkick</td><td>ภาระในการดูแลระบบหนักพอ ๆ กับ Elasticsearch</td></tr>
+    <tr><td><b>Meilisearch</b></td><td>เขียนด้วย Rust กิน RAM น้อยมาก ค้นหาแบบทนพิมพ์ผิดได้ทันใจ</td><td>ไม่ค่อยเหมาะกับงาน analytics หรือ aggregation ซับซ้อน</td></tr>
+    <tr><td><b>Typesense</b></td><td>เขียนด้วย C++ เร็ว API ใช้ง่าย เหมาะมากกับ autocomplete</td><td>เก็บ index ไว้ใน RAM ทำให้ค่าใช้จ่ายโตตามขนาดข้อมูล</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">เนื้อหาหน้า 178 ในหนังสือมีจุดพิมพ์ผิดเล็กน้อยที่เขียนว่า <code>localhost:6200</code> — พอร์ตมาตรฐานของ Elasticsearch คือ <code>9200</code> (ตามที่หน้าเดียวกันระบุไว้ก่อนหน้าไม่กี่บรรทัด) ส่วนบน production ให้ตั้งค่า <code>ELASTICSEARCH_URL</code> ใน environment หรือ credentials</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คุณเพิ่มฟิลด์ใหม่เข้าไปใน <code>search_data</code> ของ <code>Book</code> แต่พอค้นหาด้วยฟิลด์นั้นกลับไม่เจออะไรเลย คุณลืมทำอะไร?</p><div class="opts"><button type="button">รัน <code>bin/rails db:migrate</code></button><button type="button">รัน <code>Book.reindex</code> เพื่อให้ Elasticsearch สร้าง index ใหม่พร้อมฟิลด์ที่เพิ่มเข้ามา</button><button type="button">เพิ่ม <code>ransackable_attributes</code> ใน <code>Book</code></button></div><p class="explain">การแก้ไข <code>search_data</code> หรือตัวเลือกของ <code>searchkick</code> จะมีผลใน Elasticsearch ก็ต่อเมื่อคุณรัน <code>Book.reindex</code> แล้วเท่านั้น</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมถึงแนะนำให้ใช้ <code>searchkick callbacks: :async</code> บน production?</p><div class="opts"><button type="button">ช่วยส่งงานอัปเดต index ไปทำใน background job เพื่อไม่ให้ search server ที่ช้าหรือล่มมาบล็อกการเขียนข้อมูลผ่าน API</button><button type="button">ทำให้ <code>Book.search</code> คืนผลลัพธ์เร็วขึ้น</button><button type="button">ช่วย index แถวที่สร้างด้วย <code>insert_all</code> โดยอัตโนมัติ</button></div><p class="explain">เมื่อใช้ <code>callbacks: :async</code> การบันทึกข้อมูลของ ActiveRecord จะเสร็จสิ้นทันที แล้วค่อยให้ background job ซิงก์ข้อมูลไปยัง Elasticsearch ทีหลัง</p></div>
+
+<div class="quiz" data-a="2"><p>คุณควรเก็บข้อมูลผู้ใช้ชุดเดียวที่มีอยู่ไว้ใน Elasticsearch เพียงที่เดียวหรือไม่?</p><div class="opts"><button type="button">ควร — เพราะอ่านและเขียนเร็วกว่า PostgreSQL</button><button type="button">ควร ตราบใดที่เปิดใช้ <code>text_middle</code></button><button type="button">ไม่ควร — เก็บ PostgreSQL เป็นแหล่งข้อมูลหลัก (source of truth) และมอง Elasticsearch เป็น search index ที่สร้างใหม่ได้เสมอ</button></div><p class="explain">Elasticsearch ถูกออกแบบมาเพื่อการค้นหา ไม่ใช่เพื่อความทนทานแบบ transactional คุณควรสามารถสร้าง index ของมันขึ้นใหม่จากฐานข้อมูลหลักได้ตลอดเวลา</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r143-elasticsearch"> ทำเครื่องหมายว่าอ่านบท r143 แล้ว</label><div class="pager"><a href="r142-multi-column-search.html">◀ r142 ค้นหาพร้อมกันหลายคอลัมน์</a><a href="r144-credentials.html">r144 Rails credentials ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

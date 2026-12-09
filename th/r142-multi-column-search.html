@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ค้นหาพร้อมกันหลายคอลัมน์ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ผู้ใช้แทบไม่เคยอยากได้ช่องค้นหาแยกสำหรับชื่อเรื่อง ผู้แต่ง และคำอธิบาย — พวกเขาคาดหวังช่องเดียวที่ค้นเจอได้หมดทุกอย่าง คุณทำได้ทั้งด้วย Ransack combinator,…">
+<meta name="keywords" content="ransack, or, multiple, columns, name_or_email_cont, pg_search, tsvector, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r142-multi-column-search.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r142-multi-column-search.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r142-multi-column-search.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r142-multi-column-search.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ค้นหาพร้อมกันหลายคอลัมน์ · Rails Guide | SaKKo">
+<meta property="og:description" content="ผู้ใช้แทบไม่เคยอยากได้ช่องค้นหาแยกสำหรับชื่อเรื่อง ผู้แต่ง และคำอธิบาย — พวกเขาคาดหวังช่องเดียวที่ค้นเจอได้หมดทุกอย่าง คุณทำได้ทั้งด้วย Ransack combinator,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r142-multi-column-search.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ค้นหาพร้อมกันหลายคอลัมน์ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ค้นหาพร้อมกันหลายคอลัมน์ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ผู้ใช้แทบไม่เคยอยากได้ช่องค้นหาแยกสำหรับชื่อเรื่อง ผู้แต่ง และคำอธิบาย — พวกเขาคาดหวังช่องเดียวที่ค้นเจอได้หมดทุกอย่าง คุณทำได้ทั้งด้วย Ransack combinator,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ค้นหาพร้อมกันหลายคอลัมน์","name":"ค้นหาพร้อมกันหลายคอลัมน์ · Rails Guide | SaKKo","description":"ผู้ใช้แทบไม่เคยอยากได้ช่องค้นหาแยกสำหรับชื่อเรื่อง ผู้แต่ง และคำอธิบาย — พวกเขาคาดหวังช่องเดียวที่ค้นเจอได้หมดทุกอย่าง คุณทำได้ทั้งด้วย Ransack combinator,…","url":"https://www.sakko.dev/th/r142-multi-column-search.html","mainEntityOfPage":"https://www.sakko.dev/th/r142-multi-column-search.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ค้นหาพร้อมกันหลายคอลัมน์","item":"https://www.sakko.dev/th/r142-multi-column-search.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r142-multi-column-search">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r142-multi-column-search/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r142-multi-column-search.html" data-setlang="en">EN</a><a href="r142-multi-column-search.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 19 · การค้นหาข้อมูล:</span>
+<a href="r140-seed-data.html" title="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)">r140·seed-data</a>
+<a href="r141-ransack.html" title="ค้นหาด้วย SQL ผ่าน Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" aria-current="page" title="ค้นหาพร้อมกันหลายคอลัมน์">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" title="Elasticsearch และ Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r142-multi-column-search</b></p>
+<h1>ค้นหาพร้อมกันหลายคอลัมน์</h1>
+<p class="lede">ผู้ใช้แทบไม่เคยอยากได้ช่องค้นหาแยกสำหรับชื่อเรื่อง ผู้แต่ง และคำอธิบาย — พวกเขาคาดหวังช่องเดียวที่ค้นเจอได้หมดทุกอย่าง คุณทำได้ทั้งด้วย Ransack combinator, เขียน <code>ILIKE</code> เอง หรือใช้ full-text search ที่มีมาให้ใน PostgreSQL</p>
+<div class="tldr">ใช้ <code>name_or_author_cont</code> ของ Ransack เพื่อกรองหลายคอลัมน์แบบเร็ว ๆ ถ้าเขียน <code>ILIKE</code> เองต้อง escape input จากผู้ใช้ด้วย <code>sanitize_sql_like</code> เสมอ และเมื่อการสแกน <code>%term%</code> เริ่มช้า ให้เปลี่ยนไปใช้ PostgreSQL <code>tsvector</code> หรือ <code>pg_search</code> คู่กับ GIN index</div>
+
+<h2 class="h-how">ค้นหาหลายคอลัมน์ใน Ransack</h2>
+<p>Ransack ให้คุณเชื่อมชื่อคอลัมน์ด้วย <code>_or_</code> หรือ <code>_and_</code> ก่อนหน้า predicate และเพราะ <code>.result</code> คืนค่าเป็น <code>ActiveRecord::Relation</code> คุณจึงต่อ <code>.where</code>, <code>.where.not</code> และ <code>.order</code> เข้าไปได้เลย:</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "books = Book.ransack(name_or_author_cont: \"the\").result", "o": "=> #&lt;ActiveRecord::Relation [...]&gt;", "n": "จับคู่หนังสือที่ <code>name</code> <b>หรือ</b> <code>author</code> มีคำว่า \"the\""},
+ {"p": "irb(main):002>", "c": "books.count", "o": "=> 4377"},
+ {"p": "irb(main):003>", "c": "Book.ransack(name_and_author_cont: \"the\").result.count", "o": "=> 128", "n": "<code>_and_</code> บังคับให้ <b>ทั้งสอง</b> คอลัมน์ต้องมีคำว่า \"the\""},
+ {"p": "irb(main):004>", "c": "ordered = books.order(name: :desc).limit(10)", "o": "=> #&lt;ActiveRecord::Relation [...]&gt;", "n": "ต่อเมธอดมาตรฐานของ ActiveRecord เข้ากับ <code>.result</code> ได้ทันที"}
+]</script></div>
+
+<h2 class="h-fix">วิธีเขียน ILIKE เอง (และการ escape)</h2>
+<p>ถ้าคุณมีแค่ช่องค้นหาเดียวและไม่อยากเพิ่ม gem Ransack การเขียน model scope ด้วย <code>ILIKE</code> ของ PostgreSQL (ไม่สนตัวพิมพ์เล็ก-ใหญ่) ใช้โค้ดแค่ไม่กี่บรรทัด โดยมีกฎ 2 ข้อที่ทำให้ปลอดภัย:</p>
+<ol>
+  <li><b>ใช้ bind parameter เสมอ</b> (<code>:q</code>) — ห้ามเอา input จากผู้ใช้มาแทรกลงใน SQL ตรง ๆ (ดู <a href="02-sql-injection.html">SQL Injection</a>)</li>
+  <li><b>Escape อักขระ wildcard</b> ด้วย <code>sanitize_sql_like</code> — ไม่อย่างนั้นถ้าผู้ใช้พิมพ์ <code>%</code> มันจะไปจับคู่กับทุกแถวในตาราง</li>
+</ol>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  scope :search, -&gt;(term) {
+    return all if term.blank?
+
+    pattern = "%#{sanitize_sql_like(term)}%"
+    where("name ILIKE :q OR author ILIKE :q", q: pattern)
+  }
+end</pre></div>
+
+<div class="warn"><b>ทำไม <code>%term%</code> ถึงช้าลง:</b> B-tree index ปกติช่วยได้เฉพาะตอนรู้คำขึ้นต้น (<code>'The%'</code>) การมี wildcard นำหน้า (<code>'%and%'</code>) จะบังคับให้ PostgreSQL ต้องสแกนทุกแถวในตาราง ถ้ามี 10,000 แถวอาจใช้เวลาไม่กี่มิลลิวินาที แต่ถ้ามีเป็นล้านแถวอาจดัน CPU ฐานข้อมูลพุ่งเต็มได้</div>
+
+<h2 class="h-how">PostgreSQL full-text search และ pg_search</h2>
+<p>ก่อนจะรีบไปตั้ง search server แยกต่างหาก ลองดูของดีที่ PostgreSQL มีมาให้อยู่แล้วก่อน:</p>
+<ul>
+  <li><b><code>tsvector</code> + <code>plainto_tsquery</code></b> — ตัดข้อความเป็นรากศัพท์ (stemmed words เช่น "running" จับคู่กับ "run" ได้) จัดอันดับผลลัพธ์ตามความเกี่ยวข้อง และใช้ <b>GIN index</b> ทำให้ query ยังคงเร็วแม้บนตารางขนาดใหญ่</li>
+  <li><b>Trigrams (<code>pg_trgm</code>)</b> — หั่นข้อความเป็นชิ้นย่อยทีละ 3 ตัวอักษร เพื่อให้ GIN index ช่วยเร่งความเร็ว <code>ILIKE '%term%'</code> และพอทนต่อการพิมพ์ผิดเล็ก ๆ น้อย ๆ ได้</li>
+</ul>
+
+<p>gem <code>pg_search</code> ช่วยห่อทั้งสองฟีเจอร์นี้ไว้ใน Rails DSL ที่อ่านง่าย:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  include PgSearch::Model
+
+  pg_search_scope :search_catalog,
+    against: { name: "A", author: "B", description: "C" },
+    using: {
+      tsearch: { prefix: true, dictionary: "english" },
+      trigram: { threshold: 0.3 }
+    }
+end</pre></div>
+
+<p>เท่านี้ <code>Book.search_catalog("shaw")</code> ก็จะค้นหาทั้งสามคอลัมน์ ให้น้ำหนักคำที่ตรงกับชื่อเรื่องมากกว่าคำอธิบาย และรองรับทั้งคำขึ้นต้นกับการพิมพ์ผิดเล็กน้อย — ทั้งหมดนี้ทำงานอยู่ใน PostgreSQL โดยไม่ต้องดูแล service เพิ่มเลย</p>
+
+<h2 class="h-try">SQL search แบบไหนเหมาะกับงานไหน?</h2>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"r","label":"Ransack"},{"id":"i","label":"เขียน ILIKE เอง"},{"id":"p","label":"PostgreSQL tsvector / pg_search"}],
+ "items":[
+  {"t":"ตารางแอดมินที่มี 12 คอลัมน์ให้กรองและกดเรียงลำดับที่หัวตารางได้","a":"r","why":"Ransack เด่นมากเมื่อผู้ใช้ต้องผสมเงื่อนไขกรองและการเรียงลำดับหลายคอลัมน์"},
+  {"t":"แอปภายในเล็ก ๆ ที่มีช่องค้นหาเดียวบนข้อมูล 500 แถว","a":"i","why":"scope 5 บรรทัดพร้อม sanitize_sql_like ก็พอแล้ว ไม่ต้องลง gem เพิ่ม"},
+  {"t":"ค้นหา full-text แบบจัดอันดับความเกี่ยวข้องบนชื่อเรื่องและเนื้อหา 500,000 แถว","a":"p","why":"tsvector ที่มี GIN index ยังคงทำงานได้เร็วและจัดอันดับผลลัพธ์ตามความเกี่ยวข้องให้ด้วย"}
+ ]}</script></div>
+
+<p>แต่ถ้าแม้แต่ PostgreSQL full-text search ก็ยังไม่พอ — เช่น ต้องทำ faceting หนัก ๆ ใช้ language analyzer เฉพาะทาง หรืออยากแยกโหลดการค้นหาออกจากฐานข้อมูลหลัก — ก็ถึงเวลาย้ายไปใช้ search engine เฉพาะทางใน <a href="r143-elasticsearch.html">Elasticsearch และ Searchkick</a></p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไมควรครอบ input จากผู้ใช้ด้วย <code>sanitize_sql_like(term)</code> ก่อนสร้าง pattern แบบ <code>"%#{...}%"</code>?</p><div class="opts"><button type="button">เพื่อป้องกัน SQL injection ในกรณีที่ลืมใช้ bind parameter</button><button type="button">เพื่อ escape <code>%</code> และ <code>_</code> ให้จับคู่ตัวอักษรตรง ๆ แทนที่จะทำงานเป็น SQL wildcard</button><button type="button">เพื่อแปลงข้อความเป็นตัวพิมพ์เล็กสำหรับ <code>ILIKE</code></button></div><p class="explain">Bind parameter เป็นตัวกัน SQL injection ส่วน <code>sanitize_sql_like</code> ทำหน้าที่ escape wildcard ของ <code>LIKE</code> (<code>%</code>, <code>_</code>, <code>\</code>) เพื่อไม่ให้การค้นหาคำว่า <code>100%</code> ไปจับคู่กับทุกอย่างที่ขึ้นต้นด้วย <code>100</code></p></div>
+
+<div class="quiz" data-a="2"><p>ทำไม <code>WHERE name ILIKE '%and%'</code> ถึงช้าลงบนตารางขนาดใหญ่ แม้ว่าคอลัมน์ <code>name</code> จะมี B-tree index ปกติอยู่แล้ว?</p><div class="opts"><button type="button">PostgreSQL จะไม่ใช้ index ทุกครั้งที่มีการใช้ <code>OR</code></button><button type="button"><code>ILIKE</code> รองรับเฉพาะบน SQLite เท่านั้น</button><button type="button">wildcard <code>%</code> ที่นำหน้าทำให้ B-tree index ไม่สามารถจำกัดขอบเขตการค้นหาได้ จึงต้องสแกนทั้งตาราง (full table scan)</button></div><p class="explain">B-tree index เรียงลำดับจากตัวอักษรแรกของข้อความ พอมี <code>%</code> นำหน้า ฐานข้อมูลเลยต้องไล่ตรวจทุกแถว เว้นแต่จะใช้ trigram หรือ full-text GIN index</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r142-multi-column-search"> ทำเครื่องหมายว่าอ่านบท r142 แล้ว</label><div class="pager"><a href="r141-ransack.html">◀ r141 ค้นหาด้วย SQL ผ่าน Ransack</a><a href="r143-elasticsearch.html">r143 Elasticsearch และ Searchkick ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

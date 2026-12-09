@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การพัฒนาแบบ Test-Driven (TDD) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Test-driven development (TDD) จะสลับลำดับการทำงานปกติ: เราเขียน test ที่พังก่อน จากนั้นเขียนโค้ดให้น้อยที่สุดเพื่อทำให้มันผ่าน แล้วค่อยจัดระเบียบโค้ด…">
+<meta name="keywords" content="tdd, red, green, refactor, test, first, workflow, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r133-tdd.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r133-tdd.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r133-tdd.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r133-tdd.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การพัฒนาแบบ Test-Driven (TDD) · Rails Guide | SaKKo">
+<meta property="og:description" content="Test-driven development (TDD) จะสลับลำดับการทำงานปกติ: เราเขียน test ที่พังก่อน จากนั้นเขียนโค้ดให้น้อยที่สุดเพื่อทำให้มันผ่าน แล้วค่อยจัดระเบียบโค้ด…">
+<meta property="og:url" content="https://www.sakko.dev/th/r133-tdd.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การพัฒนาแบบ Test-Driven (TDD) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การพัฒนาแบบ Test-Driven (TDD) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Test-driven development (TDD) จะสลับลำดับการทำงานปกติ: เราเขียน test ที่พังก่อน จากนั้นเขียนโค้ดให้น้อยที่สุดเพื่อทำให้มันผ่าน แล้วค่อยจัดระเบียบโค้ด…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การพัฒนาแบบ Test-Driven (TDD)","name":"การพัฒนาแบบ Test-Driven (TDD) · Rails Guide | SaKKo","description":"Test-driven development (TDD) จะสลับลำดับการทำงานปกติ: เราเขียน test ที่พังก่อน จากนั้นเขียนโค้ดให้น้อยที่สุดเพื่อทำให้มันผ่าน แล้วค่อยจัดระเบียบโค้ด…","url":"https://www.sakko.dev/th/r133-tdd.html","mainEntityOfPage":"https://www.sakko.dev/th/r133-tdd.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การพัฒนาแบบ Test-Driven (TDD)","item":"https://www.sakko.dev/th/r133-tdd.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r133-tdd">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r133-tdd/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r133-tdd.html" data-setlang="en">EN</a><a href="r133-tdd.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" aria-current="page" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r133-tdd</b></p>
+<h1>การพัฒนาแบบ Test-Driven (TDD)</h1>
+<p class="lede">Test-driven development (TDD) จะสลับลำดับการทำงานปกติ: เราเขียน test ที่พังก่อน จากนั้นเขียนโค้ดให้น้อยที่สุดเพื่อทำให้มันผ่าน แล้วค่อยจัดระเบียบโค้ด ลูปนี้ช่วยให้โค้ดของเราโฟกัสอยู่กับ requirement จริง ๆ</p>
+<div class="tldr">ทำตามลูป <b>Red → Green → Refactor</b>: เขียน test ให้พังก่อน (Red), เขียนโค้ดเท่าที่จำเป็นให้ผ่าน (Green), แล้วค่อย refactor โค้ดโดยที่ test ยังเขียวอยู่ทั้งหมด</div>
+
+<h2 class="h-how">วงจร Red → Green → Refactor</h2>
+<p>TDD เหมาะมากกับกฎข้อมูลที่ชัดเจนอย่าง validation หรือการจัดรูปแบบ แทนที่จะเดาว่า model ควรทำงานยังไงแล้วไปนั่งลองใน console ทีละอย่าง เราแปลงแต่ละ requirement ให้เป็น test ชิ้นเล็ก ๆ ก่อน:</p>
+<ol>
+  <li><b>Red</b> — เขียน test สำหรับหนึ่ง requirement แล้วรัน <code>bin/rails test</code> ดูให้แน่ใจว่ามันพังจริง จะได้รู้ว่า test นี้ตรวจสอบได้จริง</li>
+  <li><b>Green</b> — เขียนโค้ดใน model เท่าที่จำเป็นเพื่อให้ test นั้นผ่าน</li>
+  <li><b>Refactor</b> — ปรับปรุงโค้ดหรือ test ให้อ่านง่ายขึ้นโดยไม่เปลี่ยนพฤติกรรม แล้วรัน <code>bin/rails test</code> ซ้ำเพื่อยืนยันว่าทุกอย่างยังเขียวอยู่</li>
+</ol>
+
+<h2 class="h-how">รอบที่ 1: email ต้องไม่ว่าง</h2>
+<p>เรากำลังสร้าง model <code>User</code> ที่มีกฎเรื่องอีเมลอยู่ 3 ข้อ:</p>
+<ol>
+  <li>ผู้ใช้ต้องมี <code>email</code></li>
+  <li><code>email</code> ต้องมีรูปแบบถูกต้อง (มี <code>@</code> และโดเมนที่มีจุด)</li>
+  <li><code>email</code> ต้องถูกบันทึกเป็นตัวพิมพ์เล็กทั้งหมด เพื่อให้การ query สม่ำเสมอ</li>
+</ol>
+
+<p>เริ่มจากกฎข้อ 1 เขียน test ก่อนที่จะไปแตะไฟล์ <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+end</pre></div>
+
+<p>รัน test ดู มันจะพัง (<b>Red</b>) เพราะ <code>User</code> ยังไม่มี validation เลยทำให้ <code>user.save</code> คืนค่า <code>true</code> ทีนี้เพิ่ม validation ลงใน <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :email, presence: true
+end</pre></div>
+
+<p>รัน <code>bin/rails test</code> อีกรอบ — ได้จุดเดียว (<code>.</code>) แปลว่า <b>Green</b> แล้ว</p>
+
+<h2 class="h-how">รอบที่ 2: รูปแบบ email และตัวพิมพ์เล็ก</h2>
+<p>ต่อไปเขียน test สำหรับกฎข้อ 2 และ 3 ก่อนแก้ model โดยมี 4 เคสสำหรับเช็กรูปแบบอีเมลที่ถูกและผิด และอีก 1 เคสสำหรับเช็กว่าตัวพิมพ์ใหญ่ถูกบันทึกเป็นตัวพิมพ์เล็กจริงหลัง <code>reload</code> จากฐานข้อมูล:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+
+  test "sakkosama@gmail.com should save" do
+    user = User.new(email: "sakkosama@gmail.com")
+    assert user.save, "user.email is valid but cannot save"
+  end
+
+  test "sakkosama@gmailcom should not save" do
+    user = User.new(email: "sakkosama@gmailcom")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "sakkosamagmail.com should not save" do
+    user = User.new(email: "sakkosamagmail.com")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "sakkosamagmailcom should not save" do
+    user = User.new(email: "sakkosamagmailcom")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "email should be converted to lowercase before saved" do
+    user = User.new(email: "SAKKOsama@gmail.com")
+    assert user.save, "user.email is valid but cannot save"
+    user.reload
+    assert_equal "sakkosama@gmail.com", user.email
+  end
+end</pre></div>
+
+<p>รัน test แล้วดูว่ามีเคสไหนพังบ้าง:</p>
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails test test/models/user_test.rb", "o": "# Running:\n\nF\n\nFailure:\nUserTest#test_sakkosamagmail.com_should_not_save [test/models/user_test.rb:20]:\nuser.email is invalid but was saved: sakkosamagmail.com\n\n.F\n\nFailure:\nUserTest#test_sakkosama@gmailcom_should_not_save [test/models/user_test.rb:15]:\nuser.email is invalid but was saved: sakkosama@gmailcom\n\n.F\n\nFailure:\nUserTest#test_sakkosamagmailcom_should_not_save [test/models/user_test.rb:25]:\nuser.email is invalid but was saved: sakkosamagmailcom\n\nF\n\nFailure:\nUserTest#test_email_should_be_converted_to_lowercase_before_saved [test/models/user_test.rb:32]:\nExpected: \"sakkosama@gmail.com\"\n  Actual: \"SAKKOsama@gmail.com\"\n\nFinished in 0.284944s, 29.2763 runs/s, 34.1557 assertions/s.\n6 runs, 7 assertions, 4 failures, 0 errors, 0 skips", "n": "พัง 4 จาก 6 เคส: เคสอีเมลว่างกับเคสอีเมลที่ถูกต้องผ่านอยู่แล้ว"},
+  {"c": "bin/rails test test/models/user_test.rb", "o": "# Running:\n\n......\n\nFinished in 0.208491s, 28.7782 runs/s, 33.5746 assertions/s.\n6 runs, 7 assertions, 0 failures, 0 errors, 0 skips", "n": "พอเพิ่ม regex ตรวจรูปแบบและแปลงเป็นตัวพิมพ์เล็กใน <code>User</code> ก็ผ่านครบทั้ง 6 เคส"}
+]</script></div>
+
+<p>สังเกตว่าทำไมตอนแรกพังแค่ 4 จาก 6 เคส: เคสอีเมลว่างผ่านตั้งแต่รอบที่ 1 แล้ว ส่วน <code>sakkosama@gmail.com</code> ผ่านเพราะตอนนี้สตริงอะไรที่ไม่ว่างก็ผ่านหมด แต่พอเราเริ่มเพิ่มกฎที่เข้มงวดขึ้น เคสอีเมลที่ถูกต้องนี้จะช่วยกันไม่ให้เราเผลอปฏิเสธอีเมลที่ใช้งานได้จริง</p>
+
+<p>ทีนี้เขียนโค้ดตรวจรูปแบบ ตรวจความไม่ซ้ำแบบไม่สนตัวพิมพ์เล็ก-ใหญ่ และแปลงเป็นตัวพิมพ์เล็กใน <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :email,
+    presence: true,
+    format: { with: /\A.+@[^@]+\.[^@]{2,}\z/, message: "Email invalid" },
+    uniqueness: { case_sensitive: false }
+
+  before_validation :convert_lowercase_email, on: [:create, :update]
+
+  private
+
+  def convert_lowercase_email
+    self.email = email.downcase if email.present?
+  end
+end</pre></div>
+
+<div class="note"><b>Refactor แบบ Rails 8 สมัยใหม่:</b> ในหนังสือใช้ callback <code>before_validation</code> เพื่อแปลงอีเมลเป็นตัวพิมพ์เล็ก (และใช้ <code>$</code> ใน regex ซึ่งใน Ruby ควรใช้ <code>\A</code> กับ <code>\z</code> เสมอเพื่อไม่ให้สตริงหลายบรรทัดหลุดรอดไปได้) ใน Rails 7.1 และ Rails 8 คุณสามารถแทนที่ callback นี้ได้ด้วยบรรทัดเดียว: <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> ซึ่งจะทำงานทั้งตอนกำหนดค่า<i>และ</i>ตอน query อย่าง <code>User.find_by(email: "SAKKO@GMAIL.COM")</code></div>
+
+<h2 class="h-style">เขียนเคส test ให้เล็กเข้าไว้</h2>
+<p>สังเกตว่าเราแยกเขียน test ทีละเคสเล็ก ๆ สำหรับอีเมลผิดแต่ละแบบ แทนที่จะยัดทั้งสี่แบบไว้ใน test เดียว เคสเล็ก ๆ มีข้อดีสองอย่าง: เวลาพัง ชื่อ test จะบอกทันทีว่าเคส<i>ไหน</i>ที่พัง และถ้า assertion แรกพัง มันก็จะไม่บังผลของอีกสามเคสที่เหลือ</p>
+<p>บทต่อไป มาดูกันว่า <a href="r134-fixtures.html">Fixtures</a> ช่วยเตรียมข้อมูลตั้งต้นที่สะอาดและนำกลับมาใช้ซ้ำได้ยังไง เพื่อให้การเพิ่ม validation ใหม่ไม่ไปทำ test อื่นที่ไม่เกี่ยวข้องพังไปด้วย</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมเราต้องรัน test ใหม่แล้วดูให้มันพัง (Red) ก่อนลงมือเขียนโค้ดจริง?</p>
+  <div class="opts">
+    <button type="button">เพราะ Rails จะไม่โหลด model จนกว่าจะมี test พัง</button>
+    <button type="button">เพื่อพิสูจน์ว่า test จับพฤติกรรมที่ยังขาดอยู่ได้จริง ไม่ได้ผ่านโดยบังเอิญ</button>
+    <button type="button">เพื่อวอร์มอัปฐานข้อมูล test</button>
+  </div>
+  <p class="explain">ถ้า test ผ่านตั้งแต่ก่อนที่เราจะเขียนฟีเจอร์ แปลว่าเรากำลังเทสต์ผิดจุดหรือไม่ก็ assertion อ่อนเกินไป</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไมเคสทดสอบตัวพิมพ์เล็กต้องเรียก <code>user.reload</code> ก่อนจะ assert ค่า <code>user.email</code>?</p>
+  <div class="opts">
+    <button type="button"><code>user.email</code> จะเป็น nil จนกว่าจะเรียก <code>reload</code></button>
+    <button type="button">Minitest บังคับให้เรียก <code>reload</code> หลัง <code>save</code> ทุกครั้ง</button>
+    <button type="button">เพื่อยืนยันว่าค่าที่เป็นตัวพิมพ์เล็กถูกบันทึกลงฐานข้อมูลจริง ไม่ใช่เปลี่ยนแค่ในหน่วยความจำ</button>
+  </div>
+  <p class="explain"><code>reload</code> จะดึงแถวข้อมูลกลับมาจากฐานข้อมูลอีกครั้ง เพื่อพิสูจน์ว่าค่าที่บันทึกไว้เป็นตัวพิมพ์เล็กจริง ๆ</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ใน Rails 8 วิธีที่สะอาดที่สุดสำหรับแทนที่ callback <code>before_validation</code> ที่แปลงอีเมลเป็นตัวพิมพ์เล็กคือข้อไหน?</p>
+  <div class="opts">
+    <button type="button"><code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code></button>
+    <button type="button"><code>after_save :downcase_email</code></button>
+    <button type="button"><code>validates :email, lowercase: true</code></button>
+  </div>
+  <p class="explain"><code>normalizes</code> มีมาให้ใน ActiveRecord ตั้งแต่ Rails 7.1+/8 และจะจัดรูปแบบค่าให้ทั้งตอนบันทึกข้อมูลและตอน query ด้วย <code>find_by</code></p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r133-tdd"> ทำเครื่องหมายว่าอ่านบท r133 แล้ว</label><div class="pager"><a href="r132-test-basics.html">◀ r132 เขียน Test แรกใน Rails</a><a href="r134-fixtures.html">r134 Fixtures ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

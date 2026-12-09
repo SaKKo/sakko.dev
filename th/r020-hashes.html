@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Hash เก็บข้อมูลเป็นคู่ key กับ value — คล้าย dictionary หรือ JSON object ทุก request body และ response payload ใน Rails API ก็คือ hash">
+<meta name="keywords" content="hash, key, value, fetch, dig, merge, symbol, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r020-hashes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r020-hashes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r020-hashes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r020-hashes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Hash · Rails Guide | SaKKo">
+<meta property="og:description" content="Hash เก็บข้อมูลเป็นคู่ key กับ value — คล้าย dictionary หรือ JSON object ทุก request body และ response payload ใน Rails API ก็คือ hash">
+<meta property="og:url" content="https://www.sakko.dev/th/r020-hashes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hash · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hash · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Hash เก็บข้อมูลเป็นคู่ key กับ value — คล้าย dictionary หรือ JSON object ทุก request body และ response payload ใน Rails API ก็คือ hash">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Hash","name":"Hash · Rails Guide | SaKKo","description":"Hash เก็บข้อมูลเป็นคู่ key กับ value — คล้าย dictionary หรือ JSON object ทุก request body และ response payload ใน Rails API ก็คือ hash","url":"https://www.sakko.dev/th/r020-hashes.html","mainEntityOfPage":"https://www.sakko.dev/th/r020-hashes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Hash","item":"https://www.sakko.dev/th/r020-hashes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r020-hashes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r020-hashes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r020-hashes.html" data-setlang="en">EN</a><a href="r020-hashes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" aria-current="page" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r020-hashes</b></p>
+<h1>Hash</h1>
+<p class="lede"><strong>Hash</strong> เก็บข้อมูลเป็นคู่ key กับ value — คล้าย dictionary หรือ JSON object ทุก request body และ response payload ใน Rails API ก็คือ hash</p>
+<div class="tldr">เขียน hash ด้วย symbol key แบบ <code>{ name: "Ada", role: "admin" }</code> อ่านค่าอย่างปลอดภัยด้วย <code>fetch</code> หรือ <code>dig</code> รวม hash ด้วย <code>merge</code> และแปลงไป-กลับกับ JSON ด้วย <code>JSON.generate</code> และ <code>JSON.parse</code></div>
+
+<h2 class="h-how">การสร้าง hash: hash rocket กับ colon</h2>
+<p>ต่างจาก <a href="r019-arrays.html">Array</a> ที่ค้นหาค่าด้วยตำแหน่งตัวเลข (<code>0, 1, 2</code>) Hash จะค้นหาค่าด้วย <strong>key</strong> โดย Ruby มีสองวิธีในการเขียน hash literal</p>
+<p>แบบเก่าใช้ <strong>hash rocket</strong> (<code>=&gt;</code>) ชี้จากแต่ละ key ไปยัง value วิธีนี้ใช้ได้กับ key ทุกชนิด รวมถึง string:</p>
+<div class="code" data-label="ruby"><pre>json = { "success" =&gt; true, "data" =&gt; [1, 2, 3, 4] }
+
+json["success"]   <span class="c"># =&gt; true</span>
+json["data"]      <span class="c"># =&gt; [1, 2, 3, 4]</span></pre></div>
+
+<p>แบบสมัยใหม่ใช้ <strong>colon</strong> (<code>:</code>) เหมือน JavaScript หรือ JSON ลองสังเกตสิ่งที่เกิดขึ้นกับ key เมื่อเขียนแบบนี้:</p>
+<div class="code" data-label="ruby"><pre>json = { success: true, data: [1, 2, 3, 4] }
+
+json["success"]   <span class="c"># =&gt; nil   (string key does NOT match!)</span>
+json[:success]    <span class="c"># =&gt; true  (colon syntax creates Symbol keys)</span></pre></div>
+
+<div class="warn"><code>"success"</code> (String) และ <code>:success</code> (<a href="r018-symbols-nil.html">Symbol</a>) <strong>ไม่ใช่</strong> key เดียวกัน แม้คุณจะเขียน <code>{ "success": true }</code> ที่มีเครื่องหมายคำพูดคู่กับ colon ตัว Ruby ก็ยังแปลง key ให้เป็น symbol <code>:success</code> อยู่ดี</div>
+<p>Symbol แก้ไขไม่ได้และถูกใช้ซ้ำในหน่วยความจำ ชาว Ruby จึงนิยมใช้ symbol key สำหรับ hash ที่สร้างเองในโค้ด แต่คุณก็ยังจะเจอ string key เสมอเวลา parse JSON จากภายนอก</p>
+
+<h2 class="h-how">การอ่านค่า: [], fetch, ค่า default และ dig</h2>
+<p>วงเล็บเหลี่ยม <code>[]</code> จะคืน <code>nil</code> เมื่อไม่เจอ key ซึ่งสะดวกดี แต่อาจซ่อนคำที่พิมพ์ผิดไว้ได้ ให้ใช้ <code>fetch</code> เมื่อต้องการให้โยน error หรือคืนค่า fallback เมื่อไม่เจอ key และใช้ <code>dig</code> เพื่อไล่เข้า hash ที่ซ้อนกันหลายชั้นโดยไม่พังเพราะ <code>nil</code></p>
+<div class="term" data-title="irb — hashes" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "user = { name: \"Ada\", role: \"admin\" }", "o": "=> {name: \"Ada\", role: \"admin\"}", "n": "ใน Ruby 3.4+ เวลา inspect จะพิมพ์ hash ที่ใช้ symbol key ด้วยรูปแบบสมัยใหม่ <code>key: value</code>"},
+ {"c": "user[:email]", "o": "=> nil", "n": "<code>[]</code> คืนค่า <code>nil</code> เมื่อไม่มี key นั้น"},
+ {"c": "user.fetch(:email, \"none@example.com\")", "o": "=> \"none@example.com\"", "n": "<code>fetch</code> ที่ส่งอาร์กิวเมนต์ตัวที่สองจะคืนค่า fallback นั้นแทน <code>nil</code> แต่ถ้าไม่ส่ง fallback จะ raise <code>KeyError</code>"},
+ {"c": "payload = { user: { profile: { city: \"Bangkok\" } } }", "o": "=> {user: {profile: {city: \"Bangkok\"}}}"},
+ {"c": "payload.dig(:user, :profile, :city)", "o": "=> \"Bangkok\""},
+ {"c": "payload.dig(:user, :billing, :city)", "o": "=> nil", "n": "<code>dig</code> คืนค่า <code>nil</code> อย่างปลอดภัยตั้งแต่ชั้นแรกที่หาไม่เจอ แทนที่จะ raise <code>NoMethodError</code>"}
+]</script></div>
+
+<p>คุณยังสามารถกำหนดค่า default ให้ทุก key ที่ไม่มีใน hash ได้ด้วย <code>Hash.new(default)</code> — เหมาะมากสำหรับการนับจำนวน:</p>
+<div class="code" data-label="ruby"><pre>counts = Hash.new(0)
+counts[:hits] += 1
+counts[:hits]   <span class="c"># =&gt; 1</span>
+counts[:misses] <span class="c"># =&gt; 0</span></pre></div>
+
+<h2 class="h-ref">เมธอดของ hash ที่ใช้ทุกวัน</h2>
+<p>Hash มีหลายเมธอดที่ใช้ร่วมกับ array ได้ รวมถึงเมธอดเฉพาะของตัวเองสำหรับการอัปเดต รวม และกรองคู่ key/value</p>
+<div class="tablewrap"><table>
+<thead><tr><th>เมธอด</th><th>ตัวอย่าง</th><th>ผลลัพธ์</th></tr></thead>
+<tbody>
+<tr><td><code>[]=</code></td><td><code>h[:age] = 30</code></td><td>เพิ่มหรือเขียนทับ key</td></tr>
+<tr><td><code>delete</code></td><td><code>h.delete(:age)</code></td><td>ลบ key ออกและคืนค่า value ของมัน</td></tr>
+<tr><td><code>merge</code></td><td><code>a.merge(b)</code></td><td>คืน hash ใหม่ โดย key ใน <code>b</code> จะทับของเดิม</td></tr>
+<tr><td><code>keys</code> / <code>values</code></td><td><code>h.keys</code></td><td>array ของ key ทั้งหมด (หรือ value ทั้งหมด)</td></tr>
+<tr><td><code>key?</code></td><td><code>h.key?(:name)</code></td><td>คืน <code>true</code> ถ้ามี key นี้อยู่ (แม้ value จะเป็น <code>nil</code>)</td></tr>
+<tr><td><code>each</code></td><td><code>h.each { |k, v| ... }</code></td><td>วนลูปทุกคู่ key/value</td></tr>
+<tr><td><code>select</code></td><td><code>h.select { |k, v| v &gt; 0 }</code></td><td>คืน hash ใหม่ที่มีเฉพาะคู่ที่ตรงเงื่อนไข</td></tr>
+<tr><td><code>to_a</code> / <code>to_h</code></td><td><code>[[:a, 1]].to_h</code></td><td>แปลงไป-กลับระหว่าง hash กับ array ของคู่ <code>[key, value]</code></td></tr>
+</tbody>
+</table></div>
+
+<div class="code" data-label="ruby"><pre>defaults = { per_page: 25, sort: "asc" }
+options  = defaults.merge(sort: "desc")
+<span class="c"># =&gt; { per_page: 25, sort: "desc" }  (defaults is unchanged)</span>
+
+scores = { ada: 95, bob: 40, lin: 88 }
+passed = scores.select { |_name, score| score &gt;= 50 }
+<span class="c"># =&gt; { ada: 95, lin: 88 }</span></pre></div>
+
+<h2 class="h-style">Hash กับ JSON: โครงสร้างของทุก API</h2>
+<p>JSON object จับคู่กับ Ruby hash ได้ตรงตัว ไลบรารีมาตรฐานของ Ruby มี <code>json</code> มาให้แล้ว คุณจึงแปลงไป-กลับได้ในบรรทัดเดียว:</p>
+<div class="code" data-label="ruby"><pre>require "json"
+
+body = JSON.generate({ success: true, data: [1, 2, 3] })
+<span class="c"># =&gt; "{\"success\":true,\"data\":[1,2,3]}"</span>
+
+parsed = JSON.parse(body)
+<span class="c"># =&gt; {"success" =&gt; true, "data" =&gt; [1, 2, 3]}   (string keys by default)</span>
+
+sym = JSON.parse(body, symbolize_names: true)
+<span class="c"># =&gt; { success: true, data: [1, 2, 3] }       (symbol keys)</span></pre></div>
+<div class="note">ใน Rails คำสั่ง <code>render json: { ok: true }</code> จะแปลงเป็น JSON ให้โดยอัตโนมัติ และ <code>params</code> ที่รับเข้ามาสามารถอ่านได้ทั้งด้วย string key หรือ symbol key (เพราะ Rails ใช้ <code>HashWithIndifferentAccess</code>) แต่ใน Ruby ธรรมดา อย่าลืมว่า string key กับ symbol key เป็นคนละตัวกัน</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>กำหนดให้ <code>h = { status: 200 }</code> แล้ว <code>h["status"]</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button">200</button><button type="button">KeyError</button><button type="button">nil</button><button type="button">false</button></div><p class="explain">รูปแบบ colon จะสร้าง Symbol key (<code>:status</code>) การค้นหา String key <code>"status"</code> ด้วย <code>[]</code> จึงหาไม่เจอและคืนค่า <code>nil</code></p></div>
+
+<div class="quiz" data-a="0"><p>คุณมี API response ที่ซ้อนกันหลายชั้นชื่อ <code>res</code> และต้องการอ่าน <code>res[:data][:user][:email]</code> โดยไม่ให้พังถ้า <code>:user</code> ไม่มีอยู่ ควรใช้เมธอดใด?</p><div class="opts"><button type="button">res.dig(:data, :user, :email)</button><button type="button">res.fetch(:data, :user, :email)</button><button type="button">res.merge(:data, :user, :email)</button><button type="button">res.select(:data, :user, :email)</button></div><p class="explain"><code>dig</code> จะไล่เข้า hash (และ array) ที่ซ้อนกันทีละชั้น และคืนค่า <code>nil</code> ทันทีที่เจอชั้นใดชั้นหนึ่งที่ไม่มีอยู่</p></div>
+
+<div class="quiz" data-a="1"><p><code>h[:role]</code> กับ <code>h.fetch(:role)</code> ต่างกันอย่างไรเมื่อไม่มี <code>:role</code> อยู่ใน <code>h</code>?</p><div class="opts"><button type="button">ทั้งคู่คืน nil</button><button type="button">[] คืน nil ส่วน fetch โยน KeyError</button><button type="button">[] โยน KeyError ส่วน fetch คืน nil</button><button type="button">ทั้งคู่คืน false</button></div><p class="explain"><code>fetch</code> ที่ไม่ใส่ค่า default จะ raise <code>KeyError</code> ซึ่งช่วยจับปัญหา key ที่จำเป็นหายไปได้ตั้งแต่เนิ่นๆ แทนที่จะปล่อยให้ <code>nil</code> ไหลผ่านโค้ดไปแบบเงียบๆ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r020-hashes"> ทำเครื่องหมายว่าอ่านบท r020 แล้ว</label><div class="pager"><a href="r019-arrays.html">◀ r019 Array</a><a href="r021-conditionals.html">r021 if / else / elsif / unless ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

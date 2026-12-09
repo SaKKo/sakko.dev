@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การนับและคำนวณข้อมูล · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="อย่าโหลดข้อมูลเป็นพันแถวเข้ามาใน Ruby เพื่อแค่นับจำนวนหรือหาผลรวมของคอลัมน์ ActiveRecord ให้คุณส่ง COUNT, SUM, AVG, MIN และ MAX ไปคำนวณที่ database…">
+<meta name="keywords" content="count, sum, average, minimum, maximum, group, having, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r079-calculations.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r079-calculations.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r079-calculations.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r079-calculations.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การนับและคำนวณข้อมูล · Rails Guide | SaKKo">
+<meta property="og:description" content="อย่าโหลดข้อมูลเป็นพันแถวเข้ามาใน Ruby เพื่อแค่นับจำนวนหรือหาผลรวมของคอลัมน์ ActiveRecord ให้คุณส่ง COUNT, SUM, AVG, MIN และ MAX ไปคำนวณที่ database…">
+<meta property="og:url" content="https://www.sakko.dev/th/r079-calculations.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การนับและคำนวณข้อมูล · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การนับและคำนวณข้อมูล · Rails Guide | SaKKo">
+<meta name="twitter:description" content="อย่าโหลดข้อมูลเป็นพันแถวเข้ามาใน Ruby เพื่อแค่นับจำนวนหรือหาผลรวมของคอลัมน์ ActiveRecord ให้คุณส่ง COUNT, SUM, AVG, MIN และ MAX ไปคำนวณที่ database…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การนับและคำนวณข้อมูล","name":"การนับและคำนวณข้อมูล · Rails Guide | SaKKo","description":"อย่าโหลดข้อมูลเป็นพันแถวเข้ามาใน Ruby เพื่อแค่นับจำนวนหรือหาผลรวมของคอลัมน์ ActiveRecord ให้คุณส่ง COUNT, SUM, AVG, MIN และ MAX ไปคำนวณที่ database…","url":"https://www.sakko.dev/th/r079-calculations.html","mainEntityOfPage":"https://www.sakko.dev/th/r079-calculations.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การนับและคำนวณข้อมูล","item":"https://www.sakko.dev/th/r079-calculations.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r079-calculations">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r079-calculations/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r079-calculations.html" data-setlang="en">EN</a><a href="r079-calculations.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" aria-current="page" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r079-calculations</b></p>
+<h1>การนับและคำนวณข้อมูล</h1>
+<p class="lede">อย่าโหลดข้อมูลเป็นพันแถวเข้ามาใน Ruby เพื่อแค่นับจำนวนหรือหาผลรวมของคอลัมน์ ActiveRecord ให้คุณส่ง <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code> และ <code>MAX</code> ไปคำนวณที่ database โดยตรงได้เลย</p>
+<div class="tldr">ใช้ calculation method ของ ActiveRecord (<code>count</code>, <code>sum</code>, <code>average</code>, <code>minimum</code>, <code>maximum</code>) คู่กับ <code>group</code> และ <code>having</code> เพื่อให้ database คืนค่าตัวเลขเดียว (หรือ hash เล็กๆ) แทนที่จะสร้าง model object ทุกแถว</div>
+
+<h2 class="h-how">การคำนวณพื้นฐาน</h2>
+<p>calculation method ทุกตัวเรียกตรงบน model หรือต่อท้าย <a href="r073-find-where.html"><code>where</code></a> / <a href="r075-scopes.html">scope</a> relation ก็ได้:</p>
+<div class="code" data-label="ruby · SQL aggregate methods"><pre><span class="c"># SELECT COUNT(*) FROM "users"</span>
+User.count
+User.where(first_name: nil).count
+
+<span class="c"># SELECT SUM("books"."pages") FROM "books" WHERE "books"."name" = 'ruby'</span>
+User.sum(:weight)
+Book.where(name: "ruby").sum(:pages)
+
+<span class="c"># SELECT AVG("books"."pages") ...  (returns BigDecimal or nil)</span>
+User.average(:weight)
+Book.where(name: "ruby").average(:pages)
+
+<span class="c"># SELECT MIN(...) and SELECT MAX(...)</span>
+User.minimum(:weight)
+Book.where(name: "ruby").maximum(:pages)</pre></div>
+<div class="note">ตัวอย่างในหนังสือเขียนว่า <code>avg</code>, <code>min</code> และ <code>max</code> ซึ่งเป็นชื่อใน SQL ไม่ใช่ method ของ ActiveRecord ใน Rails ให้ใช้ชื่อเต็มเสมอคือ <code>average</code>, <code>minimum</code> และ <code>maximum</code></div>
+<p>เบื้องหลัง method ทั้ง 5 ตัวนี้เรียก <code>calculate(operation, column_name)</code> ปกติเราแทบไม่ต้องเรียก <code>calculate</code> ตรงๆ ยกเว้นตอนที่ต้องเลือก operation แบบ dynamic จาก allowlist:</p>
+<div class="code" data-label="ruby · generic calculate"><pre>Book.calculate(:sum, :pages)     <span class="c"># same as Book.sum(:pages)</span></pre></div>
+
+<h2 class="h-how">จัดกลุ่มด้วย group และ having</h2>
+<p>ใช้ calculation คู่กับ <code>group</code> เพื่อรับ Ruby <code>Hash</code> รูปแบบ <code>{ group_value =&gt; result }</code> ใน query เดียว และใช้ <code>having</code> เพื่อ filter <em>หลัง</em> จัดกลุ่มแล้ว (ต่างจาก <code>where</code> ที่ filter แถว <em>ก่อน</em> จัดกลุ่ม):</p>
+<div class="term" data-title="rails console — group และ having" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "UserBook.group(:book_id).count", "o": "  UserBook Count (0.5ms)  SELECT COUNT(*) AS \"count_all\", \"user_books\".\"book_id\" AS \"user_books_book_id\" FROM \"user_books\" GROUP BY \"user_books\".\"book_id\"\n=> {1=>14, 2=>3, 5=>29}", "n": "คืนค่า hash ที่จับคู่ <code>book_id</code> กับจำนวนการกดถูกใจ — query เดียว ไม่ต้องสร้าง model object เลย"},
+ {"p": "irb(main):002>", "c": "UserBook.group(:book_id).having(\"COUNT(*) >= ?\", 10).count", "o": "  UserBook Count (0.4ms)  SELECT COUNT(*) AS \"count_all\", \"user_books\".\"book_id\" AS \"user_books_book_id\" FROM \"user_books\" GROUP BY \"user_books\".\"book_id\" HAVING (COUNT(*) >= 10)\n=> {1=>14, 5=>29}", "n": "<code>having</code> กรองหนังสือที่มีคนกดถูกใจน้อยกว่า 10 ออก ให้ใช้ placeholder <code>?</code> เสมอ ห้ามใช้ string interpolation"}
+]</script></div>
+<div class="warn">เช่นเดียวกับ <code>where</code> ห้ามเอา user input มาต่อ string ใน <code>having("COUNT(*) >= #{params[:min]}")</code> เด็ดขาด — นั่นคือช่องโหว่ SQL injection (ดู <a href="02-sql-injection.html">SQL injection</a>) ให้ส่งผ่าน bind parameter เสมอ: <code>having("COUNT(*) &gt;= ?", min)</code></div>
+
+<h2 class="h-danger">count vs size vs length และตารางขนาดใหญ่</h2>
+<p>3 method นี้ดูเหมือนกันมากบน association หรือ relation แต่ทำงานต่างกันชัดเจน:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>สิ่งที่ทำ</th><th>ใช้เมื่อไหร่</th></tr></thead><tbody><tr><td><code>count</code></td><td>รัน <code>SELECT COUNT(*)</code> เสมอ</td><td>เมื่ออยากได้ตัวเลขสดใหม่จาก DB และยังไม่ได้โหลดแถวเข้ามา</td></tr><tr><td><code>length</code></td><td>โหลดแถว <em>ทั้งหมด</em> เข้า memory แล้วนับขนาด Ruby array</td><td>เฉพาะตอนที่ collection ถูกโหลดเข้า memory ไว้แล้วเท่านั้น</td></tr><tr><td><code>size</code></td><td>ใช้ array ที่โหลดไว้แล้วถ้ามี ใช้ <code>counter_cache</code> ถ้าตั้งไว้ ไม่งั้นค่อยรัน <code>SELECT COUNT(*)</code></td><td>ค่าเริ่มต้นที่ปลอดภัยใน view, serializer และ service</td></tr></tbody></table></div>
+<p>บนตารางที่มีข้อมูลหลายล้านแถว แม้แต่ <code>SELECT COUNT(*)</code> ก็ช้าใน PostgreSQL เพราะ Postgres ต้องสแกนตาราง (หรือ index) เพื่อตรวจว่าแถวไหนมองเห็นได้ใน transaction ของคุณ ถ้า API endpoint ต้องแสดงจำนวน child ของทุกรายการ — เช่น <code>favourites_count</code> บนหนังสือทุกเล่ม — ให้เพิ่ม <b>counter cache</b>:</p>
+<div class="code" data-label="ruby · app/models/user_book.rb"><pre>class UserBook &lt; ApplicationRecord
+  belongs_to :book, counter_cache: true   <span class="c"># keeps books.user_books_count up to date</span>
+end</pre></div>
+<p>เพิ่มคอลัมน์ integer ชื่อ <code>user_books_count</code> (default <code>0</code>, <code>null: false</code>) ในตาราง <code>books</code> Rails จะบวกและลบค่าให้อัตโนมัติตอน create/destroy และ <code>book.user_books.size</code> จะอ่านค่าจากคอลัมน์นี้โดยไม่ยิง query เพิ่มเลย (<b>0</b> query) — หลีกเลี่ยงทั้ง count ที่ช้าและ <a href="r078-joins-includes.html">N+1 query</a></p>
+<div class="rs">ใช้ <code>size</code> แทน <code>count</code> บน association เป็นหลัก และเพิ่มคอลัมน์ <code>counter_cache</code> ทุกครั้งที่ list endpoint ต้องแสดงจำนวน child ของแต่ละรายการ</div>
+<p>บทต่อไป: ทำไมไม่ควรส่งคืนรายการแบบไม่จำกัดจำนวนจาก index endpoint ใน <a href="r080-pagination.html">Pagination</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คำสั่ง ActiveRecord ไหนคำนวณค่าเฉลี่ยจำนวนหน้าของหนังสือที่ published แล้วใน SQL?</p><div class="opts"><button type="button"><code>Book.where(published: true).avg(:pages)</code></button><button type="button"><code>Book.where(published: true).map(&amp;:pages).average</code></button><button type="button"><code>Book.where(published: true).average(:pages)</code></button></div><p class="explain">ชื่อ method ของ ActiveRecord คือ <code>average</code> (ไม่ใช่ <code>avg</code>) การเรียกบน relation จะรัน <code>SELECT AVG("books"."pages")</code> ใน database</p></div>
+<div class="quiz" data-a="0"><p>เมื่อไหร่ควรใช้ <code>having</code> แทน <code>where</code>?</p><div class="opts"><button type="button">เมื่อต้องการ filter จากผลลัพธ์ aggregate (เช่น <code>COUNT(*) &gt;= 10</code>) หลังทำ <code>group</code></button><button type="button">เมื่อต้องการ filter แถวจากค่าคอลัมน์ก่อนจัดกลุ่ม</button><button type="button">ทุกครั้งที่ไม่อยากเขียน <code>joins</code></button></div><p class="explain"><code>where</code> ใช้ filter แถวเดี่ยวก่อนจัดกลุ่ม ส่วน <code>having</code> ใช้ filter ผลลัพธ์ที่จัดกลุ่มแล้วหลังจากคำนวณฟังก์ชัน aggregate อย่าง <code>COUNT</code> หรือ <code>SUM</code></p></div>
+<div class="quiz" data-a="1"><p>คุณมีคอลัมน์ <code>counter_cache: true</code> ชื่อ <code>user_books_count</code> บน <code>books</code> คำสั่งไหนอ่านค่าที่แคชไว้โดยไม่รัน <code>SELECT COUNT(*)</code>?</p><div class="opts"><button type="button"><code>book.user_books.count</code></button><button type="button"><code>book.user_books.size</code></button><button type="button"><code>book.user_books.length</code></button></div><p class="explain"><code>size</code> จะเช็ก counter cache ก่อนแล้วคืนค่าทันทีโดยไม่ยิง query ส่วน <code>count</code> จะรัน <code>SELECT COUNT(*)</code> เสมอ และ <code>length</code> จะโหลดทุกแถวเข้า memory</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r079-calculations"> ทำเครื่องหมายว่าอ่านบท r079 แล้ว</label><div class="pager"><a href="r078-joins-includes.html">◀ r078 joins, includes และปัญหา N+1</a><a href="r080-pagination.html">r080 Pagination ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

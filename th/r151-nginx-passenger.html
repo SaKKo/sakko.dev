@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตั้งค่า Nginx และ Passenger · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ตอนนี้โค้ด Rails อยู่บน server และ Nginx ก็รันอยู่แล้ว แต่ Nginx ยังไม่รู้จักแอปของเรา แค่เขียน server block เดียวก็เชื่อมโดเมนเข้ากับ Passenger…">
+<meta name="keywords" content="nginx, passenger, config, server, block, passenger_ruby, restart, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r151-nginx-passenger.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r151-nginx-passenger.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r151-nginx-passenger.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r151-nginx-passenger.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ตั้งค่า Nginx และ Passenger · Rails Guide | SaKKo">
+<meta property="og:description" content="ตอนนี้โค้ด Rails อยู่บน server และ Nginx ก็รันอยู่แล้ว แต่ Nginx ยังไม่รู้จักแอปของเรา แค่เขียน server block เดียวก็เชื่อมโดเมนเข้ากับ Passenger…">
+<meta property="og:url" content="https://www.sakko.dev/th/r151-nginx-passenger.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ตั้งค่า Nginx และ Passenger · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ตั้งค่า Nginx และ Passenger · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ตอนนี้โค้ด Rails อยู่บน server และ Nginx ก็รันอยู่แล้ว แต่ Nginx ยังไม่รู้จักแอปของเรา แค่เขียน server block เดียวก็เชื่อมโดเมนเข้ากับ Passenger…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ตั้งค่า Nginx และ Passenger","name":"ตั้งค่า Nginx และ Passenger · Rails Guide | SaKKo","description":"ตอนนี้โค้ด Rails อยู่บน server และ Nginx ก็รันอยู่แล้ว แต่ Nginx ยังไม่รู้จักแอปของเรา แค่เขียน server block เดียวก็เชื่อมโดเมนเข้ากับ Passenger…","url":"https://www.sakko.dev/th/r151-nginx-passenger.html","mainEntityOfPage":"https://www.sakko.dev/th/r151-nginx-passenger.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ตั้งค่า Nginx และ Passenger","item":"https://www.sakko.dev/th/r151-nginx-passenger.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r151-nginx-passenger">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r151-nginx-passenger/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r151-nginx-passenger.html" data-setlang="en">EN</a><a href="r151-nginx-passenger.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" aria-current="page" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r151-nginx-passenger</b></p>
+<h1>ตั้งค่า Nginx และ Passenger</h1>
+<p class="lede">ตอนนี้โค้ด Rails อยู่บน server และ Nginx ก็รันอยู่แล้ว แต่ Nginx ยังไม่รู้จักแอปของเรา แค่เขียน server block เดียวก็เชื่อมโดเมนเข้ากับ Passenger และชี้ไปยังโฟลเดอร์ <code>public/</code> ของแอปได้แล้ว</p>
+<div class="tldr">เพิ่มไฟล์ config ใน <code>/etc/nginx/sites-available/</code> พร้อมตั้งค่า <code>passenger_enabled on</code>, <code>passenger_app_env production</code>, <code>passenger_ruby</code> และ <code>root .../public</code> ทำ symlink ไปที่ <code>sites-enabled/</code> แล้ว reload Nginx จากนั้นรีสตาร์ต Rails ในการ deploy ครั้งต่อๆ ไปด้วย <code>touch tmp/restart.txt</code></div>
+
+<h2 class="h-how">เขียน Nginx + Passenger server block</h2>
+<p>Nginx เก็บไฟล์ config ของแต่ละเว็บไว้ใน <code>/etc/nginx/sites-available/</code> และจะโหลดเฉพาะไฟล์ที่ถูกทำ symlink ไปไว้ใน <code>/etc/nginx/sites-enabled/</code> ทำให้การเปิดหรือปิดเว็บทำได้ด้วยคำสั่ง symlink แค่คำสั่งเดียว</p>
+<p>เริ่มจากหา path จริงของ Ruby binary สำหรับ user <code>deploy</code> ก่อน (ถ้าใช้ <code>mise</code> ให้ใช้ path จริงจาก <code>mise which ruby</code> ไม่ใช่แค่ shell alias) แล้วสร้างไฟล์ config ของเว็บ:</p>
+<div class="code" data-label="nginx · /etc/nginx/sites-available/api.example.com.conf"><pre>server {
+    listen 80;
+    server_name api.example.com;
+
+    <span class="c"># Passenger MUST point to the Rails app's public/ directory</span>
+    root /home/deploy/apps/my-api/public;
+
+    <span class="c"># Turn on Passenger and tell it which Ruby + Rails env to boot</span>
+    passenger_enabled on;
+    passenger_app_env production;
+    passenger_ruby /home/deploy/.local/share/mise/installs/ruby/4.0.0/bin/ruby;
+}</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>directive</th><th>หน้าที่</th></tr></thead>
+  <tbody>
+    <tr><td><code>listen 80</code></td><td>รับ HTTP traffic ธรรมดาที่พอร์ต 80 (เราจะเพิ่ม HTTPS/443 ในบท <a href="r152-ssl-config.html">r152</a>)</td></tr>
+    <tr><td><code>server_name</code></td><td>จับคู่ request ขาเข้าสำหรับโดเมนนี้ เปลี่ยนเป็นโดเมนจริงของคุณ (หรือใช้ <code>_</code> ระหว่างทดสอบผ่าน IP)</td></tr>
+    <tr><td><code>root .../public</code></td><td>Passenger จะหาแอป Rails จากโฟลเดอร์แม่ของ <code>public/</code> และให้ Nginx ส่งไฟล์ static ออกไปโดยตรง</td></tr>
+    <tr><td><code>passenger_enabled on</code></td><td>ส่งต่อ dynamic request ให้ Passenger แทนที่จะมองหาไฟล์ HTML แบบ static</td></tr>
+    <tr><td><code>passenger_app_env production</code></td><td>ตั้งค่า <code>RAILS_ENV=production</code> ให้ worker ทุกตัวที่ถูกสร้างขึ้น</td></tr>
+    <tr><td><code>passenger_ruby</code></td><td>path จริงของ Ruby ที่ตรงกับ <code>.ruby-version</code> และ gem ที่ติดตั้งไว้ของแอป</td></tr>
+  </tbody>
+</table></div>
+<div class="note">ในหนังสือเขียนว่า <code>rails_env production;</code> และใช้ RVM wrapper path (<code>~/.rvm/gems/ruby-3.0.0@app/wrappers/ruby</code>) ปัจจุบันใช้ชื่อ directive ว่า <code>passenger_app_env</code> (<code>rails_env</code> เป็น alias เก่า) และถ้าใช้ <code>mise</code> ให้ชี้ตรงไปที่ผลลัพธ์จาก <code>mise which ruby</code></div>
+
+<h2 class="h-fix">เปิดใช้งานเว็บ ทดสอบ และ reload</h2>
+<p>สร้าง symlink ไปยัง <code>sites-enabled</code> ลบเว็บ default ออกถ้าชนกัน ตรวจ syntax ด้วย <code>nginx -t</code> แล้ว reload Nginx:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo ln -s /etc/nginx/sites-available/api.example.com.conf /etc/nginx/sites-enabled/", "o": "", "n": "เปิดใช้งานเว็บด้วยการทำ symlink จาก <code>sites-available</code> ไปที่ <code>sites-enabled</code>"},
+  {"c": "sudo nginx -t && sudo systemctl reload nginx", "o": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful", "n": "รัน <code>nginx -t</code> ก่อน reload เสมอ เพื่อไม่ให้การพิมพ์ผิดทำให้ server ที่ใช้งานอยู่ล่ม"}
+]</script></div>
+
+<p>ชี้ DNS <b>A record</b> ของโดเมนไปยัง Public IP ของ server (<code>api.example.com → 203.0.113.10</code>) ถ้ายังไม่มีโดเมน สามารถทดสอบชั่วคราวได้โดยเพิ่ม <code>203.0.113.10 api.example.com</code> ในไฟล์ <code>/etc/hosts</code> <b>บนเครื่องของเราเอง</b> (macOS/Linux) หรือ <code>C:\Windows\System32\drivers\etc\hosts</code> (Windows) — อย่าลืมลบบรรทัดนั้นออกเมื่อทดสอบเสร็จ</p>
+<div class="term" data-title="local terminal" data-prompt="local %"><script type="application/json">[
+  {"c": "curl -s http://api.example.com/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "Rails 8 มี healthcheck endpoint <code>/up</code> มาให้ในตัว ซึ่งจะคืน 200 เมื่อแอปบูตได้ปกติ"},
+  {"c": "curl -s http://api.example.com/users", "o": "[]", "n": "Rails API ของคุณออนไลน์อยู่หลัง Nginx + Passenger เรียบร้อยแล้ว"}
+]</script></div>
+
+<h2 class="h-style">การรีสตาร์ตแอปและการดู log</h2>
+<p>เวลา deploy โค้ด Ruby ใหม่ (เหมือนในบท <a href="r150-deploying-code.html">r150</a>) คุณ<b>ไม่ต้อง</b>รีสตาร์ต Nginx เพราะ Passenger คอยเฝ้าดูไฟล์พิเศษในแอปของคุณอยู่:</p>
+<div class="code" data-label="bash · restart Rails without restarting Nginx"><pre>touch /home/deploy/apps/my-api/tmp/restart.txt</pre></div>
+<p>การอัปเดตเวลาแก้ไขของไฟล์ <code>tmp/restart.txt</code> จะบอก Passenger ให้สร้าง Rails worker ใหม่ด้วยโค้ดล่าสุดเมื่อมี request ถัดไป โดยที่ Nginx ไม่มี downtime เลย</p>
+
+<p>เมื่อเจอสถานะ <code>500</code> หรือ <code>502</code> ให้เช็กไฟล์ log สองไฟล์นี้ก่อน:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>ไฟล์ log</th><th>สิ่งที่คุณจะเจอข้างใน</th></tr></thead>
+  <tbody>
+    <tr><td><code>/var/log/nginx/error.log</code></td><td>error ของ Nginx config, Passenger สตาร์ตไม่ขึ้น, gem หาย, path <code>passenger_ruby</code> ผิด</td></tr>
+    <tr><td><code>/home/deploy/apps/my-api/log/production.log</code></td><td>request log ของ Rails, SQL query และ Ruby exception จาก controller/model ของคุณ</td></tr>
+  </tbody>
+</table></div>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.0.1 application in production...", "n": "ดู error ของ Nginx และ Passenger แบบสดๆ ระหว่างจำลองบั๊ก"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ทำไม <code>root</code> ใน Nginx server block ต้องลงท้ายด้วย <code>/public</code> แทนที่จะเป็นโฟลเดอร์หลักของโปรเจกต์ Rails?</p>
+  <div class="opts">
+    <button type="button">เพราะ Nginx ต้องอ่านไฟล์ <code>config/master.key</code></button>
+    <button type="button">เพราะ Rails เก็บ controller ไว้ใน <code>public/</code></button>
+    <button type="button">เพราะ Passenger คาดหวังให้ <code>root</code> เป็น <code>public/</code> เพื่อให้ Nginx ส่งไฟล์ static ได้อย่างปลอดภัยโดยไม่เปิดเผยซอร์สโค้ดของแอป</button>
+  </div>
+  <p class="explain">การชี้ <code>root</code> ไปที่โฟลเดอร์หลักของโปรเจกต์อาจเสี่ยงเปิดเผยซอร์สโค้ดและไฟล์ config Passenger จะมองขึ้นไปหนึ่งชั้นจาก <code>public/</code> เพื่อหา <code>config.ru</code> ให้อัตโนมัติ</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>หลังจากดึงโค้ดใหม่ขึ้น server แล้ว วิธีที่เบาที่สุดในการสั่งให้ Passenger โหลดแอป Rails ใหม่คืออะไร?</p>
+  <div class="opts">
+    <button type="button">รัน <code>touch tmp/restart.txt</code> ในโฟลเดอร์ของแอป</button>
+    <button type="button">รีบูตเครื่อง Ubuntu server</button>
+    <button type="button">ลบแล้วสร้าง symlink ใน <code>sites-enabled</code> ใหม่</button>
+  </div>
+  <p class="explain">Passenger จะเช็กเวลาแก้ไขของ <code>tmp/restart.txt</code> แล้วรีสตาร์ต Rails worker อย่างนุ่มนวลโดยไม่ต้องรีสตาร์ต Nginx</p>
+</div>
+<div class="quiz" data-a="1">
+  <p>แอป Rails ของคุณบูตไม่ขึ้นบน Passenger และ <code>log/production.log</code> ว่างเปล่า ควรไปดูที่ไหนต่อ?</p>
+  <div class="opts">
+    <button type="button"><code>/etc/hosts</code></button>
+    <button type="button"><code>/var/log/nginx/error.log</code></button>
+    <button type="button"><code>~/.ssh/authorized_keys</code></button>
+  </div>
+  <p class="explain">ถ้า Rails พังก่อนที่จะเริ่มระบบ logger ของตัวเองได้ (เช่น <code>passenger_ruby</code> ผิด หรือ gem หาย) Passenger จะเขียน error ไว้ใน error log ของ Nginx</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r151-nginx-passenger"> ทำเครื่องหมายว่าอ่านบท r151 แล้ว</label><div class="pager"><a href="r150-deploying-code.html">◀ r150 Deploy โค้ดขึ้น server</a><a href="r152-ssl-config.html">r152 ตั้งค่า SSL ด้วย Let&#x27;s Encrypt ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

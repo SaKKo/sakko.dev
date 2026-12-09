@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ออกแบบตารางและ model · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ก่อนจะ generate model หรือเขียน migration คุณต้องตั้งชื่อ model กับตารางให้ถูกต้องและเลือกชนิดคอลัมน์ให้เหมาะ ทำตามกฎการตั้งชื่อของ Rails แล้ว ActiveRecord…">
+<meta name="keywords" content="table, design, column, types, string, text, integer, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r042-table-design.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r042-table-design.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r042-table-design.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r042-table-design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ออกแบบตารางและ model · Rails Guide | SaKKo">
+<meta property="og:description" content="ก่อนจะ generate model หรือเขียน migration คุณต้องตั้งชื่อ model กับตารางให้ถูกต้องและเลือกชนิดคอลัมน์ให้เหมาะ ทำตามกฎการตั้งชื่อของ Rails แล้ว ActiveRecord…">
+<meta property="og:url" content="https://www.sakko.dev/th/r042-table-design.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ออกแบบตารางและ model · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ออกแบบตารางและ model · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ก่อนจะ generate model หรือเขียน migration คุณต้องตั้งชื่อ model กับตารางให้ถูกต้องและเลือกชนิดคอลัมน์ให้เหมาะ ทำตามกฎการตั้งชื่อของ Rails แล้ว ActiveRecord…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ออกแบบตารางและ model","name":"ออกแบบตารางและ model · Rails Guide | SaKKo","description":"ก่อนจะ generate model หรือเขียน migration คุณต้องตั้งชื่อ model กับตารางให้ถูกต้องและเลือกชนิดคอลัมน์ให้เหมาะ ทำตามกฎการตั้งชื่อของ Rails แล้ว ActiveRecord…","url":"https://www.sakko.dev/th/r042-table-design.html","mainEntityOfPage":"https://www.sakko.dev/th/r042-table-design.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ออกแบบตารางและ model","item":"https://www.sakko.dev/th/r042-table-design.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r042-table-design">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r042-table-design/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r042-table-design.html" data-setlang="en">EN</a><a href="r042-table-design.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" aria-current="page" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r042-table-design</b></p>
+<h1>ออกแบบตารางและ model</h1>
+<p class="lede">ก่อนจะ generate model หรือเขียน migration คุณต้องตั้งชื่อ model กับตารางให้ถูกต้องและเลือกชนิดคอลัมน์ให้เหมาะ ทำตามกฎการตั้งชื่อของ Rails แล้ว ActiveRecord จะเชื่อมทุกอย่างเข้าด้วยกันให้ฟรี</p>
+<div class="tldr">model เป็นเอกพจน์ (<code>Book</code> ใน <code>app/models/book.rb</code>), ตารางเป็นพหูพจน์แบบ <code>snake_case</code> (<code>books</code>) และทุกตารางจะได้ <code>id</code>, <code>created_at</code> กับ <code>updated_at</code> เป็นค่าเริ่มต้น</div>
+
+<h2 class="h-style">กฎการตั้งชื่อ: class, ไฟล์ และตาราง</h2>
+<p>Rails อาศัยข้อตกลงการตั้งชื่อที่ชัดเจนเพื่อเชื่อมไฟล์ model, Ruby class และตารางในฐานข้อมูลเข้าด้วยกันโดยไม่ต้องตั้งค่าเพิ่ม:</p>
+<ul>
+<li><b>ชื่อ class</b>: เอกพจน์แบบ <code>PascalCase</code> (TitleCase) — เช่น <code>Book</code>, <code>UserRole</code></li>
+<li><b>ชื่อไฟล์</b>: เอกพจน์แบบ <code>snake_case.rb</code> อยู่ใน <code>app/models/</code> — เช่น <code>book.rb</code>, <code>user_role.rb</code></li>
+<li><b>ชื่อตาราง</b>: พหูพจน์แบบ <code>snake_case</code> — เช่น <code>books</code>, <code>user_roles</code></li>
+</ul>
+<p>Rails รู้จักคำพหูพจน์ภาษาอังกฤษแบบไม่ปกติด้วย:</p>
+<div class="tablewrap"><table><thead><tr><th>ไฟล์ (<code>app/models/</code>)</th><th>class</th><th>ตารางในฐานข้อมูล</th></tr></thead><tbody>
+<tr><td><code>book.rb</code></td><td><code>Book</code></td><td><code>books</code></td></tr>
+<tr><td><code>user.rb</code></td><td><code>User</code></td><td><code>users</code></td></tr>
+<tr><td><code>user_role.rb</code></td><td><code>UserRole</code></td><td><code>user_roles</code></td></tr>
+<tr><td><code>mouse.rb</code></td><td><code>Mouse</code></td><td><code>mice</code></td></tr>
+<tr><td><code>person.rb</code></td><td><code>Person</code></td><td><code>people</code></td></tr>
+</tbody></table></div>
+
+<div class="warn">อย่าปล่อยให้ชื่อไฟล์กับชื่อ class ไม่ตรงกัน — ถ้า <code>app/models/user_role.rb</code> นิยาม <code>class UserRoles</code> ตัว autoloader ของ Rails จะโยน <code>NameError</code> ส่วนชื่อตารางสามารถ override ด้วย <code>self.table_name = ...</code> ได้หากต้องใช้ฐานข้อมูลเก่า แต่สำหรับโปรเจกต์ใหม่ควรทำตามข้อตกลง ใช้ <code>bin/rails generate model</code> แล้วทั้งสามอย่างจะถูกต้องอัตโนมัติ</div>
+
+<h2 class="h-how">คอลัมน์ที่ทุกตารางใน Rails จะได้</h2>
+<p>เมื่อคุณสร้างตารางด้วย Rails migration จะมีสามคอลัมน์ที่ถูกเพิ่มให้อัตโนมัติ:</p>
+<div class="tablewrap"><table><thead><tr><th>คอลัมน์</th><th>ชนิดข้อมูล</th><th>หน้าที่</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code> (หรือ <code>uuid</code>)</td><td>Primary key — ระบุตัวตนของแต่ละแถวแบบไม่ซ้ำกัน</td></tr>
+<tr><td><code>created_at</code></td><td><code>datetime</code></td><td>ActiveRecord ตั้งค่าให้อัตโนมัติเมื่อเพิ่มแถวใหม่</td></tr>
+<tr><td><code>updated_at</code></td><td><code>datetime</code></td><td>ActiveRecord อัปเดตให้อัตโนมัติทุกครั้งที่แถวมีการเปลี่ยนแปลง</td></tr>
+</tbody></table></div>
+<p>คอลัมน์อื่นทั้งหมดก็ควรใช้ <code>snake_case</code> เช่นกัน (<code>first_name</code>, <code>published_on</code>, <code>price_cents</code>) หลีกเลี่ยงการฝืนค่าเริ่มต้นเหล่านี้ เพราะเครื่องมือของ Rails, association และ timestamp ต่างคาดหวังรูปแบบนี้</p>
+
+<h2 class="h-how">ตัวอย่างการออกแบบ: users และ books</h2>
+<p>สมมติเรากำลังออกแบบสองตารางสำหรับ API ห้องสมุดขนาดเล็ก: <code>users</code> และ <code>books</code> สำหรับแต่ละ entity ให้ลิสต์ข้อมูลที่ต้องเก็บ เลือกชนิดข้อมูลที่แม่นยำที่สุด และตัดสินใจเรื่อง constraint สองอย่างตั้งแต่แรก:</p>
+<ul>
+<li><b><code>null: false</code></b> — คอลัมน์นี้ว่างได้ไหม? ถ้าหนังสือต้องมีชื่อเรื่อง ให้ห้าม <code>NULL</code> ในระดับฐานข้อมูล</li>
+<li><b><code>default:</code></b> — แถวใหม่ควรเริ่มต้นด้วยค่าที่สมเหตุสมผลไหม? ค่า boolean (<code>available: true</code>) และตัวนับ (<code>pages: 0</code>) ควรมี default และ <code>null: false</code> เกือบเสมอ เพื่อที่คุณจะไม่ต้องรับมือกับ boolean สามสถานะ (<code>true</code> / <code>false</code> / <code>nil</code>)</li>
+</ul>
+
+<div class="code" data-label="text · table design sketch"><pre>users
+  id            bigint (or uuid)   PK
+  email         string             null: false, unique
+  first_name    string             null: false
+  last_name     string             null: false
+  admin         boolean            null: false, default: false
+  created_at    datetime           null: false
+  updated_at    datetime           null: false
+
+books
+  id            bigint (or uuid)   PK
+  title         string             null: false
+  summary       text
+  price         decimal(10, 2)     null: false, default: 0.0
+  published_on  date
+  available     boolean            null: false, default: true
+  created_at    datetime           null: false
+  updated_at    datetime           null: false</pre></div>
+
+<div class="rs">ใช้ <code>null: false</code> กับทุกคอลัมน์ที่จำเป็น และให้ <code>default</code> กับ boolean เสมอ validation ใน model สามารถถูกข้ามได้ แต่ constraint ในฐานข้อมูลข้ามไม่ได้</div>
+
+<h2 class="h-ref">ตารางสรุปชนิดคอลัมน์ของ Rails</h2>
+<p>Rails แปลงชนิดข้อมูลแบบ abstract เหล่านี้เป็นชนิดคอลัมน์ native ที่เหมาะกับ SQLite หรือ PostgreSQL:</p>
+<div class="tablewrap"><table><thead><tr><th>ชนิดของ Rails</th><th>ใช้สำหรับ</th><th>หมายเหตุ</th></tr></thead><tbody>
+<tr><td><code>string</code></td><td>ข้อความสั้น (ชื่อ, อีเมล, หัวข้อ)</td><td>เป็น <code>VARCHAR(255)</code> บนฐานข้อมูลส่วนใหญ่ ส่วนใน Postgres นั้น <code>text</code> มีประสิทธิภาพเท่ากันโดยไม่จำกัดความยาว</td></tr>
+<tr><td><code>text</code></td><td>ข้อความยาว (ประวัติ, คำอธิบาย, URL)</td><td>ไม่จำกัดความยาว ทีมที่ใช้ Postgres จำนวนมากใช้ <code>text</code> กับคอลัมน์ข้อความทั้งหมด</td></tr>
+<tr><td><code>integer</code></td><td>จำนวนเต็ม (ตัวนับ, อายุ)</td><td>32-bit signed (สูงสุดประมาณ 2.1 พันล้าน)</td></tr>
+<tr><td><code>bigint</code></td><td>จำนวนเต็มขนาดใหญ่มาก, ID ค่าเริ่มต้น</td><td>64-bit signed เป็นชนิด primary key ค่าเริ่มต้นใน Rails</td></tr>
+<tr><td><code>decimal</code></td><td>ตัวเลขที่ต้องการความแม่นยำ — โดยเฉพาะ <b>เงิน</b></td><td>ระบุ <code>precision:</code> และ <code>scale:</code> เสมอ (เช่น <code>precision: 10, scale: 2</code>) ห้ามใช้ <code>float</code> กับเงินเด็ดขาด</td></tr>
+<tr><td><code>boolean</code></td><td>ค่า flag จริง / เท็จ</td><td>ใช้คู่กับ <code>default: false, null: false</code></td></tr>
+<tr><td><code>date</code></td><td>วันที่ตามปฏิทินแบบไม่มีเวลา (วันเกิด, วันเผยแพร่)</td><td><code>YYYY-MM-DD</code></td></tr>
+<tr><td><code>datetime</code></td><td>timestamp ที่มีทั้งวันที่และเวลา</td><td>Rails เก็บเป็น UTC (<code>created_at</code>, <code>updated_at</code>, <code>deleted_at</code>)</td></tr>
+<tr><td><code>json</code> / <code>jsonb</code></td><td>ข้อมูลโครงสร้างยืดหยุ่น (การตั้งค่า, metadata)</td><td>บน PostgreSQL ควรใช้ <code>jsonb</code> — เก็บแบบ binary, ทำ index ได้ และ query เร็วกว่า</td></tr>
+<tr><td><code>uuid</code></td><td>ID ที่ไม่ซ้ำกันระดับสากล</td><td>รองรับ native บน PostgreSQL เหมาะกับ public API ID เพื่อไม่ให้ client เดาเลขลำดับได้ (ดู <a href="r014-boot-conventions.html">ข้อตกลงที่ตั้งไว้ตอนบูต</a>)</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try">ฝึกปฏิบัติ: เลือกชนิดคอลัมน์ให้ถูก</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+ {"id":"str","label":"string / text"},
+ {"id":"dec","label":"decimal"},
+ {"id":"bool","label":"boolean"},
+ {"id":"dt","label":"date / datetime"}
+],
+"items":[
+ {"t":"ราคาหนังสือ ($19.99)","a":"dec","why":"เงินต้องคำนวณเลขฐาน 10 อย่างแม่นยำ — ใช้ decimal(10, 2) ห้ามใช้ float"},
+ {"t":"อีเมลของผู้ใช้","a":"str","why":"ข้อความสั้น: string (หรือ text ใน Postgres)"},
+ {"t":"สถานะว่าบัญชีใช้งานอยู่หรือไม่","a":"bool","why":"flag จริง/เท็จ: boolean พร้อม default และ null: false"},
+ {"t":"วันเกิดของผู้ใช้","a":"dt","why":"วันที่ตามปฏิทินแบบไม่มีเวลา: date"},
+ {"t":"เวลาที่ record ถูก soft-delete","a":"dt","why":"จุดเวลาที่เก็บเป็น UTC: datetime"}
+]}</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณต้องการสร้าง model ชื่อ <code>ShoppingCart</code> ชื่อไฟล์และชื่อตารางในฐานข้อมูลควรเป็นอะไร?</p><div class="opts"><button type="button"><code>shopping_carts.rb</code> และ <code>shopping_cart</code></button><button type="button"><code>ShoppingCart.rb</code> และ <code>ShoppingCarts</code></button><button type="button"><code>shopping_cart.rb</code> และ <code>shopping_carts</code></button><button type="button"><code>shoppingcart.rb</code> และ <code>shoppingcarts</code></button></div><p class="explain">ไฟล์ model เป็นเอกพจน์แบบ <code>snake_case</code> (<code>shopping_cart.rb</code>) และตารางเป็นพหูพจน์แบบ <code>snake_case</code> (<code>shopping_carts</code>)</p></div>
+<div class="quiz" data-a="0"><p>ทำไมควรเก็บราคาเป็น <code>decimal</code> แทน <code>float</code>?</p><div class="opts"><button type="button">float มีความคลาดเคลื่อนจากการปัดเศษฐานสอง (เช่น <code>0.1 + 0.2 != 0.3</code>)</button><button type="button">Rails ไม่รองรับคอลัมน์ <code>float</code></button><button type="button"><code>decimal</code> ใช้พื้นที่ดิสก์น้อยกว่า <code>float</code></button><button type="button">PostgreSQL ไม่อนุญาต <code>float</code> ในแอปแบบ API-only</button></div><p class="explain"><code>decimal</code> เก็บตัวเลขฐาน 10 อย่างแม่นยำ (ด้วย <code>precision</code> และ <code>scale</code>) ช่วยเลี่ยงบั๊กเศษสตางค์คลาดเคลื่อน</p></div>
+<div class="quiz" data-a="1"><p><code>t.timestamps</code> เพิ่มคอลัมน์สองตัวไหนให้ตาราง?</p><div class="opts"><button type="button"><code>id</code> และ <code>created_at</code></button><button type="button"><code>created_at</code> และ <code>updated_at</code></button><button type="button"><code>inserted_at</code> และ <code>deleted_at</code></button><button type="button"><code>created_on</code> และ <code>updated_on</code></button></div><p class="explain"><code>t.timestamps</code> สร้างคอลัมน์ <code>created_at</code> และ <code>updated_at</code> เป็น <code>datetime</code> แบบห้ามเป็น null ซึ่ง ActiveRecord จัดการให้อัตโนมัติ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r042-table-design"> ทำเครื่องหมายว่าอ่านบท r042 แล้ว</label><div class="pager"><a href="r041-activerecord.html">◀ r041 ActiveRecord คืออะไร</a><a href="r043-code-first-migration.html">r043 Code-first migration ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

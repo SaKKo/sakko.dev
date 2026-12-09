@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>case / when · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อต้องเทียบค่าหนึ่งค่ากับหลายความเป็นไปได้ case / when จะสะอาดตากว่าการต่อ elsif ยาวๆ — และใน Ruby มันยังจับคู่กับ range, class และ regular expression…">
+<meta name="keywords" content="case, when, then, switch, range, ===, pattern, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r022-case-when.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r022-case-when.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r022-case-when.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r022-case-when.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="case / when · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อต้องเทียบค่าหนึ่งค่ากับหลายความเป็นไปได้ case / when จะสะอาดตากว่าการต่อ elsif ยาวๆ — และใน Ruby มันยังจับคู่กับ range, class และ regular expression…">
+<meta property="og:url" content="https://www.sakko.dev/th/r022-case-when.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="case / when · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="case / when · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อต้องเทียบค่าหนึ่งค่ากับหลายความเป็นไปได้ case / when จะสะอาดตากว่าการต่อ elsif ยาวๆ — และใน Ruby มันยังจับคู่กับ range, class และ regular expression…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"case / when","name":"case / when · Rails Guide | SaKKo","description":"เมื่อต้องเทียบค่าหนึ่งค่ากับหลายความเป็นไปได้ case / when จะสะอาดตากว่าการต่อ elsif ยาวๆ — และใน Ruby มันยังจับคู่กับ range, class และ regular expression…","url":"https://www.sakko.dev/th/r022-case-when.html","mainEntityOfPage":"https://www.sakko.dev/th/r022-case-when.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"case / when","item":"https://www.sakko.dev/th/r022-case-when.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r022-case-when">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r022-case-when/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r022-case-when.html" data-setlang="en">EN</a><a href="r022-case-when.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" aria-current="page" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r022-case-when</b></p>
+<h1>case / when</h1>
+<p class="lede">เมื่อต้องเทียบค่าหนึ่งค่ากับหลายความเป็นไปได้ <code>case / when</code> จะสะอาดตากว่าการต่อ <code>elsif</code> ยาวๆ — และใน Ruby มันยังจับคู่กับ range, class และ regular expression ได้ ไม่ใช่แค่ตัวเลขธรรมดา</p>
+<div class="tldr"><code>case</code> เทียบแต่ละฝั่ง <code>when</code> ด้วย <code>===</code> (case equality), หยุดทันทีที่เจออันแรกที่ตรง (ไม่ต้องใส่ <code>break</code>) และคืนค่าของฝั่งที่ตรงออกมา</div>
+
+<h2 class="h-how">พื้นฐาน case / when / else</h2>
+<p>ภาษาอื่นเรียกว่า <code>switch</code> แต่ต่างจาก C หรือ JavaScript ตรงที่ Ruby ไม่มี "fall through" ไหลไปทำเคสถัดไป จึงไม่ต้องเขียน <code>break</code> เลย:</p>
+<div class="code" data-label="ruby"><pre>code = 10
+
+case code
+when 10
+  puts "draft"       <span class="c"># matches here because code == 10</span>
+when 20
+  puts "active"
+when 30
+  puts "inactive"
+else
+  puts "wrong code"
+end</pre></div>
+
+<p>คุณสามารถใส่หลายค่าในบรรทัด <code>when</code> เดียวกันโดยคั่นด้วยเครื่องหมายจุลภาค และใช้ <code>then</code> เพื่อเขียนแบบบรรทัดเดียวสั้นๆ ได้ เนื่องจาก <code>case</code> คืนค่าของฝั่งที่ทำงาน คุณจึงนำไปกำหนดให้ตัวแปรได้ทันที:</p>
+<div class="code" data-label="ruby"><pre>label = case status_code
+when 200, 201, 204 then "ok"
+when 400..499      then "client error"
+when 500..599      then "server error"
+else                    "unknown"
+end</pre></div>
+
+<h2 class="h-how">Range, Class และ Regex (การทำงานของ ===)</h2>
+<p>เบื้องหลังแล้ว <code>case x</code> จะเรียก <code>branch === x</code> สำหรับทุก <code>when</code> โดยแต่ละ class ใน Ruby นิยาม <code>===</code> ให้เหมาะกับการจับคู่ของตัวเอง:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ฝั่ง <code>when</code></th><th>สิ่งที่ <code>===</code> ตรวจสอบ</th><th>ตัวอย่าง</th></tr></thead>
+<tbody>
+<tr><td>Value</td><td>ความเท่ากัน (<code>==</code>)</td><td><code>when 10</code>, <code>when "admin"</code></td></tr>
+<tr><td>Range</td><td>อยู่ในช่วงหรือไม่ (<code>include?</code>)</td><td><code>when 0..100</code>, <code>when 101..200</code></td></tr>
+<tr><td>Class</td><td>เป็น instance ของ class ไหม (<code>is_a?</code>)</td><td><code>when Integer</code>, <code>when String</code></td></tr>
+<tr><td>Regex</td><td>ตรงกับ pattern หรือไม่</td><td><code>when /\A\d+\z/</code></td></tr>
+</tbody>
+</table></div>
+
+<div class="term" data-title="irb — case / when" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "code = 10; case code; when 0..100 then \"0~100\"; when 101..200 then \"101~200\"; else \"wrong code\"; end", "o": "=> \"0~100\"", "n": "Range แบบ <code>..</code> นับรวมทั้งค่าต้นและค่าปลาย"},
+ {"c": "val = 42; case val; when Integer then \"number\"; when String then \"text\"; end", "o": "=> \"number\"", "n": "การจับคู่ด้วย class จะตรวจ <code>Integer === 42</code> ซึ่งได้ <code>true</code>"},
+ {"c": "input = \"90210\"; case input; when /\\A\\d+\\z/ then \"digits only\"; else \"other\"; end", "o": "=> \"digits only\"", "n": "Regular expression จะเทียบ pattern กับ string"}
+]</script></div>
+
+<h2 class="h-style">ทางเลือกสมัยใหม่: pattern matching ด้วย case / in</h2>
+<p>ตั้งแต่ Ruby 3 เป็นต้นมา Ruby มี <strong>pattern matching</strong> โดยใช้ <code>case / in</code> ขณะที่ <code>case / when</code> ตรวจค่าเดี่ยว <code>case / in</code> สามารถตรวจ <em>โครงสร้าง</em> ของ <a href="r020-hashes.html">Hash</a> หรือ <a href="r019-arrays.html">Array</a> พร้อมผูกค่าเข้าตัวแปรไปในคราวเดียวได้:</p>
+<div class="code" data-label="ruby"><pre>response = { status: 200, body: { user: "Ada" } }
+
+case response
+in { status: 200, body: { user: name } }
+  puts "Hello, #{name}"
+in { status: 404 }
+  puts "Not found"
+else
+  puts "Unexpected response"
+end</pre></div>
+<div class="note">ต่างจาก <code>case / when</code> (ที่จะคืน <code>nil</code> ถ้าไม่ตรงเคสไหนเลยและไม่มี <code>else</code>) ตัว <code>case / in</code> จะ raise <code>NoMatchingPatternError</code> เมื่อไม่ตรงเคสใดเลยและคุณไม่ได้ใส่ <code>else</code></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>จะเกิดอะไรขึ้นถ้าบล็อก <code>case / when</code> ไม่มี <code>else</code> และไม่มี <code>when</code> ไหนตรงเลย?</p><div class="opts"><button type="button">คืนค่า nil</button><button type="button">โยน NoMatchingPatternError</button><button type="button">รันฝั่ง when สุดท้าย</button><button type="button">โยน SyntaxError</button></div><p class="explain"><code>case / when</code> จะให้ค่าเป็น <code>nil</code> เมื่อไม่มีเคสไหนตรง (ต่างจาก <code>case / in</code> ที่จะโยน <code>NoMatchingPatternError</code>)</p></div>
+
+<div class="quiz" data-a="2"><p>ตัวดำเนินการใดที่ Ruby เรียกใช้เบื้องหลังเพื่อทดสอบแต่ละฝั่ง <code>when</code>?</p><div class="opts"><button type="button">==</button><button type="button">&lt;=&gt;</button><button type="button">===</button><button type="button">eql?</button></div><p class="explain">Ruby เรียก <code>branch === target</code> ซึ่งเป็นเหตุผลที่ range, class และ regular expression ใช้งานใน <code>when</code> ได้อย่างเป็นธรรมชาติ</p></div>
+
+<div class="quiz" data-a="1"><p>ใน <code>case x; when 1, 2 then "low"; when 3..5 then "mid"; end</code> เมื่อ <code>x = 2</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button">"mid"</button><button type="button">"low"</button><button type="button">nil</button><button type="button">ทั้ง "low" และ "mid"</button></div><p class="explain">ค่าที่คั่นด้วยจุลภาคจะถือว่าตรงถ้าตัวใดตัวหนึ่งเท่ากับ <code>x</code> และ Ruby ไม่มีวันไหลไปทำเคสถัดไป</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r022-case-when"> ทำเครื่องหมายว่าอ่านบท r022 แล้ว</label><div class="pager"><a href="r021-conditionals.html">◀ r021 if / else / elsif / unless</a><a href="r023-loops.html">r023 ลูป (Loops) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

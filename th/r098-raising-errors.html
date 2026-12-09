@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การ raise error · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การ rescue error เป็นแค่ครึ่งเดียวของเรื่อง ใน Rails API ทั้ง model และ service จะเป็นฝ่าย raise exception เองเมื่อมีบางอย่างผิดกฎ เพื่อให้ controller…">
+<meta name="keywords" content="raise, exception, message, bang, fail, ensure, hierarchy, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r098-raising-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r098-raising-errors.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r098-raising-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r098-raising-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การ raise error · Rails Guide | SaKKo">
+<meta property="og:description" content="การ rescue error เป็นแค่ครึ่งเดียวของเรื่อง ใน Rails API ทั้ง model และ service จะเป็นฝ่าย raise exception เองเมื่อมีบางอย่างผิดกฎ เพื่อให้ controller…">
+<meta property="og:url" content="https://www.sakko.dev/th/r098-raising-errors.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การ raise error · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การ raise error · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การ rescue error เป็นแค่ครึ่งเดียวของเรื่อง ใน Rails API ทั้ง model และ service จะเป็นฝ่าย raise exception เองเมื่อมีบางอย่างผิดกฎ เพื่อให้ controller…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การ raise error","name":"การ raise error · Rails Guide | SaKKo","description":"การ rescue error เป็นแค่ครึ่งเดียวของเรื่อง ใน Rails API ทั้ง model และ service จะเป็นฝ่าย raise exception เองเมื่อมีบางอย่างผิดกฎ เพื่อให้ controller…","url":"https://www.sakko.dev/th/r098-raising-errors.html","mainEntityOfPage":"https://www.sakko.dev/th/r098-raising-errors.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การ raise error","item":"https://www.sakko.dev/th/r098-raising-errors.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r098-raising-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r098-raising-errors/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r098-raising-errors.html" data-setlang="en">EN</a><a href="r098-raising-errors.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 12 · การจัดการ Error:</span>
+<a href="r097-rescue.html" title="rescue: การจัดการ error">r097·rescue</a>
+<a href="r098-raising-errors.html" aria-current="page" title="การ raise error">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="สร้าง error class เอง">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="การดักจับ error ใน controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Error อื่นๆ ที่ควร rescue">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r098-raising-errors</b></p>
+<h1>การ raise error</h1>
+<p class="lede">การ rescue error เป็นแค่ครึ่งเดียวของเรื่อง ใน Rails API ทั้ง model และ service จะเป็นฝ่าย <code>raise</code> exception เองเมื่อมีบางอย่างผิดกฎ เพื่อให้ controller แปลงความผิดพลาดนั้นเป็น JSON error ที่เรียบร้อย</p>
+<div class="tldr">เรียก <code>raise SomeError, "message"</code> เพื่อหยุดงานปัจจุบันแล้วส่งต่อการควบคุมไปยัง <code>rescue</code> หรือ <code>rescue_from</code> ที่ใกล้ที่สุด นิยมใช้ bang method อย่าง <code>save!</code> และ <code>find</code> เพื่อไม่ให้ error หลุดผ่านไปเงียบๆ</div>
+
+<h2 class="h-how">3 วิธีเรียกใช้ raise</h2>
+<p><code>raise</code> (และชื่อเล่นของมันคือ <code>fail</code>) หยุดการทำงานทันทีแล้วสร้าง exception object ขึ้นมา:</p>
+
+<div class="code" data-label="ruby · calling raise"><pre>raise "hello, error"                       <span class="c"># raises RuntimeError with that message</span>
+raise ArgumentError, "limit must be &gt; 0"   <span class="c"># raises ArgumentError with that message</span>
+raise ArgumentError.new("limit must be &gt; 0") <span class="c"># identical to the line above</span>
+raise                                      <span class="c"># inside a rescue block: re-raises the current error</span></pre></div>
+
+<p>ถ้าส่งไปแค่ string อย่างเดียว Ruby จะห่อมันด้วย <code>RuntimeError</code> (subclass ของ <code>StandardError</code>) ใน Rails controller ถ้า exception ไม่ถูกดักจับไว้ มันจะคืน HTTP <code>500 Internal Server Error</code></p>
+
+<div class="term" data-title="zsh — ~/project4" data-prompt="~/project4 %"><script type="application/json">[
+  {"c": "bin/rails g controller Public home about", "o": "      create  app/controllers/public_controller.rb\n       route  get \"public/home\"\n       route  get \"public/about\"\n      invoke  test_unit\n      create  test/controllers/public_controller_test.rb", "n": "สร้าง controller เล็กๆ ที่มี 2 action ไว้ลองเล่น"},
+  {"c": "curl -i http://localhost:3000/public/home", "o": "HTTP/1.1 500 Internal Server Error\nContent-Type: application/json; charset=utf-8\n\n{\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"#<RuntimeError: hello, error>\",...}", "n": "เมื่อใส่ <code>raise \"hello, error\"</code> ใน <code>def home</code> Rails จะคืน 500 พร้อมชื่อ exception class และ backtrace (ในโหมด development)"}
+]</script></div>
+
+<div class="code" data-label="ruby · app/controllers/public_controller.rb"><pre>class PublicController &lt; ApplicationController
+  def home
+    raise "hello, error"
+    render json: { success: true, content: "home" }  <span class="c"># never reached</span>
+  end
+
+  def about
+    render json: { success: true, content: "about" }
+  end
+end</pre></div>
+
+<h2 class="h-how">ควร raise เมื่อไหร่ และ bang method</h2>
+<p>ให้ raise exception เมื่อ method ไม่สามารถทำงานตามสัญญาที่ให้ไว้ได้ — ไม่ใช่ใช้แทนการแตกเงื่อนไขปกติ การเช็คว่า user เป็น admin หรือไม่ควรใช้ <code>if</code> แต่การพยายามตัดเงินจาก subscription ที่ถูกยกเลิกไปแล้วคือ exception</p>
+<p>Active Record ใช้แนวคิดนี้ผ่าน <strong>bang method</strong> (ลงท้ายด้วย <code>!</code>):</p>
+
+<div class="tablewrap"><table><thead><tr><th>ไม่ใส่ bang (คืน false / nil)</th><th>bang (raise exception)</th><th>exception ที่ถูก raise</th></tr></thead><tbody>
+<tr><td><code>user.save</code></td><td><code>user.save!</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>user.update(attrs)</code></td><td><code>user.update!(attrs)</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>User.create(attrs)</code></td><td><code>User.create!(attrs)</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>User.find_by(id: id)</code></td><td><code>User.find(id)</code></td><td><code>ActiveRecord::RecordNotFound</code></td></tr>
+<tr><td><code>user.destroy</code></td><td><code>user.destroy!</code></td><td><code>ActiveRecord::RecordNotDestroyed</code></td></tr>
+</tbody></table></div>
+
+<div class="rs">ใน API controller ควรใช้ <code>save!</code>, <code>update!</code> และ <code>find</code> (ดู <a href="r091-controller-anatomy.html">โครงสร้างของ resource controller</a>) คุณจะไม่ต้องเขียน <code>if @user.save … else … end</code> ซ้ำๆ และใช้ <code>rescue_from</code> ที่เดียวจัดรูปแบบ error ทุกตัวให้เหมือนกันหมด</div>
+
+<h2 class="h-ref">ลำดับชั้นของ exception ใน Ruby</h2>
+<p>ทุก exception ใน Ruby สืบทอดมาจาก <code>Exception</code> แต่โค้ดแอปของเราควรอยู่ใต้ <code>StandardError</code> เท่านั้น:</p>
+
+<pre class="plain">Exception
+├── NoMemoryError, ScriptError (SyntaxError, LoadError)
+├── SignalException (Interrupt — Ctrl+C)
+├── SystemExit
+└── StandardError                         &lt;-- rescue and subclass HERE
+    ├── RuntimeError                      (default for raise "msg")
+    ├── ArgumentError
+    ├── TypeError
+    ├── ZeroDivisionError
+    ├── NameError ──▶ NoMethodError
+    ├── IOError   ──▶ EOFError
+    ├── ActiveRecord::ActiveRecordError
+    │   ├── ActiveRecord::RecordNotFound
+    │   └── ActiveRecord::RecordInvalid
+    └── Your custom classes (AppError, …)</pre>
+
+<p>เพราะ bare <code>rescue</code> จับเฉพาะ <code>StandardError</code> และ subclass ของมัน การสร้าง error ของเราเองให้อยู่ใต้ <code>StandardError</code> จึงรับประกันว่าจะทำงานร่วมกับเครื่องมือของ Ruby และ Rails ได้อย่างถูกต้อง</p>
+
+<h2 class="h-how">ใช้ ensure เพื่อทำความสะอาด</h2>
+<p>เมื่อ method เรียก raise กลางทาง บรรทัดหลังจาก <code>raise</code> จะถูกข้ามทั้งหมด ถ้า method นั้นเปิดไฟล์ ถือ lock หรือเปลี่ยนค่า global อะไรไว้ ให้เอาโค้ดทำความสะอาดไปไว้ใน <code>ensure</code> เพื่อให้มันทำงานแม้จะเกิด error:</p>
+
+<div class="code" data-label="ruby · cleanup with ensure"><pre>def export_csv(path)
+  file = File.open(path, "w")
+  raise ArgumentError, "nothing to export" if @rows.empty?
+  @rows.each { |row| file.puts(row.join(",")) }
+ensure
+  file&amp;.close
+end</pre></div>
+
+<p>ในบท <a href="r099-custom-errors.html">สร้าง error class เอง</a> เราจะเปลี่ยนจาก <code>RuntimeError</code> ทั่วไปมาเป็น class ที่มีชื่อชัดเจนและสื่อถึง HTTP status ได้</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คำสั่ง <code>raise "something broke"</code> จะ raise exception class ใด?</p><div class="opts"><button type="button"><code>StandardError</code></button><button type="button"><code>RuntimeError</code></button><button type="button"><code>ArgumentError</code></button><button type="button"><code>Exception</code></button></div><p class="explain">การส่ง string เปล่าๆ ให้ <code>raise</code> จะใช้ <code>RuntimeError</code> เป็นค่าเริ่มต้น ซึ่งเป็น subclass โดยตรงของ <code>StandardError</code></p></div>
+
+<div class="quiz" data-a="2"><p><code>@user.save</code> กับ <code>@user.save!</code> ต่างกันอย่างไรเมื่อ validation ไม่ผ่าน?</p><div class="opts"><button type="button"><code>save!</code> ข้าม validation</button><button type="button"><code>save</code> จะ raise ส่วน <code>save!</code> คืน <code>false</code></button><button type="button"><code>save</code> คืน <code>false</code> ส่วน <code>save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code></button></div><p class="explain">bang method ใน Active Record จะ raise เมื่อบันทึกไม่สำเร็จ เพื่อให้ <code>rescue_from</code> ของ controller ดักจับได้อัตโนมัติ</p></div>
+
+<div class="quiz" data-a="0"><p>ถ้ามีการเรียก <code>raise</code> ใน method ที่มีบล็อก <code>ensure</code> จะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">บล็อก <code>ensure</code> จะทำงาน จากนั้น exception จะไหลย้อนขึ้นไปต่อ</button><button type="button">บล็อก <code>ensure</code> จะถูกข้าม</button><button type="button">บล็อก <code>ensure</code> จะกลืน exception นั้นไว้</button></div><p class="explain"><code>ensure</code> ทำงานก่อนออกจาก method เสมอ และไม่ได้กลืน exception — ฝั่งที่เรียก method นี้จะยังคงได้รับ exception อยู่</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r098-raising-errors"> ทำเครื่องหมายว่าอ่านบท r098 แล้ว</label><div class="pager"><a href="r097-rescue.html">◀ r097 rescue: การจัดการ error</a><a href="r099-custom-errors.html">r099 สร้าง error class เอง ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

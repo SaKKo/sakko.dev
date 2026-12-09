@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Methods กับ Instance Methods · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกเมธอดบน model จะเป็นได้อย่างใดอย่างหนึ่งระหว่าง class method (เรียกบน User) หรือ instance method (เรียกบน user ตัวใดตัวหนึ่ง)…">
+<meta name="keywords" content="class, method, instance, method, self, extend, self., ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r083-class-vs-instance.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r083-class-vs-instance.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r083-class-vs-instance.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r083-class-vs-instance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Class Methods กับ Instance Methods · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกเมธอดบน model จะเป็นได้อย่างใดอย่างหนึ่งระหว่าง class method (เรียกบน User) หรือ instance method (เรียกบน user ตัวใดตัวหนึ่ง)…">
+<meta property="og:url" content="https://www.sakko.dev/th/r083-class-vs-instance.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Class Methods กับ Instance Methods · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Class Methods กับ Instance Methods · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกเมธอดบน model จะเป็นได้อย่างใดอย่างหนึ่งระหว่าง class method (เรียกบน User) หรือ instance method (เรียกบน user ตัวใดตัวหนึ่ง)…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Class Methods กับ Instance Methods","name":"Class Methods กับ Instance Methods · Rails Guide | SaKKo","description":"ทุกเมธอดบน model จะเป็นได้อย่างใดอย่างหนึ่งระหว่าง class method (เรียกบน User) หรือ instance method (เรียกบน user ตัวใดตัวหนึ่ง)…","url":"https://www.sakko.dev/th/r083-class-vs-instance.html","mainEntityOfPage":"https://www.sakko.dev/th/r083-class-vs-instance.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Class Methods กับ Instance Methods","item":"https://www.sakko.dev/th/r083-class-vs-instance.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r083-class-vs-instance">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r083-class-vs-instance/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r083-class-vs-instance.html" data-setlang="en">EN</a><a href="r083-class-vs-instance.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" aria-current="page" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r083-class-vs-instance</b></p>
+<h1>Class Methods กับ Instance Methods</h1>
+<p class="lede">ทุกเมธอดบน model จะเป็นได้อย่างใดอย่างหนึ่งระหว่าง <b>class method</b> (เรียกบน <code>User</code>) หรือ <b>instance method</b> (เรียกบน <code>user</code> ตัวใดตัวหนึ่ง) การเลือกให้ถูกที่ช่วยให้โค้ดอ่านเป็นธรรมชาติและเขียนเทสต์ได้ง่าย</p>
+<div class="tldr">ใช้ <b>class method</b> (<code>def self.…</code>) เมื่อคุณยังไม่มี record อยู่ในมือ — เช่น การค้นหา สร้าง sync หรือ query ข้อมูลทั้งชุด และใช้ <b>instance method</b> (<code>def …</code>) เมื่อการกระทำนั้นเป็นเรื่องของ record ใด record หนึ่งโดยเฉพาะ</div>
+
+<h2 class="h-how">Class methods กับ instance methods</h2>
+<p>ใน Ruby การเติม <code>self.</code> นำหน้าชื่อเมธอดคือการประกาศเมธอดบนตัวคลาสเอง (<code>User.authenticate_and_sync!</code>) แต่ถ้าไม่มี <code>self.</code> จะเป็น instance method ที่เรียกใช้บนแถวข้อมูลหนึ่งแถวที่โหลดมาแล้ว (<code>user.toggle_admin!</code>)</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  <span class="c"># class method: no record yet; find, create or sync one</span>
+  def self.authenticate_and_sync!(username, password)
+    entry = DirectoryService.authenticate!(username, password)    <span class="c"># service does the I/O</span>
+    sync_from_directory!(entry)
+  end
+
+  def self.sync_from_directory!(entry)
+    user = find_or_initialize_by(username: entry[:username].downcase)
+    user.assign_attributes(email: entry[:email], display_name: entry[:display_name])
+    user.save!
+    user
+  end
+
+  <span class="c"># instance method: acts on this record</span>
+  def toggle_admin!
+    update!(is_admin: !is_admin?)
+  end
+end</pre></div>
+
+<p>สังเกตว่าข้างใน <code>self.authenticate_and_sync!</code> เราเรียก <code>sync_from_directory!(entry)</code> ได้เลยโดยไม่ต้องเขียน <code>User.</code> นำหน้า — เพราะ <code>self</code> คือคลาส <code>User</code> อยู่แล้ว ส่วนข้างใน <code>toggle_admin!</code> นั้น <code>self</code> คือ record ของ user คนนั้น ดังนั้น <code>update!</code> และ <code>is_admin?</code> จึงทำงานกับแถวข้อมูลนั้นแถวเดียว</p>
+
+<div class="rs">เครื่องหมาย <code>!</code> ต่อท้ายสื่อว่า "โยน exception เมื่อล้มเหลว" (<code>save!</code>, <code>sync_from_directory!</code>) หรือ "มีการเปลี่ยน state" (<code>toggle_admin!</code>, <code>soft_delete!</code>) ส่วนเมธอดที่ลงท้ายด้วย <code>?</code> จะคืนค่าเป็น boolean (<code>is_admin?</code>, <code>active?</code>)</div>
+
+<h2 class="h-style">ฝึกแยกแยะเร็วๆ: class หรือ instance?</h2>
+<p>ลองจัดกลุ่มแต่ละเมธอดให้ถูกที่:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"cls","label":"Class method (User.foo)"},{"id":"inst","label":"Instance method (user.foo)"}],
+"items":[
+  {"t":"ค้นหาหรือสร้าง user จาก OAuth payload","a":"cls","why":"คุณยังไม่มี User record อยู่ในมือ — เมธอดนี้ทำหน้าที่หาหรือสร้างมันขึ้นมา"},
+  {"t":"คืนค่าชื่อเต็มของ user คนนี้ (first + last)","a":"inst","why":"อ่าน attribute จาก user record คนใดคนหนึ่งโดยเฉพาะ"},
+  {"t":"นำเข้าไฟล์ CSV ที่มีสินค้า 500 รายการลง database","a":"cls","why":"ทำงานกับทั้งตารางหรือทั้ง collection ไม่ใช่แค่แถวเดียว"},
+  {"t":"ทำเครื่องหมายใบแจ้งหนี้ว่าจ่ายแล้วและบันทึก paid_at","a":"inst","why":"เปลี่ยน state ของ invoice record ใบนั้นใบเดียว"},
+  {"t":"เช็กว่า user มีสิทธิ์ (permission) ที่กำหนดหรือไม่","a":"inst","why":"ถามคำถามเกี่ยวกับ user คนใดคนหนึ่งโดยเฉพาะ (เช่น user.can?(:edit))"}
+]}</script></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>คุณต้องการเมธอด <code>find_by_api_key(raw_key)</code> ที่นำ <code>raw_key</code> มา hash แล้วค้นหา <code>ClientApplication</code> ที่ตรงกัน ควรเป็น class method หรือ instance method?</p><div class="opts"><button type="button">Class method (<code>def self.find_by_api_key</code>)</button><button type="button">Instance method (<code>def find_by_api_key</code>)</button><button type="button">Private instance method</button></div><p class="explain">คุณยังไม่มี instance ของ <code>ClientApplication</code> อยู่ในมือ — คุณกำลังค้นหามันจากตาราง ดังนั้นควรอยู่บนคลาส</p></div>
+
+<div class="quiz" data-a="2"><p>เครื่องหมาย <code>!</code> ต่อท้ายชื่อเมธอดใน model เช่น <code>sync_from_directory!</code> สื่ออะไรให้คนเรียกใช้รู้?</p><div class="opts"><button type="button">มันทำงานใน background job</button><button type="button">มันข้าม validation ของ database ทั้งหมด</button><button type="button">มันจะโยน exception เมื่อล้มเหลว หรือมีการเปลี่ยน state</button><button type="button">มันคืนค่าเป็น boolean</button></div><p class="explain">ใน Ruby และ Rails เครื่องหมาย <code>!</code> สื่อถึงเมธอดที่ "อันตราย" หรือเปลี่ยน state (เช่น <code>save!</code> ที่โยน error เมื่อข้อมูลไม่ผ่าน validation หรือ <code>toggle_admin!</code> ที่อัปเดต record)</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r083-class-vs-instance"> ทำเครื่องหมายว่าอ่านบท r083 แล้ว</label><div class="pager"><a href="r082-json-shapes.html">◀ r082 รูปแบบ JSON และ Serializers</a><a href="r084-callbacks-intro.html">r084 Model Callbacks: ลำดับการทำงาน ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

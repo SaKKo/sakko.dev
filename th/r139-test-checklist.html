@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สิ่งที่ควร test สำหรับทุก endpoint · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Happy-path test พิสูจน์ได้แค่ว่า endpoint ทำงานเมื่อทุกอย่างราบรื่น หยิบ checklist นี้ไปใช้ซ้ำกับทุก controller action เพื่อให้มั่นใจว่า auth, scoping และ…">
+<meta name="keywords" content="checklist, endpoint, test, 401, 403, 404, 422, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r139-test-checklist.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r139-test-checklist.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r139-test-checklist.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r139-test-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สิ่งที่ควร test สำหรับทุก endpoint · Rails Guide | SaKKo">
+<meta property="og:description" content="Happy-path test พิสูจน์ได้แค่ว่า endpoint ทำงานเมื่อทุกอย่างราบรื่น หยิบ checklist นี้ไปใช้ซ้ำกับทุก controller action เพื่อให้มั่นใจว่า auth, scoping และ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r139-test-checklist.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สิ่งที่ควร test สำหรับทุก endpoint · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สิ่งที่ควร test สำหรับทุก endpoint · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Happy-path test พิสูจน์ได้แค่ว่า endpoint ทำงานเมื่อทุกอย่างราบรื่น หยิบ checklist นี้ไปใช้ซ้ำกับทุก controller action เพื่อให้มั่นใจว่า auth, scoping และ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สิ่งที่ควร test สำหรับทุก endpoint","name":"สิ่งที่ควร test สำหรับทุก endpoint · Rails Guide | SaKKo","description":"Happy-path test พิสูจน์ได้แค่ว่า endpoint ทำงานเมื่อทุกอย่างราบรื่น หยิบ checklist นี้ไปใช้ซ้ำกับทุก controller action เพื่อให้มั่นใจว่า auth, scoping และ…","url":"https://www.sakko.dev/th/r139-test-checklist.html","mainEntityOfPage":"https://www.sakko.dev/th/r139-test-checklist.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สิ่งที่ควร test สำหรับทุก endpoint","item":"https://www.sakko.dev/th/r139-test-checklist.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r139-test-checklist">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r139-test-checklist/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r139-test-checklist.html" data-setlang="en">EN</a><a href="r139-test-checklist.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" aria-current="page" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r139-test-checklist</b></p>
+<h1>สิ่งที่ควร test สำหรับทุก endpoint</h1>
+<p class="lede">Happy-path test พิสูจน์ได้แค่ว่า endpoint ทำงานเมื่อทุกอย่างราบรื่น หยิบ checklist นี้ไปใช้ซ้ำกับทุก controller action เพื่อให้มั่นใจว่า auth, scoping และ error handling ถูกครอบคลุมเสมอ</p>
+<div class="tldr">สำหรับทุก API endpoint ให้ทดสอบ 6 เคส: happy path, validation ไม่ผ่าน (400), ขาด wrapper key (400), id ไม่มีอยู่หรือเป็นของ tenant อื่น (404), ยังไม่ sign in (401) และไม่มีสิทธิ์ (403) รวมถึงการเปลี่ยน state ที่ไม่ถูกต้อง (400)</div>
+
+<h2 class="h-fix">สิ่งที่ควร test สำหรับทุก endpoint</h2>
+<p>ทุกครั้งที่คุณเพิ่มหรือแก้ endpoint ให้ไล่เช็กตามรายการนี้ใน <a href="r136-integration-tests.html">integration test</a>:</p>
+<ul>
+  <li><b>Happy path</b>: status ตรงตามที่คาด (<code>:ok</code>, <code>:created</code>), JSON เท่ากับ <code>as_*_json.as_json</code> และฐานข้อมูลเปลี่ยนจริง (<code>assert_difference</code> หรือ <code>record.reload</code>)</li>
+  <li><b>Validation ไม่ผ่าน</b> → <code>400</code> (หรือ <code>422</code>) พร้อม error <code>details</code> และ <code>assert_no_difference</code> เพื่อยืนยันว่าไม่มีการบันทึกข้อมูล</li>
+  <li><b>ขาด wrapper key</b> → <code>400</code> <code>ActionController::ParameterMissing</code> (เช่น ส่ง <code>{ name: "x" }</code> แทนที่จะเป็น <code>{ role: { name: "x" } }</code>)</li>
+  <li><b>id ไม่มีอยู่ → 404; id ของ parent อื่น → 404</b> (<a href="09-mass-assignment-and-authorization.html">IDOR</a>) ทดสอบเสมอว่าถ้าส่ง id ที่มีอยู่จริงแต่เป็นของ parent หรือ tenant อื่น ต้องคืน <code>404</code> ไม่ใช่ <code>200</code></li>
+  <li><b>ยังไม่ sign in → 401; sign in แล้วแต่ไม่มี permission → 403</b> ใช้ <a href="r137-test-helpers.html">test helpers</a> เพื่อให้ทั้ง authentication และ authorization ถูกทดสอบจริง</li>
+  <li><b>เปลี่ยน state ไม่ถูกต้อง</b> → <code>400</code> <code>AASM::InvalidTransition</code> (เช่น สั่ง activate record ที่ active อยู่แล้ว)</li>
+</ul>
+
+<div class="tablewrap"><table><thead><tr><th>เคส</th><th>status</th><th>assertion สำคัญ</th></tr></thead><tbody>
+  <tr><td>Happy path (create / update)</td><td><code>201</code> / <code>200</code></td><td><code>assert_difference</code> / <code>record.reload</code> + <code>as_*_json.as_json</code></td></tr>
+  <tr><td>Validation ไม่ผ่าน</td><td><code>400</code></td><td><code>assert_no_difference</code> + error <code>details</code> ใน JSON</td></tr>
+  <tr><td>ขาด wrapper key</td><td><code>400</code></td><td><code>response.parsed_body["type"] == "ActionController::ParameterMissing"</code></td></tr>
+  <tr><td>id ไม่มีอยู่หรือของ tenant อื่น</td><td><code>404</code></td><td><code>assert_response :not_found</code> (ห้ามหลุดข้อมูลของ parent อื่น)</td></tr>
+  <tr><td>ยังไม่ sign in / ไม่มี permission</td><td><code>401</code> / <code>403</code></td><td><code>assert_response :unauthorized</code> / <code>:forbidden</code></td></tr>
+  <tr><td>เปลี่ยน state ไม่ถูกต้อง</td><td><code>400</code></td><td><code>response.parsed_body["type"] == "AASM::InvalidTransition"</code></td></tr>
+</tbody></table></div>
+
+<div class="rs">เปรียบเทียบ JSON response กับ serializer ของ model เอง (<code>record.as_admin_json.as_json</code>) แทนการพิมพ์ทุก key ด้วยมือ เวลาคุณเพิ่ม field ใน serializer ตัว test จะยังแม่นยำโดยไม่ต้องไล่แก้ copy-paste แบบเปราะบาง</div>
+
+<h2 class="h-try">ฝึกจับคู่: สถานการณ์กับ HTTP status</h2>
+<p>จัดหมวดหมู่แต่ละสถานการณ์ทดสอบ endpoint เข้ากับ HTTP status ที่ API ของคุณควรคืนกลับ:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"ok","label":"200 / 201 OK"},{"id":"bad","label":"400 Bad Request"},{"id":"auth","label":"401 / 403 Auth"},{"id":"nf","label":"404 Not Found"}],
+ "items":[
+   {"t":"ส่ง POST ที่ถูกต้องพร้อม field ที่จำเป็นและสิทธิ์ครบ","a":"ok","why":"Happy path: สร้างแถวใหม่และคืน 201 Created"},
+   {"t":"POST body ขาด top-level wrapper key ชื่อ role","a":"bad","why":"params.require(:role) โยน ParameterMissing → 400"},
+   {"t":"GET /client_applications/:a/roles/:id โดยที่ :id เป็นของ app B","a":"nf","why":"Cross-tenant scoping (IDOR): ต้องคืน 404 ห้ามคืน 200"},
+   {"t":"ส่ง request โดยไม่มี cookie หรือ JWT header","a":"auth","why":"Unauthenticated request → 401 Unauthorized"},
+   {"t":"ผู้ใช้ที่ sign in แล้วแต่ไม่มี permission ที่ต้องการ","a":"auth","why":"ยืนยันตัวตนแล้วแต่ไม่ได้รับอนุญาต → 403 Forbidden"},
+   {"t":"เรียก activate บน role ที่ active อยู่แล้ว","a":"bad","why":"การเปลี่ยน state ไม่ถูกต้อง (AASM::InvalidTransition) → 400"}
+ ]}</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม controller test ของเราจึงเรียก <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> แทนที่จะใช้ <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p><div class="opts"><button type="button">String ใช้ใน integration test ไม่ได้</button><button type="button">Helper จะพังทันทีอย่างชัดเจนถ้า route เปลี่ยนหรือขาด segment</button><button type="button">Helper ทำงานเร็วกว่า</button><button type="button">String จะข้าม router</button></div><p class="explain">การพิมพ์ string ผิดจะกลายเป็น 404 แบบเงียบๆ แต่ helper จะโยน <code>NoMethodError</code> หรือ <code>UrlGenerationError</code> ทันที</p></div>
+<div class="quiz" data-a="2"><p>User A ขอ role id ที่มีอยู่จริงในฐานข้อมูล แต่เป็นของ Client Application B ตัว endpoint ควรคืนอะไร?</p><div class="opts"><button type="button"><code>200 OK</code> พร้อม JSON object ว่าง</button><button type="button"><code>400 Bad Request</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">การ scope query ผ่าน parent (<code>@client_application.roles.find(params[:id])</code>) จะคืน 404 สำหรับ id ของ parent อื่น ช่วยป้องกันการรั่วไหลแบบ IDOR</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r139-test-checklist"> ทำเครื่องหมายว่าอ่านบท r139 แล้ว</label><div class="pager"><a href="r138-parallel-tests.html">◀ r138 การรัน test และการรันแบบ parallel</a><a href="r140-seed-data.html">r140 เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller, Model หรือ Service? · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="คอมเมนต์ใน code review ของแอป Rails ส่วนใหญ่เป็นเรื่องว่าโค้ดควรอยู่ ตรงไหน มากกว่าว่ามันทำงานได้ไหม นี่คือวิธีที่เราตัดสินใจว่าโค้ดชิ้นหนึ่งควรอยู่ใน…">
+<meta name="keywords" content="architecture, layers, controller, model, service, separation, fat, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r095-layers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r095-layers.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r095-layers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r095-layers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Controller, Model หรือ Service? · Rails Guide | SaKKo">
+<meta property="og:description" content="คอมเมนต์ใน code review ของแอป Rails ส่วนใหญ่เป็นเรื่องว่าโค้ดควรอยู่ ตรงไหน มากกว่าว่ามันทำงานได้ไหม นี่คือวิธีที่เราตัดสินใจว่าโค้ดชิ้นหนึ่งควรอยู่ใน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r095-layers.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Controller, Model หรือ Service? · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Controller, Model หรือ Service? · Rails Guide | SaKKo">
+<meta name="twitter:description" content="คอมเมนต์ใน code review ของแอป Rails ส่วนใหญ่เป็นเรื่องว่าโค้ดควรอยู่ ตรงไหน มากกว่าว่ามันทำงานได้ไหม นี่คือวิธีที่เราตัดสินใจว่าโค้ดชิ้นหนึ่งควรอยู่ใน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Controller, Model หรือ Service?","name":"Controller, Model หรือ Service? · Rails Guide | SaKKo","description":"คอมเมนต์ใน code review ของแอป Rails ส่วนใหญ่เป็นเรื่องว่าโค้ดควรอยู่ ตรงไหน มากกว่าว่ามันทำงานได้ไหม นี่คือวิธีที่เราตัดสินใจว่าโค้ดชิ้นหนึ่งควรอยู่ใน…","url":"https://www.sakko.dev/th/r095-layers.html","mainEntityOfPage":"https://www.sakko.dev/th/r095-layers.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Controller, Model หรือ Service?","item":"https://www.sakko.dev/th/r095-layers.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r095-layers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r095-layers/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r095-layers.html" data-setlang="en">EN</a><a href="r095-layers.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 11 · Controller และ Service:</span>
+<a href="r090-controller-hierarchy.html" title="ลำดับชั้นของ Controller">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="โครงสร้างของ Resource Controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller Callback (Filter)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="สายโซ่การยืนยันตัวตนและสิทธิ์">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action และ after_action">r094·around-after</a>
+<a href="r095-layers.html" aria-current="page" title="Controller, Model หรือ Service?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service Object และ Background Job">r096·service-objects</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r095-layers</b></p>
+<h1>Controller, Model หรือ Service?</h1>
+<p class="lede">คอมเมนต์ใน code review ของแอป Rails ส่วนใหญ่เป็นเรื่องว่าโค้ดควรอยู่ <i>ตรงไหน</i> มากกว่าว่ามันทำงานได้ไหม นี่คือวิธีที่เราตัดสินใจว่าโค้ดชิ้นหนึ่งควรอยู่ใน controller, model, service หรือ job</p>
+<div class="tldr">Controller คุยภาษา HTTP (params, scoping, status code), model ดูแลกฎของข้อมูลและรูปทรง JSON, service ครอบระบบภายนอกหรืออัลกอริทึมแบบ stateless (<code>DirectoryService</code>, <code>TokenService</code>) และ job จัดการ side effect ที่ช้าหรือต้อง retry</div>
+
+<h2 class="h-ref">สรุป 5 เลเยอร์แบบรวบรัด</h2>
+<p>ก่อนจะเขียนเมธอดใหม่ ลองถามตัวเองว่ามันทำงานประเภทไหน แต่ละเลเยอร์ใน Rails API มีหน้าที่ชัดเจนเพียงอย่างเดียว และมีรายการสั้นๆ ของสิ่งที่ไม่ควรเข้าไปยุ่ง:</p>
+<div class="tablewrap"><table>
+  <thead>
+    <tr><th>เลเยอร์</th><th>หน้าที่หลัก</th><th>ห้ามทำ</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>controller</b></td>
+      <td>HTTP: params, ใครเป็นคนเรียก, แตะเรคอร์ดไหนได้บ้าง, status code, ใช้ JSON รูปทรงไหน</td>
+      <td>business rules, SQL ที่ซับซ้อนกว่าการ find ธรรมดา, เรียกระบบภายนอกโดยตรง</td>
+    </tr>
+    <tr>
+      <td><b>model</b></td>
+      <td>กฎของข้อมูล: validations, associations, state, ค่าที่คำนวณได้, รูปทรง JSON, พฤติกรรมระดับเรคอร์ด</td>
+      <td>อ่าน <code>params</code>, cookies หรือ request; เรียก external service โดยตรง</td>
+    </tr>
+    <tr>
+      <td><b>service</b></td>
+      <td>โลกภายนอก (company directory, JWT, payment, S3) หรืออัลกอริทึมแบบ stateless ภายใต้ API เล็กๆ</td>
+      <td>เป็นเจ้าของตารางในฐานข้อมูล; รู้จัก HTTP request</td>
+    </tr>
+    <tr>
+      <td><b>job</b></td>
+      <td>side effect ที่ช้าหรือต้อง retry ได้: webhook, อีเมล, การ sync ข้อมูล</td>
+      <td>เป็นสิ่งที่ต้องรอให้เสร็จก่อน response ถึงจะถูกต้อง</td>
+    </tr>
+    <tr>
+      <td><b>concern</b></td>
+      <td>พฤติกรรมที่ใช้ร่วมกันระหว่างหลาย model หรือหลาย controller (<code>SoftDeletable</code>)</td>
+      <td>เป็นถังขยะสำหรับย้ายโค้ดจาก model เดียวมาซ่อนไว้</td>
+    </tr>
+  </tbody>
+</table></div>
+<p>เราจะไปเจาะลึกวิธีเขียน service และ job ใน<a href="r096-services.html">บทถัดไป</a> ก่อนอื่นมาดูกันว่าแต่ละเลเยอร์ทำงานประสานกันอย่างไรใน endpoint จริง</p>
+
+<h2 class="h-style">หนึ่งฟีเจอร์ สามเลเยอร์</h2>
+<p>การล็อกอินของแอดมินต้องเช็ครหัสผ่านกับ company directory, sync ข้อมูลผู้ใช้, ตรวจ 2FA และตั้งค่า cookie นี่คือฟีเจอร์เดียวกันแบบที่เขียนไม่ดี เทียบกับแบบที่เราเขียนจริง:</p>
+<div class="tabs">
+  <div role="tablist">
+    <button role="tab">✗ ยัดทุกอย่างไว้ใน controller</button>
+    <button role="tab">✓ แยกตามเลเยอร์</button>
+  </div>
+  <div role="tabpanel">
+    <div class="code" data-label="ruby · ✗ เทสต์ยาก ไม่ปลอดภัย และโค้ดซ้ำซ้อน"><pre>def create
+  client = SomeDirectoryGem::Client.new(host: ENV["DIRECTORY_HOST"], password: ENV["DIRECTORY_PASSWORD"])
+  entry = client.login(params[:username], params[:password])      <span class="c"># raw client, raw errors, no timeout</span>
+  return render json: { error: "bad login" }, status: 401 unless entry
+  user = User.find_or_initialize_by(username: entry["name"].downcase)
+  user.email = entry["mail"]
+  user.save                                                        <span class="c"># failure silently ignored</span>
+  if !user.is_admin then return render json: { error: "no" }, status: 401 end
+  totp = ROTP::TOTP.new(user.otp_secret)
+  return render json: { error: "bad otp" }, status: 401 unless totp.verify(params[:otp])
+  cookies.encrypted[:bearer] = JWT.encode({ ... }, Rails.application.credentials.user_jwt_secret)
+  render json: { success: true }
+end</pre></div>
+  </div>
+  <div role="tabpanel">
+    <div class="code" data-label="ruby · ✓ แต่ละส่วนเทสต์แยกกันได้"><pre><span class="c"># controller: HTTP only</span>
+def create
+  user = User.authenticate_and_sync!(username, password)        <span class="c"># model</span>
+  raise AppAuthenticationError.new("user not admin") unless user.is_admin?
+  raise AppAuthenticationError.new("401: Invalid 2FA code") unless user.verify_otp(otp)
+  user.reset_authentication_token
+  update_cookies(:bearer, user.jwt("bearer"))                    <span class="c"># inherited helper</span>
+  render json: { success: true }, status: :created
+end
+
+<span class="c"># model: what a User is and does</span>
+def self.authenticate_and_sync!(username, password)
+  entry = DirectoryService.authenticate!(username, password)    <span class="c"># service</span>
+  sync_from_directory!(entry)
+end
+
+def verify_otp(code) = !totp.verify(code.to_s.strip, drift_behind: 1).nil?
+
+<span class="c"># service: the only code that talks to the directory</span>
+class DirectoryService
+  def self.authenticate!(username, password)
+    entry = client.login(username, password)                     <span class="c"># host, timeouts, secrets: in here only</span>
+    raise AppError.new("401: Invalid credentials") unless entry
+    { username: entry["name"], email: entry["mail"], display_name: entry["display"] }   <span class="c"># plain hash out</span>
+  rescue SomeDirectoryGem::Error =&gt; e
+    raise AppError.new("Directory unavailable")                 <span class="c"># our error, no internals leaked</span>
+  end
+end</pre></div>
+  </div>
+</div>
+<p>สังเกตว่าแต่ละเลเยอร์อ่านแล้วเหมือนบทสรุปหน้าที่ของตัวเอง <a href="r091-controller-anatomy.html">controller</a> แค่ประสานงาน HTTP และ cookie, model ดูแลการ sync และตรวจ OTP ของ <code>User</code> ส่วน <code>DirectoryService</code> ซ่อน gem ภายนอกไว้และแปลง error ของมันให้เป็น<a href="r099-custom-errors.html">คลาส error ของเราเอง</a></p>
+
+<h2 class="h-try">ลองฝึก: โค้ดนี้อยู่เลเยอร์ไหน?</h2>
+<div class="demo"><header><b>จัดกลุ่มโค้ด</b><span>เลือกเลเยอร์ให้แต่ละข้อ</span></header><div class="body"><div class="sorter"><script type="application/json">{"buckets": [{"id": "controller", "label": "controller"}, {"id": "model", "label": "model"}, {"id": "service", "label": "service"}, {"id": "job", "label": "job"}], "items": [{"t": "อ่าน <code>X-App-Key<\/code> จาก headers แล้วตั้งค่า <code>current_client_application<\/code>", "a": "controller", "why": "เป็นการอ่านข้อมูลจาก request จึงอยู่ที่ controller (<code>before_action<\/code> ใน <code>Client::AppController<\/code>)"}, {"t": "เช็คว่า permissions ทั้งหมดของ role มีอยู่จริงใน client application ของมัน", "a": "model", "why": "เป็นกฎของข้อมูล จึงเป็น validation ใน model (<code>validate_permissions_inclusion<\/code>)"}, {"t": "เช็ค username และ password กับ company directory", "a": "service", "why": "ระบบภายนอก: <code>DirectoryService<\/code>"}, {"t": "ยิง POST event ที่เซ็นชื่อแล้วไปยัง webhook URL ของ client พร้อม retry เมื่อล้มเหลว", "a": "job", "why": "ช้า มีโอกาสล้มเหลว และต้อง retry: ใช้ job"}, {"t": "ตัดสินใจว่าแอดมินควรเห็นฟิลด์ไหนบ้างของ client application", "a": "model", "why": "รูปทรง JSON เป็นหน้าที่ของ model: <code>as_admin_json<\/code>"}, {"t": "อนุญาตเฉพาะ <code>name<\/code>, <code>webhook_url<\/code> และ <code>allowed_hosts<\/code> จาก request body", "a": "controller", "why": "Strong params เป็นเรื่องของ HTTP: <code>client_application_params<\/code>"}, {"t": "เซ็นและตรวจสอบ HS256 JWT", "a": "service", "why": "อัลกอริทึมแบบ stateless ที่เรียกใช้จากหลายที่: <code>TokenService<\/code>"}, {"t": "สร้าง <code>app_key<\/code> และ <code>api_secret<\/code> ตอนสร้าง client application ใหม่", "a": "model", "why": "ค่าเริ่มต้นของเรคอร์ดนี้: <code>before_validation<\/code> callback ใน model"}, {"t": "เช็คว่า host ของ URL <code>return_to<\/code> อยู่ใน <code>allowed_hosts<\/code> ของแอปหรือไม่", "a": "model", "why": "เป็นคำถามเกี่ยวกับข้อมูลของแอปเอง: <code>ClientApplication#safe_return_url<\/code> โดย controller แค่เรียกใช้"}, {"t": "sync ชื่อแผนกทั้งหมดจาก directory ลงตาราง <code>departments<\/code> ทุกคืน", "a": "job", "why": "งานเบื้องหลังตามตารางเวลา: job ที่เรียก directory service อีกที"}]}</script></div></div></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>คุณต้องเช็คว่า URL <code>return_to</code> ของผู้ใช้อยู่ใน <code>allowed_hosts</code> ที่เก็บไว้บนเรคอร์ด <code>ClientApplication</code> หรือไม่ โค้ดส่วนนี้ควรอยู่ที่ไหน?</p>
+  <div class="opts">
+    <button type="button">ใน <code>before_action</code> ของ controller โดยวนลูปเช็ค <code>allowed_hosts</code> โดยตรง</button>
+    <button type="button">บน model <code>ClientApplication</code> แล้วให้ controller เป็นคนเรียกใช้</button>
+    <button type="button">ใน background job เพื่อไม่ให้ request ช้าลง</button>
+  </div>
+  <p class="explain">นี่คือกฎที่เกี่ยวกับข้อมูลของเรคอร์ดเอง จึงควรอยู่บน <code>ClientApplication</code> (เช่น <code>safe_return_url?</code>) ส่วน controller แค่อ่าน param แล้วเรียกเมธอดของ model</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ข้อใดเป็นสัญญาณว่า concern กำลังถูกใช้งานผิดวิธี?</p>
+  <div class="opts">
+    <button type="button">ถูก include โดย model เดียว เพียงเพื่อให้ไฟล์ของ model นั้นสั้นลง</button>
+    <button type="button">เพิ่ม scope และเมธอดสำหรับ <code>deleted_at</code> ที่ใช้ร่วมกันใน 6 model</button>
+    <button type="button">ถูกเก็บไว้ใน <code>app/models/concerns/</code></button>
+  </div>
+  <p class="explain">Concern มีไว้สำหรับพฤติกรรมที่ใช้ร่วมกันจริงๆ ในหลาย model หรือหลาย controller การหั่น model เดียวออกเป็น concern ที่ใช้ครั้งเดียวมีแต่จะซ่อนความซับซ้อนไว้ในหลายไฟล์มากขึ้น</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r095-layers"> ทำเครื่องหมายว่าอ่านบท r095 แล้ว</label><div class="pager"><a href="r094-around-after.html">◀ r094 around_action และ after_action</a><a href="r096-services.html">r096 Service Object และ Background Job ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

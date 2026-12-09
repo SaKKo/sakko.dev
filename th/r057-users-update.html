@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUT/PATCH /users/:id (update) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การอัปเดตข้อมูลดูคล้ายกับการสร้างข้อมูลมาก: หา user จาก :id, เปลี่ยนค่า field ที่ต้องการ, แล้วสั่ง save แต่จุดที่พลาดกันบ่อยคือ client มักส่งมาแค่ field…">
+<meta name="keywords" content="update, patch, put, find, permit, update, attributes, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r057-users-update.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r057-users-update.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r057-users-update.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r057-users-update.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="PUT/PATCH /users/:id (update) · Rails Guide | SaKKo">
+<meta property="og:description" content="การอัปเดตข้อมูลดูคล้ายกับการสร้างข้อมูลมาก: หา user จาก :id, เปลี่ยนค่า field ที่ต้องการ, แล้วสั่ง save แต่จุดที่พลาดกันบ่อยคือ client มักส่งมาแค่ field…">
+<meta property="og:url" content="https://www.sakko.dev/th/r057-users-update.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PUT/PATCH /users/:id (update) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PUT/PATCH /users/:id (update) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การอัปเดตข้อมูลดูคล้ายกับการสร้างข้อมูลมาก: หา user จาก :id, เปลี่ยนค่า field ที่ต้องการ, แล้วสั่ง save แต่จุดที่พลาดกันบ่อยคือ client มักส่งมาแค่ field…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"PUT/PATCH /users/:id (update)","name":"PUT/PATCH /users/:id (update) · Rails Guide | SaKKo","description":"การอัปเดตข้อมูลดูคล้ายกับการสร้างข้อมูลมาก: หา user จาก :id, เปลี่ยนค่า field ที่ต้องการ, แล้วสั่ง save แต่จุดที่พลาดกันบ่อยคือ client มักส่งมาแค่ field…","url":"https://www.sakko.dev/th/r057-users-update.html","mainEntityOfPage":"https://www.sakko.dev/th/r057-users-update.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"PUT/PATCH /users/:id (update)","item":"https://www.sakko.dev/th/r057-users-update.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r057-users-update">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r057-users-update/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r057-users-update.html" data-setlang="en">EN</a><a href="r057-users-update.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" aria-current="page" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r057-users-update</b></p>
+<h1>PUT/PATCH /users/:id (update)</h1>
+<p class="lede">การอัปเดตข้อมูลดูคล้ายกับการสร้างข้อมูลมาก: หา user จาก <code>:id</code>, เปลี่ยนค่า field ที่ต้องการ, แล้วสั่ง save แต่จุดที่พลาดกันบ่อยคือ client มักส่งมาแค่ field เดียวที่อยากแก้ — และโค้ดแบบตรงไปตรงมาเกินไปจะเผลอลบค่าอื่นทิ้งหมด</p>
+
+<div class="tldr">อย่า assign <code>params[:field]</code> ตรง ๆ ตอน update ไม่อย่างนั้น field ที่ไม่ได้ส่งมาจะกลายเป็น <code>nil</code> ให้ใช้ <code>user.update(user_params)</code> คู่กับ strong parameters เพื่ออัปเดตเฉพาะ key ที่ client ส่งมา (และเราอนุญาต) เท่านั้น</div>
+
+<h2 class="h-how">PUT vs PATCH และการเขียน update แบบตรงไปตรงมา</h2>
+<p>ในหลักการ REST, <code>PUT</code> หมายถึง "แทนที่ resource ทั้งก้อน" ส่วน <code>PATCH</code> หมายถึง "อัปเดตแค่บางส่วน" แต่ในทางปฏิบัติ Rails API ส่วนใหญ่จะ route ทั้ง <code>PUT /users/:id</code> และ <code>PATCH /users/:id</code> ไปที่ action <code>users#update</code> เดียวกัน</p>
+
+<p>นี่คือเวอร์ชันแรกที่มือใหม่มักเขียน — แทบจะก๊อปมาจาก <a href="r055-users-create.html">users#create</a> แล้วเปลี่ยนแค่ <code>User.new</code> เป็น <code>User.find(params[:id])</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb (buggy!)"><pre>def update
+  user = User.find(params[:id])
+  <span class="bad">user.title      = params[:title]</span>
+  user.first_name = params[:first_name]
+  <span class="bad">user.last_name  = params[:last_name]</span>
+  user.save
+  render json: user
+end</pre></div>
+
+<h2 class="h-danger">บั๊กเขียนทับด้วย nil</h2>
+<p>สมมติ user <code>1</code> คือ <code>Mr. sakko sama</code> แล้ว client อยากเปลี่ยนแค่ <code>first_name</code> เป็น <code>"Jibby"</code>:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -s -X PATCH http://localhost:3000/users/1 -H 'Content-Type: application/json' -d '{\"first_name\":\"Jibby\"}'",
+    "o": "{\"id\":1,\"title\":null,\"first_name\":\"Jibby\",\"last_name\":null,\"created_at\":\"2026-06-06T11:02:07.374Z\",\"updated_at\":\"2026-06-06T11:28:21.706Z\"}",
+    "n": "อ้าว! <code>title</code> กับ <code>last_name</code> โดนล้างเป็น <code>null</code> เพราะ <code>params[:title]</code> และ <code>params[:last_name]</code> มีค่าเป็น <code>nil</code>"
+  }
+]</script></div>
+
+<p>เมื่อ key ไหนไม่ได้ถูกส่งมาใน <code>params</code> Ruby จะคืนค่า <code>nil</code> การสั่ง <code>user.title = nil</code> จึงเท่ากับบอก ActiveRecord ให้เขียนทับคอลัมน์นั้นด้วย <code>NULL</code> ในฐานข้อมูล</p>
+
+<h2 class="h-how">วิธีแก้เฉพาะหน้า: postfix <code>if</code> และ <code>.present?</code></h2>
+<p>เพื่อไม่ให้เขียนทับ field ที่ไม่ได้ส่งมา คุณสามารถกันไว้ด้วย <code>if</code> ท้ายบรรทัด (postfix <code>if</code>) ของ Ruby คู่กับเมธอด <code>.present?</code> ของ Rails:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb (quick fix)"><pre>def update
+  user = User.find(params[:id])
+  user.title      = params[:title]      if params[:title].present?
+  user.first_name = params[:first_name] if params[:first_name].present?
+  user.last_name  = params[:last_name]  if params[:last_name].present?
+  user.save
+  render json: user
+end</pre></div>
+
+<p>Ruby จะเช็กเงื่อนไข <code>if</code> ท้ายบรรทัดก่อน แล้วค่อย assign ค่าถ้าเงื่อนไขเป็นจริง เมธอด <code>.present?</code> ของ Rails สะดวกมากเพราะคืนค่า <code>false</code> ให้ทั้ง <code>nil</code>, string ว่าง, string ที่มีแต่ช่องว่าง, hash ว่าง และ array ว่าง:</p>
+
+<div class="term" data-title="rails console" data-prompt="irb(main):001>"><script type="application/json">[
+  {"p": "irb(main):001>", "c": "nil.present?", "o": "=> false"},
+  {"p": "irb(main):002>", "c": "\"   \".present?", "o": "=> false"},
+  {"p": "irb(main):003>", "c": "{}.present?", "o": "=> false"},
+  {"p": "irb(main):004>", "c": "[].present?", "o": "=> false"},
+  {"p": "irb(main):005>", "c": "\"Jibby\".present?", "o": "=> true", "n": "<code>.present?</code> เป็นค่าตรงข้ามของ <code>.blank?</code> — ทั้งคู่เป็น ActiveSupport helper ที่ Rails เพิ่มมาให้"}
+]</script></div>
+
+<div class="warn">ทริก <code>if</code> ท้ายบรรทัดพอใช้ได้ถ้ามีแค่ 3 คอลัมน์ แต่พอโมเดลมี 15 คอลัมน์ก็ต้องเขียนซ้ำ 15 บรรทัด แถมคุณจะไม่สามารถตั้งใจเคลียร์ field ให้เป็น string ว่างหรือ <code>nil</code> ได้เลย</div>
+
+<h2 class="h-fix">วิธีแก้ที่ถูกต้องจริง ๆ: strong parameters + <code>update</code></h2>
+<p>เมธอด <code>update</code> ของ ActiveRecord รับ hash เข้าไปและจะอัปเดตเฉพาะ key ที่มีอยู่ใน hash นั้นเท่านั้น เมื่อใช้คู่กับ <a href="r039-params.html">strong parameters</a> คุณจะได้ทั้งการอัปเดตบางส่วนและการป้องกัน mass-assignment ในทีเดียว:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb (Rails 8)"><pre>def update
+  user = User.find(params[:id])
+  if <span class="ok">user.update(user_params)</span>
+    render json: user
+  else
+    render json: user.errors, status: :unprocessable_content
+  end
+end
+
+private
+
+def user_params
+  <span class="ok">params.expect(user: [ :title, :first_name, :last_name ])</span>
+end</pre></div>
+
+<p>ทีนี้ เมื่อ client ส่ง <code>{"user": {"first_name": "Jibby"}}</code> เข้ามา:</p>
+<ol>
+  <li><code>user_params</code> คืนค่า <code>{"first_name" =&gt; "Jibby"}</code> — ไม่มี <code>title</code> และ <code>last_name</code> อยู่ใน hash เลย</li>
+  <li><code>user.update(user_params)</code> อัปเดตแค่ <code>first_name</code> และคงค่า <code>title</code> กับ <code>last_name</code> เดิมไว้</li>
+  <li>key ส่วนเกินที่ผู้โจมตีพยายามแอบส่งมา (เช่น <code>"admin": true</code>) จะถูกตัดทิ้งเงียบ ๆ</li>
+</ol>
+
+<div class="note">Rails 8 เพิ่ม <code>params.expect(user: [ :title, :first_name, :last_name ])</code> เข้ามา ส่วนแอป Rails เวอร์ชันเก่า (และ scaffold Rails 6 ในหนังสือ) จะใช้ <code>params.require(:user).permit(:title, :first_name, :last_name)</code> ทั้งคู่ whitelist key ชุดเดียวกัน แต่ <code>expect</code> จะช่วยปฏิเสธ parameter ที่โครงสร้างผิดรูปด้วย <code>400 Bad Request</code> ด้วย</div>
+
+<p>เดี๋ยวเราจะเจาะลึกฝั่ง <code>else</code> — การคืน validation error แบบ <code>422</code> — ในบท <a href="r072-validation-errors-api.html">การคืนค่า validation errors จาก API</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+  <p>ทำไม <code>user.title = params[:title]</code> ถึงเขียนทับ <code>title</code> เป็น <code>null</code> เมื่อ client ส่งมาแค่ <code>{"first_name": "Jibby"}</code>?</p>
+  <div class="opts">
+    <button type="button">เพราะ <code>PATCH</code> request จะรีเซ็ตคอลัมน์ที่ไม่ได้ระบุเสมอ</button>
+    <button type="button">เพราะ key ที่ไม่ได้ส่งมาใน <code>params</code> จะคืนค่า <code>nil</code> ซึ่งถูก assign ให้ <code>user.title</code></button>
+    <button type="button">เพราะ <code>User.find</code> ล้างค่า attribute ก่อนคืน record</button>
+  </div>
+  <p class="explain">การอ่าน key ที่ไม่มีอยู่ใน <code>params</code> จะได้ <code>nil</code> การ assign <code>user.title = nil</code> จึงเป็นการสั่งตั้งค่าคอลัมน์เป็น <code>NULL</code> ตอน save</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>นิพจน์ใดต่อไปนี้คืนค่า <code>true</code> ใน Rails?</p>
+  <div class="opts">
+    <button type="button"><code>"".present?</code></button>
+    <button type="button"><code>"   ".present?</code></button>
+    <button type="button"><code>"0".present?</code></button>
+    <button type="button"><code>[].present?</code></button>
+  </div>
+  <p class="explain"><code>nil</code>, string ว่างหรือมีแต่ช่องว่าง, และ array/hash ว่าง ถือว่า blank ทั้งหมด (<code>.present?</code> เป็น <code>false</code>) ส่วน string ที่ไม่ว่างอย่าง <code>"0"</code> ถือว่า present</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ทำไม <code>user.update(user_params)</code> ถึงดีกว่าการเขียน <code>if params[:x].present?</code> ให้ทุก field?</p>
+  <div class="opts">
+    <button type="button">มันอัปเดตเฉพาะ key ที่ส่งมาจริงใน request, whitelist attribute ที่อนุญาต, และโค้ดยังสั้นแม้คอลัมน์จะเพิ่มขึ้น</button>
+    <button type="button">มันข้าม database validation ทำให้ update เร็วขึ้น</button>
+    <button type="button">มันดัก <code>RecordNotFound</code> และคืน 404 ให้อัตโนมัติ</button>
+  </div>
+  <p class="explain"><code>user_params</code> จะมีเฉพาะ key ที่อนุญาตและถูกส่งมาจริง ดังนั้น field ที่ไม่ได้ส่งจะไม่ถูกแตะต้อง และ field ที่ไม่ได้รับอนุญาตจะถูกกรองทิ้ง</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r057-users-update"> ทำเครื่องหมายว่าอ่านบท r057 แล้ว</label><div class="pager"><a href="r056-users-show.html">◀ r056 GET /users/:id (show)</a><a href="r058-users-destroy.html">r058 DELETE /users/:id (destroy) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

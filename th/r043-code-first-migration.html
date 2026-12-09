@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code-first migration · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ใน Rails คุณแทบไม่เคยต้องสร้างตารางด้วยมือใน SQL หรือโปรแกรม GUI ของฐานข้อมูล แต่จะใช้ code-first migration แทน: เขียน Ruby รัน bin/rails db:migrate…">
+<meta name="keywords" content="generate, model, migration, db:migrate, schema.rb, create_table, timestamps, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r043-code-first-migration.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r043-code-first-migration.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r043-code-first-migration.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r043-code-first-migration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Code-first migration · Rails Guide | SaKKo">
+<meta property="og:description" content="ใน Rails คุณแทบไม่เคยต้องสร้างตารางด้วยมือใน SQL หรือโปรแกรม GUI ของฐานข้อมูล แต่จะใช้ code-first migration แทน: เขียน Ruby รัน bin/rails db:migrate…">
+<meta property="og:url" content="https://www.sakko.dev/th/r043-code-first-migration.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Code-first migration · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Code-first migration · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ใน Rails คุณแทบไม่เคยต้องสร้างตารางด้วยมือใน SQL หรือโปรแกรม GUI ของฐานข้อมูล แต่จะใช้ code-first migration แทน: เขียน Ruby รัน bin/rails db:migrate…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Code-first migration","name":"Code-first migration · Rails Guide | SaKKo","description":"ใน Rails คุณแทบไม่เคยต้องสร้างตารางด้วยมือใน SQL หรือโปรแกรม GUI ของฐานข้อมูล แต่จะใช้ code-first migration แทน: เขียน Ruby รัน bin/rails db:migrate…","url":"https://www.sakko.dev/th/r043-code-first-migration.html","mainEntityOfPage":"https://www.sakko.dev/th/r043-code-first-migration.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Code-first migration","item":"https://www.sakko.dev/th/r043-code-first-migration.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r043-code-first-migration">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r043-code-first-migration/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r043-code-first-migration.html" data-setlang="en">EN</a><a href="r043-code-first-migration.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" aria-current="page" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r043-code-first-migration</b></p>
+<h1>Code-first migration</h1>
+<p class="lede">ใน Rails คุณแทบไม่เคยต้องสร้างตารางด้วยมือใน SQL หรือโปรแกรม GUI ของฐานข้อมูล แต่จะใช้ code-first migration แทน: เขียน Ruby รัน <code>bin/rails db:migrate</code> แล้วปล่อยให้ Rails อัปเดตฐานข้อมูลและบันทึก schema ที่ตรงเป๊ะไว้ให้</p>
+<div class="tldr">รัน <code>bin/rails generate model</code> เพื่อสร้าง model และ migration ของมัน ตรวจสอบหรือแก้ไข migration <em>ก่อน</em> migrate แล้วรัน <code>bin/rails db:migrate</code> เพื่อสร้างตารางและอัปเดต <code>db/schema.rb</code></div>
+
+<h2 class="h-how">สร้าง model และ migration ด้วย generator</h2>
+<p>สมมติเราต้องการ model <code>User</code> ที่มีคอลัมน์ <code>first_name</code> และ <code>last_name</code> คำสั่ง generator เดียวจะสร้างทั้ง model class, ไฟล์ migration และไฟล์ test เริ่มต้นให้:</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails generate model User first_name:text last_name:text", "o": "      invoke  active_record\n      create    db/migrate/20261101090000_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "ยังไม่มีอะไรไปแตะฐานข้อมูล — generator แค่สร้างไฟล์เท่านั้น สังเกตว่า Rails แปลง <code>User</code> เป็นพหูพจน์ว่า <code>create_users</code>"}
+]</script></div>
+
+<div class="note">ในหนังสือ (Rails 6.1) จะเห็น <code>Running via Spring preloader</code> ในผลลัพธ์ของ generator แต่ Rails 8 ไม่ได้แถม Spring มาเป็นค่าเริ่มต้นแล้ว ผลลัพธ์จึงสะอาดกว่าและเริ่มทำงานทันที</div>
+
+<h2 class="h-how">อ่านไฟล์ migration</h2>
+<p>เปิดไฟล์ที่ถูกสร้างขึ้นใน <code>db/migrate/</code> ชื่อไฟล์จะขึ้นต้นด้วย UTC timestamp 14 หลัก (<code>YYYYMMDDHHMMSS</code>) — timestamp นั้นคือ <b>version</b> ของ migration ซึ่ง Rails ใช้ดูว่า migration ไหนรันไปแล้วและรันตามลำดับอย่างไร</p>
+
+<div class="code" data-label="ruby · db/migrate/20261101090000_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :users do |t|
+      t.text :first_name
+      t.text :last_name
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<ul>
+<li><code>ActiveRecord::Migration[8.1]</code> ล็อกเวอร์ชันของ Rails ที่ใช้เขียน migration นี้ เพื่อให้ migration เก่ายังคงทำงานได้หลังอัปเกรด Rails ในอนาคต</li>
+<li><code>create_table :users do |t|</code> สร้างตาราง <code>users</code> และเพิ่มคอลัมน์ primary key <code>id</code> ให้อัตโนมัติ</li>
+<li><code>t.text :first_name</code> และ <code>t.text :last_name</code> เพิ่มสองคอลัมน์ที่เราขอไว้</li>
+<li><code>t.timestamps</code> เพิ่ม <code>created_at</code> และ <code>updated_at</code></li>
+</ul>
+
+<p>เนื่องจากเรา<b>ยังไม่</b>ได้รัน <code>db:migrate</code> เราจึงยังแก้ไขไฟล์นี้ได้ตามสบาย — เช่น เพิ่มคอลัมน์ <code>title</code> เข้าไป:</p>
+<div class="code" data-label="ruby · db/migrate/20261101090000_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :users do |t|
+      t.text :first_name
+      t.text :last_name
+<span class="ok">      t.text :title</span>
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<h2 class="h-how">รัน db:migrate และตรวจสอบผลลัพธ์</h2>
+<p>ทีนี้สั่งใช้ migration ด้วย <code>bin/rails db:migrate</code> ตัว Rails จะแปลง Ruby เป็น SQL ให้ตรงกับ adapter ใน <code>config/database.yml</code> รันคำสั่งนั้น บันทึก version ลงในตาราง <code>schema_migrations</code> และเขียน <code>db/schema.rb</code> ใหม่</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails db:migrate", "o": "== 20261101090000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0024s\n== 20261101090000 CreateUsers: migrated (0.0024s) =============================", "n": "ตาราง <code>users</code> ถูกสร้างในฐานข้อมูลเรียบร้อยแล้ว"},
+ {"c": "bin/rails dbconsole", "o": "SQLite version 3.46.1\nEnter \".help\" for usage hints."},
+ {"p": "sqlite>", "c": ".tables", "o": "ar_internal_metadata  schema_migrations     users", "n": "Rails สร้างตารางภายในสองตารางเคียงข้างตารางของคุณ: <code>schema_migrations</code> (เก็บว่า version ไหนรันแล้ว) และ <code>ar_internal_metadata</code> (ข้อมูล environment)"},
+ {"p": "sqlite>", "c": "SELECT version FROM schema_migrations;", "o": "20261101090000", "n": "หนึ่งแถวต่อหนึ่ง migration ที่รันไปแล้ว ถ้ารัน <code>db:migrate</code> ซ้ำ Rails จะข้ามไฟล์นี้เพราะ version ถูกบันทึกไว้แล้ว"},
+ {"p": "sqlite>", "c": ".schema users", "o": "CREATE TABLE \"users\" (\"id\" integer PRIMARY KEY AUTOINCREMENT NOT NULL, \"first_name\" text, \"last_name\" text, \"title\" text, \"created_at\" datetime(6) NOT NULL, \"updated_at\" datetime(6) NOT NULL);"}
+]</script></div>
+
+<div class="note">บน PostgreSQL คำสั่ง <code>bin/rails dbconsole</code> จะเปิด <code>psql</code> แทน <code>sqlite3</code> โดยใช้ <code>\dt</code> เพื่อดูรายชื่อตาราง และ <code>\d users</code> เพื่อดูคอลัมน์ ใน Rails 8 ไฟล์ฐานข้อมูล SQLite จะอยู่ใน <code>storage/development.sqlite3</code> (ในหนังสือใช้ path เก่าของ Rails 6 คือ <code>db/development.sqlite3</code>)</div>
+
+<h2 class="h-ref">db/schema.rb: snapshot ของฐานข้อมูลคุณ</h2>
+<p>ทุกครั้งที่คุณ migrate ตัว Rails จะอัปเดต <code>db/schema.rb</code> ให้ตรงกับสถานะปัจจุบันของฐานข้อมูล:</p>
+<div class="code" data-label="ruby · db/schema.rb"><pre>ActiveRecord::Schema[8.1].define(version: 2026_11_01_090000) do
+  create_table "users", force: :cascade do |t|
+    t.text "first_name"
+    t.text "last_name"
+    t.text "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+end</pre></div>
+<p>commit ทั้งไฟล์ migration และ <code>db/schema.rb</code> เข้า Git และห้ามแก้ไข <code>db/schema.rb</code> ด้วยมือ — มันจะถูกสร้างใหม่ทุกครั้งที่ migrate หรือ rollback</p>
+
+<div class="warn">ทำพลาดทันทีหลังรัน <code>db:migrate</code> บนเครื่องตัวเอง? ให้ rollback ก่อนด้วย <code>bin/rails db:rollback</code> <em>ก่อน</em>แก้ไฟล์ migration (ดู <a href="r045-migrate-rollback.html">Migrate, rollback และ reset</a>) แต่ถ้า migration นั้นถูก push หรือ deploy ไปแล้ว ห้ามแก้ไฟล์เดิมเด็ดขาด — ให้เขียน migration ใหม่แทน (<a href="r044-changing-schema.html">เปลี่ยนโครงสร้างตารางภายหลัง</a>)</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>หลังรัน <code>bin/rails generate model User first_name:text</code> ตาราง <code>users</code> ถูกสร้างในฐานข้อมูลแล้วหรือยัง?</p><div class="opts"><button type="button">สร้างแล้ว generator สร้างตารางให้ทันที</button><button type="button">ยัง คุณต้องรัน <code>bin/rails db:migrate</code> ก่อน</button><button type="button">สร้างเฉพาะใน SQLite ไม่สร้างใน PostgreSQL</button><button type="button">สร้างหลังจากรีสตาร์ต Rails server เท่านั้น</button></div><p class="explain"><code>rails generate model</code> แค่เขียนไฟล์ Ruby เท่านั้น ส่วน <code>bin/rails db:migrate</code> คือตัวที่รัน SQL กับฐานข้อมูลจริง</p></div>
+<div class="quiz" data-a="2"><p>Rails รู้ได้อย่างไรว่า migration ไหนถูกรันกับฐานข้อมูลไปแล้ว?</p><div class="opts"><button type="button">ดูจากเวลาของไฟล์ใน Git</button><button type="button">อ่านคอมเมนต์ใน <code>app/models/</code></button><button type="button">ตรวจสอบตาราง <code>schema_migrations</code> ในฐานข้อมูลนั้น</button><button type="button">เทียบ <code>db/migrate/</code> กับ <code>Gemfile.lock</code></button></div><p class="explain">timestamp 14 หลักของแต่ละ migration ที่รันแล้วจะถูกเก็บเป็นแถวในตาราง <code>schema_migrations</code></p></div>
+<div class="quiz" data-a="0"><p>ควร commit <code>db/schema.rb</code> เข้า Git ไหม?</p><div class="opts"><button type="button">ควร commit คู่กับทุก migration (แต่ห้ามแก้ด้วยมือ)</button><button type="button">ไม่ควร ให้ใส่ไว้ใน <code>.gitignore</code></button><button type="button">เฉพาะตอน deploy ขึ้น production เท่านั้น</button><button type="button">เฉพาะเมื่อใช้ SQLite เท่านั้น</button></div><p class="explain"><code>db/schema.rb</code> คือ snapshot หลักของ schema ฐานข้อมูล dev และ test ใหม่จะถูกโหลดจากไฟล์นี้โดยตรง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r043-code-first-migration"> ทำเครื่องหมายว่าอ่านบท r043 แล้ว</label><div class="pager"><a href="r042-table-design.html">◀ r042 ออกแบบตารางและ model</a><a href="r044-changing-schema.html">r044 เปลี่ยนโครงสร้างตารางภายหลัง ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

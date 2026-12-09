@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST ในหน้าเดียว · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="REST มีกฎง่ายๆ แค่สองข้อ: URL ใช้เรียกชื่อ สิ่งของ (resource) และ HTTP verb บอกว่าจะทำอะไรกับมัน ทุก request จบในตัวเองโดยที่ server…">
+<meta name="keywords" content="rest, resource, verb, path, index, show, create, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r052-rest-principles.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r052-rest-principles.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r052-rest-principles.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r052-rest-principles.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="REST ในหน้าเดียว · Rails Guide | SaKKo">
+<meta property="og:description" content="REST มีกฎง่ายๆ แค่สองข้อ: URL ใช้เรียกชื่อ สิ่งของ (resource) และ HTTP verb บอกว่าจะทำอะไรกับมัน ทุก request จบในตัวเองโดยที่ server…">
+<meta property="og:url" content="https://www.sakko.dev/th/r052-rest-principles.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="REST ในหน้าเดียว · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST ในหน้าเดียว · Rails Guide | SaKKo">
+<meta name="twitter:description" content="REST มีกฎง่ายๆ แค่สองข้อ: URL ใช้เรียกชื่อ สิ่งของ (resource) และ HTTP verb บอกว่าจะทำอะไรกับมัน ทุก request จบในตัวเองโดยที่ server…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"REST ในหน้าเดียว","name":"REST ในหน้าเดียว · Rails Guide | SaKKo","description":"REST มีกฎง่ายๆ แค่สองข้อ: URL ใช้เรียกชื่อ สิ่งของ (resource) และ HTTP verb บอกว่าจะทำอะไรกับมัน ทุก request จบในตัวเองโดยที่ server…","url":"https://www.sakko.dev/th/r052-rest-principles.html","mainEntityOfPage":"https://www.sakko.dev/th/r052-rest-principles.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"REST ในหน้าเดียว","item":"https://www.sakko.dev/th/r052-rest-principles.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r052-rest-principles">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r052-rest-principles/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r052-rest-principles.html" data-setlang="en">EN</a><a href="r052-rest-principles.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" aria-current="page" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r052-rest-principles</b></p>
+<h1>REST ในหน้าเดียว</h1>
+<p class="lede">REST มีกฎง่ายๆ แค่สองข้อ: URL ใช้เรียกชื่อ <i>สิ่งของ</i> (resource) และ HTTP verb บอกว่าจะทำอะไรกับมัน ทุก request จบในตัวเองโดยที่ server ไม่ต้องจำว่าคุณเพิ่งทำอะไรไปเมื่อวินาทีก่อน</p>
+<div class="tldr">REST API เป็นแบบ <b>stateless</b>: แต่ละ request พกข้อมูลทุกอย่างที่ server ต้องใช้มาใน URL, HTTP verb, header และ body โดยการจับคู่ verb + path แค่ 5 แบบก็ครอบคลุม CRUD endpoint เกือบทั้งหมดแล้ว</div>
+
+<h2 class="h-how">State และ Stateless</h2>
+<p><strong>REST</strong> ย่อมาจาก <em>Representational State Transfer</em> ก่อนจะเขียน route แรก มีแนวคิดหนึ่งที่ต้องเข้าใจคือ <strong>stateless</strong></p>
+<p><strong>State</strong> คือสถานะปัจจุบันของผู้ใช้หรือ client ในขั้นตอนการทำงาน — เช่น เปิดหน้าจอไหนอยู่ เพิ่งคลิกอะไร หรือค้นหาอะไรไปเมื่อ 5 วินาทีก่อน ใน API แบบ <strong>stateless</strong> ตัว server จะไม่จำ state เหล่านี้ข้ามระหว่าง request:</p>
+<ol>
+  <li>เมื่อ client เรียก API ครั้งแรก server ไม่รู้หรอกว่าผู้ใช้อยู่หน้าไหน มันเห็นแค่ URL, HTTP method, header และ body แล้วตอบกลับจากข้อมูลเหล่านั้นเท่านั้น</li>
+  <li>เมื่อ client ต้องการข้อมูลเพิ่ม มันจะส่ง request ใหม่พร้อม path, query parameter หรือ header ใหม่ และ server ก็จะมองเป็น request อิสระอีกหนึ่งครั้ง — ไม่มีความจำจากครั้งก่อน</li>
+</ol>
+<p>แนวคิดนี้ทำให้ API สร้าง ดีบัก และขยายระบบได้ง่ายขึ้นมาก: server เครื่องไหนก็รับ request ไหนก็ได้ เพราะบริบทที่จำเป็นทั้งหมดมากับตัว request เองแล้ว</p>
+
+<h2 class="h-ref">5 action ครอบคลุมเกือบทุกอย่าง</h2>
+<p>ใน REST เรานำ path ของ resource ที่เป็นพหูพจน์มาจับคู่กับ <a href="r038-http-verbs.html">HTTP verb</a> ทั้ง 5 คู่นี้แมปตรงกับ 5 action มาตรฐานของ Rails API controller:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>verb</th><th>path</th><th>action</th><th>ความหมาย</th><th>สถานะสำเร็จ</th></tr></thead>
+  <tbody>
+    <tr><td class="y">GET</td><td><code>/users</code></td><td><code>#index</code></td><td>ดึงรายการทั้งหมด</td><td>200</td></tr>
+    <tr><td class="y">POST</td><td><code>/users</code></td><td><code>#create</code></td><td>สร้างรายการใหม่</td><td>201</td></tr>
+    <tr><td class="y">GET</td><td><code>/users/:id</code></td><td><code>#show</code></td><td>อ่านรายการเดียว</td><td>200</td></tr>
+    <tr><td class="y">PATCH / PUT</td><td><code>/users/:id</code></td><td><code>#update</code></td><td>แก้ไขรายการเดียว</td><td>200</td></tr>
+    <tr><td class="y">DELETE</td><td><code>/users/:id</code></td><td><code>#destroy</code></td><td>ลบรายการเดียว</td><td>204 / 200</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">แอปแบบ API-only จะไม่มี <code>new</code> และ <code>edit</code> เพราะสอง action นั้นมีไว้ในแอป Rails แบบดั้งเดิมเพื่อ render หน้าฟอร์ม HTML เท่านั้น</div>
+
+<h2 class="h-style">path ที่ดี vs path ที่ไม่ดี</h2>
+<p>เมื่อทีมไม่ใช้หลัก REST คำกริยามักหลุดไปอยู่ใน URL และแต่ละ endpoint ก็ตั้งชื่อกันคนละสไตล์ ลองเปรียบเทียบ:</p>
+
+<div class="grid2">
+  <div class="box"><p class="cap">✗</p><pre class="out" style="margin:0">POST /api/getRoles?appId=42
+POST /api/v1/admin/createRole
+GET  /api/v1/admin/deleteUser?id=7
+POST /api/v1/admin/role/update
+GET  /api/v1/admin/RolesForApp/42</pre></div>
+  <div class="box"><p class="cap">✓</p><pre class="out" style="margin:0">GET    /api/v1/admin/client_applications/:id/roles
+POST   /api/v1/admin/client_applications/:id/roles
+DELETE /api/v1/admin/users/:id
+PATCH  /api/v1/admin/client_applications/:ca_id/roles/:id
+POST   /api/v1/admin/users/:id/toggle_admin</pre></div>
+</div>
+
+<ul>
+  <li>ใช้คำนามพหูพจน์แบบ <code>snake_case</code> และใส่เวอร์ชันใต้ <code>/api/v1</code> ในแอป production</li>
+  <li>คำกริยาคือ HTTP method ห้ามแก้ไขหรือลบข้อมูลด้วย <code>GET</code> เด็ดขาด เพราะเบราว์เซอร์, proxy และ crawler สามารถยิง GET ซ้ำได้เอง</li>
+  <li>ความเป็นเจ้าของแสดงผ่านโครงสร้าง path: role <i>ของ</i> application จะซ้อนอยู่ใต้ application นั้น</li>
+  <li>อนุญาตให้มีคำกริยาใน path ได้เฉพาะกรณี <b>member action</b> ที่เป็นการเปลี่ยนสถานะซึ่งไม่ใช่ CRUD ทั่วไป (เช่น <code>toggle_admin</code>, <code>activate</code>)</li>
+</ul>
+
+<h2 class="h-try">ฝึกแยกแยะ: REST ที่ดี หรือ REST ที่ไม่ดี?</h2>
+<p>จัดแต่ละ endpoint ลงในกลุ่มที่ถูกต้อง:</p>
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "good", "label": "REST ที่ดี"},
+    {"id": "bad", "label": "REST ที่ไม่ดี"}
+  ],
+  "items": [
+    {"t": "GET /users/42", "a": "good", "why": "คำนามพหูพจน์ + :id กับ GET สำหรับอ่าน resource เดียว"},
+    {"t": "GET /deleteUser?id=42", "a": "bad", "why": "ห้ามลบข้อมูลด้วย GET และไม่ควรใส่คำกริยาใน path ให้ใช้ DELETE /users/42"},
+    {"t": "POST /users", "a": "good", "why": "POST ไปที่ collection path เพื่อสร้าง user ใหม่"},
+    {"t": "POST /users/createUser", "a": "bad", "why": "คำกริยาซ้ำซ้อนใน path เพราะ POST /users หมายถึงการสร้างอยู่แล้ว"},
+    {"t": "PATCH /users/42", "a": "good", "why": "PATCH บน member path เพื่ออัปเดตข้อมูลบางส่วนของ user นั้น"}
+  ]
+}</script></div>
+
+<p>ต่อไปมา <a href="r053-generate-controller.html">สร้าง <code>UsersController</code></a> และต่อ route ทั้ง 5 action นี้ใน <code>project2</code> ส่วนใน <a href="r061-resourceful-routing.html">Resourceful routing</a> คุณจะได้เห็นวิธีให้ Rails สร้างทั้งหมดนี้ด้วยโค้ดบรรทัดเดียว</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>การที่ REST API เป็นแบบ <em>stateless</em> หมายความว่าอย่างไร?</p>
+  <div class="opts">
+    <button type="button">API ไม่สามารถใช้ฐานข้อมูลได้</button>
+    <button type="button">แต่ละ request มีข้อมูลครบทุกอย่างที่ต้องใช้ในการประมวลผล และ server ไม่จำสถานะหน้าจอของ client ข้ามระหว่าง request</button>
+    <button type="button">ทุก endpoint ต้องใช้ <code>GET</code></button>
+    <button type="button">response ต้องเป็นค่าว่างเสมอ</button>
+  </div>
+  <p class="explain">stateless หมายถึงไม่มี session/screen state ที่ซ่อนอยู่บน server ระหว่าง request — ส่วนฐานข้อมูลยังคงเก็บข้อมูลถาวรตามปกติ</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>ทำไม <code>GET /users/delete?id=7</code> จึงเป็นการออกแบบ endpoint ที่ไม่ดี?</p>
+  <div class="opts">
+    <button type="button">Rails อ่าน query string ไม่ได้</button>
+    <button type="button"><code>id</code> ต้องเป็น string เสมอ</button>
+    <button type="button"><code>GET</code> ต้องไม่เปลี่ยนแปลงข้อมูล และคำกริยาควรอยู่ใน HTTP method (<code>DELETE /users/7</code>)</button>
+    <button type="button"><code>DELETE</code> request ใส่ ID ไม่ได้</button>
+  </div>
+  <p class="explain">เบราว์เซอร์, proxy และ link prefetcher สามารถยิง <code>GET</code> ซ้ำอัตโนมัติได้ ให้ใช้ <code>DELETE /users/7</code> แทน</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r052-rest-principles"> ทำเครื่องหมายว่าอ่านบท r052 แล้ว</label><div class="pager"><a href="r051-crud-new-project.html">◀ r051 เริ่มต้นโปรเจกต์ CRUD</a><a href="r053-generate-controller.html">r053 สร้าง Controller ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

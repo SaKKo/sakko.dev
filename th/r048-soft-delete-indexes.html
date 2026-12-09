@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partial index สำหรับ soft delete · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อแอปใช้ soft delete (deleted_at) การใช้ unique index แบบธรรมดาจะบล็อกไม่ให้สร้าง record ที่เคยลบไปแล้วขึ้นมาใหม่ได้ Partial unique index ช่วยแก้ปัญหานี้…">
+<meta name="keywords" content="soft, delete, deleted_at, partial, index, where, concurrently, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r048-soft-delete-indexes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r048-soft-delete-indexes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Partial index สำหรับ soft delete · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อแอปใช้ soft delete (deleted_at) การใช้ unique index แบบธรรมดาจะบล็อกไม่ให้สร้าง record ที่เคยลบไปแล้วขึ้นมาใหม่ได้ Partial unique index ช่วยแก้ปัญหานี้…">
+<meta property="og:url" content="https://www.sakko.dev/th/r048-soft-delete-indexes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Partial index สำหรับ soft delete · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Partial index สำหรับ soft delete · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อแอปใช้ soft delete (deleted_at) การใช้ unique index แบบธรรมดาจะบล็อกไม่ให้สร้าง record ที่เคยลบไปแล้วขึ้นมาใหม่ได้ Partial unique index ช่วยแก้ปัญหานี้…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Partial index สำหรับ soft delete","name":"Partial index สำหรับ soft delete · Rails Guide | SaKKo","description":"เมื่อแอปใช้ soft delete (deleted_at) การใช้ unique index แบบธรรมดาจะบล็อกไม่ให้สร้าง record ที่เคยลบไปแล้วขึ้นมาใหม่ได้ Partial unique index ช่วยแก้ปัญหานี้…","url":"https://www.sakko.dev/th/r048-soft-delete-indexes.html","mainEntityOfPage":"https://www.sakko.dev/th/r048-soft-delete-indexes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Partial index สำหรับ soft delete","item":"https://www.sakko.dev/th/r048-soft-delete-indexes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r048-soft-delete-indexes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r048-soft-delete-indexes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r048-soft-delete-indexes.html" data-setlang="en">EN</a><a href="r048-soft-delete-indexes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" aria-current="page" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r048-soft-delete-indexes</b></p>
+<h1>Partial index สำหรับ soft delete</h1>
+<p class="lede">เมื่อแอปใช้ soft delete (<code>deleted_at</code>) การใช้ unique index แบบธรรมดาจะบล็อกไม่ให้สร้าง record ที่เคยลบไปแล้วขึ้นมาใหม่ได้ Partial unique index ช่วยแก้ปัญหานี้ — และสำหรับตารางใหญ่ใน production เราต้องสร้างมันโดยไม่ล็อกการเขียนข้อมูล</p>
+<div class="tldr">สำหรับตารางที่ใช้ soft delete ให้ใส่ <code>where: "deleted_at IS NULL"</code> ใน unique index ตั้งชื่อ index ที่ยาวเอง และใช้ <code>algorithm: :concurrently</code> คู่กับ <code>disable_ddl_transaction!</code> บนตารางขนาดใหญ่</div>
+
+<h2 class="h-danger">Index สำหรับ soft delete</h2>
+<p>ใน production API หลายระบบเราไม่ลบแถวทิ้งจริง ๆ แต่จะตั้งค่า timestamp ใน <code>deleted_at</code> เพื่อเก็บประวัติการตรวจสอบ (audit trail) อย่างที่เห็นในสนามทดลองของบท <a href="r047-indexes.html">Index และ unique constraint</a> unique index ธรรมดาบน <code>name</code> จะยังนับรวมแถวที่ถูก soft delete ไปแล้ว และบล็อกไม่ให้สร้าง role ชื่อเดิมขึ้นมาใหม่</p>
+<p><b>Partial unique index</b> จะครอบคลุมเฉพาะแถวที่ยังใช้งานอยู่ด้วยการเพิ่มเงื่อนไข <code>WHERE</code> ของ PostgreSQL:</p>
+<div class="code" data-label="ruby · db/migrate/20261103110000_add_active_name_index_to_roles.rb"><pre>class AddActiveNameIndexToRoles &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_index :roles, [:client_application_id, :name],
+              unique: true,
+              where: "deleted_at IS NULL",
+              name: "index_roles_on_ca_id_name_where_active"
+  end
+end</pre></div>
+<div class="note">ควรตั้งชื่อ index ที่ยาวเอง เพราะ PostgreSQL จำกัดความยาว identifier ไว้ที่ 63 ตัวอักษร และชื่อที่ Rails สร้างให้อัตโนมัติอาจยาวเกินไปเมื่อรวมหลาย column กับเงื่อนไข</div>
+<p>เพราะ index เก็บเฉพาะแถวที่ <code>deleted_at IS NULL</code> ขนาดของมันจึงเล็กกว่าและค้นหาได้เร็วกว่า index ทั้งตารางเมื่อมีข้อมูลเก่าที่ถูกลบไปแล้วจำนวนมาก อย่าลืมใส่เงื่อนไขเดียวกันใน model validation ด้วย (<code>conditions: -&gt; { not_deleted }</code>)</p>
+
+<h2 class="h-how">ตารางขนาดใหญ่</h2>
+<p>โดยค่าเริ่มต้น PostgreSQL จะล็อกตารางไม่ให้ทำ <code>INSERT</code>, <code>UPDATE</code> และ <code>DELETE</code> ระหว่างที่กำลังสร้าง index บนตารางเล็ก ๆ ใช้เวลาแค่ไม่กี่มิลลิวินาที แต่บนตาราง production ที่มีหลายล้านแถว มันอาจทำให้ API ค้างไปหลายนาทีได้</p>
+<p>ใส่ <code>algorithm: :concurrently</code> เพื่อให้ PostgreSQL สร้าง index ในเบื้องหลังโดยไม่บล็อกการเขียนข้อมูล และเพราะ PostgreSQL ไม่สามารถรัน <code>CREATE INDEX CONCURRENTLY</code> ใน transaction ได้ เราจึงต้องเรียก <code>disable_ddl_transaction!</code> ไว้ด้านบนของ migration ด้วย:</p>
+<div class="code" data-label="ruby · db/migrate/20261105090000_add_index_to_user_roles_status.rb"><pre>class AddIndexToUserRolesStatus &lt; ActiveRecord::Migration[8.1]
+  disable_ddl_transaction!          <span class="c"># CONCURRENTLY can't run inside a transaction</span>
+
+  def change
+    add_index :user_roles, :status, algorithm: :concurrently
+  end
+end</pre></div>
+<div class="warn">ถ้าการสร้าง concurrent unique index พังกลางทาง (เช่น เพราะมีแถวซ้ำอยู่แล้ว) PostgreSQL จะทิ้ง index สถานะ <code>INVALID</code> ไว้ ต้อง drop มันทิ้งก่อนแก้ข้อมูลแล้วลองใหม่ — และควรแยก migration ที่สร้าง concurrent index ไว้ไฟล์ละ 1 index</div>
+<p>เรารวบรวมแนวปฏิบัติสำหรับการทำ migration บน production เพิ่มเติมไว้ใน <a href="r049-migration-rules.html">กฎการทำ migration ที่เรายึดถือ</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>Role ชื่อ <code>"admin"</code> ถูก soft delete ไปแล้ว (มีค่า <code>deleted_at</code>) แต่พอจะสร้าง role <code>"admin"</code> ใหม่กลับพังด้วย <code>RecordNotUnique</code> unique index นี้ขาดอะไรไป?</p><div class="opts"><button type="button"><code>algorithm: :concurrently</code></button><button type="button"><code>where: "deleted_at IS NULL"</code></button><button type="button"><code>null: false</code></button><button type="button"><code>disable_ddl_transaction!</code></button></div><p class="explain">ถ้าไม่มี <code>where: "deleted_at IS NULL"</code> ตัว unique index จะนับรวมแถวที่ถูก soft delete ไปแล้วและบล็อกไม่ให้ใช้ชื่อเดิมซ้ำ</p></div>
+<div class="quiz" data-a="2"><p>ทำไมเราต้องใส่ <code>disable_ddl_transaction!</code> เมื่อใช้ <code>algorithm: :concurrently</code>?</p><div class="opts"><button type="button">เพื่อให้สร้าง index บน SQLite ได้เร็วขึ้น</button><button type="button">เพื่อข้ามการอัปเดต <code>db/schema.rb</code></button><button type="button">เพราะ PostgreSQL ไม่สามารถรัน <code>CREATE INDEX CONCURRENTLY</code> ภายใน transaction ได้</button><button type="button">เพื่อไม่ให้ rollback migration นี้ได้</button></div><p class="explain">Rails ครอบทุก migration ด้วย transaction โดยอัตโนมัติ ซึ่ง PostgreSQL ไม่อนุญาตให้รัน <code>CREATE INDEX CONCURRENTLY</code> ภายใน transaction block</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r048-soft-delete-indexes"> ทำเครื่องหมายว่าอ่านบท r048 แล้ว</label><div class="pager"><a href="r047-indexes.html">◀ r047 Index และ unique constraint</a><a href="r049-migration-rules.html">r049 กฎการทำ migration ที่เรายึดถือ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

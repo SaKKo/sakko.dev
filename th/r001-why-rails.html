@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทำไมต้องใช้ Rails ทำ API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Ruby on Rails ช่วยให้คุณสร้าง JSON API ที่สะอาดและพร้อมขึ้น production ได้อย่างรวดเร็ว Track นี้สอน Rails ตั้งแต่ศูนย์ — ไม่ต้องใช้ HTML, CSS หรือ JavaScript">
+<meta name="keywords" content="rails, ruby, convention, over, configuration, api, json, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r001-why-rails.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r001-why-rails.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r001-why-rails.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r001-why-rails.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ทำไมต้องใช้ Rails ทำ API · Rails Guide | SaKKo">
+<meta property="og:description" content="Ruby on Rails ช่วยให้คุณสร้าง JSON API ที่สะอาดและพร้อมขึ้น production ได้อย่างรวดเร็ว Track นี้สอน Rails ตั้งแต่ศูนย์ — ไม่ต้องใช้ HTML, CSS หรือ JavaScript">
+<meta property="og:url" content="https://www.sakko.dev/th/r001-why-rails.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ทำไมต้องใช้ Rails ทำ API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ทำไมต้องใช้ Rails ทำ API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Ruby on Rails ช่วยให้คุณสร้าง JSON API ที่สะอาดและพร้อมขึ้น production ได้อย่างรวดเร็ว Track นี้สอน Rails ตั้งแต่ศูนย์ — ไม่ต้องใช้ HTML, CSS หรือ JavaScript">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ทำไมต้องใช้ Rails ทำ API","name":"ทำไมต้องใช้ Rails ทำ API · Rails Guide | SaKKo","description":"Ruby on Rails ช่วยให้คุณสร้าง JSON API ที่สะอาดและพร้อมขึ้น production ได้อย่างรวดเร็ว Track นี้สอน Rails ตั้งแต่ศูนย์ — ไม่ต้องใช้ HTML, CSS หรือ JavaScript","url":"https://www.sakko.dev/th/r001-why-rails.html","mainEntityOfPage":"https://www.sakko.dev/th/r001-why-rails.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ทำไมต้องใช้ Rails ทำ API","item":"https://www.sakko.dev/th/r001-why-rails.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r001-why-rails">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r001-why-rails/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r001-why-rails.html" data-setlang="en">EN</a><a href="r001-why-rails.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" aria-current="page" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r001-why-rails</b></p>
+<h1>ทำไมต้องใช้ Rails ทำ API</h1>
+<p class="lede">Ruby on Rails ช่วยให้คุณสร้าง JSON API ที่สะอาดและพร้อมขึ้น production ได้อย่างรวดเร็ว Track นี้สอน Rails ตั้งแต่ศูนย์ — ไม่ต้องใช้ HTML, CSS หรือ JavaScript</p>
+<div class="tldr">Track นี้ใช้ <b>Ruby 4</b> และ <b>Rails 8</b> ใน<b>โหมด API-only</b> อ่านตามลำดับบทไปเรื่อยๆ ทุก endpoint จะทดสอบด้วย <code>curl</code>, Postman หรือ Hoppscotch</div>
+
+<h2 class="h-how">Track นี้เหมาะกับใคร</h2>
+<p>คุณมาถูกทางแล้วถ้าคุณอยาก:</p>
+<ul>
+  <li>สร้าง backend API ให้เสร็จไว โดยไม่ต้องมานั่งต่อไลบรารีแยกกันยี่สิบตัวก่อน</li>
+  <li>ส่งข้อมูล <b>JSON</b> (JavaScript Object Notation — รูปแบบข้อความที่แอปมือถือและเว็บ frontend ใช้คุยกับ server) ที่สะอาดจากฐานข้อมูลจริง</li>
+  <li>โฟกัสที่งาน backend เต็มตัว: ใน track นี้ไม่มี HTML, CSS หรือ frontend JavaScript เลย</li>
+</ul>
+<p>ไม่จำเป็นต้องเขียน Ruby เป็นมาก่อน Part 3 จะสอน Ruby เท่าที่จำเป็นสำหรับการอ่านและเขียน Rails ได้อย่างคล่องมือ</p>
+
+<h2 class="h-style">ทำไมต้อง Ruby on Rails</h2>
+<p>Rails อยู่มาแล้วกว่า 20 ปี และยังขับเคลื่อนเว็บแอปที่คนใช้งานเยอะที่สุดในโลกหลายตัว เหตุผล 4 ข้อที่ทำให้ Rails ยังเป็นตัวเลือกยอดนิยมสำหรับทำ API:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>จุดแข็ง</th><th>ความหมายสำหรับคุณ</th></tr></thead>
+  <tbody>
+    <tr><td><b>Convention over configuration</b></td><td>Rails กำหนดที่อยู่ชัดเจนสำหรับ model, controller, route และ test คุณจึงเอาเวลาไปลงกับ business logic แทนที่จะมานั่งเถียงเรื่องโครงสร้างโฟลเดอร์ — และแนวคิดเดียวกันนี้ยังต่อยอดไป framework อื่นอย่าง Laravel, Django และ NestJS ได้ด้วย</td></tr>
+    <tr><td><b>Ruby อ่านง่าย</b></td><td>Ruby อ่านแล้วใกล้เคียงภาษาอังกฤษธรรมดา พิธีรีตองน้อย ทำให้โฟกัสกับการแก้ปัญหาได้เต็มที่แทนที่จะต้องสู้กับ syntax</td></tr>
+    <tr><td><b>ครบเครื่องตั้งแต่แรก (Batteries included)</b></td><td>การคุยกับฐานข้อมูล (ActiveRecord), migration, background job, อีเมล, caching, การอัปโหลดไฟล์ และระบบ test มีมาให้ครบใน Rails พร้อมระบบนิเวศขนาดใหญ่ของ <b>gems</b> (แพ็กเกจของ Ruby)</td></tr>
+    <tr><td><b>ค่าเริ่มต้นที่ปลอดภัย</b></td><td>แค่ทำตามรูปแบบมาตรฐานของ Rails คุณก็ได้การป้องกัน SQL injection, mass assignment และ credential leak มาตั้งแต่เริ่มต้น</td></tr>
+  </tbody>
+</table></div>
+
+<p>นี่คือตัวอย่าง JSON endpoint ที่ใช้งานได้จริงใน Rails — สองไฟล์ รวมแค่แปดบรรทัด:</p>
+<div class="code" data-label="ruby · app/controllers/health_controller.rb"><pre>class HealthController &lt; ApplicationController
+  def show
+    render json: { status: "ok", rails: Rails.version }
+  end
+end</pre></div>
+
+<h2 class="h-ref">ใครใช้ Rails ใน production บ้าง</h2>
+<p>Rails ขึ้นชื่อเรื่องช่วยให้ startup ออกของได้ไว และหลายเจ้าก็เติบโตเป็นบริษัทยักษ์ใหญ่โดยไม่เคยย้ายออกจาก Rails เลย: <b>GitHub</b>, <b>Shopify</b>, <b>Basecamp</b>, <b>HEY</b>, <b>Airbnb</b>, <b>Twitch</b>, <b>SoundCloud</b>, <b>Hulu</b>, <b>Zendesk</b>, <b>Square</b>, <b>Cookpad</b> และ <b>dev.to</b> — รวมถึงทีมวิศวกรอีกมากมายทั่วเอเชียตะวันออกเฉียงใต้และทั่วโลก</p>
+
+<h2 class="h-ref">ต้องเตรียมเครื่องแบบไหน</h2>
+<p>ระบบปฏิบัติการทั้งสามแบบด้านล่างใช้งานกับ track นี้ได้ลื่นไหลทั้งหมด:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>ระบบปฏิบัติการ</th><th>หมายเหตุ</th></tr></thead>
+  <tbody>
+    <tr><td><b>macOS</b></td><td>MacBook Air, MacBook Pro, Mac mini หรือ iMac — ใช้ได้ทั้ง Apple Silicon (ตระกูล M) และ Intel Mac</td></tr>
+    <tr><td><b>Windows + WSL</b></td><td>Windows 10 หรือ 11 ที่ติดตั้ง <b>WSL</b> (Windows Subsystem for Linux) และรัน Ubuntu อย่าติดตั้ง Rails บน Windows โดยตรง ให้ใช้ terminal ของ Ubuntu ภายใน WSL</td></tr>
+    <tr><td><b>Ubuntu Desktop</b></td><td>Ubuntu 22.04 LTS หรือใหม่กว่า (18.04+ ก็ใช้ได้)</td></tr>
+  </tbody>
+</table></div>
+<p>ไม่จำเป็นต้องใช้เครื่องราคาแพง แนะนำให้มี <b>RAM 8–16 GB</b> และ <b>SSD 256–512 GB</b> เพื่อเผื่อพื้นที่สำหรับฐานข้อมูล Docker และโปรเจกต์ในอนาคต</p>
+
+<h2 class="h-how">เวอร์ชันที่ใช้ และวิธีอ่าน track นี้</h2>
+<p>ทุกบทเรียนใน track นี้อ้างอิง <b>Ruby 4.x</b> และ <b>Rails 8.x</b></p>
+<div class="note">หนังสือต้นฉบับเขียนด้วย Ruby 2.7/3.0 และ Rails 6.1 แต่ convention หลักของ Rails เสถียรมากตั้งแต่ Rails 4.2 ดังนั้นแนวคิดใช้ต่อกันได้ตรงๆ — และตรงไหนที่ Rails 8 หรือเครื่องมือยุคใหม่เปลี่ยนไป เราจะชี้ให้เห็นอย่างชัดเจน</div>
+<p>ให้อ่านบทเรียน<b>ตามลำดับ</b> แต่ละส่วนจะต่อยอดจากส่วนก่อนหน้า ตั้งแต่<a href="r002-install-ruby.html">การติดตั้ง Ruby</a> และ<a href="r005-new-project.html">การสร้างโปรเจกต์แรก</a> ไปจนถึงฐานข้อมูล การยืนยันตัวตน การเขียน test และการ deploy เพราะเราสร้าง API เราจึงทดสอบทุก endpoint ด้วยการส่ง HTTP request ผ่าน <code>curl</code>, Postman หรือ Hoppscotch:</p>
+<div class="term" data-title="zsh — ทดสอบ Rails API" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -s http://localhost:3000/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "Rails 8 มี health endpoint ที่ <code>/up</code> แถมมาให้ตั้งแต่แรก"},
+  {"c": "curl -s http://localhost:3000/users", "o": "[{\"id\":1,\"name\":\"Ada\",\"email\":\"ada@example.com\"}]", "n": "endpoint ที่เราสร้างเองจะส่งกลับเป็น JSON array และ object ที่สะอาดเรียบร้อย"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>วิธีที่ดีที่สุดในการรัน Rails บนเครื่อง Windows สำหรับ track นี้คืออะไร?</p>
+  <div class="opts">
+    <button type="button">ติดตั้ง Ruby และ Rails ลงใน Windows Command Prompt โดยตรง</button>
+    <button type="button">ติดตั้ง WSL (Windows Subsystem for Linux) พร้อม Ubuntu แล้วทำงานข้างในนั้น</button>
+    <button type="button">ใช้ Windows ไม่ได้เลย ต้องซื้อ Mac เท่านั้น</button>
+  </div>
+  <p class="explain">WSL ให้สภาพแวดล้อม Ubuntu Linux จริงๆ บน Windows ช่วยเลี่ยงปัญหาปวดหัวเรื่องการ compile gem บน Windows โดยตรง</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>"Convention over configuration" ใน Rails หมายความว่าอย่างไร?</p>
+  <div class="opts">
+    <button type="button">ห้ามแก้ไขค่าตั้งต้นใดๆ ในแอป Rails</button>
+    <button type="button">Rails บังคับให้เขียนไฟล์ config แบบ XML สำหรับทุก route และ model</button>
+    <button type="button">Rails กำหนดตำแหน่งและชื่อมาตรฐานที่สมเหตุสมผลไว้ให้ ทำให้เขียนโค้ด boilerplate น้อยลง</button>
+  </div>
+  <p class="explain">เมื่อทำตามโครงสร้างโฟลเดอร์และการตั้งชื่อมาตรฐานของ Rails ส่วนต่างๆ ของแอปจะเชื่อมกันเองอัตโนมัติโดยไม่ต้องเขียน config เอง</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>เราจะทดสอบ API ที่สร้างใน track นี้อย่างไร?</p>
+  <div class="opts">
+    <button type="button">ส่ง HTTP request ด้วย curl, Postman หรือ Hoppscotch (และเขียน automated test ของ Rails ในบทหลังๆ)</button>
+    <button type="button">สร้างหน้า frontend ด้วย HTML และ CSS สำหรับทุก endpoint</button>
+    <button type="button">เปิดดูไฟล์ฐานข้อมูลดิบๆ ด้วย text editor</button>
+  </div>
+  <p class="explain">Track นี้เป็น API-only — ไม่มี frontend ที่เป็น HTML/CSS/JS เราเรียก endpoint โดยตรงด้วย HTTP client</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r001-why-rails"> ทำเครื่องหมายว่าอ่านบท r001 แล้ว</label><div class="pager"><a href="index.html#rails">◀ ~/</a><a href="r002-install-ruby.html">r002 ติดตั้ง Ruby ด้วย version manager ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

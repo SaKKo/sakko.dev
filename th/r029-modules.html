@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module และ Mixin · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="class ใน Ruby สืบทอดจาก superclass ได้แค่ตัวเดียว Module จึงมาช่วยแก้ปัญหาอีกสองอย่างที่คุณจะเจอในทุกแอป Rails: การจัดกลุ่มชื่อด้วย namespace…">
+<meta name="keywords" content="module, include, extend, namespace, mixin, concern, comparable, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r029-modules.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r029-modules.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r029-modules.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r029-modules.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Module และ Mixin · Rails Guide | SaKKo">
+<meta property="og:description" content="class ใน Ruby สืบทอดจาก superclass ได้แค่ตัวเดียว Module จึงมาช่วยแก้ปัญหาอีกสองอย่างที่คุณจะเจอในทุกแอป Rails: การจัดกลุ่มชื่อด้วย namespace…">
+<meta property="og:url" content="https://www.sakko.dev/th/r029-modules.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Module และ Mixin · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Module และ Mixin · Rails Guide | SaKKo">
+<meta name="twitter:description" content="class ใน Ruby สืบทอดจาก superclass ได้แค่ตัวเดียว Module จึงมาช่วยแก้ปัญหาอีกสองอย่างที่คุณจะเจอในทุกแอป Rails: การจัดกลุ่มชื่อด้วย namespace…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Module และ Mixin","name":"Module และ Mixin · Rails Guide | SaKKo","description":"class ใน Ruby สืบทอดจาก superclass ได้แค่ตัวเดียว Module จึงมาช่วยแก้ปัญหาอีกสองอย่างที่คุณจะเจอในทุกแอป Rails: การจัดกลุ่มชื่อด้วย namespace…","url":"https://www.sakko.dev/th/r029-modules.html","mainEntityOfPage":"https://www.sakko.dev/th/r029-modules.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Module และ Mixin","item":"https://www.sakko.dev/th/r029-modules.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r029-modules">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r029-modules/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r029-modules.html" data-setlang="en">EN</a><a href="r029-modules.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" aria-current="page" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r029-modules</b></p>
+<h1>Module และ Mixin</h1>
+<p class="lede">class ใน Ruby สืบทอดจาก superclass ได้แค่ตัวเดียว Module จึงมาช่วยแก้ปัญหาอีกสองอย่างที่คุณจะเจอในทุกแอป Rails: การจัดกลุ่มชื่อด้วย namespace และการแชร์พฤติกรรมที่ใช้ซ้ำได้ข้าม class ที่ไม่ได้เกี่ยวข้องกัน</p>
+<div class="tldr"><code>module</code> สร้าง instance ด้วย <code>.new</code> ไม่ได้ ใช้เป็น <b>namespace</b> (<code>Api::V1::UsersController</code>) หรือ mix เข้าไปใน class ด้วย <code>include</code> (เพิ่ม instance method) และ <code>extend</code> (เพิ่ม class method) ส่วน Rails ห่อรูปแบบนี้ไว้ใน <code>ActiveSupport::Concern</code></div>
+
+<h2 class="h-how">ใช้ Module เป็น namespace</h2>
+<p>เมื่อ API โตขึ้น คุณจะมี class ชื่อเดียวกันแต่อยู่คนละส่วน — เช่น <code>Api::V1::UsersController</code> กับ <code>Admin::UsersController</code> การห่อ class ไว้ใน <code>module</code> ช่วยไม่ให้ชื่อชนกัน</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/users_controller.rb"><pre>module Api
+  module V1
+    class UsersController &lt; ApplicationController
+      def index
+        render json: []
+      end
+    end
+  end
+end
+
+<span class="c"># Refer to it with :: (the scope resolution operator)</span>
+Api::V1::UsersController</pre></div>
+
+<p>autoloader ของ Rails จับคู่ namespace กับโฟลเดอร์โดยตรง: <code>Api::V1::UsersController</code> อยู่ที่ <code>app/controllers/api/v1/users_controller.rb</code> (ดู <a href="r009-app-folder.html">โฟลเดอร์ app</a>)</p>
+
+<h2 class="h-how">ใช้ Module เป็น mixin: <code>include</code> เทียบกับ <code>extend</code></h2>
+<p><b>mixin</b> คือ module ที่เอา method ไปผสมเข้ากับ class keyword ที่คุณเลือกจะเป็นตัวกำหนดว่า method เหล่านั้นจะไปอยู่ที่ไหน:</p>
+
+<div class="code" data-label="ruby · include vs extend"><pre>module Timestampable
+  def formatted_created_at
+    @created_at.strftime("%Y-%m-%d")
+  end
+end
+
+module Searchable
+  def search_fields
+    [:name, :email]
+  end
+end
+
+class User
+  include Timestampable    <span class="c"># adds INSTANCE methods: user.formatted_created_at</span>
+  extend Searchable        <span class="c"># adds CLASS methods:    User.search_fields</span>
+
+  def initialize
+    @created_at = Time.now
+  end
+end</pre></div>
+
+<p>เมื่อคุณ <code>include</code> module Ruby จะแทรกมันลงในสายโซ่ <code>ancestors</code> ของ class ต่อจากตัว class เองทันที (ดู <a href="r028-inheritance.html">Subclass และการสืบทอด</a>)</p>
+
+<h2 class="h-how">Mixin ที่มีมาให้ใน Ruby: <code>Comparable</code> และ <code>Enumerable</code></h2>
+<p>standard library ของ Ruby เองก็พึ่งพา mixin อย่างหนัก แค่เขียน method เล็กๆ ตัวเดียวแล้ว include module เข้าไป คุณก็จะได้ method แถมมาอีกเป็นสิบตัวฟรีๆ:</p>
+
+<div class="code" data-label="ruby · Comparable mixin"><pre>class Plan
+  include Comparable
+  attr_reader :name, :price
+
+  def initialize(name, price)
+    @name = name
+    @price = price
+  end
+
+  <span class="c"># Define &lt;=&gt; once and get &lt;, &lt;=, ==, &gt;=, &gt;, between?, clamp</span>
+  def &lt;=&gt;(other)
+    price &lt;=&gt; other.price
+  end
+end</pre></div>
+
+<p><code>Enumerable</code> ก็ทำงานแบบเดียวกัน: นิยาม <code>each</code> แล้ว <code>include Enumerable</code> class ของคุณก็จะได้ <code>map</code>, <code>select</code>, <code>find</code>, <code>any?</code> และทุกอย่างจาก <a href="r024-map-select.html">map, select และเพื่อนๆ</a></p>
+
+<div class="term" data-title="irb — ทดลอง Comparable" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "free = Plan.new(\"Free\", 0); pro = Plan.new(\"Pro\", 29)", "o": "=> #<Plan:0x0000... @name=\"Pro\", @price=29>"},
+  {"p": "irb(main):002>", "c": "free < pro", "o": "=> true"},
+  {"p": "irb(main):003>", "c": "Plan.ancestors", "o": "=> [Plan, Comparable, Object, Kernel, BasicObject]", "n": "<code>Comparable</code> วางอยู่เหนือ <code>Plan</code> ทันทีในสายโซ่การค้นหา"}
+]</script></div>
+
+<h2 class="h-style">น้ำจิ้ม: <code>ActiveSupport::Concern</code> ใน Rails</h2>
+<p>ใน Rails พฤติกรรมที่ใช้ร่วมกันของ model จะอยู่ใน <code>app/models/concerns/</code> (และของ controller อยู่ใน <code>app/controllers/concerns/</code>) การ <code>extend ActiveSupport::Concern</code> ช่วยให้ module เพิ่มได้ทั้ง instance method, class method (<code>class_methods do</code>) และ Rails macro อย่าง <code>validates</code> หรือ <code>scope</code> (<code>included do</code>) ได้อย่างสะอาดตา:</p>
+
+<div class="code" data-label="ruby · app/models/concerns/archivable.rb"><pre>module Archivable
+  extend ActiveSupport::Concern
+
+  included do
+    scope :archived, -&gt; { where.not(archived_at: nil) }
+  end
+
+  def archive!
+    update!(archived_at: Time.current)
+  end
+
+  class_methods do
+    def archive_all!
+      update_all(archived_at: Time.current)
+    end
+  end
+end</pre></div>
+
+<p>จากนั้น model ไหนก็แค่เขียน <code>include Archivable</code> บรรทัดเดียว ก็จะได้ทั้ง scope, instance method และ class method ครบชุด</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p><code>include MyMod</code> กับ <code>extend MyMod</code> ภายใน class ต่างกันอย่างไร?</p><div class="opts"><button type="button"><code>include</code> เพิ่ม instance method ส่วน <code>extend</code> เพิ่ม class method</button><button type="button"><code>include</code> คัดลอกโค้ดตอน compile ส่วน <code>extend</code> ใช้ inheritance</button><button type="button"><code>extend</code> เพิ่ม instance method ส่วน <code>include</code> เพิ่ม class method</button><button type="button">เป็นชื่อเรียกแทนกันได้ (alias)</button></div><p class="explain"><code>include</code> ผสม method ของ module เข้าไปใน instance ของ class ส่วน <code>extend</code> ผสมเข้าไปในตัว class object เอง</p></div>
+
+<div class="quiz" data-a="2"><p>class ของคุณต้องนิยาม method ตัวไหนเพียงตัวเดียว เพื่อให้ได้ <code>&lt;</code>, <code>&gt;</code> และ <code>between?</code> จาก <code>include Comparable</code>?</p><div class="opts"><button type="button"><code>==</code></button><button type="button"><code>each</code></button><button type="button"><code>&lt;=&gt;</code></button><button type="button"><code>compare</code></button></div><p class="explain"><code>Comparable</code> สร้าง operator เปรียบเทียบทั้งหมดบน spaceship operator <code>&lt;=&gt;</code> (ซึ่งคืนค่า <code>-1</code>, <code>0</code> หรือ <code>1</code>)</p></div>
+
+<div class="quiz" data-a="1"><p>ตามธรรมเนียมของ Rails model concern ที่ใช้ร่วมกันจะเก็บไว้ที่ไหน?</p><div class="opts"><button type="button"><code>lib/mixins/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>config/concerns/</code></button></div><p class="explain">Rails สร้างโฟลเดอร์ <code>app/models/concerns/</code> และ <code>app/controllers/concerns/</code> ให้อัตโนมัติ พร้อม autoload ทุก module ที่อยู่ข้างใน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r029-modules"> ทำเครื่องหมายว่าอ่านบท r029 แล้ว</label><div class="pager"><a href="r028-inheritance.html">◀ r028 Subclass และการสืบทอด (Inheritance)</a><a href="r030-open-classes.html">r030 การเปิดคลาสที่มีอยู่แล้วใน Ruby ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

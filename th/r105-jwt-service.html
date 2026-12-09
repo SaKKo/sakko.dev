@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้าง JWT Service · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="พอเข้าใจทฤษฎีชัดแล้ว มาห่อ gem jwt ไว้ใน service class เล็กๆ ที่โฟกัสงานเดียว เพื่อให้ส่วนที่เหลือของแอปไม่ต้องยุ่งกับ secret, อัลกอริทึม หรือ exception…">
+<meta name="keywords" content="jwt, gem, encode, decode, token, service, expiry, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r105-jwt-service.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r105-jwt-service.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r105-jwt-service.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r105-jwt-service.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สร้าง JWT Service · Rails Guide | SaKKo">
+<meta property="og:description" content="พอเข้าใจทฤษฎีชัดแล้ว มาห่อ gem jwt ไว้ใน service class เล็กๆ ที่โฟกัสงานเดียว เพื่อให้ส่วนที่เหลือของแอปไม่ต้องยุ่งกับ secret, อัลกอริทึม หรือ exception…">
+<meta property="og:url" content="https://www.sakko.dev/th/r105-jwt-service.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สร้าง JWT Service · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สร้าง JWT Service · Rails Guide | SaKKo">
+<meta name="twitter:description" content="พอเข้าใจทฤษฎีชัดแล้ว มาห่อ gem jwt ไว้ใน service class เล็กๆ ที่โฟกัสงานเดียว เพื่อให้ส่วนที่เหลือของแอปไม่ต้องยุ่งกับ secret, อัลกอริทึม หรือ exception…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สร้าง JWT Service","name":"สร้าง JWT Service · Rails Guide | SaKKo","description":"พอเข้าใจทฤษฎีชัดแล้ว มาห่อ gem jwt ไว้ใน service class เล็กๆ ที่โฟกัสงานเดียว เพื่อให้ส่วนที่เหลือของแอปไม่ต้องยุ่งกับ secret, อัลกอริทึม หรือ exception…","url":"https://www.sakko.dev/th/r105-jwt-service.html","mainEntityOfPage":"https://www.sakko.dev/th/r105-jwt-service.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สร้าง JWT Service","item":"https://www.sakko.dev/th/r105-jwt-service.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r105-jwt-service">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r105-jwt-service/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r105-jwt-service.html" data-setlang="en">EN</a><a href="r105-jwt-service.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" aria-current="page" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r105-jwt-service</b></p>
+<h1>สร้าง JWT Service</h1>
+<p class="lede">พอเข้าใจทฤษฎีชัดแล้ว มาห่อ gem <code>jwt</code> ไว้ใน service class เล็กๆ ที่โฟกัสงานเดียว เพื่อให้ส่วนที่เหลือของแอปไม่ต้องยุ่งกับ secret, อัลกอริทึม หรือ exception ดิบของ JWT โดยตรง</p>
+<div class="tldr">ใส่ <code>encode</code> และ <code>decode</code> ไว้ใน <code>app/services/token_service.rb</code> ล็อกอัลกอริทึม <code>HS256</code> อ่าน secret จาก Rails credentials และ rescue <code>JWT::ExpiredSignature</code> กับ <code>JWT::DecodeError</code> ไว้ในที่เดียว</div>
+
+<h2 class="h-how">ติดตั้ง gem jwt</h2>
+<p>เพิ่ม <code>gem "jwt"</code> ลงใน <code>Gemfile</code> แล้วรัน <code>bundle install</code>:</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "jwt"</pre></div>
+<div class="note">ในหนังสือ (หน้า 109) โค้ด encode JWT อยู่ใน <code>User#jwt</code> โดยตรง โดยใช้คอลัมน์สุ่ม <code>auth_token</code> กับ <code>Rails.application.credentials.secret_key_base</code> การย้าย encode และ decode ออกมาไว้ใน service object แยกต่างหาก (<a href="r096-services.html">Service objects และ jobs</a>) ช่วยให้ <code>User</code> โฟกัสแค่ข้อมูลผู้ใช้ และให้ controller มีจุดเดียวที่สะอาดสำหรับตรวจ token</div>
+
+<h2 class="h-style">เขียน app/services/token_service.rb</h2>
+<p>ทุกโฟลเดอร์ใต้ <code>app/</code> จะถูก Rails autoload ให้อัตโนมัติ (<a href="r009-app-folder.html">โฟลเดอร์ app</a>) ดังนั้นแค่สร้าง <code>app/services/token_service.rb</code> ก็เรียกใช้ <code>TokenService</code> ได้จากทุกที่โดยไม่ต้องตั้งค่าเพิ่ม</p>
+<div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
+  ALGORITHM = "HS256"
+  DEFAULT_EXPIRY = 1.hour
+
+  def self.encode(user_id, exp: DEFAULT_EXPIRY.from_now)
+    payload = {
+      sub: user_id,
+      exp: exp.to_i,
+      iat: Time.current.to_i,
+      jti: SecureRandom.uuid
+    }
+    JWT.encode(payload, secret_key, ALGORITHM)
+  end
+
+  def self.decode(token)
+    decoded, _header = JWT.decode(
+      token,
+      secret_key,
+      true,
+      { algorithm: ALGORITHM }
+    )
+    decoded.with_indifferent_access
+  rescue JWT::ExpiredSignature
+    nil
+  rescue JWT::DecodeError
+    nil
+  end
+
+  def self.secret_key
+    Rails.application.credentials.secret_key_base
+  end
+  private_class_method :secret_key
+end</pre></div>
+<p>สังเกตรายละเอียดสำคัญ 4 จุดใน class นี้:</p>
+<ul>
+  <li><code>JWT.decode</code> คืนค่าเป็น array 2 ช่องคือ <code>[payload_hash, header_hash]</code> เราแตกค่าด้วย <code>decoded, _header = ...</code> แล้วห่อ payload ด้วย <code>with_indifferent_access</code> เพื่อให้ผู้เรียกอ่าน <code>payload[:sub]</code> หรือ <code>payload["sub"]</code> ก็ได้</li>
+  <li>การส่ง <code>true</code> และ <code>{ algorithm: ALGORITHM }</code> เป็นการบอก gem ให้ตรวจลายเซ็นและปฏิเสธ token ที่ header อ้างอัลกอริทึมอื่น (เช่น <code>none</code>)</li>
+  <li><code>JWT::ExpiredSignature</code> เป็น subclass ของ <code>JWT::DecodeError</code> การ rescue แยกไว้ก่อนทำให้ต่อยอดเพื่อบันทึก log หรือ raise error แยกได้ง่ายถ้าอยากแยกแยะ token ที่หมดอายุออกจาก token ที่ผิดรูปแบบ (<a href="r111-jwt-errors.html">ดักจับ error ของ JWT และ API</a>)</li>
+  <li><code>secret_key</code> อ่านจาก <code>Rails.application.credentials.secret_key_base</code> (หรือจะเก็บ <code>jwt_secret</code> แยกไว้ใน credentials ก็ได้ถ้าอยากหมุนเปลี่ยนคีย์ JWT แยกจาก secret key base ของ Rails)</li>
+</ul>
+
+<div class="rs">ให้ <code>TokenService</code> เป็นแบบ stateless และไม่ query ฐานข้อมูล หน้าที่ของมันคือแปลง <code>user_id</code> เป็นสตริงที่เซ็นแล้ว และแปลงสตริงกลับเป็น payload hash — แค่นั้นพอ</div>
+
+<h2 class="h-how">ทดสอบ TokenService ใน Rails console</h2>
+<p>ลองตรวจการ encode, decode, วันหมดอายุ และการแก้ token ตอนนี้เลยใน <code>bin/rails console</code>:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"c": "token = TokenService.encode(1)", "o": "=> \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTc0NDI4NDAwMCwiaWF0IjoxNzQ0MjgwNDAwLCJqdGkiOiI5ZjJjMWI4YS0...\"" },
+ {"c": "TokenService.decode(token)", "o": "=> {\"sub\"=>1, \"exp\"=>1744284000, \"iat\"=>1744280400, \"jti\"=>\"9f2c1b8a-...\"}", "n": "token ที่ถูกต้องจะ decode ออกมาเป็น hash ที่มี <code>sub</code>, <code>exp</code>, <code>iat</code> และ <code>jti</code> ครบถ้วน"},
+ {"c": "TokenService.decode(token + \"x\")", "o": "=> nil", "n": "แก้แค่ตัวอักษรเดียวลายเซ็นก็พังแล้ว <code>JWT::VerificationError</code> (subclass ของ <code>JWT::DecodeError</code>) จะถูก rescue และคืนค่า <code>nil</code>"},
+ {"c": "expired = TokenService.encode(1, exp: 1.second.ago); TokenService.decode(expired)", "o": "=> nil", "n": "token ที่หมดอายุจะ raise <code>JWT::ExpiredSignature</code> ซึ่งถูก rescue และคืนค่า <code>nil</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p><code>JWT.decode(token, secret, true, { algorithm: "HS256" })</code> คืนค่าอะไรเมื่อสำเร็จ?</p><div class="opts"><button type="button">อ็อบเจกต์ <code>User</code></button><button type="button">payload hash อย่างเดียว</button><button type="button">array 2 ช่อง: <code>[payload, header]</code></button></div><p class="explain"><code>JWT.decode</code> คืนค่า <code>[payload, header]</code> เราจึงแตกค่าด้วย <code>decoded, _header = JWT.decode(...)</code></p></div>
+
+<div class="quiz" data-a="1"><p>ใน <code>TokenService.decode</code> ทำไมต้องวาง <code>rescue JWT::ExpiredSignature</code> ไว้ก่อน <code>rescue JWT::DecodeError</code>?</p><div class="opts"><button type="button">เพราะ Ruby ไล่ rescue จากล่างขึ้นบน</button><button type="button">เพราะ <code>JWT::ExpiredSignature</code> เป็น subclass ของ <code>JWT::DecodeError</code> การวางไว้ก่อนจึงเปิดทางให้จัดการกรณีหมดอายุแยกต่างหากได้</button><button type="button">เพราะ <code>JWT::DecodeError</code> ไม่จับกรณี token หมดอายุ</button></div><p class="explain">ในบล็อก <code>begin/rescue</code> Ruby จะจับคู่กับ class แรกที่ตรงกันจากบนลงล่าง การวาง subclass ที่เฉพาะเจาะจงกว่าไว้ก่อนจึงช่วยให้เรา log หรือรายงานกรณีหมดอายุแยกได้ในอนาคต</p></div>
+
+<div class="quiz" data-a="0"><p>secret สำหรับเซ็น JWT ควรเก็บไว้ที่ไหนในแอป Rails 8?</p><div class="opts"><button type="button">ใน Rails encrypted credentials (เช่น <code>Rails.application.credentials.secret_key_base</code>)</button><button type="button">hardcode เป็นสตริงค่าคงที่ใน <code>TokenService</code></button><button type="button">ในคอลัมน์หนึ่งของตาราง <code>users</code></button></div><p class="explain">encrypted credentials ช่วยเก็บ secret ให้พ้นจากประวัติ Git แบบ plain text และทำให้เปลี่ยนคีย์แยกตาม environment ได้ง่าย</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r105-jwt-service"> ทำเครื่องหมายว่าอ่านบท r105 แล้ว</label><div class="pager"><a href="r104-jwt-explained.html">◀ r104 เข้าใจ JWT แบบชัดๆ</a><a href="r106-sign-up-api.html">r106 API สมัครสมาชิก (Sign up) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>map, select และเพื่อนๆ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="each ใช้รันโค้ดเพื่อผลข้างเคียง เช่น การพิมพ์ค่า แต่เมื่อคุณต้องการ แปลง, กรอง หรือ สรุป collection ให้เป็นค่าใหม่ เมธอดใน Enumerable ของ Ruby — อย่าง map,…">
+<meta name="keywords" content="map, select, reject, find, reduce, sum, group_by, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r024-map-select.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r024-map-select.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r024-map-select.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r024-map-select.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="map, select และเพื่อนๆ · Rails Guide | SaKKo">
+<meta property="og:description" content="each ใช้รันโค้ดเพื่อผลข้างเคียง เช่น การพิมพ์ค่า แต่เมื่อคุณต้องการ แปลง, กรอง หรือ สรุป collection ให้เป็นค่าใหม่ เมธอดใน Enumerable ของ Ruby — อย่าง map,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r024-map-select.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="map, select และเพื่อนๆ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="map, select และเพื่อนๆ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="each ใช้รันโค้ดเพื่อผลข้างเคียง เช่น การพิมพ์ค่า แต่เมื่อคุณต้องการ แปลง, กรอง หรือ สรุป collection ให้เป็นค่าใหม่ เมธอดใน Enumerable ของ Ruby — อย่าง map,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"map, select และเพื่อนๆ","name":"map, select และเพื่อนๆ · Rails Guide | SaKKo","description":"each ใช้รันโค้ดเพื่อผลข้างเคียง เช่น การพิมพ์ค่า แต่เมื่อคุณต้องการ แปลง, กรอง หรือ สรุป collection ให้เป็นค่าใหม่ เมธอดใน Enumerable ของ Ruby — อย่าง map,…","url":"https://www.sakko.dev/th/r024-map-select.html","mainEntityOfPage":"https://www.sakko.dev/th/r024-map-select.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"map, select และเพื่อนๆ","item":"https://www.sakko.dev/th/r024-map-select.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r024-map-select">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r024-map-select/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r024-map-select.html" data-setlang="en">EN</a><a href="r024-map-select.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" aria-current="page" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r024-map-select</b></p>
+<h1>map, select และเพื่อนๆ</h1>
+<p class="lede"><code>each</code> ใช้รันโค้ดเพื่อผลข้างเคียง เช่น การพิมพ์ค่า แต่เมื่อคุณต้องการ <em>แปลง</em>, <em>กรอง</em> หรือ <em>สรุป</em> collection ให้เป็นค่าใหม่ เมธอดใน <code>Enumerable</code> ของ Ruby — อย่าง <code>map</code>, <code>select</code>, <code>find</code>, <code>reduce</code> และเพื่อนๆ — ทำได้ในบรรทัดเดียวที่อ่านง่าย</p>
+<div class="tldr">ใช้ <code>map</code> เพื่อแปลงทุกสมาชิก, <code>select</code>/<code>reject</code> เพื่อกรอง, <code>find</code> เพื่อหาตัวแรกที่ตรง และ <code>sum</code>/<code>tally</code>/<code>group_by</code>/<code>reduce</code> เพื่อสรุปผล ต่อเมธอดเข้าด้วยกันแทนการเขียนลูปซ้อนกัน</div>
+
+<h2 class="h-how">map: แปลงสมาชิกทุกตัว</h2>
+<p><code>map</code> (มีอีกชื่อว่า <code>collect</code>) จะวนผ่านทุกสมาชิกใน array แล้วเก็บค่าของ <strong>expression สุดท้าย</strong> ในบล็อกมารวมเป็น array ใหม่ โดยไม่แตะต้องของเดิม:</p>
+<div class="code" data-label="ruby"><pre>books = ["ruby", "python", "javascript"]
+caps = books.map do |book|
+  book.upcase
+end
+
+books   <span class="c"># =&gt; ["ruby", "python", "javascript"]  (unchanged)</span>
+caps    <span class="c"># =&gt; ["RUBY", "PYTHON", "JAVASCRIPT"]</span></pre></div>
+<p>สังเกตว่าไม่มี <code>return</code> ในบล็อก ใน Ruby บรรทัดสุดท้ายของบล็อก (และของ <a href="r025-methods.html">เมธอด</a>) จะเป็น <strong>ค่าที่คืนกลับโดยอัตโนมัติ (implicit return)</strong></p>
+<p>เมื่อบล็อกแค่เรียกเมธอดเดียวแบบไม่มีอาร์กิวเมนต์บนสมาชิกแต่ละตัว Ruby มีรูปย่อยอดฮิตคือ <code>&amp;:method_name</code>:</p>
+<div class="code" data-label="ruby"><pre>books.map { |book| book.upcase }   <span class="c"># full block</span>
+books.map(&amp;:upcase)                <span class="c"># identical, shorter</span>
+
+users.map(&amp;:name)                  <span class="c"># you will see this everywhere in Rails</span></pre></div>
+
+<h2 class="h-how">การกรองและค้นหา: select, reject, find, any?</h2>
+<p>แทนที่จะสร้าง array เปล่าแล้ว push ทีละตัวในลูป <code>each</code> ให้เลือกเมธอดที่ชื่อบอกเจตนาตรงๆ:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>เมธอด</th><th>ค่าที่คืน</th><th>ตัวอย่าง</th></tr></thead>
+<tbody>
+<tr><td><code>select</code> / <code>filter</code></td><td>array ใหม่ของสมาชิกที่บล็อกคืน truthy</td><td><code>nums.select(&amp;:even?)</code></td></tr>
+<tr><td><code>reject</code></td><td>ตรงข้ามกับ <code>select</code></td><td><code>nums.reject(&amp;:zero?)</code></td></tr>
+<tr><td><code>find</code></td><td>สมาชิกตัว<strong>แรก</strong>ที่ตรงเงื่อนไข (หรือ <code>nil</code>)</td><td><code>users.find { |u| u[:id] == 42 }</code></td></tr>
+<tr><td><code>any?</code> / <code>all?</code> / <code>none?</code></td><td><code>true</code> หรือ <code>false</code></td><td><code>scores.all? { |s| s &gt;= 50 }</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-how">การสรุปผลและจัดกลุ่ม</h2>
+<p>Ruby มีเมธอดระดับสูงสำหรับการสรุปข้อมูลที่เจอบ่อย รวมถึง <code>reduce</code> (มีอีกชื่อว่า <code>inject</code>) และ <code>each_with_object</code> เมื่อต้องการตัวสะสมค่าแบบกำหนดเอง:</p>
+<div class="code" data-label="ruby"><pre>prices = [10, 25, 15]
+prices.sum                                       <span class="c"># =&gt; 50</span>
+prices.reduce(0) { |total, p| total + p }        <span class="c"># =&gt; 50 (general form)</span>
+
+<span class="c"># Count occurrences of each value</span>
+["ok", "err", "ok", "ok"].tally                  <span class="c"># =&gt; {"ok" =&gt; 3, "err" =&gt; 1}</span>
+
+<span class="c"># Sort or group by a derived key</span>
+users.sort_by { |u| u[:age] }
+users.group_by { |u| u[:role] }                  <span class="c"># =&gt; {"admin" =&gt; [...], "member" =&gt; [...]}</span>
+
+<span class="c"># Build a hash in one pass</span>
+names = ["ada", "lin"]
+names.each_with_object({}) { |n, h| h[n] = n.length }
+<span class="c"># =&gt; {"ada" =&gt; 3, "lin" =&gt; 3}</span></pre></div>
+
+<h2 class="h-style">การต่อ pipeline</h2>
+<p>เพราะแต่ละเมธอดคืน collection ใหม่ คุณจึงต่อเมธอดเข้าด้วยกันเป็น pipeline จากบนลงล่างได้อย่างสะอาดตา:</p>
+<div class="code" data-label="ruby"><pre>active_emails = users
+  .select { |u| u[:active] }
+  .sort_by { |u| u[:name] }
+  .map { |u| u[:email].downcase }</pre></div>
+
+<h2 class="h-try">ฝึกหัด: เลือกเมธอดให้ถูกงาน</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+ {"id":"map","label":"map"},
+ {"id":"select","label":"select"},
+ {"id":"find","label":"find"},
+ {"id":"tally","label":"tally"}
+],
+"items":[
+ {"t":"แปลง array ของ User object เป็น array ของ string อีเมล","a":"map","why":"จำนวนสมาชิกเท่าเดิม โดยแต่ละตัวถูกแปลงเป็นค่าใหม่"},
+ {"t":"เก็บเฉพาะออเดอร์ที่ยอดรวมเกิน $100","a":"select","why":"กรอง collection ให้เหลือเฉพาะรายการที่ตรงเงื่อนไข"},
+ {"t":"ดึงผู้ใช้ที่เป็น admin คนแรกในลิสต์","a":"find","why":"หยุดทันทีที่เจอตัวแรกและคืนค่าเดียว (หรือ nil)"},
+ {"t":"นับว่าแต่ละ HTTP status code ปรากฏใน log กี่ครั้ง","a":"tally","why":"คืน hash ที่จับคู่แต่ละค่าที่ไม่ซ้ำกับจำนวนครั้งที่พบ"}
+]}</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p><code>[1, 2, 3].map { |n| n * 10 }</code> ได้ผลลัพธ์อะไร?</p><div class="opts"><button type="button">[1, 2, 3]</button><button type="button">60</button><button type="button">[10, 20, 30]</button><button type="button">nil</button></div><p class="explain"><code>map</code> คืน array ใหม่ที่เก็บผลลัพธ์ของบล็อกสำหรับสมาชิกแต่ละตัว</p></div>
+
+<div class="quiz" data-a="0"><p>นิพจน์ใดมีความหมายเหมือนกับ <code>words.map { |w| w.strip }</code>?</p><div class="opts"><button type="button">words.map(&amp;:strip)</button><button type="button">words.map(:strip)</button><button type="button">words.select(&amp;:strip)</button><button type="button">words.each(&amp;:strip)</button></div><p class="explain"><code>&amp;:strip</code> แปลง symbol <code>:strip</code> เป็นบล็อกที่เรียก <code>.strip</code> บนสมาชิกแต่ละตัว</p></div>
+
+<div class="quiz" data-a="1"><p><code>[2, 4, 6].find { |n| n &gt; 2 }</code> คืนค่าอะไร?</p><div class="opts"><button type="button">[4, 6]</button><button type="button">4</button><button type="button">true</button><button type="button">2</button></div><p class="explain"><code>find</code> คืนเฉพาะสมาชิกตัวแรกที่ตรงเงื่อนไข (<code>4</code>) ไม่ใช่ array ให้ใช้ <code>select</code> เมื่อต้องการทุกตัวที่ตรง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r024-map-select"> ทำเครื่องหมายว่าอ่านบท r024 แล้ว</label><div class="pager"><a href="r023-loops.html">◀ r023 ลูป (Loops)</a><a href="r025-methods.html">r025 Method และค่าที่ return ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวเลข (Numbers) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Ruby มีชนิดตัวเลข 3 แบบที่คุณจะได้ใช้ทุกวัน: Integer สำหรับจำนวนเต็ม, Float สำหรับทศนิยมที่เน้นความเร็ว และ BigDecimal สำหรับคำนวณเรื่องเงินแบบแม่นยำ">
+<meta name="keywords" content="integer, float, bigdecimal, round, to_i, to_f, division, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r016-numbers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r016-numbers.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r016-numbers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r016-numbers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ตัวเลข (Numbers) · Rails Guide | SaKKo">
+<meta property="og:description" content="Ruby มีชนิดตัวเลข 3 แบบที่คุณจะได้ใช้ทุกวัน: Integer สำหรับจำนวนเต็ม, Float สำหรับทศนิยมที่เน้นความเร็ว และ BigDecimal สำหรับคำนวณเรื่องเงินแบบแม่นยำ">
+<meta property="og:url" content="https://www.sakko.dev/th/r016-numbers.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ตัวเลข (Numbers) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ตัวเลข (Numbers) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Ruby มีชนิดตัวเลข 3 แบบที่คุณจะได้ใช้ทุกวัน: Integer สำหรับจำนวนเต็ม, Float สำหรับทศนิยมที่เน้นความเร็ว และ BigDecimal สำหรับคำนวณเรื่องเงินแบบแม่นยำ">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ตัวเลข (Numbers)","name":"ตัวเลข (Numbers) · Rails Guide | SaKKo","description":"Ruby มีชนิดตัวเลข 3 แบบที่คุณจะได้ใช้ทุกวัน: Integer สำหรับจำนวนเต็ม, Float สำหรับทศนิยมที่เน้นความเร็ว และ BigDecimal สำหรับคำนวณเรื่องเงินแบบแม่นยำ","url":"https://www.sakko.dev/th/r016-numbers.html","mainEntityOfPage":"https://www.sakko.dev/th/r016-numbers.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ตัวเลข (Numbers)","item":"https://www.sakko.dev/th/r016-numbers.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r016-numbers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r016-numbers/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r016-numbers.html" data-setlang="en">EN</a><a href="r016-numbers.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" aria-current="page" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r016-numbers</b></p>
+<h1>ตัวเลข (Numbers)</h1>
+<p class="lede">Ruby มีชนิดตัวเลข 3 แบบที่คุณจะได้ใช้ทุกวัน: <code>Integer</code> สำหรับจำนวนเต็ม, <code>Float</code> สำหรับทศนิยมที่เน้นความเร็ว และ <code>BigDecimal</code> สำหรับคำนวณเรื่องเงินแบบแม่นยำ</p>
+<div class="tldr">จำนวนเต็มคือ <code>Integer</code> ทศนิยมคือ <code>Float</code> และเรื่องเงินต้องใช้ <code>BigDecimal</code> (หรือเก็บเป็นหน่วยสตางค์แบบ integer) ระวังเรื่องการหารจำนวนเต็ม: <code>5 / 2</code> ได้ <code>2</code> ไม่ใช่ <code>2.5</code></div>
+
+<h2 class="h-how">Integer และ Float</h2>
+<p>ตัวเลขที่ไม่มีจุดทศนิยมคือ <code>Integer</code> ส่วนตัวเลขที่มีจุดทศนิยมคือ <code>Float</code> Ruby รองรับตัวดำเนินการคณิตศาสตร์มาตรฐานครบถ้วน: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> (หารเอาเศษ/modulo) และ <code>**</code> (ยกกำลัง)</p>
+
+<div class="code" data-label="ruby · numbers.rb"><pre>x = 2
+y = 10
+z = x + y
+puts z        # 12
+puts z.class  # Integer
+
+puts x ** y   # 1024 (2 to the power of 10)
+puts 10 % 3   # 1    (remainder)
+
+price = 10.1
+puts price.class     # Float
+puts (price + 2)     # 12.1  (Float + Integer =&gt; Float)
+
+# Underscores make large numbers readable (Ruby ignores them)
+population = 70_000_000
+puts population      # 70000000</pre></div>
+
+<h2 class="h-danger">กับดักของการหาร Integer</h2>
+<p>เวลาเอา <code>Integer</code> หารกับ <code>Integer</code> Ruby จะคืนค่าเป็น <code>Integer</code> โดยตัดเศษทศนิยมทิ้งทันที ถ้าอยากได้ผลลัพธ์เป็นทศนิยม อย่างน้อยฝั่งหนึ่งต้องเป็น <code>Float</code>:</p>
+
+<div class="code" data-label="ruby · division.rb"><pre><span class="bad">5 / 2        # =&gt; 2    (Integer / Integer =&gt; Integer!)</span>
+<span class="ok">5 / 2.0      # =&gt; 2.5</span>
+<span class="ok">5.to_f / 2   # =&gt; 2.5</span>
+<span class="ok">5.fdiv(2)    # =&gt; 2.5</span></pre></div>
+
+<h2 class="h-how">การแปลงชนิดและการปัดเศษ</h2>
+<p>ตัวเลขใน Ruby เป็น object ดังนั้นการแปลงชนิดและการปัดเศษจึงเป็นแค่ method ที่เรียกบนตัวเลขได้เลย:</p>
+
+<div class="code" data-label="ruby · convert_and_round.rb"><pre>42.to_f        # =&gt; 42.0
+3.9.to_i       # =&gt; 3     (truncates toward zero, does NOT round)
+"99".to_i      # =&gt; 99
+"12.5".to_f    # =&gt; 12.5
+
+3.14159.round     # =&gt; 3
+3.14159.round(2)  # =&gt; 3.14
+3.2.ceil          # =&gt; 4  (always rounds up)
+3.9.floor         # =&gt; 3  (always rounds down)</pre></div>
+
+<h2 class="h-danger">BigDecimal สำหรับเรื่องเงิน</h2>
+<p><code>Float</code> เก็บตัวเลขในระบบฐานสองและเก็บเลขนัยสำคัญได้ราว 17 หลัก (กำหนดโดย <code>Float::MANT_DIG</code> และ <code>Float::MAX_EXP</code>) ทำให้เกิดความคลาดเคลื่อนของทศนิยมแบบคลาสสิก:</p>
+
+<div class="term" data-title="irb — Float vs BigDecimal" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "0.1 + 0.2", "o": "=> 0.30000000000000004", "n": "Float ฐานสองไม่สามารถแทนค่า 0.1 หรือ 0.2 ได้อย่างเป๊ะๆ"},
+ {"c": "0.4 - 0.3", "o": "=> 0.10000000000000003", "n": "ความคลาดเคลื่อนนี้จะสะสมไปเรื่อยๆ ในยอดรวม ภาษี และใบแจ้งหนี้"},
+ {"c": "require \"bigdecimal\"", "o": "=> true", "n": "โหลด BigDecimal ใน irb เปล่า ส่วนใน Rails โหลดให้อัตโนมัติ"},
+ {"c": "BigDecimal(\"0.1\") + BigDecimal(\"0.2\")", "o": "=> 0.3e0", "n": "คำนวณทศนิยมฐานสิบแบบแม่นยำ ส่งเป็น String เพื่อไม่ให้ Float มาแตะค่าก่อน"},
+ {"c": "(BigDecimal(\"0.4\") - BigDecimal(\"0.3\")).to_s(\"F\")", "o": "=> \"0.1\"", "n": "ได้ผลลัพธ์ตรงเป๊ะ และจัดรูปเป็น string ทศนิยมปกติ"}
+]</script></div>
+
+<p><code>Float</code> เร็วกว่า <code>BigDecimal</code> จึงเหมาะกับพิกัด เปอร์เซ็นต์ หรือค่าการวัดที่ยอมรับความคลาดเคลื่อนเล็กน้อยได้ แต่สำหรับเงิน ราคา และอัตราต่างๆ ให้ใช้ <code>BigDecimal</code> เสมอ</p>
+
+<div class="note">ใน Rails คอลัมน์ฐานข้อมูลชนิด <code>decimal</code> ทุกคอลัมน์จะถูกโหลดมาเป็น <code>BigDecimal</code> ให้อัตโนมัติ นอกจากนี้ Rails ยังเพิ่ม <code>.to_d</code> (ผ่าน ActiveSupport) มาให้ด้วย ดังนั้นใน <code>bin/rails console</code> คุณสามารถเขียน <code>"0.1".to_d</code> แทน <code>BigDecimal("0.1")</code> ได้เลย</div>
+
+<h2 class="h-ref">Method ของตัวเลขที่ใช้บ่อย</h2>
+<p>ตัวเลขใน Ruby มาพร้อม method ตรวจสอบเงื่อนไขและวนลูปสั้นๆ ที่คุณจะเห็นบ่อยใน codebase ของ Rails:</p>
+
+<div class="code" data-label="ruby · number_methods.rb"><pre>4.even?       # =&gt; true
+4.odd?        # =&gt; false
+0.zero?       # =&gt; true
+-15.abs       # =&gt; 15
+
+3.times { |i| puts "Attempt #{i + 1}" }
+# Attempt 1
+# Attempt 2
+# Attempt 3</pre></div>
+
+<p>บทถัดไป: ข้อความ เครื่องหมายคำพูด และ interpolation ใน <a href="r017-strings.html">String</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="0"><p><code>7 / 2</code> ใน Ruby ได้ผลลัพธ์เป็นอะไร?</p>
+<div class="opts">
+<button type="button"><code>3</code></button>
+<button type="button"><code>3.5</code></button>
+<button type="button"><code>4</code></button>
+<button type="button">เกิด <code>ZeroDivisionError</code></button>
+</div>
+<p class="explain">ทั้ง <code>7</code> และ <code>2</code> เป็น <code>Integer</code> Ruby จึงหารแบบจำนวนเต็มแล้วตัดเศษทิ้ง คืนค่า <code>3</code> ถ้าอยากได้ <code>3.5</code> ให้ใช้ <code>7 / 2.0</code> หรือ <code>7.fdiv(2)</code></p></div>
+
+<div class="quiz" data-a="2"><p>ทำไมควรเก็บราคาเป็น <code>BigDecimal</code> แทน <code>Float</code>?</p>
+<div class="opts">
+<button type="button"><code>Float</code> เก็บค่าติดลบไม่ได้</button>
+<button type="button"><code>BigDecimal</code> เร็วกว่า <code>Float</code></button>
+<button type="button"><code>Float</code> มีความคลาดเคลื่อนจากการเก็บแบบฐานสอง เช่น <code>0.1 + 0.2 == 0.30000000000000004</code> ส่วน <code>BigDecimal</code> แม่นยำ</button>
+</div>
+<p class="explain">เลขทศนิยมฐานสองไม่สามารถแทนค่าทศนิยมฐานสิบหลายตัวได้ตรงเป๊ะ <code>BigDecimal</code> เก็บหลักทศนิยมฐานสิบแบบตรงตัว Rails จึงแมปคอลัมน์ SQL <code>decimal</code> เป็น <code>BigDecimal</code></p></div>
+
+<div class="quiz" data-a="1"><p><code>3.9.to_i</code> คืนค่าอะไร?</p>
+<div class="opts">
+<button type="button"><code>4</code></button>
+<button type="button"><code>3</code></button>
+<button type="button"><code>"3"</code></button>
+</div>
+<p class="explain"><code>to_i</code> ตัดส่วนทศนิยมทิ้งเข้าหาศูนย์โดยไม่ปัดเศษ ถ้าอยากได้ <code>4</code> ให้ใช้ <code>3.9.round</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r016-numbers"> ทำเครื่องหมายว่าอ่านบท r016 แล้ว</label><div class="pager"><a href="r015-irb-and-scripts.html">◀ r015 รัน Ruby: irb, script, puts และ comment</a><a href="r017-strings.html">r017 String ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

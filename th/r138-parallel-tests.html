@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การรัน test และการรันแบบ parallel · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="รันแค่ test ไฟล์เดียว, รัน test เดียวตามเลขบรรทัด หรือรันทั้ง suite ข้ามหลาย CPU core — และรันคำสั่งเดียวกันอัตโนมัติในทุก pull request บน CI">
+<meta name="keywords" content="parallelize, workers, rails, test, line, ci, github, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r138-parallel-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r138-parallel-tests.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r138-parallel-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r138-parallel-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การรัน test และการรันแบบ parallel · Rails Guide | SaKKo">
+<meta property="og:description" content="รันแค่ test ไฟล์เดียว, รัน test เดียวตามเลขบรรทัด หรือรันทั้ง suite ข้ามหลาย CPU core — และรันคำสั่งเดียวกันอัตโนมัติในทุก pull request บน CI">
+<meta property="og:url" content="https://www.sakko.dev/th/r138-parallel-tests.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การรัน test และการรันแบบ parallel · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การรัน test และการรันแบบ parallel · Rails Guide | SaKKo">
+<meta name="twitter:description" content="รันแค่ test ไฟล์เดียว, รัน test เดียวตามเลขบรรทัด หรือรันทั้ง suite ข้ามหลาย CPU core — และรันคำสั่งเดียวกันอัตโนมัติในทุก pull request บน CI">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การรัน test และการรันแบบ parallel","name":"การรัน test และการรันแบบ parallel · Rails Guide | SaKKo","description":"รันแค่ test ไฟล์เดียว, รัน test เดียวตามเลขบรรทัด หรือรันทั้ง suite ข้ามหลาย CPU core — และรันคำสั่งเดียวกันอัตโนมัติในทุก pull request บน CI","url":"https://www.sakko.dev/th/r138-parallel-tests.html","mainEntityOfPage":"https://www.sakko.dev/th/r138-parallel-tests.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การรัน test และการรันแบบ parallel","item":"https://www.sakko.dev/th/r138-parallel-tests.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r138-parallel-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r138-parallel-tests/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r138-parallel-tests.html" data-setlang="en">EN</a><a href="r138-parallel-tests.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" aria-current="page" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r138-parallel-tests</b></p>
+<h1>การรัน test และการรันแบบ parallel</h1>
+<p class="lede">รันแค่ test ไฟล์เดียว, รัน test เดียวตามเลขบรรทัด หรือรันทั้ง suite ข้ามหลาย CPU core — และรันคำสั่งเดียวกันอัตโนมัติในทุก pull request บน CI</p>
+<div class="tldr">ใช้ <code>bin/rails test path:line</code> หรือ <code>-n "/pattern/"</code> ระหว่างพัฒนา และเขียนทุก test ให้จบในตัวเอง เพราะ Rails รัน test แบบ parallel และสุ่มลำดับ</div>
+
+<h2 class="h-how">การรันและกรอง test</h2>
+<p><code>bin/rails test</code> จะรัน test ทั้ง suite (model, controller, service และ integration test) ระหว่างที่คุณกำลังทำฟีเจอร์เดียว สามารถเจาะจงเหลือแค่ไฟล์เดียว, ชื่อตาม pattern หรือเลขบรรทัดเดียวได้:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+ {"c": "bin/rails test test/controllers/api/v1/admin/roles_controller_test.rb", "o": "Running 12 tests in a single process (parallelization threshold is 50)\nRun options: --seed 52011\n\n# Running:\n\n............\n\nFinished in 0.912s, 13.16 runs/s, 57.02 assertions/s.\n12 runs, 52 assertions, 0 failures, 0 errors, 0 skips", "n": "แต่ละจุด (<code>.</code>) คือ test ที่ผ่าน สังเกต <code>--seed 52011</code>: Rails สุ่มลำดับการรัน test ทุกครั้ง"},
+ {"c": "bin/rails test test/controllers/api/v1/admin/roles_controller_test.rb -n \"/404/\"", "o": "Run options: -n /404/ --seed 1209\n\n# Running:\n\n...\n\n3 runs, 11 assertions, 0 failures, 0 errors, 0 skips", "n": "<code>-n</code> กรองตามชื่อ test การตั้งชื่อ test ให้มี verb, action และผลลัพธ์จะช่วยให้กรองได้เร็ว"},
+ {"c": "bin/rails test test/models/role_test.rb:24", "o": "# Running:\n\nF\n\nFailure:\nRoleTest#test_is_invalid_when_permissions_contain_strings_not_in_client_application.permissions [test/models/role_test.rb:29]:\nExpected [\"contains invalid permissions: admin:destroy, users:delete\"] to include \"contains invalid permissions: admin:destroy\".\n\nbin/rails test test/models/role_test.rb:24\n\n1 runs, 2 assertions, 1 failures, 0 errors, 0 skips", "n": "เมื่อ test พัง ระบบจะพิมพ์ <code>file:line</code> และคำสั่งที่เอาไว้รันซ้ำเฉพาะ test นั้นให้เลย"}
+]</script></div>
+<p>ถ้า test พังแค่เป็นบางครั้ง ให้รันซ้ำด้วย seed ที่พิมพ์ออกมา (<code>bin/rails test --seed 52011</code>) เพื่อจำลองลำดับเดิมเป๊ะๆ</p>
+<div class="note">ในหนังสือต้นฉบับผลลัพธ์บน terminal จะแสดง <code>Running via Spring preloader</code> แต่ Rails 8 เอา Spring ออกจากแอปใหม่เป็นค่าเริ่มต้นแล้ว — <code>bin/rails test</code> จะ boot ตรงๆ ด้วย Bootsnap แทน</div>
+
+<h2 class="h-how">Parallel testing และ test isolation</h2>
+<p>แอป Rails ใหม่เปิดใช้ parallel testing มาให้ตั้งแต่แรกใน <code>test/test_helper.rb</code>:</p>
+<div class="code" data-label="ruby · test/test_helper.rb"><pre>module ActiveSupport
+  class TestCase
+    <span class="c"># Run tests in parallel with specified workers</span>
+    parallelize(workers: :number_of_processors)
+
+    <span class="c"># Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.</span>
+    fixtures :all
+  end
+end</pre></div>
+<p>เมื่อการรันมี test อย่างน้อย 50 ตัว (ค่าเริ่มต้น <code>threshold: 50</code>) Rails จะ fork worker process ขึ้นมา 1 ตัวต่อ CPU core และแยก test database ให้แต่ละ worker (<code>myapp_test-0</code>, <code>myapp_test-1</code> ไปเรื่อยๆ)</p>
+<p>เพราะ test รันแบบ <b>parallel</b> และ <b>สุ่มลำดับ</b>:</p>
+<ul>
+  <li>คุณห้ามสมมติเด็ดขาดว่า Test A จะจบก่อน Test B</li>
+  <li>การแก้ไข <code>@user = users(:one)</code> ใน test หนึ่งจะไม่ส่งผลไปยัง test อื่น — ทุก test รันใน database transaction ของตัวเองที่จะถูก rollback เมื่อจบ</li>
+  <li>ทุก test case ต้องจบในตัวเอง 100% และพึ่งพาเฉพาะ <code>setup</code> กับ <a href="r134-fixtures.html">fixtures</a> เท่านั้น</li>
+</ul>
+<div class="note">อยาก debug ด้วย <code>debugger</code> หรือลองรันแบบ process เดียว? ปิด parallel worker เฉพาะคำสั่งเดียวได้ด้วย <code>PARALLEL_WORKERS=1 bin/rails test</code></div>
+
+<h2 class="h-style">การรัน test บน CI (Rails 8)</h2>
+<p>Rails 8 สร้าง GitHub Actions workflow ที่พร้อมใช้งานมาให้ที่ <code>.github/workflows/ci.yml</code> ทุกครั้งที่มี pull request หรือ push ไปที่ <code>main</code> มันจะรัน security scan, linting และ test suite ของคุณ:</p>
+<div class="code" data-label="yaml · .github/workflows/ci.yml"><pre>name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Run tests
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare test</pre></div>
+<p><code>bin/rails db:test:prepare</code> จะโหลด <code>db/schema.rb</code> เข้าไปใน test database ก่อนที่ <code>test</code> จะรัน ถ้าคุณใช้ PostgreSQL ให้เพิ่มบล็อก <code>services: postgres:</code> ใน job <code>test</code> แล้วส่ง <code>DATABASE_URL</code> ใน <code>env:</code></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>มี test พังตอนรันทั้ง suite และ output แสดง <code>Run options: --seed 48210</code> จะจำลองลำดับการรันเดิมเป๊ะๆ ได้อย่างไร?</p><div class="opts"><button type="button"><code>bin/rails test --seed 48210</code></button><button type="button"><code>bin/rails test -n 48210</code></button><button type="button"><code>PARALLEL_WORKERS=48210 bin/rails test</code></button><button type="button">ทำไม่ได้ ลำดับที่สุ่มไม่สามารถรันซ้ำได้</button></div><p class="explain">การส่ง <code>--seed</code> เดิมจะรัน test ตามลำดับสุ่มเดิมเป๊ะๆ ช่วยให้ debug ปัญหาที่ขึ้นกับลำดับการรันได้</p></div>
+<div class="quiz" data-a="2"><p>ทำไม test case หนึ่งจึงไม่ควรพึ่งพา record ที่ถูกสร้างจาก test case ก่อนหน้า?</p><div class="opts"><button type="button">Fixtures ลบ record ทั้งหมดหลังทุก assertion</button><button type="button">Minitest รันแค่ 1 test ต่อไฟล์</button><button type="button">Rails รัน test แบบ parallel และสุ่มลำดับ ภายใน transaction ที่ถูก rollback เสมอ</button><button type="button">Active Record cache query ข้าม worker</button></div><p class="explain">ทุก test ต้องจบในตัวเองและพึ่งพาเฉพาะ <code>setup</code> กับ fixtures เท่านั้น</p></div>
+<div class="quiz" data-a="1"><p>จะรันเฉพาะ test ที่มีคำว่า <code>404</code> ในชื่อ ภายในไฟล์เดียวได้อย่างไร?</p><div class="opts"><button type="button"><code>bin/rails test test/controllers/roles_controller_test.rb:404</code></button><button type="button"><code>bin/rails test test/controllers/roles_controller_test.rb -n "/404/"</code></button><button type="button"><code>bin/rails test --filter 404</code></button></div><p class="explain"><code>-n "/pattern/"</code> กรองตามชื่อ test ส่วน <code>:404</code> จะเป็นการรัน test ที่บรรทัด 404</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r138-parallel-tests"> ทำเครื่องหมายว่าอ่านบท r138 แล้ว</label><div class="pager"><a href="r137-test-helpers.html">◀ r137 Test helpers และการ sign in</a><a href="r139-test-checklist.html">r139 สิ่งที่ควร test สำหรับทุก endpoint ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

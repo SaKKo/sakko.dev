@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตั้งค่า SSL ด้วย Let&#x27;s Encrypt · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การรัน API ผ่าน HTTP ธรรมดา (พอร์ต 80) ทำให้ทุก request, รหัสผ่าน และ JWT token ถูกส่งแบบไม่เข้ารหัส (cleartext) Let&#x27;s Encrypt ให้ใบรับรอง HTTPS…">
+<meta name="keywords" content="ssl, letsencrypt, certbot, force_ssl, assume_ssl, nginx, redirect, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r152-ssl-config.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r152-ssl-config.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r152-ssl-config.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r152-ssl-config.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta property="og:description" content="การรัน API ผ่าน HTTP ธรรมดา (พอร์ต 80) ทำให้ทุก request, รหัสผ่าน และ JWT token ถูกส่งแบบไม่เข้ารหัส (cleartext) Let&#x27;s Encrypt ให้ใบรับรอง HTTPS…">
+<meta property="og:url" content="https://www.sakko.dev/th/r152-ssl-config.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การรัน API ผ่าน HTTP ธรรมดา (พอร์ต 80) ทำให้ทุก request, รหัสผ่าน และ JWT token ถูกส่งแบบไม่เข้ารหัส (cleartext) Let&#x27;s Encrypt ให้ใบรับรอง HTTPS…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ตั้งค่า SSL ด้วย Let's Encrypt","name":"ตั้งค่า SSL ด้วย Let's Encrypt · Rails Guide | SaKKo","description":"การรัน API ผ่าน HTTP ธรรมดา (พอร์ต 80) ทำให้ทุก request, รหัสผ่าน และ JWT token ถูกส่งแบบไม่เข้ารหัส (cleartext) Let's Encrypt ให้ใบรับรอง HTTPS…","url":"https://www.sakko.dev/th/r152-ssl-config.html","mainEntityOfPage":"https://www.sakko.dev/th/r152-ssl-config.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ตั้งค่า SSL ด้วย Let's Encrypt","item":"https://www.sakko.dev/th/r152-ssl-config.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r152-ssl-config">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r152-ssl-config/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r152-ssl-config.html" data-setlang="en">EN</a><a href="r152-ssl-config.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" aria-current="page" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r152-ssl-config</b></p>
+<h1>ตั้งค่า SSL ด้วย Let&#x27;s Encrypt</h1>
+<p class="lede">การรัน API ผ่าน HTTP ธรรมดา (พอร์ต 80) ทำให้ทุก request, รหัสผ่าน และ JWT token ถูกส่งแบบไม่เข้ารหัส (cleartext) Let's Encrypt ให้ใบรับรอง HTTPS ฟรีพร้อมต่ออายุอัตโนมัติ และ Rails 8 ก็รองรับคู่กับ <code>config.assume_ssl</code> และ <code>config.force_ssl</code></p>
+
+<div class="tldr">ใช้ Certbot ร่วมกับ Nginx เพื่อขอใบรับรอง Let's Encrypt ฟรีบนพอร์ต 443 จากนั้นเปิดทั้ง <code>config.assume_ssl = true</code> และ <code>config.force_ssl = true</code> ใน <code>config/environments/production.rb</code> เพื่อให้ Rails บังคับใช้ HTTPS โดยไม่เกิด redirect loop</div>
+
+<h2 class="h-how">ขอใบรับรองด้วย Certbot</h2>
+<p>ก่อนขอใบรับรอง ให้ชี้ DNS <code>A</code> record ของโดเมนมายัง IP ของเซิร์ฟเวอร์ และตรวจให้แน่ใจว่าเปิดพอร์ต <code>80</code> และ <code>443</code> ใน firewall แล้ว หากอยากเข้าใจการทำงานของใบรับรองและ SSL handshake อย่างละเอียด อ่านเพิ่มเติมได้ที่ <a href="s03-lets-encrypt-ssl.html">Let's Encrypt SSL</a> และ <a href="s04-how-ssl-works.html">How SSL Works</a> ในสาย Server</p>
+
+<p>บน Ubuntu ที่มี <a href="r151-nginx-passenger.html">Nginx และ Passenger</a> ให้บริการแอปบนพอร์ต 80 อยู่แล้ว Certbot สามารถขอใบรับรองและแก้ไฟล์คอนฟิก Nginx ให้เสร็จในคำสั่งเดียว:</p>
+
+<div class="term" data-title="ssh — deploy@api.example.com" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo apt update && sudo apt install -y certbot python3-certbot-nginx", "o": "Setting up certbot (2.9.0-1) ...\nSetting up python3-certbot-nginx (2.9.0-1) ...", "n": "ติดตั้ง Certbot และปลั๊กอินสำหรับ Nginx"},
+  {"c": "sudo certbot --nginx -d api.example.com", "o": "Requesting a certificate for api.example.com\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/api.example.com/privkey.pem\nDeploying certificate\nSuccessfully deployed certificate for api.example.com to /etc/nginx/sites-enabled/api.example.com.conf", "n": "Certbot ยืนยันความเป็นเจ้าของโดเมน บันทึกใบรับรอง และแก้ server block ของ Nginx ให้รับพอร์ต 443 พร้อม redirect พอร์ต 80"},
+  {"c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "ใบรับรอง Let's Encrypt มีอายุ 90 วัน โดย Certbot จะติดตั้ง systemd timer สำหรับต่ออายุอัตโนมัติให้"}
+]</script></div>
+
+<h2 class="h-style">หน้าตาของ Nginx server block หลังตั้งค่า</h2>
+<p>เมื่อ Certbot ทำงานเสร็จ คอนฟิกของ Nginx จะฟังบนพอร์ต <code>443 ssl</code> ชี้ไปยังไฟล์ใบรับรอง และเพิ่ม HSTS header เพื่อบอก client ให้ใช้ HTTPS เสมอ:</p>
+
+<div class="code" data-label="nginx · /etc/nginx/sites-available/api.example.com.conf"><pre>server {
+  listen 443 ssl http2;
+  server_name api.example.com;
+
+  root /home/deploy/my_api/public;
+  passenger_enabled on;
+  passenger_app_env production;
+
+  ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+  include /etc/letsencrypt/options-ssl-nginx.conf;
+  ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  client_max_body_size 20M;
+}
+
+server {
+  listen 80;
+  server_name api.example.com;
+  return 301 https://$host$request_uri;
+}</pre></div>
+
+<div class="note">ในหนังสือต้นฉบับมีการสร้างไฟล์ <code>/etc/nginx/dhparams/dhparams.pem</code> ด้วย <code>openssl dhparam</code> และแปะรายการ cipher ยาวๆ ของ <code>ssl_protocols TLSv1 TLSv1.1 TLSv1.2</code> เอง แต่ปัจจุบัน <code>TLSv1</code> และ <code>TLSv1.1</code> ถูกเลิกใช้และไม่ปลอดภัยแล้ว — ปล่อยให้ <code>options-ssl-nginx.conf</code> ของ Certbot จัดการค่าเริ่มต้น TLS 1.2 และ 1.3 สมัยใหม่ให้ดีกว่า</div>
+
+<h2 class="h-how">config.assume_ssl และ config.force_ssl ใน Rails 8</h2>
+<p>Nginx จะทำหน้าที่ถอดรหัส TLS ที่ด่านหน้าแล้วส่งต่อ request มายังแอป Rails ภายในผ่าน HTTP ธรรมดา Rails 8 จึงมีค่าคอนฟิก 2 ตัวใน <code>config/environments/production.rb</code> เพื่อให้ทำงานหลัง proxy ได้อย่างราบรื่น:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># Tell Rails that a reverse proxy (Nginx, load balancer, Kamal) terminates SSL</span>
+config.assume_ssl = true
+
+<span class="c"># Force HTTPS redirects, HSTS headers, and secure cookies</span>
+config.force_ssl = true
+
+<span class="c"># Skip the HTTP-&gt;HTTPS redirect for internal health checks</span>
+config.ssl_options = { redirect: { exclude: -&gt;(request) { request.path == "/up" } } }</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>ค่าคอนฟิก</th><th>หน้าที่การทำงาน</th></tr></thead>
+  <tbody>
+    <tr><td><code>config.assume_ssl = true</code></td><td>แทรก <code>ActionDispatch::AssumeSSL</code> เพื่อทำเครื่องหมายให้ทุก request ที่เข้ามาเป็น HTTPS (<code>rack.url_scheme = "https"</code>) ถ้าไม่เปิดไว้ Rails จะเห็นเป็น HTTP ธรรมดาจาก Nginx และอาจส่ง redirect วนไปมาไม่รู้จบ</td></tr>
+    <tr><td><code>config.force_ssl = true</code></td><td>แทรก <code>ActionDispatch::SSL</code>: redirect ทุก HTTP request ไปยัง HTTPS ส่ง header <code>Strict-Transport-Security</code> (HSTS) และตั้งค่า cookie เป็น <code>Secure</code></td></tr>
+    <tr><td><code>config.ssl_options</code></td><td>ยกเว้นพาธ <code>/up</code> จากการ redirect เพื่อให้ load balancer และ proxy ที่ยิง health check ผ่าน HTTP ภายในได้รับ <code>200 OK</code> แทนที่จะได้ <code>301</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">อย่าเปิด <code>config.force_ssl = true</code> บนเซิร์ฟเวอร์ที่ยังไม่มีใบรับรอง SSL เด็ดขาด — เพราะทุก request จะถูก redirect ไปยัง URL HTTPS ที่ใช้งานไม่ได้ ให้ตั้งค่า Certbot ให้เรียบร้อยก่อนแล้วค่อย deploy พร้อมเปิด SSL</div>
+
+<p>ถ้าคุณ deploy ด้วย <a href="r154-kamal.html">Kamal</a> แทน Nginx + Passenger ตัว <code>kamal-proxy</code> จะจัดการใบรับรอง Let's Encrypt ให้อัตโนมัติ — แต่ใน Rails ก็ยังคงเปิด <code>assume_ssl</code> และ <code>force_ssl</code> ไว้เหมือนเดิม</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไมต้องตั้งค่า <code>config.assume_ssl = true</code> เมื่อ Rails ทำงานอยู่หลัง Nginx หรือ load balancer?</p><div class="opts"><button type="button">เพื่อให้ Rails สร้างใบรับรอง Let's Encrypt ตอนบูตแอป</button><button type="button">เพื่อบอก Rails ว่า proxy ถอดรหัส SSL ให้เรียบร้อยแล้ว ป้องกันการเกิด HTTPS redirect loop</button><button type="button">เพื่อปิดการใช้งาน TLS 1.0 และ 1.1 ภายใน Puma</button></div><p class="explain">Nginx ถอดรหัส SSL ที่ด่านหน้าแล้วส่งต่อเป็น HTTP ธรรมดาภายใน <code>assume_ssl</code> บอก Rails ให้มอง request ที่ผ่าน proxy เหล่านั้นเป็น HTTPS เพื่อไม่ให้ <code>force_ssl</code> สั่ง redirect วนลูป</p></div>
+
+<div class="quiz" data-a="2"><p>ทำไม Rails 8 ถึงยกเว้น <code>/up</code> ไว้ใน <code>config.ssl_options</code>?</p><div class="opts"><button type="button">เพราะ <code>/up</code> ส่งข้อมูลสำคัญที่ไม่ควรแคช</button><button type="button">เพราะ Certbot ใช้ <code>/up</code> เพื่อยืนยันความเป็นเจ้าของโดเมน</button><button type="button">เพื่อให้ health check ผ่าน HTTP ภายในจาก proxy หรือ load balancer ได้รับ 200 OK แทนที่จะเป็น 301 redirect</button></div><p class="explain">Load balancer และ proxy มักยิง <code>GET /up</code> ผ่าน HTTP ภายใน การยกเว้นพาธนี้จะช่วยป้องกันไม่ให้ 301 redirect ถูกมองว่าแอปไม่พร้อมใช้งาน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r152-ssl-config"> ทำเครื่องหมายว่าอ่านบท r152 แล้ว</label><div class="pager"><a href="r151-nginx-passenger.html">◀ r151 ตั้งค่า Nginx และ Passenger</a><a href="r153-docker.html">r153 Dockerfile สำหรับ Rails ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

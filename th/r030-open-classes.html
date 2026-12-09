@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การเปิดคลาสที่มีอยู่แล้วใน Ruby · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ใน Ruby คลาสพื้นฐานอย่าง String และ Integer ไม่เคยถูกปิดตาย เราสามารถเปิดคลาสเดิมขึ้นมาเพิ่ม method ได้ — ซึ่งเป็นวิธีที่ Rails ทำให้โค้ดอย่าง 5.days.ago…">
+<meta name="keywords" content="monkey, patch, reopen, string, core, extension, refinement, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r030-open-classes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r030-open-classes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r030-open-classes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r030-open-classes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การเปิดคลาสที่มีอยู่แล้วใน Ruby · Rails Guide | SaKKo">
+<meta property="og:description" content="ใน Ruby คลาสพื้นฐานอย่าง String และ Integer ไม่เคยถูกปิดตาย เราสามารถเปิดคลาสเดิมขึ้นมาเพิ่ม method ได้ — ซึ่งเป็นวิธีที่ Rails ทำให้โค้ดอย่าง 5.days.ago…">
+<meta property="og:url" content="https://www.sakko.dev/th/r030-open-classes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การเปิดคลาสที่มีอยู่แล้วใน Ruby · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การเปิดคลาสที่มีอยู่แล้วใน Ruby · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ใน Ruby คลาสพื้นฐานอย่าง String และ Integer ไม่เคยถูกปิดตาย เราสามารถเปิดคลาสเดิมขึ้นมาเพิ่ม method ได้ — ซึ่งเป็นวิธีที่ Rails ทำให้โค้ดอย่าง 5.days.ago…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การเปิดคลาสที่มีอยู่แล้วใน Ruby","name":"การเปิดคลาสที่มีอยู่แล้วใน Ruby · Rails Guide | SaKKo","description":"ใน Ruby คลาสพื้นฐานอย่าง String และ Integer ไม่เคยถูกปิดตาย เราสามารถเปิดคลาสเดิมขึ้นมาเพิ่ม method ได้ — ซึ่งเป็นวิธีที่ Rails ทำให้โค้ดอย่าง 5.days.ago…","url":"https://www.sakko.dev/th/r030-open-classes.html","mainEntityOfPage":"https://www.sakko.dev/th/r030-open-classes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การเปิดคลาสที่มีอยู่แล้วใน Ruby","item":"https://www.sakko.dev/th/r030-open-classes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r030-open-classes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r030-open-classes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r030-open-classes.html" data-setlang="en">EN</a><a href="r030-open-classes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" aria-current="page" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r030-open-classes</b></p>
+<h1>การเปิดคลาสที่มีอยู่แล้วใน Ruby</h1>
+<p class="lede">ใน Ruby คลาสพื้นฐานอย่าง <code>String</code> และ <code>Integer</code> ไม่เคยถูกปิดตาย เราสามารถเปิดคลาสเดิมขึ้นมาเพิ่ม method ได้ — ซึ่งเป็นวิธีที่ Rails ทำให้โค้ดอย่าง <code>5.days.ago</code> ทำงานได้ — และเราควรรู้ว่าเมื่อไหร่ควรใช้พลังนี้ และเมื่อไหร่ควรหลีกเลี่ยง</p>
+
+<div class="tldr">การเปิดคลาสที่มีอยู่แล้ว (เรียกอีกอย่างว่า <b>monkey patching</b>) จะเพิ่มหรือแก้ไข method แบบ global สำหรับทุก object ของคลาสนั้น Rails ใช้เทคนิคนี้เยอะมากใน ActiveSupport แต่ในแอปของเราเอง ควรเลือกใช้ module ธรรมดา, refinement หรือแยกไฟล์ให้เป็นระเบียบไว้ใน <code>lib/core_ext/</code> จะดีกว่า</div>
+
+<h2 class="h-how">การเปิดคลาสพื้นฐานขึ้นมาใหม่</h2>
+<p>ในบท <a href="r028-inheritance.html">subclasses และ inheritance</a> เราสร้างคลาสใหม่เพื่อเพิ่มความสามารถ แต่บางครั้งเราแค่อยากได้ helper เล็กๆ อันเดียวบนคลาสที่ Ruby มีให้อยู่แล้วอย่าง <code>String</code> การสร้าง subclass ใหม่ทั้งคลาสอาจดูเกินจำเป็น</p>
+<p>ใน Ruby การเขียน <code>class String</code> ซ้ำอีกครั้งจะ<b>ไม่</b>ลบคลาส <code>String</code> เดิมทิ้ง แต่มันจะเปิดคลาสเดิมขึ้นมาและเพิ่ม method ของเราเข้าไปให้กับทุก string ในโปรแกรม นี่คือตัวอย่างคลาสสิก:</p>
+
+<div class="code" data-label="ruby · palindrome.rb"><pre>class String
+  def palindrome?        <span class="c"># a word that reads the same forwards and backwards</span>
+    self == self.reverse
+  end
+end
+
+"hello".palindrome?      <span class="c"># =&gt; false</span>
+"lol".palindrome?        <span class="c"># =&gt; true</span>
+"kayak".palindrome?      <span class="c"># =&gt; true</span></pre></div>
+
+<div class="note"><b>หลักการตั้งชื่อ:</b> method ที่คืนค่า boolean (<code>true</code> หรือ <code>false</code>) มักลงท้ายด้วยเครื่องหมายคำถาม <code>?</code> อย่าง <code>"hello".nil?</code> และ <code>"".empty?</code> ของ Ruby เองก็ใช้กฎเดียวกัน ดังนั้น <code>palindrome?</code> จึงบอกคนอ่านได้ทันทีว่ามันคืนค่าอะไร</div>
+
+<h2 class="h-how">Rails ใช้สิ่งนี้อย่างไร: ActiveSupport core extensions</h2>
+<p>ถ้าเคยสงสัยว่า <code>5.days.ago</code> หรือ <code>"".blank?</code> ทำงานใน Rails ได้ยังไง ทั้งที่ Ruby เปล่าๆ ไม่มี method เหล่านี้ คำตอบคือ open classes นั่นเอง Rails มาพร้อมกับไลบรารีชื่อ <b>ActiveSupport</b> ที่เปิดคลาสพื้นฐานของ Ruby (<code>Object</code>, <code>String</code>, <code>Integer</code>, <code>Hash</code>, <code>Array</code>) เพื่อเพิ่ม helper ที่ใช้งานสะดวกเข้าไป</p>
+
+<div class="term" data-title="bin/rails console — ActiveSupport core extensions" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "5.days.ago", "o": "=> 2026-12-04 09:30:00.123456 +0700", "n": "ActiveSupport เพิ่ม <code>days</code> ให้กับ <code>Integer</code> และเพิ่ม <code>ago</code> ให้กับ <code>ActiveSupport::Duration</code>"},
+ {"p": "irb(main):002>", "c": "\"   \".blank?", "o": "=> true", "n": "<code>blank?</code> ถูกเพิ่มไว้ที่ <code>Object</code> (และ override ใน <code>String</code>) ทำให้ string ที่มีแต่ช่องว่างก็นับว่าว่างด้วย"},
+ {"p": "irb(main):003>", "c": "\"user\".pluralize", "o": "=> \"users\"", "n": "<code>String#pluralize</code> คือวิธีที่ Rails แปลงชื่อ model <code>User</code> ให้เป็นชื่อตาราง <code>users</code>"},
+ {"p": "irb(main):004>", "c": "{ id: 1, email: \"a@b.com\", password: \"secret\" }.except(:password)", "o": "=> {:id=>1, :email=>\"a@b.com\"}", "n": "<code>Hash#except</code> ของ ActiveSupport มีประโยชน์มากจนในที่สุด Ruby เองก็รับเข้าไปเป็น core method"}
+]</script></div>
+
+<h2 class="h-danger">ความเสี่ยงของ monkey patching</h2>
+<p>การเปิดคลาสเดิมขึ้นมาแก้เรียกว่า <b>monkey patching</b> เพราะเรากำลังเปลี่ยนคลาสจากภายนอกในขณะที่โปรแกรมกำลังทำงานอยู่ แม้จะสะดวก แต่มันเปลี่ยนพฤติกรรมแบบ <b>global</b> ทั่วทั้งแอปและทุก gem ที่โหลดเข้ามา:</p>
+<ul>
+  <li><b>ชื่อชนกัน (Name collisions):</b> ถ้าเราสร้าง <code>String#squish</code> แล้ว Rails ก็มี <code>String#squish</code> อยู่แล้ว ตัวหนึ่งจะไปเขียนทับอีกตัวแบบเงียบๆ</li>
+  <li><b>พังตอนอัปเกรด (Upgrade surprises):</b> ชื่อ method ที่ยังว่างใน Ruby 4.0 อาจถูกเพิ่มเข้ามาใน Ruby 4.1 หรือ Rails 8.1 ทำให้แอปพังตอนอัปเกรด</li>
+  <li><b>ไล่บั๊กยาก (Hard-to-trace bugs):</b> เพื่อนร่วมทีมที่เห็น <code>"kayak".palindrome?</code> ใน controller ต้องไปไล่ค้นหาทั้ง codebase ว่า <code>palindrome?</code> มาจากไหน</li>
+</ul>
+
+<div class="warn">ห้ามเขียนทับ core method ที่มีอยู่แล้วเด็ดขาด (เช่น เปลี่ยนการทำงานของ <code>String#==</code> หรือ <code>Array#map</code>) เพราะ gem และโค้ดภายในของ Rails พึ่งพาให้ method พื้นฐานของ Ruby ทำงานตรงตามเอกสารเป๊ะๆ</div>
+
+<h2 class="h-fix">ทางเลือกที่ปลอดภัยกว่า: Refinements</h2>
+<p>เมื่อเราอยากได้ helper method บนคลาสพื้นฐานโดยไม่กระทบแบบ global Ruby มีฟีเจอร์ชื่อ <b>refinements</b> ให้ใช้ โดยห่อ patch ของเราไว้ใน <a href="r029-modules.html">module</a> ด้วย <code>refine</code> และมันจะมีผลเฉพาะในไฟล์หรือคลาสที่ประกาศใช้ด้วย <code>using</code> อย่างชัดเจนเท่านั้น</p>
+
+<div class="code" data-label="ruby · app/lib/string_palindromes.rb"><pre>module StringPalindromes
+  refine String do
+    def palindrome?
+      self == reverse
+    end
+  end
+end
+
+class WordChecker
+  using StringPalindromes
+
+  def self.check(word)
+    word.palindrome?     <span class="c"># works here</span>
+  end
+end
+
+WordChecker.check("kayak")  <span class="c"># =&gt; true</span>
+"kayak".palindrome?         <span class="c"># NoMethodError outside WordChecker</span></pre></div>
+
+<p>นอก <code>WordChecker</code> คลาส <code>String</code> จะไม่ถูกแตะต้องเลย ไม่มี gem ไหนชนกับมันได้ และคนอ่านโค้ดก็เห็นบรรทัด <code>using StringPalindromes</code> ชัดเจนที่ด้านบนของคลาส</p>
+
+<h2 class="h-style">ควรวาง core extensions ไว้ที่ไหนในแอป Rails</h2>
+<p>โดยส่วนใหญ่แล้ว เราไม่จำเป็นต้องเปิดคลาสพื้นฐานเลย — ใช้ helper module หรือ service class ธรรมดาจะอ่านง่ายกว่ามาก แต่ถ้าทีมตกลงกันแล้วว่า method นี้ควรอยู่บน core class จริงๆ ให้จัดเก็บให้คาดเดาได้ง่าย:</p>
+<ol>
+  <li>แยกไฟล์ตามคลาสที่แก้ 1 ไฟล์ต่อ 1 คลาสไว้ใน <code>lib/core_ext/</code> เช่น <code>lib/core_ext/string.rb</code></li>
+  <li>โหลดไฟล์เหล่านั้นอย่างชัดเจนจาก initializer ใน <code>config/initializers/</code> (ดูเพิ่มใน <a href="r008-config-folder.html">โฟลเดอร์ config</a>)</li>
+</ol>
+
+<div class="code" data-label="ruby · config/initializers/core_ext.rb"><pre>Dir[Rails.root.join("lib/core_ext/*.rb")].sort.each { |file| require file }</pre></div>
+
+<div class="rs">เลือกใช้ method หรือ module ธรรมดาเป็นอันดับแรก, <b>refinement</b> เป็นอันดับสอง และใช้ global monkey patch ใน <code>lib/core_ext/</code> เป็นทางเลือกสุดท้าย เมื่อจำเป็นต้อง monkey patch ให้ทำเท่าที่จำเป็น เขียน test ให้ครบ และห้ามเขียนทับ method ที่ Ruby หรือ Rails มีอยู่แล้ว</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+  <p>จะเกิดอะไรขึ้นเมื่อเราเขียน <code>class String; def palindrome?; self == reverse; end; end</code> ใน Ruby?</p>
+  <div class="opts">
+    <button type="button">Ruby จะ raise error เพราะ <code>String</code> ถูกประกาศไว้แล้ว</button>
+    <button type="button">Ruby จะเปิดคลาส <code>String</code> ขึ้นมาใหม่และเพิ่ม <code>palindrome?</code> ให้กับทุก string ใน process</button>
+    <button type="button">Ruby จะแทนที่ <code>String</code> ด้วยคลาสใหม่ที่มีแค่ <code>palindrome?</code></button>
+    <button type="button">Ruby จะสร้าง subclass ของ <code>String</code> ที่ใช้ชื่อเดียวกัน</button>
+  </div>
+  <p class="explain">คลาสใน Ruby เป็นแบบเปิด (open): การเปิด <code>String</code> ขึ้นมาใหม่จะเพิ่ม method ใหม่เข้าไปในคลาสเดิมแบบ global โดยไม่ลบ method พื้นฐานที่มีอยู่เดิมทิ้ง</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไม <b>refinement</b> ของ Ruby ถึงช่วยลดความเสี่ยงของ monkey patching ได้?</p>
+  <div class="opts">
+    <button type="button">เพราะมันทำงานเร็วกว่าการเรียก method ปกติ</button>
+    <button type="button">เพราะมันป้องกันไม่ให้เราตั้งชื่อ method ที่มี <code>?</code> โดยอัตโนมัติ</button>
+    <button type="button">เพราะมันทำงานเฉพาะในไฟล์หรือคลาสที่เรียก <code>using</code> อย่างชัดเจน ส่วนอื่นของแอปไม่ถูกกระทบ</button>
+    <button type="button">เพราะมันทำงานเฉพาะในโหมด development และถูกลบออกใน production</button>
+  </div>
+  <p class="explain">Refinement มีขอบเขตแบบ lexical scope: เฉพาะโค้ดที่เปิดใช้งานด้วย <code>using</code> เท่านั้นที่จะเห็น method ที่เพิ่มเข้ามา ดังนั้น gem และไฟล์อื่นที่ไม่เกี่ยวข้องจะไม่ได้รับผลกระทบ</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ถ้าทีมตัดสินใจเพิ่ม global extension เล็กๆ ให้กับ <code>String</code> ในแอป Rails ควรวางไฟล์ไว้ที่ไหน?</p>
+  <div class="opts">
+    <button type="button">ใน <code>lib/core_ext/string.rb</code> แล้ว require จาก <code>config/initializers/</code></button>
+    <button type="button">ข้างใน <code>app/controllers/application_controller.rb</code></button>
+    <button type="button">ที่ด้านล่างสุดของ <code>config/routes.rb</code></button>
+    <button type="button">แก้ตรงๆ ในโฟลเดอร์ gem ของ Ruby ที่ติดตั้งไว้</button>
+  </div>
+  <p class="explain">การเก็บ core extensions ไว้ใน <code>lib/core_ext/</code> และโหลดจาก <code>config/initializers/</code> ทำให้ค้นหาและตรวจสอบได้ง่าย</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r030-open-classes"> ทำเครื่องหมายว่าอ่านบท r030 แล้ว</label><div class="pager"><a href="r029-modules.html">◀ r029 Module และ Mixin</a><a href="r031-modern-ruby.html">r031 Ruby ยุคใหม่ที่จะเจอใน Rails 8 ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

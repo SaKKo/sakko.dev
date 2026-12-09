@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inclusion, length และ numericality · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="นอกจากการเช็กว่าฟิลด์มีค่าหรือไม่ Rails ยังมี built-in validators สำหรับรายการค่าที่อนุญาต, ความยาวสตริง, ตัวเลข, รูปแบบ regex และความไม่ซ้ำ (uniqueness)">
+<meta name="keywords" content="validates, inclusion, length, numericality, format, uniqueness, exclusion, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r070-inclusion-length.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r070-inclusion-length.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r070-inclusion-length.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r070-inclusion-length.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Inclusion, length และ numericality · Rails Guide | SaKKo">
+<meta property="og:description" content="นอกจากการเช็กว่าฟิลด์มีค่าหรือไม่ Rails ยังมี built-in validators สำหรับรายการค่าที่อนุญาต, ความยาวสตริง, ตัวเลข, รูปแบบ regex และความไม่ซ้ำ (uniqueness)">
+<meta property="og:url" content="https://www.sakko.dev/th/r070-inclusion-length.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Inclusion, length และ numericality · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inclusion, length และ numericality · Rails Guide | SaKKo">
+<meta name="twitter:description" content="นอกจากการเช็กว่าฟิลด์มีค่าหรือไม่ Rails ยังมี built-in validators สำหรับรายการค่าที่อนุญาต, ความยาวสตริง, ตัวเลข, รูปแบบ regex และความไม่ซ้ำ (uniqueness)">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Inclusion, length และ numericality","name":"Inclusion, length และ numericality · Rails Guide | SaKKo","description":"นอกจากการเช็กว่าฟิลด์มีค่าหรือไม่ Rails ยังมี built-in validators สำหรับรายการค่าที่อนุญาต, ความยาวสตริง, ตัวเลข, รูปแบบ regex และความไม่ซ้ำ (uniqueness)","url":"https://www.sakko.dev/th/r070-inclusion-length.html","mainEntityOfPage":"https://www.sakko.dev/th/r070-inclusion-length.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Inclusion, length และ numericality","item":"https://www.sakko.dev/th/r070-inclusion-length.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r070-inclusion-length">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r070-inclusion-length/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r070-inclusion-length.html" data-setlang="en">EN</a><a href="r070-inclusion-length.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 8 · Validation:</span>
+<a href="r069-validation-basics.html" title="Validations: ทำไมต้องมีและใช้ยังไง">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" aria-current="page" title="Inclusion, length และ numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="การส่ง validation errors กลับจาก API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r070-inclusion-length</b></p>
+<h1>Inclusion, length และ numericality</h1>
+<p class="lede">นอกจากการเช็กว่าฟิลด์มีค่าหรือไม่ Rails ยังมี built-in validators สำหรับรายการค่าที่อนุญาต, ความยาวสตริง, ตัวเลข, รูปแบบ regex และความไม่ซ้ำ (uniqueness)</p>
+<div class="tldr">ใช้ built-in validators ของ Rails (<code>inclusion</code>, <code>exclusion</code>, <code>length</code>, <code>numericality</code>, <code>format</code>, <code>uniqueness</code>) แทนการเขียนเช็กเอง อย่าลืมครอบ regex ด้วย <code>\A...\z</code> และจับคู่ <code>uniqueness</code> กับ database unique index เสมอ</div>
+
+<h2 class="h-how">Inclusion และ exclusion</h2>
+<p><code>inclusion</code> ใช้จำกัดให้คอลัมน์รับได้เฉพาะค่าที่อยู่ในรายการที่กำหนด สมมติเราเพิ่มคอลัมน์ <code>title</code> ให้กับตาราง <code>users</code>:</p>
+<div class="code" data-label="bash"><pre>bin/rails g migration AddTitleToUsers title:string
+bin/rails db:migrate</pre></div>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :first_name, presence: true
+  validates :title, inclusion: { in: %w[mr ms mrs], message: "is not a valid title" }
+end</pre></div>
+<p>อย่าลืมอนุญาต <code>:title</code> ใน strong parameters ของ controller ด้วย (<code>params.expect(user: [:email, :first_name, :last_name, :title])</code>) เพื่อให้ client ส่งค่านี้เข้ามาได้</p>
+<p>มีข้อควรระวังหนึ่งอย่าง: <code>inclusion</code> แยกตัวพิมพ์เล็ก-ใหญ่ (case-sensitive) ถ้า client ส่ง <code>"title": "Mr"</code> เข้ามา validation จะไม่ผ่านเพราะ <code>"Mr"</code> ไม่อยู่ใน <code>%w[mr ms mrs]</code> ให้ normalize ค่าก่อน validate:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  normalizes :title, with: -&gt;(t) { t.strip.downcase }
+
+  validates :title, inclusion: { in: %w[mr ms mrs], message: "is not a valid title" }
+end</pre></div>
+<div class="note">ในหนังสือแก้ปัญหานี้ด้วย <code>before_validation :downcase_title</code> และ <code>self.title = self.title&amp;.downcase</code> ซึ่งก็ยังใช้ได้ แต่ Rails 7.1+ และ Rails 8 มี <code>normalizes</code> ที่ทำความสะอาดค่าให้อัตโนมัติตั้งแต่ตอนกำหนดค่า รวมถึงตอนคิวรีอย่าง <code>User.find_by(title: "Mr")</code> ด้วย</div>
+<p><code>exclusion</code> คือคู่ตรงข้ามของ <code>inclusion</code> — ใช้ปฏิเสธรายการค่าที่ห้ามใช้:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :username, exclusion: { in: %w[admin root api support], message: "%{value} is reserved" }</pre></div>
+
+<h2 class="h-how">Length และ numericality</h2>
+<p><code>length</code> ใช้เช็กจำนวนตัวอักษรของสตริง (หรือจำนวนสมาชิกของ array) โดยกำหนดได้ทั้งขั้นต่ำ, สูงสุด, ช่วง หรือจำนวนเป๊ะๆ:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :description, length: { maximum: 500 }
+validates :name,        length: { minimum: 2 }
+validates :password,    length: { in: 8..16 }
+validates :national_id, length: { is: 13 }</pre></div>
+<p><code>numericality</code> ใช้ยืนยันว่าค่าเป็นตัวเลข และสามารถเช็กชนิดหรือขอบเขตของตัวเลขได้ด้วย:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>validates :points,             numericality: true
+validates :best_friends_count, numericality: { only_integer: true }
+validates :price_cents,        numericality: { only_integer: true, greater_than: 0 }
+validates :discount_percent,   numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }</pre></div>
+<p>โดยค่าเริ่มต้น <code>numericality</code> จะปฏิเสธ <code>nil</code> ถ้าคอลัมน์ตัวเลขนั้นไม่บังคับกรอก ให้ใส่ <code>allow_nil: true</code></p>
+
+<h2 class="h-danger">Format ด้วย regular expressions</h2>
+<p><code>format</code> ใช้เช็กสตริงกับ regular expression ด้วย <code>with:</code> (ต้องตรงตามรูปแบบ) หรือ <code>without:</code> (ต้องไม่ตรงตามรูปแบบ):</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre><span class="ok">validates :username, format: { with: /\A[a-z0-9_]+\z/, message: "only lowercase letters, numbers, and underscores" }</span>
+<span class="bad">validates :username, format: { with: /^[a-z0-9_]+$/ }  # BUG: ^ and $ match newlines in Ruby!</span></pre></div>
+<div class="warn">ใน Ruby เครื่องหมาย <code>^</code> และ <code>$</code> จับจุดเริ่มต้นและจุดสิ้นสุดของ<b>แต่ละบรรทัด</b> ไม่ใช่ทั้งสตริง ค่าอันตรายอย่าง <code>"alice\n&lt;script&gt;"</code> จึงผ่าน <code>/^[a-z]+$/</code> ได้! ให้ใช้ <code>\A</code> และ <code>\z</code> เสมอสำหรับการ validate ทั้งสตริง ดูตัวอย่างการโจมตีบั๊กนี้ได้ใน <a href="08-user-management.html">User management</a> ของแทร็ก security</div>
+
+<h2 class="h-danger">Uniqueness (และทำไมต้องมี unique index)</h2>
+<p><code>uniqueness</code> ใช้เช็กว่าไม่มีแถวอื่นในตารางที่มีค่านี้อยู่แล้ว:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :email, uniqueness: { case_sensitive: false }
+validates :name,  uniqueness: { scope: :organization_id }</pre></div>
+<p>ActiveRecord เช็ก uniqueness ด้วยการรันคำสั่ง <code>SELECT 1 ... LIMIT 1</code> ก่อนทำ <code>INSERT</code> ถ้ามี 2 request เข้ามาในเสี้ยววินาทีเดียวกันด้วยอีเมลเดียวกัน ทั้งสอง <code>SELECT</code> จะไม่เจอข้อมูล และทั้งสอง <code>INSERT</code> จะสำเร็จ — ทำให้เกิดข้อมูลซ้ำในตาราง</p>
+<div class="rs">อย่าพึ่งพา <code>validates :email, uniqueness: true</code> เพียงอย่างเดียว ให้เพิ่ม database unique index ที่ตรงกันเสมอ (<code>add_index :users, :email, unique: true</code>) ตามที่เรียนใน <a href="r047-indexes.html">Indexes และ unique constraints</a></div>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"p": "myapp(dev)>", "c": "u = User.new(first_name: \"Ada\", title: \"Dr\", points: \"abc\")", "o": "=> #<User id: nil, first_name: \"Ada\", title: \"dr\", points: 0>"},
+ {"p": "myapp(dev)>", "c": "u.valid?; u.errors.as_json", "o": "=> {:title=>[\"is not a valid title\"], :points=>[\"is not a number\"]}", "n": "สังเกตว่า <code>\"Dr\"</code> ถูก normalize เป็น <code>\"dr\"</code> แล้วโดน <code>inclusion</code> ปฏิเสธ ส่วน <code>\"abc\"</code> ไม่ผ่าน <code>numericality</code>"},
+ {"p": "myapp(dev)>", "c": "u.title = \"Ms\"; u.points = 10; u.valid?", "o": "=> true", "n": "<code>normalizes</code> แปลง <code>\"Ms\"</code> เป็น <code>\"ms\"</code> ทำให้ผ่าน <code>inclusion</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไม <code>/^[a-z0-9_]+$/</code> ถึงอันตรายเมื่อใช้ใน <code>format</code> validation ของ Rails?</p><div class="opts"><button type="button">Ruby ไม่รองรับ <code>^</code> และ <code>$</code> ใน regular expressions</button><button type="button">มันช้ากว่า <code>\A</code> และ <code>\z</code> มาก</button><button type="button"><code>^</code> และ <code>$</code> จับขอบบรรทัด ทำให้สตริงที่มีขึ้นบรรทัดใหม่หลุดรอดไปได้</button><button type="button">มันจับเฉพาะตัวพิมพ์ใหญ่เท่านั้น</button></div><p class="explain">ควรครอบ Ruby regex ด้วย <code>\A</code> (จุดเริ่มต้นสตริง) และ <code>\z</code> (จุดสิ้นสุดสตริง) เสมอ เพื่อไม่ให้ newline ที่แทรกอยู่ข้ามการตรวจสอบได้</p></div>
+
+<div class="quiz" data-a="1"><p>คุณเพิ่ม <code>validates :email, uniqueness: true</code> ใน <code>User</code> แล้ว ทำไมอีเมลซ้ำยังอาจหลุดเข้าไปใน PostgreSQL ได้?</p><div class="opts"><button type="button">Rails รัน <code>uniqueness</code> เฉพาะในโหมด development</button><button type="button">2 request ที่เข้ามาพร้อมกันอาจผ่านการเช็ก <code>SELECT</code> ทั้งคู่ก่อนที่ <code>INSERT</code> ฝั่งใดจะ commit</button><button type="button"><code>uniqueness</code> เช็กแค่ 100 แถวแรก</button><button type="button">PostgreSQL ไม่สนใจ Rails validations</button></div><p class="explain">Race condition ระหว่าง <code>SELECT</code> กับ <code>INSERT</code> ทำให้ข้อมูลซ้ำหลุดเข้าไปได้ เว้นแต่ฐานข้อมูลจะบังคับด้วย unique index เอง</p></div>
+
+<div class="quiz" data-a="0"><p>Option ไหนที่ทำให้ <code>validates :age, numericality: { greater_than: 0 }</code> ยอมรับ <code>nil</code> ได้เมื่ออายุไม่บังคับกรอก?</p><div class="opts"><button type="button"><code>allow_nil: true</code></button><button type="button"><code>optional: true</code></button><button type="button"><code>nullable: true</code></button><button type="button"><code>presence: false</code></button></div><p class="explain">Built-in validators รองรับ <code>allow_nil: true</code> (และ <code>allow_blank: true</code>) เพื่อข้ามการเช็กเมื่อไม่ได้ส่งค่ามา</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r070-inclusion-length"> ทำเครื่องหมายว่าอ่านบท r070 แล้ว</label><div class="pager"><a href="r069-validation-basics.html">◀ r069 Validations: ทำไมต้องมีและใช้ยังไง</a><a href="r071-custom-validations.html">r071 Custom validations ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

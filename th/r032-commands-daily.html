@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำสั่ง Rails ที่ใช้ทุกวัน · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="6 คำสั่งที่คุณจะได้พิมพ์ทุกวัน: สตาร์ท server, เปิด Ruby console, generate model, migration และ controller รวมถึงการยกเลิก generator">
+<meta name="keywords" content="rails, server, console, generate, destroy, sandbox, bin/rails, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r032-commands-daily.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r032-commands-daily.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r032-commands-daily.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r032-commands-daily.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="คำสั่ง Rails ที่ใช้ทุกวัน · Rails Guide | SaKKo">
+<meta property="og:description" content="6 คำสั่งที่คุณจะได้พิมพ์ทุกวัน: สตาร์ท server, เปิด Ruby console, generate model, migration และ controller รวมถึงการยกเลิก generator">
+<meta property="og:url" content="https://www.sakko.dev/th/r032-commands-daily.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="คำสั่ง Rails ที่ใช้ทุกวัน · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="คำสั่ง Rails ที่ใช้ทุกวัน · Rails Guide | SaKKo">
+<meta name="twitter:description" content="6 คำสั่งที่คุณจะได้พิมพ์ทุกวัน: สตาร์ท server, เปิด Ruby console, generate model, migration และ controller รวมถึงการยกเลิก generator">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"คำสั่ง Rails ที่ใช้ทุกวัน","name":"คำสั่ง Rails ที่ใช้ทุกวัน · Rails Guide | SaKKo","description":"6 คำสั่งที่คุณจะได้พิมพ์ทุกวัน: สตาร์ท server, เปิด Ruby console, generate model, migration และ controller รวมถึงการยกเลิก generator","url":"https://www.sakko.dev/th/r032-commands-daily.html","mainEntityOfPage":"https://www.sakko.dev/th/r032-commands-daily.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"คำสั่ง Rails ที่ใช้ทุกวัน","item":"https://www.sakko.dev/th/r032-commands-daily.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r032-commands-daily">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r032-commands-daily/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r032-commands-daily.html" data-setlang="en">EN</a><a href="r032-commands-daily.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 4 · คำสั่งและ Endpoint แรก:</span>
+<a href="r032-commands-daily.html" aria-current="page" title="คำสั่ง Rails ที่ใช้ทุกวัน">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="API endpoint แบบ static ตัวแรกของคุณ">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง">r035·routes-basics</a>
+<a href="r036-curl.html" title="การเรียก API ด้วย curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS และ Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH และ DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params และ Strong Parameters">r039·params</a>
+<a href="r040-render-json.html" title="การ Render JSON และ Status Code">r040·render-json</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r032-commands-daily</b></p>
+<h1>คำสั่ง Rails ที่ใช้ทุกวัน</h1>
+<p class="lede">6 คำสั่งที่คุณจะได้พิมพ์ทุกวัน: สตาร์ท server, เปิด Ruby console, generate model, migration และ controller รวมถึงการยกเลิก generator</p>
+<div class="tldr">รัน <code>bin/rails</code> จาก root ของโปรเจกต์เสมอ เพื่อให้ Bundler ใช้ Rails เวอร์ชันตรงตาม <code>Gemfile.lock</code> ใช้ <code>bin/rails c --sandbox</code> ทุกครั้งที่ลองแตะข้อมูลจริง และเช็ก parent class ทันทีหลัง generate controller</div>
+
+<div class="note">รัน <code>bin/rails</code> จากโฟลเดอร์โปรเจกต์เสมอ เพื่อใช้ Rails เวอร์ชันของโปรเจกต์จาก <code>Gemfile.lock</code> ไม่ใช่เวอร์ชันที่ติดตั้งแบบ global คำสั่ง <code>rails</code> เปล่าๆ ก็ใช้ในโปรเจกต์ได้เช่นกัน เพราะมันจะส่งต่อให้ <code>bin/rails</code></div>
+
+<h2 class="h-how">rails server</h2>
+<p>สตาร์ท Puma บนพอร์ต 3000 และ reload โค้ดให้ทุกครั้งที่มี request ในโหมด development ดู <a href="r006-first-run.html">รันแอปแล้วดูผลลัพธ์</a> หากนี่เป็นครั้งแรกที่คุณบูตแอป</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Min threads: 3\n* Max threads: 3\n* Environment: development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "เปิดทิ้งไว้ในแท็บเทอร์มินัลหนึ่ง ตัวย่อ: <code>bin/rails s</code>"},
+  {"p": "~/myapp (tab 2) %", "c": "curl -s localhost:3000/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "อีกแท็บเรียก health endpoint ที่มากับ Rails 8 (<code>/up</code>)"},
+  {"p": "(tab 1 log)", "c": "", "o": "Started GET \"/up\" for 127.0.0.1 at 2026-11-15 10:00:00 +0700\nProcessing by Rails::HealthController#show as */*\nCompleted 200 OK in 1ms (ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)", "n": "log ของ server บอกว่า <code>controller#action</code> ไหนรับ request ไป พร้อม params, SQL และ status อ่านตรงนี้เป็นอย่างแรกเวลาเกิดปัญหา"},
+  {"c": "bin/rails server -p 4000 -b 0.0.0.0", "o": "* Listening on http://0.0.0.0:4000", "n": "<code>-p</code> เลือกพอร์ต ส่วน <code>-b 0.0.0.0</code> เปิดให้มือถือหรือเครื่องอื่นในเครือข่ายเดียวกันเรียกเข้ามาได้"}
+]</script></div>
+
+<h2 class="h-how">rails console</h2>
+<p>session Ruby แบบ interactive ที่โหลดแอปทั้งตัวไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการลอง query หรือเช็กข้อมูล (เราใช้บ่อยมากในบท <a href="r050-console-data.html">เขียนข้อมูลใน Rails console</a>)</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)", "n": "ตัวย่อ: <code>bin/rails c</code>"},
+  {"p": "myapp(dev)>", "c": "Role.count", "o": "  Role Count (0.6ms)  SELECT COUNT(*) FROM \"roles\" WHERE \"roles\".\"deleted_at\" IS NULL\n=> 4", "n": "SQL จะถูกพิมพ์ไว้เหนือค่าที่ return กลับมา ทำให้เห็นชัดว่า ActiveRecord รันอะไรไปบ้าง"},
+  {"p": "myapp(dev)>", "c": "app = ClientApplication.create!(name: \"HR Portal\")", "o": "  TRANSACTION (0.2ms)  BEGIN\n  ClientApplication Exists? (0.4ms)  SELECT 1 AS one FROM \"client_applications\" WHERE \"client_applications\".\"app_key\" = $1 LIMIT $2\n  ClientApplication Create (0.9ms)  INSERT INTO \"client_applications\" (\"name\", \"app_key\", \"api_secret\", ...) VALUES (...) RETURNING \"id\"\n  TRANSACTION (0.5ms)  COMMIT\n=> #<ClientApplication id: \"0193a6f2-...\", name: \"HR Portal\", app_key: \"9f2c41...\", ...>", "n": "<code>create!</code> จะ raise error ถ้า validation ไม่ผ่าน ส่วน <code>create</code> แบบไม่มีเครื่องหมายตกใจจะคืน object ที่ยังไม่ได้บันทึก"},
+  {"p": "myapp(dev)>", "c": "app.roles.where(status: \"active\").to_sql", "o": "=> \"SELECT \\\"roles\\\".* FROM \\\"roles\\\" WHERE \\\"roles\\\".\\\"deleted_at\\\" IS NULL AND \\\"roles\\\".\\\"client_application_id\\\" = '0193a6f2-...' AND \\\"roles\\\".\\\"status\\\" = 'active'\"", "n": "<code>to_sql</code> แสดง query โดยไม่รันจริง เหมาะมากสำหรับเช็ก scope"},
+  {"p": "myapp(dev)>", "c": "exit", "o": ""},
+  {"c": "bin/rails console --sandbox", "o": "Loading development environment in sandbox (Rails 8.1.0)\nAny modifications you make will be rolled back on exit"},
+  {"p": "myapp(dev)*>", "c": "User.find_by(username: \"alice\").soft_delete!", "o": "=> true"},
+  {"p": "myapp(dev)*>", "c": "exit", "o": "  TRANSACTION (0.3ms)  ROLLBACK", "n": "<code>--sandbox</code> ครอบทั้ง session ด้วย transaction แล้ว rollback ให้ตอนออก ใช้ทุกครั้งเวลาลองแตะข้อมูลจริง บน production ถ้าไม่ใช้โหมดนี้ก็ไม่ควรเปิด console เลย"}
+]</script></div>
+
+<h2 class="h-how">rails generate model</h2>
+<p>สร้าง model, migration, test และ fixture ให้ครบในคำสั่งเดียว รูปแบบฟิลด์คือ <code>name:type:modifier</code></p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails g model Department name:text:index deleted_at:datetime:index", "o": "      invoke  active_record\n      create    db/migrate/20261115090000_create_departments.rb\n      create    app/models/department.rb\n      invoke    test_unit\n      create      test/models/department_test.rb\n      create      test/fixtures/departments.yml", "n": "ได้ 4 ไฟล์ ยังไม่มีอะไรแตะฐานข้อมูล migration จะรันก็ต่อเมื่อคุณรัน <code>bin/rails db:migrate</code>"},
+  {"c": "cat db/migrate/20261115090000_create_departments.rb", "o": "class CreateDepartments < ActiveRecord::Migration[8.1]\n  def change\n    create_table :departments, id: :uuid do |t|\n      t.text :name\n      t.datetime :deleted_at\n\n      t.timestamps\n    end\n    add_index :departments, :name\n    add_index :departments, :deleted_at\n  end\nend", "n": "<code>id: :uuid</code> มาจาก generator initializer ถ้าคุณตั้งค่าใช้ UUID ไว้ (ดู <a href=\"r014-boot-conventions.html\">ข้อตกลงที่ตั้งไว้ตอนบูต</a>) ไม่อย่างนั้น Rails จะใช้ integer แบบ auto-increment"},
+  {"c": "bin/rails g model Role client_application:references name:text description:text status:text:index", "o": "      invoke  active_record\n      create    db/migrate/20261115090100_create_roles.rb\n      create    app/models/role.rb\n      invoke    test_unit\n      create      test/models/role_test.rb\n      create      test/fixtures/roles.yml", "n": "<code>references</code> จะเพิ่ม <code>client_application_id</code> (พร้อม index และ foreign key) และใส่ <code>belongs_to :client_application</code> ใน model ให้ด้วย"}
+]</script></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>ชนิดข้อมูล</th><th>ใช้สำหรับ</th></tr></thead>
+  <tbody>
+    <tr><td><code>text</code></td><td>ชื่อ, คำอธิบาย บน Postgres ชนิด <code>text</code> ไม่จำกัดความยาวและเร็วเท่ากับ <code>string</code></td></tr>
+    <tr><td><code>boolean</code></td><td>flag ต่างๆ ควรมีค่า default เสมอ: เช่น <code>is_admin:boolean</code> แล้วแก้ migration เพิ่ม <code>default: false</code></td></tr>
+    <tr><td><code>integer / decimal</code></td><td>จำนวนนับ / เงิน (<code>price:decimal{12,2}</code>)</td></tr>
+    <tr><td><code>datetime / date</code></td><td>timestamp เช่น <code>deleted_at</code>, <code>locked_at</code></td></tr>
+    <tr><td><code>jsonb</code></td><td>payload ดิบจากระบบภายนอกที่อยากเก็บไว้ตามเดิม (PostgreSQL)</td></tr>
+    <tr><td><code>references</code></td><td>foreign key: เช่น <code>user:references</code></td></tr>
+    <tr><td><code>:index / :uniq</code></td><td>modifier สำหรับเพิ่ม index หรือ unique index</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">rails generate migration</h2>
+<p>ใช้แก้ตารางที่มีอยู่แล้ว Rails จะอ่านชื่อ migration: รูปแบบ <code>AddXToY</code> และ <code>RemoveXFromY</code> จะช่วยเติมเนื้อหาใน migration ให้อัตโนมัติ</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails g migration AddWebhookUrlToClientApplications webhook_url:text", "o": "      invoke  active_record\n      create    db/migrate/20261115091500_add_webhook_url_to_client_applications.rb"},
+  {"c": "cat db/migrate/20261115091500_add_webhook_url_to_client_applications.rb", "o": "class AddWebhookUrlToClientApplications < ActiveRecord::Migration[8.1]\n  def change\n    add_column :client_applications, :webhook_url, :text\n  end\nend", "n": "แก้ไฟล์ก่อนรัน migrate ได้เลย เช่น เพิ่ม <code>default: \"\"</code> ดูกฎทั้งหมดใน <a href=\"r044-changing-schema.html\">การเปลี่ยนโครงสร้างภายหลัง</a>"}
+]</script></div>
+
+<h2 class="h-style">rails generate controller</h2>
+<p>สร้างไฟล์ controller และไฟล์ test ให้ ใส่ <code>--skip-routes</code> ถ้าคุณอยากเขียน route เอง</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails g controller api/v1/admin/departments index show --skip-routes", "o": "      create  app/controllers/api/v1/admin/departments_controller.rb\n      invoke  test_unit\n      create    test/controllers/api/v1/admin/departments_controller_test.rb"},
+  {"c": "head -3 app/controllers/api/v1/admin/departments_controller.rb", "o": "class Api::V1::Admin::DepartmentsController < ApplicationController\n  def index\n  end", "n": "<b>เช็ก parent class ทันที</b> ใน API ที่มีลำดับชั้น การสืบทอด <code>ApplicationController</code> โดยตรงแทนที่จะเป็น base controller ของ namespace (เช่น <code>Api::V1::Admin::AppController</code>) จะทำให้ข้ามการตรวจ auth และสิทธิ์ไปเลย"}
+]</script></div>
+
+<h2 class="h-how">rails destroy</h2>
+<p>ยกเลิกสิ่งที่ generator สร้างไว้: ลบไฟล์ที่สร้างขึ้นมาทั้งหมดให้พอดี ควรรัน<em>ก่อน</em> migrate เสมอ หรือถ้า migrate ไปแล้วให้ rollback ก่อนด้วย <code>bin/rails db:rollback</code> (<a href="r045-migrate-rollback.html">Migrate, rollback และ reset</a>)</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"c": "bin/rails destroy model Department", "o": "      invoke  active_record\n      remove    db/migrate/20261115090000_create_departments.rb\n      remove    app/models/department.rb\n      invoke    test_unit\n      remove      test/models/department_test.rb\n      remove      test/fixtures/departments.yml", "n": "ตัวย่อ: <code>bin/rails d model Department</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>คุณอยากลองลบ record จริงบางตัวใน console เพื่อดูว่าจะเกิดอะไรขึ้น โดยไม่เก็บการเปลี่ยนแปลงไว้ ต้องรันคำสั่งไหน?</p>
+  <div class="opts">
+    <button type="button">bin/rails c</button>
+    <button type="button">bin/rails c --sandbox</button>
+    <button type="button">bin/rails s</button>
+    <button type="button">bin/rails db:rollback</button>
+  </div>
+  <p class="explain"><code>--sandbox</code> ครอบทั้ง session ของ console ด้วย database transaction และ rollback ให้ตอนคุณออก</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>คุณเพิ่งรัน <code>bin/rails g model Invoice total:decimal</code> แล้วเพิ่งรู้ตัวว่าสะกดชื่อ model ผิด โดยยัง<b>ไม่ได้</b>รัน <code>db:migrate</code> วิธีที่สะอาดที่สุดในการยกเลิกคืออะไร?</p>
+  <div class="opts">
+    <button type="button">ลบแค่ไฟล์ <code>app/models/invoice.rb</code></button>
+    <button type="button">รัน <code>bin/rails db:reset</code></button>
+    <button type="button">รัน <code>bin/rails destroy model Invoice</code></button>
+    <button type="button">generate model ตัวที่สองด้วยชื่อที่ถูกแล้วปล่อยไว้ทั้งคู่</button>
+  </div>
+  <p class="explain"><code>bin/rails destroy model Invoice</code> จะลบไฟล์ทั้ง 4 ไฟล์ที่ generator สร้างไว้ให้สะอาดหมดจด: model, migration, test และ fixture</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r032-commands-daily"> ทำเครื่องหมายว่าอ่านบท r032 แล้ว</label><div class="pager"><a href="r031-modern-ruby.html">◀ r031 Ruby ยุคใหม่ที่จะเจอใน Rails 8</a><a href="r033-commands-more.html">r033 คำสั่ง Rails เพิ่มเติม ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

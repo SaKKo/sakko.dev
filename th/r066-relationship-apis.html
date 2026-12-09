@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API สำหรับ record ที่เกี่ยวข้องกัน · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ model เชื่อมต่อกันแล้ว เราสามารถเปิด API ให้จัดการ record ที่เกี่ยวข้องผ่าน HTTP ได้: ใช้ nested route เพื่อสร้างลูกใต้แม่ ส่ง JSON…">
+<meta name="keywords" content="nested, resources, include, as_json, only, except, relationship, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r066-relationship-apis.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r066-relationship-apis.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r066-relationship-apis.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r066-relationship-apis.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="API สำหรับ record ที่เกี่ยวข้องกัน · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ model เชื่อมต่อกันแล้ว เราสามารถเปิด API ให้จัดการ record ที่เกี่ยวข้องผ่าน HTTP ได้: ใช้ nested route เพื่อสร้างลูกใต้แม่ ส่ง JSON…">
+<meta property="og:url" content="https://www.sakko.dev/th/r066-relationship-apis.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API สำหรับ record ที่เกี่ยวข้องกัน · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API สำหรับ record ที่เกี่ยวข้องกัน · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ model เชื่อมต่อกันแล้ว เราสามารถเปิด API ให้จัดการ record ที่เกี่ยวข้องผ่าน HTTP ได้: ใช้ nested route เพื่อสร้างลูกใต้แม่ ส่ง JSON…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API สำหรับ record ที่เกี่ยวข้องกัน","name":"API สำหรับ record ที่เกี่ยวข้องกัน · Rails Guide | SaKKo","description":"เมื่อ model เชื่อมต่อกันแล้ว เราสามารถเปิด API ให้จัดการ record ที่เกี่ยวข้องผ่าน HTTP ได้: ใช้ nested route เพื่อสร้างลูกใต้แม่ ส่ง JSON…","url":"https://www.sakko.dev/th/r066-relationship-apis.html","mainEntityOfPage":"https://www.sakko.dev/th/r066-relationship-apis.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API สำหรับ record ที่เกี่ยวข้องกัน","item":"https://www.sakko.dev/th/r066-relationship-apis.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r066-relationship-apis">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r066-relationship-apis/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r066-relationship-apis.html" data-setlang="en">EN</a><a href="r066-relationship-apis.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 7 · ความสัมพันธ์ของ Model:</span>
+<a href="r064-relationship-project.html" title="โปรเจกต์ 3: หนังสือและผู้เขียน">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to และ has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" aria-current="page" title="API สำหรับ record ที่เกี่ยวข้องกัน">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one และ has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Association ที่เราใช้จริงบน production">r068·associations-practice</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r066-relationship-apis</b></p>
+<h1>API สำหรับ record ที่เกี่ยวข้องกัน</h1>
+<p class="lede">เมื่อ model เชื่อมต่อกันแล้ว เราสามารถเปิด API ให้จัดการ record ที่เกี่ยวข้องผ่าน HTTP ได้: ใช้ nested route เพื่อสร้างลูกใต้แม่ ส่ง JSON ที่มีข้อมูลที่เกี่ยวข้อง และหลีกเลี่ยงกับดัก N+1 query</p>
+<div class="tldr">ซ้อน route การสร้างลูกไว้ใต้แม่ (<code>POST /authors/:author_id/books</code>), สร้างลูกผ่าน association (<code>@author.books.new</code>) และทำ eager-load ด้วย <code>includes</code> เสมอเมื่อต้อง render record ที่ซ้อนกัน</div>
+
+<h2 class="h-how">Nested route: /authors/:author_id/books</h2>
+<p>เมื่อหนังสือเป็นของผู้เขียน การดึงรายการหรือสร้างหนังสือของผู้เขียนคนนั้นจะอ่านเป็นธรรมชาติมากเมื่อใช้ nested route (ดู <a href="r062-member-routes.html">member, collection และ nested route</a>) โดยเลือกเปิดเฉพาะ action ที่ใช้จริงด้วย <code>only:</code></p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  resources :authors do
+    resources :books, only: [:index, :create]
+  end
+
+  resources :books, only: [:show, :update, :destroy]
+end</pre></div>
+<p>แบบนี้จะได้ <code>GET /authors/:author_id/books</code> และ <code>POST /authors/:author_id/books</code> ขณะที่ route สำหรับจัดการหนังสือเล่มเดี่ยวยังเรียบง่ายไม่ซ้อนลึก (<code>GET /books/:id</code>)</p>
+
+<h2 class="h-how">สร้างลูกผ่านตัวแม่</h2>
+<p>ใน <code>BooksController</code> ให้โหลดผู้เขียนที่เป็นแม่จาก <code>params[:author_id]</code> แล้วสร้างหนังสือผ่าน <code>@author.books</code> วิธีนี้ทำให้ client ไม่ต้องส่ง <code>author_id</code> มาใน JSON body — และไม่สามารถปลอม ID ของผู้เขียนคนอื่นได้ด้วย</p>
+<div class="code" data-label="ruby · app/controllers/books_controller.rb"><pre>class BooksController &lt; ApplicationController
+  before_action :set_author, only: [:index, :create]
+
+  def index
+    render json: @author.books
+  end
+
+  def create
+    book = @author.books.new(book_params)
+
+    if book.save
+      render json: book, status: :created
+    else
+      render json: { errors: book.errors }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_author
+    @author = Author.find(params[:author_id])
+  end
+
+  def book_params
+    params.expect(book: [:title, :pages])
+  end
+end</pre></div>
+<div class="note">Rails 8 เพิ่ม <code>params.expect(book: [:title, :pages])</code> มาแทน <code>params.require(:book).permit(:title, :pages)</code> แบบเข้มงวดขึ้น และเปลี่ยนชื่อ <code>:unprocessable_entity</code> เป็น <code>:unprocessable_content</code> (ทั้งสองแบบยังใช้งานได้)</div>
+
+<h2 class="h-how">แนบ record ที่เกี่ยวข้องใน JSON</h2>
+<p>วิธีที่เร็วที่สุดในการแนบ association ไปใน response คือใช้ option <code>include:</code> บน <code>render json:</code>:</p>
+<div class="code" data-label="ruby · app/controllers/authors_controller.rb"><pre>def show
+  author = Author.includes(:books).find(params[:id])
+  render json: author, include: :books
+end</pre></div>
+<p>คุณยังสามารถส่ง <code>only:</code> หรือ <code>except:</code> เพื่อตัดฟิลด์ที่ไม่ต้องการออก หรือ — แบบที่ในหนังสือและในระบบ production ของเราทำ — นิยาม method เฉพาะบน model อย่าง <code>as_detail_json</code> เพื่อให้ทุก endpoint คุมรูปแบบ JSON ได้เป๊ะ (อ่านต่อใน <a href="r082-json-shapes.html">รูปแบบ JSON และ serializer</a>):</p>
+<div class="code" data-label="ruby · app/models/author.rb"><pre>def as_detail_json
+  {
+    id:,
+    name:,
+    bio:,
+    books: books.map { |b| { id: b.id, title: b.title, pages: b.pages } }
+  }
+end</pre></div>
+
+<h2 class="h-danger">ระวังปัญหา N+1 query</h2>
+<p>เมื่อไหร่ก็ตามที่ API render รายการของแม่<i>พร้อมกับ</i>ลูก — เช่น <code>GET /authors</code> ที่แนบหนังสือของผู้เขียนแต่ละคนไปด้วย — ActiveRecord จะยิง 1 query เพื่อดึงผู้เขียนทั้งหมด แล้วตามด้วย <b>N query เพิ่มเติม</b> (คนละ 1 query) เพื่อโหลดหนังสือของแต่ละคน</p>
+<div class="term" data-title="Rails server log — ก่อนและหลังใช้ includes(:books)" data-prompt="log"><script type="application/json">[
+ {"c": "# BAD: Author.all -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 1\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 2\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 3", "n": "1 query สำหรับผู้เขียน + N query สำหรับหนังสือ ถ้ามีผู้เขียน 50 คน ก็ยิงไปกลับฐานข้อมูลถึง 51 รอบ"},
+ {"c": "# GOOD: Author.includes(:books) -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.6ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" IN (1, 2, 3)", "n": "<code>includes(:books)</code> ดึงหนังสือทั้งหมดรวดเดียวด้วย <code>IN (...)</code> — รวมแล้วแค่ 2 query เสมอ"}
+]</script></div>
+<p>เราจะเจาะลึกเรื่อง <code>includes</code>, <code>preload</code>, <code>eager_load</code> และการจับ N+1 อัตโนมัติในบท <a href="r078-joins-includes.html">Joins, includes และปัญหา N+1</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไม <code>@author.books.new(book_params)</code> จึงดีกว่า <code>Book.new(book_params)</code> ใน <code>POST /authors/:author_id/books</code>?</p>
+  <div class="opts">
+    <button type="button">มันข้าม validation ทำให้บันทึกเร็วขึ้น</button>
+    <button type="button">มันกำหนด <code>author_id</code> จาก <code>@author</code> ใน URL ทำให้ client ปลอม ID ของผู้เขียนคนอื่นไม่ได้</button>
+    <button type="button">มัน render ข้อมูลผู้เขียนลงใน JSON response ให้อัตโนมัติ</button>
+    <button type="button"><code>Book.new</code> ใช้กับ nested route ไม่ได้</button>
+  </div>
+  <p class="explain">การสร้างผ่าน <code>@author.books</code> จะผูกหนังสือเล่มใหม่เข้ากับแม่ที่โหลดมา และไม่ต้องเปิดรับ <code>author_id</code> ใน permitted params</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>endpoint <code>GET /authors</code> คืนค่าผู้เขียน 30 คนพร้อมหนังสือของแต่ละคน ถ้าไม่ใส่ <code>includes(:books)</code> จะรัน SQL กี่ query?</p>
+  <div class="opts">
+    <button type="button">1</button>
+    <button type="button">2</button>
+    <button type="button">31 (1 สำหรับผู้เขียน + 30 สำหรับหนังสือ)</button>
+    <button type="button">60</button>
+  </div>
+  <p class="explain">นี่คือปัญหา N+1 สุดคลาสสิก: 1 query สำหรับผู้เขียน 30 คน บวกอีกคนละ 1 query สำหรับหนังสือของเขา การเพิ่ม <code>Author.includes(:books)</code> จะลดเหลือแค่ 2 query</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r066-relationship-apis"> ทำเครื่องหมายว่าอ่านบท r066 แล้ว</label><div class="pager"><a href="r065-defining-relationships.html">◀ r065 belongs_to และ has_many</a><a href="r067-has-many-through.html">r067 has_one และ has_many :through ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API endpoint แบบ static ตัวแรกของคุณ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="API endpoint ก็คือ URL ที่ตอบกลับเป็นข้อมูล ในบทนี้คุณจะสร้างตัวที่เล็กที่สุดเท่าที่จะเป็นไปได้: GET /static/home ที่คืนค่า JSON แบบคงที่…">
+<meta name="keywords" content="route, controller, action, render, json, get, root, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r034-static-endpoint.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r034-static-endpoint.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r034-static-endpoint.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r034-static-endpoint.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="API endpoint แบบ static ตัวแรกของคุณ · Rails Guide | SaKKo">
+<meta property="og:description" content="API endpoint ก็คือ URL ที่ตอบกลับเป็นข้อมูล ในบทนี้คุณจะสร้างตัวที่เล็กที่สุดเท่าที่จะเป็นไปได้: GET /static/home ที่คืนค่า JSON แบบคงที่…">
+<meta property="og:url" content="https://www.sakko.dev/th/r034-static-endpoint.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API endpoint แบบ static ตัวแรกของคุณ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API endpoint แบบ static ตัวแรกของคุณ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="API endpoint ก็คือ URL ที่ตอบกลับเป็นข้อมูล ในบทนี้คุณจะสร้างตัวที่เล็กที่สุดเท่าที่จะเป็นไปได้: GET /static/home ที่คืนค่า JSON แบบคงที่…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API endpoint แบบ static ตัวแรกของคุณ","name":"API endpoint แบบ static ตัวแรกของคุณ · Rails Guide | SaKKo","description":"API endpoint ก็คือ URL ที่ตอบกลับเป็นข้อมูล ในบทนี้คุณจะสร้างตัวที่เล็กที่สุดเท่าที่จะเป็นไปได้: GET /static/home ที่คืนค่า JSON แบบคงที่…","url":"https://www.sakko.dev/th/r034-static-endpoint.html","mainEntityOfPage":"https://www.sakko.dev/th/r034-static-endpoint.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API endpoint แบบ static ตัวแรกของคุณ","item":"https://www.sakko.dev/th/r034-static-endpoint.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r034-static-endpoint">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r034-static-endpoint/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r034-static-endpoint.html" data-setlang="en">EN</a><a href="r034-static-endpoint.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 4 · คำสั่งและ Endpoint แรก:</span>
+<a href="r032-commands-daily.html" title="คำสั่ง Rails ที่ใช้ทุกวัน">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม">r033·commands-more</a>
+<a href="r034-static-endpoint.html" aria-current="page" title="API endpoint แบบ static ตัวแรกของคุณ">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง">r035·routes-basics</a>
+<a href="r036-curl.html" title="การเรียก API ด้วย curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS และ Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH และ DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params และ Strong Parameters">r039·params</a>
+<a href="r040-render-json.html" title="การ Render JSON และ Status Code">r040·render-json</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r034-static-endpoint</b></p>
+<h1>API endpoint แบบ static ตัวแรกของคุณ</h1>
+<p class="lede">API endpoint ก็คือ URL ที่ตอบกลับเป็นข้อมูล ในบทนี้คุณจะสร้างตัวที่เล็กที่สุดเท่าที่จะเป็นไปได้: <code>GET /static/home</code> ที่คืนค่า JSON แบบคงที่ คุณจะได้เห็นเส้นทางทั้งหมดของ request ตั้งแต่ route ไป controller แล้วจบที่ action</p>
+<div class="tldr">route เขียนว่า <code>get 'static/home', to: 'static#home'</code> แปลว่า "เมื่อมี <code>GET /static/home</code> เข้ามา ให้รันเมธอด <code>home</code> ของ <code>StaticController</code>" แล้ว action ก็จบด้วย <code>render json: {...}</code></div>
+
+<h2 class="h-how">static API คืออะไร?</h2>
+<p><b>static API</b> คือ API ที่ตอบกลับเหมือนเดิมทุกครั้ง ไม่ได้อ่านหรือแก้ไขฐานข้อมูล เหมาะมากสำหรับการลองทำครั้งแรก เพราะมีแค่ routing กับ controller เท่านั้น ไม่มีอย่างอื่นมาทำให้สับสน</p>
+<p>เราจะใช้แอป <code>project1</code> จาก<a href="r005-new-project.html">บทสร้างโปรเจกต์ใหม่</a> เป้าหมายของเราคือ URL <code>/static/home</code> บน <code>localhost:3000</code></p>
+
+<h2 class="h-how">Route แล้วไป controller#action</h2>
+<p>เมื่อ client ส่ง <code>GET http://localhost:3000/static/home</code> เข้ามา Rails จะทำ 3 อย่างนี้:</p>
+<div class="anim" data-actors="Client|config/routes.rb|StaticController" data-title="GET /static/home"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "GET /static/home", "c": "client ส่ง HTTP verb <code>GET</code> และ path <code>/static/home</code> เข้ามา"},
+ {"n": 1, "l": "static#home", "c": "router หาบรรทัดที่ตรงกันใน <code>config/routes.rb</code> แล้วเจอ <code>get 'static/home', to: 'static#home'</code>"},
+ {"f": 1, "t": 2, "l": "run home action", "c": "<code>static#home</code> เขียนในรูป <code>controller#action</code> หมายถึง class <code>StaticController</code> (ใน <code>app/controllers/static_controller.rb</code>) เมธอด <code>home</code>"},
+ {"f": 2, "t": 0, "l": "200 {\"message\": ...}", "k": "k", "c": "action สั่ง render JSON แล้ว Rails ส่งกลับเป็น response"}
+]</script></div>
+<p>ส่วนหน้าเครื่องหมาย <code>#</code> คือชื่อ controller แบบ<b>ไม่มี</b>คำว่า <code>Controller</code> ในรูป snake_case ดังนั้น <code>static</code> จะกลายเป็น <code>StaticController</code> ส่วนหลัง <code>#</code> คือชื่อเมธอด อ่านเส้นทาง request แบบละเอียดเพิ่มเติมได้ใน<a href="r012-request-lifecycle.html">บทวงจรชีวิตของ request</a></p>
+
+<h2 class="h-how">ขั้นที่ 1: เพิ่ม route</h2>
+<p>เปิดไฟล์ <code>config/routes.rb</code> แอป Rails 8 ใหม่จะมี route สำหรับ health check อยู่แล้ว ให้เพิ่มเข้าไปอีก 1 บรรทัดด้านล่าง:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+
+  get "static/home", to: "static#home"
+end</pre></div>
+<div class="note">ในหนังสือ (Rails 6.1) จะเห็น <code>root to: "application#health"</code> ในไฟล์นี้ แต่ Rails 8 สร้าง route <code>get "up"</code> มาให้แทน และใช้ double quote ซึ่งใน Ruby จะใช้ single หรือ double quote ก็ได้เหมือนกัน เราจะเจาะลึกเรื่อง route ในบท <a href="r035-routes-basics.html">Route แมปไปหา controller ยังไง</a></div>
+<p>ทริกการตั้งชื่อ: ตั้งชื่อ controller และ action ให้สื่อถึง path เช่น path <code>static/home</code> แมปไปที่ <code>static#home</code> คนอ่านโค้ดจะเดาได้ทันทีว่าโค้ดอยู่ตรงไหน</p>
+
+<h2 class="h-how">ขั้นที่ 2: รัน server แล้วลองดู error</h2>
+<p>สตาร์ท server แล้วลองเรียก URL <em>ก่อน</em>ที่จะเขียน controller ใดๆ error ที่เกิดขึ้นจะช่วยให้คุณเข้าใจวิธีคิดของ Rails</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Listening on http://127.0.0.1:3000\n* Listening on http://[::1]:3000\nUse Ctrl-C to stop", "n": "<code>rails s</code> คือตัวย่อ เปิดเทอร์มินัลนี้ทิ้งไว้แล้วใช้แท็บที่สองรันคำสั่งถัดไป"},
+ {"p": "~/project1 %", "c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 500 Internal Server Error\ncontent-type: text/html; charset=utf-8\n\n... uninitialized constant StaticController ...", "n": "route จับคู่ได้แล้ว แต่ Rails หา class <code>StaticController</code> ไม่เจอ เพราะเรายังไม่ได้สร้าง (ในโหมด development ถ้าเปิดในเบราว์เซอร์ก็จะเห็นหน้า error เช่นกัน)"}
+]</script></div>
+<p>route มีแล้ว แต่ยังไม่มี controller นี่คือความหมายของหน้าจอ "Routing Error: uninitialized constant StaticController" ในหนังสือ มาแก้กันในขั้นถัดไป</p>
+
+<h2 class="h-how">ขั้นที่ 3: สร้าง controller</h2>
+<p>controller คือ class Ruby ที่รวม action ต่างๆ ไว้ด้วยกัน สร้างไฟล์ <code>app/controllers/static_controller.rb</code> ชื่อ class ต้องตรงกับชื่อไฟล์: <code>StaticController</code> อยู่ใน <code>static_controller.rb</code></p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+end</pre></div>
+<p>ลองเรียก URL เดิมอีกครั้ง คราวนี้ error เปลี่ยนไป: Rails จะบอกว่า <b>"The action 'home' could not be found for StaticController"</b> (คือ error <code>AbstractController::ActionNotFound</code> ซึ่ง client จริงจะได้ 404) class มีแล้ว แต่ยังไม่มีเมธอดชื่อ <code>home</code></p>
+<div class="note">คุณจะให้ Rails สร้างไฟล์ให้ก็ได้ด้วย <code>bin/rails generate controller static home --skip-routes</code> ซึ่งจะสร้าง controller (พร้อม action <code>home</code> เปล่าๆ), ไฟล์ test และ helper เราใส่ <code>--skip-routes</code> เพราะเขียน route เองไปแล้ว ดูวิธีใช้ generator แบบเต็มในบท <a href="r053-generate-controller.html">การ generate controller</a> การพิมพ์ไฟล์เองครั้งแรกจะทำให้เห็นว่ามันไม่ได้มีเวทมนตร์อะไร</div>
+
+<h2 class="h-how">ขั้นที่ 4: เขียน action</h2>
+<p><b>action</b> คือ public method ใน controller ที่มีหน้าที่สร้าง response สำหรับ API เราใช้ <code>render json:</code> แล้วส่ง Ruby hash เข้าไป Rails จะแปลงเป็น JSON ให้เอง</p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+  def home
+    render json: { message: "Hello from project1", version: 1 }
+  end
+end</pre></div>
+<p>ไม่ต้องรีสตาร์ท server ในโหมด development Rails จะ reload โค้ดที่แก้ให้ใน request ถัดไป ลองเรียกอีกครั้ง:</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\nx-request-id: 4f1c0e5a-6a07-4b8e-9c61-3c2f0d1b7a11\n\n{\"message\":\"Hello from project1\",\"version\":1}", "n": "ได้ status <code>200 OK</code> และ <code>content-type: application/json</code> Rails แปลง hash เป็น JSON ให้เรียบร้อย"},
+ {"c": "bin/rails routes -g static", "o": "     Prefix Verb URI Pattern            Controller#Action\n static_home GET  /static/home(.:format) static#home", "n": "<code>rails routes -g</code> ใช้ค้นหาในรายการ route สะดวกมากสำหรับเช็กว่า Rails มองเห็น route ของเราแล้ว"}
+]</script></div>
+<p>ข้อความ JSON นี้คือสิ่งที่ client จะเอาไป parse คุณเปิด URL นี้ในเบราว์เซอร์ก็ได้ จะเห็น JSON เดียวกัน แต่ verb อื่นๆ (<code>POST</code>, <code>PUT</code>, ...) ลองผ่านช่อง address bar ของเบราว์เซอร์ไม่ได้ เราจึงใช้ <code>curl</code> ดูเพิ่มเติมในบท <a href="r036-curl.html">การเรียก API ด้วย curl</a> และดูรายละเอียดการ render ในบท <a href="r040-render-json.html">render json</a></p>
+
+<h2 class="h-danger">ข้อผิดพลาดที่พบบ่อย</h2>
+<div class="tablewrap"><table><thead><tr><th>อาการ</th><th>สาเหตุ</th><th>วิธีแก้</th></tr></thead><tbody>
+<tr><td><code>No route matches [GET] "/static/home"</code></td><td>พิมพ์ผิดใน <code>routes.rb</code> หรือใช้ verb ผิด</td><td>เช็ก path และรัน <code>bin/rails routes -g static</code></td></tr>
+<tr><td><code>uninitialized constant StaticController</code></td><td>ยังไม่มีไฟล์ controller หรือชื่อ class ไม่ตรงกับชื่อไฟล์</td><td>สร้าง <code>app/controllers/static_controller.rb</code></td></tr>
+<tr><td><code>The action 'home' could not be found</code></td><td>ไม่มีเมธอดชื่อ <code>home</code> หรือประกาศเป็น <code>private</code></td><td>เพิ่ม public method <code>def home</code></td></tr>
+<tr><td>ได้ response เก่าหลังแก้โค้ด</td><td>แก้ไฟล์ที่อยู่นอก <code>app/</code> หรือ <code>config/routes.rb</code> (เช่น <code>config/application.rb</code>)</td><td>รีสตาร์ท server</td></tr>
+</tbody></table></div>
+<div class="warn">static endpoint เปิดเป็นสาธารณะ: ใครที่เข้าถึง server ได้ก็เรียกได้หมด ห้ามใส่ secret (คีย์, address ภายใน) ลงใน JSON แม้จะเป็นแค่ endpoint "สำหรับเทสต์" ดู<a href="02-sql-injection.html">track ความปลอดภัย</a> เพื่อเข้าใจว่าทำไม input และ output สาธารณะต้องระวัง</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>to: "static#home"</code> หมายความว่าอะไร?</p><div class="opts"><button type="button">รันไฟล์ <code>home.rb</code> ในโฟลเดอร์ <code>static</code></button><button type="button">เรียกเมธอด <code>home</code> ของ <code>StaticController</code></button><button type="button">redirect ผู้ใช้ไปที่หน้า <code>/static</code></button></div><p class="explain">ข้อความหน้า <code>#</code> คือชื่อ controller (snake_case ไม่มีคำว่า "Controller") และข้อความหลัง <code>#</code> คือชื่อเมธอด action</p></div>
+<div class="quiz" data-a="2"><p>คุณเพิ่ม route แล้วแต่ยังไม่ได้สร้าง controller เมื่อเรียก URL จะได้ error อะไร?</p><div class="opts"><button type="button">The action 'home' could not be found</button><button type="button">404 Not Found เพราะไม่มี route</button><button type="button"><code>uninitialized constant StaticController</code></button><button type="button">ไม่มี error แต่คืน JSON ว่างกลับมา</button></div><p class="explain">route จับคู่ได้แล้ว Rails จึงพยายามโหลด <code>StaticController</code> แต่ยังไม่มี class นี้ Ruby จึงแจ้ง uninitialized constant ส่วน "Action not found" จะเกิดทีหลังเมื่อมี class แล้วแต่ยังไม่มีเมธอด <code>home</code></p></div>
+<div class="quiz" data-a="0"><p>บรรทัดไหนที่ทำให้ action ตอบกลับเป็น JSON?</p><div class="opts"><button type="button"><code>render json: { message: "hi" }</code></button><button type="button"><code>return { message: "hi" }</code></button><button type="button"><code>puts({ message: "hi" })</code></button></div><p class="explain"><code>render json:</code> จะแปลง hash เป็น JSON และตั้งค่า content type ให้ ส่วน <code>return</code> หรือ <code>puts</code> เฉยๆ ไม่ได้สร้าง HTTP response body</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r034-static-endpoint"> ทำเครื่องหมายว่าอ่านบท r034 แล้ว</label><div class="pager"><a href="r033-commands-more.html">◀ r033 คำสั่ง Rails เพิ่มเติม</a><a href="r035-routes-basics.html">r035 Route แมปไปหา controller ยังไง ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

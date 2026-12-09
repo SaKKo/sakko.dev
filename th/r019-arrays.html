@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Array · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Array คือรายการของข้อมูลที่มีลำดับ — เช่น record จาก API, tag, ข้อความ error หรือชื่อหนังสือ Array ของ Ruby เริ่มนับ index ที่ 0 ขยายขนาดได้อัตโนมัติ และมี…">
+<meta name="keywords" content="array, push, pop, shift, unshift, first, last, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r019-arrays.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r019-arrays.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r019-arrays.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r019-arrays.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Array · Rails Guide | SaKKo">
+<meta property="og:description" content="Array คือรายการของข้อมูลที่มีลำดับ — เช่น record จาก API, tag, ข้อความ error หรือชื่อหนังสือ Array ของ Ruby เริ่มนับ index ที่ 0 ขยายขนาดได้อัตโนมัติ และมี…">
+<meta property="og:url" content="https://www.sakko.dev/th/r019-arrays.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Array · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Array · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Array คือรายการของข้อมูลที่มีลำดับ — เช่น record จาก API, tag, ข้อความ error หรือชื่อหนังสือ Array ของ Ruby เริ่มนับ index ที่ 0 ขยายขนาดได้อัตโนมัติ และมี…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Array","name":"Array · Rails Guide | SaKKo","description":"Array คือรายการของข้อมูลที่มีลำดับ — เช่น record จาก API, tag, ข้อความ error หรือชื่อหนังสือ Array ของ Ruby เริ่มนับ index ที่ 0 ขยายขนาดได้อัตโนมัติ และมี…","url":"https://www.sakko.dev/th/r019-arrays.html","mainEntityOfPage":"https://www.sakko.dev/th/r019-arrays.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Array","item":"https://www.sakko.dev/th/r019-arrays.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r019-arrays">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r019-arrays/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r019-arrays.html" data-setlang="en">EN</a><a href="r019-arrays.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" aria-current="page" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r019-arrays</b></p>
+<h1>Array</h1>
+<p class="lede"><code>Array</code> คือรายการของข้อมูลที่มีลำดับ — เช่น record จาก API, tag, ข้อความ error หรือชื่อหนังสือ Array ของ Ruby เริ่มนับ index ที่ 0 ขยายขนาดได้อัตโนมัติ และมี helper method ที่ใช้งานง่ายเพียบ</p>
+<div class="tldr">สร้าง array ด้วย <code>[...]</code> หรือ <code>%w[...]</code> สำหรับรายการคำ อ้างอิงจากด้านหน้า (<code>a[0]</code>) หรือด้านหลัง (<code>a[-1]</code>) เพิ่มท้ายด้วย <code>&lt;&lt;</code> และจัดการข้อมูลด้วย <code>sort</code>, <code>uniq</code>, <code>compact</code>, <code>flatten</code> และ <code>join</code></div>
+
+<h2 class="h-how">การสร้างและการอ้างอิง index ของ Array</h2>
+<p>ครอบค่าต่างๆ ด้วยวงเล็บเหลี่ยม <code>[]</code> ถ้าเป็น array ของ string ธรรมดาที่ไม่มีช่องว่าง <code>%w[...]</code> ช่วยให้ไม่ต้องพิมพ์เครื่องหมายคำพูดและลูกน้ำให้เมื่อยมือ index เริ่มที่ <code>0</code> และ index ติดลบจะนับย้อนจากท้าย:</p>
+
+<div class="code" data-label="ruby · arrays.rb"><pre>books = ["ruby", "python", "javascript", "golang"]
+# Shorthand for the exact same array of strings:
+books = %w[ruby python javascript golang]
+
+books[0]          # =&gt; "ruby"
+books[-1]         # =&gt; "golang"  (last element)
+books[10]         # =&gt; nil       (out of bounds returns nil, not an error)
+
+books.first       # =&gt; "ruby"
+books.first(2)    # =&gt; ["ruby", "python"]
+books.last        # =&gt; "golang"
+books.size        # =&gt; 4  (length and count also work)
+
+# Slicing with ranges or [start, length]
+books[1..2]       # =&gt; ["python", "javascript"]
+books[1, 2]       # =&gt; ["python", "javascript"]</pre></div>
+
+<h2 class="h-how">การเพิ่ม ลบ และรวมสมาชิก</h2>
+<p>Array สามารถเพิ่มและลดขนาดได้ในตัว คุณต่อท้ายด้วย <code>&lt;&lt;</code> หรือ <code>push</code> ดึงตัวท้ายออกด้วย <code>pop</code> หรือจัดการด้านหน้าด้วย <code>unshift</code> และ <code>shift</code> นอกจากนี้ยังรวม array ด้วย <code>+</code> และหักสมาชิกออกด้วย <code>-</code> (ทั้งสองแบบคืน array ใหม่):</p>
+
+<div class="term" data-title="irb — Modifying and combining arrays" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "books = %w[ruby python javascript golang]", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\"]", "n": "เริ่มต้นด้วยชื่อหนังสือ 4 เล่ม"},
+ {"c": "books.push(\"java\")", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\", \"java\"]", "n": "<code>push</code> เพิ่มสมาชิกต่อท้าย"},
+ {"c": "books << \"c++\"", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\", \"java\", \"c++\"]", "n": "<code>&lt;&lt;</code> (shovel) เป็นวิธีมาตรฐานแบบ Ruby ในการเพิ่ม 1 รายการต่อท้าย"},
+ {"c": "books.pop", "o": "=> \"c++\"", "n": "<code>pop</code> ลบและคืนค่าสมาชิกตัวสุดท้าย"},
+ {"c": "books.unshift(\"rust\"); books.shift", "o": "=> \"rust\"", "n": "<code>unshift</code> เพิ่มที่ index 0 ส่วน <code>shift</code> ลบออกจาก index 0"},
+ {"c": "books.insert(1, \"elixir\"); books.delete(\"java\")", "o": "=> \"java\"", "n": "<code>insert(index, val)</code> แทรกตามตำแหน่ง ส่วน <code>delete(val)</code> ลบค่าที่ตรงกัน"},
+ {"c": "a1 = %w[ruby python] + %w[dart swift]", "o": "=> [\"ruby\", \"python\", \"dart\", \"swift\"]", "n": "<code>+</code> เชื่อมสอง array เข้าด้วยกันเป็น array ใหม่"},
+ {"c": "a1 - %w[python dart]", "o": "=> [\"ruby\", \"swift\"]", "n": "<code>-</code> คืน array ใหม่ที่ตัดสมาชิกที่ตรงกันออกแล้ว"}
+]</script></div>
+
+<h2 class="h-ref">Helper method ที่ใช้ทุกวัน</h2>
+<p>การทำความสะอาด array ใน Rails API ส่วนใหญ่จบในบรรทัดเดียว ทุก method ด้านล่างไม่แก้ไข array ต้นฉบับ (เติม <code>!</code> อย่าง <code>uniq!</code> ถ้าต้องการแก้ต้นฉบับตรงๆ):</p>
+
+<div class="code" data-label="ruby · helpers.rb"><pre>books = %w[ruby python javascript golang]
+books.include?("javascript")  # =&gt; true
+books.include?("java")        # =&gt; false
+
+[3, 1, 2].sort                # =&gt; [1, 2, 3]
+[1, 2, 2, 3, 1].uniq          # =&gt; [1, 2, 3]
+["a", nil, "b", nil].compact  # =&gt; ["a", "b"]       (removes nils)
+[[1, 2], [3, [4]]].flatten    # =&gt; [1, 2, 3, 4]     (flattens nested arrays)
+%w[ruby rails api].join(", ") # =&gt; "ruby, rails, api"</pre></div>
+
+<h2 class="h-how">Destructuring (การกำหนดค่าแบบคู่ขนาน)</h2>
+<p>คุณสามารถแกะค่าจาก array ลงตัวแปรตรงๆ ได้เลย และใช้ splat operator <code>*</code> เพื่อรวบส่วนที่เหลือทั้งหมด:</p>
+
+<div class="code" data-label="ruby · destructuring.rb"><pre>first_book, second_book = %w[ruby python javascript]
+# first_book  =&gt; "ruby"
+# second_book =&gt; "python"
+
+head, *tail = %w[ruby python javascript golang]
+# head =&gt; "ruby"
+# tail =&gt; ["python", "javascript", "golang"]</pre></div>
+
+<p>เมื่อต้องแปลงหรือกรองสมาชิกทุกตัวใน array คุณจะได้ใช้ <code>map</code> และ <code>select</code> (ดูใน <a href="r024-map-select.html">map, select และเพื่อนๆ</a>) บทถัดไป: คู่ key-value ใน <a href="r020-hashes.html">Hash</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="1"><p>กำหนด <code>books = %w[ruby python javascript golang]</code> คำสั่ง <code>books[-1]</code> จะคืนค่าอะไร?</p>
+<div class="opts">
+<button type="button"><code>"ruby"</code></button>
+<button type="button"><code>"golang"</code></button>
+<button type="button"><code>nil</code></button>
+<button type="button">เกิด <code>IndexError</code></button>
+</div>
+<p class="explain">index ติดลบจะนับย้อนจากท้าย array ดังนั้น <code>-1</code> จึงเป็นสมาชิกตัวสุดท้ายเสมอ (<code>"golang"</code>)</p></div>
+
+<div class="quiz" data-a="2"><p>method ใดที่ลบค่า <code>nil</code> ทั้งหมดออกจาก array โดยไม่แก้ไข array ต้นฉบับ?</p>
+<div class="opts">
+<button type="button"><code>uniq</code></button>
+<button type="button"><code>flatten</code></button>
+<button type="button"><code>compact</code></button>
+<button type="button"><code>shift</code></button>
+</div>
+<p class="explain"><code>compact</code> คืน array ใหม่ที่ลบสมาชิก <code>nil</code> ออกทั้งหมด ส่วน <code>uniq</code> ลบค่าซ้ำ และ <code>flatten</code> แผ่ array ที่ซ้อนกันให้แบนราบ</p></div>
+
+<div class="quiz" data-a="0"><p><code>head, *tail = [10, 20, 30, 40]</code> จะกำหนดค่าอะไรให้ <code>tail</code>?</p>
+<div class="opts">
+<button type="button"><code>[20, 30, 40]</code></button>
+<button type="button"><code>20</code></button>
+<button type="button"><code>40</code></button>
+</div>
+<p class="explain">splat operator <code>*</code> จะรวบสมาชิกที่เหลือทั้งหมดเป็น array ดังนั้น <code>head</code> จึงเป็น <code>10</code> และ <code>tail</code> เป็น <code>[20, 30, 40]</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r019-arrays"> ทำเครื่องหมายว่าอ่านบท r019 แล้ว</label><div class="pager"><a href="r018-symbols-nil.html">◀ r018 Symbol และ nil</a><a href="r020-hashes.html">r020 Hash ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

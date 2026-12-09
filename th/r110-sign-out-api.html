@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign out และการยกเลิก token · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ถ้าใช้ cookie sessions การ sign out ก็แค่ลบ session บน server แต่สำหรับ stateless JWT ตัว server ไม่เคยเก็บ token ไว้ตั้งแต่แรก — แล้วเราจะทำให้ signed…">
+<meta name="keywords" content="sign, out, logout, revoke, denylist, jti, refresh, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r110-sign-out-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r110-sign-out-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r110-sign-out-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r110-sign-out-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Sign out และการยกเลิก token · Rails Guide | SaKKo">
+<meta property="og:description" content="ถ้าใช้ cookie sessions การ sign out ก็แค่ลบ session บน server แต่สำหรับ stateless JWT ตัว server ไม่เคยเก็บ token ไว้ตั้งแต่แรก — แล้วเราจะทำให้ signed…">
+<meta property="og:url" content="https://www.sakko.dev/th/r110-sign-out-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sign out และการยกเลิก token · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign out และการยกเลิก token · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ถ้าใช้ cookie sessions การ sign out ก็แค่ลบ session บน server แต่สำหรับ stateless JWT ตัว server ไม่เคยเก็บ token ไว้ตั้งแต่แรก — แล้วเราจะทำให้ signed…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sign out และการยกเลิก token","name":"Sign out และการยกเลิก token · Rails Guide | SaKKo","description":"ถ้าใช้ cookie sessions การ sign out ก็แค่ลบ session บน server แต่สำหรับ stateless JWT ตัว server ไม่เคยเก็บ token ไว้ตั้งแต่แรก — แล้วเราจะทำให้ signed…","url":"https://www.sakko.dev/th/r110-sign-out-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r110-sign-out-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sign out และการยกเลิก token","item":"https://www.sakko.dev/th/r110-sign-out-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r110-sign-out-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r110-sign-out-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r110-sign-out-api.html" data-setlang="en">EN</a><a href="r110-sign-out-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" aria-current="page" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r110-sign-out-api</b></p>
+<h1>Sign out และการยกเลิก token</h1>
+<p class="lede">ถ้าใช้ cookie sessions การ sign out ก็แค่ลบ session บน server แต่สำหรับ stateless JWT ตัว server ไม่เคยเก็บ token ไว้ตั้งแต่แรก — แล้วเราจะทำให้ signed token หยุดทำงานก่อนที่มันจะหมดอายุได้อย่างไร?</p>
+<div class="tldr">Stateless JWT จะยังใช้งานได้จนกว่าจะถึง <code>exp</code> เว้นแต่ server จะเก็บรายการยกเลิก (revocation) ให้สร้าง <b>denylist</b> โดยใช้ <code>jti</code> เฉพาะของแต่ละ token เป็นคีย์: <code>DELETE /sessions</code> จะบันทึก <code>jti</code> ลงไป และ <code>authenticate!</code> จะปฏิเสธทุก token ที่อยู่ในรายการนี้</div>
+
+<h2 class="h-danger">ปัญหาของการ sign out บน stateless JWT</h2>
+<p>สมมติว่า user sign in แล้วได้ JWT ที่มีอายุ 24 ชั่วโมง สิบนาทีต่อมาเขากด "Sign out" บนคอมพิวเตอร์สาธารณะ ถ้า frontend แค่ลบ token ออกจาก memory ตัวสตริง token นั้นก็ยังคงถูกต้องตามหลักการเข้ารหัสไปอีก 23 ชั่วโมง 50 นาที ใครก็ตามที่ก๊อปปี้มันไปได้ก็ยังยิง <code>GET /me</code> ได้อยู่ดี</p>
+<p>มี 4 วิธีหลักๆ ที่นิยมใช้จัดการ sign out สำหรับ JWT:</p>
+<div class="tablewrap"><table><thead><tr><th>แนวทาง</th><th>วิธีการทำงาน</th><th>ข้อดี-ข้อเสีย</th></tr></thead><tbody><tr><td><b>Client ลบ token ทิ้ง</b></td><td>Frontend ลบ JWT ออกจากเครื่อง ไม่มี endpoint บน server</td><td>ไม่ต้องเก็บ state บน server แต่ token ที่ถูกขโมยจะยังใช้ได้จนถึง <code>exp</code></td></tr><tr><td><b>Access token อายุสั้น + refresh token</b></td><td>Access JWT หมดอายุใน 5–15 นาที ส่วน refresh token เก็บใน DB และยกเลิกตอน sign out</td><td>เหมาะกับระบบขนาดใหญ่ที่สุด แต่มีชิ้นส่วนที่ต้องดูแลเพิ่มขึ้นเล็กน้อย</td></tr><tr><td><b>Denylist ด้วย <code>jti</code></b></td><td>เก็บ ID ของ token ที่ถูกยกเลิก (ในตาราง DB หรือ <code>Rails.cache</code>) จนกว่าจะเลย <code>exp</code></td><td>ยกเลิกทีละอุปกรณ์ได้ทันที ตารางมีขนาดเล็กและลบของเก่าออกได้เอง</td></tr><tr><td><b><code>token_version</code> บนตาราง <code>users</code></b></td><td>ฝัง <code>ver</code> ไว้ใน JWT การเพิ่มค่า <code>users.token_version</code> จะทำให้ token เก่าใช้ไม่ได้ทั้งหมด</td><td>เพิ่มแค่คอลัมน์เดียว แต่จะดีด user ออกจาก<i>ทุกอุปกรณ์</i>พร้อมกัน</td></tr></tbody></table></div>
+<div class="note">ในหนังสือแก้ปัญหา sign out ด้วยการเก็บคอลัมน์ <code>auth_token</code> แบบสุ่มไว้ในตาราง <code>users</code> ฝังมันลงใน JWT แล้วเปลี่ยนค่าใหม่ใน <code>DELETE /users/sign_out</code> (<code>@current_user.generate_auth_token(true)</code>) ซึ่งทำงานเหมือน <code>token_version</code> — คือยกเลิกทุกอุปกรณ์พร้อมกัน ด้านล่างนี้เราจะสร้าง <code>jti</code> denylist เพื่อที่การ sign out บนมือถือจะไม่ดีดคุณออกจากโน้ตบุ๊กด้วย</div>
+
+<h2 class="h-how">การสร้าง jti denylist</h2>
+<p>JWT ทุกใบจาก <a href="r105-jwt-service.html">TokenService</a> ของเราจะมี <code>jti</code> (JWT ID เช่น <code>SecureRandom.uuid</code>) ที่ไม่ซ้ำกันและ timestamp <code>exp</code> มาด้วย ให้สร้างตารางเล็กๆ เพื่อเก็บ ID ของ token ที่ถูกยกเลิก:</p>
+<div class="code" data-label="ruby · db/migrate/20260101000000_create_revoked_tokens.rb"><pre>class CreateRevokedTokens &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :revoked_tokens do |t|
+      t.string   :jti, null: false
+      t.datetime :exp, null: false
+      t.timestamps
+    end
+
+    add_index :revoked_tokens, :jti, unique: true
+    add_index :revoked_tokens, :exp
+  end
+end</pre></div>
+<p>ครอบการค้นหาและการเพิ่มข้อมูลไว้ใน model เล็กๆ:</p>
+<div class="code" data-label="ruby · app/models/revoked_token.rb"><pre>class RevokedToken &lt; ApplicationRecord
+  def self.revoked?(jti)
+    exists?(jti: jti)
+  end
+
+  def self.revoke!(payload)
+    find_or_create_by!(jti: payload["jti"]) do |record|
+      record.exp = Time.at(payload["exp"])
+    end
+  end
+end</pre></div>
+<p>จากนั้นเชื่อม <code>DELETE /sessions</code> ใน <code>SessionsController#destroy</code> และเช็ก denylist ใน <code>ApplicationController#authenticate!</code>:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  <span class="c"># POST /sessions (from r107) ...</span>
+
+  def destroy
+    RevokedToken.revoke!(@jwt_payload)
+    head :no_content
+  end
+end</pre></div>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>def authenticate!
+  token = bearer_token
+  return render_unauthorized if token.blank?
+
+  @jwt_payload = TokenService.decode(token)
+  return render_unauthorized if RevokedToken.revoked?(@jwt_payload["jti"])
+
+  @current_user = User.find_by(id: @jwt_payload["sub"])
+  render_unauthorized if @current_user.nil?
+rescue JWT::DecodeError
+  render_unauthorized
+end</pre></div>
+<div class="rs">ตั้งเวลา background job รายวันเพื่อลบแถวที่หมดอายุแล้ว (<code>RevokedToken.where(exp: ...Time.current).delete_all</code>) เพื่อให้ตารางมีขนาดเล็กอยู่เสมอ หรืออีกทางเลือกคือเก็บ <code>jti</code> ที่ถูกยกเลิกไว้ใน <code>Rails.cache</code> โดยตั้ง <code>expires_in:</code> ตามอายุที่เหลือของ token — Redis หรือ Solid Cache จะลบออกให้เองอัตโนมัติ</div>
+
+<h2 class="h-how">ทดสอบ sign out ด้วย curl</h2>
+<p>ลอง sign out ด้วย <code>DELETE /sessions</code> แล้วลองนำ token เดิมเป๊ะกลับมายิง <code>GET /me</code> อีกครั้ง:</p>
+<div class="term" data-title="zsh — revoke a token and replay it" data-prompt="%"><script type="application/json">[
+ {"c": "curl -i -X DELETE http://localhost:3000/sessions -H \"Authorization: Bearer $TOKEN\"", "o": "HTTP/1.1 204 No Content\n", "n": "<code>DELETE /sessions</code> เพิ่ม <code>jti</code> ของ token ลงใน <code>revoked_tokens</code> และคืนค่า <code>204 No Content</code>"},
+ {"c": "curl -i http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\"", "o": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json; charset=utf-8\n\n{\"error\":\"Unauthorized\"}", "n": "การนำ token ที่ถูกยกเลิกแล้วกลับมายิงซ้ำจะล้มเหลวทันทีด้วย <code>401 Unauthorized</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไมการลบ JWT บน frontend อย่างเดียวถึงยังไม่พอสำหรับการ sign out ที่ปลอดภัย?</p><div class="opts"><button type="button">เพราะ browser ไม่สามารถลบสตริงออกจาก memory ได้</button><button type="button">เพราะ JWT ที่ถูกก๊อปปี้หรือขโมยไปจะยังคงใช้งานได้บน server จนกว่าจะถึงเวลา <code>exp</code></button><button type="button">เพราะ Rails แคช token ไว้ใน cookies</button></div><p class="explain">Stateless JWT จบข้อมูลในตัวเอง หาก server ไม่ตรวจ denylist หรือ token version ตัวสำเนาของ token ก็จะยังผ่านการตรวจ signature ไปได้จนกว่าจะหมดอายุ</p></div>
+<div class="quiz" data-a="0"><p>ความแตกต่างหลักระหว่าง <code>jti</code> denylist กับคอลัมน์ <code>token_version</code> บนตาราง <code>users</code> คืออะไร?</p><div class="opts"><button type="button"><code>jti</code> denylist ยกเลิกเฉพาะ token ใบนั้น (อุปกรณ์เดียว) ขณะที่การเพิ่ม <code>token_version</code> จะยกเลิก token ทั้งหมดของ user คนนั้นพร้อมกัน</button><button type="button"><code>jti</code> denylist ไม่จำเป็นต้องเปิด database หรือ cache เพื่อตรวจสอบเลย</button><button type="button"><code>token_version</code> ใช้ได้กับ Devise เท่านั้น</button></div><p class="explain">การ login แต่ละครั้งจะได้ <code>jti</code> ที่ไม่ซ้ำกัน การใส่ลง denylist จึง log out แค่ session นั้น ส่วนการเพิ่ม <code>token_version</code> จะยกเลิกทุก token ที่ใช้งานอยู่ของ user (เหมาะสำหรับปุ่ม "Sign out ทุกอุปกรณ์" หรือตอนเปลี่ยนรหัสผ่าน)</p></div>
+<div class="quiz" data-a="2"><p>ทำไมเราต้องเก็บค่า <code>exp</code> ไว้ในตาราง <code>revoked_tokens</code> ด้วย?</p><div class="opts"><button type="button">เพื่อต่ออายุ session ของ user เมื่อเขากลับมา sign in ใหม่</button><button type="button">เพราะ PostgreSQL บังคับให้ทุกตารางมีคอลัมน์ datetime</button><button type="button">เพื่อให้ cleanup job สามารถลบแถวข้อมูลทิ้งได้อย่างปลอดภัยเมื่อเลยเวลาหมดอายุของ token นั้นไปแล้ว</button></div><p class="explain">เมื่อ <code>exp</code> ของ token ผ่านพ้นไปแล้ว <code>JWT.decode</code> จะปฏิเสธมันให้อัตโนมัติ เราจึงไม่จำเป็นต้องเก็บ <code>jti</code> ของมันไว้ใน denylist อีกต่อไป</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r110-sign-out-api"> ทำเครื่องหมายว่าอ่านบท r110 แล้ว</label><div class="pager"><a href="r109-profile-api.html">◀ r109 Profile API</a><a href="r111-jwt-errors.html">r111 ดักจับ JWT และ API errors ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

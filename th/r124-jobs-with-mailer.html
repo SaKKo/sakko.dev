@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ส่งอีเมลใน background ด้วย Mailer · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การส่งอีเมลผ่าน SMTP อาจใช้เวลาถึงครึ่งวินาที — หรืออาจ time out ไปเลย Action Mailer เชื่อมต่อกับ Active Job โดยตรง ทำให้คุณส่งทุกอีเมลไปทำใน background…">
+<meta name="keywords" content="deliver_later, mailer, job, queue, wait, retry, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r124-jobs-with-mailer.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r124-jobs-with-mailer.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r124-jobs-with-mailer.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r124-jobs-with-mailer.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ส่งอีเมลใน background ด้วย Mailer · Rails Guide | SaKKo">
+<meta property="og:description" content="การส่งอีเมลผ่าน SMTP อาจใช้เวลาถึงครึ่งวินาที — หรืออาจ time out ไปเลย Action Mailer เชื่อมต่อกับ Active Job โดยตรง ทำให้คุณส่งทุกอีเมลไปทำใน background…">
+<meta property="og:url" content="https://www.sakko.dev/th/r124-jobs-with-mailer.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ส่งอีเมลใน background ด้วย Mailer · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ส่งอีเมลใน background ด้วย Mailer · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การส่งอีเมลผ่าน SMTP อาจใช้เวลาถึงครึ่งวินาที — หรืออาจ time out ไปเลย Action Mailer เชื่อมต่อกับ Active Job โดยตรง ทำให้คุณส่งทุกอีเมลไปทำใน background…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ส่งอีเมลใน background ด้วย Mailer","name":"ส่งอีเมลใน background ด้วย Mailer · Rails Guide | SaKKo","description":"การส่งอีเมลผ่าน SMTP อาจใช้เวลาถึงครึ่งวินาที — หรืออาจ time out ไปเลย Action Mailer เชื่อมต่อกับ Active Job โดยตรง ทำให้คุณส่งทุกอีเมลไปทำใน background…","url":"https://www.sakko.dev/th/r124-jobs-with-mailer.html","mainEntityOfPage":"https://www.sakko.dev/th/r124-jobs-with-mailer.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ส่งอีเมลใน background ด้วย Mailer","item":"https://www.sakko.dev/th/r124-jobs-with-mailer.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r124-jobs-with-mailer">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r124-jobs-with-mailer/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r124-jobs-with-mailer.html" data-setlang="en">EN</a><a href="r124-jobs-with-mailer.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 16 · Background Jobs:</span>
+<a href="r122-activejob-basics.html" title="พื้นฐาน Active Job">r122·activejob-basics</a>
+<a href="r123-queue-backends.html" title="Queue backends">r123·queue-backends</a>
+<a href="r124-jobs-with-mailer.html" aria-current="page" title="ส่งอีเมลใน background ด้วย Mailer">r124·jobs-mailer</a>
+<a href="r125-job-retries.html" title="การ Retry, จัดการ Error และ Idempotency">r125·job-retries</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r124-jobs-with-mailer</b></p>
+<h1>ส่งอีเมลใน background ด้วย Mailer</h1>
+<p class="lede">การส่งอีเมลผ่าน SMTP อาจใช้เวลาถึงครึ่งวินาที — หรืออาจ time out ไปเลย Action Mailer เชื่อมต่อกับ Active Job โดยตรง ทำให้คุณส่งทุกอีเมลไปทำใน background ได้ด้วยการเปลี่ยนเมธอดแค่จุดเดียวคือ <code>deliver_later</code></p>
+<div class="tldr">ใช้ <code>deliver_later</code> แทน <code>deliver_now</code> ใน controller และ model เบื้องหลัง Rails จะส่ง <code>ActionMailer::MailDeliveryJob</code> เข้าไปใน <code>mailers</code> queue และคุณยังหน่วงเวลาได้ด้วย <code>wait:</code> หรือ <code>wait_until:</code></div>
+
+<h2 class="h-how">เบื้องหลังการทำงานของ deliver_later</h2>
+<p>ในบท <a href="r115-sending-email.html">Sending an email</a> คุณได้เห็น <code>deliver_now</code> ไปแล้ว ซึ่งจะส่งอีเมลทันทีภายใน HTTP request ทำให้ client ต้องรอจนกว่า SMTP server จะตอบกลับ</p>
+<p>เมื่อคุณเปลี่ยนมาเรียก <code>deliver_later</code> แทน Action Mailer จะยังไม่แตะ SMTP แต่มันจะสร้าง Active Job ที่มีมาให้อยู่แล้วชื่อ <code>ActionMailer::MailDeliveryJob</code> ทำการ serialize ชื่อ mailer, action และ arguments (ใช้ GlobalID สำหรับ models) แล้วส่งเข้า <code>mailers</code> queue:</p>
+
+<div class="anim" data-actors="Client|Controller|Queue|Worker|SMTP" data-title="ลำดับการทำงานของ deliver_later"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "POST /users", "c": "Client สมัครสมาชิก"},
+ {"f": 1, "t": 2, "l": "enqueue MailDeliveryJob", "c": "Controller เรียก <code>UserMailer.with(user: @user).welcome.deliver_later</code>"},
+ {"f": 1, "t": 0, "l": "201 Created", "k": "k", "c": "API ตอบกลับทันทีในไม่กี่มิลลิวินาที — ไม่ต้องรอ SMTP"},
+ {"f": 2, "t": 3, "l": "pop job", "c": "Background worker (Solid Queue หรือ Sidekiq) หยิบ job ไปทำ"},
+ {"f": 3, "t": 4, "l": "send email", "k": "k", "c": "Worker render อีเมลแล้วส่งออกไปทาง SMTP"}
+]</script></div>
+
+<h2 class="h-how">ส่งทันที ส่งแบบหน่วงเวลา และตั้งเวลาส่ง</h2>
+<p>ลองสร้าง mailer ง่ายๆ (หรือใช้ที่มีอยู่อย่าง <code>UserMailer</code>) แล้วเปรียบเทียบวิธีการส่งทั้งสามแบบใน <code>bin/rails console</code>:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "~/project6 %", "c": "bin/rails g mailer TestMailer test", "o": "      create  app/mailers/test_mailer.rb\n      create  test/mailers/test_mailer_test.rb\n      create  test/mailers/previews/test_mailer_preview.rb"},
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"c": "TestMailer.test.deliver_now", "o": "Delivered mail 6756a1@macbook.local (412.8ms)", "n": "ส่งทันทีใน process นี้เลย — ไม่ผ่าน Active Job"},
+ {"c": "TestMailer.test.deliver_later", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 4a1f9c22-...) to SolidQueue(default) with arguments: \"TestMailer\", \"test\", \"deliver_now\", {:args=>[]}", "n": "ส่งเข้า queue ทันที จากนั้น worker ที่ว่างจะหยิบไปส่งให้"},
+ {"c": "TestMailer.test.deliver_later(wait: 10.seconds)", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 8b2e10a4-...) to SolidQueue(default) at 2026-12-09 03:45:10 UTC ...", "n": "รอ 10 วินาที แล้วค่อยรันใน background worker"},
+ {"c": "TestMailer.test.deliver_later(wait_until: 2.weeks.from_now)", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: c39d44f1-...) to SolidQueue(default) at 2026-12-23 03:45:00 UTC ...", "n": "เก็บอีเมลไว้จนกว่าจะถึงวันเวลาที่กำหนด"}
+]</script></div>
+
+<p>ในโค้ดจริง เรามักจะส่ง record เข้าไปด้วย <code>.with(...)</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def create
+  @user = User.create!(user_params)
+  UserMailer.with(user: @user).welcome.deliver_later
+  UserMailer.with(user: @user).onboarding_tips.deliver_later(wait: 3.days)
+  render json: @user, status: :created
+end</pre></div>
+
+<div class="rs">ใช้ <code>deliver_later</code> เสมอใน controller และ model ส่วน <code>deliver_now</code> เก็บไว้ใช้เฉพาะข้างใน custom background job (ที่รันอยู่ใน worker อยู่แล้ว) หรือตอน debug เร็วๆ ใน console</div>
+
+<div class="note">คุณสามารถแยก mailer job ทั้งหมดไปไว้ใน queue ของตัวเองได้โดยตั้งค่า <code>config.action_mailer.deliver_later_queue_name = :mailers</code> (ค่าเริ่มต้นใน Rails 8 คือ <code>:default</code>) หรือกำหนดเฉพาะครั้งด้วย <code>deliver_later(queue: :urgent)</code></div>
+
+<h2 class="h-style">การเทสต์อีเมลที่ถูกส่งเข้า queue</h2>
+<p>ใน environment <code>test</code> Rails จะใช้ <code>:test</code> queue adapter ดังนั้น <code>deliver_later</code> จะไม่ส่งอีเมลจริง แต่จะบันทึก job ไว้ในหน่วยความจำ ใช้ <code>ActionMailer::TestHelper</code> (ซึ่งรวมอยู่ใน controller, integration และ mailer tests อยู่แล้ว) เพื่อ assert ว่ามีการส่งอีเมลที่ถูกต้องเข้า queue:</p>
+
+<div class="code" data-label="ruby · test/integration/users_signup_test.rb"><pre>require "test_helper"
+
+class UsersSignupTest &lt; ActionDispatch::IntegrationTest
+  test "signing up enqueues a welcome email" do
+    assert_enqueued_emails 1 do
+      post "/users", params: { user: { email: "ada@example.com", name: "Ada" } }
+    end
+
+    assert_response :created
+  end
+
+  test "enqueues welcome email with the new user" do
+    assert_enqueued_email_with UserMailer, :welcome, params: -> { { user: User.last } } do
+      post "/users", params: { user: { email: "ada@example.com", name: "Ada" } }
+    end
+  end
+end</pre></div>
+
+<p>ถ้าต้องการเทสต์เนื้อหาหรือ headers ของอีเมลที่ render ออกมาจริง ดูได้ที่ <a href="r116-mailer-previews-tests.html">Mailer previews and tests</a> หรือครอบการเรียกด้วย <code>perform_enqueued_jobs</code> เพื่อรัน job ทันทีระหว่างเทสต์</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คำสั่ง <code>UserMailer.with(user: @user).welcome.deliver_later</code> ส่งอะไรเข้า queue?</p><div class="opts"><button type="button">SMTP packet ดิบที่เก็บไว้ในฐานข้อมูล</button><button type="button"><code>ActionMailer::MailDeliveryJob</code> พร้อมชื่อ mailer, action และ params ที่ถูก serialize แล้ว</button><button type="button">คลาส <code>UserMailerJob</code> ที่คุณต้องสร้างเอง</button></div><p class="explain">Action Mailer มี <code>ActionMailer::MailDeliveryJob</code> มาให้ในตัว ทำให้คุณส่งอีเมลใน background ได้โดยไม่ต้องเขียนคลาส job แยกเอง</p></div>
+
+<div class="quiz" data-a="0"><p>คำสั่งใดส่งอีเมลในอีก 10 วินาทีข้างหน้าผ่าน background worker?</p><div class="opts"><button type="button"><code>TestMailer.test.deliver_later(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.test.deliver_now(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.set(wait: 10.seconds).test.deliver_later</code></button></div><p class="explain">Action Mailer รับ <code>wait:</code>, <code>wait_until:</code> และ <code>queue:</code> เป็น keyword arguments ใน <code>deliver_later</code> ได้โดยตรง</p></div>
+
+<div class="quiz" data-a="2"><p>ใน Rails integration test ใช้ assertion ตัวไหนเพื่อตรวจว่า controller action ส่งอีเมลเข้า queue ไป 1 ฉบับ?</p><div class="opts"><button type="button"><code>assert_emails 1</code></button><button type="button"><code>assert_sent_mail 1</code></button><button type="button"><code>assert_enqueued_emails 1</code></button></div><p class="explain"><code>assert_emails</code> ใช้ตรวจอีเมลที่ส่งทันที (<code>deliver_now</code>) ส่วน <code>deliver_later</code> ให้ใช้ <code>assert_enqueued_emails</code> หรือ <code>assert_enqueued_email_with</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r124-jobs-with-mailer"> ทำเครื่องหมายว่าอ่านบท r124 แล้ว</label><div class="pager"><a href="r123-queue-backends.html">◀ r123 Queue backends</a><a href="r125-job-retries.html">r125 การ Retry, จัดการ Error และ Idempotency ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

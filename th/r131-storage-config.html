@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การตั้งค่า Storage Service · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Active Storage แยกโค้ดอัปโหลดไฟล์ออกจากที่เก็บข้อมูลจริง คุณประกาศ storage backend ไว้ครั้งเดียวใน config/storage.yml แล้วเลือกใช้งานตามแต่ละ environment…">
+<meta name="keywords" content="storage.yml, s3, disk, local, amazon, service, direct, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r131-storage-config.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r131-storage-config.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r131-storage-config.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r131-storage-config.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การตั้งค่า Storage Service · Rails Guide | SaKKo">
+<meta property="og:description" content="Active Storage แยกโค้ดอัปโหลดไฟล์ออกจากที่เก็บข้อมูลจริง คุณประกาศ storage backend ไว้ครั้งเดียวใน config/storage.yml แล้วเลือกใช้งานตามแต่ละ environment…">
+<meta property="og:url" content="https://www.sakko.dev/th/r131-storage-config.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การตั้งค่า Storage Service · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การตั้งค่า Storage Service · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Active Storage แยกโค้ดอัปโหลดไฟล์ออกจากที่เก็บข้อมูลจริง คุณประกาศ storage backend ไว้ครั้งเดียวใน config/storage.yml แล้วเลือกใช้งานตามแต่ละ environment…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การตั้งค่า Storage Service","name":"การตั้งค่า Storage Service · Rails Guide | SaKKo","description":"Active Storage แยกโค้ดอัปโหลดไฟล์ออกจากที่เก็บข้อมูลจริง คุณประกาศ storage backend ไว้ครั้งเดียวใน config/storage.yml แล้วเลือกใช้งานตามแต่ละ environment…","url":"https://www.sakko.dev/th/r131-storage-config.html","mainEntityOfPage":"https://www.sakko.dev/th/r131-storage-config.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การตั้งค่า Storage Service","item":"https://www.sakko.dev/th/r131-storage-config.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r131-storage-config">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r131-storage-config/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r131-storage-config.html" data-setlang="en">EN</a><a href="r131-storage-config.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 17 · อัปโหลดไฟล์และรูปภาพ:</span>
+<a href="r126-activestorage-setup.html" title="ติดตั้ง Active Storage">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="API อัปโหลดรูปภาพ">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="ย่อรูปภาพด้วย variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="ตรวจสอบไฟล์ที่อัปโหลด">r130·file-validation</a>
+<a href="r131-storage-config.html" aria-current="page" title="การตั้งค่า Storage Service">r131·storage-config</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r131-storage-config</b></p>
+<h1>การตั้งค่า Storage Service</h1>
+<p class="lede">Active Storage แยกโค้ดอัปโหลดไฟล์ออกจากที่เก็บข้อมูลจริง คุณประกาศ storage backend ไว้ครั้งเดียวใน <code>config/storage.yml</code> แล้วเลือกใช้งานตามแต่ละ environment เพื่อให้ development เก็บไฟล์ลง disk แบบออฟไลน์ ส่วน production เขียนขึ้น S3 หรือ GCS</p>
+<div class="tldr">ประกาศชื่อ service ใน <code>config/storage.yml</code> เลือกใช้ตามแต่ละ environment ด้วย <code>config.active_storage.service = :amazon</code> และปล่อยให้ bucket เป็น private ตามค่าเริ่มต้นเพื่อให้ Rails สร้าง signed URL ที่มีอายุสั้น</div>
+
+<h2 class="h-how">การประกาศ service ใน config/storage.yml</h2>
+<p>ทุก storage backend — ไม่ว่าจะเป็นฮาร์ดดิสก์ในเครื่อง, Amazon S3, Google Cloud Storage หรือผู้ให้บริการที่รองรับ S3 อย่าง DigitalOcean Spaces หรือ Cloudflare R2 — จะถูกประกาศเป็น block ที่มีชื่อใน <code>config/storage.yml</code> โดยแต่ละ block จะระบุ adapter ด้วย <code>service:</code> พร้อมข้อมูล credential</p>
+
+<div class="code" data-label="yaml · config/storage.yml"><pre>test:
+  service: Disk
+  root: &lt;%= Rails.root.join("tmp/storage") %&gt;
+
+local:
+  service: Disk
+  root: &lt;%= Rails.root.join("storage") %&gt;
+
+amazon:
+  service: S3
+  access_key_id: &lt;%= Rails.application.credentials.dig(:aws, :access_key_id) %&gt;
+  secret_access_key: &lt;%= Rails.application.credentials.dig(:aws, :secret_access_key) %&gt;
+  region: ap-southeast-1
+  bucket: myapp-production-&lt;%= Rails.env %&gt;
+
+google:
+  service: GCS
+  project: myapp-prod
+  credentials: &lt;%= Rails.root.join("config/gcs-key.json") %&gt;
+  bucket: myapp-production-uploads</pre></div>
+
+<p>adapter แบบ <code>Disk</code> ใช้งานได้ทันทีโดยไม่ต้องลง gem เพิ่ม ส่วน cloud adapter ต้องเพิ่ม gem SDK ของผู้ให้บริการนั้นใน <code>Gemfile</code>:</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>ผู้ให้บริการ</th><th>ค่าของ <code>service:</code></th><th>gem ที่ต้องใช้</th></tr></thead>
+<tbody>
+<tr><td>Local disk (dev / test)</td><td><code>Disk</code></td><td>มีมาในตัว (ไม่ต้องลงเพิ่ม)</td></tr>
+<tr><td>Amazon S3 / DigitalOcean Spaces / Cloudflare R2</td><td><code>S3</code></td><td><code>aws-sdk-s3</code></td></tr>
+<tr><td>Google Cloud Storage (GCS)</td><td><code>GCS</code></td><td><code>google-cloud-storage</code></td></tr>
+</tbody>
+</table></div>
+
+<p>สำหรับผู้ให้บริการที่รองรับ S3 อย่าง DigitalOcean Spaces หรือ Cloudflare R2 ให้ใช้ <code>service: S3</code> ร่วมกับ <code>aws-sdk-s3</code> แล้วเพิ่ม key <code>endpoint:</code> ชี้ไปยัง S3 URL ของผู้ให้บริการนั้น</p>
+
+<div class="note"><b>อัปเดตจากหนังสือ:</b> ในหนังสือมีระบุ Microsoft Azure พร้อม gem <code>azure-storage-blob</code> ด้วย แต่ Rails 8.0 ได้ประกาศ deprecate Azure adapter ในตัว (และ Rails 8.1 ถอดออกแล้ว) เนื่องจาก Microsoft เลิกดูแล gem ดังกล่าว หากจำเป็นต้องใช้ Azure ในปัจจุบัน ให้เพิ่ม gem จากคอมมูนิตี้อย่าง <code>azure-blob</code> แล้วตั้ง <code>service: AzureBlob</code></div>
+
+<h2 class="h-style">การเลือก service ตามแต่ละ environment</h2>
+<p>Active Storage ใช้ค่าเริ่มต้นเป็น <code>:local</code> ใน development และ <code>:test</code> ใน test หากต้องการสลับ environment ใดไปใช้ cloud bucket ให้ตั้งค่า <code>config.active_storage.service</code> ในไฟล์ของ environment นั้นให้ตรงกับ top-level key ใน <code>config/storage.yml</code>:</p>
+
+<div class="code" data-label="ruby · config/environments/development.rb"><pre><span class="c"># Store uploaded files on the local file system (see config/storage.yml for options).</span>
+config.active_storage.service = :local</pre></div>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># Store uploaded files on Amazon S3 (configured under "amazon:" in config/storage.yml).</span>
+config.active_storage.service = :amazon</pre></div>
+
+<p>ควรคง <code>:local</code> ไว้ใน development เพื่อให้อัปโหลด ปรับขนาด และทดสอบไฟล์ได้โดยไม่ต้องต่ออินเทอร์เน็ตหรือใช้ cloud credential ก่อนขึ้น production ให้สลับ staging environment ไปใช้ cloud service แล้วทดสอบการอัปโหลดแบบครบวงจร หาก model และ controller ใช้ Active Storage อย่างถูกต้อง (เหมือนใน <a href="r127-upload-image-api.html">API อัปโหลดรูปภาพ</a>) คุณจะไม่ต้องแก้โค้ดใน model หรือ controller เลยแม้แต่บรรทัดเดียว</p>
+
+<div class="note"><b>ต้องรีสตาร์ต &amp; คำผิดในหนังสือ:</b> หลังแก้ไข <code>config/storage.yml</code> หรือ <code>config.active_storage.service</code> ให้รีสตาร์ต Rails server เพื่อให้โหลด adapter ใหม่ (ในหนังสือมีพิมพ์ผิดเล็กน้อยเป็น <code>config.active_storage.config = :local</code> — ค่าที่ถูกต้องคือ <code>config.active_storage.service</code>)</div>
+
+<p>เพิ่ม gem สำหรับ cloud รีสตาร์ต แล้วตรวจสอบว่า Rails โหลด adapter ตัวไหน:</p>
+
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "bundle add aws-sdk-s3 --require=false", "o": "Fetching gem metadata from https://rubygems.org/...\nResolving dependencies...\nInstalling aws-sdk-core 3.215.0\nInstalling aws-sdk-s3 1.178.0", "n": "<code>--require=false</code> ช่วยให้ Active Storage โหลด SDK แบบ lazy เฉพาะตอนที่ใช้งาน S3 service จริงๆ เท่านั้น"},
+ {"c": "RAILS_ENV=production bin/rails runner 'puts ActiveStorage::Blob.service.class'", "o": "ActiveStorage::Service::S3Service", "n": "ยืนยันว่า production ใช้ <code>S3Service</code> โดยไม่ต้องแก้โค้ด model เลย"}
+]</script></div>
+
+<p>ถ้าต้องการใช้สอง bucket ในแอปเดียวกัน เช่น รูปสินค้าที่เป็น public กับใบแจ้งหนี้ลูกค้าที่เป็น private ให้ประกาศทั้งคู่ใน <code>config/storage.yml</code> แล้วระบุ service เฉพาะ attachment นั้นๆ:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  has_one_attached :cover, service: :amazon_public
+end</pre></div>
+
+<h2 class="h-danger">Public bucket เทียบกับ Private bucket</h2>
+<p>โดยค่าเริ่มต้น Active Storage จะถือว่าทุก cloud service เป็น <b>private</b> ไฟล์จะถูกอัปโหลดด้วย private ACL และ Rails จะสร้าง URL ที่มีอายุสั้นและเซ็นกำกับด้วยการเข้ารหัสเพื่อให้เข้าถึงได้ชั่วคราว นี่คือค่าเริ่มต้นที่ปลอดภัย แต่ก็หมายความว่าเบราว์เซอร์และ CDN จะแคช URL ไว้ถาวรไม่ได้</p>
+
+<p>สำหรับไฟล์ที่ตั้งใจให้เปิดสาธารณะจริงๆ (เช่น ปกหนังสือ แบนเนอร์การตลาด หรือรูปโปรไฟล์สาธารณะ) ให้เพิ่ม <code>public: true</code> ใน service นั้นใน <code>config/storage.yml</code> และตั้งค่า bucket policy ให้อนุญาตการอ่านแบบ public:</p>
+
+<div class="code" data-label="yaml · config/storage.yml"><pre>amazon_public:
+  service: S3
+  access_key_id: &lt;%= Rails.application.credentials.dig(:aws, :access_key_id) %&gt;
+  secret_access_key: &lt;%= Rails.application.credentials.dig(:aws, :secret_access_key) %&gt;
+  region: ap-southeast-1
+  bucket: myapp-public-assets
+  <span class="ok">public: true</span></pre></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>โหมด</th><th>รูปแบบ URL</th><th>การแคชบน CDN</th><th>เหมาะกับ</th></tr></thead>
+<tbody>
+<tr><td><b>Private</b> (ค่าเริ่มต้น)</td><td>Signed URL ชั่วคราวพร้อม token วันหมดอายุ</td><td>แคชระยะยาวไม่ได้</td><td>ใบแจ้งหนี้, รูปบัตรประชาชน, ไฟล์ export ส่วนตัว, ไฟล์เฉพาะผู้ใช้</td></tr>
+<tr><td><b>Public</b> (<code>public: true</code>)</td><td>Direct URL ถาวรแบบไม่เซ็น</td><td>แคชหลัง CDN ได้ง่าย</td><td>รูปสินค้า, ปกหนังสือ, รูปโปรไฟล์สาธารณะ</td></tr>
+</tbody>
+</table></div>
+
+<div class="warn">ห้ามตั้ง <code>public: true</code> กับ bucket ที่เก็บข้อมูลส่วนตัวของผู้ใช้เด็ดขาด ใครก็ตามที่เดาหรือได้ public URL ที่หลุดออกไปจะดาวน์โหลดไฟล์ได้ตลอดไปโดยไม่ต้อง login — ให้แยก private service ต่างหากสำหรับไฟล์ที่อ่อนไหว</div>
+
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"pub","label":"Public bucket (public: true)"},{"id":"priv","label":"Private bucket (ค่าเริ่มต้น)"}],
+"items":[
+ {"t":"รูปปกหนังสือที่แสดงบนหน้าร้านสาธารณะ","a":"pub","why":"ไฟล์แคตตาล็อกสาธารณะได้ประโยชน์จาก URL ถาวรที่แคชบน CDN ได้"},
+ {"t":"ใบแจ้งหนี้ PDF รายเดือนของบัญชีลูกค้า","a":"priv","why":"เอกสารการเรียกเก็บเงินเป็นข้อมูลส่วนตัว ควรเสิร์ฟผ่าน signed URL อายุสั้น"},
+ {"t":"รูปพาสปอร์ต KYC ที่อัปโหลดตอนยืนยันตัวตน","a":"priv","why":"เอกสารยืนยันตัวตนที่อ่อนไหวห้ามเปิดให้อ่านแบบสาธารณะเด็ดขาด"},
+ {"t":"รูป thumbnail บทความบล็อกบนเว็บการตลาด","a":"pub","why":"รูปภาพที่เปิดดูได้สาธารณะอยู่แล้วไม่จำเป็นต้องเซ็น URL ทุก request"}
+]}</script></div>
+
+<h2 class="h-how">Signed URL และวันหมดอายุ</h2>
+<p>เมื่อ service เป็น private ตัว Active Storage จะควบคุมอายุของ URL ด้วยการตั้งค่าสองตัวใน <code>config/application.rb</code> (หรือแยกตาม environment):</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># How long direct cloud pre-signed URLs (blob.url) stay valid (default: 5.minutes)</span>
+config.active_storage.service_urls_expire_in = 5.minutes
+
+<span class="c"># Optional: expire Rails' own redirect/proxy URLs too (default: nil = never expires)</span>
+config.active_storage.urls_expire_in = 30.minutes</pre></div>
+
+<p>คุณยังสามารถ override วันหมดอายุเฉพาะการเรียกครั้งเดียวเมื่อต้องการเวลานานขึ้นได้ เช่น ลิงก์ดาวน์โหลดที่ส่งไปทางอีเมล:</p>
+
+<div class="code" data-label="ruby · app/models/invoice.rb"><pre>invoice.pdf.url(expires_in: 1.hour)</pre></div>
+
+<div class="rs">ตั้งค่า <code>service_urls_expire_in</code> ให้สั้นไว้ (5–15 นาที) สำหรับไฟล์ส่วนตัว เพื่อให้ URL ที่หลุดออกไปหมดอายุอย่างรวดเร็ว หากพบว่าตัวเองต้องตั้งวันหมดอายุเป็นหลักวันเพียงเพื่อให้แคชได้ ให้ย้ายไฟล์เหล่านั้นไปไว้ใน service ที่ตั้ง <code>public: true</code> หลัง CDN แทน</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+<p>คุณสลับ <code>config/environments/production.rb</code> จาก <code>:local</code> เป็น <code>:amazon</code> และตั้งค่า <code>amazon:</code> ใน <code>config/storage.yml</code> แล้ว ต้องแก้อะไรเพิ่มใน model <code>Book</code> อีกไหม?</p>
+<div class="opts">
+<button type="button">เปลี่ยน <code>has_one_attached :cover</code> เป็น <code>has_one_s3_file :cover</code></button>
+<button type="button">ไม่ต้องแก้อะไร — Active Storage ซ่อนรายละเอียดของ backend ออกจากโค้ด model ไว้แล้ว</button>
+<button type="button">เพิ่มบรรทัด <code>require</code> ของ <code>aws-sdk-s3</code> ไว้บนสุดของ <code>app/models/book.rb</code></button>
+</div>
+<p class="explain">นี่คือจุดประสงค์หลักของชั้น adapter ใน Active Storage: เมื่อตั้งค่า <code>config/storage.yml</code>, ลง gem และกำหนด <code>config.active_storage.service</code> (พร้อมรีสตาร์ต server) แล้ว โค้ดใน model และ controller จะยังเหมือนเดิมทุกประการ</p>
+</div>
+
+<div class="quiz" data-a="2">
+<p>ทำไมจึงควรคง <code>config.active_storage.service = :local</code> ไว้ใน <code>config/environments/development.rb</code>?</p>
+<div class="opts">
+<button type="button">Rails บล็อกการเชื่อมต่อ S3 ในโหมด development</button>
+<button type="button">Local disk จะเปิด <code>public: true</code> ให้ทุกไฟล์โดยอัตโนมัติ</button>
+<button type="button">ช่วยให้พัฒนาและทดสอบการอัปโหลดแบบออฟไลน์ได้โดยไม่ต้องใช้ cloud credential หรือรอ latency จากเครือข่าย</button>
+</div>
+<p class="explain">การใช้ <code>:local</code> ใน development ทำให้รอบการพัฒนาเร็ว ทำงานออฟไลน์ได้ และไม่ทำให้ cloud bucket ที่ใช้ร่วมกันมีไฟล์ขยะจากการเขียนโค้ดประจำวัน</p>
+</div>
+
+<div class="quiz" data-a="0">
+<p>การตั้งค่าใดควบคุมว่า pre-signed URL ของ S3 หรือ GCS แบบ private ที่สร้างจาก <code>blob.url</code> จะใช้งานได้นานเท่าไรโดยค่าเริ่มต้น?</p>
+<div class="opts">
+<button type="button"><code>config.active_storage.service_urls_expire_in</code></button>
+<button type="button"><code>config.active_storage.public = false</code></button>
+<button type="button"><code>config.active_storage.service = :signed</code></button>
+</div>
+<p class="explain"><code>config.active_storage.service_urls_expire_in</code> (ค่าเริ่มต้น 5 นาที) กำหนดวันหมดอายุของ URL ที่ชี้ตรงไปยัง cloud service ส่วน <code>public: true</code> ใน <code>config/storage.yml</code> ใช้เฉพาะกับ bucket ที่ตั้งใจให้เป็นสาธารณะถาวรเท่านั้น</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r131-storage-config"> ทำเครื่องหมายว่าอ่านบท r131 แล้ว</label><div class="pager"><a href="r130-file-validation.html">◀ r130 ตรวจสอบไฟล์ที่อัปโหลด</a><a href="r132-test-basics.html">r132 เขียน Test แรกใน Rails ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

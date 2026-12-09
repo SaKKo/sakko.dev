@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validations: ทำไมต้องมีและใช้ยังไง · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Validations ช่วยกันไม่ให้ข้อมูลเสียหลุดเข้าไปในฐานข้อมูล ใส่ไว้ใน model เพื่อให้ทุกช่องทาง — ไม่ว่าจะเป็น API endpoint, background job หรือ Rails console —…">
+<meta name="keywords" content="validates, presence, valid, errors, full_messages, save!, 422, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r069-validation-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r069-validation-basics.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r069-validation-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r069-validation-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Validations: ทำไมต้องมีและใช้ยังไง · Rails Guide | SaKKo">
+<meta property="og:description" content="Validations ช่วยกันไม่ให้ข้อมูลเสียหลุดเข้าไปในฐานข้อมูล ใส่ไว้ใน model เพื่อให้ทุกช่องทาง — ไม่ว่าจะเป็น API endpoint, background job หรือ Rails console —…">
+<meta property="og:url" content="https://www.sakko.dev/th/r069-validation-basics.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Validations: ทำไมต้องมีและใช้ยังไง · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Validations: ทำไมต้องมีและใช้ยังไง · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Validations ช่วยกันไม่ให้ข้อมูลเสียหลุดเข้าไปในฐานข้อมูล ใส่ไว้ใน model เพื่อให้ทุกช่องทาง — ไม่ว่าจะเป็น API endpoint, background job หรือ Rails console —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Validations: ทำไมต้องมีและใช้ยังไง","name":"Validations: ทำไมต้องมีและใช้ยังไง · Rails Guide | SaKKo","description":"Validations ช่วยกันไม่ให้ข้อมูลเสียหลุดเข้าไปในฐานข้อมูล ใส่ไว้ใน model เพื่อให้ทุกช่องทาง — ไม่ว่าจะเป็น API endpoint, background job หรือ Rails console —…","url":"https://www.sakko.dev/th/r069-validation-basics.html","mainEntityOfPage":"https://www.sakko.dev/th/r069-validation-basics.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Validations: ทำไมต้องมีและใช้ยังไง","item":"https://www.sakko.dev/th/r069-validation-basics.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r069-validation-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r069-validation-basics/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r069-validation-basics.html" data-setlang="en">EN</a><a href="r069-validation-basics.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 8 · Validation:</span>
+<a href="r069-validation-basics.html" aria-current="page" title="Validations: ทำไมต้องมีและใช้ยังไง">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length และ numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="การส่ง validation errors กลับจาก API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r069-validation-basics</b></p>
+<h1>Validations: ทำไมต้องมีและใช้ยังไง</h1>
+<p class="lede">Validations ช่วยกันไม่ให้ข้อมูลเสียหลุดเข้าไปในฐานข้อมูล ใส่ไว้ใน model เพื่อให้ทุกช่องทาง — ไม่ว่าจะเป็น API endpoint, background job หรือ Rails console — บังคับใช้กฎชุดเดียวกันทั้งหมด</p>
+<div class="tldr">ประกาศกฎด้วย <code>validates</code> ใน model ตรวจสอบด้วย <code>valid?</code> อ่านข้อผิดพลาดจาก <code>errors.full_messages</code> และใช้ <code>save</code> (คืนค่า <code>false</code>) หรือ <code>save!</code> (raise <code>ActiveRecord::RecordInvalid</code>) เพื่อแปลง input ที่ไม่ถูกต้องเป็น JSON response 422</div>
+
+<h2 class="h-how">ทำไมต้อง validate ใน model?</h2>
+<p>หลายคนมักเผลอเช็กพารามิเตอร์ใน controller action ด้วย <code>if</code> ไม่กี่บรรทัด แต่วิธีนั้นจะพังทันทีที่มี controller ที่สอง, background job หรือสคริปต์ใน console มาเขียนลงตารางเดียวกัน — สุดท้ายคุณจะต้องเขียนกฎซ้ำไปซ้ำมาและพลาด edge case จนได้</p>
+<p>ActiveRecord validations อยู่ในคลาส model โดยตรง ทุกครั้งที่คุณเรียก <code>save</code>, <code>create</code> หรือ <code>update</code> ตัว Rails จะรัน validations ของ model ก่อนแตะฐานข้อมูล หากกฎใดไม่ผ่าน คำสั่ง SQL <code>INSERT</code> หรือ <code>UPDATE</code> จะไม่ถูกรันเลย</p>
+<div class="warn">Model validations เป็นด่านแรกในการป้องกัน ไม่ใช่ด่านเดียว เมธอดอย่าง <code>update_columns</code>, <code>insert_all</code> และ raw SQL จะข้าม validations ไปทั้งหมด ควรเสริมกฎสำคัญด้วย database constraints เสมอ เช่น <code>null: false</code> และ <a href="r047-indexes.html">unique indexes</a></div>
+
+<h2 class="h-how">validation แรกของคุณ: presence</h2>
+<p>กฎที่ใช้บ่อยที่สุดคือ <code>presence: true</code>: ค่าของ attribute ต้องไม่เป็น <code>nil</code>, สตริงว่าง <code>""</code> หรือช่องว่างอย่าง <code>"   "</code> เบื้องหลัง Rails จะเช็กด้วย <code>value.blank?</code></p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :first_name, presence: true
+  validates :email, presence: true
+end</pre></div>
+<p>คุณสามารถรวม attribute ที่ใช้กฎเดียวกันไว้ในบรรทัดเดียวได้: <code>validates :first_name, :email, presence: true</code></p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bin/rails console", "o": "Loading development environment (Rails 8.0.1)"},
+ {"p": "myapp(dev)>", "c": "user = User.new(email: \"demo@example.com\")", "o": "=> #<User id: nil, first_name: nil, email: \"demo@example.com\">"},
+ {"p": "myapp(dev)>", "c": "user.valid?", "o": "=> false", "n": "<code>valid?</code> จะรัน validation ทุกตัวและเติมข้อมูลลงใน <code>user.errors</code> ส่วน <code>invalid?</code> คือค่าตรงข้าม"},
+ {"p": "myapp(dev)>", "c": "user.errors.full_messages", "o": "=> [\"First name can't be blank\"]", "n": "ประโยคที่คนอ่านเข้าใจง่าย หนึ่งประโยคต่อหนึ่งกฎที่ไม่ผ่าน"},
+ {"p": "myapp(dev)>", "c": "user.errors.as_json", "o": "=> {:first_name=>[\"can't be blank\"]}", "n": "Hash ที่ใช้ชื่อฟิลด์เป็น key — เหมาะมากสำหรับส่งกลับเป็น API JSON response"},
+ {"p": "myapp(dev)>", "c": "user.save", "o": "=> false", "n": "<code>save</code> จะคืนค่า <code>false</code> เงียบๆ เมื่อข้อมูลไม่ผ่าน และไม่มีการรัน SQL"},
+ {"p": "myapp(dev)>", "c": "user.save!", "o": "ActiveRecord::RecordInvalid: Validation failed: First name can't be blank", "n": "เวอร์ชันมีเครื่องหมายตกใจ <code>save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code> แทน"}
+]</script></div>
+
+<h2 class="h-how">save เทียบกับ save! ใน controller</h2>
+<p>มี 2 วิธีที่สะอาดตาในการจัดการ validation ที่ไม่ผ่านใน API controller วิธีแรกคือใช้ <code>save</code> ใน <code>if / else</code> แล้ว render HTTP <code>422</code> พร้อม JSON ของ errors:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+
+    if user.save
+      render json: user, status: :created
+    else
+      render json: { errors: user.errors }, status: :unprocessable_content
+    end
+  end
+end</pre></div>
+<p>วิธีที่สองคือใช้ <code>save!</code> เพื่อให้ controller เขียนเฉพาะ happy path แล้วให้ <code>ApplicationController</code> ดักจับ <code>ActiveRecord::RecordInvalid</code> ในที่เดียวด้วย <a href="r100-rescue-from.html"><code>rescue_from</code></a>:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+    user.save!
+    render json: user, status: :created
+  end
+end</pre></div>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
+
+  private
+
+  def render_unprocessable(err)
+    render json: { errors: err.record.errors }, status: :unprocessable_content
+  end
+end</pre></div>
+<div class="note">ในหนังสือใช้ <code>status: :bad_request</code> (400) สำหรับ validation errors และแอป Rails รุ่นเก่าใช้ <code>:unprocessable_entity</code> แต่ใน Rails 8 (Rack 3.1+) <code>:unprocessable_content</code> คือ symbol มาตรฐานสำหรับ HTTP <code>422</code> เราจะลงลึกเรื่องการออกแบบ API error body ในบท <a href="r072-validation-errors-api.html">การส่ง validation errors กลับจาก API</a></div>
+
+<h2 class="h-ref">สรุปย่อ: การเช็กความถูกต้องของข้อมูล</h2>
+<div class="tablewrap"><table><thead><tr><th>เมธอด</th><th>คืนค่า / ทำอะไร</th><th>รัน validations ไหม?</th></tr></thead><tbody>
+<tr><td><code>record.valid?</code></td><td><code>true</code> หรือ <code>false</code> และเติม <code>record.errors</code></td><td>ใช่</td></tr>
+<tr><td><code>record.invalid?</code></td><td>ตรงข้ามกับ <code>valid?</code></td><td>ใช่</td></tr>
+<tr><td><code>record.save</code></td><td><code>true</code> ถ้าบันทึกสำเร็จ, <code>false</code> ถ้าไม่ผ่าน</td><td>ใช่</td></tr>
+<tr><td><code>record.save!</code></td><td><code>true</code> ถ้าบันทึกสำเร็จ, raise <code>RecordInvalid</code> ถ้าไม่ผ่าน</td><td>ใช่</td></tr>
+<tr><td><code>record.errors.full_messages</code></td><td>array ของประโยค เช่น <code>["First name can't be blank"]</code></td><td>ไม่ (อ่านจากผลรันล่าสุด)</td></tr>
+<tr><td><code>record.errors.as_json</code></td><td>hash ที่ใช้ชื่อ attribute เป็น key: <code>{ first_name: ["can't be blank"] }</code></td><td>ไม่ (อ่านจากผลรันล่าสุด)</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณรัน <code>user = User.new(first_name: "   ")</code> กับ model ที่มี <code>validates :first_name, presence: true</code> ค่าที่ <code>user.valid?</code> คืนกลับมาคืออะไร?</p><div class="opts"><button type="button"><code>true</code> เพราะสตริงที่มีช่องว่างไม่ใช่ <code>nil</code></button><button type="button">Raise <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>false</code> เพราะ <code>presence</code> เช็กด้วย <code>blank?</code> ซึ่งสตริงที่มีแต่ช่องว่างถือว่า blank</button><button type="button"><code>nil</code></button></div><p class="explain"><code>presence: true</code> ใช้ <code>blank?</code> ของ Rails ซึ่งนับว่า <code>nil</code>, <code>""</code> และสตริงที่มีแต่ช่องว่างล้วนเป็น blank</p></div>
+
+<div class="quiz" data-a="0"><p>ความต่างระหว่าง <code>user.save</code> กับ <code>user.save!</code> เมื่อ validation ไม่ผ่านคืออะไร?</p><div class="opts"><button type="button"><code>save</code> คืนค่า <code>false</code>; <code>save!</code> raise <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>save!</code> ข้าม validations แล้วบังคับเขียนลงฐานข้อมูล</button><button type="button"><code>save</code> raise exception; <code>save!</code> คืนค่า <code>false</code></button><button type="button">ไม่ต่างกัน <code>save!</code> เป็นแค่ alias</button></div><p class="explain">เมธอดที่มีเครื่องหมายตกใจ (<code>!</code>) ใน ActiveRecord จะ raise exception เมื่อล้มเหลวแทนที่จะคืนค่า <code>false</code></p></div>
+
+<div class="quiz" data-a="1"><p>ทำไมคุณยังควรเพิ่ม <code>null: false</code> ใน migration ทั้งที่มี <code>validates :first_name, presence: true</code> อยู่แล้ว?</p><div class="opts"><button type="button">Rails จะไม่สนใจ <code>presence: true</code> ถ้าไม่มี <code>null: false</code></button><button type="button">เมธอดอย่าง <code>update_columns</code>, <code>insert_all</code> และ raw SQL สามารถข้าม model validations ได้</button><button type="button"><code>null: false</code> ทำให้ <code>valid?</code> รันเร็วขึ้นสองเท่า</button><button type="button">ไม่จำเป็นต้องใส่ <code>null: false</code> ถ้า model มี presence validation แล้ว</button></div><p class="explain">Model validations จะรันเฉพาะผ่านเส้นทาง save ปกติของ ActiveRecord เท่านั้น database constraints ช่วยปกป้องข้อมูลจากทุกช่องทาง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r069-validation-basics"> ทำเครื่องหมายว่าอ่านบท r069 แล้ว</label><div class="pager"><a href="r068-associations-in-practice.html">◀ r068 Association ที่เราใช้จริงบน production</a><a href="r070-inclusion-length.html">r070 Inclusion, length และ numericality ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

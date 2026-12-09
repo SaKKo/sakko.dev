@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การจำกัดอัตราและป้องกันการใช้งานเกินควร · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ถ้าไม่มี rate limit แค่สคริปต์ที่มีบั๊กตัวเดียวหรือบอตยิงเดารหัสผ่านก็ใช้ database connection จนหมดและทำ API ล่มได้ Rack::Attack…">
+<meta name="keywords" content="rack, attack, throttle, blocklist, 429, abuse, ddos, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r157-throttling.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r157-throttling.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r157-throttling.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r157-throttling.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การจำกัดอัตราและป้องกันการใช้งานเกินควร · Rails Guide | SaKKo">
+<meta property="og:description" content="ถ้าไม่มี rate limit แค่สคริปต์ที่มีบั๊กตัวเดียวหรือบอตยิงเดารหัสผ่านก็ใช้ database connection จนหมดและทำ API ล่มได้ Rack::Attack…">
+<meta property="og:url" content="https://www.sakko.dev/th/r157-throttling.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การจำกัดอัตราและป้องกันการใช้งานเกินควร · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การจำกัดอัตราและป้องกันการใช้งานเกินควร · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ถ้าไม่มี rate limit แค่สคริปต์ที่มีบั๊กตัวเดียวหรือบอตยิงเดารหัสผ่านก็ใช้ database connection จนหมดและทำ API ล่มได้ Rack::Attack…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การจำกัดอัตราและป้องกันการใช้งานเกินควร","name":"การจำกัดอัตราและป้องกันการใช้งานเกินควร · Rails Guide | SaKKo","description":"ถ้าไม่มี rate limit แค่สคริปต์ที่มีบั๊กตัวเดียวหรือบอตยิงเดารหัสผ่านก็ใช้ database connection จนหมดและทำ API ล่มได้ Rack::Attack…","url":"https://www.sakko.dev/th/r157-throttling.html","mainEntityOfPage":"https://www.sakko.dev/th/r157-throttling.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การจำกัดอัตราและป้องกันการใช้งานเกินควร","item":"https://www.sakko.dev/th/r157-throttling.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r157-throttling">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r157-throttling/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r157-throttling.html" data-setlang="en">EN</a><a href="r157-throttling.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 22 · API ระดับ Production:</span>
+<a href="r155-api-versioning.html" title="การทำเวอร์ชันให้ API">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="การเขียนเอกสาร API">r156·api-docs</a>
+<a href="r157-throttling.html" aria-current="page" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health check และ observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="เช็กลิสต์ก่อนขึ้น Production">r159·launch-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r157-throttling</b></p>
+<h1>การจำกัดอัตราและป้องกันการใช้งานเกินควร</h1>
+<p class="lede">ถ้าไม่มี rate limit แค่สคริปต์ที่มีบั๊กตัวเดียวหรือบอตยิงเดารหัสผ่านก็ใช้ database connection จนหมดและทำ API ล่มได้ <code>Rack::Attack</code> ช่วยหยุดทราฟฟิกที่ผิดปกติตั้งแต่ชั้น middleware ก่อนจะไปถึง controller</p>
+<div class="tldr">เพิ่ม <code>rack-attack</code> สำหรับทำ throttle ตาม IP และ token, safelist และ blocklist ทั้งแอป เก็บตัวนับไว้ใน shared cache store (Redis หรือ Solid Cache) และส่งกลับเป็น JSON พร้อม <code>429 Too Many Requests</code> และ header <code>Retry-After</code></div>
+
+<h2 class="h-how">ทำไมต้องทำ throttle ที่ชั้น Rack?</h2>
+<p>ในบท <a href="r112-auth-rate-limit.html">จำกัดอัตราการยืนยันตัวตน</a> คุณเห็น <code>rate_limit</code> ในตัวของ Rails 8 ระดับ controller แล้ว ซึ่งเหมาะมากกับ action เฉพาะจุดอย่างการ sign-in ส่วน <b>Rack::Attack</b> ทำงานเร็วกว่านั้นใน <a href="r012-request-lifecycle.html">วงจรชีวิตของ request</a> &mdash; ในฐานะ Rack middleware &mdash; ทำให้ request ที่ถูกบล็อกไม่แตะ router, controller หรือฐานข้อมูลเลย</p>
+<p>มันช่วยป้องกันการยิงเดารหัสผ่านแบบ brute-force (ดู <a href="08-user-management.html">การจัดการผู้ใช้</a>), scraper ที่ยิงถี่เกินไป และ client ที่ตั้งค่าผิดแล้วยิงถล่ม API ของคุณ (ดู <a href="19-misconfiguration-and-errors.html">การตั้งค่าผิดพลาดและข้อผิดพลาด</a>)</p>
+<div class="anim" data-actors="Client|Rack::Attack|Cache|Controller" data-title="request ถูก throttle ก่อนถึง controller"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /api/v1/users (req #301)", "c": "client ที่ยิงถี่เกินไปส่งเกิน 300 request ภายใน 5 นาที"},
+  {"f": 1, "t": 2, "l": "INCR req/ip:203.0.113.9", "c": "Rack::Attack บวกตัวนับเพิ่มใน shared cache store"},
+  {"f": 2, "t": 1, "l": "count = 301 (&gt; 300)", "k": "a", "c": "ตัวนับเกินลิมิตที่ตั้งไว้"},
+  {"f": 1, "t": 0, "l": "429 Too Many Requests + Retry-After", "k": "a", "c": "Rack::Attack ตอบกลับทันที โดย controller และฐานข้อมูลไม่ถูกแตะเลย"}
+]</script></div>
+
+<h2 class="h-how">Throttle, safelist และ blocklist</h2>
+<p>เพิ่ม <code>gem "rack-attack"</code> ใน <code>Gemfile</code> รัน <code>bundle install</code> แล้วสร้างไฟล์ <code>config/initializers/rack_attack.rb</code> โดย Rack::Attack จะตรวจกฎตามลำดับ: <b>safelist</b> (อนุญาตเสมอ), <b>blocklist</b> (ปฏิเสธเสมอ) แล้วค่อย <b>throttle</b> (อนุญาตได้ไม่เกินลิมิต)</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>class Rack::Attack
+  <span class="c"># 1. Safelist: never throttle health checks or local development</span>
+  safelist("allow-health-checks") do |req|
+    req.path == "/up" || req.path == "/ready"
+  end
+
+  <span class="c"># 2. Blocklist: drop known abusive IPs (e.g. from env or Redis)</span>
+  blocklist("block-bad-ips") do |req|
+    ENV.fetch("BLOCKED_IPS", "").split(",").include?(req.ip)
+  end
+
+  <span class="c"># 3. General throttle: 300 requests per 5 minutes per IP</span>
+  throttle("req/ip", limit: 300, period: 5.minutes) do |req|
+    req.ip
+  end
+
+  <span class="c"># 4. Per-token throttle: 120 requests per minute per Bearer token</span>
+  throttle("req/token", limit: 120, period: 1.minute) do |req|
+    auth = req.get_header("HTTP_AUTHORIZATION")
+    auth.delete_prefix("Bearer ").strip if auth&amp;.start_with?("Bearer ")
+  end
+
+  <span class="c"># 5. Tighter throttle on login endpoints</span>
+  throttle("logins/ip", limit: 10, period: 1.minute) do |req|
+    req.ip if req.path == "/api/v1/auth/sign_in" &amp;&amp; req.post?
+  end
+end</pre></div>
+<div class="warn">ถ้าอยู่หลัง Nginx, Kamal Proxy หรือ cloud load balancer ต้องตั้งให้ Rails เชื่อถือ proxy เพื่อให้ <code>req.ip</code> อ่าน IP จริงของ client แทน IP ของ proxy &mdash; ไม่อย่างนั้นผู้ใช้ที่ยิงถี่แค่คนเดียวจะทำให้ทุกคนโดน throttle ไปด้วย</div>
+
+<h2 class="h-style">Cache store สำหรับเก็บตัวนับ</h2>
+<p>โดยค่าเริ่มต้น Rack::Attack เก็บตัวนับไว้ใน <code>Rails.cache</code> (ดู <a href="r118-configure-cache.html">การตั้งค่า cache</a>) บน production เรามักรันหลาย Puma worker หรือหลาย container ถ้าใช้ store แบบ in-memory แต่ละ process จะนับแยกกัน ทำให้ผู้โจมตีได้โควตาคูณตามจำนวน worker ไปโดยปริยาย</p>
+<p>ให้ชี้ Rack::Attack ไปที่ shared store &mdash; Redis เร็วที่สุดสำหรับตัวนับที่ทราฟฟิกสูง และ Solid Cache ก็ใช้ได้เช่นกัน:</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre><span class="c"># Use Rails.cache (Solid Cache / Redis), or a dedicated Redis store:</span>
+Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(
+  url: ENV.fetch("REDIS_URL")
+)</pre></div>
+<div class="note">ใน environment test ตัว Rack::Attack จะเปิดทำงานถ้า initializer รัน ให้ปิดไว้ใน <code>config/environments/test.rb</code> (<code>Rack::Attack.enabled = false</code>) แล้วค่อยเปิดเฉพาะในเทสต์ throttling หรือล้าง <code>Rack::Attack.cache.store</code> ระหว่างแต่ละเทสต์</div>
+
+<h2 class="h-fix">ส่งกลับ 429 JSON response ที่สะอาดตา</h2>
+<p>ค่าเริ่มต้นของ Rack::Attack จะตอบกลับเป็น plain text ว่า <code>Retry later</code> สำหรับ JSON API ให้ override <code>throttled_responder</code> เพื่อให้ client ได้ JSON error body ที่เป็นมาตรฐานเดียวกัน พร้อม header <code>Retry-After</code> ที่บอกว่าต้องรอกี่วินาที:</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>Rack::Attack.throttled_responder = lambda do |request|
+  match_data = request.env["rack.attack.match_data"]
+  now = match_data[:epoch_time]
+  retry_after = match_data[:period] - (now % match_data[:period])
+
+  headers = {
+    "Content-Type" =&gt; "application/json",
+    "Retry-After" =&gt; retry_after.to_s
+  }
+  body = {
+    error: "rate_limit_exceeded",
+    message: "Too many requests. Try again in #{retry_after} seconds."
+  }.to_json
+
+  [429, headers, [body]]
+end</pre></div>
+<div class="rs">แนบ <code>Retry-After</code> ไปกับ response <code>429</code> เสมอ เพื่อให้ client ที่เขียนมาดีหยุดรออัตโนมัติแทนที่จะยิงซ้ำรัวๆ</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไมบน production ถึงต้องใช้ shared cache store (เช่น Redis หรือ Solid Cache) สำหรับ Rack::Attack?</p><div class="opts"><button type="button">Puma worker หลายตัวหรือหลายเซิร์ฟเวอร์ต้องใช้ตัวนับชุดเดียวกัน</button><button type="button">Rack::Attack จะบูตไม่ขึ้นถ้าไม่มี Redis</button><button type="button">Rails.cache ใช้ได้เฉพาะตอน development</button></div><p class="explain">store แบบ in-memory แยกกันในแต่ละ process ทำให้แต่ละ worker นับแยกกันและเปิดช่องให้ client ทะลุลิมิตที่ตั้งไว้ได้</p></div>
+
+<div class="quiz" data-a="2"><p>endpoint ของ API ที่ถูก throttle ควรส่ง HTTP status code และ header ใดกลับไป?</p><div class="opts"><button type="button"><code>403 Forbidden</code> และ <code>X-Blocked</code></button><button type="button"><code>503 Service Unavailable</code> และ <code>Cache-Control</code></button><button type="button"><code>429 Too Many Requests</code> และ <code>Retry-After</code></button></div><p class="explain"><code>429 Too Many Requests</code> บอก client ว่าติด rate limit แล้ว และ <code>Retry-After</code> บอกจำนวนวินาทีที่ควรรอก่อนลองใหม่</p></div>
+
+<div class="quiz" data-a="1"><p>Rack::Attack ประเมินกฎตามลำดับใด?</p><div class="opts"><button type="button">Throttle &rarr; blocklist &rarr; safelist</button><button type="button">Safelist &rarr; blocklist &rarr; throttle</button><button type="button">Blocklist &rarr; throttle &rarr; safelist</button></div><p class="explain">Safelist ทำงานก่อนเสมอเพื่อให้ endpoint สำคัญ (อย่าง <code>/up</code>) ไม่เผลอถูกบล็อกหรือ throttle ตามด้วย blocklist แล้วค่อย throttle</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r157-throttling"> ทำเครื่องหมายว่าอ่านบท r157 แล้ว</label><div class="pager"><a href="r156-api-docs.html">◀ r156 การเขียนเอกสาร API</a><a href="r158-health-checks.html">r158 Health check และ observability ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

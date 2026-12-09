@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rescue: การจัดการ error · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อเกิดข้อผิดพลาดใน Ruby — เช่น หารด้วยศูนย์ อ่านไฟล์ที่ไม่มีอยู่จริง หรือ parse JSON ที่พัง — Ruby จะหยุด method ปัจจุบันแล้วโยน exception ออกมา rescue…">
+<meta name="keywords" content="rescue, begin, ensure, retry, else, exception, standarderror, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r097-rescue.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r097-rescue.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r097-rescue.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r097-rescue.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="rescue: การจัดการ error · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อเกิดข้อผิดพลาดใน Ruby — เช่น หารด้วยศูนย์ อ่านไฟล์ที่ไม่มีอยู่จริง หรือ parse JSON ที่พัง — Ruby จะหยุด method ปัจจุบันแล้วโยน exception ออกมา rescue…">
+<meta property="og:url" content="https://www.sakko.dev/th/r097-rescue.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="rescue: การจัดการ error · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="rescue: การจัดการ error · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อเกิดข้อผิดพลาดใน Ruby — เช่น หารด้วยศูนย์ อ่านไฟล์ที่ไม่มีอยู่จริง หรือ parse JSON ที่พัง — Ruby จะหยุด method ปัจจุบันแล้วโยน exception ออกมา rescue…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"rescue: การจัดการ error","name":"rescue: การจัดการ error · Rails Guide | SaKKo","description":"เมื่อเกิดข้อผิดพลาดใน Ruby — เช่น หารด้วยศูนย์ อ่านไฟล์ที่ไม่มีอยู่จริง หรือ parse JSON ที่พัง — Ruby จะหยุด method ปัจจุบันแล้วโยน exception ออกมา rescue…","url":"https://www.sakko.dev/th/r097-rescue.html","mainEntityOfPage":"https://www.sakko.dev/th/r097-rescue.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"rescue: การจัดการ error","item":"https://www.sakko.dev/th/r097-rescue.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r097-rescue">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r097-rescue/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r097-rescue.html" data-setlang="en">EN</a><a href="r097-rescue.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 12 · การจัดการ Error:</span>
+<a href="r097-rescue.html" aria-current="page" title="rescue: การจัดการ error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="การ raise error">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="สร้าง error class เอง">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="การดักจับ error ใน controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Error อื่นๆ ที่ควร rescue">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r097-rescue</b></p>
+<h1>rescue: การจัดการ error</h1>
+<p class="lede">เมื่อเกิดข้อผิดพลาดใน Ruby — เช่น หารด้วยศูนย์ อ่านไฟล์ที่ไม่มีอยู่จริง หรือ parse JSON ที่พัง — Ruby จะหยุด method ปัจจุบันแล้วโยน exception ออกมา <code>rescue</code> คือวิธีที่เราดักจับมันแล้วจัดการต่อ</p>
+<div class="tldr">ครอบโค้ดที่เสี่ยงด้วย <code>begin … rescue SpecificError =&gt; e … end</code> ระบุชื่อ exception class ที่คาดไว้เสมอ อย่า rescue <code>Exception</code> และหลีกเลี่ยง <code>rescue</code> modifier แบบบรรทัดเดียว</div>
+
+<h2 class="h-how">Exception คืออะไร</h2>
+<p><strong>exception</strong> คือ object ที่ Ruby สร้างขึ้นเมื่อการทำงานไม่สามารถจบได้ตามปกติ ถ้าไม่มีอะไรดักจับมันไว้ exception จะไหลย้อนขึ้นไปตามทุก method ที่เรียกมันมาจนโปรแกรมพัง — หรือใน Rails API ก็จะถูก Rails แปลงเป็น <code>500 Internal Server Error</code></p>
+<p>การหารด้วยศูนย์เป็นตัวอย่างคลาสสิก ถ้าเราเช็คปัญหาล่วงหน้าด้วย <code>if</code> ได้ ให้ทำแบบนั้นก่อน เพราะทั้งเร็วกว่าและอ่านง่ายกว่า ใช้ <code>rescue</code> เมื่อเช็คล่วงหน้าได้ยาก (เช่น การเรียก network, file I/O หรือการ parse ข้อมูลจากภายนอก)</p>
+
+<div class="term" data-title="irb — Ruby 4" data-prompt="irb(main):001>"><script type="application/json">[
+  {"p": "irb(main):001>", "c": "x = 10; y = 0", "o": "=> 0"},
+  {"p": "irb(main):002>", "c": "z = x / y", "o": "(irb):2:in 'Integer#/': divided by 0 (ZeroDivisionError)\n\tfrom (irb):2:in '<main>'", "n": "Ruby หยุดทันทีแล้ว raise <code>ZeroDivisionError</code>"},
+  {"p": "irb(main):003>", "c": "z = x / y if y != 0", "o": "=> nil", "n": "เช็คเงื่อนไขง่ายๆ ล่วงหน้าช่วยกัน error ได้เมื่อเรารู้อยู่แล้วว่าต้องตรวจอะไร"},
+  {"p": "irb(main):004>", "c": "begin\n  z = x / y\nrescue ZeroDivisionError => e\n  puts e.message\nend", "o": "divided by 0\n=> nil", "n": "<code>=&gt; e</code> ผูก exception object ไว้กับตัวแปร ทำให้เราดู <code>e.class</code>, <code>e.message</code> หรือ <code>e.backtrace</code> ได้"},
+  {"p": "irb(main):005>", "c": "\"string\" + 7", "o": "(irb):5:in 'String#+': no implicit conversion of Integer into String (TypeError)", "n": "ความผิดพลาดคนละแบบจะ raise คนละ class (<code>TypeError</code>) ถ้าเขียน <code>rescue ZeroDivisionError</code> ไว้ ตัวนี้ก็จะยังพังให้เราเห็นบั๊ก"}
+]</script></div>
+
+<h2 class="h-how">begin, rescue, else, ensure</h2>
+<p>บล็อก <code>begin</code> แบบเต็มมี 4 ส่วนย่อยที่เลือกใช้ได้ เราจะใช้ <code>begin</code>/<code>rescue</code> บ่อยที่สุด และใช้ <code>ensure</code> ทุกครั้งที่ถือ resource ที่ต้องปิดคืนระบบ</p>
+
+<div class="code" data-label="ruby · full rescue block"><pre>begin
+  file = File.open("report.csv")
+  parse(file)
+rescue Errno::ENOENT =&gt; e
+  Rails.logger.warn("Report missing: #{e.message}")
+rescue CSV::MalformedCSVError =&gt; e
+  Rails.logger.error("Bad CSV: #{e.message}")
+else
+  Rails.logger.info("Report parsed cleanly")   <span class="c"># runs ONLY if no exception was raised</span>
+ensure
+  file&amp;.close                                  <span class="c"># ALWAYS runs, error or not</span>
+end</pre></div>
+
+<ul>
+  <li><strong><code>rescue</code> หลายอัน</strong> จะถูกตรวจจากบนลงล่าง อันแรกที่ตรง class จะทำงาน</li>
+  <li><strong><code>else</code></strong> ทำงานเฉพาะตอนที่โค้ดใน <code>begin</code> จบโดยไม่มี exception ถูก raise</li>
+  <li><strong><code>ensure</code></strong> ทำงานเสมอ — ไม่ว่าโค้ดจะสำเร็จ มี error หรือเจอ <code>return</code></li>
+</ul>
+
+<h3>rescue ระดับ method</h3>
+<p>ภายใน method (หรือบล็อก <code>do … end</code>) เราไม่ต้องเขียน keyword <code>begin</code> ซ้ำ Ruby ให้เราแปะ <code>rescue</code> และ <code>ensure</code> ต่อจาก <code>def</code> ได้เลย:</p>
+
+<div class="code" data-label="ruby · method-level rescue"><pre>def fetch_exchange_rate(currency)
+  RatesClient.get(currency)
+rescue Net::OpenTimeout, Net::ReadTimeout =&gt; e
+  Rails.logger.warn("Rate lookup timed out: #{e.message}")
+  nil
+end</pre></div>
+<p>สังเกตว่าเราระบุหลาย class ในบรรทัด <code>rescue</code> เดียวกันได้โดยคั่นด้วยลูกน้ำ ดูพื้นฐานของ <code>def</code> ได้ใน <a href="r025-methods.html">Method และค่าที่ return</a></p>
+
+<h2 class="h-how">ลองใหม่เมื่อเกิด error ชั่วคราวด้วย retry</h2>
+<p>ภายในบล็อก <code>rescue</code> คำสั่ง <code>retry</code> จะกระโดดกลับไปบนสุดของบล็อก <code>begin</code> แล้วรันใหม่อีกรอบ อย่าลืมจำกัดจำนวนครั้งเสมอ ไม่อย่างนั้นถ้าระบบล่มถาวรมันจะวนลูปไม่รู้จบ</p>
+
+<div class="code" data-label="ruby · bounded retry"><pre>attempts = 0
+begin
+  attempts += 1
+  ExternalApi.fetch_profile(user_id)
+rescue Net::OpenTimeout
+  retry if attempts &lt; 3
+  raise                                        <span class="c"># re-raises the same exception after 3 tries</span>
+end</pre></div>
+
+<h2 class="h-danger">กับดักที่ควรเลี่ยง: bare rescue, Exception และแบบบรรทัดเดียว</h2>
+<p>ทางลัด 3 แบบนี้ดูน่าใช้ แต่สร้างบั๊กที่หาตัวยากมาก:</p>
+
+<div class="code" data-label="ruby · what to avoid"><pre><span class="bad">rescue Exception =&gt; e</span>         <span class="c"># BAD: catches Ctrl+C (Interrupt), SyntaxError, NoMemoryError!</span>
+<span class="bad">rescue =&gt; e</span>                   <span class="c"># RISKY: catches every StandardError, hiding typos like NoMethodError</span>
+<span class="bad">z = x / y rescue nil</span>          <span class="c"># RISKY: one-line modifier swallows every StandardError silently</span>
+
+<span class="ok">rescue ZeroDivisionError =&gt; e</span>  <span class="c"># GOOD: catches only what you planned for</span></pre></div>
+
+<div class="warn">ห้ามเขียน <code>rescue Exception</code> เด็ดขาด เพราะ <code>Exception</code> ของ Ruby เป็นรากของ<em>ทุกอย่าง</em> รวมถึง <code>SignalException</code> (Ctrl+C) และ <code>SystemExit</code> ส่วน bare <code>rescue</code> จะจับเฉพาะ <code>StandardError</code> ซึ่งปลอดภัยกว่า แต่ก็ยังซ่อนบั๊กที่ไม่คาดคิดอย่าง <code>NoMethodError</code> อยู่ดี เว้นแต่คุณจะ re-raise หรือ log ไว้</div>
+
+<div class="rs">เลี่ยง <code>rescue</code> modifier แบบบรรทัดเดียว (<code>expr rescue fallback</code>) เพราะมันระบุ error class ไม่ได้ ถ้าพิมพ์ผิดใน <code>expr</code> มันจะคืนค่า <code>fallback</code> เงียบๆ แทนที่จะฟ้อง error ให้เรารู้</div>
+
+<p>บทต่อไป: วิธีโยน exception เองใน <a href="r098-raising-errors.html">การ raise error</a> และวิธีที่ Rails controller ดักจับทุก error ในที่เดียวใน <a href="r100-rescue-from.html">การดักจับ error ใน controller</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไมเราจึงแทบไม่ควรเขียน <code>rescue Exception =&gt; e</code> เลย?</p><div class="opts"><button type="button">มันเป็น syntax error ใน Ruby 4</button><button type="button">มันจับได้เฉพาะ error ของฐานข้อมูล</button><button type="button">มันจับสัญญาณของระบบอย่าง Ctrl+C และ <code>NoMemoryError</code> ไปด้วย</button><button type="button">มันข้ามบล็อก <code>ensure</code></button></div><p class="explain"><code>Exception</code> อยู่เหนือ <code>StandardError</code> ในลำดับชั้นของ Ruby การ rescue มันจะไปดัก <code>Interrupt</code> (Ctrl+C), <code>SystemExit</code> และ error ร้ายแรงของ interpreter</p></div>
+
+<div class="quiz" data-a="0"><p>บล็อก <code>ensure</code> จะทำงานเมื่อไหร่?</p><div class="opts"><button type="button">ทำงานเสมอ — ไม่ว่าจะมี exception ถูก raise หรือไม่</button><button type="button">เฉพาะตอนที่ rescue exception ได้</button><button type="button">เฉพาะตอนที่ไม่มี exception ถูก raise</button><button type="button">เฉพาะตอนที่เรียก <code>retry</code></button></div><p class="explain"><code>ensure</code> รับประกันว่าจะทำงานก่อนออกจากบล็อกเสมอ จึงเหมาะกับการปิดไฟล์ ปล่อย lock หรือเคลียร์ไฟล์ชั่วคราว</p></div>
+
+<div class="quiz" data-a="1"><p>อันตรายของ <code>price = calc_price(item) rescue 0</code> คืออะไร?</p><div class="opts"><button type="button">มัน rescue เฉพาะ <code>ZeroDivisionError</code></button><button type="button">มันกลืน <code>StandardError</code> ทุกตัว — รวมถึงบั๊กอย่าง <code>NoMethodError</code> — แล้วคืนค่า <code>0</code> เงียบๆ</button><button type="button">มัน retry ไม่รู้จบ</button></div><p class="explain"><code>rescue</code> modifier แบบบรรทัดเดียวจับ <code>StandardError</code> ทุกตัวโดยระบุ class ไม่ได้ บั๊กจริงเลยถูกซ่อนไว้หลังค่า fallback</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r097-rescue"> ทำเครื่องหมายว่าอ่านบท r097 แล้ว</label><div class="pager"><a href="r096-services.html">◀ r096 Service Object และ Background Job</a><a href="r098-raising-errors.html">r098 การ raise error ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

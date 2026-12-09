@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block, Proc และ yield · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Block คือก้อนโค้ดที่คุณส่งเข้าไปให้ method — คล้ายๆ anonymous callback ในภาษาอื่น แทบทุก DSL ใน Rails ตั้งแต่ route ไปจนถึง migration ล้วนสร้างขึ้นบน block">
+<meta name="keywords" content="block, yield, proc, lambda, do, end, closure, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r026-blocks.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r026-blocks.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r026-blocks.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r026-blocks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Block, Proc และ yield · Rails Guide | SaKKo">
+<meta property="og:description" content="Block คือก้อนโค้ดที่คุณส่งเข้าไปให้ method — คล้ายๆ anonymous callback ในภาษาอื่น แทบทุก DSL ใน Rails ตั้งแต่ route ไปจนถึง migration ล้วนสร้างขึ้นบน block">
+<meta property="og:url" content="https://www.sakko.dev/th/r026-blocks.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Block, Proc และ yield · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Block, Proc และ yield · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Block คือก้อนโค้ดที่คุณส่งเข้าไปให้ method — คล้ายๆ anonymous callback ในภาษาอื่น แทบทุก DSL ใน Rails ตั้งแต่ route ไปจนถึง migration ล้วนสร้างขึ้นบน block">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Block, Proc และ yield","name":"Block, Proc และ yield · Rails Guide | SaKKo","description":"Block คือก้อนโค้ดที่คุณส่งเข้าไปให้ method — คล้ายๆ anonymous callback ในภาษาอื่น แทบทุก DSL ใน Rails ตั้งแต่ route ไปจนถึง migration ล้วนสร้างขึ้นบน block","url":"https://www.sakko.dev/th/r026-blocks.html","mainEntityOfPage":"https://www.sakko.dev/th/r026-blocks.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Block, Proc และ yield","item":"https://www.sakko.dev/th/r026-blocks.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r026-blocks">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r026-blocks/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r026-blocks.html" data-setlang="en">EN</a><a href="r026-blocks.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" aria-current="page" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r026-blocks</b></p>
+<h1>Block, Proc และ yield</h1>
+<p class="lede">Block คือก้อนโค้ดที่คุณส่งเข้าไปให้ method — คล้ายๆ anonymous callback ในภาษาอื่น แทบทุก DSL ใน Rails ตั้งแต่ route ไปจนถึง migration ล้วนสร้างขึ้นบน block</p>
+<div class="tldr">ส่ง block ด้วย <code>{ ... }</code> สำหรับโค้ดบรรทัดเดียว หรือ <code>do ... end</code> สำหรับหลายบรรทัด ภายใน method เรียกใช้ block ด้วย <code>yield</code> (กันพลาดด้วย <code>block_given?</code>) หรือจับมาเก็บเป็น object ด้วย <code>&amp;block</code></div>
+
+<h2 class="h-how">Block: <code>{ }</code> เทียบกับ <code>do ... end</code></h2>
+<p>คุณเคยใช้ block กับ <code>each</code> และ <code>map</code> มาแล้วใน <a href="r024-map-select.html">map, select และเพื่อนๆ</a> Ruby มีสองวิธีในการเขียน block คือปีกกา <code>{ ... }</code> และ <code>do ... end</code> ทั้งสองแบบใช้ implicit return — นิพจน์สุดท้ายใน block คือค่าที่มัน return</p>
+
+<div class="code" data-label="ruby · brace blocks and chaining"><pre>books = ["ruby", "python", "javascript"]
+
+<span class="c"># One-line block with { }</span>
+books.each { |book| print book }
+<span class="c"># rubypythonjavascript</span>
+
+caps = books.map { |book| book.upcase }
+<span class="c"># =&gt; ["RUBY", "PYTHON", "JAVASCRIPT"]</span>
+
+<span class="c"># Chaining: each .map returns a new Array, so you can call .map again</span>
+revs = books.map { |book| book.upcase }.map { |book| book.reverse }
+<span class="c"># =&gt; ["YBUR", "NOHTYP", "TPIRCSAVAJ"]</span></pre></div>
+
+<p>ใช้ <code>do ... end</code> เมื่อ block มีหลายบรรทัด:</p>
+
+<div class="code" data-label="ruby · multi-line do..end"><pre>books.map do |book|
+  title = book.capitalize
+  "Learn #{title}"
+end</pre></div>
+
+<div class="rs">ธรรมเนียมนิยม: ใช้ <code>{ ... }</code> สำหรับ block บรรทัดเดียว (โดยเฉพาะตอนที่เราสนใจค่าที่ return) และใช้ <code>do ... end</code> สำหรับ block หลายบรรทัด ข้อควรรู้คือ <code>{ }</code> มีลำดับความสำคัญ (binding) แน่นกว่า <code>do ... end</code> เวลาคุณละวงเล็บของ argument ใน method</div>
+
+<h2 class="h-how">การเขียน method ที่ <code>yield</code></h2>
+<p>method ไหนใน Ruby ก็รับ block ได้ทั้งนั้น — ไม่ต้องประกาศในรายการ parameter ด้วยซ้ำ แค่เรียก <code>yield</code> ข้างใน method เพื่อรัน block ที่คนเรียกส่งเข้ามา และส่ง argument ให้ <code>yield</code> เพื่อเติมค่าลงใน parameter <code>|...|</code> ของ block</p>
+
+<div class="code" data-label="ruby · yield and block_given?"><pre>def measure(label)
+  return "no block given" unless block_given?
+
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  result = yield
+  elapsed = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - start) * 1000).round(2)
+  puts "#{label}: #{elapsed}ms"
+  result
+end
+
+measure("uppercase") { "rails".upcase }
+<span class="c"># prints: uppercase: 0.01ms</span>
+<span class="c"># =&gt; "RAILS"</span></pre></div>
+
+<p>การเรียก <code>yield</code> โดยที่ไม่มี block ส่งเข้ามาจะ raise <code>LocalJumpError</code> ดังนั้นให้เช็ก <code>block_given?</code> เสมอเมื่อ block เป็น optional</p>
+
+<h2 class="h-how">จับ block ด้วย <code>&amp;block</code>, Proc และ lambda</h2>
+<p>block ไม่ใช่ object อิสระ — คุณเก็บมันใส่ตัวแปรหรือส่งต่อไปให้สอง method ไม่ได้ เว้นแต่จะแปลงมันเป็น <code>Proc</code> การเติม <code>&amp;block</code> เป็น parameter ตัวสุดท้ายจะแปลง block ที่ส่งเข้ามาเป็น <code>Proc</code> object ซึ่งเรียกใช้งานได้ด้วย <code>.call</code></p>
+
+<div class="code" data-label="ruby · &amp;block, Proc and lambda"><pre>def run_twice(&amp;block)
+  block.call
+  block.call
+end
+
+run_twice { puts "ping" }
+
+<span class="c"># Standalone callable objects: lambda (-&gt;) vs Proc.new</span>
+double = -&gt;(n) { n * 2 }       <span class="c"># stabby lambda (preferred in Rails)</span>
+double.call(21)                <span class="c"># =&gt; 42</span>
+
+lax = Proc.new { |a, b| [a, b] }
+lax.call(1)                    <span class="c"># =&gt; [1, nil]  (Proc ignores wrong arity)</span>
+<span class="bad">double.call(1, 2)              # ArgumentError (lambda checks argument count)</span></pre></div>
+
+<p>ความต่างสำคัญ 2 ข้อระหว่าง <b>lambda</b> (<code>-&gt; { ... }</code>) กับ <b>Proc</b>:</p>
+<ul>
+  <li><b>จำนวน argument</b>: lambda บังคับจำนวน argument เป๊ะๆ เหมือน method ส่วน Proc จะเติม <code>nil</code> ให้ตัวที่ขาด และตัดตัวที่เกินทิ้ง</li>
+  <li><b><code>return</code></b>: <code>return</code> ใน lambda จะออกจากตัว lambda เอง ส่วน <code>return</code> ใน Proc (หรือ block ทั่วไป) จะออกจาก <i>method ที่ครอบอยู่</i></li>
+</ul>
+
+<div class="term" data-title="irb — block และ lambda" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "def with_user; yield \"Ada\" if block_given?; end", "o": "=> :with_user"},
+  {"p": "irb(main):002>", "c": "with_user { |name| \"Hello, #{name}\" }", "o": "=> \"Hello, Ada\""},
+  {"p": "irb(main):003>", "c": "with_user", "o": "=> nil", "n": "มี <code>block_given?</code> กันไว้ พอเรียกโดยไม่ส่ง block จึงคืนค่า <code>nil</code> แทนที่จะ raise error"},
+  {"p": "irb(main):004>", "c": "active = ->(u) { u[:active] }; active.call({ active: true })", "o": "=> true"}
+]</script></div>
+
+<h2 class="h-style">Rails ใช้ block อย่างไรในทุกที่</h2>
+<p>พอคุณมองออกว่าตรงไหนคือ block ไฟล์ config ของ Rails จะเลิกดูเหมือนเวทมนตร์ แล้วอ่านออกเป็น Ruby ธรรมดา:</p>
+
+<div class="code" data-label="ruby · blocks in Rails"><pre><span class="c"># 1. config/routes.rb — passes a block to draw</span>
+Rails.application.routes.draw do
+  get "/up", to: "rails/health#show"
+  resources :users
+end
+
+<span class="c"># 2. db/migrate/... — yields a table builder `t`</span>
+create_table :users do |t|
+  t.string :email, null: false
+  t.timestamps
+end
+
+<span class="c"># 3. app/models/user.rb — stabby lambda for a scope</span>
+scope :active, -&gt; { where(active: true) }</pre></div>
+
+<p>คุณจะได้เขียน block แบบนี้เองใน <a href="r035-routes-basics.html">Route จับคู่กับ Controller อย่างไร</a> และ <a href="r046-create-table-details.html">เจาะลึก create_table</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>จะเกิดอะไรขึ้นถ้า method เรียก <code>yield</code> โดยไม่เช็ก <code>block_given?</code> และคนเรียกไม่ได้ส่ง block เข้ามา?</p><div class="opts"><button type="button"><code>yield</code> คืนค่า <code>nil</code></button><button type="button">Ruby โยน <code>LocalJumpError</code></button><button type="button">method ถูกข้ามไป</button><button type="button">Ruby โยน <code>ArgumentError</code></button></div><p class="explain"><code>yield</code> ต้องมี block รองรับ ถ้าไม่มี Ruby จะ raise <code>LocalJumpError: no block given (yield)</code></p></div>
+
+<div class="quiz" data-a="0"><p>lambda (<code>-&gt;(x) { ... }</code>) ต่างจาก <code>Proc.new { |x| ... }</code> อย่างไร?</p><div class="opts"><button type="button">lambda เช็กจำนวน argument เข้มงวด และ <code>return</code> จะออกแค่จากตัว lambda</button><button type="button">lambda รับ argument ไม่ได้</button><button type="button">Proc ใช้ได้เฉพาะใน Rails model</button><button type="button">ทำงานเหมือนกันทุกประการ</button></div><p class="explain">lambda ทำงานเหมือน anonymous method คือเช็กจำนวน argument เป๊ะๆ และ <code>return</code> เฉพาะในตัวเอง นี่คือเหตุผลที่ scope ใน Rails ใช้ stabby lambda (<code>-&gt; { ... }</code>)</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r026-blocks"> ทำเครื่องหมายว่าอ่านบท r026 แล้ว</label><div class="pager"><a href="r025-methods.html">◀ r025 Method และค่าที่ return</a><a href="r027-classes-objects.html">r027 Class และ Object ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

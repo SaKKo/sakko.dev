@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health check และ observability · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เวลา API ล่มตอนตีสาม คุณต้องการให้ load balancer ตรวจเจออัตโนมัติ และมี log ที่บอกได้ภายในไม่กี่วินาทีว่าอะไรพัง health check, structured log, request ID…">
+<meta name="keywords" content="health, check, up, readiness, liveness, logging, tagged, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r158-health-checks.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r158-health-checks.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r158-health-checks.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r158-health-checks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Health check และ observability · Rails Guide | SaKKo">
+<meta property="og:description" content="เวลา API ล่มตอนตีสาม คุณต้องการให้ load balancer ตรวจเจออัตโนมัติ และมี log ที่บอกได้ภายในไม่กี่วินาทีว่าอะไรพัง health check, structured log, request ID…">
+<meta property="og:url" content="https://www.sakko.dev/th/r158-health-checks.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Health check และ observability · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Health check และ observability · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เวลา API ล่มตอนตีสาม คุณต้องการให้ load balancer ตรวจเจออัตโนมัติ และมี log ที่บอกได้ภายในไม่กี่วินาทีว่าอะไรพัง health check, structured log, request ID…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Health check และ observability","name":"Health check และ observability · Rails Guide | SaKKo","description":"เวลา API ล่มตอนตีสาม คุณต้องการให้ load balancer ตรวจเจออัตโนมัติ และมี log ที่บอกได้ภายในไม่กี่วินาทีว่าอะไรพัง health check, structured log, request ID…","url":"https://www.sakko.dev/th/r158-health-checks.html","mainEntityOfPage":"https://www.sakko.dev/th/r158-health-checks.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Health check และ observability","item":"https://www.sakko.dev/th/r158-health-checks.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r158-health-checks">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r158-health-checks/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r158-health-checks.html" data-setlang="en">EN</a><a href="r158-health-checks.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 22 · API ระดับ Production:</span>
+<a href="r155-api-versioning.html" title="การทำเวอร์ชันให้ API">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="การเขียนเอกสาร API">r156·api-docs</a>
+<a href="r157-throttling.html" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร">r157·throttling</a>
+<a href="r158-health-checks.html" aria-current="page" title="Health check และ observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="เช็กลิสต์ก่อนขึ้น Production">r159·launch-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r158-health-checks</b></p>
+<h1>Health check และ observability</h1>
+<p class="lede">เวลา API ล่มตอนตีสาม คุณต้องการให้ load balancer ตรวจเจออัตโนมัติ และมี log ที่บอกได้ภายในไม่กี่วินาทีว่าอะไรพัง health check, structured log, request ID และ error tracking จะให้มุมมองเหล่านั้นกับคุณ</p>
+<div class="tldr">ใช้ <code>/up</code> ในตัวของ Rails 8 สำหรับ liveness, เพิ่ม endpoint <code>/ready</code> ที่เช็ก DB สำหรับ readiness, ออก JSON log บรรทัดเดียวด้วย <code>lograge</code> พร้อม <code>request_id</code> และส่ง exception ที่ไม่ได้จับไปยัง error tracker</div>
+
+<h2 class="h-how">ใช้ /up ของ Rails 8 และเพิ่ม /ready</h2>
+<p>แอป Rails 8 ทุกตัวมี health endpoint มาให้ใน <code>config/routes.rb</code> อยู่แล้ว (ที่เคยเห็นใน <a href="r006-first-run.html">รันแอปและดูมันตอบกลับ</a>):</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>get "up" =&gt; "rails/health#show", as: :rails_health_check
+get "ready" =&gt; "health#ready"</pre></div>
+<p><code>/up</code> คือการเช็ก <b>liveness</b>: มันตอบ <code>200 OK</code> ตราบใดที่ process ของ Rails บูตขึ้นได้โดยไม่ crash ทั้ง load balancer และ <a href="r154-kamal.html">Kamal</a> จะยิงเช็กตัวนี้ตอน deploy เพื่อดูว่า container มีชีวิตอยู่หรือยัง ที่สำคัญคือ <code>/up</code> <b>ไม่</b>แตะฐานข้อมูล</p>
+<p>เมื่อต้องการตรวจว่าแอปพร้อมรับทราฟฟิกจริงไหม &mdash; รวมถึงการเชื่อมต่อฐานข้อมูล &mdash; ให้เพิ่ม <b>readiness</b> endpoint (<code>/ready</code>):</p>
+<div class="code" data-label="ruby · app/controllers/health_controller.rb"><pre>class HealthController &lt; ActionController::API
+  def ready
+    ActiveRecord::Base.connection.execute("SELECT 1")
+    render json: { status: "ok" }, status: :ok
+  rescue StandardError
+    render json: { status: "unavailable" }, status: :service_unavailable
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nX-Request-Id: 9c4e2f1a-7b8d-4e3a-9f12-3a4b5c6d7e8f\n\n&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body style=\"background-color: green\"&gt;&lt;/body&gt;&lt;/html&gt;", "n": "liveness check ในตัวของ Rails 8: เร็วและไม่ยิง query ฐานข้อมูลเลย"},
+  {"c": "curl -i http://localhost:3000/ready", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\nX-Request-Id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d\n\n{\"status\":\"ok\"}", "n": "readiness check ที่เขียนเพิ่ม: ตอบ 200 เมื่อ PostgreSQL ตอบสนอง และ 503 ถ้าติดต่อ DB ไม่ได้"}
+]</script></div>
+<div class="note">อย่าปล่อยข้อความ error ภายในหรือ stack trace หลุดออกไปจาก <code>/ready</code> &mdash; ส่งกลับแค่ <code>{"status":"unavailable"}</code> แล้วบันทึก exception จริงไว้ใน log ฝั่งเซิร์ฟเวอร์</div>
+
+<h2 class="h-style">Structured JSON logging ด้วย Lograge</h2>
+<p>log ค่าเริ่มต้นของ Rails ตอน development จะพิมพ์ 5&ndash;10 บรรทัดต่อหนึ่ง request พอมีทราฟฟิกพร้อมกันบน production บรรทัดจากหลาย request จะปนกันจนค้นหายาก <b>Lograge</b> ยุบแต่ละ request ให้เหลือ JSON ที่มีโครงสร้างเพียงบรรทัดเดียว ทำให้ตัวรวม log (Datadog, Loki, CloudWatch, Papertrail) กรองและทำกราฟได้ง่าย</p>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.lograge.enabled = true
+config.lograge.formatter = Lograge::Formatters::Json.new
+config.lograge.custom_options = lambda do |event|
+  {
+    request_id: event.payload[:request_id],
+    user_id: event.payload[:user_id],
+    host: event.payload[:host]
+  }.compact
+end</pre></div>
+<p>ตอนนี้แต่ละ request จะได้ log ที่ค้นหาง่ายเพียงหนึ่งบรรทัด:</p>
+<div class="code" data-label="json · log/production.log"><pre>{"method":"GET","path":"/api/v1/orders","format":"json","controller":"Api::V1::OrdersController","action":"index","status":200,"duration":18.42,"db":4.11,"request_id":"9c4e2f1a-7b8d-4e3a-9f12-3a4b5c6d7e8f","user_id":"usr_42"}</pre></div>
+
+<h2 class="h-how">Request ID</h2>
+<p>Rails สร้าง UUID ไม่ซ้ำให้ทุก request ที่เข้ามาโดยอัตโนมัติผ่าน <code>ActionDispatch::RequestId</code> (หรือใช้ค่าจาก header <code>X-Request-Id</code> ที่ reverse proxy ส่งมา) แล้วส่งสะท้อนกลับไปใน response header ด้วย ใน <code>config/environments/production.rb</code> ของ Rails 8 จะแท็กทุกบรรทัดใน log ด้วยค่านี้ไว้ให้ตั้งแต่แรก:</p>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.log_tags = [:request_id]</pre></div>
+<p>เวลาผู้ใช้แจ้งว่า "จ่ายเงินไม่ผ่าน" แค่ขอค่า header <code>X-Request-Id</code> (หรือใส่ <code>request_id</code> ไว้ใน JSON error body) คุณก็สามารถ grep หา log ทุกบรรทัดและ background job ที่เกิดจาก request นั้นได้ทันที</p>
+
+<h2 class="h-fix">Error tracking และ log ที่ปลอดภัย</h2>
+<p>ไฟล์ log บอกคุณว่าเกิดอะไรขึ้นเมื่อคุณเข้าไปเปิดดู แต่ <b>error tracker</b> (Sentry, Honeybadger, Bugsnag, AppSignal) จะแจ้งเตือนทันทีที่เกิด unhandled exception รวมกลุ่ม error ซ้ำให้ และแนบ stack trace, request ID กับข้อมูลผู้ใช้มาพร้อม</p>
+<p>Rails ยังมีอินเทอร์เฟซกลาง <code>Rails.error.report(error)</code> ให้คุณรายงาน exception ที่จับไว้แล้วได้โดยไม่ต้องผูกโค้ดกับผู้ให้บริการเจ้าใดเจ้าหนึ่ง และไม่ว่าจะ log หรือรายงานอะไร ห้ามบันทึกรหัสผ่าน token หรือเลขบัตรเครดิตเด็ดขาด &mdash; ตรวจ <code>config/initializers/filter_parameter_logging.rb</code> และอ่าน <a href="21-logging-and-incident-response.html">การบันทึก log และการรับมือเหตุการณ์</a> ใน track ความปลอดภัยเพื่อดูว่าควรเก็บอะไรและควรกรองอะไรออก</p>
+<div class="rs">API บน production ทุกตัวต้องมีพื้นฐานสามอย่าง: health check (<code>/up</code> + <code>/ready</code>), structured log ที่มี <code>request_id</code> และ error tracker ที่ต่อแจ้งเตือนเข้า Slack หรืออีเมล</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>/up</code> ในตัวของ Rails 8 ต่างจาก endpoint <code>/ready</code> ที่เขียนเพิ่มอย่างไร?</p><div class="opts"><button type="button"><code>/up</code> ต้องยืนยันตัวตน ส่วน <code>/ready</code> เปิดสาธารณะ</button><button type="button"><code>/up</code> เช็กว่าแอป Rails บูตขึ้นแล้ว (liveness) ส่วน <code>/ready</code> เช็ก dependency อย่างฐานข้อมูลด้วย</button><button type="button"><code>/up</code> ใช้ได้เฉพาะตอน development</button></div><p class="explain"><code>rails/health#show</code> ของ Rails จงใจไม่ยิง query ฐานข้อมูลเพื่อไม่ให้ DB สะดุดแป๊บเดียวแล้ว orchestrator สั่งฆ่าและรีสตาร์ต container ที่ยังดีอยู่ ส่วน <code>/ready</code> เช็กว่าแอปพร้อมรับทราฟฟิกจริงไหม</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไม API บน production ถึงใช้ Lograge แบบ JSON แทน log หลายบรรทัดที่เป็นค่าเริ่มต้นของ Rails?</p><div class="opts"><button type="button">JSON หนึ่งบรรทัดต่อหนึ่ง request ป้องกันบรรทัด log ปนกันและกรองหรือรวมข้อมูลตาม field ได้ง่าย</button><button type="button">Rails จะบูตไม่ขึ้นบน production ถ้าไม่มี Lograge</button><button type="button">JSON log เข้ารหัสรหัสผ่านผู้ใช้ให้อัตโนมัติ</button></div><p class="explain">structured JSON log บรรทัดเดียวช่วยให้เครื่องมือดู log ค้นหาด้วย <code>status</code>, <code>duration</code> หรือ <code>request_id</code> ได้โดยไม่ต้องเขียน regex ที่เปราะบาง</p></div>
+
+<div class="quiz" data-a="2"><p><code>X-Request-Id</code> ช่วยในการดีบัก error บน production ได้อย่างไร?</p><div class="opts"><button type="button">ช่วยให้ query บน PostgreSQL เร็วขึ้น</button><button type="button">ใช้ข้าม rate limit ของ Rack::Attack</button><button type="button">เชื่อมโยง log ทุกบรรทัดและ error report ที่เกิดจาก HTTP request เดียวกันเข้าด้วยกัน</button></div><p class="explain">การแท็ก log และ error report ด้วย UUID ของ request ทำให้คุณไล่ตามการเรียกที่พังหนึ่งครั้งได้ตั้งแต่ต้นจนจบ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r158-health-checks"> ทำเครื่องหมายว่าอ่านบท r158 แล้ว</label><div class="pager"><a href="r157-throttling.html">◀ r157 การจำกัดอัตราและป้องกันการใช้งานเกินควร</a><a href="r159-launch-checklist.html">r159 เช็กลิสต์ก่อนขึ้น Production ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

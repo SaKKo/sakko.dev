@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างโปรเจกต์ด้วย rails new · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกแอป Rails เริ่มต้นด้วยคำสั่งเดียวคือ rails new การเลือก flag ให้ถูกตั้งแต่แรก — โดยเฉพาะ --api และ --database — ช่วยประหยัดเวลาแก้ config…">
+<meta name="keywords" content="rails, new, api, database, postgresql, sqlite, skip, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r005-new-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r005-new-project.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r005-new-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r005-new-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สร้างโปรเจกต์ด้วย rails new · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกแอป Rails เริ่มต้นด้วยคำสั่งเดียวคือ rails new การเลือก flag ให้ถูกตั้งแต่แรก — โดยเฉพาะ --api และ --database — ช่วยประหยัดเวลาแก้ config…">
+<meta property="og:url" content="https://www.sakko.dev/th/r005-new-project.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สร้างโปรเจกต์ด้วย rails new · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สร้างโปรเจกต์ด้วย rails new · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกแอป Rails เริ่มต้นด้วยคำสั่งเดียวคือ rails new การเลือก flag ให้ถูกตั้งแต่แรก — โดยเฉพาะ --api และ --database — ช่วยประหยัดเวลาแก้ config…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สร้างโปรเจกต์ด้วย rails new","name":"สร้างโปรเจกต์ด้วย rails new · Rails Guide | SaKKo","description":"ทุกแอป Rails เริ่มต้นด้วยคำสั่งเดียวคือ rails new การเลือก flag ให้ถูกตั้งแต่แรก — โดยเฉพาะ --api และ --database — ช่วยประหยัดเวลาแก้ config…","url":"https://www.sakko.dev/th/r005-new-project.html","mainEntityOfPage":"https://www.sakko.dev/th/r005-new-project.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สร้างโปรเจกต์ด้วย rails new","item":"https://www.sakko.dev/th/r005-new-project.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r005-new-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r005-new-project/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r005-new-project.html" data-setlang="en">EN</a><a href="r005-new-project.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" aria-current="page" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r005-new-project</b></p>
+<h1>สร้างโปรเจกต์ด้วย rails new</h1>
+<p class="lede">ทุกแอป Rails เริ่มต้นด้วยคำสั่งเดียวคือ <code>rails new</code> การเลือก flag ให้ถูกตั้งแต่แรก — โดยเฉพาะ <code>--api</code> และ <code>--database</code> — ช่วยประหยัดเวลาแก้ config ด้วยมือไปได้หลายชั่วโมง</p>
+<div class="tldr">เช็ก <code>ruby --version</code> และ <code>rails --version</code> ก่อน แล้วสร้างโปรเจกต์ด้วย <code>rails new project1 --api --database=sqlite3</code> (หรือ <code>--database=postgresql</code> สำหรับงานที่ใกล้เคียง production)</div>
+
+<h2 class="h-how">เช็กเวอร์ชันและสำรวจ CLI</h2>
+<p>ตอนที่คุณรัน <code>rails new</code> ตัว Rails จะสร้าง template โปรเจกต์ให้ตรงกับเวอร์ชันของ Rails ที่ติดตั้งอยู่ ก่อนสร้างโปรเจกต์ใหม่ ให้เช็กทั้ง Ruby และ Rails:</p>
+<div class="code" data-label="bash · เช็กเวอร์ชัน Ruby และ Rails"><pre>ruby --version
+rails --version
+<span class="c"># If Rails is outdated, update it with:</span>
+gem install rails</pre></div>
+<p>คุณสามารถถาม Rails CLI ได้ตลอดว่าทำอะไรได้บ้างด้วย <code>rails --help</code> (วิธีใช้ภาพรวม) และ <code>rails new --help</code> (flag ทั้งหมดของ generator) ผลลัพธ์ของ <code>rails new --help</code> ค่อนข้างยาว ให้โฟกัสที่สอง flag นี้ก่อน:</p>
+<div class="code" data-label="text · flag สำคัญจาก rails new --help"><pre>Usage:
+  rails new APP_PATH [options]
+
+Options:
+  -d, [--database=DATABASE]  # Preconfigure for selected database
+                             # (options: mysql/trilogy/postgresql/sqlite3/mariadb-mysql/mariadb-trilogy)
+                             # Default: sqlite3
+      [--api], [--no-api]    # Preconfigure smaller stack for API only apps</pre></div>
+
+<h2 class="h-style">สอง flag ที่สำคัญ: <code>--api</code> และ <code>--database</code></h2>
+<p><b><code>--api</code></b> สั่งให้ Rails สร้างแอปที่เบากว่าเพื่อทำ JSON API โดยเฉพาะ: ตัด HTML view helper, middleware สำหรับ session/cookie ของเบราว์เซอร์ และ frontend asset pipeline ออก และให้ <code>ApplicationController</code> สืบทอดจาก <code>ActionController::API</code> แทน <code>ActionController::Base</code> (เราจะดูความต่างแบบละเอียดในบท <a href="r011-api-only-mode.html">โหมด API-only</a>)</p>
+<p><b><code>--database=…</code></b> ตั้งค่า gem ของ database adapter ให้ตรงรุ่นใน <code>Gemfile</code> และสร้าง <code>config/database.yml</code> ที่เข้าคู่กัน:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>flag</th><th>ฐานข้อมูล</th><th>เหมาะกับตอนไหน</th></tr></thead>
+  <tbody>
+    <tr><td><code>--database=sqlite3</code></td><td>SQLite (ค่าเริ่มต้น)</td><td>ไม่ต้องตั้งค่าเพิ่ม — เก็บฐานข้อมูลเป็นไฟล์ในเครื่อง เหมาะมากสำหรับการเรียนรู้และ prototype ไวๆ อย่าง <code>project1</code></td></tr>
+    <tr><td><code>--database=postgresql</code></td><td>PostgreSQL</td><td>ฐานข้อมูลมาตรฐานสำหรับ production ของ Rails API (รองรับ UUID, JSONB, full-text search และ type ที่เข้มงวด)</td></tr>
+    <tr><td><code>--database=mysql</code></td><td>MySQL</td><td>ใช้เมื่อทีมหรือโฮสติ้งของคุณรัน MySQL โดยเฉพาะ</td></tr>
+  </tbody>
+</table></div>
+<div class="warn"><b>เลือกฐานข้อมูลให้ถูกตั้งแต่ตอนรัน <code>rails new</code></b> การย้ายจาก SQLite ไป PostgreSQL ทีหลังต้องเปลี่ยน gem แก้ <code>config/database.yml</code> ใหม่ และแก้ความต่างของ SQL dialect ใน migration การใส่ <code>--database</code> ตั้งแต่แรกจะให้ Rails เชื่อมทุกอย่างให้อย่างเรียบร้อยในครั้งเดียว</div>
+
+<h2 class="h-how">สร้าง <code>project1</code></h2>
+<p>ตามการตั้งชื่อในหนังสือ (<code>project1</code>, <code>project2</code> และต่อๆ ไปเมื่อเราสร้างแอปฝึกหัดใหม่) มาลองสร้าง <code>project1</code> ในโหมด API-only ด้วย SQLite กัน:</p>
+<div class="term" data-title="zsh — rails new project1" data-prompt="~ %"><script type="application/json">[
+  {"c": "rails new project1 --api --database=sqlite3", "o": "      create  \n      create  README.md\n      create  Rakefile\n      create  .ruby-version\n      create  config.ru\n      create  .gitignore\n      create  .gitattributes\n      create  Gemfile\n         run  git init -b main from \".\"\n      create  app\n      create  app/controllers/application_controller.rb\n      create  app/models/application_record.rb\n      create  bin/rails\n      create  config/database.yml\n      create  config/routes.rb\n      create  db\n      create  test\n         run  bundle install\nFetching gem metadata from https://rubygems.org/..........\nResolving dependencies...\nBundle complete! 16 Gemfile dependencies, 82 gems now installed.", "n": "Rails สร้างโครงสร้างโฟลเดอร์ทั้งหมด, init Git ให้ และรัน <code>bundle install</code> อัตโนมัติเพื่อดาวน์โหลด gem ที่จำเป็นทั้งหมด"},
+  {"c": "cd project1 && ls", "o": "Dockerfile  Gemfile.lock  Rakefile  bin     db   log     storage  tmp\nGemfile     README.md     app       config  lib  public  test     vendor", "n": "เข้าไปใน <code>project1</code> — ตอนนี้คุณมีแอป Rails 8 API ที่สมบูรณ์และพร้อมรันแล้ว"}
+]</script></div>
+
+<p>สังเกตขั้นตอนสุดท้ายในผลลัพธ์: <code>run bundle install</code> ตัว <b>Bundler</b> จะอ่านไฟล์ <code>Gemfile</code> ใหม่ของคุณ คำนวณเวอร์ชันที่เข้ากันได้ของทุก gem ติดตั้งให้ และบันทึกเวอร์ชันเป๊ะๆ ลงใน <code>Gemfile.lock</code> เพื่อให้ทุกคนในทีมใช้ dependency เวอร์ชันเดียวกัน</p>
+<p>อยากสร้างแอปที่ใช้ PostgreSQL แทน (เช่น <code>project2</code>) ไหม? แค่เปลี่ยน flag เป็น <code>rails new project2 --api --database=postgresql</code> (ตรวจสอบก่อนว่าติดตั้งและเปิดรัน PostgreSQL ในเครื่องแล้ว)</p>
+<p>ถัดไป: <a href="r006-first-run.html">รัน server แล้วดูมันตอบกลับ</a> จากนั้นเราจะพาสำรวจทุกไฟล์ใน<a href="r007-root-folder.html">โฟลเดอร์หลัก (root folder)</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>Flag <code>--api</code> ทำอะไรตอนที่คุณรัน <code>rails new</code>?</p>
+  <div class="opts">
+    <button type="button">Deploy แอปขึ้น cloud ให้อัตโนมัติ</button>
+    <button type="button">ตั้งค่า stack ของ Rails ให้เบาลงสำหรับ JSON API โดยตัด HTML view และ middleware เฉพาะของเบราว์เซอร์ออก</button>
+    <button type="button">ปิดการใช้งานฐานข้อมูลทั้งหมด</button>
+  </div>
+  <p class="explain"><code>--api</code> ตัดชั้นของ frontend/HTML ออกและสืบทอดจาก <code>ActionController::API</code> โดยยังคง ActiveRecord, routing, job และทุกอย่างที่ API ต้องใช้ไว้ครบ</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>ทำไมการใส่ flag <code>--database</code> ให้ถูกต้องตั้งแต่ตอนรัน <code>rails new</code> จึงสำคัญ?</p>
+  <div class="opts">
+    <button type="button">Rails จะไม่ยอมรันถ้าไม่ได้ใส่ <code>--database</code></button>
+    <button type="button">เพราะ SQLite เก็บ JSON ไม่ได้</button>
+    <button type="button">Rails จะตั้งค่า gem ของฐานข้อมูลและ <code>config/database.yml</code> ให้ล่วงหน้า การเปลี่ยนฐานข้อมูลทีหลังต้องแก้เองหลายจุด</button>
+  </div>
+  <p class="explain">การใส่ <code>--database=postgresql</code> (หรือ <code>sqlite3</code> / <code>mysql</code>) จะตั้งค่าทั้ง <code>Gemfile</code> และ <code>config/database.yml</code> ให้อัตโนมัติ</p>
+</div>
+<div class="quiz" data-a="0">
+  <p><code>bundle install</code> ในตอนท้ายของ <code>rails new</code> ทำหน้าที่อะไร?</p>
+  <div class="opts">
+    <button type="button">ติดตั้ง gem ทั้งหมดที่ระบุใน <code>Gemfile</code> และล็อกเวอร์ชันที่แน่นอนไว้ใน <code>Gemfile.lock</code></button>
+    <button type="button">สตาร์ท Puma web server บนพอร์ต 3000</button>
+    <button type="button">สร้างตารางแรกในฐานข้อมูล</button>
+  </div>
+  <p class="explain">Bundler จะ resolve และติดตั้ง gem dependency ของโปรเจกต์ แล้วเขียนไฟล์ <code>Gemfile.lock</code></p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r005-new-project"> ทำเครื่องหมายว่าอ่านบท r005 แล้ว</label><div class="pager"><a href="r004-editor-and-clients.html">◀ r004 Editor และ API client</a><a href="r006-first-run.html">r006 รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="โดยค่าเริ่มต้น ActiveRecord จะรัน SELECT * และแปลงทุกแถวเป็น Ruby object เต็มรูปแบบ เมื่อต้องการแค่ไม่กี่คอลัมน์—หรืออยากรับประกันว่า record…">
+<meta name="keywords" content="select, pluck, ids, readonly, distinct, performance, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r077-readonly-select.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r077-readonly-select.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r077-readonly-select.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r077-readonly-select.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว · Rails Guide | SaKKo">
+<meta property="og:description" content="โดยค่าเริ่มต้น ActiveRecord จะรัน SELECT * และแปลงทุกแถวเป็น Ruby object เต็มรูปแบบ เมื่อต้องการแค่ไม่กี่คอลัมน์—หรืออยากรับประกันว่า record…">
+<meta property="og:url" content="https://www.sakko.dev/th/r077-readonly-select.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว · Rails Guide | SaKKo">
+<meta name="twitter:description" content="โดยค่าเริ่มต้น ActiveRecord จะรัน SELECT * และแปลงทุกแถวเป็น Ruby object เต็มรูปแบบ เมื่อต้องการแค่ไม่กี่คอลัมน์—หรืออยากรับประกันว่า record…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว","name":"การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว · Rails Guide | SaKKo","description":"โดยค่าเริ่มต้น ActiveRecord จะรัน SELECT * และแปลงทุกแถวเป็น Ruby object เต็มรูปแบบ เมื่อต้องการแค่ไม่กี่คอลัมน์—หรืออยากรับประกันว่า record…","url":"https://www.sakko.dev/th/r077-readonly-select.html","mainEntityOfPage":"https://www.sakko.dev/th/r077-readonly-select.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว","item":"https://www.sakko.dev/th/r077-readonly-select.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r077-readonly-select">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r077-readonly-select/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r077-readonly-select.html" data-setlang="en">EN</a><a href="r077-readonly-select.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" aria-current="page" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r077-readonly-select</b></p>
+<h1>การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว</h1>
+<p class="lede">โดยค่าเริ่มต้น ActiveRecord จะรัน <code>SELECT *</code> และแปลงทุกแถวเป็น Ruby object เต็มรูปแบบ เมื่อต้องการแค่ไม่กี่คอลัมน์—หรืออยากรับประกันว่า record จะไม่ถูกแก้ไข—การใช้ <code>select</code>, <code>pluck</code>, <code>ids</code> และ <code>readonly</code> จะช่วยประหยัดหน่วยความจำและป้องกันความผิดพลาดได้</p>
+<div class="tldr">ใช้ <code>pluck</code> (หรือ <code>ids</code>) เมื่อต้องการแค่ค่าดิบใน array ใช้ <code>select</code> เมื่อยังต้องการ model object แต่เอาแค่บางคอลัมน์ และใช้ <code>readonly</code> เมื่อ record ที่ดึงมาต้องไม่ถูกบันทึกกลับลงฐานข้อมูล</div>
+
+<h2 class="h-how">เลือกเฉพาะคอลัมน์ที่ต้องใช้: select</h2>
+<p>ถ้าตาราง <code>users</code> มี 25 คอลัมน์—รวมถึง text ยาวๆ หรือ JSON ก้อนใหญ่—การโหลด <code>SELECT "users".*</code> แค่เพื่อแสดงชื่อบนแถบด้านบนจะสิ้นเปลือง bandwidth ของฐานข้อมูลและ RAM ใช้ <code>select</code> เพื่อดึงเฉพาะคอลัมน์ที่ต้องการ:</p>
+
+<div class="code" data-label="ruby · select"><pre>user = User.select(:id, :first_name, :last_name).first
+<span class="c"># =&gt; #&lt;User id: 1, first_name: "SaKKo", last_name: "sama"&gt;</span></pre></div>
+
+<p>สังเกตว่า <code>created_at</code>, <code>updated_at</code> และ <code>email</code> ไม่ได้ถูกดึงมาด้วย เพราะ <code>select</code> ยังคืนเป็น <code>User</code> object เราจึงเรียก method ของ model ที่ใช้คอลัมน์ที่เลือกมาได้ แต่ถ้าไปอ่านคอลัมน์ที่ไม่ได้เลือกจะเกิด <code>ActiveModel::MissingAttributeError</code></p>
+
+<h2 class="h-how">ข้ามการสร้าง object ไปเลย: pluck, ids และ distinct</h2>
+<p>การสร้าง ActiveRecord object หลายพันตัวกินทั้งหน่วยความจำและ CPU เมื่อต้องการแค่ค่าดิบ (เช่น รายชื่อ email หรือ ID เพื่อส่งต่อไปยัง query อื่น) ให้ใช้ <code>pluck</code> หรือ <code>ids</code> ซึ่งจะคืนเป็น Ruby array ธรรมดาและรัน query ทันที</p>
+
+<div class="code" data-label="ruby · pluck, ids and distinct"><pre><span class="c"># Single column -> flat Array of values</span>
+User.where(active: true).pluck(:email)
+<span class="c"># =&gt; ["alice@example.com", "bob@example.com"]</span>
+
+<span class="c"># Multiple columns -> Array of Arrays</span>
+User.where(active: true).pluck(:id, :email)
+<span class="c"># =&gt; [[1, "alice@example.com"], [2, "bob@example.com"]]</span>
+
+<span class="c"># Shorthand for pluck(primary_key)</span>
+User.where(active: true).ids
+<span class="c"># =&gt; [1, 2]</span>
+
+<span class="c"># Remove duplicate values in SQL with distinct</span>
+User.distinct.pluck(:country)
+<span class="c"># =&gt; ["TH", "JP", "US"]</span></pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>method</th><th>คืนค่า</th><th>ต่อ chain ได้ไหม?</th><th>การใช้หน่วยความจำ</th><th>เหมาะกับ</th></tr></thead>
+  <tbody>
+    <tr><td><code>select(:a, :b)</code></td><td><code>ActiveRecord::Relation</code> ของ model object</td><td>ได้ (lazy)</td><td>ปานกลาง (มี model object แต่คอลัมน์น้อยลง)</td><td>เมื่อยังต้องใช้ method ของ model หรือทำ subquery</td></tr>
+    <tr><td><code>pluck(:a, :b)</code></td><td>Ruby <code>Array</code> ธรรมดา</td><td>ไม่ได้ (รันทันที)</td><td>ต่ำ (ไม่สร้าง model object)</td><td>ดึงค่าไปทำ JSON, job หรือ CSV</td></tr>
+    <tr><td><code>ids</code></td><td>Ruby <code>Array</code> ของ primary key</td><td>ไม่ได้ (รันทันที)</td><td>ต่ำ</td><td>ดึงรายการ ID (สะอาดกว่า <code>pluck(:id)</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs">อย่าเขียน <code>User.where(active: true).map(&amp;:email)</code> ในเมื่อใช้ <code>User.where(active: true).pluck(:email)</code> ได้ แบบ <code>map</code> จะโหลดทุกคอลัมน์และสร้าง <code>User</code> object ทุกตัวขึ้นมาเพื่อโยนทิ้งเปล่าๆ</div>
+
+<h2 class="h-how">Record แบบอ่านอย่างเดียว: readonly</h2>
+<p>บางครั้งเราดึง record มาเพื่อแสดงผลหรือทำรายงานอย่างเดียว และอยากมีเกราะป้องกันไม่ให้ helper หรือ callback เผลอเขียนกลับลงฐานข้อมูล ให้ต่อ chain <code>readonly</code> เข้าไปใน query:</p>
+
+<div class="code" data-label="ruby · readonly"><pre>book = Book.readonly.first
+book.name = "Changed"
+book.save  <span class="c"># raises ActiveRecord::ReadOnlyRecord</span>
+
+<span class="c"># Works on any relation</span>
+books = Book.readonly.where.not(name: nil)</pre></div>
+
+<p>ความพยายามใดๆ ที่จะเรียก <code>save</code>, <code>update</code> หรือ <code>destroy</code> บน record แบบ read-only จะ raise <code>ActiveRecord::ReadOnlyRecord</code></p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "User.select(:id, :first_name).first", "o": "  User Load (0.4ms)  SELECT \"users\".\"id\", \"users\".\"first_name\" FROM \"users\" ORDER BY \"users\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\n=> #<User id: 1, first_name: \"SaKKo\">"},
+  {"c": "User.distinct.pluck(:country)", "o": "  User Pluck (0.3ms)  SELECT DISTINCT \"users\".\"country\" FROM \"users\"\n=> [\"TH\", \"JP\"]", "n": "<code>pluck</code> คืนค่าเป็น Array ธรรมดา ไม่มีการจองหน่วยความจำสร้าง <code>User</code> object"},
+  {"c": "book = Book.readonly.first; book.update(name: \"Oops\")", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\nActiveRecord::ReadOnlyRecord: Book is marked as readonly", "n": "<code>readonly</code> บล็อกการเขียนกลับลงฐานข้อมูลทั้งหมด"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ความแตกต่างหลักระหว่าง <code>User.select(:email)</code> กับ <code>User.pluck(:email)</code> คืออะไร?</p>
+  <div class="opts">
+    <button type="button"><code>select</code> รันทันที ส่วน <code>pluck</code> เป็นแบบ lazy</button>
+    <button type="button"><code>select</code> คืน lazy relation ของ <code>User</code> object ส่วน <code>pluck</code> รันทันทีและคืน Array ของ string ธรรมดา</button>
+    <button type="button"><code>pluck</code> ดึงทุกคอลัมน์แล้วค่อยมากรองใน Ruby</button>
+  </div>
+  <p class="explain"><code>pluck</code> ข้ามการสร้าง ActiveRecord object ไปเลย จึงเร็วกว่าและประหยัดหน่วยความจำกว่ามากเมื่อต้องการแค่ค่าดิบ</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>คุณรัน <code>u = User.select(:id, :first_name).first</code> แล้วไปอ่านค่า <code>u.email</code> จะเกิดอะไรขึ้น?</p>
+  <div class="opts">
+    <button type="button">Rails raise <code>ActiveModel::MissingAttributeError</code></button>
+    <button type="button">Rails รัน query ที่สองอัตโนมัติเพื่อดึง <code>email</code></button>
+    <button type="button">คืนค่า <code>nil</code> โดยไม่แจ้งเตือน</button>
+  </div>
+  <p class="explain">เพราะ <code>email</code> ไม่ได้อยู่ในรายการ <code>SELECT</code> ตัว attribute จึงไม่มีใน object ที่โหลดมา และการอ่านมันจะ raise <code>ActiveModel::MissingAttributeError</code></p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>จะเกิดอะไรขึ้นเมื่อเรียก <code>save</code> บน record ที่ดึงมาด้วย <code>Book.readonly.first</code>?</p>
+  <div class="opts">
+    <button type="button">คืนค่า <code>false</code> โดยไม่ raise error</button>
+    <button type="button">บันทึกเฉพาะคอลัมน์ที่มีการแก้ไข</button>
+    <button type="button">raise <code>ActiveRecord::ReadOnlyRecord</code></button>
+  </div>
+  <p class="explain">record ที่โหลดผ่าน <code>readonly</code> ไม่สามารถบันทึกหรือลบได้ หากพยายามทำจะ raise <code>ActiveRecord::ReadOnlyRecord</code></p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r077-readonly-select"> ทำเครื่องหมายว่าอ่านบท r077 แล้ว</label><div class="pager"><a href="r076-ordering.html">◀ r076 การเรียงลำดับและจำกัดจำนวน</a><a href="r078-joins-includes.html">r078 joins, includes และปัญหา N+1 ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การเขียนข้อมูลใน Rails console · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rails console (bin/rails console) คือ session Ruby แบบ interactive ที่โหลดทั้งแอปและ database ของเราไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการสร้าง อ่าน อัปเดต…">
+<meta name="keywords" content="rails, console, create, save, update, destroy, sandbox, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r050-console-data.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r050-console-data.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r050-console-data.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r050-console-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การเขียนข้อมูลใน Rails console · Rails Guide | SaKKo">
+<meta property="og:description" content="Rails console (bin/rails console) คือ session Ruby แบบ interactive ที่โหลดทั้งแอปและ database ของเราไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการสร้าง อ่าน อัปเดต…">
+<meta property="og:url" content="https://www.sakko.dev/th/r050-console-data.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การเขียนข้อมูลใน Rails console · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การเขียนข้อมูลใน Rails console · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rails console (bin/rails console) คือ session Ruby แบบ interactive ที่โหลดทั้งแอปและ database ของเราไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการสร้าง อ่าน อัปเดต…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การเขียนข้อมูลใน Rails console","name":"การเขียนข้อมูลใน Rails console · Rails Guide | SaKKo","description":"Rails console (bin/rails console) คือ session Ruby แบบ interactive ที่โหลดทั้งแอปและ database ของเราไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการสร้าง อ่าน อัปเดต…","url":"https://www.sakko.dev/th/r050-console-data.html","mainEntityOfPage":"https://www.sakko.dev/th/r050-console-data.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การเขียนข้อมูลใน Rails console","item":"https://www.sakko.dev/th/r050-console-data.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r050-console-data">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r050-console-data/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r050-console-data.html" data-setlang="en">EN</a><a href="r050-console-data.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" aria-current="page" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r050-console-data</b></p>
+<h1>การเขียนข้อมูลใน Rails console</h1>
+<p class="lede">Rails console (<code>bin/rails console</code>) คือ session Ruby แบบ interactive ที่โหลดทั้งแอปและ database ของเราไว้พร้อมแล้ว เป็นวิธีที่เร็วที่สุดในการสร้าง อ่าน อัปเดต และลบแถวข้อมูล พร้อมเห็น SQL จริงที่ ActiveRecord สร้างขึ้น</p>
+<div class="tldr">รัน <code>bin/rails c</code> เพื่อทดสอบ model แบบ interactive, <code>bin/rails c --sandbox</code> เพื่อ rollback ทุกการเปลี่ยนแปลงเมื่อออก และเข้าใจความต่างระหว่าง <code>new</code>/<code>create</code> กับ <code>save</code>/<code>save!</code></div>
+
+<h2 class="h-how">การเปิด console</h2>
+<p>จากโฟลเดอร์ root ของโปรเจกต์ รัน <code>bin/rails console</code> (หรือแบบย่อ <code>bin/rails c</code>) มันทำงานเหมือน <code>irb</code> แต่โหลด model, gem และ Rails helper ต่าง ๆ (เช่น <code>"".blank?</code>, <code>"mouse".pluralize</code> และ <code>"mice".singularize</code>) ไว้ให้พร้อมใช้แล้ว</p>
+<div class="note">ในหนังสือเดิมรัน <code>rails console</code> บน Rails 6.1 ที่มี Spring preloader และ SQLite แต่ Rails 8 ถอด Spring ออกแล้วและรัน <code>bin/rails c</code> โดยตรง ส่วนเราใช้ PostgreSQL เป็นค่าเริ่มต้น SQL จึงใช้ placeholder แบบ <code>$1</code> แทน <code>?</code></div>
+
+<h2 class="h-try">ทำ CRUD ใน console</h2>
+<p>สมมติว่าเรามี model <code>User</code> (<code>class User &lt; ApplicationRecord; end</code>) ที่ผูกกับตาราง <code>users</code> ซึ่งมี <code>first_name</code>, <code>last_name</code> และ <code>date_of_birth</code> ทุกคำสั่ง ActiveRecord จะพิมพ์ SQL ที่รันออกมาให้เห็นเหนือค่าที่คืนกลับ (<code>=&gt;</code>):</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+  {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.0)\nirb(main):001>", "n": "บูตแอปในโหมด <code>development</code>"},
+  {"p": "irb(main):001>", "c": "u = User.new(first_name: \"sakko\", last_name: \"sama\")", "o": "=> #<User id: nil, first_name: \"sakko\", last_name: \"sama\", date_of_birth: nil, created_at: nil, updated_at: nil>", "n": "<code>User.new</code> สร้าง object ในหน่วยความจำเท่านั้น สังเกต <code>id: nil</code> — ยังไม่มีการรัน SQL"},
+  {"p": "irb(main):002>", "c": "u.save", "o": "  TRANSACTION (0.2ms)  BEGIN\n  User Create (1.1ms)  INSERT INTO \"users\" (\"first_name\", \"last_name\", \"created_at\", \"updated_at\") VALUES ($1, $2, $3, $4) RETURNING \"id\"  [[\"first_name\", \"sakko\"], [\"last_name\", \"sama\"], [\"created_at\", \"2026-12-09 02:10:00\"], [\"updated_at\", \"2026-12-09 02:10:00\"]]\n  TRANSACTION (0.6ms)  COMMIT\n=> true", "n": "<code>u.save</code> รัน <code>INSERT</code> แล้วคืนค่า boolean (<code>true</code> หรือ <code>false</code>)"},
+  {"p": "irb(main):003>", "c": "u = User.find(1)", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n=> #<User id: 1, first_name: \"sakko\", last_name: \"sama\", date_of_birth: nil, created_at: \"2026-12-09 02:10:00\", updated_at: \"2026-12-09 02:10:00\">", "n": "<code>find(id)</code> โหลดข้อมูล 1 แถวด้วย primary key หรือโยน <code>ActiveRecord::RecordNotFound</code> ถ้าไม่เจอ"},
+  {"p": "irb(main):004>", "c": "u.update(first_name: \"Sakko\")", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Update (0.8ms)  UPDATE \"users\" SET \"first_name\" = $1, \"updated_at\" = $2 WHERE \"users\".\"id\" = $3  [[\"first_name\", \"Sakko\"], [\"updated_at\", \"2026-12-09 02:11:12\"], [\"id\", 1]]\n  TRANSACTION (0.5ms)  COMMIT\n=> true", "n": "ActiveRecord เห็นว่า <code>id: 1</code> มีอยู่แล้ว จึงสร้างคำสั่ง <code>UPDATE</code>"},
+  {"p": "irb(main):005>", "c": "u.destroy", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Destroy (0.7ms)  DELETE FROM \"users\" WHERE \"users\".\"id\" = $1  [[\"id\", 1]]\n  TRANSACTION (0.4ms)  COMMIT\n=> #<User id: 1, first_name: \"Sakko\", last_name: \"sama\", ...>", "n": "<code>destroy</code> ลบแถวออกจาก database ตัวแปร <code>u</code> ยังอยู่ในหน่วยความจำ แต่ <code>User.find(1)</code> จะโยน <code>RecordNotFound</code> แล้ว และ user คนถัดไปที่สร้างจะได้ <code>id: 2</code> (ID ที่ลบไปแล้วจะไม่ถูกนำกลับมาใช้ซ้ำ)"}
+]</script></div>
+
+<h2 class="h-how">new vs create, save vs save! และ errors</h2>
+<p>สังเกตให้ดีว่าแต่ละ method <b>คืนค่าอะไร</b>:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>สิ่งที่ทำ</th><th>ค่าที่คืนกลับ</th></tr></thead><tbody><tr><td><code>User.new(attrs)</code></td><td>สร้าง object ที่ยังไม่ถูกบันทึกในหน่วยความจำ</td><td>object <code>User</code> (<code>id: nil</code>)</td></tr><tr><td><code>u.save</code></td><td>รัน validation แล้วทำ <code>INSERT</code> หรือ <code>UPDATE</code></td><td><code>true</code> หรือ <code>false</code></td></tr><tr><td><code>u.save!</code></td><td>เหมือน <code>save</code> แต่โยน error ทันทีถ้าไม่ผ่าน</td><td><code>true</code> หรือโยน <code>ActiveRecord::RecordInvalid</code></td></tr><tr><td><code>User.create(attrs)</code></td><td>ทำ <code>new</code> + <code>save</code> ในขั้นตอนเดียว</td><td>object <code>User</code> (เช็กได้ด้วย <code>u.persisted?</code> หรือ <code>u.errors</code>)</td></tr><tr><td><code>User.create!(attrs)</code></td><td>ทำ <code>new</code> + <code>save!</code> ในขั้นตอนเดียว</td><td>object <code>User</code> หรือโยน <code>ActiveRecord::RecordInvalid</code></td></tr></tbody></table></div>
+<div class="warn">บั๊กยอดฮิตของมือใหม่: การเขียน <code>u = u.save</code> จะเขียนทับตัวแปร <code>User</code> ของเราด้วย <code>true</code> (หรือ <code>false</code>)! ให้เรียก <code>u.save</code> เดี่ยว ๆ ในบรรทัดของมันเอง</div>
+<p>เมื่อ <code>save</code> คืนค่า <code>false</code> ให้ดู <code>u.errors.full_messages</code> เพื่อเช็กว่าทำไม validation ถึงไม่ผ่าน:</p>
+<div class="code" data-label="ruby · rails console"><pre>u = User.new(first_name: "")
+u.save                    <span class="c"># =&gt; false</span>
+u.errors.full_messages    <span class="c"># =&gt; ["First name can't be blank"]</span>
+u.save!                   <span class="c"># =&gt; ActiveRecord::RecordInvalid: Validation failed: First name can't be blank</span></pre></div>
+
+<h2 class="h-how">การ query ตรวจสอบสถานะ และทดลองอย่างปลอดภัย</h2>
+<p>ActiveRecord มี method สำหรับ query และตรวจดูสถานะที่ใช้งานสะดวกใน console:</p>
+<div class="code" data-label="ruby · rails console"><pre><span class="c"># Find first match (returns nil if missing)</span>
+User.find_by(first_name: "Jibby")
+
+<span class="c"># Filter rows — always returns an ActiveRecord::Relation (case-sensitive in Postgres)</span>
+users = User.where(last_name: "sama")
+users.count               <span class="c"># =&gt; SELECT COUNT(*) FROM "users" WHERE "users"."last_name" = 'sama'</span>
+users.as_json             <span class="c"># =&gt; array of Ruby hashes (use .to_json for a JSON string)</span>
+users.reload              <span class="c"># re-runs the SQL query to pick up newly inserted rows</span>
+
+<span class="c"># Track unsaved state on an object</span>
+u = User.new
+u.new_record?             <span class="c"># =&gt; true (false after u.save)</span>
+u.first_name = "Pawit"
+u.changed?                <span class="c"># =&gt; true (false again after u.save)</span></pre></div>
+<ul>
+  <li><b><code>reload!</code></b> (มีเครื่องหมายตกใจ พิมพ์ที่ระดับบนสุดของ console) จะโหลดโค้ด Ruby จาก disk ใหม่หลังจากเราแก้ไฟล์ model — ไม่ต้องออกแล้วเปิด <code>bin/rails c</code> ใหม่ (ต่างจาก <code>u.reload</code> หรือ <code>users.reload</code> ที่ดึงข้อมูลจาก database ใหม่)</li>
+  <li><b><code>bin/rails c --sandbox</code></b> จะครอบทั้ง console session ไว้ใน database transaction และ rollback ทุกอย่างกลับคืนเมื่อพิมพ์ <code>exit</code> ใช้ทุกครั้งที่อยากลอง query ที่แก้ไขหรือลบข้อมูลอย่างปลอดภัย</li>
+</ul>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>เรารัน <code>u = User.new(first_name: "Ana")</code> แล้วตามด้วย <code>u = u.save</code> ตอนนี้ <code>u</code> มีค่าเป็นอะไร?</p><div class="opts"><button type="button"><code>true</code> (หรือ <code>false</code> ถ้า validation ไม่ผ่าน)</button><button type="button">Object <code>User</code> ที่บันทึกแล้วพร้อม <code>id</code></button><button type="button"><code>nil</code></button><button type="button"><code>ActiveRecord::Relation</code></button></div><p class="explain"><code>save</code> คืนค่าเป็น boolean ไม่ใช่ตัว record ให้เรียก <code>u.save</code> โดยไม่ต้องกำหนดค่าทับ <code>u</code> หรือใช้ <code>u = User.create(...)</code> แทน</p></div>
+<div class="quiz" data-a="2"><p>เราอยากลองลบแถวข้อมูลใน console โดยไม่ให้ development database เปลี่ยนแปลงถาวร ต้องเปิด console ด้วยคำสั่งไหน?</p><div class="opts"><button type="button"><code>bin/rails c --readonly</code></button><button type="button"><code>bin/rails c --dry-run</code></button><button type="button"><code>bin/rails c --sandbox</code></button><button type="button"><code>bin/rails db:rollback</code></button></div><p class="explain"><code>bin/rails c --sandbox</code> ครอบทั้ง session ด้วย transaction และ rollback ทุกการเปลี่ยนแปลงเมื่อออกจาก console</p></div>
+<div class="quiz" data-a="1"><p>เราแก้ไฟล์ <code>app/models/user.rb</code> ระหว่างที่เปิด Rails console อยู่ ต้องพิมพ์คำสั่งไหนเพื่อโหลดโค้ดใหม่โดยไม่ต้องรีสตาร์ต console?</p><div class="opts"><button type="button"><code>User.reload</code></button><button type="button"><code>reload!</code></button><button type="button"><code>bin/rails db:migrate</code></button><button type="button"><code>u.save!</code></button></div><p class="explain"><code>reload!</code> โหลดคลาส Ruby ของแอปใหม่ภายใน console ส่วน <code>reload</code> (ไม่มี <code>!</code>) บน record หรือ relation จะยิง query ไปดึงข้อมูลจาก database ใหม่</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r050-console-data"> ทำเครื่องหมายว่าอ่านบท r050 แล้ว</label><div class="pager"><a href="r049-migration-rules.html">◀ r049 กฎการทำ migration ที่เรายึดถือ</a><a href="r051-crud-new-project.html">r051 เริ่มต้นโปรเจกต์ CRUD ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

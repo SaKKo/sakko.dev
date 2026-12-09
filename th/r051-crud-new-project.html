@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เริ่มต้นโปรเจกต์ CRUD · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ได้เวลาเชื่อม model และ controller เข้าด้วยกันเป็น API จริงแล้ว บทนี้เราจะสร้างแอป Rails 8 ใหม่ชื่อ project2 สร้าง User model และรัน migration…">
+<meta name="keywords" content="new, project, users, model, migration, project2, crud, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r051-crud-new-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r051-crud-new-project.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r051-crud-new-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r051-crud-new-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เริ่มต้นโปรเจกต์ CRUD · Rails Guide | SaKKo">
+<meta property="og:description" content="ได้เวลาเชื่อม model และ controller เข้าด้วยกันเป็น API จริงแล้ว บทนี้เราจะสร้างแอป Rails 8 ใหม่ชื่อ project2 สร้าง User model และรัน migration…">
+<meta property="og:url" content="https://www.sakko.dev/th/r051-crud-new-project.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เริ่มต้นโปรเจกต์ CRUD · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เริ่มต้นโปรเจกต์ CRUD · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ได้เวลาเชื่อม model และ controller เข้าด้วยกันเป็น API จริงแล้ว บทนี้เราจะสร้างแอป Rails 8 ใหม่ชื่อ project2 สร้าง User model และรัน migration…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เริ่มต้นโปรเจกต์ CRUD","name":"เริ่มต้นโปรเจกต์ CRUD · Rails Guide | SaKKo","description":"ได้เวลาเชื่อม model และ controller เข้าด้วยกันเป็น API จริงแล้ว บทนี้เราจะสร้างแอป Rails 8 ใหม่ชื่อ project2 สร้าง User model และรัน migration…","url":"https://www.sakko.dev/th/r051-crud-new-project.html","mainEntityOfPage":"https://www.sakko.dev/th/r051-crud-new-project.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เริ่มต้นโปรเจกต์ CRUD","item":"https://www.sakko.dev/th/r051-crud-new-project.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r051-crud-new-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r051-crud-new-project/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r051-crud-new-project.html" data-setlang="en">EN</a><a href="r051-crud-new-project.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" aria-current="page" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r051-crud-new-project</b></p>
+<h1>เริ่มต้นโปรเจกต์ CRUD</h1>
+<p class="lede">ได้เวลาเชื่อม model และ controller เข้าด้วยกันเป็น API จริงแล้ว บทนี้เราจะสร้างแอป Rails 8 ใหม่ชื่อ <code>project2</code> สร้าง <code>User</code> model และรัน migration เพื่อให้บทถัดไปมีตาราง <code>users</code> จริงไว้ใช้งาน</p>
+<div class="tldr">เริ่มต้นโปรเจกต์ CRUD ด้วย <code>rails new project2 --api</code> สร้าง <code>User</code> ที่มี <code>title</code>, <code>first_name</code> และ <code>last_name</code> รัน <code>bin/rails db:migrate</code> แล้วสตาร์ต Puma</div>
+
+<h2 class="h-how">สร้าง <code>project2</code></h2>
+<p>ใน <a href="r034-static-endpoint.html">Part 4</a> เราใช้ <code>project1</code> สำหรับตอบ JSON แบบ static สำหรับ CRUD API ที่เชื่อมต่อฐานข้อมูลเต็มรูปแบบ ให้เริ่มใหม่สะอาดๆ ด้วยแอปชื่อ <code>project2</code> (ถ้ามีโฟลเดอร์ชื่อนี้อยู่แล้ว เลือกชื่ออื่นได้)</p>
+
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+  {"c": "rails new project2 --api", "o": "      create  \n      create  README.md\n      create  Gemfile\n      create  app/controllers/application_controller.rb\n      create  app/models/application_record.rb\n      create  config/routes.rb\n      create  db/seeds.rb\n         run  bundle install\nBundle complete! 14 Gemfile dependencies, 72 gems now installed.", "n": "<code>--api</code> จะข้าม HTML view, asset และ cookie middleware โดย Rails 8 ใช้ SQLite เป็นค่าเริ่มต้น ไม่ต้องตั้งค่าอะไรเพิ่มสำหรับฝึกในเครื่อง"},
+  {"c": "cd project2", "o": "", "n": "เข้าไปในโฟลเดอร์โปรเจกต์ใหม่ก่อนรันคำสั่ง <code>bin/rails</code> ใดๆ"}
+]</script></div>
+
+<div class="note">ในหนังสือมีการส่ง <code>--database=sqlite3 --skip-bundle</code> และสร้างไฟล์ <code>.ruby-gemset</code> ของ rvm เพื่อให้แต่ละโปรเจกต์แยก gem กัน ใน Rails 8 นั้น SQLite เป็นค่าเริ่มต้นอยู่แล้ว และ Bundler แยก gem ต่อโปรเจกต์ผ่าน <code>Gemfile.lock</code> จึงใช้แค่ <code>rails new project2 --api</code> ก็พอ</div>
+
+<h2 class="h-how">ทางเลือกเพิ่มเติม: เปิดใช้ CORS สำหรับ Hoppscotch</h2>
+<p>ถ้าคุณทดสอบ endpoint ด้วย <code>curl</code>, Postman หรือ Bruno สามารถข้ามขั้นตอนนี้ได้ แต่ถ้าใช้ client บนเบราว์เซอร์อย่าง Hoppscotch ให้เปิดใช้ <code>rack-cors</code> เพื่อไม่ให้เบราว์เซอร์บล็อก request ที่ยิงไป <code>localhost:3000</code> (ดูเหตุผลใน <a href="r037-cors.html">CORS และ Hoppscotch</a>)</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "rack-cors"</pre></div>
+
+<p>เอาคอมเมนต์หน้า <code>gem "rack-cors"</code> ใน <code>Gemfile</code> ออก รัน <code>bundle install</code> แล้วอนุญาต origin ของ client ใน <code>config/initializers/cors.rb</code>:</p>
+
+<div class="code" data-label="ruby · config/initializers/cors.rb"><pre>Rails.application.config.middleware.insert_before 0, Rack::Cors do
+  allow do
+    origins "https://hoppscotch.io"
+
+    resource "*",
+      headers: :any,
+      methods: [:get, :post, :put, :patch, :delete, :options, :head]
+  end
+end</pre></div>
+
+<div class="note">ในหนังสือเพิ่มบล็อก <code>Rack::Cors</code> ไว้ใน <code>config/environments/development.rb</code> แต่ Rails สร้างไฟล์ <code>config/initializers/cors.rb</code> ไว้สำหรับเรื่องนี้โดยเฉพาะ การเก็บ config ของ CORS ไว้ที่นี่จะช่วยให้ไฟล์ environment เป็นระเบียบกว่า</div>
+
+<h2 class="h-how">สร้าง <code>User</code> model และรัน migrate</h2>
+<p>ทุก endpoint ใน part นี้จะอ่านหรือเขียนข้อมูลในตาราง <code>users</code> ให้สร้าง <code>User</code> model พร้อมคอลัมน์แบบ text สามคอลัมน์ รัน migration แล้วสตาร์ต server:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "bin/rails g model User title:text first_name:text last_name:text", "o": "      invoke  active_record\n      create    db/migrate/20260401090000_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "สร้างไฟล์ migration, class ของ <code>User</code> model และไฟล์ test"},
+  {"c": "bin/rails db:migrate", "o": "== 20260401090000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0018s\n== 20260401090000 CreateUsers: migrated (0.0019s) =============================", "n": "รัน migration และอัปเดต <code>db/schema.rb</code>"},
+  {"c": "bin/rails s", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "ปล่อยให้ Puma รันค้างไว้ในแท็บเทอร์มินัลนี้ แล้วเปิดแท็บที่สองสำหรับรัน generator และ <code>curl</code>"}
+]</script></div>
+
+<h2 class="h-ref">ตาราง <code>users</code></h2>
+<p>Rails เพิ่ม primary key <code>id</code> และคอลัมน์ timestamp สองตัวให้อัตโนมัติ นอกเหนือจากสามฟิลด์ที่เราขอ นี่คือ schema ที่บทถัดๆ ไปจะใช้:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>คอลัมน์</th><th>ชนิดข้อมูล</th><th>หมายเหตุ</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>integer (primary key)</td><td>Rails เพิ่มค่าให้อัตโนมัติ</td></tr>
+    <tr><td><code>title</code></td><td>text</td><td>เช่น <code>"Mr."</code>, <code>"Ms."</code></td></tr>
+    <tr><td><code>first_name</code></td><td>text</td><td>เช่น <code>"sakko"</code></td></tr>
+    <tr><td><code>last_name</code></td><td>text</td><td>เช่น <code>"sama"</code></td></tr>
+    <tr><td><code>created_at</code></td><td>datetime</td><td>จัดการอัตโนมัติโดย <code>t.timestamps</code></td></tr>
+    <tr><td><code>updated_at</code></td><td>datetime</td><td>อัปเดตอัตโนมัติทุกครั้งที่บันทึก</td></tr>
+  </tbody>
+</table></div>
+
+<p>ฐานข้อมูลพร้อมแล้ว ก่อนจะเขียน endpoint ใดๆ มาดู <a href="r052-rest-principles.html">หลักการ REST</a> ในหน้าเดียว เพื่อทำความเข้าใจว่าจะตั้ง URL และเลือก HTTP verb อย่างไร</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>หลังจากรัน <code>bin/rails g model User title:text first_name:text last_name:text</code> แล้ว ต้องรันคำสั่งใดก่อนที่ตาราง <code>users</code> จะถูกสร้างขึ้นจริงในฐานข้อมูล?</p>
+  <div class="opts">
+    <button type="button"><code>bundle install</code></button>
+    <button type="button"><code>bin/rails s</code></button>
+    <button type="button"><code>bin/rails db:migrate</code></button>
+    <button type="button"><code>bin/rails routes</code></button>
+  </div>
+  <p class="explain">generator แค่สร้างไฟล์ migration ให้เท่านั้น ต้องรัน <code>bin/rails db:migrate</code> เพื่อรัน migration และสร้างตารางจริง</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ทำไมเราจึงใส่ <code>--api</code> ในคำสั่ง <code>rails new project2 --api</code>?</p>
+  <div class="opts">
+    <button type="button">เพื่อข้าม HTML view, asset pipeline และ middleware ของเบราว์เซอร์ที่เราไม่ใช้ใน JSON API</button>
+    <button type="button">เพื่อติดตั้ง PostgreSQL ให้อัตโนมัติ</button>
+    <button type="button">เพื่อสร้าง <code>UsersController</code> ให้เรา</button>
+    <button type="button">เพื่อเปิด CORS ให้ทุก origin</button>
+  </div>
+  <p class="explain">โหมด API-only จะตัดส่วนที่ไม่จำเป็นออกให้เหลือแค่ JSON server ที่เบาลงบน <code>ActionController::API</code> (ดู <a href="r011-api-only-mode.html">โหมด API-only</a>)</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r051-crud-new-project"> ทำเครื่องหมายว่าอ่านบท r051 แล้ว</label><div class="pager"><a href="r050-console-data.html">◀ r050 การเขียนข้อมูลใน Rails console</a><a href="r052-rest-principles.html">r052 REST ในหน้าเดียว ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

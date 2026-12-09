@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เตรียม Ubuntu server · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="โค้ดที่รันอยู่บนเครื่องเราเองช่วยได้แค่ตัวเรา ถ้าจะให้ frontend หรือแอปมือถือคุยกับ Rails API ได้ เราต้องมี Linux server บนอินเทอร์เน็ตที่อัปเดตแล้ว มี…">
+<meta name="keywords" content="ubuntu, server, prepare, apt, update, ufw, ssh, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r147-server-prep.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r147-server-prep.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r147-server-prep.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r147-server-prep.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เตรียม Ubuntu server · Rails Guide | SaKKo">
+<meta property="og:description" content="โค้ดที่รันอยู่บนเครื่องเราเองช่วยได้แค่ตัวเรา ถ้าจะให้ frontend หรือแอปมือถือคุยกับ Rails API ได้ เราต้องมี Linux server บนอินเทอร์เน็ตที่อัปเดตแล้ว มี…">
+<meta property="og:url" content="https://www.sakko.dev/th/r147-server-prep.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เตรียม Ubuntu server · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เตรียม Ubuntu server · Rails Guide | SaKKo">
+<meta name="twitter:description" content="โค้ดที่รันอยู่บนเครื่องเราเองช่วยได้แค่ตัวเรา ถ้าจะให้ frontend หรือแอปมือถือคุยกับ Rails API ได้ เราต้องมี Linux server บนอินเทอร์เน็ตที่อัปเดตแล้ว มี…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เตรียม Ubuntu server","name":"เตรียม Ubuntu server · Rails Guide | SaKKo","description":"โค้ดที่รันอยู่บนเครื่องเราเองช่วยได้แค่ตัวเรา ถ้าจะให้ frontend หรือแอปมือถือคุยกับ Rails API ได้ เราต้องมี Linux server บนอินเทอร์เน็ตที่อัปเดตแล้ว มี…","url":"https://www.sakko.dev/th/r147-server-prep.html","mainEntityOfPage":"https://www.sakko.dev/th/r147-server-prep.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เตรียม Ubuntu server","item":"https://www.sakko.dev/th/r147-server-prep.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r147-server-prep">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r147-server-prep/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r147-server-prep.html" data-setlang="en">EN</a><a href="r147-server-prep.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" aria-current="page" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r147-server-prep</b></p>
+<h1>เตรียม Ubuntu server</h1>
+<p class="lede">โค้ดที่รันอยู่บนเครื่องเราเองช่วยได้แค่ตัวเรา ถ้าจะให้ frontend หรือแอปมือถือคุยกับ Rails API ได้ เราต้องมี Linux server บนอินเทอร์เน็ตที่อัปเดตแล้ว มี firewall และพร้อมสำหรับ Ruby</p>
+<div class="tldr">สร้าง cloud VM ที่เป็น Ubuntu 24.04 LTS ขนาดเล็ก (อย่างน้อย 1 vCPU, 2 GB RAM, 20 GB SSD) อัปเดตแพ็กเกจด้วย <code>apt</code> และล็อก firewall ให้เปิดเฉพาะพอร์ต <code>22</code>, <code>80</code> และ <code>443</code> ถ้าอยากดูขั้นตอนแบบละเอียด ให้ตามไปอ่านต่อใน track Server (<a href="s01-ubuntu-server-setup.html">s01</a> และ <a href="s02-ubuntu-server-folders.html">s02</a>)</div>
+
+<h2 class="h-how">เลือก cloud VM</h2>
+<p>การ deploy Rails API ขึ้น virtual machine (VM) เป็นวิธีคลาสสิกที่ทำให้เราเห็นภาพว่า production จริงๆ ทำงานยังไง ผู้ให้บริการ cloud เจ้าใหญ่ทุกเจ้ามีขาย Ubuntu VM ขนาดเล็ก แต่เรียกชื่อต่างกันนิดหน่อย:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>ผู้ให้บริการ</th><th>ชื่อบริการ VM</th></tr></thead>
+  <tbody>
+    <tr><td>DigitalOcean</td><td>Droplet</td></tr>
+    <tr><td>Vultr</td><td>Cloud Compute / Instance</td></tr>
+    <tr><td>Google Cloud</td><td>Compute Engine</td></tr>
+    <tr><td>AWS</td><td>EC2</td></tr>
+    <tr><td>Microsoft Azure</td><td>Azure Virtual Machines</td></tr>
+  </tbody>
+</table></div>
+
+<p>สำหรับ Rails API server เครื่องแรก ให้เลือกสเปกขั้นต่ำที่แรมไม่เต็มตอนคอมไพล์ Ruby gem:</p>
+<ul>
+  <li><b>CPU:</b> 1 vCPU ขึ้นไป (ถ้าอยาก deploy เร็วขึ้น ให้เพิ่ม RAM ประมาณ 2 GB ต่อ core เช่น 2 vCPU / 4 GB)</li>
+  <li><b>RAM:</b> ขั้นต่ำ 2 GB (1 GB มักจะพังระหว่าง <code>bundle install</code> หรือตอน build native gem)</li>
+  <li><b>Disk:</b> 20 GB SSD ขึ้นไป</li>
+  <li><b>OS:</b> <b>Ubuntu 24.04 LTS</b> (64-bit)</li>
+  <li><b>Region:</b> เลือก datacenter ที่ใกล้ผู้ใช้ที่สุด (เช่น Singapore สำหรับเอเชียตะวันออกเฉียงใต้) เพื่อลด latency</li>
+</ul>
+<div class="note">ในหนังสือใช้ DigitalOcean กับ Ubuntu 18.04 LTS / 20.04 LTS ซึ่งทั้งคู่หมดระยะซัพพอร์ตมาตรฐานไปแล้ว — ให้เลือก Ubuntu LTS เวอร์ชันปัจจุบันเสมอ (24.04 LTS, codename <code>noble</code>) เพื่อรับ security patch อย่างต่อเนื่อง</div>
+
+<h2 class="h-fix">การยืนยันตัวตน, hostname และล็อกอินครั้งแรก</h2>
+<p>ตอนสร้าง VM ให้เลือกใช้ <b>SSH keys</b> แทนรหัสผ่าน root ถ้าผู้ให้บริการรองรับ ตั้งชื่อ hostname ให้ชัดเจน (เช่น <code>api.example.com</code>) แล้วจด <b>Public IP</b> ไว้เมื่อเครื่องบูตเสร็จ</p>
+<div class="warn">หลีกเลี่ยงการล็อกอินด้วยรหัสผ่านบน production เพราะ Public IPv4 จะถูกบอตสแกนภายในไม่กี่นาทีหลังเปิดเครื่อง ถ้าจำเป็นต้องเริ่มด้วยรหัสผ่าน ให้เปลี่ยนไปใช้ SSH keys และปิดการล็อกอินด้วยรหัสผ่านในบทถัดไป (<a href="r148-deploy-user.html">r148</a>)</div>
+
+<p>เมื่อ VM รันแล้ว ให้ SSH เข้าไป อัปเดตแพ็กเกจของ OS ติดตั้งเครื่องมือ build ที่ Ruby ต้องใช้ทีหลัง และเปิด firewall <code>ufw</code> เพื่อให้เข้าถึงได้เฉพาะ SSH, HTTP และ HTTPS:</p>
+<div class="term" data-title="ssh — root@203.0.113.10" data-prompt="root@api:~#"><script type="application/json">[
+  {"p": "local %", "c": "ssh root@203.0.113.10", "o": "Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-45-generic x86_64)\nLast login: Mon Dec  9 03:10:02 2026 from 198.51.100.4", "n": "เชื่อมต่อด้วย Public IP จากหน้า dashboard ของ cloud ถ้าใช้ GCP ให้ใช้ <code>gcloud compute ssh</code> แทน"},
+  {"c": "apt update && apt upgrade -y", "o": "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nReading package lists... Done\nUpgrading 14 packages... Done.", "n": "ดึง security patch ล่าสุดก่อนติดตั้งอย่างอื่น"},
+  {"c": "apt install -y git curl build-essential libssl-dev libyaml-dev zlib1g-dev", "o": "Setting up git (1:2.43.0-1ubuntu7) ...\nSetting up build-essential (12.10ubuntu1) ...", "n": "ติดตั้ง Git สำหรับ clone repo และ C build header ที่ต้องใช้ตอนติดตั้ง Ruby และ native gem"},
+  {"c": "ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw enable", "o": "Rule added\nRule added\nRule added\nFirewall is active and enabled on system startup", "n": "อนุญาตเฉพาะ SSH (22), HTTP (80) และ HTTPS (443) ต้องอนุญาต <code>OpenSSH</code> ก่อนเปิด <code>ufw</code> เสมอ ไม่อย่างนั้นอาจล็อกตัวเองออกนอกเครื่อง"}
+]</script></div>
+
+<h2 class="h-ref">อ่านต่อใน track Server สำหรับการตั้งค่าแบบเต็ม</h2>
+<p>ในส่วน deploy ของ Rails นี้เราจะโฟกัสที่การเอาแอปขึ้น production ให้ได้ก่อน ถ้าอยากเจาะลึกเรื่องการดูแล Linux server — การตั้ง timezone, unattended security upgrades, fail2ban และโครงสร้างโฟลเดอร์บน Ubuntu — ให้ไปอ่าน Track #2:</p>
+<ul>
+  <li><a href="s01-ubuntu-server-setup.html">s01 · ตั้งค่า Ubuntu Server</a> — การเสริมความปลอดภัยเบื้องต้น, SSH keys, firewall และการอัปเดต</li>
+  <li><a href="s02-ubuntu-server-folders.html">s02 · โฟลเดอร์บน Ubuntu Server</a> — <code>/etc</code>, <code>/var/log</code>, <code>/home</code> และ <code>/srv</code> เอาไว้เก็บอะไร จะได้เข้าใจ path ของ Nginx และ Rails</li>
+</ul>
+<div class="rs">จด deploy checklist สั้นๆ ไว้ใน repo (หรือโน้ตส่วนตัว): ทุกครั้งที่แก้ปัญหาบน server ได้ ให้จดไว้ จะได้ไม่ต้องพลาดซ้ำใน VM เครื่องถัดไป</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมเราต้องรัน <code>ufw allow OpenSSH</code> <i>ก่อน</i> <code>ufw enable</code>?</p>
+  <div class="opts">
+    <button type="button">เพราะ <code>ufw</code> ไม่สามารถเปิดพอร์ต 22 ได้หลังจากเปิดใช้งานแล้ว</button>
+    <button type="button">เพราะการเปิด firewall ที่มีค่าเริ่มต้นแบบบล็อกทั้งหมดจะตัดการเชื่อมต่อ SSH ใหม่และอาจล็อกเราออกนอกเครื่อง</button>
+    <button type="button">เพราะ Nginx ต้องใช้พอร์ต 22 เพื่อคุยกับ Passenger</button>
+  </div>
+  <p class="explain">UFW ตั้งค่าเริ่มต้นให้ปฏิเสธ traffic ขาเข้าทั้งหมด การเพิ่มกฎ OpenSSH ก่อนช่วยให้มั่นใจว่าเราจะยัง SSH กลับเข้ามาได้หลังเปิด firewall</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>inbound TCP พอร์ตไหนบ้าง 3 พอร์ต ที่ production VM แบบ Rails + Nginx ทั่วไปต้องเปิดออกสู่อินเทอร์เน็ต?</p>
+  <div class="opts">
+    <button type="button">22 (SSH), 80 (HTTP) และ 443 (HTTPS)</button>
+    <button type="button">22 (SSH), 3000 (Puma) และ 5432 (PostgreSQL)</button>
+    <button type="button">80 (HTTP), 443 (HTTPS) และ 5432 (PostgreSQL)</button>
+  </div>
+  <p class="explain">ควรเปิดสู่สาธารณะเฉพาะ SSH, HTTP และ HTTPS เท่านั้น ส่วน PostgreSQL (5432) และพอร์ตภายในของแอปควรผูกไว้กับ localhost หรือเครือข่ายส่วนตัว</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>ทำไมถึงแนะนำ RAM ขั้นต่ำ 2 GB สำหรับ Rails VM แทนที่จะเป็น 512 MB หรือ 1 GB?</p>
+  <div class="opts">
+    <button type="button">Ubuntu 24.04 ไม่ยอมบูตถ้ามี RAM น้อยกว่า 2 GB</button>
+    <button type="button">แค่ Nginx ตัวเดียวก็กิน RAM 1.5 GB ตอนอยู่เฉยๆ</button>
+    <button type="button">การคอมไพล์ Ruby และ native gem ระหว่าง <code>bundle install</code> อาจใช้แรมเกิน 1 GB จนถูก OOM killer สั่งปิด</button>
+  </div>
+  <p class="explain">Ruby และ gem ที่เป็น C-extension ต้องการพื้นที่ RAM เผื่อไว้ตอนคอมไพล์และตอนรัน Rails worker หลายตัว</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r147-server-prep"> ทำเครื่องหมายว่าอ่านบท r147 แล้ว</label><div class="pager"><a href="r146-env-vars.html">◀ r146 Environment variables และการตั้งค่า</a><a href="r148-deploy-user.html">r148 สร้าง user สำหรับ deploy ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

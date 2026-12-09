@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>has_one และ has_many :through · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="one-to-many ครอบคลุมความสัมพันธ์แบบแม่-ลูก แต่ความสัมพันธ์ในโลกจริงจำนวนมากเป็นแบบ many-to-many (เช่น user กับ role หรือ user กับหนังสือโปรด) หรือ…">
+<meta name="keywords" content="has_one, has_many, through, join, table, many, to, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r067-has-many-through.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r067-has-many-through.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r067-has-many-through.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r067-has-many-through.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="has_one และ has_many :through · Rails Guide | SaKKo">
+<meta property="og:description" content="one-to-many ครอบคลุมความสัมพันธ์แบบแม่-ลูก แต่ความสัมพันธ์ในโลกจริงจำนวนมากเป็นแบบ many-to-many (เช่น user กับ role หรือ user กับหนังสือโปรด) หรือ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r067-has-many-through.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="has_one และ has_many :through · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="has_one และ has_many :through · Rails Guide | SaKKo">
+<meta name="twitter:description" content="one-to-many ครอบคลุมความสัมพันธ์แบบแม่-ลูก แต่ความสัมพันธ์ในโลกจริงจำนวนมากเป็นแบบ many-to-many (เช่น user กับ role หรือ user กับหนังสือโปรด) หรือ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"has_one และ has_many :through","name":"has_one และ has_many :through · Rails Guide | SaKKo","description":"one-to-many ครอบคลุมความสัมพันธ์แบบแม่-ลูก แต่ความสัมพันธ์ในโลกจริงจำนวนมากเป็นแบบ many-to-many (เช่น user กับ role หรือ user กับหนังสือโปรด) หรือ…","url":"https://www.sakko.dev/th/r067-has-many-through.html","mainEntityOfPage":"https://www.sakko.dev/th/r067-has-many-through.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"has_one และ has_many :through","item":"https://www.sakko.dev/th/r067-has-many-through.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r067-has-many-through">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r067-has-many-through/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r067-has-many-through.html" data-setlang="en">EN</a><a href="r067-has-many-through.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 7 · ความสัมพันธ์ของ Model:</span>
+<a href="r064-relationship-project.html" title="โปรเจกต์ 3: หนังสือและผู้เขียน">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to และ has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="API สำหรับ record ที่เกี่ยวข้องกัน">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" aria-current="page" title="has_one และ has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Association ที่เราใช้จริงบน production">r068·associations-practice</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r067-has-many-through</b></p>
+<h1>has_one และ has_many :through</h1>
+<p class="lede">one-to-many ครอบคลุมความสัมพันธ์แบบแม่-ลูก แต่ความสัมพันธ์ในโลกจริงจำนวนมากเป็นแบบ many-to-many (เช่น user กับ role หรือ user กับหนังสือโปรด) หรือ one-to-one (เช่น user กับโปรไฟล์) Rails จัดการเรื่องนี้ด้วย <code>has_many :through</code> และ <code>has_one</code></p>
+<div class="tldr">สำหรับ many-to-many ให้สร้าง join model จริงๆ (เช่น <code>UserRole</code>) แล้วเชื่อมทั้งสองฝั่งด้วย <code>has_many :through</code> — อย่าใช้ <code>has_and_belongs_to_many</code> ส่วน <code>has_one</code> ใช้เมื่อตารางลูกถือ foreign key และมีลูกได้แค่หนึ่งตัวต่อแม่</div>
+
+<h2 class="h-how">Many-to-many ด้วย has_many :through</h2>
+<p>สมมติว่า <code>User</code> หนึ่งคนมีได้หลาย <code>Role</code> และ <code>Role</code> หนึ่งตัวก็กำหนดให้ <code>User</code> ได้หลายคน ไม่มีตารางไหนถือ foreign key เดี่ยวๆ ไปหาอีกฝั่งได้ — คุณต้องมีตารางที่สามคือ <b>join table</b> (<code>user_roles</code>) ที่ถือ foreign key ชี้ไปยังทั้งสองฝั่ง:</p>
+<pre class="plain">+-----------+        +--------------+        +-----------+
+|   users   |        |  user_roles  |        |   roles   |
++-----------+        +--------------+        +-----------+
+| PK  id    | 1    * | PK  id       | *    1 | PK  id    |
+|     email |-------&lt;| FK  user_id  |&gt;-------|     name  |
++-----------+        | FK  role_id  |        +-----------+
+                     |     status   |
+                     +--------------+</pre>
+
+<p>Generate join model พร้อมคอลัมน์ <code>references</code> สองตัว (เหมือนตารางหนังสือโปรด <code>UserBook</code> ในหนังสือ):</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bin/rails g model UserRole user:references role:references status:string", "o": "      invoke  active_record\n      create    db/migrate/20261209021001_create_user_roles.rb\n      create    app/models/user_role.rb"},
+ {"c": "bin/rails db:migrate", "o": "== 20261209021001 CreateUserRoles: migrating ==================================\n-- create_table(:user_roles)\n   -> 0.0044s"}
+]</script></div>
+
+<p>จากนั้นเชื่อมทั้งสาม model เข้าด้วยกัน ตัว join model จะมี <code>belongs_to</code> สองบรรทัด และแต่ละฝั่งจะประกาศ <code>has_many :user_roles</code> ตามด้วย <code>has_many ..., through: :user_roles</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb, user_role.rb, role.rb"><pre>class User &lt; ApplicationRecord
+  has_many :user_roles, dependent: :destroy
+  has_many :roles, through: :user_roles
+end
+
+class UserRole &lt; ApplicationRecord
+  belongs_to :user
+  belongs_to :role
+end
+
+class Role &lt; ApplicationRecord
+  has_many :user_roles, dependent: :destroy
+  has_many :users, through: :user_roles
+end</pre></div>
+
+<p>เมื่อมี <code>through: :user_roles</code> แล้ว คุณสามารถเรียก <code>user.roles</code> ได้ตรงๆ แทนที่จะต้องมานั่ง map เองว่า <code>user.user_roles.map(&amp;:role)</code> โดย Rails จะสร้าง query <code>INNER JOIN</code> ตัวเดียวให้เลย</p>
+
+<h2 class="h-style">ทำไม has_many :through ถึงดีกว่า HABTM</h2>
+<p>Rails มี macro รุ่นเก่าชื่อ <code>has_and_belongs_to_many</code> (HABTM) ที่ใช้ join table เปล่าๆ โดยไม่มี Ruby model เราหลีกเลี่ยงการใช้มันบน production</p>
+<div class="rs">ใช้ <code>has_many :through</code> คู่กับ join model จริงๆ เสมอ ทันทีที่ความเชื่อมโยงนั้นต้องการ timestamp, <code>status</code>, soft delete, validation หรือ callback ตัว HABTM จะตันและบังคับให้คุณต้องรื้อเขียนใหม่ทั้งหมด</div>
+
+<h2 class="h-how">One-to-one ด้วย has_one</h2>
+<p><code>has_one</code> เหมือนกับ <code>has_many</code> ต่างกันแค่คืนค่าเป็น record เดียวแทนที่จะเป็น collection โดย foreign key ยังคงอยู่ที่ตาราง<i>อีกฝั่ง</i> (ฝั่งที่มี <code>belongs_to</code>):</p>
+<div class="code" data-label="ruby · app/models/user.rb &amp; profile.rb"><pre>class User &lt; ApplicationRecord
+  has_one :profile, dependent: :destroy
+end
+
+class Profile &lt; ApplicationRecord
+  belongs_to :user   <span class="c"># profiles table has user_id (add a unique index on user_id!)</span>
+end</pre></div>
+<div class="note">อย่าลืมใส่ <b>unique index</b> บน <code>profiles.user_id</code> ใน migration (<code>index: { unique: true }</code>) ถ้าไม่ใส่ <code>has_one</code> จะแค่ดึงแถวแรกที่เจอ และไม่ได้ห้ามไม่ให้มีโปรไฟล์สองอันชี้ไปหา user คนเดียวกัน</div>
+
+<h2 class="h-fix">inverse_of: ให้ object ใน memory ซิงก์กัน</h2>
+<p>เมื่อคุณโหลด <code>author = Author.first</code> แล้ววนลูป <code>author.books.each { |b| b.author }</code> ปกติ Rails จะไม่ยิง query ไปดึง <code>author</code> ซ้ำจากฐานข้อมูล เพราะมันเดาความสัมพันธ์<b>ฝั่งกลับ (inverse)</b> ใน memory ให้อัตโนมัติ</p>
+<p>การเดาอัตโนมัติจะใช้ไม่ได้เมื่อคุณปรับแต่ง association ด้วย <code>foreign_key:</code>, <code>class_name:</code> หรือ scope lambda ในกรณีเหล่านั้นให้ระบุ <code>inverse_of:</code> เองอย่างชัดเจน เพื่อให้ทั้งสองฝั่งชี้ไปที่ object เดียวกันใน memory (และทำให้ validation ของแม่/ลูกที่ยังไม่ save ทำงานร่วมกันได้):</p>
+<div class="code" data-label="ruby · app/models/author.rb &amp; book.rb"><pre>class Author &lt; ApplicationRecord
+  has_many :written_books, class_name: "Book", foreign_key: :writer_id, inverse_of: :writer
+end
+
+class Book &lt; ApplicationRecord
+  belongs_to :writer, class_name: "Author", inverse_of: :written_books
+end</pre></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมเราถึงเลือก <code>has_many :through</code> มากกว่า <code>has_and_belongs_to_many</code> (HABTM)?</p>
+  <div class="opts">
+    <button type="button">HABTM ถูกถอดออกไปแล้วใน Rails 8</button>
+    <button type="button">การมี join model จริงๆ ทำให้เพิ่มคอลัมน์, validation, callback และ soft delete บนตัวความเชื่อมโยงได้</button>
+    <button type="button">HABTM ไม่รองรับ PostgreSQL</button>
+    <button type="button"><code>has_many :through</code> ไม่ต้องใช้ join table</button>
+  </div>
+  <p class="explain">join table แทบทุกตัวมักจะมีข้อมูลเพิ่มเข้ามาภายหลัง (<code>status</code>, <code>created_at</code>, <code>deleted_at</code>) การเริ่มด้วย join model ตั้งแต่แรกช่วยเลี่ยงการ migrate รื้อระบบทีหลัง</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ในความสัมพันธ์ <code>User has_one :profile</code> / <code>Profile belongs_to :user</code> ตารางไหนถือ foreign key?</p>
+  <div class="opts">
+    <button type="button"><code>profiles</code> ถือ <code>user_id</code> (และควรมี unique index ด้วย)</button>
+    <button type="button"><code>users</code> ถือ <code>profile_id</code></button>
+    <button type="button">ทั้งสองตารางถือ foreign key</button>
+    <button type="button">ตารางแยกชื่อ <code>user_profiles</code></button>
+  </div>
+  <p class="explain">model ที่มี <code>belongs_to</code> เป็นเจ้าของคอลัมน์ foreign key เสมอ การเพิ่ม unique index บน <code>profiles.user_id</code> จะบังคับความเป็น one-to-one ในระดับฐานข้อมูลจริงๆ</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>เมื่อไหร่ที่คุณต้องระบุ <code>inverse_of:</code> เองบน association?</p>
+  <div class="opts">
+    <button type="button">บน <code>belongs_to</code> และ <code>has_many</code> ทุกตัวใน Rails 8</button>
+    <button type="button">เฉพาะตอนใช้ SQLite เท่านั้น</button>
+    <button type="button">เมื่อใช้ option แบบกำหนดเองอย่าง <code>class_name:</code>, <code>foreign_key:</code> หรือ scope จน Rails เดา inverse เองไม่ได้</button>
+    <button type="button">ไม่ต้องเลย; Rails ไม่สนใจ <code>inverse_of:</code></button>
+  </div>
+  <p class="explain">Rails เดา inverse มาตรฐานให้อัตโนมัติ แต่ถ้ามีการตั้งชื่อเอง กำหนด foreign key เอง หรือใส่ scope จำเป็นต้องระบุ <code>inverse_of:</code> เพื่อให้ object ใน memory ซิงก์กัน</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r067-has-many-through"> ทำเครื่องหมายว่าอ่านบท r067 แล้ว</label><div class="pager"><a href="r066-relationship-apis.html">◀ r066 API สำหรับ record ที่เกี่ยวข้องกัน</a><a href="r068-associations-in-practice.html">r068 Association ที่เราใช้จริงบน production ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

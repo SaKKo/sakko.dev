@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การใช้ Callbacks ในงานจริง · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การรู้ลำดับของ callback เป็นแค่ครึ่งหนึ่งของเรื่อง อีกครึ่งหนึ่งคือการเลือก hook ให้ถูกตัว — หรือข้าม callback ไปเลยเมื่อ Rails มีฟีเจอร์ที่ดีกว่าให้ใช้">
+<meta name="keywords" content="before_validation, after_commit, define_model_callbacks, normalizes, email, downcase, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r085-callbacks-practice.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r085-callbacks-practice.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r085-callbacks-practice.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r085-callbacks-practice.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การใช้ Callbacks ในงานจริง · Rails Guide | SaKKo">
+<meta property="og:description" content="การรู้ลำดับของ callback เป็นแค่ครึ่งหนึ่งของเรื่อง อีกครึ่งหนึ่งคือการเลือก hook ให้ถูกตัว — หรือข้าม callback ไปเลยเมื่อ Rails มีฟีเจอร์ที่ดีกว่าให้ใช้">
+<meta property="og:url" content="https://www.sakko.dev/th/r085-callbacks-practice.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การใช้ Callbacks ในงานจริง · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การใช้ Callbacks ในงานจริง · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การรู้ลำดับของ callback เป็นแค่ครึ่งหนึ่งของเรื่อง อีกครึ่งหนึ่งคือการเลือก hook ให้ถูกตัว — หรือข้าม callback ไปเลยเมื่อ Rails มีฟีเจอร์ที่ดีกว่าให้ใช้">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การใช้ Callbacks ในงานจริง","name":"การใช้ Callbacks ในงานจริง · Rails Guide | SaKKo","description":"การรู้ลำดับของ callback เป็นแค่ครึ่งหนึ่งของเรื่อง อีกครึ่งหนึ่งคือการเลือก hook ให้ถูกตัว — หรือข้าม callback ไปเลยเมื่อ Rails มีฟีเจอร์ที่ดีกว่าให้ใช้","url":"https://www.sakko.dev/th/r085-callbacks-practice.html","mainEntityOfPage":"https://www.sakko.dev/th/r085-callbacks-practice.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การใช้ Callbacks ในงานจริง","item":"https://www.sakko.dev/th/r085-callbacks-practice.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r085-callbacks-practice">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r085-callbacks-practice/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r085-callbacks-practice.html" data-setlang="en">EN</a><a href="r085-callbacks-practice.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" aria-current="page" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r085-callbacks-practice</b></p>
+<h1>การใช้ Callbacks ในงานจริง</h1>
+<p class="lede">การรู้ลำดับของ callback เป็นแค่ครึ่งหนึ่งของเรื่อง อีกครึ่งหนึ่งคือการเลือก hook ให้ถูกตัว — หรือข้าม callback ไปเลยเมื่อ Rails มีฟีเจอร์ที่ดีกว่าให้ใช้</p>
+<div class="tldr">สร้างค่า default ที่จำเป็นใน <code>before_validation</code>, สั่งงาน side effect ภายนอก (job, webhook, email) ใน <code>after_commit</code>, ใช้ <code>define_model_callbacks</code> สำหรับ operation แบบ custom และใช้ <code>normalizes</code> แทน <code>before_save</code> เพื่อทำความสะอาดข้อมูลขาเข้า</div>
+
+<h2 class="h-style">Callbacks ในโค้ดของเรา</h2>
+
+<h3>before_validation, on: :create</h3>
+<p>เมื่อไรที่ record ต้องการ token หรือ key ที่สร้างอัตโนมัติตอนสร้างครั้งแรก ให้สร้างมันใน <code>before_validation</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  before_validation :generate_auth_token, on: :create
+
+  validates :auth_token, presence: true, uniqueness: true
+
+  def generate_auth_token(force = false)
+    self.auth_token ||= SecureRandom.urlsafe_base64
+    self.auth_token = SecureRandom.urlsafe_base64 if force
+  end
+end</pre></div>
+<p>model <code>ClientApplication</code> ของเราก็ใช้ pattern เดียวกันเป๊ะสำหรับ <code>app_key</code> และ <code>api_secret</code>:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre>class ClientApplication &lt; ApplicationRecord
+  before_validation :generate_credentials, on: :create
+
+  validates :name, :app_key, :api_secret, presence: true
+  validates :app_key, uniqueness: true
+  ...
+end</pre></div>
+<p>ทำไมต้อง <code>before_validation</code> ไม่ใช่ <code>before_create</code>? เพราะ <code>before_create</code> รัน <i>หลัง</i> validation (ดู <a href="r084-callbacks-intro.html">ลำดับของ callback</a>) ทำให้การเช็ก presence ของ <code>app_key</code> หรือ <code>auth_token</code> พังไปก่อน</p>
+
+<h3>after_commit</h3>
+<div class="code" data-label="ruby · app/models/role.rb"><pre>class Role &lt; ApplicationRecord
+  after_commit :broadcast_webhook_event
+
+  def broadcast_webhook_event
+    return if client_application.nil?
+
+    event_type = determine_event_type          <span class="c"># created / updated / destroyed</span>
+    return if event_type.nil?
+    <span class="c"># ignore saves where only updated_at changed</span>
+    return if event_type == "role.updated" &amp;&amp; previous_changes.except("updated_at").empty?
+
+    client_application.notify_webhook(event_type, role_payload)   <span class="c"># -&gt; perform_later</span>
+  end
+
+  def determine_event_type
+    if destroyed? || deleted_at.present? then "role.destroyed"
+    elsif previously_new_record? then "role.created"
+    else "role.updated"
+    end
+  end
+end</pre></div>
+<p>Side effect ที่ออกไปนอก database (เช่น background job, webhook, email) ควรอยู่ใน <code>after_commit</code> เพราะใน <code>after_save</code> ตัว transaction ยังเปิดอยู่: background worker อาจเริ่มทำงานก่อนที่แถวข้อมูลจะมองเห็นได้ หรือ transaction อาจ rollback หลังจากที่ส่ง webhook ออกไปแล้วก็ได้ ส่วน <code>previous_changes</code> และ <code>previously_new_record?</code> จะบอกคุณว่าเพิ่งเกิดอะไรขึ้นไป</p>
+<div class="warn">ข้อควรระวัง: <code>soft_delete!</code> เขียนลง DB ด้วย <code>update_columns</code> ซึ่งข้าม <code>after_commit</code> ดังนั้นเงื่อนไข <code>"role.destroyed"</code> ด้านบนจะไม่เคยทำงานเลยตอนทำ soft delete หาก client จำเป็นต้องรับรู้การลบ ให้เรียก <code>broadcast_webhook_event</code> จาก <code>after_soft_delete</code> แทน</div>
+
+<h3>Custom callbacks: define_model_callbacks</h3>
+<div class="code" data-label="ruby · app/models/concerns/soft_deletable.rb"><pre>module SoftDeletable
+  included do
+    define_model_callbacks :soft_delete, :restore    <span class="c"># creates before_/around_/after_soft_delete etc.</span>
+    after_soft_delete :execute_cascade_soft_delete
+    after_restore :execute_cascade_restore
+    validate :ensure_unique_attributes_on_restore, on: :restore   <span class="c"># custom validation context</span>
+  end
+
+  def soft_delete!
+    return false if soft_deleted?
+    run_callbacks :soft_delete do                     <span class="c"># before_* ... block ... after_*</span>
+      update_columns(deleted_at: Time.current, updated_at: Time.current)
+    end
+    true
+  end
+
+  def restore(context: :restore)
+    self.deleted_at = nil
+    return false unless valid?(context)               <span class="c"># runs validations tagged on: :restore</span>
+    run_callbacks(:restore) { update_columns(deleted_at: nil, updated_at: Time.current) }
+    true
+  end
+end</pre></div>
+<p><code>define_model_callbacks</code> ทำให้ operation ที่คุณสร้างเองมี hook <code>before_/around_/after_</code> เหมือนกับ <code>save</code> ส่วน validation context (<code>valid?(:restore)</code>) ช่วยให้ validation บางตัวทำงานเฉพาะกับ operation เดียว เช่น ในที่นี้ การกู้คืน user ที่ username ถูกคนอื่นเอาไปใช้แล้วระหว่างที่ถูกลบจะ fail อย่างเรียบร้อย</p>
+
+<h3>การ normalize ข้อมูลขาเข้า: ใช้ <code>normalizes</code> แทน callback</h3>
+<p>ตัวอย่าง callback สุดคลาสสิกในโค้ด Rails รุ่นเก่า (และในหนังสือหลายเล่ม) คือการแปลงอีเมลเป็นตัวพิมพ์เล็กก่อนบันทึก:</p>
+<div class="code" data-label="ruby · the older callback way"><pre><span class="bad">before_save { self.email = email.downcase.strip }</span></pre></div>
+<p>วิธีนี้ใช้งานได้ตอน save แต่มีจุดบอด 2 อย่าง: validation ยังคงเห็นค่าที่ยังไม่ถูก normalize (ถ้าใช้ <code>before_save</code>) และ query อย่าง <code>User.find_by(email: "ALICE@EXAMPLE.COM")</code> ก็ไม่ได้ normalize ค่าที่ใช้ค้นหาให้ด้วย</p>
+<p>ตั้งแต่ Rails 7.1 (และเป็นมาตรฐานใน Rails 8) ให้ใช้ macro <code>normalizes</code> ที่มีมาในตัวแทน:</p>
+<div class="code" data-label="ruby · app/models/user.rb (Rails 8)"><pre><span class="ok">class User &lt; ApplicationRecord</span>
+  <span class="ok">normalizes :email, with: -&gt;(e) { e.strip.downcase }</span>
+<span class="ok">end</span></pre></div>
+<p><code>normalizes</code> จะทำงานทันทีที่กำหนดค่าให้ attribute <i>และ</i> นำการแปลงเดียวกันไปใช้กับเมธอด query อย่าง <code>User.find_by(email: "  Alice@Example.com ")</code> โดยอัตโนมัติ ค่าเริ่มต้นมันจะข้ามค่า <code>nil</code> ไป (ส่ง <code>apply_to_nil: true</code> หากต้องการ normalize ค่า <code>nil</code> ด้วย)</p>
+<div class="note">สำหรับโครงสร้างข้อมูลแบบ custom (เช่น การเรียงลำดับ array ของ string) คุณสามารถ override attribute writer โดยตรงได้เช่นกัน: <code>def permissions=(values); super(Array(values).compact.map(&amp;:to_s).sort); end</code> ซึ่งเหมือนกับ <code>normalizes</code> ตรงที่มันทำความสะอาดค่าทันทีที่ assign ทำให้ validation และ <code>changed?</code> เห็นค่าที่สะอาดแล้วเสมอ</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณต้องการส่งอีเมลให้ user หลังจากบัญชีของเขาถูกสร้างเสร็จแล้ว ควรใช้ callback ตัวไหน?</p><div class="opts"><button type="button"><code>before_create</code></button><button type="button"><code>after_save</code></button><button type="button"><code>after_create_commit</code></button><button type="button"><code>after_initialize</code></button></div><p class="explain">หลัง commit แล้วจะมั่นใจได้ว่าแถวข้อมูลของ user ถูกบันทึกลง DB จริงและ background mail job มองเห็นแน่นอน ให้ส่งเข้าคิวด้วย <code>deliver_later</code></p></div>
+
+<div class="quiz" data-a="1"><p>ทำไม <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> ถึงดีกว่า <code>before_save { self.email = email.strip.downcase }</code>?</p><div class="opts"><button type="button"><code>normalizes</code> ข้าม database transaction</button><button type="button"><code>normalizes</code> ทำความสะอาดค่าทันทีที่ assign และยัง normalize argument ที่ส่งให้ query อย่าง <code>find_by(email: ...)</code> ด้วย</button><button type="button"><code>before_save</code> ไม่สามารถแก้ไข attribute ที่เป็น string ได้</button></div><p class="explain"><code>normalizes</code> รันทันทีตอนกำหนดค่า (validation จึงเห็นค่าที่สะอาดแล้ว) และ normalize ค่าที่ส่งเข้าเมธอดค้นหาอย่าง <code>find_by</code> และ <code>where</code> ให้อัตโนมัติ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r085-callbacks-practice"> ทำเครื่องหมายว่าอ่านบท r085 แล้ว</label><div class="pager"><a href="r084-callbacks-intro.html">◀ r084 Model Callbacks: ลำดับการทำงาน</a><a href="r086-callbacks-halting.html">r086 การหยุด, การข้าม และหลักการเลือกใช้ Callback ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>joins, includes และปัญหา N+1 · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="API endpoint จริงส่วนใหญ่ต้องดึงข้อมูลจากมากกว่าหนึ่งตาราง การรู้ว่าเมื่อไหร่ควรใช้ joins กับ includes คือความต่างระหว่าง response 5 ms กับพายุ N+1 query…">
+<meta name="keywords" content="joins, includes, preload, eager_load, n+1, bullet, left_joins, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r078-joins-includes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r078-joins-includes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r078-joins-includes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r078-joins-includes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="joins, includes และปัญหา N+1 · Rails Guide | SaKKo">
+<meta property="og:description" content="API endpoint จริงส่วนใหญ่ต้องดึงข้อมูลจากมากกว่าหนึ่งตาราง การรู้ว่าเมื่อไหร่ควรใช้ joins กับ includes คือความต่างระหว่าง response 5 ms กับพายุ N+1 query…">
+<meta property="og:url" content="https://www.sakko.dev/th/r078-joins-includes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="joins, includes และปัญหา N+1 · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="joins, includes และปัญหา N+1 · Rails Guide | SaKKo">
+<meta name="twitter:description" content="API endpoint จริงส่วนใหญ่ต้องดึงข้อมูลจากมากกว่าหนึ่งตาราง การรู้ว่าเมื่อไหร่ควรใช้ joins กับ includes คือความต่างระหว่าง response 5 ms กับพายุ N+1 query…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"joins, includes และปัญหา N+1","name":"joins, includes และปัญหา N+1 · Rails Guide | SaKKo","description":"API endpoint จริงส่วนใหญ่ต้องดึงข้อมูลจากมากกว่าหนึ่งตาราง การรู้ว่าเมื่อไหร่ควรใช้ joins กับ includes คือความต่างระหว่าง response 5 ms กับพายุ N+1 query…","url":"https://www.sakko.dev/th/r078-joins-includes.html","mainEntityOfPage":"https://www.sakko.dev/th/r078-joins-includes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"joins, includes และปัญหา N+1","item":"https://www.sakko.dev/th/r078-joins-includes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r078-joins-includes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r078-joins-includes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r078-joins-includes.html" data-setlang="en">EN</a><a href="r078-joins-includes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" aria-current="page" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r078-joins-includes</b></p>
+<h1>joins, includes และปัญหา N+1</h1>
+<p class="lede">API endpoint จริงส่วนใหญ่ต้องดึงข้อมูลจากมากกว่าหนึ่งตาราง การรู้ว่าเมื่อไหร่ควรใช้ <code>joins</code> กับ <code>includes</code> คือความต่างระหว่าง response 5 ms กับพายุ N+1 query ที่ทำให้ database ล่มได้</p>
+<div class="tldr">ใช้ <code>joins</code> เมื่อต้องการแค่ <b>filter หรือ sort</b> ด้วยอีกตารางหนึ่ง ใช้ <code>includes</code> เมื่อต้องการ <b>อ่าน</b> record ที่เชื่อมโยงใน Ruby — วิธีนี้แก้ปัญหา N+1 ด้วยการโหลดล่วงหน้าแค่ 2–3 query แทนที่จะยิงเป็นร้อยครั้ง</div>
+
+<h2 class="h-how">Query ข้ามตารางด้วย joins</h2>
+<p>ในบทก่อนหน้าเรา query ทีละตาราง สมมติว่าแอปของคุณมี 3 ตารางคือ <code>users</code>, <code>books</code> และ join table ชื่อ <code>user_books</code> ที่เก็บว่า user คนไหนกดถูกใจหนังสือเล่มไหน</p>
+<p>คุณต้องการ user ทุกคนที่กดถูกใจหนังสือในรอบ 30 วันที่ผ่านมา ถ้าไม่ใช้ join คุณต้องรัน 2 query แยกกันแล้วส่ง ID ต่อกันใน Ruby:</p>
+<div class="code" data-label="ruby · สอง query โดยไม่ใช้ joins"><pre>date_range = 30.days.ago..Time.current
+user_ids   = UserBook.where(created_at: date_range).pluck(:user_id)
+users      = User.where(id: user_ids)</pre></div>
+<p>เมื่อใช้ <code>joins</code> database จะเชื่อมตารางให้ใน SQL <code>INNER JOIN</code> เดียว:</p>
+<div class="code" data-label="ruby · query เดียวด้วย joins"><pre>date_range = 30.days.ago..Time.current
+users = User.joins(:user_books)
+            .where(user_books: { created_at: date_range })
+            .distinct</pre></div>
+<p>สังเกต 2 จุด: argument ที่ส่งให้ <code>joins</code> คือ <b>ชื่อ association</b> (<code>:user_books</code>) ส่วน key ใน <code>where</code> คือ <b>ชื่อตาราง</b> (<code>user_books:</code>) และการใส่ <code>.distinct</code> ช่วยกันไม่ให้ user ที่กดถูกใจหนังสือ 3 เล่มโผล่ซ้ำ 3 รอบ</p>
+<p><code>INNER JOIN</code> จะตัดแถวที่ไม่มีคู่แมตช์ทิ้ง ถ้าคุณอยากได้ user <em>ทั้งหมด</em> — รวมถึงคนที่ไม่เคยกดถูกใจหนังสือเลย — ให้ใช้ <code>left_joins</code> (SQL <code>LEFT OUTER JOIN</code>):</p>
+<div class="code" data-label="ruby · หา user ที่ไม่เคยกดถูกใจเลย"><pre>User.left_joins(:user_books).where(user_books: { id: nil })</pre></div>
+<div class="note">ในหนังสือเดิมใช้ <code>DateTime.now</code> เป็นจุดสิ้นสุดของช่วงเวลา ใน Rails ยุคใหม่ให้ใช้ <code>Time.current</code> เสมอเพื่อให้ timestamp ตรงตาม time zone ของแอป</div>
+
+<h2 class="h-danger">ปัญหา N+1 query</h2>
+<p>API ที่ช้ามักเกิดจากการคำนวณหนัก ข้อมูลเยอะ SQL ซับซ้อน — หรือที่เจอบ่อยที่สุดคือ <b>N+1 query</b> ซึ่งเกิดจากการดึงรายการมา <b>N</b> record (1 query) แล้ววน loop ไปเรียก association ของแต่ละตัว (อีก <b>N</b> query)</p>
+<p>สมมติว่าคุณอยากได้ email ของ user ทุกคนที่กดถูกใจหนังสือที่ไม่มีชื่อ:</p>
+<div class="code" data-label="ruby · บั๊ก N+1"><pre>books = Book.where(name: nil)           <span class="c"># 1 query: loads N books</span>
+
+user_emails = books.flat_map do |book|
+  <span class="bad">book.users.map(&amp;:email)</span>               <span class="c"># N queries: one SELECT per book!</span>
+end</pre></div>
+<p>ถ้ามีหนังสือตรงเงื่อนไข 100 เล่ม ActiveRecord จะยิงเข้า database ถึง <b>101 ครั้ง</b> — ต่อให้เป็น user คนเดิมซ้ำทุกเล่มก็ตาม ลองดูหน้าตาใน Rails log และดูว่า <code>includes</code> ยุบมันลงยังไง:</p>
+<div class="term" data-title="rails console — N+1 vs includes" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "books = Book.where(name: nil); books.each { |b| b.users.map(&:email) }", "o": "  Book Load (0.4ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NULL\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 1]]\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 2]]\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 3]]\n  ... (repeated 97 more times!)", "n": "<b>N+1:</b> 1 query สำหรับ <code>books</code> บวกอีก 1 query ต่อหนังสือแต่ละเล่ม ความช้าจะโตเป็นเส้นตรงตามจำนวนแถว"},
+ {"p": "irb(main):002>", "c": "books = Book.includes(:users).where(name: nil); books.each { |b| b.users.map(&:email) }", "o": "  Book Load (0.4ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NULL\n  UserBook Load (0.4ms)  SELECT \"user_books\".* FROM \"user_books\" WHERE \"user_books\".\"book_id\" IN ($1, $2, $3, ...)\n  User Load (0.5ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" IN ($1, $2, $3, ...)", "n": "<b>Eager loaded:</b> รวมแค่ 3 query ไม่ว่าจะมีหนังสือ 10 หรือ 1,000 เล่ม ใน loop <code>book.users</code> จะอ่านจาก memory แทน"}
+]</script></div>
+<p>เพราะ <code>Book</code> มี <code>has_many :users, through: :user_books</code> การเรียก <code>Book.includes(:users)</code> จึงรัน 1 query ต่อตาราง (<code>books</code>, <code>user_books</code>, <code>users</code>) ด้วย <code>WHERE ... IN (...)</code> แล้วจับคู่ object ให้ใน memory</p>
+
+<h2 class="h-ref">joins vs includes vs preload vs eager_load</h2>
+<p>Rails มี 4 method สำหรับทำงานกับ association เลือกใช้ให้ตรงกับสิ่งที่ต้องการ:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>กลยุทธ์ SQL</th><th>โหลด association เข้า memory ไหม?</th><th>ใช้เมื่อ…</th></tr></thead><tbody><tr><td><code>joins</code></td><td>1 query (<code>INNER JOIN</code>)</td><td>ไม่</td><td>ใช้ filter หรือ sort ด้วยตารางที่เชื่อมโยง โดยไม่ได้อ่าน child record</td></tr><tr><td><code>includes</code></td><td>ค่าเริ่มต้นอัจฉริยะ: แยก <code>IN</code> query (หรือ <code>LEFT OUTER JOIN</code> ถ้ามีการ filter)</td><td>ใช่</td><td>ต้องการอ่าน record ที่เชื่อมโยงใน Ruby (เช่น serialize เป็น JSON)</td></tr><tr><td><code>preload</code></td><td>แยก <code>WHERE id IN (...)</code> query เสมอ</td><td>ใช่</td><td>ต้องการการันตีว่าแยก query เสมอ (ไม่สามารถ filter association ใน <code>where</code> ได้)</td></tr><tr><td><code>eager_load</code></td><td>1 query เสมอ (<code>LEFT OUTER JOIN</code>)</td><td>ใช่</td><td>ต้องการทั้ง filter/sort บน association <em>และ</em> โหลดข้อมูลมาใน query เดียว</td></tr></tbody></table></div>
+<div class="warn"><code>joins</code> <b>ไม่ได้</b> eager-load นะ! การเรียก <code>Book.joins(:users)</code> แล้วไปอ่าน <code>book.users</code> ใน loop ก็ยังเกิด N+1 query อยู่ดี</div>
+
+<h2 class="h-fix">จับบั๊ก N+1 แบบอัตโนมัติ</h2>
+<p>N+1 query มักหลุดรอดง่ายตอนพัฒนาเพราะ database ในเครื่องมีแค่ 3 แถว ให้ใช้ตัวช่วย 2 อย่างนี้เพื่อให้มันฟ้องทันทีก่อนขึ้น production:</p>
+<h3>1. strict_loading ที่มากับ Rails</h3>
+<p>Rails สามารถโยน <code>ActiveRecord::StrictLoadingViolationError</code> ทันทีที่มีโค้ดพยายาม lazy-load association ที่ไม่ได้ eager-load ไว้:</p>
+<div class="code" data-label="ruby · strict_loading ราย query, model หรือทั้งแอป"><pre><span class="c"># Per query</span>
+books = Book.strict_loading.where(name: nil)
+books.first.users <span class="c"># =&gt; raises ActiveRecord::StrictLoadingViolationError</span>
+
+<span class="c"># Per association</span>
+class Book &lt; ApplicationRecord
+  has_many :users, through: :user_books, strict_loading: true
+end
+
+<span class="c"># App-wide in config/environments/development.rb (log instead of crash)</span>
+config.active_record.strict_loading_by_default = true
+config.active_record.action_on_strict_loading_violation = :log</pre></div>
+<h3>2. gem Bullet</h3>
+<p>เพิ่ม gem <code>bullet</code> ในกลุ่ม <code>:development, :test</code> ของ <code>Gemfile</code> ตัว Bullet จะคอยเฝ้าดูทุก request และเตือนทั้ง <b>N+1 queries</b> และ <b>unused eager loading</b> (เรียก <code>includes</code> แต่ไม่เคยอ่าน association นั้นจริง)</p>
+<div class="rs">ในทุก controller <code>index</code> action ที่ render nested association ให้ใส่ <code>includes(...)</code> และเปิด <code>strict_loading</code> หรือ Bullet ใน test เพื่อไม่ให้ N+1 หลุดเข้ามาทีหลัง</div>
+<p>บทต่อไป: ให้ database ช่วยนับและสรุปผลแถวให้เราใน <a href="r079-calculations.html">การนับและคำนวณข้อมูล</a> (และดู <a href="r077-readonly-select.html">การเลือกเฉพาะฟิลด์และ read-only record</a> ถ้าคุณต้องการดึงแค่ไม่กี่คอลัมน์)</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>endpoint <code>GET /books</code> ของคุณส่งคืนหนังสือแต่ละเล่มพร้อมชื่อผู้แต่ง แต่คุณเรียกแค่ <code>Book.joins(:author)</code> จะเกิดอะไรขึ้นเมื่อ serialize หนังสือ 50 เล่ม?</p><div class="opts"><button type="button">รันแค่ 1 query เพราะ <code>joins</code> ดึงข้อมูลผู้แต่งมาให้แล้ว</button><button type="button">รัน 51 query — <code>joins</code> แค่ filter ใน SQL แต่ไม่ได้โหลด object ที่เชื่อมโยงเข้า memory</button><button type="button">Rails โยน <code>ActiveRecord::AssociationNotFoundError</code></button></div><p class="explain"><code>joins</code> แค่เติม <code>INNER JOIN</code> ใน SQL ไม่ได้โหลด <code>book.author</code> เข้า memory ให้ใช้ <code>includes(:author)</code> เพื่อ eager-load</p></div>
+<div class="quiz" data-a="2"><p>query ไหนหา user ทุกคนที่ <b>ไม่เคย</b> กดถูกใจหนังสือเลย?</p><div class="opts"><button type="button"><code>User.joins(:user_books).where(user_books: { id: nil })</code></button><button type="button"><code>User.includes(:user_books).where(id: nil)</code></button><button type="button"><code>User.left_joins(:user_books).where(user_books: { id: nil })</code></button></div><p class="explain"><code>joins</code> ใช้ <code>INNER JOIN</code> ซึ่งตัด user ที่ไม่มีแถวใน <code>user_books</code> ทิ้งทันที ส่วน <code>left_joins</code> จะเก็บแถวเหล่านั้นไว้พร้อมค่า <code>NULL</code> ทำให้ <code>where(user_books: { id: nil })</code> จับเจอได้</p></div>
+<div class="quiz" data-a="0"><p><code>Book.strict_loading</code> ทำอะไรเมื่อโค้ดเผลอ lazy-load association ใน loop?</p><div class="opts"><button type="button">โยน <code>ActiveRecord::StrictLoadingViolationError</code> (หรือเขียน log ถ้าตั้งค่าไว้)</button><button type="button">แก้ query อัตโนมัติให้ใช้ <code>includes</code> แทน</button><button type="button">คืนค่า array ว่างแทนการ query database</button></div><p class="explain"><code>strict_loading</code> ทำให้เกิด error ทันทีเมื่อมีการ lazy-load association ช่วยให้จับ N+1 query ได้ตั้งแต่ตอนพัฒนาและรัน test</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r078-joins-includes"> ทำเครื่องหมายว่าอ่านบท r078 แล้ว</label><div class="pager"><a href="r077-readonly-select.html">◀ r077 การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว</a><a href="r079-calculations.html">r079 การนับและคำนวณข้อมูล ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

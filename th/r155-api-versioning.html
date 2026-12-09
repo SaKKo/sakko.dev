@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การทำเวอร์ชันให้ API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แอปมือถือและระบบของพาร์ตเนอร์ไม่สามารถอัปเกรดทันทีที่คุณ deploy ได้ การทำ API versioning ช่วยให้คุณออก breaking change ได้โดยไม่ทำให้ client เก่าพัง">
+<meta name="keywords" content="api, versioning, v1, namespace, deprecation, sunset, header, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r155-api-versioning.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r155-api-versioning.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r155-api-versioning.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r155-api-versioning.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การทำเวอร์ชันให้ API · Rails Guide | SaKKo">
+<meta property="og:description" content="แอปมือถือและระบบของพาร์ตเนอร์ไม่สามารถอัปเกรดทันทีที่คุณ deploy ได้ การทำ API versioning ช่วยให้คุณออก breaking change ได้โดยไม่ทำให้ client เก่าพัง">
+<meta property="og:url" content="https://www.sakko.dev/th/r155-api-versioning.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การทำเวอร์ชันให้ API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การทำเวอร์ชันให้ API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แอปมือถือและระบบของพาร์ตเนอร์ไม่สามารถอัปเกรดทันทีที่คุณ deploy ได้ การทำ API versioning ช่วยให้คุณออก breaking change ได้โดยไม่ทำให้ client เก่าพัง">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การทำเวอร์ชันให้ API","name":"การทำเวอร์ชันให้ API · Rails Guide | SaKKo","description":"แอปมือถือและระบบของพาร์ตเนอร์ไม่สามารถอัปเกรดทันทีที่คุณ deploy ได้ การทำ API versioning ช่วยให้คุณออก breaking change ได้โดยไม่ทำให้ client เก่าพัง","url":"https://www.sakko.dev/th/r155-api-versioning.html","mainEntityOfPage":"https://www.sakko.dev/th/r155-api-versioning.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การทำเวอร์ชันให้ API","item":"https://www.sakko.dev/th/r155-api-versioning.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r155-api-versioning">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r155-api-versioning/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r155-api-versioning.html" data-setlang="en">EN</a><a href="r155-api-versioning.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 22 · API ระดับ Production:</span>
+<a href="r155-api-versioning.html" aria-current="page" title="การทำเวอร์ชันให้ API">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="การเขียนเอกสาร API">r156·api-docs</a>
+<a href="r157-throttling.html" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health check และ observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="เช็กลิสต์ก่อนขึ้น Production">r159·launch-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r155-api-versioning</b></p>
+<h1>การทำเวอร์ชันให้ API</h1>
+<p class="lede">แอปมือถือและระบบของพาร์ตเนอร์ไม่สามารถอัปเกรดทันทีที่คุณ deploy ได้ การทำ API versioning ช่วยให้คุณออก breaking change ได้โดยไม่ทำให้ client เก่าพัง</p>
+<div class="tldr">วางทุก endpoint ไว้ใต้ <code>/api/v1</code> ตั้งแต่วันแรก ทำ controller ให้บางเพื่อให้ <code>v1</code> และ <code>v2</code> ใช้ model กับ service ร่วมกันได้ และค่อยขยับเวอร์ชันเฉพาะตอนมี breaking change เท่านั้น</div>
+
+<h2 class="h-how">ทำไมต้องทำเวอร์ชันให้ API?</h2>
+<p>เวลาคุณ deploy เว็บไซต์ ผู้ใช้ทุกคนจะได้ HTML ใหม่ทันทีที่กดรีเฟรช แต่ API ต่างออกไป: แอป iOS ที่ติดตั้งไปเมื่อหกเดือนก่อนยังคงส่ง request รูปแบบเดิมและคาดหวัง JSON key เดิม ถ้าคุณเปลี่ยนชื่อ <code>full_name</code> เป็น <code>name</code> หรือเปลี่ยน status code แอปเก่าก็จะพังทันที</p>
+<p>การเปลี่ยนแปลงแบ่งออกเป็นสองกลุ่ม:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>ประเภทการเปลี่ยนแปลง</th><th>ตัวอย่าง</th><th>ต้องขึ้นเวอร์ชันใหม่ไหม?</th></tr></thead>
+  <tbody>
+    <tr><td><b>แบบเพิ่ม (Additive / non-breaking)</b></td><td>เพิ่ม endpoint ใหม่, เพิ่ม optional query param, เพิ่ม key ใหม่ใน JSON response</td><td>ไม่ต้อง &mdash; client เดิมจะข้าม field ที่มันไม่ได้อ่านไปเอง</td></tr>
+    <tr><td><b>แบบเปลี่ยนโครงสร้าง (Breaking)</b></td><td>ลบหรือเปลี่ยนชื่อ JSON key, เปลี่ยนชนิดข้อมูลของ field (string &rarr; integer), เปลี่ยนรูปแบบ auth หรือ error</td><td>ต้อง &mdash; ปล่อยของใหม่ใต้ <code>v2</code> โดยที่ <code>v1</code> ยังทำงานต่อได้</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-style">Path versioning และโครงสร้างโฟลเดอร์</h2>
+<p>การส่งเลขเวอร์ชันมีสามวิธีที่นิยมใช้: ใส่ใน URL path (<code>/api/v1/users</code>), ใส่ใน custom header (<code>X-API-Version: 1</code>) หรือใส่ใน <code>Accept</code> header เราเลือกใช้ <b>path versioning</b> เพราะเห็นชัดใน log ทดสอบง่ายด้วย <a href="r036-curl.html">curl</a> และทำงานร่วมกับ HTTP cache และ proxy ทุกตัวได้ทันที</p>
+<p>ใน Rails การซ้อน <code>namespace</code> ใน <code>config/routes.rb</code> จะจับคู่ prefix ของ URL เข้ากับโฟลเดอร์และ Ruby module โดยตรง:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  namespace :api do
+    namespace :v1 do
+      resources :users, only: [:index, :show, :create, :update]
+      resources :orders, only: [:index, :show, :create]
+    end
+  end
+end</pre></div>
+<p>คลิกแต่ละ path เพื่อดูว่าโฟลเดอร์สอดคล้องกับ route อย่างไร (ดูโครงสร้างเต็มใน <a href="r013-project-tour.html">สำรวจโปรเจกต์จริง</a>):</p>
+<div class="demo"><header><b>โครงสร้างแบบมีเวอร์ชัน</b><span>คลิกที่ path</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "app/controllers/api/v1/base_controller.rb", "dir": false, "d": "base class กลางสำหรับ controller ของ v1 ทั้งหมด (auth, error handling, pagination) สืบทอดจาก <code>ApplicationController</code>"},
+  {"k": "app/controllers/api/v1/users_controller.rb", "dir": false, "d": "จัดการ <code>/api/v1/users</code> นิยามเป็น <code>class Api::V1::UsersController &lt; Api::V1::BaseController</code>"},
+  {"k": "app/models/", "dir": true, "d": "<b>ไม่แยกเวอร์ชัน</b> model แทนตารางในฐานข้อมูล ทั้ง v1 และ v2 อ่านและเขียน <code>User</code> model ตัวเดียวกัน"},
+  {"k": "app/services/", "dir": true, "d": "<b>ไม่แยกเวอร์ชัน</b> business logic อยู่ที่นี่ เพื่อให้ controller ของ v1 และ v2 เป็นแค่ตัวห่อบางๆ รอบกฎเดียวกัน"}
+]</script></div></div></div>
+<div class="rs">เริ่ม API ใหม่ทุกตัวที่ <code>/api/v1</code> ตั้งแต่แรกแม้ยังไม่มี <code>v2</code> เพราะการมาเติม prefix ทีหลังถือเป็น breaking change</div>
+
+<h2 class="h-how">เพิ่ม v2 อย่างปลอดภัย</h2>
+<p>เมื่อหลีกเลี่ยง breaking change ไม่ได้ ให้เพิ่มบล็อก <code>namespace :v2</code> คู่กับ <code>v1</code> แทนการไปแก้ <code>v1</code> คุณไม่จำเป็นต้องก๊อปปี้ทุก endpoint ตั้งแต่วันแรก &mdash; ก๊อปปี้หรือ override เฉพาะ controller ที่เปลี่ยนจริงๆ ก็พอ</p>
+<div class="code" data-label="ruby · app/controllers/api/v2/users_controller.rb"><pre>module Api
+  module V2
+    class UsersController &lt; Api::V1::BaseController
+      def show
+        user = User.find(params[:id])
+        render json: {
+          id: user.id,
+          name: user.full_name,       <span class="c"># renamed from full_name in v1</span>
+          created_at: user.created_at
+        }
+      end
+    end
+  end
+end</pre></div>
+<p>สังเกตว่า <code>User</code> และ service object ต่างๆ ไม่ต้องแตะเลย มีแค่การแปลง JSON (หรือการรับ request param) ที่ต่างกันระหว่าง <code>v1</code> กับ <code>v2</code> และควรรัน <a href="r136-integration-tests.html">integration tests</a> อัตโนมัติไว้สำหรับ<b>ทั้งสอง</b>เวอร์ชัน เพื่อไม่ให้การ refactor เผลอทำ <code>v1</code> พังเงียบๆ</p>
+
+<h2 class="h-fix">การ deprecate เวอร์ชันเก่า</h2>
+<p>คุณดูแลเวอร์ชันเก่าไปตลอดไม่ได้ แต่ก็ไม่ควรปิดทิ้งแบบไม่แจ้งล่วงหน้า HTTP response header มาตรฐานช่วยบอก client ได้ว่า endpoint นี้ถูก deprecate แล้วและจะหยุดให้บริการเมื่อไหร่:</p>
+<ul>
+  <li><code>Deprecation: true</code> (หรือ Unix timestamp) &mdash; ส่งสัญญาณว่า endpoint นี้ถูก deprecate แล้ว</li>
+  <li><code>Sunset</code> &mdash; วันที่แบบ HTTP-date ที่บอก client ว่า endpoint นี้จะถูกลบเมื่อไหร่</li>
+  <li><code>Link</code> พร้อม <code>rel="successor-version"</code> &mdash; ชี้ไปยัง URL หรือเอกสารของเวอร์ชันใหม่ที่มาแทน</li>
+</ul>
+<div class="code" data-label="ruby · app/controllers/api/v1/base_controller.rb"><pre>module Api
+  module V1
+    class BaseController &lt; ApplicationController
+      after_action :set_deprecation_headers
+
+      private
+
+      def set_deprecation_headers
+        response.set_header("Deprecation", "true")
+        response.set_header("Sunset", "Wed, 31 Dec 2026 23:59:59 GMT")
+        response.set_header("Link", '&lt;/api/v2&gt;; rel="successor-version"')
+      end
+    end
+  end
+end</pre></div>
+<div class="note">เก็บ log ไว้ดูว่า client ไหนยังเรียก <code>/api/v1</code> อยู่ (ดูจาก user agent หรือ API key) ก่อนถึงวัน sunset เพื่อจะได้ติดต่อแจ้งโดยตรงก่อนปิดระบบ</div>
+
+<h2 class="h-danger">อย่าเพิ่งขึ้นเวอร์ชันใหม่เร็วเกินไป</h2>
+<p>ทุกเวอร์ชันที่ยังเปิดใช้งานอยู่คือโค้ดที่คุณต้องเทสต์ เฝ้าระวัง และอุดช่องโหว่ความปลอดภัย ก่อนจะสร้าง <code>v2</code> ให้ถามตัวเองก่อนว่าทำแบบ backward-compatible ได้ไหม:</p>
+<ul>
+  <li>เพิ่ม field ใหม่? เพิ่มเข้าไปใน <code>v1</code> ได้เลย</li>
+  <li>เปลี่ยนชื่อ field? ส่งกลับทั้ง key เก่าและใหม่ในช่วงเปลี่ยนผ่าน หรือรอรวม breaking change หลายๆ อย่างไว้ขึ้น <code>v2</code> ทีเดียว</li>
+  <li>แก้บั๊กความปลอดภัย? แพตช์ลง <code>v1</code> โดยตรง &mdash; อย่าปล่อยเวอร์ชันที่มีช่องโหว่รันค้างไว้</li>
+</ul>
+<div class="warn">ห้ามก๊อปปี้ model หรือตารางฐานข้อมูลแยกตามเวอร์ชันของ API ให้ทำเวอร์ชันเฉพาะ <b>HTTP interface</b> (route, controller, serializer) ไม่ใช่ชั้นข้อมูล</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>การเปลี่ยนแปลงข้อใดที่ต้องขึ้น API เวอร์ชันใหม่ (<code>v2</code>)?</p><div class="opts"><button type="button">เพิ่ม key <code>avatar_url</code> ใหม่เข้าไปใน JSON response ของ user</button><button type="button">เพิ่ม optional filter <code>?role=admin</code> ให้กับ <code>GET /api/v1/users</code></button><button type="button">เปลี่ยนชื่อ <code>full_name</code> เป็น <code>name</code> แล้วลบ <code>full_name</code> ออก</button></div><p class="explain">การลบหรือเปลี่ยนชื่อ key ที่มีอยู่เดิมจะทำให้ client ที่อ่าน <code>full_name</code> พัง ส่วนการเพิ่ม field ใหม่หรือ optional query parameter ยังเข้ากันได้กับของเดิม (backward-compatible)</p></div>
+
+<div class="quiz" data-a="0"><p>ในโปรเจกต์ Rails ไฟล์ของ <code>Api::V2::UsersController</code> ควรอยู่ที่ไหน?</p><div class="opts"><button type="button"><code>app/controllers/api/v2/users_controller.rb</code></button><button type="button"><code>app/api/v2/users_controller.rb</code></button><button type="button"><code>app/models/v2/users_controller.rb</code></button></div><p class="explain">ระบบ autoloading ของ Rails จับคู่ <code>namespace :api { namespace :v2 }</code> เข้ากับ <code>app/controllers/api/v2/</code> โดยตรง</p></div>
+
+<div class="quiz" data-a="1"><p>HTTP header ตัวใดที่ใช้บอก API client ถึงวันที่แน่นอนที่เวอร์ชันเก่าจะถูกปิดใช้งาน?</p><div class="opts"><button type="button"><code>Cache-Control</code></button><button type="button"><code>Sunset</code></button><button type="button"><code>Retry-After</code></button></div><p class="explain"><code>Sunset</code> เก็บวันที่แบบ HTTP-date สำหรับกำหนดการลบ endpoint โดยมักใช้คู่กับ <code>Deprecation</code> และ <code>Link</code> ที่ชี้ไปยังเวอร์ชันใหม่</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r155-api-versioning"> ทำเครื่องหมายว่าอ่านบท r155 แล้ว</label><div class="pager"><a href="r154-kamal.html">◀ r154 Deploy ด้วย Kamal</a><a href="r156-api-docs.html">r156 การเขียนเอกสาร API ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

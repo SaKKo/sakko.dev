@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Object และ Background Job · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="พอคุณทำให้ controller บางและให้ model โฟกัสแค่เรื่องข้อมูลแล้ว จะมีคำถามตามมาทันทีสองข้อ: external API กับอัลกอริทึมที่ใช้ร่วมกันควรเอาไว้ไหน และ side…">
+<meta name="keywords" content="service, object, plain, ruby, call, result, job, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r096-services.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r096-services.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r096-services.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r096-services.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Service Object และ Background Job · Rails Guide | SaKKo">
+<meta property="og:description" content="พอคุณทำให้ controller บางและให้ model โฟกัสแค่เรื่องข้อมูลแล้ว จะมีคำถามตามมาทันทีสองข้อ: external API กับอัลกอริทึมที่ใช้ร่วมกันควรเอาไว้ไหน และ side…">
+<meta property="og:url" content="https://www.sakko.dev/th/r096-services.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Service Object และ Background Job · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Service Object และ Background Job · Rails Guide | SaKKo">
+<meta name="twitter:description" content="พอคุณทำให้ controller บางและให้ model โฟกัสแค่เรื่องข้อมูลแล้ว จะมีคำถามตามมาทันทีสองข้อ: external API กับอัลกอริทึมที่ใช้ร่วมกันควรเอาไว้ไหน และ side…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Service Object และ Background Job","name":"Service Object และ Background Job · Rails Guide | SaKKo","description":"พอคุณทำให้ controller บางและให้ model โฟกัสแค่เรื่องข้อมูลแล้ว จะมีคำถามตามมาทันทีสองข้อ: external API กับอัลกอริทึมที่ใช้ร่วมกันควรเอาไว้ไหน และ side…","url":"https://www.sakko.dev/th/r096-services.html","mainEntityOfPage":"https://www.sakko.dev/th/r096-services.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Service Object และ Background Job","item":"https://www.sakko.dev/th/r096-services.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r096-services">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r096-services/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r096-services.html" data-setlang="en">EN</a><a href="r096-services.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 11 · Controller และ Service:</span>
+<a href="r090-controller-hierarchy.html" title="ลำดับชั้นของ Controller">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="โครงสร้างของ Resource Controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller Callback (Filter)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="สายโซ่การยืนยันตัวตนและสิทธิ์">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action และ after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controller, Model หรือ Service?">r095·controller-model-service</a>
+<a href="r096-services.html" aria-current="page" title="Service Object และ Background Job">r096·service-objects</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r096-services</b></p>
+<h1>Service Object และ Background Job</h1>
+<p class="lede">พอคุณทำให้ controller บางและให้ model โฟกัสแค่เรื่องข้อมูลแล้ว จะมีคำถามตามมาทันทีสองข้อ: external API กับอัลกอริทึมที่ใช้ร่วมกันควรเอาไว้ไหน และ side effect ที่ทำงานช้าจะจัดการยังไง? คำตอบคือ service และ background job</p>
+<div class="tldr">ครอบระบบภายนอกและอัลกอริทึมแบบ stateless ด้วยคลาส Ruby ธรรมดาที่ลงท้ายด้วย <code>…Service</code> ใน <code>app/services/</code> พร้อมเมธอดแบบ <code>self.</code> แล้วส่ง side effect ที่ช้าหรือต้อง retry ไปให้ Active Job</div>
+
+<h2 class="h-how">ทำไมต้องใช้ service?</h2>
+<p>ใน<a href="r095-layers.html">บทก่อนหน้า</a> เราย้ายการยืนยันตัวตนกับ directory ออกจาก controller ไปไว้ใน <code>DirectoryService</code> เพราะ Rails autoload ทุกโฟลเดอร์ใต้ <a href="r009-app-folder.html"><code>app/</code></a> แค่วางไฟล์ไว้ใน <code>app/services/</code> คลาสนั้นก็พร้อมใช้งานได้ทุกที่โดยไม่ต้องตั้งค่าเพิ่ม การแยก external call และโลจิกแบบ stateless มาไว้ใน service ให้ประโยชน์ชัดเจน 5 อย่าง:</p>
+<ul>
+  <li><b>ประตูเดียวสู่โลกภายนอก</b> ค่าเชื่อมต่อ, timeout, credentials และการแปลง error ของ directory อยู่ใน <code>DirectoryService</code> ที่เดียว เมื่อระบบ directory เปลี่ยน เราก็แก้แค่ไฟล์เดียว</li>
+  <li><b>Error เป็นภาษาของเรา</b> Network error จาก client gem หรือ <code>JWT::DecodeError</code> จะถูกแปลงเป็น <a href="r099-custom-errors.html"><code>AppError</code></a> ซึ่ง API รู้อยู่แล้วว่าจะ render อย่างไรผ่าน <a href="r100-rescue-from.html"><code>rescue_from</code></a></li>
+  <li><b>จำลองในเทสต์ได้ง่าย</b> <code>DirectoryService.stub :authenticate!, entry do … end</code> ทำให้เทสต์ของ model และ controller รันได้โดยไม่ต้องต่อ directory จริง</li>
+  <li><b>นำกลับมาใช้ซ้ำได้</b> เมธอดเดียวกันของ service เรียกใช้ได้ทั้งจาก controller, job, <code>bin/rails runner</code> หรือ console</li>
+  <li><b>Model โฟกัสแค่ข้อมูล</b> การโหลด model จะไม่มีวันไปเปิด socket ออกข้างนอก</li>
+</ul>
+
+<h2 class="h-style">สไตล์การเขียน service ของเรา</h2>
+<p>Service เป็นแค่คลาส Ruby ธรรมดา ไม่ต้องสืบทอดคลาสพิเศษ ไม่ต้องลง gem เพิ่ม นี่คือตัวอย่างจริงที่ใช้เซ็นและตรวจสอบ JWT (เราจะสร้าง flow ของ JWT แบบเต็มๆ ใน<a href="r105-jwt-service.html">พาร์ท 13</a>):</p>
+<div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
+  HMAC_SECRET = Rails.application.credentials.dig(:token_service_jwt_secret)   <span class="c"># config read once</span>
+
+  def self.encode(hmac_secret, payload, exp = 8.hours.from_now)                <span class="c"># class methods,</span>
+    raise AppError.new("HMAC secret is missing") if hmac_secret.blank?         <span class="c"># no instance state</span>
+    data = payload.deep_dup
+    data[:exp] = exp.to_i
+    data[:iat] = Time.current.to_i
+    JWT.encode(data, hmac_secret, "HS256")
+  end
+
+  def self.decode(hmac_secret, token)
+    raise AppError.new("HMAC secret is missing") if hmac_secret.blank?
+    JWT.decode(token, hmac_secret, true, { algorithm: "HS256" }).first.with_indifferent_access   <span class="c"># pin the algorithm</span>
+  rescue JWT::DecodeError =&gt; e
+    raise AppError.new("Invalid token: #{e.message}")                          <span class="c"># translate errors</span>
+  end
+end
+
+<span class="c"># the model offers a friendly method that uses its own secret</span>
+class ClientApplication &lt; ApplicationRecord
+  def encode_payload(payload) = TokenService.encode(api_secret, payload)
+  def decode_payload(token)   = TokenService.decode(api_secret, token)
+end</pre></div>
+<div class="rs">Service คือคลาสที่มีเมธอดแบบ <code>self.</code> และตั้งชื่อลงท้ายด้วย <code>…Service</code> หนึ่งคลาสต่อหนึ่งระบบภายนอกหรือหนึ่งอัลกอริทึม ไม่สร้างคลาสจับฉ่ายอย่าง <code>UserService</code>: โลจิกที่เกี่ยวกับข้อมูลของ user เองควรเป็นเมธอดบน <code>User</code></div>
+
+<h2 class="h-how">Job สำหรับ side effect</h2>
+<p>การส่ง webhook, ส่งอีเมล หรือ sync ตาราง directory อาจใช้เวลาหลายวินาที หรืออาจล้มเหลวไปเลยถ้าเซิร์ฟเวอร์ปลายทางล่ม สิ่งเหล่านี้ไม่ควรอยู่ใน HTTP request ให้ย้ายไปไว้ในคลาส <a href="r122-activejob-basics.html">Active Job</a> ใต้ <code>app/jobs/</code>:</p>
+<div class="code" data-label="ruby · app/jobs/client_application_webhook_job.rb"><pre>class ClientApplicationWebhookJob &lt; ApplicationJob
+  queue_as :webhooks
+  retry_on StandardError, wait: :polynomially_longer, attempts: 5   <span class="c"># network fails; try again</span>
+
+  def perform(client_application_id, event_name, payload)           <span class="c"># pass ids, not objects</span>
+    client_app = ClientApplication.find_by(id: client_application_id)
+    return if client_app.nil? || client_app.webhook_url.blank?
+    token = JWT.encode({ iss: client_app.app_key, aud: client_app.webhook_url, exp: 10.minutes.from_now.to_i, event: event_name, data: payload },
+                       client_app.api_secret, "HS256")
+    Faraday.post(client_app.webhook_url) { |req| req.headers["Authorization"] = "Bearer #{token}"; req.body = { token:, event: event_name }.to_json }
+  end
+end</pre></div>
+<p><code>after_commit</code> ของ model แค่เรียก <code>notify_webhook</code> ซึ่งไปเรียก <code>perform_later</code> ต่อ ทำให้ API ตอบกลับได้ทันที ปลายทางที่ช้าหรือล่มจะไม่มีวันทำให้ endpoint ของเราช้าหรือพังตามไปด้วย เราจะลงลึกเรื่องคิว, worker และ<a href="r125-job-retries.html">กลยุทธ์การ retry</a> ในพาร์ท 16</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ทำไม <code>ClientApplicationWebhookJob#perform</code> จึงควรรับ <code>client_application_id</code> แทนที่จะรับออบเจกต์ <code>ClientApplication</code> ทั้งก้อน?</p>
+  <div class="opts">
+    <button type="button">Active Job ไม่สามารถ serialize ตัวเลขจำนวนเต็มได้</button>
+    <button type="button">การส่งออบเจกต์จะทำให้ข้าม <code>retry_on</code></button>
+    <button type="button">เรคอร์ดอาจถูกแก้ไขหรือลบไปแล้วก่อนที่ job จะรัน การโหลดใหม่จาก ID จึงปลอดภัยกว่าและทำให้ payload ในคิวมีขนาดเล็ก</button>
+  </div>
+  <p class="explain">กว่า background worker จะหยิบ job ไปรัน แถวข้อมูลนั้นอาจถูกอัปเดตหรือลบไปแล้ว การส่ง ID แล้วเรียก <code>find_by</code> ช่วยให้มั่นใจว่า job เห็นข้อมูลล่าสุดและจบการทำงานได้อย่างเรียบร้อยถ้าเรคอร์ดถูกลบไปแล้ว</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>ข้อใดควรอยู่ในคลาส service มากกว่าใน model?</p>
+  <div class="opts">
+    <button type="button">การ validate ว่าอีเมลของ user ไม่ซ้ำกัน</button>
+    <button type="button">การยืนยันตัวตนกับ LDAP / company directory ภายนอก</button>
+    <button type="button">การจัดรูปแบบชื่อเต็มของ user จาก <code>first_name</code> และ <code>last_name</code></button>
+  </div>
+  <p class="explain">ระบบภายนอกควรอยู่ใน service เพื่อให้ค่าเชื่อมต่อ, timeout และ error เฉพาะของ gem อยู่ที่เดียว ส่วน validation และฟิลด์ที่คำนวณจากข้อมูลของเรคอร์ดเองควรอยู่ใน model</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r096-services"> ทำเครื่องหมายว่าอ่านบท r096 แล้ว</label><div class="pager"><a href="r095-layers.html">◀ r095 Controller, Model หรือ Service?</a><a href="r097-rescue.html">r097 rescue: การจัดการ error ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

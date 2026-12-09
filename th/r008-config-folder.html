@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โฟลเดอร์ config · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การตั้งค่าทุกอย่างที่ควบคุมว่าแอป Rails ของคุณบูตอย่างไร, route request อย่างไร และเชื่อมต่อฐานข้อมูลอย่างไร อยู่ใน config/…">
+<meta name="keywords" content="config, application.rb, environments, database.yml, initializers, routes, puma.ru, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r008-config-folder.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r008-config-folder.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r008-config-folder.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r008-config-folder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="โฟลเดอร์ config · Rails Guide | SaKKo">
+<meta property="og:description" content="การตั้งค่าทุกอย่างที่ควบคุมว่าแอป Rails ของคุณบูตอย่างไร, route request อย่างไร และเชื่อมต่อฐานข้อมูลอย่างไร อยู่ใน config/…">
+<meta property="og:url" content="https://www.sakko.dev/th/r008-config-folder.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="โฟลเดอร์ config · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="โฟลเดอร์ config · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การตั้งค่าทุกอย่างที่ควบคุมว่าแอป Rails ของคุณบูตอย่างไร, route request อย่างไร และเชื่อมต่อฐานข้อมูลอย่างไร อยู่ใน config/…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"โฟลเดอร์ config","name":"โฟลเดอร์ config · Rails Guide | SaKKo","description":"การตั้งค่าทุกอย่างที่ควบคุมว่าแอป Rails ของคุณบูตอย่างไร, route request อย่างไร และเชื่อมต่อฐานข้อมูลอย่างไร อยู่ใน config/…","url":"https://www.sakko.dev/th/r008-config-folder.html","mainEntityOfPage":"https://www.sakko.dev/th/r008-config-folder.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"โฟลเดอร์ config","item":"https://www.sakko.dev/th/r008-config-folder.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r008-config-folder">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r008-config-folder/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r008-config-folder.html" data-setlang="en">EN</a><a href="r008-config-folder.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 2 · โครงสร้างโปรเจกต์:</span>
+<a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์">r007·root-folder</a>
+<a href="r008-config-folder.html" aria-current="page" title="โฟลเดอร์ config">r008·config-folder</a>
+<a href="r009-app-folder.html" title="โฟลเดอร์ app">r009·app-folder</a>
+<a href="r010-other-files.html" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="โหมด API-only">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="หนึ่ง request ตั้งแต่ต้นจนจบ">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="สำรวจโครงสร้างโปรเจกต์จริง">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="ข้อตกลงที่ตั้งไว้ตอนบูต">r014·boot-conventions</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r008-config-folder</b></p>
+<h1>โฟลเดอร์ config</h1>
+<p class="lede">การตั้งค่าทุกอย่างที่ควบคุมว่าแอป Rails ของคุณบูตอย่างไร, route request อย่างไร และเชื่อมต่อฐานข้อมูลอย่างไร อยู่ใน <code>config/</code> การรู้ว่าไฟล์ไหนดูแลเรื่องไหนจะช่วยประหยัดเวลาค้นหาไปได้มาก</p>
+<div class="tldr"><code>config/routes.rb</code> จับคู่ URL, <code>config/database.yml</code> เชื่อมต่อฐานข้อมูล, <code>config/environments/</code> ปรับพฤติกรรมตามแต่ละสภาพแวดล้อม และ <code>config/initializers/</code> รันการตั้งค่าตอนบูต</div>
+
+<h2 class="h-style">ข้างในโฟลเดอร์ config</h2>
+<p>คลิกที่ไฟล์หรือโฟลเดอร์ใดก็ได้ใน <code>config/</code> เพื่อดูว่ามันควบคุมอะไร</p>
+<div class="demo"><header><b>สำรวจ config/</b><span>คลิกที่ path</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "config/routes.rb", "dir": false, "d": "จับคู่ HTTP request ที่เข้ามา (verb + path) กับ controller และ action คุณจะแก้ไฟล์นี้บ่อยมาก (ดู <a href=\"r035-routes-basics.html\">พื้นฐาน Routes</a>)"},
+ {"k": "config/database.yml", "dir": false, "d": "ตั้งค่า database adapter, host, pool size และชื่อฐานข้อมูลสำหรับ development, test และ production"},
+ {"k": "config/application.rb", "dir": false, "d": "การตั้งค่าระดับแอปที่ใช้ร่วมกันทุก environment เช่น <code>config.api_only = true</code>, time zone และ autoload path"},
+ {"k": "config/environments/", "dir": true, "d": "มี 3 ไฟล์ คือ <code>development.rb</code>, <code>test.rb</code> และ <code>production.rb</code> สำหรับตั้งค่าทับเฉพาะแต่ละ environment"},
+ {"k": "config/initializers/", "dir": true, "d": "ไฟล์ Ruby ที่รันครั้งเดียวตอน Rails บูต เช่น กฎ CORS (<code>cors.rb</code>), inflections, class error ที่สร้างเอง และการตั้งค่า gem"},
+ {"k": "config/locales/", "dir": true, "d": "ไฟล์แปลภาษาแบบ YAML (เช่น <code>en.yml</code>) ที่ Rails I18n ใช้สำหรับข้อความ validation error และข้อความหลายภาษา"},
+ {"k": "config/credentials.yml.enc", "dir": false, "d": "ข้อมูลลับที่เข้ารหัสแล้ว (API key, secret สำหรับเซ็น JWT, รหัสผ่าน SMTP) ปลอดภัยที่จะ commit เข้า Git เพราะถูกเข้ารหัสไว้ แก้ไขด้วย <code>bin/rails credentials:edit</code>"},
+ {"k": "config/master.key", "dir": false, "d": "กุญแจลับที่ใช้ถอดรหัส <code>credentials.yml.enc</code> อยู่ใน <code>.gitignore</code> อยู่แล้ว — ห้าม commit หรือทำหลุดเด็ดขาด"},
+ {"k": "config/puma.rb", "dir": false, "d": "การตั้งค่าสำหรับ web server Puma (thread, port, worker)"},
+ {"k": "config/boot.rb", "dir": false, "d": "ตั้งค่า Bundler และ Bootsnap เพื่อให้ Rails บูตเร็วขึ้น แทบไม่ต้องแก้"},
+ {"k": "config/environment.rb", "dir": false, "d": "โหลด <code>application.rb</code> และเริ่มต้นแอป Rails แทบไม่ต้องแก้"},
+ {"k": "config/cable.yml", "dir": false, "d": "ตั้งค่า adapter สำหรับ Action Cable (WebSocket) ของแต่ละ environment"},
+ {"k": "config/storage.yml", "dir": false, "d": "ตั้งค่า backend สำหรับเก็บไฟล์ของ Active Storage (ดิสก์เครื่อง, S3, GCS)"}
+]</script></div></div></div>
+
+<h2 class="h-how">สาม environment</h2>
+<p>Rails มาพร้อมกับ 3 environment หลัก: <strong>development</strong> (เครื่องของคุณ), <strong>test</strong> (การรัน test อัตโนมัติ) และ <strong>production</strong> (ผู้ใช้งานจริง) การตั้งค่าใน <code>config/application.rb</code> มีผลกับทั้ง 3 ตัว ส่วนไฟล์ใน <code>config/environments/</code> ใช้ตั้งค่าทับเฉพาะตัวใดตัวหนึ่ง</p>
+<p>ตัวอย่างเช่น ใน development แอปจะ reload โค้ดใหม่ทุก request และชี้ลิงก์ในอีเมลไปที่ <code>localhost:3000</code> ส่วนใน production จะ cache class ไว้เพื่อความเร็วและใช้โดเมนจริงของคุณ</p>
+
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>Rails.application.configure do
+  <span class="c"># Reload code on every request so you don't restart the server</span>
+  config.enable_reloading = true
+
+  <span class="c"># Show full error reports locally</span>
+  config.consider_all_requests_local = true
+
+  <span class="c"># Host used when generating URLs in emails</span>
+  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+end</pre></div>
+
+<p>คุณยังสามารถเพิ่ม environment เองได้ (เช่น <code>staging.rb</code>) เมื่อระบบ deploy ของคุณต้องการ</p>
+
+<div class="note">มีจุดอัปเดตเล็กๆ สองอย่างจากหนังสือเดิม: อย่างแรก Rails 8 เอา <code>config/spring.rb</code> ออกไปแล้ว (Spring preloader ไม่ได้มากับแอปใหม่แล้ว) อย่างที่สอง <code>config/database.yml</code> ค่าเริ่มต้นในหนังสือใช้ SQLite ที่ <code>db/development.sqlite3</code> แต่ใน track นี้เราส่ง <code>-d postgresql</code> ตอนรัน <code>rails new</code> ดังนั้น <code>database.yml</code> จึงชี้ไปที่ PostgreSQL แทน</div>
+
+<h2 class="h-danger">ปกป้อง config/master.key</h2>
+<p>Rails เข้ารหัสความลับของคุณไว้ใน <code>config/credentials.yml.enc</code> โดยใช้กุญแจที่เก็บใน <code>config/master.key</code> คุณ commit ไฟล์ที่เข้ารหัสแล้วเข้า Git เพื่อให้ทีมใช้ความลับชุดเดียวกัน และกันไฟล์กุญแจไว้นอก Git</p>
+<div class="warn"><strong>ห้าม commit หรือทำ <code>config/master.key</code> หายเด็ดขาด</strong> ใครก็ตามที่ได้ไฟล์นี้ไปสามารถถอดรหัสความลับทุกอย่างใน <code>credentials.yml.enc</code> ได้ และถ้าคุณทำหาย ก็ไม่มีใครถอดรหัสได้เช่นกัน — ให้เก็บสำรองไว้ใน password manager ของทีม เราจะลงลึกเรื่อง credentials ในบท <a href="r144-credentials.html">Credentials</a></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คุณต้องการให้การตั้งค่าอย่าง <code>config.time_zone = "UTC"</code> มีผลทั้ง development, test และ production ควรใส่ไว้ที่ไหน?</p><div class="opts"><button type="button"><code>config/environments/production.rb</code></button><button type="button"><code>config/application.rb</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/boot.rb</code></button></div><p class="explain"><code>config/application.rb</code> เก็บการตั้งค่าระดับแอปที่ใช้ร่วมกันทุก environment ส่วนไฟล์ใน <code>config/environments/</code> ใช้ตั้งค่าทับเฉพาะ environment เดียว</p></div>
+
+<div class="quiz" data-a="2"><p>ไฟล์ไหนที่<b>ห้าม</b> commit เข้า Git เด็ดขาด?</p><div class="opts"><button type="button"><code>config/credentials.yml.enc</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/master.key</code></button><button type="button"><code>config/database.yml</code></button></div><p class="explain"><code>config/master.key</code> คือกุญแจถอดรหัสของ <code>credentials.yml.enc</code> ให้ commit เฉพาะไฟล์ที่เข้ารหัสแล้ว ห้าม commit กุญแจ</p></div>
+
+<div class="quiz" data-a="0"><p>โค้ดที่ต้องรันครั้งเดียวตอน Rails บูต เช่น กฎ CORS ควรวางไว้ที่ไหน?</p><div class="opts"><button type="button"><code>config/initializers/</code></button><button type="button"><code>config/locales/</code></button><button type="button"><code>config/puma.rb</code></button></div><p class="explain">ไฟล์ <code>.rb</code> ทุกไฟล์ใน <code>config/initializers/</code> จะถูกรันอัตโนมัติระหว่างที่แอปบูต</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r008-config-folder"> ทำเครื่องหมายว่าอ่านบท r008 แล้ว</label><div class="pager"><a href="r007-root-folder.html">◀ r007 โฟลเดอร์ root ของโปรเจกต์</a><a href="r009-app-folder.html">r009 โฟลเดอร์ app ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

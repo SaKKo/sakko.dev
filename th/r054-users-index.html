@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GET /users (index) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="สร้าง endpoint แรกที่เชื่อมฐานข้อมูลจริง: GET /users ดึงผู้ใช้ทั้งหมดด้วย ActiveRecord แปลงเป็น JSON แล้วทดสอบ response ด้วย curl">
+<meta name="keywords" content="index, user.all, render, json, as_json, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r054-users-index.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r054-users-index.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r054-users-index.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r054-users-index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="GET /users (index) · Rails Guide | SaKKo">
+<meta property="og:description" content="สร้าง endpoint แรกที่เชื่อมฐานข้อมูลจริง: GET /users ดึงผู้ใช้ทั้งหมดด้วย ActiveRecord แปลงเป็น JSON แล้วทดสอบ response ด้วย curl">
+<meta property="og:url" content="https://www.sakko.dev/th/r054-users-index.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GET /users (index) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GET /users (index) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="สร้าง endpoint แรกที่เชื่อมฐานข้อมูลจริง: GET /users ดึงผู้ใช้ทั้งหมดด้วย ActiveRecord แปลงเป็น JSON แล้วทดสอบ response ด้วย curl">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"GET /users (index)","name":"GET /users (index) · Rails Guide | SaKKo","description":"สร้าง endpoint แรกที่เชื่อมฐานข้อมูลจริง: GET /users ดึงผู้ใช้ทั้งหมดด้วย ActiveRecord แปลงเป็น JSON แล้วทดสอบ response ด้วย curl","url":"https://www.sakko.dev/th/r054-users-index.html","mainEntityOfPage":"https://www.sakko.dev/th/r054-users-index.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"GET /users (index)","item":"https://www.sakko.dev/th/r054-users-index.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r054-users-index">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r054-users-index/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r054-users-index.html" data-setlang="en">EN</a><a href="r054-users-index.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" aria-current="page" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r054-users-index</b></p>
+<h1>GET /users (index)</h1>
+<p class="lede">สร้าง endpoint แรกที่เชื่อมฐานข้อมูลจริง: <code>GET /users</code> ดึงผู้ใช้ทั้งหมดด้วย ActiveRecord แปลงเป็น JSON แล้วทดสอบ response ด้วย <code>curl</code></p>
+<div class="tldr"><code>users#index</code> เรียก <code>User.all</code> แล้วส่งผลลัพธ์ให้ <code>render json:</code> ถ้าตารางยังว่างอยู่จะตอบกลับ <code>200 OK</code> พร้อม <code>[]</code></div>
+
+<h2 class="h-how">เขียน <code>users#index</code></h2>
+<p>เปิด <code>app/controllers/users_controller.rb</code> แล้วเติมโค้ดใน action <code>index</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def index
+    users = User.all
+    render json: users
+  end
+end</pre></div>
+
+<p>มีสองอย่างเกิดขึ้นตรงนี้:</p>
+<ul>
+  <li><code>User.all</code> query ตาราง <code>users</code> และคืนค่าเป็น ActiveRecord collection ของอ็อบเจกต์ <code>User</code></li>
+  <li><code>render json: users</code> แปลง collection นั้นเป็น JSON และตั้งค่า <code>Content-Type: application/json; charset=utf-8</code> พร้อม HTTP status <code>200 OK</code> (ดู <a href="r040-render-json.html">การ render JSON และ status code</a>)</li>
+</ul>
+
+<div class="note">ในหนังสือเขียนว่า <code>render json: users.as_json</code> การเรียก <code>.as_json</code> เองก็ใช้ได้ และ <code>render json: users</code> ก็เรียก <code>as_json</code> ให้เบื้องหลังอยู่แล้ว — ทั้งสองแบบได้ JSON เหมือนกันเป๊ะ</div>
+
+<h2 class="h-how">ทดสอบด้วย <code>curl</code></h2>
+<p>ขณะที่ Puma รันอยู่ในเทอร์มินัลแรก ให้เรียก <code>GET /users</code> จากเทอร์มินัลที่สอง (ดูเรื่อง flag <code>-i</code> ใน <a href="r036-curl.html">การเรียก API ด้วย curl</a>):</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/users", "o": "HTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\ncontent-length: 2\n\n[]", "n": "ในฐานข้อมูลยังไม่มี user เลย Rails จึงคืน JSON array ว่าง <code>[]</code> พร้อม status <code>200 OK</code>"}
+]</script></div>
+
+<p>การคืน <code>[]</code> พร้อม <code>200 OK</code> คือพฤติกรรม REST ที่ถูกต้องสำหรับ collection ที่ว่างอยู่ — <em>ไม่ใช่</em> <code>404 Not Found</code> เพราะ collection <code>/users</code> มีอยู่จริง แค่ตอนนี้มี 0 รายการเท่านั้น</p>
+<p>ลองดูที่แท็บของ Puma server คุณจะเห็นคำสั่ง SQL ที่ Rails รันให้:</p>
+
+<div class="code" data-label="text · Puma server log"><pre>Started GET "/users" for 127.0.0.1 at 2026-04-01 09:10:12 +0700
+Processing by UsersController#index as */*
+  User Load (0.3ms)  SELECT "users".* FROM "users"
+Completed 200 OK in 4ms (Views: 0.2ms | ActiveRecord: 0.3ms)</pre></div>
+
+<h2 class="h-danger">ข้อควรระวังเรื่อง <code>User.all</code> บน production</h2>
+<div class="warn"><code>User.all</code> โหลด<strong>ทุกแถว</strong>ในตารางเข้ามาในหน่วยความจำพร้อมกัน ซึ่งเหมาะกับการฝึกที่มีข้อมูลไม่กี่แถว แต่ถ้าตารางมี user 500,000 คน มันจะทำให้ server ช้าหรือล่มได้ ใน API จริงต้องแบ่งหน้า (paginate) ให้ list endpoint เสมอ — เราจะเพิ่ม pagination กันในบท <a href="r080-pagination.html">Pagination</a></div>
+
+<p>ตอนนี้ <code>GET /users</code> ใช้งานได้แล้ว มาลองเพิ่ม user จริงด้วย <a href="r055-users-create.html"><code>POST /users</code> (create)</a> แล้วดูข้อมูลโผล่ใน <code>GET /users</code> กัน</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p><code>GET /users</code> ควรตอบกลับอย่างไรเมื่อตาราง <code>users</code> ยังว่างอยู่?</p>
+  <div class="opts">
+    <button type="button"><code>404 Not Found</code></button>
+    <button type="button"><code>200 OK</code> พร้อม <code>{}</code></button>
+    <button type="button"><code>200 OK</code> พร้อม <code>[]</code></button>
+    <button type="button"><code>204 No Content</code></button>
+  </div>
+  <p class="explain">collection endpoint มีอยู่จริงและทำงานสำเร็จ เพียงแค่มี 0 record จึงตอบกลับ <code>200 OK</code> พร้อม JSON array ว่าง <code>[]</code></p>
+</div>
+<div class="quiz" data-a="1">
+  <p>ทำไม API บน production ไม่ควรคืนค่า <code>User.all</code> ตรงๆ กับตารางขนาดใหญ่?</p>
+  <div class="opts">
+    <button type="button"><code>User.all</code> ไม่รองรับการแปลงเป็น JSON</button>
+    <button type="button">มันโหลดทุกแถวเข้าหน่วยความจำและส่ง response ขนาดใหญ่เกินไป list endpoint ควรมีการแบ่งหน้า (paginate)</button>
+    <button type="button"><code>User.all</code> คืนแค่ 10 แถวแรก</button>
+    <button type="button">ActiveRecord เลิกใช้ <code>all</code> ใน Rails 8</button>
+  </div>
+  <p class="explain">query ที่ไม่จำกัดจำนวนจะโตตามขนาดตาราง ควรเพิ่ม pagination (เช่น Pagy หรือ Kaminari) บน production เสมอ</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r054-users-index"> ทำเครื่องหมายว่าอ่านบท r054 แล้ว</label><div class="pager"><a href="r053-generate-controller.html">◀ r053 สร้าง Controller</a><a href="r055-users-create.html">r055 POST /users (create) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

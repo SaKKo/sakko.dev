@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member, collection และ nested routes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="CRUD มาตรฐานครอบคลุม endpoint ส่วนใหญ่ก็จริง แต่ API จริงยังมีการเปลี่ยนสถานะ (activate, cancel), action บนทั้งชุดข้อมูล (export), path แบบพ่อ–ลูก (role ของ…">
+<meta name="keywords" content="member, collection, nested, shallow, routes, post, activate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r062-member-routes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r062-member-routes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r062-member-routes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r062-member-routes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Member, collection และ nested routes · Rails Guide | SaKKo">
+<meta property="og:description" content="CRUD มาตรฐานครอบคลุม endpoint ส่วนใหญ่ก็จริง แต่ API จริงยังมีการเปลี่ยนสถานะ (activate, cancel), action บนทั้งชุดข้อมูล (export), path แบบพ่อ–ลูก (role ของ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r062-member-routes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Member, collection และ nested routes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Member, collection และ nested routes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="CRUD มาตรฐานครอบคลุม endpoint ส่วนใหญ่ก็จริง แต่ API จริงยังมีการเปลี่ยนสถานะ (activate, cancel), action บนทั้งชุดข้อมูล (export), path แบบพ่อ–ลูก (role ของ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Member, collection และ nested routes","name":"Member, collection และ nested routes · Rails Guide | SaKKo","description":"CRUD มาตรฐานครอบคลุม endpoint ส่วนใหญ่ก็จริง แต่ API จริงยังมีการเปลี่ยนสถานะ (activate, cancel), action บนทั้งชุดข้อมูล (export), path แบบพ่อ–ลูก (role ของ…","url":"https://www.sakko.dev/th/r062-member-routes.html","mainEntityOfPage":"https://www.sakko.dev/th/r062-member-routes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Member, collection และ nested routes","item":"https://www.sakko.dev/th/r062-member-routes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r062-member-routes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r062-member-routes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r062-member-routes.html" data-setlang="en">EN</a><a href="r062-member-routes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" aria-current="page" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r062-member-routes</b></p>
+<h1>Member, collection และ nested routes</h1>
+<p class="lede">CRUD มาตรฐานครอบคลุม endpoint ส่วนใหญ่ก็จริง แต่ API จริงยังมีการเปลี่ยนสถานะ (activate, cancel), action บนทั้งชุดข้อมูล (export), path แบบพ่อ–ลูก (role ของ user) และบาง endpoint ที่ไม่ใช่ resource เลย (login) Rails จัดการทั้งสี่แบบได้อย่างสะอาดใน <code>config/routes.rb</code></p>
+<div class="tldr">ใช้ <code>member</code> สำหรับ action บน record เดียว (<code>/users/:id/toggle_admin</code>), ใช้ <code>collection</code> สำหรับ action บนทั้งชุดข้อมูล (<code>/users/export</code>), ใช้ nested <code>resources</code> (ลึกไม่เกินหนึ่งชั้น หรือใส่ <code>shallow: true</code>) เพื่อแสดงความเป็นเจ้าของ และใช้ verb route แบบระบุตรงๆ สำหรับ endpoint ที่ไม่ใช่ resource เช่น login</div>
+
+<h2 class="h-how">Member และ collection routes</h2>
+<p>เมื่อ resource ต้องการ action เพิ่มเติมนอกเหนือจาก REST action ทั้งห้า ให้ตัดสินใจว่ามันทำงานกับ <b>record ใด record หนึ่ง</b> (ต้องมี <code>:id</code>) หรือทำงานกับ <b>ทั้ง collection</b> (ไม่มี <code>:id</code>):</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :users, only: %i[ index show ] do
+  member do
+    post :toggle_admin                       <span class="c"># POST /users/:id/toggle_admin → acts on one</span>
+  end
+  collection do
+    get :export                              <span class="c"># GET  /users/export           → acts on the set</span>
+  end
+end</pre></div>
+<p>ถ้ามี route เพิ่มแค่เส้นเดียว Rails ก็รองรับแบบย่อด้วย คือ <code>post :toggle_admin, on: :member</code> หรือ <code>get :export, on: :collection</code></p>
+
+<h2 class="h-style">การเปลี่ยนสถานะด้วย member route</h2>
+<p>กับดักที่เจอบ่อยคือการอัปเดตสถานะด้วยการส่ง <code>PATCH /user_roles/:id</code> พร้อม <code>{ "status": "active" }</code> วิธีนั้นผลักกฎของ state machine ไปให้ฝั่ง client และทำให้ไม่ชัดเจนว่าจริงๆ เกิดเหตุการณ์อะไรขึ้น</p>
+<p>ให้เปิดแต่ละการเปลี่ยนสถานะ (เช่น AASM event บน model) เป็น <code>POST</code> member route แทน โดยให้ controller action เรียก bang event:</p>
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/user_roles_controller.rb"><pre><span class="c"># POST /api/v1/admin/users/:user_id/user_roles/:id/activate</span>
+def activate
+  @user_role.activate!                                   <span class="c"># AASM::InvalidTransition → 400</span>
+  render json: { user_role: @user_role.as_admin_json }   <span class="c"># includes actionables: ["inactivate"]</span>
+end</pre></div>
+<p>วิธีนี้ดีกว่า <code>PATCH status=active</code> มาก: กฎการเปลี่ยนสถานะยังอยู่ใน model, แต่ละ event แยก permission ของตัวเองได้ และ audit log จะบันทึก <i>สิ่งที่เกิดขึ้นจริง</i> (activated เทียบกับ inactivated) แทนที่จะเป็นแค่อัปเดตทั่วไป</p>
+<div class="warn">ห้ามใช้ <code>GET</code> สำหรับการเปลี่ยนสถานะเด็ดขาด เช่น <code>GET /users/:id/activate</code> เพราะเบราว์เซอร์ proxy และตัว prefetch ลิงก์สามารถยิง <code>GET</code> ซ้ำเองได้ตลอดเวลา</div>
+
+<h2 class="h-how">Nested resources และ <code>shallow: true</code></h2>
+<p>เมื่อ resource หนึ่งเป็นของอีก resource หนึ่ง การซ้อน (nesting) จะช่วยแสดงความเป็นเจ้าของไว้ใน URL โดยตรง:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :client_applications, only: %i[ index show create update ] do
+  resources :roles, only: %i[ index show create update ]
+end</pre></div>
+<p>โค้ดนี้จะสร้าง path เช่น <code>GET /client_applications/:client_application_id/roles</code> และ <code>PATCH /client_applications/:client_application_id/roles/:id</code> คุณจะได้ลงมือสร้าง nested API บน record ที่เชื่อมโยงกันในบท <a href="r066-relationship-apis.html">API บน record ที่สัมพันธ์กัน</a></p>
+<div class="rs">ซ้อนให้ลึกไม่เกินหนึ่งชั้น path อย่าง <code>/orgs/:org_id/projects/:project_id/tasks/:task_id/comments/:id</code> ทั้งเรียกยาก เทสต์ยาก และดูแลยาก</div>
+
+<h3>ย่อ URL ของตัวลูกให้สั้นด้วย <code>shallow: true</code></h3>
+<p>เวลาจะดึงรายการหรือสร้าง role คุณจำเป็นต้องรู้ <code>:client_application_id</code> ของตัวแม่ แต่พอ role ถูกสร้างแล้ว ตัว <code>:id</code> ของมันเองก็ไม่ซ้ำใครอยู่แล้ว การใส่ ID ของตัวแม่ซ้ำใน <code>show</code>, <code>update</code> และ <code>destroy</code> จึงมักไม่จำเป็น การเพิ่ม <code>shallow: true</code> จะซ้อนไว้เฉพาะ <code>index</code> กับ <code>create</code> เท่านั้น:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :client_applications, only: %i[ index show create update ] do
+  resources :roles, only: %i[ index show create update ], shallow: true
+end</pre></div>
+<div class="tablewrap"><table><thead><tr><th>action</th><th>nested (ค่าเริ่มต้น)</th><th>เมื่อใช้ <code>shallow: true</code></th></tr></thead><tbody>
+<tr><td><code>index</code></td><td><code>GET /client_applications/:client_application_id/roles</code></td><td><code>GET /client_applications/:client_application_id/roles</code></td></tr>
+<tr><td><code>create</code></td><td><code>POST /client_applications/:client_application_id/roles</code></td><td><code>POST /client_applications/:client_application_id/roles</code></td></tr>
+<tr><td><code>show</code></td><td><code>GET /client_applications/:client_application_id/roles/:id</code></td><td><code>GET /roles/:id</code></td></tr>
+<tr><td><code>update</code></td><td><code>PATCH /client_applications/:client_application_id/roles/:id</code></td><td><code>PATCH /roles/:id</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-how">Non-resource routes</h2>
+<p>บาง endpoint เป็นการกระทำมากกว่าสิ่งของ เช่น การล็อกอิน เช็กว่าตัวเองเป็นใคร ตรวจ token หรือสมัคร 2FA อย่าฝืนยัดเข้าไปใน <code>resources</code> ให้เขียนตรงๆ ด้วย <code>verb "path", to: "controller#action"</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>namespace :admin do
+  post   "sessions",    to: "sessions#create"    <span class="c"># login       → api_v1_admin_sessions</span>
+  get    "sessions/me", to: "sessions#me"        <span class="c"># who am I    → api_v1_admin_sessions_me</span>
+  delete "sessions",    to: "sessions#destroy"   <span class="c"># logout</span>
+end</pre></div>
+<p>Rails ก็ยังสร้าง named route helper ให้อัตโนมัติจาก namespace และ path เหมือนเดิม</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>แอดมินต้องการปิดใช้งาน client application โดยไม่ลบทิ้ง route แบบไหนตรงกับสไตล์ของเรา?</p><div class="opts"><button type="button">GET /client_applications/:id/disable</button><button type="button">POST /disableClientApplication?id=:id</button><button type="button">POST /client_applications/:id/inactivate (member)</button><button type="button">DELETE /client_applications/:id</button></div><p class="explain">เป็นการเปลี่ยนสถานะที่ไม่ใช่ CRUD: ให้เปิดการเปลี่ยนสถานะนั้นเป็น <code>POST</code> member route</p></div>
+<div class="quiz" data-a="0"><p>คุณต้องการ <code>GET /users/export</code> เพื่อดาวน์โหลด CSV ของ user ทั้งหมด ควรวางไว้ตรงไหนใน <code>resources :users</code>?</p><div class="opts"><button type="button"><code>collection do get :export end</code></button><button type="button"><code>member do get :export end</code></button><button type="button"><code>shallow: true</code></button><button type="button"><code>resource :export</code></button></div><p class="explain">มันทำงานกับชุดของ user ทั้งหมดโดยไม่มี <code>:id</code> จึงเป็น <code>collection</code> route</p></div>
+<div class="quiz" data-a="1"><p>เมื่อเขียน <code>resources :authors { resources :books, shallow: true }</code> path ของ <code>books#show</code> จะเป็นอะไร?</p><div class="opts"><button type="button"><code>GET /authors/:author_id/books/:id</code></button><button type="button"><code>GET /books/:id</code></button><button type="button"><code>GET /authors/:id/books</code></button><button type="button"><code>GET /books</code></button></div><p class="explain"><code>shallow: true</code> จะซ้อนเฉพาะ <code>index</code> และ <code>create</code> ไว้ใต้ตัวแม่ ส่วน <code>show</code>, <code>update</code> และ <code>destroy</code> จะใช้ path สั้นระดับบนสุด</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r062-member-routes"> ทำเครื่องหมายว่าอ่านบท r062 แล้ว</label><div class="pager"><a href="r061-resourceful-routing.html">◀ r061 Resourceful routing</a><a href="r063-reading-routes.html">r063 การอ่าน rails routes และ named helpers ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จำกัดอัตราการ sign-in (Rate Limiting) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ถ้าไม่มีการจำกัดความเร็วในการ sign-in ผู้โจมตีสามารถลองสุ่มรหัสผ่านได้เป็นพันครั้งต่อนาทีจนกว่าจะเจออันที่ถูก Rails 8 มาพร้อมมาโคร rate_limit…">
+<meta name="keywords" content="rate_limit, rack, attack, throttle, brute, force, lockout, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r112-auth-rate-limit.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r112-auth-rate-limit.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r112-auth-rate-limit.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r112-auth-rate-limit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="จำกัดอัตราการ sign-in (Rate Limiting) · Rails Guide | SaKKo">
+<meta property="og:description" content="ถ้าไม่มีการจำกัดความเร็วในการ sign-in ผู้โจมตีสามารถลองสุ่มรหัสผ่านได้เป็นพันครั้งต่อนาทีจนกว่าจะเจออันที่ถูก Rails 8 มาพร้อมมาโคร rate_limit…">
+<meta property="og:url" content="https://www.sakko.dev/th/r112-auth-rate-limit.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="จำกัดอัตราการ sign-in (Rate Limiting) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="จำกัดอัตราการ sign-in (Rate Limiting) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ถ้าไม่มีการจำกัดความเร็วในการ sign-in ผู้โจมตีสามารถลองสุ่มรหัสผ่านได้เป็นพันครั้งต่อนาทีจนกว่าจะเจออันที่ถูก Rails 8 มาพร้อมมาโคร rate_limit…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"จำกัดอัตราการ sign-in (Rate Limiting)","name":"จำกัดอัตราการ sign-in (Rate Limiting) · Rails Guide | SaKKo","description":"ถ้าไม่มีการจำกัดความเร็วในการ sign-in ผู้โจมตีสามารถลองสุ่มรหัสผ่านได้เป็นพันครั้งต่อนาทีจนกว่าจะเจออันที่ถูก Rails 8 มาพร้อมมาโคร rate_limit…","url":"https://www.sakko.dev/th/r112-auth-rate-limit.html","mainEntityOfPage":"https://www.sakko.dev/th/r112-auth-rate-limit.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"จำกัดอัตราการ sign-in (Rate Limiting)","item":"https://www.sakko.dev/th/r112-auth-rate-limit.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r112-auth-rate-limit">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r112-auth-rate-limit/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r112-auth-rate-limit.html" data-setlang="en">EN</a><a href="r112-auth-rate-limit.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" aria-current="page" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r112-auth-rate-limit</b></p>
+<h1>จำกัดอัตราการ sign-in (Rate Limiting)</h1>
+<p class="lede">ถ้าไม่มีการจำกัดความเร็วในการ sign-in ผู้โจมตีสามารถลองสุ่มรหัสผ่านได้เป็นพันครั้งต่อนาทีจนกว่าจะเจออันที่ถูก Rails 8 มาพร้อมมาโคร <code>rate_limit</code> ในตัวเพื่อหยุดการโจมตีแบบ brute-force ได้ในบรรทัดเดียว</p>
+<div class="tldr">เพิ่ม <code>rate_limit to: 10, within: 3.minutes, only: :create</code> ใน controller สำหรับ sign-in ส่งกลับสถานะ <code>429 Too Many Requests</code> พร้อม header <code>Retry-After</code> และจำกัดอัตรา (throttle) ตาม<b>ทั้ง</b> IP address และอีเมลที่ normalize แล้ว</div>
+
+<h2 class="h-danger">ทำไมการ sign-in ต้องมี rate limit</h2>
+<p><a href="r107-sign-in-api.html">endpoint สำหรับ sign-in</a> ของคุณต้องตรวจสอบรหัสผ่านในทุก request แม้จะมี <code>bcrypt</code> (<a href="r103-user-model.html">r103</a>) คอยหน่วงเวลาการเดาแต่ละครั้ง แต่สคริปต์ที่ยิง request แบบขนานก็ยังสามารถลองรหัสผ่านยอดนิยมกับบัญชีเดียว (<b>brute force</b>) หรือเอารหัสผ่านที่รั่วไหลหนึ่งอันไปลองกับบัญชีนับพัน (<b>credential stuffing</b>) ได้อยู่ดี</p>
+<p><b>rate limit</b> จะนับจำนวน request ที่ผู้เรียกส่งเข้ามาภายในช่วงเวลาหนึ่ง (เช่น 10 ครั้งใน 3 นาที) เมื่อตัวนับเกินขีดจำกัด server จะปฏิเสธ request ถัดไปทันทีจนกว่าช่วงเวลานั้นจะรีเซ็ต สำหรับภาพรวมด้านความปลอดภัยที่กว้างขึ้น — รวมถึงการล็อกบัญชีและข้อความ error ที่ปลอดภัย — ดูได้ที่ <a href="08-user-management.html">บทเรียนความปลอดภัย 08: การจัดการผู้ใช้</a></p>
+
+<div class="anim" data-actors="Client|SessionsController|Cache Store" data-title="การจำกัดอัตรา POST /sessions"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "POST /sessions (ครั้งที่ #1..10)", "c": "การลอง sign-in ปกติวิ่งเข้ามาที่ <code>SessionsController#create</code>"},
+ {"f": 1, "t": 2, "l": "เพิ่มค่าตัวนับ", "c": "Rails เพิ่มค่า key ใน cache store สำหรับ IP หรืออีเมลนี้"},
+ {"f": 2, "t": 1, "l": "count = 10 (&lt;= limit)", "k": "k", "c": "ยังอยู่ในขีดจำกัดของช่วงเวลา action จึงทำงานตามปกติ"},
+ {"f": 0, "t": 1, "l": "POST /sessions (ครั้งที่ #11)", "k": "a", "c": "request ที่ 11 มาถึงก่อนที่ช่วงเวลา 3 นาทีจะหมดลง"},
+ {"f": 1, "t": 2, "l": "เพิ่มค่าตัวนับ", "c": "Rails ตรวจสอบ cache store ก่อนรัน <code>create</code>"},
+ {"f": 2, "t": 1, "l": "count = 11 (&gt; limit)", "k": "a", "c": "เกินขีดจำกัดแล้ว — โค้ดตรวจรหัสผ่านจะไม่ถูกรันด้วยซ้ำ"},
+ {"f": 1, "t": 0, "l": "429 + Retry-After: 180", "k": "a", "c": "server ปฏิเสธ request ทันทีด้วย HTTP <code>429 Too Many Requests</code>"}
+]</script></div>
+
+<h2 class="h-how"><code>rate_limit</code> ที่มีมาให้ใน Rails 8</h2>
+<p>ใน Rails 8 ทุก controller สืบทอด <code>rate_limit</code> มาจาก <code>ActionController::RateLimiting</code> คุณประกาศไว้ด้านบนของ controller ได้เหมือน <code>before_action</code> เลย:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -&gt; {
+    response.set_header("Retry-After", 3.minutes.to_i.to_s)
+    render json: { error: "Too many sign-in attempts. Try again later." },
+           status: :too_many_requests
+  }
+
+  def create
+    user = User.authenticate_by(email: params[:email], password: params[:password])
+    <span class="c"># ... issue JWT or return 401</span>
+  end
+end</pre></div>
+<p>ความหมายของแต่ละ option มีดังนี้:</p>
+<div class="tablewrap"><table><thead><tr><th>option</th><th>สิ่งที่ควบคุม</th></tr></thead><tbody>
+<tr><td><code>to:</code></td><td>จำนวน request สูงสุดที่อนุญาตในช่วงเวลานั้น (เป็นจำนวนเต็ม, symbol หรือ lambda)</td></tr>
+<tr><td><code>within:</code></td><td>ความยาวของช่วงเวลา เช่น <code>3.minutes</code> หรือ <code>1.hour</code></td></tr>
+<tr><td><code>only: :create</code></td><td>จำกัดผลเฉพาะ action สำหรับ sign-in เพื่อไม่ให้กระทบการ sign-out หรือ action อื่น</td></tr>
+<tr><td><code>by:</code></td><td>Lambda ที่คืนค่า bucket key โดยค่าเริ่มต้นคือ <code>-&gt; { request.remote_ip }</code></td></tr>
+<tr><td><code>with:</code></td><td>Lambda ที่ทำงานเมื่อชนขีดจำกัด ค่าเริ่มต้นจะส่งกลับ <code>429</code> แบบไม่มี body</td></tr>
+<tr><td><code>name:</code></td><td>ชื่อสตริงที่ไม่ซ้ำกัน จำเป็นต้องระบุเมื่อซ้อน <code>rate_limit</code> มากกว่าหนึ่งอันใน controller เดียวกัน</td></tr>
+<tr><td><code>store:</code></td><td><code>ActiveSupport::Cache</code> store ที่ต้องการใช้ (ไม่บังคับ) ค่าเริ่มต้นคือ <code>Rails.cache</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-fix">429 Too Many Requests และ <code>Retry-After</code></h2>
+<p>HTTP status <code>429 Too Many Requests</code> บอก API client ว่ากำลังถูกจำกัดอัตราอยู่ — ไม่ใช่ server ล่ม (<code>500</code>) หรือรหัสผ่านผิด (<code>401</code>) ควรส่งคู่กับ header <code>Retry-After</code> (หน่วยเป็นวินาที) เสมอเพื่อให้ client ที่ออกแบบมาดีรู้ว่าต้องรอนานแค่ไหนก่อนลองใหม่ และรักษารูปแบบ JSON error ให้สอดคล้องกับส่วนอื่นของ API (<a href="r111-jwt-errors.html">r111</a>)</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "for i in {1..11}; do curl -s -o /dev/null -w \"#%{i} -> %{http_code}\\n\" -X POST http://localhost:3000/sessions -d 'email=alice@example.com&password=wrong'; done", "o": "#1 -> 401\n#2 -> 401\n...\n#10 -> 401\n#11 -> 429", "n": "10 ครั้งแรกที่เดาผิดจะได้ <code>401 Unauthorized</code> ส่วนครั้งที่ 11 จะถูกบล็อกด้วย <code>429</code>"},
+ {"c": "curl -i -X POST http://localhost:3000/sessions -d 'email=alice@example.com&password=wrong'", "o": "HTTP/1.1 429 Too Many Requests\nContent-Type: application/json; charset=utf-8\nRetry-After: 180\n\n{\"error\":\"Too many sign-in attempts. Try again later.\"}", "n": "header <code>Retry-After</code> บอก client ให้รอ 180 วินาทีก่อนลองใหม่อีกครั้ง"}
+]</script></div>
+
+<div class="warn"><b>ตรวจสอบ cache store ของคุณด้วย</b> <code>rate_limit</code> ของ Rails เก็บตัวนับไว้ใน <code>Rails.cache</code> ในโหมด development การแคชถูกปิดไว้เป็นค่าเริ่มต้น (<code>NullStore</code>) ดังนั้นขีดจำกัดจะไม่ทำงานจนกว่าคุณจะรัน <code>bin/rails dev:cache</code> ส่วนใน production ให้ใช้ store แบบแชร์ร่วมกัน เช่น <b>Solid Cache</b> หรือ <b>Redis</b> เพื่อให้ Puma worker ทุกตัวใช้ตัวนับชุดเดียวกัน</div>
+
+<h2 class="h-style">การซ้อนขีดจำกัดแบบ per-IP และ per-email</h2>
+<p>การจำกัดตาม IP อย่างเดียวมีจุดบอด: ผู้โจมตีที่มี botnet 1,000 IP ยังสามารถรุมยิงใส่อีเมลของเหยื่อคนเดียวได้ ส่วนการจำกัดตามอีเมลอย่างเดียวก็มีจุดบอดกลับด้าน: IP เดียวสามารถเอารหัสผ่านหนึ่งอันไปลองกับอีเมลที่ต่างกัน 10,000 บัญชีได้ ให้ซ้อน<b>ทั้งสอง</b>กฎเข้าด้วยกันโดยใช้ <code>by:</code> และค่า <code>name:</code> ที่ไม่ซ้ำกัน:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  <span class="c"># 1. Stop one IP from spraying passwords across many accounts</span>
+  rate_limit to: 20, within: 3.minutes, only: :create,
+             name: "sessions_per_ip",
+             by: -&gt; { request.remote_ip },
+             with: -&gt; { render_rate_limited(3.minutes) }
+
+  <span class="c"># 2. Stop many IPs from brute-forcing one email address</span>
+  rate_limit to: 5, within: 3.minutes, only: :create,
+             name: "sessions_per_email",
+             by: -&gt; { params[:email].to_s.strip.downcase.presence || request.remote_ip },
+             with: -&gt; { render_rate_limited(3.minutes) }
+
+  private
+
+  def render_rate_limited(window)
+    response.set_header("Retry-After", window.to_i.to_s)
+    render json: { error: "Too many sign-in attempts. Try again later." },
+           status: :too_many_requests
+  end
+end</pre></div>
+<div class="rs">normalize คีย์อีเมลด้วย <code>.to_s.strip.downcase</code> เสมอ ไม่เช่นนั้นผู้โจมตีสามารถหลบ bucket แบบ per-email ได้ด้วยการส่ง <code>Alice@example.com</code>, <code>ALICE@example.com</code> และ <code>" alice@example.com "</code></div>
+<div class="note"><b>ข้อควรระวังเรื่อง Proxy:</b> หากแอปของคุณอยู่หลัง Nginx, Cloudflare หรือ load balancer ให้ตั้งค่า trusted proxies เพื่อให้ <code>request.remote_ip</code> คืนค่า IP จริงของ client แทนที่จะเป็น IP ของ proxy ไม่อย่างนั้นผู้ใช้ทุกคนจะแชร์ IP bucket เดียวกันหมด</div>
+
+<h2 class="h-ref">ทางเลือกอื่น: <code>Rack::Attack</code></h2>
+<p>ก่อนที่ Rails 8 จะเพิ่ม <code>rate_limit</code> เข้ามา ทีม Rails ส่วนใหญ่ใช้ gem <code>rack-attack</code> ซึ่งยังคงโดดเด่นเมื่อคุณต้องการบล็อกทราฟฟิกที่ไม่พึงประสงค์<b>ที่ชั้น Rack middleware</b> — ก่อนที่การทำ routing, การ parse parameter หรือ controller ของ Rails จะเริ่มทำงานด้วยซ้ำ</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>class Rack::Attack
+  <span class="c"># Limit POST /sessions to 20 requests per 3 minutes per IP</span>
+  throttle("sessions/ip", limit: 20, period: 3.minutes) do |req|
+    req.ip if req.path == "/sessions" &amp;&amp; req.post?
+  end
+
+  <span class="c"># Limit POST /sessions to 5 requests per 3 minutes per normalized email</span>
+  throttle("sessions/email", limit: 5, period: 3.minutes) do |req|
+    if req.path == "/sessions" &amp;&amp; req.post?
+      req.params["email"].to_s.strip.downcase.presence
+    end
+  end
+
+  self.throttled_responder = lambda do |req|
+    match_data = req.env["rack.attack.match_data"]
+    retry_after = match_data[:period] - (match_data[:epoch_time] % match_data[:period])
+    [
+      429,
+      { "Content-Type" =&gt; "application/json", "Retry-After" =&gt; retry_after.to_s },
+      [{ error: "Too many sign-in attempts. Try again later." }.to_json]
+    ]
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>ฟีเจอร์</th><th>Rails 8 <code>rate_limit</code></th><th><code>Rack::Attack</code></th></tr></thead><tbody>
+<tr><td>ต้องลง gem เพิ่มไหม?</td><td>ไม่ต้อง — มีมาใน Rails 8 เลย</td><td>ต้องลง (<code>gem "rack-attack"</code>)</td></tr>
+<tr><td>ทำงานที่ชั้นไหน</td><td>ภายใน controller</td><td>Rack middleware (ก่อน routing)</td></tr>
+<tr><td>เข้าถึง state ของ controller</td><td>ได้ (<code>params</code>, <code>current_user</code>)</td><td>ได้แค่ <code>Rack::Request</code> ดิบๆ</td></tr>
+<tr><td>เหมาะกับงานแบบไหน</td><td>กฎราย action เช่น sign-in, รีเซ็ตรหัสผ่าน, OTP</td><td>บล็อกลิสต์ IP ทั้งระบบ, ป้องกัน DDoS / scraper, กฎข้ามแอป</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณเพิ่มการประกาศ <code>rate_limit</code> สองอันใน <code>SessionsController</code> (อันหนึ่งตาม IP อีกอันตามอีเมล) ต้องระบุ option ใดให้แต่ละอันเพื่อไม่ให้ตัวนับใน cache ชนกัน?</p><div class="opts"><button type="button"><code>scope:</code></button><button type="button"><code>key:</code></button><button type="button"><code>name:</code></button><button type="button"><code>bucket:</code></button></div><p class="explain">Rails 8 บังคับให้ระบุ <code>name:</code> ที่ไม่ซ้ำกันในแต่ละ <code>rate_limit</code> เมื่อ controller มีมากกว่าหนึ่งอัน เพราะ <code>name</code> จะถูกนำไปเป็นส่วนหนึ่งของ cache key</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไม endpoint สำหรับ sign-in ควรจำกัดอัตราตาม<b>ทั้ง</b> IP address และอีเมลที่ normalize แล้ว?</p><div class="opts"><button type="button">แบบ per-IP หยุดการหว่านรหัสผ่าน (password spraying) ข้ามหลายบัญชี ส่วนแบบ per-email หยุดการ brute-force แบบกระจายใส่บัญชีเดียว</button><button type="button">แบบ per-IP ใช้สำหรับ HTTP/1.1 ส่วนแบบ per-email ใช้สำหรับ HTTP/2</button><button type="button">Rails 8 จะโยน error ถ้าใส่ <code>rate_limit</code> แค่อันเดียว</button></div><p class="explain">แต่ละกฎช่วยปิดจุดบอดของอีกฝั่ง: IP ผู้โจมตีอันเดียวที่ยิงใส่หลายอีเมลจะถูกดักด้วยขีดจำกัดตาม IP ส่วน botnet หลาย IP ที่รุมยิงอีเมลเดียวจะถูกดักด้วยขีดจำกัดตามอีเมล</p></div>
+
+<div class="quiz" data-a="1"><p><code>rate_limit</code> ของคุณทำงานใน production ได้ปกติ แต่ในเครื่อง development คุณยิง 50 request ติดต่อกันได้โดยไม่เคยเจอ <code>429</code> เลย สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?</p><div class="opts"><button type="button"><code>rate_limit</code> ถูกปิดไว้สำหรับ <code>POST</code> request ใน development</button><button type="button">โหมด development ใช้ <code>NullStore</code> สำหรับ <code>Rails.cache</code> จนกว่าคุณจะเปิดการแคชด้วย <code>bin/rails dev:cache</code></button><button type="button"><code>curl</code> ไม่ได้ส่ง header <code>Retry-After</code> มาด้วย</button></div><p class="explain"><code>rate_limit</code> นับจำนวน request ใน <code>Rails.cache</code> เมื่อใช้ <code>NullStore</code> จะไม่มีการเก็บข้อมูลใดๆ ตัวนับจึงไม่เคยเพิ่มขึ้นเลย</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r112-auth-rate-limit"> ทำเครื่องหมายว่าอ่านบท r112 แล้ว</label><div class="pager"><a href="r111-jwt-errors.html">◀ r111 ดักจับ JWT และ API errors</a><a href="r113-email-providers.html">r113 ผู้ให้บริการอีเมลและ SMTP ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

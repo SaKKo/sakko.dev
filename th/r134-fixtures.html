@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixtures · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การต้องมานั่งสร้าง record ที่สมบูรณ์ใหม่ตั้งแต่ศูนย์ในทุก test มันซ้ำซ้อนและพังง่ายทุกครั้งที่คุณเพิ่มคอลัมน์ที่จำเป็นใหม่ Fixtures…">
+<meta name="keywords" content="fixtures, yml, labels, association, erb, uuid, test, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r134-fixtures.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r134-fixtures.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r134-fixtures.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r134-fixtures.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Fixtures · Rails Guide | SaKKo">
+<meta property="og:description" content="การต้องมานั่งสร้าง record ที่สมบูรณ์ใหม่ตั้งแต่ศูนย์ในทุก test มันซ้ำซ้อนและพังง่ายทุกครั้งที่คุณเพิ่มคอลัมน์ที่จำเป็นใหม่ Fixtures…">
+<meta property="og:url" content="https://www.sakko.dev/th/r134-fixtures.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fixtures · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fixtures · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การต้องมานั่งสร้าง record ที่สมบูรณ์ใหม่ตั้งแต่ศูนย์ในทุก test มันซ้ำซ้อนและพังง่ายทุกครั้งที่คุณเพิ่มคอลัมน์ที่จำเป็นใหม่ Fixtures…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Fixtures","name":"Fixtures · Rails Guide | SaKKo","description":"การต้องมานั่งสร้าง record ที่สมบูรณ์ใหม่ตั้งแต่ศูนย์ในทุก test มันซ้ำซ้อนและพังง่ายทุกครั้งที่คุณเพิ่มคอลัมน์ที่จำเป็นใหม่ Fixtures…","url":"https://www.sakko.dev/th/r134-fixtures.html","mainEntityOfPage":"https://www.sakko.dev/th/r134-fixtures.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Fixtures","item":"https://www.sakko.dev/th/r134-fixtures.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r134-fixtures">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r134-fixtures/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r134-fixtures.html" data-setlang="en">EN</a><a href="r134-fixtures.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" aria-current="page" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r134-fixtures</b></p>
+<h1>Fixtures</h1>
+<p class="lede">การต้องมานั่งสร้าง record ที่สมบูรณ์ใหม่ตั้งแต่ศูนย์ในทุก test มันซ้ำซ้อนและพังง่ายทุกครั้งที่คุณเพิ่มคอลัมน์ที่จำเป็นใหม่ Fixtures จะโหลดข้อมูลตัวอย่างจากไฟล์ YAML เข้าฐานข้อมูล test ครั้งเดียว แล้ว roll back ให้หลังจบแต่ละ test ด้วย transaction</p>
+<div class="tldr">ประกาศข้อมูลตัวอย่างใน <code>test/fixtures/*.yml</code> เรียกใช้ด้วย label อย่าง <code>users(:one)</code> และเชื่อม association ด้วยชื่อ label แทนการฮาร์ดโค้ด ID</div>
+
+<h2 class="h-how">ทำไมต้องมี fixtures</h2>
+<p>ในบท <a href="r133-tdd.html">Test-driven development</a> เคสทดสอบอีเมลของเราสร้าง record ด้วย <code>User.new(email: "...")</code> โดยไม่ได้ใส่ <code>first_name</code> ทันทีที่คุณเพิ่ม <code>validates :first_name, presence: true</code> เข้าไปใน <code>User</code> เคสทดสอบอีเมลทั้งหมดจะพังทันที — ไม่ใช่เพราะอีเมลพัง แต่เพราะ <code>first_name</code> ว่างอยู่</p>
+<p>Fixtures แก้ปัญหานี้ด้วยการเตรียม record ที่ถูกต้องพร้อมใช้ไว้ในไฟล์ YAML ใต้ <code>test/fixtures/</code> (หนึ่งไฟล์ต่อหนึ่งตาราง) Rails จะโหลดข้อมูลเหล่านี้เข้าฐานข้อมูล test และครอบทุก test ด้วย database transaction ที่จะ roll back เมื่อจบ test ทำให้ test รันเร็วและไม่กระทบกัน</p>
+
+<h2 class="h-how">YAML fixtures และ labels</h2>
+<p>key ระดับบนสุดแต่ละตัวในไฟล์ fixture คือ <b>label</b> (เช่น <code>one</code> หรือ <code>two</code>) คุณไม่ต้องกำหนด <code>id</code> เอง — Rails จะสร้าง ID แบบคงที่จากชื่อ label ให้ และสร้างเมธอดช่วยตามชื่อตารางให้เรียกใช้</p>
+
+<div class="code" data-label="yaml · test/fixtures/users.yml"><pre>one:
+  first_name: SaKKo
+  last_name: sama
+  email: saklism@gmail.com
+
+two:
+  first_name: Jibby
+  last_name: sama
+  email: jibby@gmail.com</pre></div>
+
+<p>ภายใน test ใดก็ได้ (และใช้ได้เฉพาะใน test) เรียก <code>users(:one)</code> หรือ <code>users(:two)</code> เพื่อดึงแถวนั้นมาใช้ ถ้าหลาย test เริ่มต้นจาก record เดียวกัน ก็โหลดไว้ครั้งเดียวในบล็อก <code>setup</code> ได้เลย:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  setup do
+    @user = users(:one)
+  end
+
+  test "first_name must not be blank" do
+    @user.first_name = ""
+    assert_not @user.save, "first_name must not be blank"
+  end
+end</pre></div>
+
+<p>เพราะ <code>@user</code> เริ่มต้นจากการเป็น user ที่สมบูรณ์และถูกต้อง การแก้แค่ <code>first_name</code> จึงเป็นการทดสอบกฎข้อนั้นแบบแยกส่วนจริง ๆ และถ้าในอนาคตเพิ่มคอลัมน์ที่จำเป็นอีก ก็แก้แค่ใน <code>users.yml</code> ที่เดียวพอ</p>
+
+<h2 class="h-how">Associations และ ERB ใน fixtures</h2>
+<p>เมื่อตารางหนึ่ง belongs_to อีกตารางหนึ่ง ให้อ้างอิง fixture ตัวแม่ด้วยชื่อ <b>label</b> — Rails จะเติม foreign key (ไม่ว่าจะเป็น integer หรือ UUID) ให้อัตโนมัติ:</p>
+
+<div class="code" data-label="yaml · test/fixtures/client_applications.yml &amp; roles.yml"><pre><span class="c"># test/fixtures/client_applications.yml</span>
+one:
+  name: HR Portal
+  app_key: key_one
+  api_secret: secret_one
+
+<span class="c"># test/fixtures/roles.yml</span>
+one:
+  client_application: one          <span class="c"># refer to another fixture by label; Rails fills the uuid</span>
+  name: MyString1
+  status: active</pre></div>
+
+<p>ทุก test จะเริ่มต้นโดยมีแถวเหล่านี้โหลดไว้แล้ว ภายใต้ transaction ที่จะถูก roll back ตอนจบ สามารถอ่านมาใช้ได้ด้วย <code>roles(:one)</code> และ <code>client_applications(:one)</code></p>
+
+<p>Fixtures ยังรองรับ <b>ERB</b> (<code>&lt;%= ... %&gt;</code>) สำหรับค่าที่ต้องคำนวณอย่าง password digest หรือ timestamp ด้วย:</p>
+<div class="code" data-label="yaml · test/fixtures/users.yml"><pre>admin:
+  first_name: Admin
+  last_name: User
+  email: admin@example.com
+  password_digest: &lt;%= BCrypt::Password.create("secret123") %&gt;
+  created_at: &lt;%= 2.days.ago %&gt;</pre></div>
+
+<div class="warn"><b>Fixtures ข้าม validations และ callbacks</b> Rails แทรกแถว fixture ด้วย SQL โดยตรงเพื่อความเร็ว แปลว่าถ้าพิมพ์ผิดใน fixture มันจะหลุดรอด model validation ไปได้ — ควรรักษาข้อมูลใน fixture ให้ถูกต้องและมีขนาดเล็กเสมอ</div>
+
+<h2 class="h-ref">Fixtures เทียบกับ factory_bot</h2>
+<p>หลายทีมที่ใช้ Rails นิยมใช้ gem <code>factory_bot_rails</code> แทน (หรือใช้คู่กับ) fixtures ทั้งคู่ใช้งานได้ดี แต่มีข้อแลกเปลี่ยนดังนี้:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>หัวข้อ</th><th>Fixtures (ค่าเริ่มต้นของ Rails)</th><th>factory_bot</th></tr></thead>
+  <tbody>
+    <tr><td><b>ความเร็ว</b></td><td>เร็วมาก — โหลดครั้งเดียวต่อการรัน test ด้วย bulk SQL แล้ว roll back ทีละเคส</td><td>ช้ากว่า — รันโค้ด Ruby + validation + SQL <code>INSERT</code> ทุกครั้งที่เรียก <code>create(:user)</code></td></tr>
+    <tr><td><b>การตั้งค่า</b></td><td>มีมาใน Rails อยู่แล้ว ไม่ต้องลง gem เพิ่ม</td><td>ต้องลง gem และเขียนไฟล์นิยาม factory</td></tr>
+    <tr><td><b>ความยืดหยุ่น</b></td><td>เป็นชุดข้อมูลตายตัวตามชื่อ อาจเริ่มรกถ้าต้องมีรูปแบบย่อย 20 แบบ</td><td>สร้างรูปแบบเฉพาะกิจได้ง่ายด้วย traits เช่น <code>create(:user, :suspended)</code></td></tr>
+    <tr><td><b>Validations</b></td><td>ข้ามตอนโหลด (เร็ว แต่อาจเผลอปล่อยให้ fixture เก่าไม่ตรงกฎ)</td><td>รัน model validation และ callback ทุกครั้งที่สร้าง</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs"><b>หลักการของเรา:</b> เริ่มต้นด้วย fixtures ก่อน เพราะมีมาให้ในตัว เร็วมาก และทำให้ <code>test_helper.rb</code> เรียบง่าย ค่อยหยิบ <code>factory_bot</code> มาใช้เมื่อโดเมนของคุณมี object graph ซับซ้อนที่ต้องปรับแต่งข้อมูลหลายแบบในแต่ละ test</div>
+
+<p>ตอนนี้ข้อมูล fixture พร้อมแล้ว ไปใช้งานจริงกันต่อใน <a href="r135-model-tests.html">การทดสอบ models</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ใน <code>test/fixtures/roles.yml</code> บรรทัด <code>client_application: one</code> ทำอะไร?</p>
+  <div class="opts">
+    <button type="button">กำหนดค่า <code>client_application_id</code> เป็นเลข <code>1</code></button>
+    <button type="button">เชื่อม role เข้ากับ fixture ชื่อ <code>one:</code> ใน <code>client_applications.yml</code> และเติม foreign key ให้อัตโนมัติ</button>
+    <button type="button">สร้าง <code>ClientApplication</code> ตัวใหม่ที่ชื่อ <code>"one"</code></button>
+  </div>
+  <p class="explain">Rails จะหา label ของ association จาก <code>client_applications.yml</code> แล้วเติม primary key ที่ตรงกันให้เอง (ไม่ว่าจะเป็น integer หรือ UUID)</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไมการแก้ไข <code>users(:one)</code> ใน test หนึ่งถึงไม่รั่วไหลไปกระทบ test ถัดไป?</p>
+  <div class="opts">
+    <button type="button">Fixtures เป็นแบบอ่านอย่างเดียวใน Ruby</button>
+    <button type="button">Rails ลบแล้วสร้างฐานข้อมูลใหม่ระหว่างแต่ละ test</button>
+    <button type="button">แต่ละ test รันอยู่ใน database transaction ที่จะถูก roll back เมื่อจบ test</button>
+  </div>
+  <p class="explain">Transactional tests จะ roll back คำสั่งเขียน SQL ทั้งหมดหลังจบแต่ละ test ทำให้แถว fixture กลับมาสะอาดเหมือนเดิมโดยไม่ต้องโหลดใหม่</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ข้อควรระวังสำคัญอย่างหนึ่งเวลาเขียน YAML fixtures คืออะไร?</p>
+  <div class="opts">
+    <button type="button">Fixtures ถูกแทรกลงฐานข้อมูลโดยตรง จึงข้าม model validations และ callbacks</button>
+    <button type="button">Fixtures ไม่สามารถใส่นิพจน์ ERB ได้</button>
+    <button type="button">Fixtures ใช้ได้กับ SQLite เท่านั้น ใช้กับ PostgreSQL ไม่ได้</button>
+  </div>
+  <p class="explain">เพราะ Rails แทรก fixture ด้วย raw SQL เพื่อความเร็ว แถวข้อมูลที่ไม่ถูกต้องจึงไม่แจ้ง validation error ตอนโหลด</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r134-fixtures"> ทำเครื่องหมายว่าอ่านบท r134 แล้ว</label><div class="pager"><a href="r133-tdd.html">◀ r133 การพัฒนาแบบ Test-Driven (TDD)</a><a href="r135-model-tests.html">r135 การทดสอบ Models ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

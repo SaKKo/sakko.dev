@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง Ruby ด้วย version manager · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="อย่าใช้ system Ruby ที่ติดมากับ OS เด็ดขาด ให้ติดตั้ง Ruby ผ่าน version manager เพื่อสลับเวอร์ชัน Ruby ตามแต่ละโปรเจกต์ได้โดยไม่ทำให้ระบบของเครื่องพัง">
+<meta name="keywords" content="rvm, rbenv, mise, ruby, version, homebrew, gpg, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r002-install-ruby.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r002-install-ruby.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r002-install-ruby.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r002-install-ruby.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ติดตั้ง Ruby ด้วย version manager · Rails Guide | SaKKo">
+<meta property="og:description" content="อย่าใช้ system Ruby ที่ติดมากับ OS เด็ดขาด ให้ติดตั้ง Ruby ผ่าน version manager เพื่อสลับเวอร์ชัน Ruby ตามแต่ละโปรเจกต์ได้โดยไม่ทำให้ระบบของเครื่องพัง">
+<meta property="og:url" content="https://www.sakko.dev/th/r002-install-ruby.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ติดตั้ง Ruby ด้วย version manager · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ติดตั้ง Ruby ด้วย version manager · Rails Guide | SaKKo">
+<meta name="twitter:description" content="อย่าใช้ system Ruby ที่ติดมากับ OS เด็ดขาด ให้ติดตั้ง Ruby ผ่าน version manager เพื่อสลับเวอร์ชัน Ruby ตามแต่ละโปรเจกต์ได้โดยไม่ทำให้ระบบของเครื่องพัง">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ติดตั้ง Ruby ด้วย version manager","name":"ติดตั้ง Ruby ด้วย version manager · Rails Guide | SaKKo","description":"อย่าใช้ system Ruby ที่ติดมากับ OS เด็ดขาด ให้ติดตั้ง Ruby ผ่าน version manager เพื่อสลับเวอร์ชัน Ruby ตามแต่ละโปรเจกต์ได้โดยไม่ทำให้ระบบของเครื่องพัง","url":"https://www.sakko.dev/th/r002-install-ruby.html","mainEntityOfPage":"https://www.sakko.dev/th/r002-install-ruby.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ติดตั้ง Ruby ด้วย version manager","item":"https://www.sakko.dev/th/r002-install-ruby.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r002-install-ruby">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r002-install-ruby/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r002-install-ruby.html" data-setlang="en">EN</a><a href="r002-install-ruby.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" aria-current="page" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r002-install-ruby</b></p>
+<h1>ติดตั้ง Ruby ด้วย version manager</h1>
+<p class="lede">อย่าใช้ system Ruby ที่ติดมากับ OS เด็ดขาด ให้ติดตั้ง Ruby ผ่าน version manager เพื่อสลับเวอร์ชัน Ruby ตามแต่ละโปรเจกต์ได้โดยไม่ทำให้ระบบของเครื่องพัง</p>
+<div class="tldr">ใช้ Ruby version manager (<b>rvm</b> ตามในหนังสือ หรือทางเลือกยุคใหม่อย่าง <b>mise</b> / <b>rbenv</b>) เพื่อติดตั้ง <b>Ruby 4</b> อย่างสะอาดไว้ใน home directory ของคุณ</div>
+
+<h2 class="h-how">ทำไมต้องใช้ version manager</h2>
+<p>macOS และ Linux มักมี "system Ruby" เวอร์ชันเก่าติดมากับเครื่องซึ่งระบบปฏิบัติการใช้งานอยู่ การติดตั้ง gem ลงไปในนั้นต้องใช้ <code>sudo</code> และอาจทำให้เครื่องมือของระบบพังได้ ที่แย่กว่านั้นคือโปรเจกต์จริงแทบไม่เคยใช้ Ruby เวอร์ชันเดียวกันหมด: repo หนึ่งอาจต้องใช้ Ruby 3.3 ขณะที่โปรเจกต์ใหม่ใช้ Ruby 4.0</p>
+<p><b>version manager</b> จะติดตั้ง Ruby หลายเวอร์ชันไว้ในโฟลเดอร์ home ของคุณเอง และให้คุณสลับไปมาระหว่างเวอร์ชันได้ด้วยคำสั่งเดียว</p>
+
+<div class="warn">
+  <b>เริ่มให้สะอาดและอ่านทุก prompt บนหน้าจอ</b> การลงตัวติดตั้ง Ruby หลายตัวปนกัน (system Ruby, Homebrew Ruby, rvm, rbenv) คือสาเหตุอันดับ 1 ของ error ประเภท "command not found" และ gem พัง ถ้าเจอปัญหาระหว่างติดตั้ง ให้อ่านข้อความใน terminal ดีๆ เพราะตัวติดตั้งมักพิมพ์คำสั่งถัดไปที่ต้องรันบอกไว้ให้เลย:
+  <ul>
+    <li><b>Mac (Homebrew path):</b> ถ้าตัวติดตั้งถามหา path ของ Homebrew ให้กด <b>Enter</b> เพื่อใช้ค่าเริ่มต้น</li>
+    <li><b>Mac (รหัสผ่าน):</b> ตัวติดตั้งอาจถามรหัสผ่าน login ของ macOS ถ้าบัญชีของคุณไม่ได้ตั้งรหัสผ่านไว้ ให้ไปตั้งก่อนที่ <i>System Settings &gt; Users &amp; Groups</i></li>
+    <li><b>Ubuntu / WSL (GPG key):</b> ถ้า rvm ขอให้ import GPG key เพื่อยืนยันไฟล์ดาวน์โหลด ให้ก๊อปปี้และรันคำสั่ง <code>gpg --keyserver ...</code> ที่แสดงใน terminal แล้วรันตัวติดตั้ง rvm ซ้ำอีกครั้ง</li>
+  </ul>
+</div>
+
+<h2 class="h-how">ติดตั้ง Ruby ด้วย rvm</h2>
+<p><b>rvm</b> (Ruby Version Manager) คือเครื่องมือคลาสสิกที่ใช้ในหนังสือ เปิด Terminal (macOS, Ubuntu Desktop หรือ Ubuntu ใน WSL) แล้วติดตั้ง rvm ปิด-เปิด terminal ใหม่ จากนั้นติดตั้ง Ruby 4:</p>
+<div class="term" data-title="zsh — ติดตั้ง rvm และ Ruby 4" data-prompt="~ %"><script type="application/json">[
+  {"c": "\\curl -sSL https://get.rvm.io | bash -s stable", "o": "Downloading https://github.com/rvm/rvm/archive/1.29.12.tar.gz\nInstalling RVM to /Users/you/.rvm/\nInstallation of RVM in /Users/you/.rvm/ is almost complete.", "n": "เครื่องหมาย backslash ข้างหน้า <code>\\curl</code> ใช้ข้าม shell alias ของ <code>curl</code> เมื่อเสร็จแล้ว<b>ให้ปิดและเปิด terminal ใหม่</b>"},
+  {"c": "rvm install 4.0.0", "o": "Searching for binary rubies, this might take some time.\nruby-4.0.0 - #configuring\nruby-4.0.0 - #compiling\nruby-4.0.0 - #installing\nInstall of ruby-4.0.0 - #complete", "n": "ดาวน์โหลดหรือ compile Ruby 4.0.0 ลงใน <code>~/.rvm/rubies/</code> รอจนขึ้น <code>#complete</code>"},
+  {"c": "rvm --default use 4.0.0", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0", "n": "ตั้ง Ruby 4.0.0 เป็นค่าเริ่มต้นสำหรับหน้าต่าง terminal ที่เปิดใหม่ทุกครั้ง"},
+  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "ยืนยันว่า Ruby ที่ใช้งานอยู่เป็น 4.x ไม่ใช่ system Ruby ตัวเก่า"}
+]</script></div>
+
+<div class="note"><b>หมายเหตุสำหรับ Mac (Homebrew):</b> การติดตั้ง Ruby ด้วย rvm บน macOS จะติดตั้ง <b>Homebrew</b> (package manager ของ macOS) ให้ด้วยถ้าคุณยังไม่มี ตรวจสอบได้ด้วย <code>brew --version</code> หรือ <code>which brew</code></div>
+
+<h2 class="h-ref">คำสั่ง rvm ที่ใช้บ่อย</h2>
+<p>ในชีวิตประจำวันคุณใช้แค่ 5 คำสั่งนี้:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>คำสั่ง</th><th>ทำหน้าที่อะไร</th></tr></thead>
+  <tbody>
+    <tr><td><code>rvm list</code></td><td>แสดง Ruby ทุกเวอร์ชันที่ติดตั้งอยู่ในเครื่องตอนนี้</td></tr>
+    <tr><td><code>rvm list known</code></td><td>แสดง Ruby ทุกเวอร์ชันที่มีให้ติดตั้ง</td></tr>
+    <tr><td><code>rvm --default use 4.0.0</code></td><td>สลับไปใช้ Ruby 4.0.0 และตั้งเป็นค่าเริ่มต้นสำหรับ shell ใหม่</td></tr>
+    <tr><td><code>rvm get stable</code></td><td>อัปเดตตัว rvm เองเป็นเวอร์ชัน stable ล่าสุด</td></tr>
+    <tr><td><code>rvm --help</code></td><td>แสดงรายการคำสั่งย่อยทั้งหมดของ rvm</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>เกริ่นเรื่อง Gemset:</b> Ruby แต่ละเวอร์ชันใน rvm จะมี <b>gemset</b> (ชุดของ gem ที่ติดตั้งไว้) แยกขาดจากกัน ถ้าคุณติดตั้ง Rails ไว้ใต้ Ruby 4.0.0 แล้วภายหลังสลับไป Ruby เวอร์ชันอื่น คำสั่ง <code>rails</code> จะไม่มีอยู่ในเวอร์ชันนั้นจนกว่าจะติดตั้งเพิ่ม เราจะดูเรื่องนี้ละเอียดในบท <a href="r003-install-rails.html">ติดตั้ง Rails และ Node</a></div>
+
+<h2 class="h-style">ทางเลือกยุคใหม่: mise และ rbenv</h2>
+<div class="note">หนังสือใช้ <b>rvm</b> (คู่กับ Ruby 2.7 และ 3.0) ตัว rvm ยังใช้งานได้อยู่ แต่ปัจจุบันทีม Ruby ส่วนใหญ่นิยม <b>mise</b> หรือ <b>rbenv</b> เพราะเบากว่าและไม่ไปทับคำสั่ง built-in ของ shell อย่าง <code>cd</code></div>
+<p>ถ้าอยากใช้เครื่องมือยุคใหม่ ให้เลือก<b>แค่ตัวเดียว</b> (ห้ามลงสองตัวพร้อมกัน):</p>
+<ul>
+  <li><b>mise</b> (<code>mise use --global ruby@4.0</code>) — จัดการได้ทั้ง Ruby, Node, Python และอื่นๆ ในเครื่องมือเดียวที่เร็วมาก และอ่านไฟล์ <code>.ruby-version</code> ให้อัตโนมัติ</li>
+  <li><b>rbenv</b> (<code>rbenv install 4.0.0 &amp;&amp; rbenv global 4.0.0</code>) — เรียบง่าย เฉพาะ Ruby อย่างเดียว นิยมมากบน macOS ผ่าน Homebrew</li>
+</ul>
+<p>ไม่ว่าจะเลือกตัวไหน เป้าหมายเหมือนกันคือ: <code>ruby --version</code> แสดงเป็น <b>4.x</b> และ <code>which ruby</code> ชี้เข้าไปใน home directory ของคุณ ไม่ใช่ <code>/usr/bin/ruby</code></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ทำไมควรติดตั้ง Ruby ด้วย version manager แทนที่จะใช้ Ruby ที่ติดมากับ OS?</p>
+  <div class="opts">
+    <button type="button">System Ruby รัน Rails ไม่ได้เลย</button>
+    <button type="button">Version manager ทำให้โค้ด Ruby รันเร็วขึ้น 10 เท่า</button>
+    <button type="button">สามารถติดตั้ง Ruby เวอร์ชันใหม่ได้โดยไม่ต้องใช้ sudo และสลับเวอร์ชันตามแต่ละโปรเจกต์ได้</button>
+  </div>
+  <p class="explain">System Ruby มักเก่าและเป็นของ OS การใช้ version manager จะเก็บ Ruby และ gem แยกไว้อย่างปลอดภัยในโฟลเดอร์ home ของคุณ</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>คำสั่ง rvm ใดที่ตั้งให้ Ruby 4.0.0 เป็นค่าเริ่มต้นในทุก terminal ที่เปิดใหม่?</p>
+  <div class="opts">
+    <button type="button"><code>rvm --default use 4.0.0</code></button>
+    <button type="button"><code>rvm list known</code></button>
+    <button type="button"><code>rvm get stable</code></button>
+  </div>
+  <p class="explain"><code>rvm --default use VERSION</code> จะสลับไปใช้ Ruby เวอร์ชันนั้นและจำไว้เป็นค่าเริ่มต้น</p>
+</div>
+<div class="quiz" data-a="1">
+  <p>หลังจากติดตั้ง rvm เสร็จแล้ว ควรทำอะไรก่อนรัน <code>rvm install</code>?</p>
+  <div class="opts">
+    <button type="button">รีบูตเครื่องคอมพิวเตอร์สองครั้ง</button>
+    <button type="button">ปิดและเปิดหน้าต่าง terminal ใหม่เพื่อให้ shell โหลด rvm</button>
+    <button type="button">ลบ Homebrew ทิ้ง</button>
+  </div>
+  <p class="explain">ตัวติดตั้ง rvm จะเพิ่มบรรทัดเริ่มต้นลงใน shell profile การเปิด terminal ใหม่จะโหลดค่านั้นทำให้ใช้คำสั่ง <code>rvm</code> ได้</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r002-install-ruby"> ทำเครื่องหมายว่าอ่านบท r002 แล้ว</label><div class="pager"><a href="r001-why-rails.html">◀ r001 ทำไมต้องใช้ Rails ทำ API</a><a href="r003-install-rails.html">r003 ติดตั้ง Rails และ Node ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

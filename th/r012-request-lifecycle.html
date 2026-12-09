@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หนึ่ง request ตั้งแต่ต้นจนจบ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกการเรียก API มายัง Rails จะวิ่งผ่านเส้นทางเดียวกันหมด: เข้าทาง Rack, จับคู่โดย router, ตรวจสอบโดย controller, validate ใน model, บันทึกลงฐานข้อมูล…">
+<meta name="keywords" content="request, lifecycle, rack, router, controller, model, middleware, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r012-request-lifecycle.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r012-request-lifecycle.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r012-request-lifecycle.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r012-request-lifecycle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="หนึ่ง request ตั้งแต่ต้นจนจบ · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกการเรียก API มายัง Rails จะวิ่งผ่านเส้นทางเดียวกันหมด: เข้าทาง Rack, จับคู่โดย router, ตรวจสอบโดย controller, validate ใน model, บันทึกลงฐานข้อมูล…">
+<meta property="og:url" content="https://www.sakko.dev/th/r012-request-lifecycle.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="หนึ่ง request ตั้งแต่ต้นจนจบ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="หนึ่ง request ตั้งแต่ต้นจนจบ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกการเรียก API มายัง Rails จะวิ่งผ่านเส้นทางเดียวกันหมด: เข้าทาง Rack, จับคู่โดย router, ตรวจสอบโดย controller, validate ใน model, บันทึกลงฐานข้อมูล…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"หนึ่ง request ตั้งแต่ต้นจนจบ","name":"หนึ่ง request ตั้งแต่ต้นจนจบ · Rails Guide | SaKKo","description":"ทุกการเรียก API มายัง Rails จะวิ่งผ่านเส้นทางเดียวกันหมด: เข้าทาง Rack, จับคู่โดย router, ตรวจสอบโดย controller, validate ใน model, บันทึกลงฐานข้อมูล…","url":"https://www.sakko.dev/th/r012-request-lifecycle.html","mainEntityOfPage":"https://www.sakko.dev/th/r012-request-lifecycle.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"หนึ่ง request ตั้งแต่ต้นจนจบ","item":"https://www.sakko.dev/th/r012-request-lifecycle.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r012-request-lifecycle">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r012-request-lifecycle/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r012-request-lifecycle.html" data-setlang="en">EN</a><a href="r012-request-lifecycle.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 2 · โครงสร้างโปรเจกต์:</span>
+<a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์">r007·root-folder</a>
+<a href="r008-config-folder.html" title="โฟลเดอร์ config">r008·config-folder</a>
+<a href="r009-app-folder.html" title="โฟลเดอร์ app">r009·app-folder</a>
+<a href="r010-other-files.html" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="โหมด API-only">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" aria-current="page" title="หนึ่ง request ตั้งแต่ต้นจนจบ">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="สำรวจโครงสร้างโปรเจกต์จริง">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="ข้อตกลงที่ตั้งไว้ตอนบูต">r014·boot-conventions</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r012-request-lifecycle</b></p>
+<h1>หนึ่ง request ตั้งแต่ต้นจนจบ</h1>
+<p class="lede">ทุกการเรียก API มายัง Rails จะวิ่งผ่านเส้นทางเดียวกันหมด: เข้าทาง Rack, จับคู่โดย router, ตรวจสอบโดย controller, validate ใน model, บันทึกลงฐานข้อมูล แล้วส่งกลับเป็น JSON การเข้าใจเส้นทางนี้จะทำให้ทุกบทถัดไปเชื่อมโยงกันได้ทันที</p>
+
+<div class="tldr">request ของ Rails API วิ่งผ่าน 6 ชั้นตามลำดับ: <b>Client → Rack → Router → Controller → Model → Database</b> แล้วส่งกลับเป็น JSON ถ้ามีส่วนไหนเกิด error ระหว่างทาง <code>rescue_from</code> จะดักจับไว้และยังคงส่งกลับเป็น JSON</div>
+
+<h2 class="h-how">ดูการไหลของหนึ่ง request</h2>
+<p>ลองกดดูทีละขั้นในแอนิเมชันด้านล่าง เพื่อดูว่าเกิดอะไรขึ้นเมื่อ admin สร้าง role ใหม่ให้ client application ทุกบทใน track นี้จะขยายดูกล่องใดกล่องหนึ่งในภาพนี้</p>
+
+<div class="anim" data-actors="Client|Rack|Router|Controller|Model|PostgreSQL" data-title="วงจรชีวิตของ request"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /api/v1/admin/client_applications/42/roles", "c": "client ส่ง JSON มา Rack middleware แปลงข้อมูล บันทึก log และจัดการ CORS"}, {"f": 1, "t": 2, "l": "match → api/v1/admin/roles#create", "c": "router จับคู่ verb + path กับ <code>controller#action</code>"}, {"n": 3, "l": "before_action: auth, permissions, set_client_application", "k": "k", "c": "controller callback ทำงานก่อน: คุณคือใคร มีสิทธิ์ไหม และ record แม่คืออะไร"}, {"f": 3, "t": 4, "l": "Role.new(role_params).save!", "c": "controller ส่ง params ที่ผ่านการกรองแล้วให้ model"}, {"n": 4, "l": "validations + callbacks", "k": "k", "c": "model ตรวจสอบข้อมูลและรัน callback ของตัวเอง"}, {"f": 4, "t": 5, "l": "INSERT INTO roles … COMMIT", "c": "Active Record เขียนข้อมูลภายใน transaction"}, {"f": 3, "t": 0, "l": "201 { role: role.as_admin_json }", "c": "controller render JSON ตามรูปแบบที่ model กำหนด ถ้ามี error ที่ไหนก็ตาม <code>rescue_from</code> จะแปลงเป็น JSON"}]</script></div>
+
+<h2 class="h-how">แต่ละขั้นตอนแบบเข้าใจง่าย</h2>
+
+<h3>1. Client และ Rack middleware</h3>
+<p>client (เบราว์เซอร์, แอปมือถือ หรือ <code>curl</code>) ส่ง HTTP request พร้อม verb, path, header และ JSON body (ถ้ามี) ก่อนที่ Rails จะแตะ request นี้ มันจะวิ่งผ่าน <b>Rack</b> — ชั้นเชื่อมต่อ Ruby บางๆ ระหว่าง web server (Puma) กับแอปของเรา Rack middleware จะบันทึก log, แปลง JSON body เป็น <code>params</code> และตรวจ <a href="r037-cors.html">CORS</a> header</p>
+
+<h3>2. Router</h3>
+<p>router อ่านไฟล์ <code>config/routes.rb</code> จากบนลงล่าง แล้วจับคู่ HTTP verb และ URL path กับคู่ <code>controller#action</code> หนึ่งคู่ (เช่น <code>POST /api/v1/admin/client_applications/42/roles</code> จะจับคู่กับ <code>api/v1/admin/roles#create</code>) ส่วนที่เป็นค่าไดนามิกอย่าง <code>42</code> จะถูกเก็บเข้า <code>params</code> คุณจะได้เรียนเรื่อง routing ในบท <a href="r035-routes-basics.html">Route จับคู่กับ Controller อย่างไร</a> และ <a href="r061-resourceful-routing.html">Route แบบ Resourceful</a></p>
+
+<h3>3. Controller และ before_action</h3>
+<p>Rails สร้าง instance ของ controller แล้วรัน <a href="r092-controller-filters.html"><code>before_action</code></a> filter ก่อนเสมอ: ตรวจว่าผู้เรียกคือใคร เช็กสิทธิ์ และโหลด record แม่ ถ้า filter ไม่ผ่าน มันจะหยุด request ทันทีด้วย <code>401</code> หรือ <code>403</code> แต่ถ้าผ่าน action จะทำงาน กรองข้อมูลขาเข้าด้วย <a href="r039-params.html">strong parameters</a> แล้วส่ง hash ที่สะอาดแล้วไปให้ model</p>
+
+<h3>4. Model และฐานข้อมูล</h3>
+<p>model (<a href="r081-application-record.html"><code>ApplicationRecord</code></a>) เป็นเจ้าของกฎข้อมูลทั้งหมด เมื่อเราเรียก <code>save!</code> Active Record จะรัน <a href="r069-validation-basics.html">validation</a> และ <a href="r084-callbacks-intro.html">model callback</a> ถ้าทุกอย่างถูกต้อง มันจะเปิด database transaction ส่งคำสั่ง SQL <code>INSERT</code> หรือ <code>UPDATE</code> ไปยัง PostgreSQL แล้ว commit</p>
+
+<h3>5. JSON response (หรือ error)</h3>
+<p>กลับมาที่ controller คำสั่ง <a href="r040-render-json.html"><code>render json:</code></a> จะแปลง <a href="r082-json-shapes.html">รูปแบบ JSON</a> ของ model เป็น response body พร้อม HTTP status code เช่น <code>201 Created</code> ถ้ามีตรงไหน raise exception — หา record ไม่เจอ, validation ไม่ผ่าน หรือไม่มีสิทธิ์ — <a href="r100-rescue-from.html"><code>rescue_from</code></a> ใน base controller จะดักจับแล้วส่ง JSON error ที่เป็นระเบียบกลับไป แทนที่จะเป็นหน้า HTML พังๆ</p>
+
+<h2 class="h-ref">หน้าตาใน server log</h2>
+<p>เมื่อรัน <code>bin/rails server</code> Rails จะพิมพ์ทุกขั้นตอนของ request ตามลำดับ การอ่าน log นี้คือวิธี debug API ที่เร็วที่สุด</p>
+
+<div class="code" data-label="text · log/development.log"><pre>Started POST "/api/v1/admin/client_applications/42/roles" for 127.0.0.1
+Processing by Api::V1::Admin::RolesController#create as JSON
+  Parameters: {"role" =&gt; {"name" =&gt; "Editor"}, "client_application_id" =&gt; "42"}
+  ClientApplication Load (0.4ms)  SELECT "client_applications".* FROM "client_applications" WHERE "client_applications"."id" = $1 LIMIT $2
+  TRANSACTION (0.2ms)  BEGIN
+  Role Create (0.8ms)  INSERT INTO "roles" ("name", "client_application_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+  TRANSACTION (0.5ms)  COMMIT
+Completed 201 Created in 14ms (Views: 0.4ms | ActiveRecord: 1.9ms)</pre></div>
+
+<div class="note">สังเกตการแบ่งเวลาในบรรทัดสุดท้าย: <code>Completed 201 Created in 14ms</code> แม้จะอยู่ในโหมด API-only Rails ก็ยังเรียกเวลาที่ใช้แปลง JSON ว่า "Views"</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="2"><p>ชั้นใดทำหน้าที่จับคู่ HTTP verb และ URL path กับ <code>controller#action</code>?</p><div class="opts"><button type="button">Active Record</button><button type="button"><code>before_action</code></button><button type="button">Router (<code>config/routes.rb</code>)</button><button type="button">Puma</button></div><p class="explain">router อ่าน <code>config/routes.rb</code> เพื่อจับคู่ HTTP verb และ path เข้ากับ controller และ action ที่ต้องการ</p></div>
+
+<div class="quiz" data-a="0"><p>ผู้ใช้พยายามสร้าง record โดยที่ยังไม่ได้ login ปกติแล้ว request จะหยุดที่ไหน?</p><div class="opts"><button type="button">ใน <code>before_action</code> filter ของ controller ก่อนที่ action หรือ model จะทำงาน</button><button type="button">ใน PostgreSQL เมื่อคำสั่ง <code>INSERT</code> ล้มเหลว</button><button type="button">หลังจาก model บันทึก record แล้ว ก่อนถึง <code>render json:</code></button></div><p class="explain">การตรวจตัวตนและสิทธิ์จะรันใน <code>before_action</code> callback ของ controller ซึ่งจะหยุด request ตั้งแต่ต้นก่อนจะมี business logic หรือการเขียนฐานข้อมูลเกิดขึ้น</p></div>
+
+<div class="quiz" data-a="1"><p>จะเกิดอะไรขึ้นถ้า validation ของ model ไม่ผ่านใน <code>save!</code> ระหว่าง request?</p><div class="opts"><button type="button">PostgreSQL จะ commit แถวว่างแล้วส่งกลับ <code>200 OK</code></button><button type="button">เกิด exception แล้ว <code>rescue_from</code> แปลงเป็น JSON error response</button><button type="button">Rack จะรีสตาร์ตเซิร์ฟเวอร์ Puma</button></div><p class="explain"><code>save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code> ไม่มีการ commit คำสั่ง SQL และ <code>rescue_from</code> ใน base controller จะ render JSON error ที่สะอาดกลับไป (โดยทั่วไปคือ <code>422 Unprocessable Content</code>)</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r012-request-lifecycle"> ทำเครื่องหมายว่าอ่านบท r012 แล้ว</label><div class="pager"><a href="r011-api-only-mode.html">◀ r011 โหมด API-only</a><a href="r013-project-tour.html">r013 สำรวจโครงสร้างโปรเจกต์จริง ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

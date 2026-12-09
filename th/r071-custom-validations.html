@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom validations · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Built-in validators ครอบคลุมกฎประมาณ 80% ของงานจริง ส่วนอีก 20% ที่เหลือ — อย่างการเช็กข้ามฟิลด์, กฎเฉพาะทางของธุรกิจ หรือ validation ที่รันเฉพาะบางสถานะ —…">
+<meta name="keywords" content="validate, custom, validator, conditional, if, unless, on, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r071-custom-validations.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r071-custom-validations.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r071-custom-validations.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r071-custom-validations.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Custom validations · Rails Guide | SaKKo">
+<meta property="og:description" content="Built-in validators ครอบคลุมกฎประมาณ 80% ของงานจริง ส่วนอีก 20% ที่เหลือ — อย่างการเช็กข้ามฟิลด์, กฎเฉพาะทางของธุรกิจ หรือ validation ที่รันเฉพาะบางสถานะ —…">
+<meta property="og:url" content="https://www.sakko.dev/th/r071-custom-validations.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Custom validations · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Custom validations · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Built-in validators ครอบคลุมกฎประมาณ 80% ของงานจริง ส่วนอีก 20% ที่เหลือ — อย่างการเช็กข้ามฟิลด์, กฎเฉพาะทางของธุรกิจ หรือ validation ที่รันเฉพาะบางสถานะ —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Custom validations","name":"Custom validations · Rails Guide | SaKKo","description":"Built-in validators ครอบคลุมกฎประมาณ 80% ของงานจริง ส่วนอีก 20% ที่เหลือ — อย่างการเช็กข้ามฟิลด์, กฎเฉพาะทางของธุรกิจ หรือ validation ที่รันเฉพาะบางสถานะ —…","url":"https://www.sakko.dev/th/r071-custom-validations.html","mainEntityOfPage":"https://www.sakko.dev/th/r071-custom-validations.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Custom validations","item":"https://www.sakko.dev/th/r071-custom-validations.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r071-custom-validations">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r071-custom-validations/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r071-custom-validations.html" data-setlang="en">EN</a><a href="r071-custom-validations.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 8 · Validation:</span>
+<a href="r069-validation-basics.html" title="Validations: ทำไมต้องมีและใช้ยังไง">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length และ numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" aria-current="page" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="การส่ง validation errors กลับจาก API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r071-custom-validations</b></p>
+<h1>Custom validations</h1>
+<p class="lede">Built-in validators ครอบคลุมกฎประมาณ 80% ของงานจริง ส่วนอีก 20% ที่เหลือ — อย่างการเช็กข้ามฟิลด์, กฎเฉพาะทางของธุรกิจ หรือ validation ที่รันเฉพาะบางสถานะ — Rails ให้คุณเขียน custom validation method, คลาส validator ที่ใช้ซ้ำได้ และกฎแบบมีเงื่อนไข</p>
+<div class="tldr">ใช้ <code>validate :method_name</code> (เอกพจน์) สำหรับกฎเฉพาะของ model นั้น แล้วเรียก <code>errors.add(:attr, "message")</code> เมื่อไม่ผ่าน แยกกฎที่ใช้ร่วมกันออกเป็น <code>ActiveModel::EachValidator</code> และจำกัดขอบเขตการรันด้วย <code>if:</code>, <code>unless:</code> หรือ <code>on:</code></div>
+
+<h2 class="h-how">Custom validation methods ด้วย validate</h2>
+<p>สังเกตชื่อที่เป็นเอกพจน์: <code>validate</code> (ไม่ใช่ <code>validates</code>) ส่งชื่อ private method ใน model เข้าไปเป็น symbol ด้านในเมธอดนั้นให้เช็กเงื่อนไขที่ต้องการแล้วเรียก <code>errors.add</code> หากมีอะไรผิดพลาด:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validate :check_full_name_length, on: [:create, :update]
+
+  private
+
+  def check_full_name_length
+    if "#{first_name}#{last_name}".length &lt; 20
+      errors.add(:full_name, "is too short")
+    end
+  end
+end</pre></div>
+<p>ถ้ากฎของคุณต้องเช็กความสัมพันธ์ระหว่างสองฟิลด์หรือเช็กกับอีก model หนึ่ง การเขียน custom method จะช่วยให้อ่านง่ายขึ้น นี่คือตัวอย่างจริงจาก model <code>Role</code> ใน production: ชื่อ permission ทุกตัวที่กำหนดให้ role ต้องเป็นของ <code>client_application</code> ของ role นั้น:</p>
+<div class="code" data-label="ruby · app/models/role.rb"><pre>class Role &lt; ApplicationRecord
+  belongs_to :client_application
+
+  validates :name, presence: true, uniqueness: { scope: :client_application_id }
+  validates :status, presence: true, inclusion: { in: %w[active inactive] }
+  validates :username, presence: true, uniqueness: {
+                         case_sensitive: false,
+                         conditions: -&gt; { not_deleted },        <span class="c"># ignore soft-deleted rows</span>
+                         message: "is already in use by an active account"
+                       }
+  validate :validate_permissions_inclusion                      <span class="c"># custom method</span>
+
+  private
+
+  def validate_permissions_inclusion
+    return if permissions.blank?
+    return unless client_application
+
+    invalid = Array(permissions) - client_application.permissions.pluck(:name)
+    errors.add(:permissions, "contains invalid permissions: #{invalid.join(", ")}") if invalid.any?
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"p": "myapp(dev)>", "c": "role = app.roles.new(name: \"intruder\", permissions: [\"reports:view\", \"admin:destroy\"])", "o": "=> #<Role id: nil, name: \"intruder\", ...>"},
+ {"p": "myapp(dev)>", "c": "role.valid?", "o": "=> false"},
+ {"p": "myapp(dev)>", "c": "role.errors.as_json", "o": "=> {:permissions=>[\"contains invalid permissions: admin:destroy\"]}"},
+ {"p": "myapp(dev)>", "c": "role.save!", "o": "ActiveRecord::RecordInvalid: Validation failed: Permissions contains invalid permissions: admin:destroy", "n": "ใน controller exception นี้จะถูกดักจับโดย <code>rescue_from ActiveRecord::RecordInvalid</code> แล้วส่งกลับเป็น 422 JSON error"}
+]</script></div>
+<div class="warn">Validations ไม่ใช่เกราะป้องกันด้านความปลอดภัยเพียงอย่างเดียว: <code>update_columns</code>, <code>insert_all</code> และ raw SQL สามารถข้ามมันได้ ควรเสริมกฎสำคัญด้วย database constraints (<code>null: false</code>, <a href="r047-indexes.html">unique indexes</a>, <a href="r048-soft-delete-indexes.html">partial indexes สำหรับ soft delete</a> และ foreign keys)</div>
+
+<h2 class="h-style">Validator ที่ใช้ซ้ำได้ด้วย EachValidator</h2>
+<p>เมื่อต้องใช้กฎแบบเดียวกันในหลาย model — เช่น เช็กว่า webhook หรือ avatar URL ใช้ <code>https://</code> — ให้แยกออกมาเป็น <code>ActiveModel::EachValidator</code> ไว้ใน <code>app/validators/</code> (Rails autoload ทุกโฟลเดอร์ใต้ <code>app/</code> ให้อัตโนมัติ):</p>
+<div class="code" data-label="ruby · app/validators/https_url_validator.rb"><pre>class HttpsUrlValidator &lt; ActiveModel::EachValidator
+  def validate_each(record, attribute, value)
+    return if value.blank?
+
+    uri = URI.parse(value)
+    unless uri.is_a?(URI::HTTPS) &amp;&amp; uri.host.present?
+      record.errors.add(attribute, options[:message] || "must be a valid https URL")
+    end
+  rescue URI::InvalidURIError
+    record.errors.add(attribute, options[:message] || "is not a valid URL")
+  end
+end</pre></div>
+<p>Rails จะแมปชื่อคลาส <code>HttpsUrlValidator</code> ให้กลายเป็น option <code>https_url: true</code> บน model ใดก็ได้:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre>class ClientApplication &lt; ApplicationRecord
+  validates :webhook_url, https_url: true
+end</pre></div>
+
+<h2 class="h-how">Conditional validations และ contexts</h2>
+<p>ไม่ใช่ทุกกฎที่ต้องใช้ตลอดเวลา Rails มีเครื่องมือ 2 อย่างสำหรับควบคุมว่าเมื่อไร validation จะทำงาน:</p>
+<ul>
+  <li><b><code>if:</code> และ <code>unless:</code></b> — ส่งชื่อเมธอดหรือ lambda เข้าไป validation จะรันเฉพาะเมื่อเงื่อนไขเป็นจริง (หรือเป็นเท็จ)</li>
+  <li><b><code>on:</code></b> — จำกัดให้ validation รันเฉพาะตอน <code>:create</code>, <code>:update</code> หรือชื่อ context ที่ตั้งเองอย่าง <code>:publish</code></li>
+</ul>
+<div class="code" data-label="ruby · app/models/article.rb"><pre>class Article &lt; ApplicationRecord
+  validates :slug, presence: true, on: :create
+  validates :edit_reason, presence: true, on: :update
+
+  validates :published_at, presence: true, if: :published?
+  validates :discount_code, presence: true, unless: -&gt; { total_cents == 0 }
+
+  <span class="c"># Custom context: only runs when you explicitly pass context: :publish</span>
+  validates :summary, length: { minimum: 50 }, on: :publish
+end</pre></div>
+<p>หากต้องการรัน custom context ให้ส่งชื่อ context เข้าไปใน <code>valid?</code> หรือ <code>save</code>:</p>
+<div class="code" data-label="ruby"><pre>article.valid?(:publish)
+article.save!(context: :publish)</pre></div>
+<div class="rs">เขียน validations ให้ไม่มี side-effect: validation ควรทำหน้าที่แค่ตรวจสอบ attributes แล้วเพิ่ม errors เท่านั้น ห้ามส่งอีเมล เรียก external API หรือแก้ไข record อื่นใน validator</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คุณเขียน <code>validates :check_full_name_length</code> ใน model แล้ว Rails ฟ้อง error เรื่อง unknown validator เพราะอะไร?</p><div class="opts"><button type="button">Custom method ต้องเป็น public ไม่ใช่ private</button><button type="button">Custom validation method ใช้ <code>validate</code> (เอกพจน์) ไม่ใช่ <code>validates</code> (พหูพจน์)</button><button type="button">Custom method ต้องลงท้ายด้วย <code>?</code></button><button type="button">ต้องส่ง <code>custom: true</code> เข้าไปด้วย</button></div><p class="explain"><code>validates</code> (พหูพจน์) รับชื่อ attribute และ validator options ส่วน <code>validate</code> (เอกพจน์) ใช้ลงทะเบียนชื่อ custom method</p></div>
+
+<div class="quiz" data-a="2"><p>คุณสร้าง <code>app/validators/phone_number_validator.rb</code> ที่สืบทอดจาก <code>ActiveModel::EachValidator</code> จะเรียกใช้ใน model ยังไง?</p><div class="opts"><button type="button"><code>validate :phone_number</code></button><button type="button"><code>validates_with :phone_number</code></button><button type="button"><code>validates :mobile, phone_number: true</code></button><button type="button"><code>include PhoneNumberValidator</code></button></div><p class="explain">Rails ตัดคำว่า <code>Validator</code> ออกจากชื่อคลาสแล้วแปลงเป็น snake_case ดังนั้น <code>PhoneNumberValidator</code> จึงกลายเป็น <code>phone_number: true</code></p></div>
+
+<div class="quiz" data-a="0"><p>Model มี <code>validates :summary, presence: true, on: :publish</code> validation นี้จะรันเมื่อไร?</p><div class="opts"><button type="button">เฉพาะตอนที่คุณเรียก <code>valid?(:publish)</code> หรือ <code>save(context: :publish)</code> โดยตรง</button><button type="button">ทุกครั้งที่ทำ <code>create</code> และ <code>update</code></button><button type="button">เมื่อ <code>status</code> เปลี่ยนเป็น <code>"publish"</code></button><button type="button">เฉพาะใน production</button></div><p class="explain">Custom <code>on:</code> context จะไม่รันอัตโนมัติในการ save ปกติ คุณต้องเลือกเปิดใช้เองด้วย <code>context: :publish</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r071-custom-validations"> ทำเครื่องหมายว่าอ่านบท r071 แล้ว</label><div class="pager"><a href="r070-inclusion-length.html">◀ r070 Inclusion, length และ numericality</a><a href="r072-validation-errors-api.html">r072 การส่ง validation errors กลับจาก API ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

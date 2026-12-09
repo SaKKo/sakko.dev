@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error อื่นๆ ที่ควร rescue · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="AppError ของเราเองครอบคลุมกฎทางธุรกิจ แต่ Rails, Active Record และ gem อย่าง JWT หรือ AASM ก็ raise exception ของตัวเองด้วย ให้ map แต่ละตัวเข้ากับ HTTP…">
+<meta name="keywords" content="recordnotfound, recordinvalid, parametermissing, routing, error, 404, 400, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r101-rails-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r101-rails-errors.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r101-rails-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r101-rails-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Error อื่นๆ ที่ควร rescue · Rails Guide | SaKKo">
+<meta property="og:description" content="AppError ของเราเองครอบคลุมกฎทางธุรกิจ แต่ Rails, Active Record และ gem อย่าง JWT หรือ AASM ก็ raise exception ของตัวเองด้วย ให้ map แต่ละตัวเข้ากับ HTTP…">
+<meta property="og:url" content="https://www.sakko.dev/th/r101-rails-errors.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Error อื่นๆ ที่ควร rescue · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Error อื่นๆ ที่ควร rescue · Rails Guide | SaKKo">
+<meta name="twitter:description" content="AppError ของเราเองครอบคลุมกฎทางธุรกิจ แต่ Rails, Active Record และ gem อย่าง JWT หรือ AASM ก็ raise exception ของตัวเองด้วย ให้ map แต่ละตัวเข้ากับ HTTP…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Error อื่นๆ ที่ควร rescue","name":"Error อื่นๆ ที่ควร rescue · Rails Guide | SaKKo","description":"AppError ของเราเองครอบคลุมกฎทางธุรกิจ แต่ Rails, Active Record และ gem อย่าง JWT หรือ AASM ก็ raise exception ของตัวเองด้วย ให้ map แต่ละตัวเข้ากับ HTTP…","url":"https://www.sakko.dev/th/r101-rails-errors.html","mainEntityOfPage":"https://www.sakko.dev/th/r101-rails-errors.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Error อื่นๆ ที่ควร rescue","item":"https://www.sakko.dev/th/r101-rails-errors.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r101-rails-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r101-rails-errors/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r101-rails-errors.html" data-setlang="en">EN</a><a href="r101-rails-errors.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 12 · การจัดการ Error:</span>
+<a href="r097-rescue.html" title="rescue: การจัดการ error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="การ raise error">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="สร้าง error class เอง">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="การดักจับ error ใน controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" aria-current="page" title="Error อื่นๆ ที่ควร rescue">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r101-rails-errors</b></p>
+<h1>Error อื่นๆ ที่ควร rescue</h1>
+<p class="lede"><code>AppError</code> ของเราเองครอบคลุมกฎทางธุรกิจ แต่ Rails, Active Record และ gem อย่าง JWT หรือ AASM ก็ raise exception ของตัวเองด้วย ให้ map แต่ละตัวเข้ากับ HTTP status ที่เหมาะสม — และห้ามรั่วไหลข้อมูลภายในออกไปใน production</p>
+<div class="tldr">Rescue exception เฉพาะที่ Rails โยนออกมา (<code>RecordNotFound</code> → 404, <code>RecordInvalid</code> → 422, <code>ParameterMissing</code> → 400, <code>RecordNotUnique</code> → 409) และคงข้อความของ 500 ที่ไม่คาดคิดให้เป็นข้อความทั่วไป เพื่อไม่ให้ stack trace และ SQL หลุดไปถึง client</div>
+
+<h2 class="h-ref">Exception ของ Rails และ gem ที่ควร rescue</h2>
+<p>นี่คือ exception ที่คุณจะได้เจอในแทบทุก Rails API จัดกลุ่มตาม HTTP status code ที่เหมาะที่สุด:</p>
+
+<div class="tablewrap"><table><thead><tr><th>status</th><th>symbol</th><th>exception class</th><th>เกิดขึ้นเมื่อ</th></tr></thead><tbody>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>AppError</code></td><td>bad request หรือผิดกฎทางธุรกิจของคุณเอง</td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>ActionController::ParameterMissing</code></td><td>ไม่มี key ที่จำเป็นใน <code>params.require(:user)</code> หรือ <code>params.expect(user: …)</code></td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>ActionController::UnpermittedParameters</code></td><td>ส่ง key ส่วนเกินมาเมื่อตั้ง <code>action_on_unpermitted_parameters = :raise</code></td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>AASM::InvalidTransition</code></td><td>เรียก state-machine event ที่ไม่ถูกต้อง (ดู <a href="r088-aasm-states-events.html">AASM</a>)</td></tr>
+<tr><td><code>401</code></td><td><code>:unauthorized</code></td><td><code>AppAuthenticationError</code>, <code>JWT::DecodeError</code>, <code>JWT::ExpiredSignature</code></td><td>auth token หาย หมดอายุ หรือถูกดัดแปลง (ดู <a href="r102-auth-options.html">ทางเลือกของ Auth</a>)</td></tr>
+<tr><td><code>403</code></td><td><code>:forbidden</code></td><td><code>AppPermissionDenied</code></td><td>login แล้ว แต่ไม่มีสิทธิ์ทำ action นี้</td></tr>
+<tr><td><code>404</code></td><td><code>:not_found</code></td><td><code>ActiveRecord::RecordNotFound</code></td><td><code>Model.find(id)</code> หาแถวที่ตรงไม่เจอ</td></tr>
+<tr><td><code>409</code></td><td><code>:conflict</code></td><td><code>ActiveRecord::RecordNotUnique</code></td><td>unique index ในฐานข้อมูลปฏิเสธการ insert ข้อมูลซ้ำ</td></tr>
+<tr><td><code>422</code></td><td><code>:unprocessable_content</code></td><td><code>ActiveRecord::RecordInvalid</code></td><td><code>save!</code> / <code>update!</code> / <code>create!</code> ไม่ผ่าน model validation</td></tr>
+</tbody></table></div>
+
+<div class="note">ข้อสังเกตเล็กๆ 2 เรื่องเกี่ยวกับ status code:
+<ul>
+  <li><strong>422 vs 400 สำหรับ <code>RecordInvalid</code>:</strong> Rails 8 และมาตรฐาน REST นิยมใช้ <code>422 :unprocessable_content</code> (เดิมชื่อ <code>:unprocessable_entity</code>) สำหรับ validation error ส่วนบางทีม (และในหนังสือ) คืน <code>400 :bad_request</code> เลือกสักแบบแล้วใช้ให้เหมือนกันทั้ง API</li>
+  <li><strong>403 vs 405:</strong> <code>403 Forbidden</code> แปลว่า "คุณไม่มีสิทธิ์" ส่วน <code>405 Method Not Allowed</code> ใช้เฉพาะเมื่อส่ง HTTP verb ผิด (เช่น ยิง <code>DELETE</code> ใส่ URL ที่อ่านได้อย่างเดียว)</li>
+</ul></div>
+
+<h2 class="h-how">รวมทั้งหมดไว้ใน ApplicationController</h2>
+<p>เพราะ <code>JWT::ExpiredSignature</code>, <code>JWT::ImmatureSignature</code>, <code>JWT::InvalidIssuerError</code>, <code>JWT::InvalidIatError</code> และ <code>JWT::VerificationError</code> ต่างสืบทอดจาก <code>JWT::DecodeError</code> การใส่ <code>rescue_from JWT::DecodeError</code> บรรทัดเดียวก็จับได้ทั้งหมด:</p>
+
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from StandardError, with: :handle_internal_error              <span class="c"># fallback (top = lowest priority)</span>
+  rescue_from AppError, with: :handle_bad_request
+  rescue_from ActionController::ParameterMissing, with: :handle_bad_request
+  rescue_from ActionController::UnpermittedParameters, with: :handle_bad_request
+  rescue_from AppAuthenticationError, with: :handle_unauthorized
+  rescue_from JWT::DecodeError, with: :handle_unauthorized
+  rescue_from AppPermissionDenied, with: :handle_forbidden
+  rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
+  rescue_from ActiveRecord::RecordNotUnique, with: :handle_conflict
+  rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
+
+  private
+
+  def handle_internal_error(error)
+    Rails.logger.error("#{error.class}: #{error.message}\n#{error.backtrace&amp;.first(10)&amp;.join("\n")}")
+    render json: { success: false, error: "Internal server error" }, status: :internal_server_error
+  end
+
+  def handle_bad_request(error)    = render json: { success: false, error: error.message }, status: :bad_request
+  def handle_unauthorized(_error)  = render json: { success: false, error: "Unauthorized" }, status: :unauthorized
+  def handle_forbidden(_error)     = render json: { success: false, error: "Forbidden" }, status: :forbidden
+  def handle_not_found(_error)     = render json: { success: false, error: "Record not found" }, status: :not_found
+  def handle_conflict(_error)      = render json: { success: false, error: "Record already exists" }, status: :conflict
+
+  def handle_record_invalid(error)
+    render json: {
+      success: false,
+      error: "Validation failed",
+      details: error.record.errors.messages
+    }, status: :unprocessable_content
+  end
+end</pre></div>
+
+<h2 class="h-danger">อย่าให้ข้อมูลภายในรั่วไหล</h2>
+<p>สังเกตสิ่งที่ <code>handle_internal_error</code>, <code>handle_not_found</code> และ <code>handle_conflict</code> ด้านบน<em>ไม่</em>ส่งกลับไป: พวกมันไม่ได้ส่ง <code>error.message</code> ตรงๆ ออกไปให้ client</p>
+
+<div class="warn">ข้อความ exception ดิบๆ อาจเปิดเผยชื่อตาราง, SQL query, ชื่อคอลัมน์, path ของไฟล์ หรือ secret token ให้ log error และ backtrace เต็มๆ ไว้ฝั่ง server (<code>Rails.logger.error</code> หรือระบบ error tracker ของคุณ) แล้วส่งข้อความสั้นๆ ทั่วไปกลับไปหาผู้เรียก ดู <a href="19-misconfiguration-and-errors.html">Misconfiguration และ error รั่วไหล</a> ว่าทำไมผู้โจมตีถึงชอบ 500 ที่บอกรายละเอียดเยอะๆ</div>
+
+<h2 class="h-try">ฝึกจับคู่: exception กับ status code</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+  {"id":"400","label":"400 Bad Request"},
+  {"id":"401","label":"401 Unauthorized"},
+  {"id":"404","label":"404 Not Found"},
+  {"id":"409","label":"409 Conflict"},
+  {"id":"422","label":"422 Unprocessable"}
+],"items":[
+  {"t":"ActiveRecord::RecordNotFound","a":"404","why":"ไม่พบ ID ที่ร้องขอ (หรือผู้เรียกไม่มีสิทธิ์มองเห็น)"},
+  {"t":"ActiveRecord::RecordInvalid","a":"422","why":"JSON ถูกต้อง แต่ไม่ผ่าน model validation"},
+  {"t":"ActionController::ParameterMissing","a":"400","why":"ขาด key ระดับบนสุดที่จำเป็นใน request"},
+  {"t":"ActiveRecord::RecordNotUnique","a":"409","why":"unique constraint ของฐานข้อมูลปฏิเสธ record ที่ซ้ำ"},
+  {"t":"JWT::ExpiredSignature","a":"401","why":"token ยืนยันตัวตนหมดอายุแล้ว client ต้องยืนยันตัวตนใหม่"}
+]}</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>HTTP status ใดที่ตรงกับ <code>ActiveRecord::RecordNotUnique</code> มากที่สุด?</p><div class="opts"><button type="button"><code>401 Unauthorized</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>409 Conflict</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain"><code>409 Conflict</code> บอกว่า request ขัดแย้งกับสถานะที่มีอยู่แล้ว — เช่น การ insert อีเมลซ้ำลงใน unique index</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไม <code>handle_internal_error</code> ควรคืน <code>"Internal server error"</code> แทนที่จะคืน <code>error.message</code>?</p><div class="opts"><button type="button">ข้อความดิบอาจทำ SQL, ชื่อ schema หรือ path ภายในรั่วไหลไปถึงผู้โจมตี</button><button type="button">JSON ไม่สามารถ encode <code>error.message</code> ได้</button><button type="button"><code>StandardError</code> ไม่มี method <code>message</code></button></div><p class="explain">เก็บข้อความจริงและ backtrace ไว้ใน log ภายในเพื่อใช้ debug และส่งข้อความทั่วไปออกไปภายนอก</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r101-rails-errors"> ทำเครื่องหมายว่าอ่านบท r101 แล้ว</label><div class="pager"><a href="r100-rescue-from.html">◀ r100 การดักจับ error ใน controller</a><a href="r102-auth-options.html">r102 เลือกแนวทางการทำ Authentication ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

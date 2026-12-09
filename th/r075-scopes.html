@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scope · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อต้องเขียนเงื่อนไข where ซ้ำๆ หลายที่ทั้งใน controller และ job ให้ย้ายมาไว้ใน model เป็น scope แบบมีชื่อ ช่วยให้ query ไม่ซ้ำซ้อน อ่านง่าย และต่อ chain…">
+<meta name="keywords" content="scope, lambda, chain, default_scope, class, method, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r075-scopes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r075-scopes.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r075-scopes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r075-scopes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Scope · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อต้องเขียนเงื่อนไข where ซ้ำๆ หลายที่ทั้งใน controller และ job ให้ย้ายมาไว้ใน model เป็น scope แบบมีชื่อ ช่วยให้ query ไม่ซ้ำซ้อน อ่านง่าย และต่อ chain…">
+<meta property="og:url" content="https://www.sakko.dev/th/r075-scopes.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scope · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scope · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อต้องเขียนเงื่อนไข where ซ้ำๆ หลายที่ทั้งใน controller และ job ให้ย้ายมาไว้ใน model เป็น scope แบบมีชื่อ ช่วยให้ query ไม่ซ้ำซ้อน อ่านง่าย และต่อ chain…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Scope","name":"Scope · Rails Guide | SaKKo","description":"เมื่อต้องเขียนเงื่อนไข where ซ้ำๆ หลายที่ทั้งใน controller และ job ให้ย้ายมาไว้ใน model เป็น scope แบบมีชื่อ ช่วยให้ query ไม่ซ้ำซ้อน อ่านง่าย และต่อ chain…","url":"https://www.sakko.dev/th/r075-scopes.html","mainEntityOfPage":"https://www.sakko.dev/th/r075-scopes.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Scope","item":"https://www.sakko.dev/th/r075-scopes.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r075-scopes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r075-scopes/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r075-scopes.html" data-setlang="en">EN</a><a href="r075-scopes.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" aria-current="page" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r075-scopes</b></p>
+<h1>Scope</h1>
+<p class="lede">เมื่อต้องเขียนเงื่อนไข <code>where</code> ซ้ำๆ หลายที่ทั้งใน controller และ job ให้ย้ายมาไว้ใน model เป็น <b>scope</b> แบบมีชื่อ ช่วยให้ query ไม่ซ้ำซ้อน อ่านง่าย และต่อ chain ได้</p>
+<div class="tldr">นิยาม query ที่ใช้ซ้ำได้ด้วย <code>scope :name, -&gt; { ... }</code> ส่ง argument ได้เมื่อจำเป็น และเลี่ยง <code>default_scope</code> เว้นแต่มีเหตุผลระดับทั้งแอปที่ตั้งใจจริง เช่น soft delete</div>
+
+<h2 class="h-how">การนิยามและต่อ chain ของ scope</h2>
+<p>scope คือ query แบบมีชื่อที่นิยามบน model ด้วย lambda (<code>-&gt; { ... }</code>) เนื่องจากมันคืนค่าเป็น <code>ActiveRecord::Relation</code> จึงสามารถต่อ chain scope เข้าด้วยกันได้เหมือน <code>where</code></p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  scope :approved,     -&gt; { where(status: "approved") }
+  scope :not_approved, -&gt; { where(status: %w[draft reviewing disapproved]) }
+  scope :recent,       -&gt; { where(created_at: 30.days.ago..) }
+
+  <span class="c"># Scopes can take arguments</span>
+  scope :approved_before, -&gt;(time = Time.current) {
+    approved.where(approved_at: ...time)
+  }
+end
+
+<span class="c"># Calling and chaining scopes</span>
+Book.approved
+Book.approved.recent.order(created_at: :desc)
+Book.approved_before(1.week.ago)</pre></div>
+
+<p>จำเป็นต้องใช้ lambda <code>-&gt; { ... }</code> เพื่อให้โค้ดข้างในถูกประเมิน<em>ทุกครั้งที่เรียก scope</em> ไม่ใช่แค่ครั้งเดียวตอน Rails โหลด class เรื่องนี้สำคัญมากสำหรับค่าที่เปลี่ยนตามเวลาอย่าง <code>30.days.ago</code> หรือ <code>Time.current</code></p>
+
+<h2 class="h-how">Scope กับ class method</h2>
+<p>scope จริงๆ แล้วคือรูปแบบย่อของ class method และสำหรับ query หลายบรรทัด การเขียนเป็น class method มักอ่านง่ายกว่า:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  def self.approved_before(time = Time.current)
+    approved.where(approved_at: ...time)
+  end
+
+  def self.for_senior_readers
+    user_ids = User.where(date_of_birth: ...80.years.ago).select(:id)
+    joins(:user_books).where(user_books: { user_id: user_ids }).distinct
+  end
+end</pre></div>
+
+<p>มีข้อแตกต่างเล็กๆ หนึ่งอย่างคือ <code>scope</code> จะคืนค่าเป็น <code>ActiveRecord::Relation</code> <b>เสมอ</b>—ถ้า lambda คืนค่า <code>nil</code> หรือ <code>false</code> ตัว Rails จะคืน <code>all</code> แทน ทำให้ต่อ chain แล้วไม่พัง ส่วน class method ที่คืน <code>nil</code> จะเกิด <code>NoMethodError</code> เมื่อเอาไปต่อ chain:</p>
+
+<div class="code" data-label="ruby · safe chaining"><pre><span class="c"># Scope: returns Book.all if status is blank -> safe to chain</span>
+scope :by_status, -&gt;(status) { where(status: status) if status.present? }
+
+<span class="c"># Class method: must return `all` explicitly if you want it chainable</span>
+def self.by_status(status)
+  status.present? ? where(status: status) : all
+end</pre></div>
+
+<div class="rs">ใช้ <code>scope</code> สำหรับตัวกรองสั้นๆ ที่ทำหน้าที่อย่างเดียว ใช้ class method (<code>def self.foo</code>) เมื่อ query มีหลายขั้นตอนหรือหลายเงื่อนไข และดูแลให้คืนค่าเป็น relation ของ model นั้นเสมอ</div>
+
+<h2 class="h-danger">อันตรายของ default_scope</h2>
+<p><code>default_scope</code> จะใส่เงื่อนไขให้<em>ทุก</em> query บน model นั้น—รวมถึง association, join และแม้แต่ <code>Model.new</code> (ซึ่งจะเติมค่า attribute จาก <code>where</code> ให้อัตโนมัติ) มันขึ้นชื่อเรื่องการสร้างบั๊กที่หายาก:</p>
+<ul>
+  <li>การใส่ <code>order</code> ใน <code>default_scope</code> ทำให้ query ที่มี <code>GROUP BY</code> พัง และทำให้ <code>last</code> หรือการเรียงลำดับเองได้ผลแปลกๆ</li>
+  <li>ถ้าลืมว่ามีอยู่ จะงงว่าทำไมข้อมูล "หายไป" จนกว่าจะนึกออกว่าต้องเรียก <code>unscoped</code></li>
+  <li>การเรียก <code>unscoped</code> จะล้าง<em>ทุก</em> scope ทิ้ง—รวมถึงเงื่อนไขของ association ด้วย—จึงควรใช้ <code>unscope(where: :column)</code> แทน</li>
+</ul>
+
+<h2 class="h-style">Scope กับ soft delete ในระบบจริง</h2>
+<p>จุดเดียวที่ codebase ของเราตั้งใจใช้ <code>default_scope</code> คือ soft delete โดยห่อไว้ใน concern กลางตัวเดียว (<code>SoftDeletable</code>) แล้ว include ใน <a href="r081-application-record.html">ApplicationRecord</a> เพื่อให้ทุก model ทำงานเหมือนกันหมด:</p>
+
+<div class="code" data-label="ruby · app/models/concerns/soft_deletable.rb (outline)"><pre>module SoftDeletable
+  extend ActiveSupport::Concern
+
+  included do
+    scope :not_deleted,  -&gt; { where(deleted_at: nil) }
+    scope :deleted,      -&gt; { where.not(deleted_at: nil) }
+    scope :with_deleted, -&gt; { unscope(where: :deleted_at) }
+
+    default_scope { not_deleted }                 <span class="c"># every query hides deleted rows</span>
+    define_model_callbacks :soft_delete, :restore <span class="c"># custom callbacks</span>
+  end
+
+  def soft_delete!                                <span class="c"># sets deleted_at, cascades</span>
+  def restore                                     <span class="c"># clears it, re-checks uniqueness</span>
+  def destroy                                     <span class="c"># raises: use soft_delete! or hard_destroy!</span>
+  def hard_destroy!                               <span class="c"># the only real DELETE</span>
+end</pre></div>
+
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"p": "myapp(dev)>", "c": "role.soft_delete!", "o": "  Role Update All (0.6ms)  UPDATE \"roles\" SET \"deleted_at\" = $1, \"updated_at\" = $2 WHERE \"roles\".\"id\" = $3\n=> true"}, {"p": "myapp(dev)>", "c": "Role.find(role.id)", "o": "ActiveRecord::RecordNotFound: Couldn't find Role with 'id'=\"0193...\"", "n": "ถูกซ่อนไว้ด้วย default scope ทำให้ controller คืน 404 สำหรับ record ที่ถูกลบโดยไม่ต้องเขียนโค้ดเพิ่ม"}, {"p": "myapp(dev)>", "c": "Role.with_deleted.find(role.id).restore", "o": "=> true"}, {"p": "myapp(dev)>", "c": "role.destroy", "o": "AppSoftDeleteError: Direct call to #destroy is blocked on Role. Use #soft_delete! or #hard_destroy! instead."}]</script></div>
+
+<p>ทุก model ที่ include <code>SoftDeletable</code> ต้องเขียน <code>cascade_soft_delete</code> และ <code>cascade_restore</code> เพื่อบังคับให้ตัดสินใจทีละ model ว่าจะจัดการข้อมูลลูกอย่างไร เช่น <code>User</code> จะ soft-delete <code>user_roles</code> ของตัวเอง ส่วน <code>Department</code> ไม่มีอะไรต้อง cascade ก็ระบุไว้ชัดเจนว่า <code>nil # nothing to cascade</code> และควรใช้คอลัมน์ unique ที่มี soft delete คู่กับ <a href="r048-soft-delete-indexes.html">partial unique index</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไม <code>Role.find(id)</code> ถึง raise <code>RecordNotFound</code> สำหรับ role ที่ถูก soft-delete ไปแล้ว?</p>
+  <div class="opts">
+    <button type="button">soft delete ลบแถวออกจากฐานข้อมูลจริงๆ</button>
+    <button type="button"><code>default_scope</code> เพิ่มเงื่อนไข <code>deleted_at IS NULL</code> เข้าไป</button>
+    <button type="button">ID เปลี่ยนไปเมื่อถูก soft-delete</button>
+    <button type="button"><code>find</code> ไม่สนใจ scope</button>
+  </div>
+  <p class="explain"><code>default_scope { not_deleted }</code> จะซ่อนแถวที่มีค่า <code>deleted_at</code> อยู่ ใช้ <code>Role.with_deleted</code> เมื่อจำเป็นต้องดึงแถวที่ถูกลบ (เช่น เพื่อ restore)</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>จะเกิดอะไรขึ้นถ้า lambda ของ <code>scope</code> คืนค่า <code>nil</code> (เช่น <code>where(status: s) if s.present?</code> เมื่อ <code>s</code> เป็นค่าว่าง)?</p>
+  <div class="opts">
+    <button type="button">ActiveRecord คืนค่า <code>all</code> ทำให้ต่อ chain ต่อได้อย่างปลอดภัย</button>
+    <button type="button">ActiveRecord raise <code>NoMethodError</code> ใน method ถัดไปที่ต่อ chain</button>
+    <button type="button">ActiveRecord คืนค่า array ว่าง <code>[]</code></button>
+  </div>
+  <p class="explain">scope คืนค่าเป็น <code>ActiveRecord::Relation</code> เสมอ หาก lambda คืน <code>nil</code> หรือ <code>false</code> ตัว Rails จะ fallback ไปใช้ <code>all</code></p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไม <code>unscope(where: :deleted_at)</code> ถึงปลอดภัยกว่า <code>unscoped</code>?</p>
+  <div class="opts">
+    <button type="button"><code>unscoped</code> ถูก deprecate ใน Rails 8</button>
+    <button type="button"><code>unscope</code> ทำงานเร็วกว่าใน PostgreSQL</button>
+    <button type="button"><code>unscope</code> ถอดออกเฉพาะเงื่อนไข <code>deleted_at</code> ส่วน <code>unscoped</code> ล้างทุกเงื่อนไขรวมถึง scope ของ association</button>
+  </div>
+  <p class="explain">การเรียก <code>user.roles.unscoped</code> จะล้างเงื่อนไข <code>user_id</code> ทิ้งไปด้วย แล้วดึง role ทั้งหมดในฐานข้อมูลกลับมา</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r075-scopes"> ทำเครื่องหมายว่าอ่านบท r075 แล้ว</label><div class="pager"><a href="r074-date-queries.html">◀ r074 การ query ตามวันที่และช่วงเวลา</a><a href="r076-ordering.html">r076 การเรียงลำดับและจำกัดจำนวน ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

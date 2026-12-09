@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การติดตั้ง Redis · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ API endpoint ทำงานช้า สิ่งแรกที่เรามักนึกถึงคือการทำ cache ซึ่ง Redis คือ in-memory cache server ที่นิยมใช้กันมากที่สุด — เร็ว ใช้งานง่าย…">
+<meta name="keywords" content="redis, install, redis-cli, brew, apt, server, port, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r117-redis-install.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r117-redis-install.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r117-redis-install.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r117-redis-install.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การติดตั้ง Redis · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ API endpoint ทำงานช้า สิ่งแรกที่เรามักนึกถึงคือการทำ cache ซึ่ง Redis คือ in-memory cache server ที่นิยมใช้กันมากที่สุด — เร็ว ใช้งานง่าย…">
+<meta property="og:url" content="https://www.sakko.dev/th/r117-redis-install.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การติดตั้ง Redis · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การติดตั้ง Redis · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ API endpoint ทำงานช้า สิ่งแรกที่เรามักนึกถึงคือการทำ cache ซึ่ง Redis คือ in-memory cache server ที่นิยมใช้กันมากที่สุด — เร็ว ใช้งานง่าย…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การติดตั้ง Redis","name":"การติดตั้ง Redis · Rails Guide | SaKKo","description":"เมื่อ API endpoint ทำงานช้า สิ่งแรกที่เรามักนึกถึงคือการทำ cache ซึ่ง Redis คือ in-memory cache server ที่นิยมใช้กันมากที่สุด — เร็ว ใช้งานง่าย…","url":"https://www.sakko.dev/th/r117-redis-install.html","mainEntityOfPage":"https://www.sakko.dev/th/r117-redis-install.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การติดตั้ง Redis","item":"https://www.sakko.dev/th/r117-redis-install.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r117-redis-install">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r117-redis-install/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r117-redis-install.html" data-setlang="en">EN</a><a href="r117-redis-install.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 15 · Caching:</span>
+<a href="r117-redis-install.html" aria-current="page" title="การติดตั้ง Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="การตั้งค่า Rails Cache Store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="การทำ Cache แบบง่ายด้วย Key">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="การ Cache Model และ Query">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP Caching: ETag และ Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r117-redis-install</b></p>
+<h1>การติดตั้ง Redis</h1>
+<p class="lede">เมื่อ API endpoint ทำงานช้า สิ่งแรกที่เรามักนึกถึงคือการทำ cache ซึ่ง Redis คือ in-memory cache server ที่นิยมใช้กันมากที่สุด — เร็ว ใช้งานง่าย และมีให้ใช้บนทุก cloud — แม้ว่าใน Rails 8 จะมีตัวเลือกแบบใช้ฐานข้อมูลมาให้ด้วยในกรณีที่คุณไม่อยากดูแล service เพิ่มอีกตัว</p>
+<div class="tldr">Redis คือ in-memory key-value store ที่รันบนพอร์ต <code>6379</code> ติดตั้งได้ด้วย Homebrew, <code>apt</code> หรือ Docker แล้วทดสอบด้วย <code>redis-cli ping</code> และจำไว้เสมอว่า: cache ไม่ใช่ฐานข้อมูล และใน Rails 8 คุณสามารถใช้ <b>Solid Cache</b> แทนได้หากไม่จำเป็นต้องใช้ Redis</div>
+
+<h2 class="h-how">ทำไมต้องทำ cache — และทำไมต้องระวัง</h2>
+<p><b>cache</b> ใช้เก็บผลลัพธ์ของงานที่ใช้ทรัพยากรเยอะ (เช่น SQL query ที่ช้า, การเรียก service อื่น, หรือ JSON payload ขนาดใหญ่) เพื่อให้ request ถัดไปหยิบไปใช้ซ้ำได้ทันทีโดยไม่ต้องคำนวณใหม่</p>
+<ul>
+  <li><b>ข้ามงานที่ทำซ้ำๆ:</b> ข้อมูลที่ไม่ค่อยเปลี่ยนแปลงไม่จำเป็นต้องไปดึงจาก PostgreSQL หรือ microservice ใหม่ทุกครั้งที่มี request</li>
+  <li><b>รองรับ traffic สูง:</b> endpoint ที่มี client ยิงเข้ามาพร้อมกันเป็นพันๆ รายจะยังคงตอบกลับได้เร็วเมื่อคำตอบถูกเตรียมไว้ใน RAM แล้ว</li>
+</ul>
+<div class="warn">cache ไม่ใช่ฐานข้อมูล แอปของคุณต้องยังทำงานได้ตามปกติแม้ cache จะว่างเปล่า (ถึงแม้จะช้าลงก็ตาม) และทุกครั้งที่คุณ cache อะไรสักอย่าง คุณต้องรู้ว่า <b>จะลบหรืออัปเดตมันเมื่อไหร่</b> — ไม่อย่างนั้น API ของคุณจะส่งข้อมูลเก่าที่ผิดพลาดออกไปเรื่อยๆ</div>
+<p>มีคำกล่าวโด่งดังของ Phil Karlton ที่นักพัฒนา backend ทุกคนต้องเคยเจอกับตัว: <i>"ในวิทยาการคอมพิวเตอร์มีเรื่องยากอยู่แค่สองอย่าง: การล้าง cache (cache invalidation) และการตั้งชื่อ"</i> บทเรียนอีกสี่บทถัดไปจะพาไปดูว่า Rails ช่วยให้จัดการทั้งสองเรื่องนี้ได้ง่ายขึ้นมากอย่างไร</p>
+
+<h2 class="h-how">การติดตั้ง Redis</h2>
+<p><b>Redis</b> (Remote Dictionary Server) เก็บ key และ value ไว้ใน RAM ทำให้การอ่านและเขียนใช้เวลาน้อยกว่าหนึ่งมิลลิวินาที โดยค่าเริ่มต้นจะเปิดรับการเชื่อมต่อที่พอร์ต <code>6379</code> เลือกวิธีติดตั้งให้ตรงกับเครื่องของคุณได้เลย:</p>
+
+<div class="code" data-label="bash · macOS (Homebrew)"><pre>brew install redis
+brew services start redis</pre></div>
+
+<div class="code" data-label="bash · Ubuntu / WSL"><pre>sudo apt update
+sudo apt install redis-server
+sudo systemctl enable --now redis-server</pre></div>
+
+<div class="code" data-label="bash · Docker (any OS)"><pre>docker run -d --name redis -p 6379:6379 redis:7-alpine</pre></div>
+
+<div class="note">บน Mac ชิป Apple Silicon ตัว Homebrew จะวางไฟล์ config ไว้ที่ <code>/opt/homebrew/etc/redis.conf</code> (ในหนังสือระบุ <code>/usr/local/etc/redis.conf</code> ซึ่งเป็น path ของ Mac ชิป Intel) ส่วนบน Ubuntu ไฟล์ config จะอยู่ที่ <code>/etc/redis/redis.conf</code></div>
+
+<p>ถ้าอยากรัน Redis แบบ foreground เพื่อทดสอบเร็วๆ บนเครื่องแทนที่จะรันเป็น background service ให้รันคำสั่ง <code>redis-server</code> ใน terminal โดยตรง แล้วกด <code>Ctrl-C</code> เมื่อต้องการหยุด</p>
+
+<h2 class="h-how">คุยกับ Redis ด้วย redis-cli</h2>
+<p>Redis มาพร้อม command-line client ชื่อ <code>redis-cli</code> ใช้สำหรับเช็กว่า server ทำงานอยู่หรือไม่ และใช้ดู key ต่างๆ เวลา debug</p>
+
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+  {"c": "redis-cli ping", "o": "PONG", "n": "ถ้าได้ <code>PONG</code> กลับมา แปลว่า Redis กำลังรันอยู่ที่ <code>127.0.0.1:6379</code>"},
+  {"c": "redis-cli", "o": "", "n": "เปิดโหมด interactive session"},
+  {"p": "127.0.0.1:6379>", "c": "SET greeting \"hello, world\"", "o": "OK"},
+  {"p": "127.0.0.1:6379>", "c": "GET greeting", "o": "\"hello, world\""},
+  {"p": "127.0.0.1:6379>", "c": "SET otp:42 \"839201\" EX 60", "o": "OK", "n": "<code>EX 60</code> คือการตั้งค่า Time-To-Live (TTL) ไว้ 60 วินาที หลังจากนั้น Redis จะลบ key นี้ให้อัตโนมัติ"},
+  {"p": "127.0.0.1:6379>", "c": "TTL otp:42", "o": "(integer) 54", "n": "เวลาที่เหลือเป็นวินาที ค่า <code>-1</code> แปลว่าไม่มีวันหมดอายุ ส่วน <code>-2</code> แปลว่าไม่มี key นี้อยู่"},
+  {"p": "127.0.0.1:6379>", "c": "DEL greeting", "o": "(integer) 1"},
+  {"p": "127.0.0.1:6379>", "c": "exit", "o": ""}
+]</script></div>
+
+<h2 class="h-style">เมื่อไหร่ที่คุณไม่จำเป็นต้องใช้ Redis เลย</h2>
+<p>ตลอดหลายปีที่ผ่านมา แอป Rails บน production แทบทุกตัวต้องรัน Redis แยกอีกเครื่องเพื่อทำ cache โดยเฉพาะ แต่ <b>Rails 8 ได้เปลี่ยนเรื่องนี้</b> ด้วยการใส่ <b>Solid Cache</b> มาเป็น cache store ค่าเริ่มต้นสำหรับ production</p>
+<p>Solid Cache เก็บข้อมูล cache ลงในฐานข้อมูล SQL ที่คุณมีอยู่แล้ว (PostgreSQL, MySQL หรือ SQLite) บน SSD ความเร็วสูงแทนที่จะเก็บใน RAM เนื่องจาก SSD ราคาถูกกว่า RAM มาก คุณจึงเก็บ cache ได้ขนาดใหญ่ขึ้นเยอะโดยไม่ต้องเสียเงินหรือดูแล server เพิ่มอีกตัว</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>ใช้ Solid Cache (ค่าเริ่มต้นของ Rails 8)</th><th>ใช้ Redis</th></tr></thead>
+  <tbody>
+    <tr><td>API caching ทั่วไป, model JSON, ผลลัพธ์จาก query</td><td>ตัวนับ (counter) ที่ต้องเร็วระดับ sub-millisecond, rate limiter, leaderboard</td></tr>
+    <tr><td>อยากให้ระบบบน production มีชิ้นส่วนที่ต้องดูแลน้อยลง</td><td>คุณรัน Redis อยู่แล้วเพื่อใช้กับ Sidekiq หรือ Action Cable pub/sub</td></tr>
+    <tr><td>cache ขนาดใหญ่ที่เก็บใน RAM ไม่คุ้มหรือเก็บไม่พอ</td><td>key ขนาดเล็กที่ถูกอ่านถี่มากๆ เป็นพันครั้งต่อวินาที</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs">สำหรับแอป Rails 8 ที่สร้างใหม่ ให้เริ่มจาก Solid Cache ก่อนได้เลย เว้นแต่คุณจำเป็นต้องใช้ Redis กับอย่างอื่นอยู่แล้ว ทั้งสองตัวใช้ <code>Rails.cache</code> API แบบเดียวกันเป๊ะตามที่คุณจะได้เรียนใน <a href="r118-configure-cache.html">r118</a> และ <a href="r119-simple-cache-key.html">r119</a> ดังนั้นจะสลับไปมาทีหลังก็แค่แก้ config บรรทัดเดียว</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คำสั่ง <code>redis-cli ping</code> จะคืนค่าอะไรกลับมาเมื่อ Redis ทำงานปกติ?</p><div class="opts"><button type="button"><code>OK</code></button><button type="button"><code>6379</code></button><button type="button"><code>PONG</code></button><button type="button"><code>true</code></button></div><p class="explain"><code>PING</code> คือคำสั่งเช็กสุขภาพ (health check) ที่มีมาในตัวของ Redis และจะตอบกลับว่า <code>PONG</code></p></div>
+
+<div class="quiz" data-a="0"><p>คุณรัน <code>TTL mykey</code> ใน <code>redis-cli</code> แล้วได้ค่า <code>-1</code> กลับมา หมายความว่าอย่างไร?</p><div class="opts"><button type="button">มี key นี้อยู่และไม่ได้ตั้งเวลาหมดอายุไว้</button><button type="button">key นี้หมดอายุไปแล้ว</button><button type="button">Redis หน่วยความจำเต็ม</button></div><p class="explain"><code>-1</code> หมายถึงมี key นี้อยู่แต่ไม่ได้ตั้ง TTL ส่วน <code>-2</code> หมายถึงไม่มี key นี้อยู่ (หรือหมดอายุไปแล้ว)</p></div>
+
+<div class="quiz" data-a="1"><p>ทำไม Rails 8 ถึงเลือกใช้ Solid Cache เป็นค่าเริ่มต้นแทนที่จะบังคับให้ใช้ Redis?</p><div class="opts"><button type="button">Redis ใช้งานกับ Ruby 4 ไม่ได้แล้ว</button><button type="button">Solid Cache เก็บข้อมูล cache ในฐานข้อมูล SQL บน SSD ทำให้ไม่ต้องดูแล server เพิ่มอีกตัว</button><button type="button">Solid Cache เก็บข้อมูลแบบถาวรเหมือนฐานข้อมูลหลัก</button></div><p class="explain">Solid Cache ใช้ฐานข้อมูล SQL บน SSD ของคุณ ทำให้แอปส่วนใหญ่ไม่ต้องดูแล Redis แยกต่างหาก โดยที่ยังคงพฤติกรรมเป็น cache ปกติที่ลบข้อมูลเก่าออกได้เมื่อเต็ม</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r117-redis-install"> ทำเครื่องหมายว่าอ่านบท r117 แล้ว</label><div class="pager"><a href="r116-mailer-previews-tests.html">◀ r116 Preview และทดสอบ Mailer</a><a href="r118-configure-cache.html">r118 การตั้งค่า Rails Cache Store ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

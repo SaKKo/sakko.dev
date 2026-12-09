@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruby ยุคใหม่ที่จะเจอใน Rails 8 · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="บทเรียน Ruby ส่วนใหญ่ยังสอน syntax แบบ Ruby 2.x อยู่ แต่ใน codebase ของ Rails 8 และ Ruby 4.0 มีการใช้ shorthand แบบใหม่กันเต็มไปหมด…">
+<meta name="keywords" content="ruby, 3, ruby, 4, pattern, matching, data, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r031-modern-ruby.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r031-modern-ruby.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r031-modern-ruby.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r031-modern-ruby.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Ruby ยุคใหม่ที่จะเจอใน Rails 8 · Rails Guide | SaKKo">
+<meta property="og:description" content="บทเรียน Ruby ส่วนใหญ่ยังสอน syntax แบบ Ruby 2.x อยู่ แต่ใน codebase ของ Rails 8 และ Ruby 4.0 มีการใช้ shorthand แบบใหม่กันเต็มไปหมด…">
+<meta property="og:url" content="https://www.sakko.dev/th/r031-modern-ruby.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ruby ยุคใหม่ที่จะเจอใน Rails 8 · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ruby ยุคใหม่ที่จะเจอใน Rails 8 · Rails Guide | SaKKo">
+<meta name="twitter:description" content="บทเรียน Ruby ส่วนใหญ่ยังสอน syntax แบบ Ruby 2.x อยู่ แต่ใน codebase ของ Rails 8 และ Ruby 4.0 มีการใช้ shorthand แบบใหม่กันเต็มไปหมด…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Ruby ยุคใหม่ที่จะเจอใน Rails 8","name":"Ruby ยุคใหม่ที่จะเจอใน Rails 8 · Rails Guide | SaKKo","description":"บทเรียน Ruby ส่วนใหญ่ยังสอน syntax แบบ Ruby 2.x อยู่ แต่ใน codebase ของ Rails 8 และ Ruby 4.0 มีการใช้ shorthand แบบใหม่กันเต็มไปหมด…","url":"https://www.sakko.dev/th/r031-modern-ruby.html","mainEntityOfPage":"https://www.sakko.dev/th/r031-modern-ruby.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Ruby ยุคใหม่ที่จะเจอใน Rails 8","item":"https://www.sakko.dev/th/r031-modern-ruby.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r031-modern-ruby">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r031-modern-ruby/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r031-modern-ruby.html" data-setlang="en">EN</a><a href="r031-modern-ruby.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" aria-current="page" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r031-modern-ruby</b></p>
+<h1>Ruby ยุคใหม่ที่จะเจอใน Rails 8</h1>
+<p class="lede">บทเรียน Ruby ส่วนใหญ่ยังสอน syntax แบบ Ruby 2.x อยู่ แต่ใน codebase ของ Rails 8 และ Ruby 4.0 มีการใช้ shorthand แบบใหม่กันเต็มไปหมด บทนี้จะพาไปรู้จักฟีเจอร์ของ Ruby ยุคใหม่ที่คุณจะได้อ่านและเขียนจริงใน Rails 8 API</p>
+
+<div class="tldr">ฟีเจอร์ Ruby ยุคใหม่ 6 อย่างที่จะเจอบ่อยมากใน Rails 8 คือ: hash shorthand <code>{ id:, email: }</code>, พารามิเตอร์ <code>it</code> ใน block, endless methods, value object แบบแก้ไขไม่ได้ด้วย <code>Data.define</code>, pattern matching และ <code>Set</code> ที่กลายเป็น core class แล้ว</div>
+
+<h2 class="h-how">Syntax แบบสั้นที่ใช้ทุกวัน</h2>
+
+<h3>Hash value omission (Ruby 3.1+)</h3>
+<p>เมื่อชื่อ key ใน hash ตรงกับชื่อตัวแปรหรือ method เป๊ะๆ เราสามารถละ value ทิ้งได้เลย ใน Rails พวก JSON serializer และ keyword argument ใช้ท่านี้บ่อยมาก:</p>
+
+<div class="code" data-label="ruby · app/models/user.rb"><pre>def as_public_json
+  <span class="c"># Instead of { id: id, email: email, role: role }</span>
+  { id:, email:, role: }
+end
+
+<span class="c"># Also works for keyword arguments:</span>
+render json: { user: }, status: :ok</pre></div>
+
+<h3>พารามิเตอร์ <code>it</code> ใน block (Ruby 3.4+)</h3>
+<p>สำหรับ <a href="r026-blocks.html">block</a> สั้นๆ ที่รับอาร์กิวเมนต์แค่ตัวเดียว เราเขียน <code>it</code> ได้เลยโดยไม่ต้องตั้งชื่อพารามิเตอร์อย่าง <code>|u|</code> หรือใช้ตัวเลขอย่าง <code>_1</code>:</p>
+
+<div class="code" data-label="ruby"><pre>emails = users.map { it.email.downcase }
+active = users.select { it.active? }</pre></div>
+
+<div class="note"><code>it</code> ใช้ได้เฉพาะ block ที่รับอาร์กิวเมนต์ตัวเดียวเท่านั้น ห้ามใช้ <code>it</code> ปนกับ <code>_1</code> ใน block เดียวกัน และถ้าเราประกาศพารามิเตอร์เองอย่าง <code>|user|</code> ตัวที่ประกาศเองจะถูกใช้แทน</div>
+
+<h3>Endless method definitions (Ruby 3.0+)</h3>
+<p>เมื่อเนื้อหาของ method มีแค่ expression เดียว เราสามารถตัด <code>end</code> ทิ้งแล้วใช้ <code>=</code> แทนได้:</p>
+
+<div class="code" data-label="ruby · app/models/user.rb"><pre>def admin? = role == "admin"
+def full_name = "#{first_name} #{last_name}"</pre></div>
+
+<div class="rs">ใช้ endless <code>def</code> กับ method อ่านค่าหรือ predicate สั้นๆ บรรทัดเดียวก็พอ ถ้า method เริ่มต้องมีสองบรรทัดหรือมี <code>if</code> block ให้กลับไปใช้ <code>def ... end</code> แบบปกติ</div>
+
+<h2 class="h-how">Value objects, pattern matching และ Set</h2>
+
+<h3><code>Data.define</code> สำหรับ immutable value objects (Ruby 3.2+)</h3>
+<p>เวลาที่ service object หรือ helper ต้องคืนค่าเป็นกลุ่มของข้อมูลที่มีชื่อกำกับ <code>Data.define</code> จะช่วยสร้างคลาสน้ำหนักเบาที่<b>แก้ไขค่าไม่ได้ (immutable)</b> ต่างจาก <code>Struct</code> ตรงที่ไม่มี setter, จะ raise <code>ArgumentError</code> ทันทีถ้าลืมส่งฟิลด์ และรับได้ทั้ง positional หรือ keyword argument:</p>
+
+<div class="code" data-label="ruby · app/services/charge_result.rb"><pre>ChargeResult = Data.define(:ok, :receipt_id, :error) do
+  def failed? = !ok
+end
+
+res = ChargeResult.new(ok: true, receipt_id: "rcpt_42", error: nil)
+res.receipt_id   <span class="c"># =&gt; "rcpt_42"</span>
+res.ok = false   <span class="c"># NoMethodError (immutable)</span></pre></div>
+
+<h3>Pattern matching (Ruby 3.0+ / 3.1+)</h3>
+<p>Pattern matching ช่วยให้เราเช็ค<b>โครงสร้าง (shape)</b> ของ hash, array หรือ <code>Data</code> object พร้อมดึงค่าฟิลด์ออกมาในขั้นตอนเดียว เรามักจะเจอบ่อยเวลา parse webhook payload หรือ response จาก external API:</p>
+
+<div class="code" data-label="ruby"><pre><span class="c"># Multi-branch matching with case / in (stable since Ruby 3.0)</span>
+case webhook_payload
+in { event: "invoice.paid", data: { order_id:, amount: } }
+  mark_paid(order_id, amount)
+in { event: "invoice.failed", data: { order_id: } }
+  mark_failed(order_id)
+else
+  Rails.logger.warn("Unhandled webhook")
+end
+
+<span class="c"># One-line destructuring with =&gt; (stable since Ruby 3.1)</span>
+{ status: 200, body: { id: 99 } } =&gt; { status:, body: { id: } }
+id  <span class="c"># =&gt; 99</span></pre></div>
+
+<h3><code>Set</code> เป็น core class แล้ว (Ruby 4.0+)</h3>
+<p><code>Set</code> เก็บค่าที่ไม่ซ้ำกันและเช็คการมีอยู่ (<code>include?</code>) ได้เร็วมาก ใน Ruby 4.0 <code>Set</code> (รวมถึง <code>Pathname</code>) ถูกเลื่อนขั้นเป็น core class แล้ว — ไม่ต้องเขียน <code>require "set"</code> ที่หัวไฟล์อีกต่อไป:</p>
+
+<div class="code" data-label="ruby"><pre>ALLOWED_ROLES = Set["admin", "editor", "viewer"]
+ALLOWED_ROLES.include?("admin")   <span class="c"># =&gt; true</span></pre></div>
+
+<div class="term" data-title="irb — ทัวร์ Ruby 4.0 แบบเร็วๆ" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "id = 7; email = \"ana@example.com\"; { id:, email: }", "o": "=> {:id=>7, :email=>\"ana@example.com\"}", "n": "Hash value omission สร้าง hash จากตัวแปรที่มีชื่อตรงกัน"},
+ {"p": "irb(main):002>", "c": "[\"ruby\", \"rails\"].map { it.upcase }", "o": "=> [\"RUBY\", \"RAILS\"]", "n": "<code>it</code> อ้างถึงอาร์กิวเมนต์ตัวเดียวของ block โดยไม่ต้องตั้งชื่อ <code>|x|</code>"},
+ {"p": "irb(main):003>", "c": "Point = Data.define(:x, :y); Point.new(x: 3, y: 4)", "o": "=> #<data Point x=3, y=4>", "n": "<code>Data.define</code> สร้าง value object ที่เข้มงวดและแก้ไขค่าไม่ได้"},
+ {"p": "irb(main):004>", "c": "Set[1, 2, 2, 3].include?(2)", "o": "=> true", "n": "<code>Set</code> เป็น core class ใน Ruby 4.0 — ไม่ต้อง <code>require \"set\"</code> แล้ว"}
+]</script></div>
+
+<h2 class="h-how">ประสิทธิภาพใน Ruby 4: YJIT และ ZJIT</h2>
+<p>Ruby ยุคใหม่มาพร้อมกับ Just-In-Time (JIT) compiler ในตัว ที่ช่วยให้แอป Rails เร็วขึ้นโดยไม่ต้องแก้โค้ด Ruby เลย:</p>
+<ul>
+  <li><b>YJIT:</b> JIT compiler ที่พร้อมใช้งานจริงบน production ของ Ruby แอป Rails 8 บน production ส่วนใหญ่เปิดใช้งานผ่าน <code>RUBY_YJIT_ENABLE=1</code> (หรือ <code>ruby --yjit</code>)</li>
+  <li><b>ZJIT:</b> เปิดตัวใน Ruby 4.0 ในฐานะ JIT compiler ยุคใหม่แบบ method-based ที่ยังอยู่ในขั้นทดลองจากทีมเดียวกัน (เปิดด้วย <code>--zjit</code> หรือ <code>RUBY_ZJIT_ENABLE=1</code>) ทีมแกนหลักของ Ruby แนะนำให้ใช้ YJIT บน production ไปก่อนระหว่างที่ ZJIT กำลังพัฒนา — ควรเช็ค release notes ของ Ruby 4.x ก่อนสลับ traffic บน production ไปใช้ ZJIT</li>
+</ul>
+
+<h2 class="h-ref">สรุปย่อสำหรับอ้างอิง</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>ฟีเจอร์</th><th>เริ่มมีใน</th><th>จุดที่จะเจอใน Rails 8</th></tr></thead>
+  <tbody>
+    <tr><td><code>{ x:, y: }</code> hash shorthand</td><td>Ruby 3.1</td><td><code>as_json</code>, <code>render json:</code>, keyword args</td></tr>
+    <tr><td><code>it</code> block parameter</td><td>Ruby 3.4</td><td>block สั้นๆ ใน <code>map</code>, <code>select</code>, <code>reject</code></td></tr>
+    <tr><td><code>def foo = ...</code> endless method</td><td>Ruby 3.0</td><td>predicate และ attribute helper บรรทัดเดียว</td></tr>
+    <tr><td><code>Data.define</code></td><td>Ruby 3.2</td><td>object คืนค่าแบบ immutable จาก service classes</td></tr>
+    <tr><td>Pattern matching (<code>case/in</code>, <code>=&gt;</code>)</td><td>Ruby 3.0 / 3.1</td><td>แยกโครงสร้าง JSON payload และ webhook</td></tr>
+    <tr><td><code>Set</code> core class</td><td>Ruby 4.0</td><td>Allowlist และการตัดค่าซ้ำโดยไม่ต้อง <code>require "set"</code></td></tr>
+    <tr><td>YJIT / ZJIT</td><td>Ruby 3.1+ / 4.0</td><td>เพิ่มความเร็วบน production ผ่าน <code>RUBY_YJIT_ENABLE=1</code></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="2">
+  <p>ใน Ruby 3.1+ โค้ด <code>{ id:, email: }</code> เป็นรูปย่อของอะไร?</p>
+  <div class="opts">
+    <button type="button">Hash ที่มีค่าเป็น <code>nil</code>: <code>{ id: nil, email: nil }</code></button>
+    <button type="button"><code>Set</code> ที่เก็บ <code>:id</code> และ <code>:email</code></button>
+    <button type="button">Hash ที่ดึงค่ามาจากตัวแปรหรือ method ที่ชื่อ <code>id</code> และ <code>email</code></button>
+    <button type="button">Syntax error ยกเว้นจะใช้ <code>=&gt;</code></button>
+  </div>
+  <p class="explain">Hash value omission จะดึงค่าจากตัวแปรหรือ method ที่มีชื่อเดียวกับ symbol key มาใช้ ดังนั้น <code>{ id:, email: }</code> จึงเท่ากับ <code>{ id: id, email: email }</code></p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ทำไมนักพัฒนา Rails ถึงเลือกใช้ <code>Data.define</code> แทน <code>Struct.new</code> สำหรับ object ที่คืนค่าจาก service?</p>
+  <div class="opts">
+    <button type="button"><code>Data</code> object แก้ไขค่าไม่ได้ (immutable) และจะ raise error ถ้าลืมส่งฟิลด์ที่จำเป็น</button>
+    <button type="button"><code>Data</code> object บันทึกลง PostgreSQL ให้อัตโนมัติ</button>
+    <button type="button"><code>Data</code> object ยอมให้แก้ค่าฟิลด์ได้ตลอดเวลาผ่าน setter</button>
+    <button type="button"><code>Struct</code> ถูกลบออกไปแล้วใน Ruby 4.0</button>
+  </div>
+  <p class="explain"><code>Data.define</code> สร้าง value object ที่เข้มงวด แก้ไขค่าไม่ได้ และไม่มี setter ทำให้ส่งต่อผลลัพธ์จาก service ได้ปลอดภัยกว่า</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>ใน Ruby 4.0 ตัว JIT compiler ตัวไหนที่แนะนำให้ใช้กับแอป Rails บน production?</p>
+  <div class="opts">
+    <button type="button">ZJIT เพราะ YJIT ถูกลบออกไปแล้วใน Ruby 4.0</button>
+    <button type="button">YJIT ส่วน ZJIT ยังอยู่ในขั้นทดลองใน Ruby 4.0</button>
+    <button type="button">ไม่แนะนำทั้งคู่ — JIT compiler ทำงานร่วมกับ Rails ไม่ได้</button>
+  </div>
+  <p class="explain">YJIT คือ JIT ที่พร้อมสำหรับ production ใน Ruby 4.0 ส่วน ZJIT เป็น JIT รุ่นถัดไปที่ยังอยู่ในขั้นทดลองเพื่อการทดสอบและเวอร์ชันในอนาคต</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r031-modern-ruby"> ทำเครื่องหมายว่าอ่านบท r031 แล้ว</label><div class="pager"><a href="r030-open-classes.html">◀ r030 การเปิดคลาสที่มีอยู่แล้วใน Ruby</a><a href="r032-commands-daily.html">r032 คำสั่ง Rails ที่ใช้ทุกวัน ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

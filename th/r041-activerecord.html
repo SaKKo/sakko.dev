@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ActiveRecord คืออะไร · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="web framework ส่วนใหญ่บังคับให้คุณเขียน SQL ดิบเพื่อคุยกับฐานข้อมูล แต่ Rails ให้ ActiveRecord มา — ซึ่งเป็น Object-Relational Mapper (ORM)…">
+<meta name="keywords" content="activerecord, orm, model, table, row, postgresql, sqlite, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r041-activerecord.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r041-activerecord.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r041-activerecord.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r041-activerecord.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ActiveRecord คืออะไร · Rails Guide | SaKKo">
+<meta property="og:description" content="web framework ส่วนใหญ่บังคับให้คุณเขียน SQL ดิบเพื่อคุยกับฐานข้อมูล แต่ Rails ให้ ActiveRecord มา — ซึ่งเป็น Object-Relational Mapper (ORM)…">
+<meta property="og:url" content="https://www.sakko.dev/th/r041-activerecord.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ActiveRecord คืออะไร · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ActiveRecord คืออะไร · Rails Guide | SaKKo">
+<meta name="twitter:description" content="web framework ส่วนใหญ่บังคับให้คุณเขียน SQL ดิบเพื่อคุยกับฐานข้อมูล แต่ Rails ให้ ActiveRecord มา — ซึ่งเป็น Object-Relational Mapper (ORM)…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ActiveRecord คืออะไร","name":"ActiveRecord คืออะไร · Rails Guide | SaKKo","description":"web framework ส่วนใหญ่บังคับให้คุณเขียน SQL ดิบเพื่อคุยกับฐานข้อมูล แต่ Rails ให้ ActiveRecord มา — ซึ่งเป็น Object-Relational Mapper (ORM)…","url":"https://www.sakko.dev/th/r041-activerecord.html","mainEntityOfPage":"https://www.sakko.dev/th/r041-activerecord.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ActiveRecord คืออะไร","item":"https://www.sakko.dev/th/r041-activerecord.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r041-activerecord">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r041-activerecord/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r041-activerecord.html" data-setlang="en">EN</a><a href="r041-activerecord.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" aria-current="page" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r041-activerecord</b></p>
+<h1>ActiveRecord คืออะไร</h1>
+<p class="lede">web framework ส่วนใหญ่บังคับให้คุณเขียน SQL ดิบเพื่อคุยกับฐานข้อมูล แต่ Rails ให้ ActiveRecord มา — ซึ่งเป็น Object-Relational Mapper (ORM) ที่แปลงตารางในฐานข้อมูลเป็น Ruby class และแปลงแต่ละแถวเป็น Ruby object</p>
+<div class="tldr">ActiveRecord จับคู่แต่ละตารางในฐานข้อมูลกับ Ruby model class (<code>User</code> ↔ <code>users</code>) และแต่ละแถวกับ object หนึ่งตัว ทุก model สืบทอดจาก <code>ApplicationRecord</code> และ <code>config/database.yml</code> เป็นตัวกำหนดว่า Rails จะคุยกับฐานข้อมูลตัวไหน</div>
+
+<h2 class="h-how">ORM ทำหน้าที่อะไร</h2>
+<p><b>ORM</b> (Object-Relational Mapping) คั่นกลางระหว่างโค้ด Ruby ของคุณกับฐานข้อมูลเชิงสัมพันธ์ แทนที่จะเขียนคำสั่ง <code>SELECT</code>, <code>INSERT</code> และ <code>UPDATE</code> เองทุกที่ คุณเรียก method ของ Ruby บน model class แล้ว ActiveRecord จะสร้าง SQL ให้เอง</p>
+<div class="tablewrap"><table><thead><tr><th>ในฐานข้อมูลของคุณ</th><th>ใน Ruby (ActiveRecord)</th></tr></thead><tbody>
+<tr><td>ตาราง <code>users</code></td><td>class <code>User</code></td></tr>
+<tr><td>หนึ่งแถวใน <code>users</code></td><td>หนึ่ง instance ของ <code>User</code> (<code>user = User.find(1)</code>)</td></tr>
+<tr><td>คอลัมน์ <code>first_name</code></td><td>method <code>user.first_name</code> (และ setter <code>user.first_name=</code>)</td></tr>
+</tbody></table></div>
+
+<div class="anim" data-actors="Controller|User (Model)|ActiveRecord|Database" data-title="การเรียก ActiveRecord หนึ่งครั้งกลายเป็น SQL ได้อย่างไร"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "User.find(1)", "c": "controller ของคุณขอ record หมายเลข 1 จาก model <code>User</code> — ไม่ต้องเขียน SQL เลย"},
+ {"f": 1, "t": 2, "l": "build query", "c": "<code>User</code> สืบทอดจาก <code>ApplicationRecord</code> &lt; <code>ActiveRecord::Base</code> ซึ่งรู้ว่าตารางชื่อ <code>users</code>"},
+ {"f": 2, "t": 3, "l": "SELECT * FROM users WHERE id = $1 LIMIT 1", "c": "ActiveRecord แปลงการเรียกเป็น parameterized SQL สำหรับ database adapter ของคุณ"},
+ {"f": 3, "t": 2, "l": "1 row returned", "k": "k", "c": "ฐานข้อมูลส่งคอลัมน์ของแถวดิบกลับมา"},
+ {"f": 2, "t": 0, "l": "#<User id: 1, first_name: \"Ada\">", "k": "k", "c": "ActiveRecord ห่อแถวนั้นเป็น Ruby <code>User</code> object พร้อม method สำหรับทุกคอลัมน์"}
+]</script></div>
+
+<div class="note">ActiveRecord ใช้ parameterized query เป็นค่าเริ่มต้น ซึ่งช่วยป้องกัน SQL injection เมื่อคุณส่งค่าอย่างปลอดภัย (ดู <a href="02-sql-injection.html">SQL injection</a>)</div>
+
+<h2 class="h-style">ActiveRecord::Base และ ApplicationRecord</h2>
+<p>Rails มาพร้อม superclass ชื่อ <code>ActiveRecord::Base</code> และเมื่อคุณรัน <code>rails new</code> ตัว Rails จะสร้าง subclass เปล่าชื่อ <code>ApplicationRecord</code> ไว้ใน <code>app/models/application_record.rb</code></p>
+<p>ทุก model ที่คุณสร้างควรสืบทอดจาก <code>ApplicationRecord</code> เสมอ ไม่ใช่จาก <code>ActiveRecord::Base</code> โดยตรง วิธีนี้ทำให้ถ้าวันหลังคุณอยากให้ทุก model ในแอปใช้กฎร่วมกัน — เช่น soft delete, audit logging หรือการปิดบังข้อมูลลับ — คุณแค่เพิ่มครั้งเดียวใน <code>ApplicationRecord</code> แล้วทุก model ก็จะได้ไปใช้ทันที</p>
+
+<pre class="plain">          ┌────────────────────┐
+          │ ActiveRecord::Base │   (built into Rails)
+          └─────────▲──────────┘
+                    │
+          ┌─────────┴──────────┐
+          │ ApplicationRecord  │   app/models/application_record.rb
+          └─────────▲──────────┘
+        ┌───────────┼───────────┐
+        │           │           │
+   ┌────┴───┐  ┌────┴───┐  ┌────┴───┐
+   │  User  │  │  Book  │  │  Role  │   your models
+   └────────┘  └────────┘  └────────┘</pre>
+
+<div class="code" data-label="ruby · app/models/application_record.rb"><pre>class ApplicationRecord &lt; ActiveRecord::Base
+  primary_abstract_class
+end</pre></div>
+<p><code>primary_abstract_class</code> บอก Rails ว่า <code>ApplicationRecord</code> ไม่มีตารางเป็นของตัวเอง — มันเป็นแค่ class แม่ที่ใช้ร่วมกันสำหรับ model จริงของคุณ</p>
+
+<h2 class="h-how">ตั้งค่าฐานข้อมูล: database.yml และ db:create</h2>
+<p>ActiveRecord คุยกับ SQLite, PostgreSQL และ MySQL/MariaDB ผ่าน adapter ที่ตั้งค่าไว้ใน <code>config/database.yml</code> (ดู <a href="r008-config-folder.html">โฟลเดอร์ config</a>) แต่ละ environment ของ Rails — <code>development</code>, <code>test</code> และ <code>production</code> — จะได้ฐานข้อมูลแยกของตัวเอง เพื่อให้การทดลองและการรัน test ไม่ไปยุ่งกับข้อมูลจริง</p>
+
+<div class="code" data-label="yaml · config/database.yml (PostgreSQL)"><pre>default: &amp;default
+  adapter: postgresql
+  encoding: unicode
+  pool: &lt;%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %&gt;
+
+development:
+  &lt;&lt;: *default
+  database: project1_development
+
+test:
+  &lt;&lt;: *default
+  database: project1_test
+
+production:
+  &lt;&lt;: *default
+  database: project1_production
+  username: project1
+  password: &lt;%= ENV["PROJECT1_DATABASE_PASSWORD"] %&gt;</pre></div>
+
+<p>ก่อนจะสร้างตารางได้ ตัวฐานข้อมูลต้องมีอยู่ก่อน ให้รัน <code>bin/rails db:create</code> ครั้งแรกบนเครื่องใหม่:</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails db:create", "o": "Created database 'project1_development'\nCreated database 'project1_test'", "n": "สร้างทั้งฐานข้อมูล development และ test ที่กำหนดไว้ใน <code>config/database.yml</code> ถ้ารันซ้ำก็ไม่เป็นไร"}
+]</script></div>
+
+<h2 class="h-ref">SQLite เทียบกับ PostgreSQL (และ Rails 8)</h2>
+<p>คุณเลือก database adapter ตอนรัน <code>rails new --database=...</code> (ดู <a href="r005-new-project.html">สร้างโปรเจกต์ด้วย rails new</a>) ทั้ง SQLite และ PostgreSQL ได้รับการรองรับระดับ first-class ใน Rails 8:</p>
+<div class="tablewrap"><table><thead><tr><th>ฐานข้อมูล</th><th>เหมาะกับ</th><th>ข้อแลกเปลี่ยน</th></tr></thead><tbody>
+<tr><td><b>SQLite</b> (ค่าเริ่มต้นใน <code>rails new</code>)</td><td>การเรียนรู้, prototype, แอปบน server เดียว</td><td>ไม่ต้องตั้งค่า — เป็นแค่ไฟล์ใน <code>storage/</code> ไม่มีคอลัมน์ <code>uuid</code>, <code>jsonb</code> หรือ array แบบ native และเขียนพร้อมกันได้ทีละคน (single-writer)</td></tr>
+<tr><td><b>PostgreSQL</b></td><td>API บน production, แอปหลาย server, ข้อมูลที่ซับซ้อน</td><td>ต้องรัน Postgres server แต่ได้ <code>uuid</code>, <code>jsonb</code>, partial index, การสร้าง index แบบ concurrent และการรองรับ concurrency ที่แข็งแรง</td></tr>
+</tbody></table></div>
+
+<div class="note"><b>Rails 8 กับ SQLite บน production:</b> คู่มือ Rails รุ่นเก่ามักเตือนว่าห้ามใช้ SQLite บน production แต่ Rails 8 เปลี่ยนเรื่องนั้นด้วยการปรับจูน SQLite (WAL mode, busy timeout) และให้ <b>Solid stack</b> มาด้วย — Solid Queue, Solid Cache และ Solid Cable — ทำให้แอปบน server เดียวรัน job, cache และ WebSocket บน SQLite ได้โดยไม่ต้องมี Redis สำหรับ API track ของเรายังคงเลือกใช้ <b>PostgreSQL</b> เป็นหลัก เพราะ API บน production ได้ประโยชน์จากชนิดข้อมูลของ Postgres (<code>uuid</code>, <code>jsonb</code>, array) และ partial unique index</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ตามข้อตกลงของ ActiveRecord ถ้า model class ของคุณชื่อ <code>User</code> ตัว Rails จะมองหาตารางชื่ออะไรในฐานข้อมูล?</p><div class="opts"><button type="button"><code>User</code></button><button type="button"><code>user</code></button><button type="button"><code>users</code></button><button type="button"><code>tbl_users</code></button></div><p class="explain">ชื่อ model class เป็นเอกพจน์แบบ PascalCase (<code>User</code>) ส่วนชื่อตารางเป็นพหูพจน์แบบ snake_case (<code>users</code>)</p></div>
+<div class="quiz" data-a="0"><p>ทำไม model ของคุณควรสืบทอดจาก <code>ApplicationRecord</code> แทนที่จะสืบทอดจาก <code>ActiveRecord::Base</code> โดยตรง?</p><div class="opts"><button type="button">เพื่อให้พฤติกรรมที่ใช้ร่วมกันซึ่งเพิ่มใน <code>ApplicationRecord</code> มีผลกับทุก model</button><button type="button">เพราะ <code>ActiveRecord::Base</code> ถูกถอดออกใน Rails 8</button><button type="button">เพื่อให้ Rails สร้างตาราง <code>application_records</code> ให้อัตโนมัติ</button><button type="button">เพราะ SQLite บังคับให้ทำแบบนั้น</button></div><p class="explain"><code>ApplicationRecord</code> เป็น abstract parent class (ไม่มีตารางของตัวเอง) ที่ให้ที่เดียวสำหรับวางพฤติกรรมของ model ที่ใช้ร่วมกันทั้งแอป</p></div>
+<div class="quiz" data-a="1"><p>ไฟล์ไหนที่บอก ActiveRecord ว่าแอปของคุณใช้ SQLite หรือ PostgreSQL?</p><div class="opts"><button type="button"><code>db/schema.rb</code></button><button type="button"><code>config/database.yml</code></button><button type="button"><code>app/models/application_record.rb</code></button><button type="button"><code>config/routes.rb</code></button></div><p class="explain"><code>config/database.yml</code> กำหนด adapter ชื่อฐานข้อมูล และการตั้งค่าการเชื่อมต่อสำหรับแต่ละ environment</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r041-activerecord"> ทำเครื่องหมายว่าอ่านบท r041 แล้ว</label><div class="pager"><a href="r040-render-json.html">◀ r040 การ Render JSON และ Status Code</a><a href="r042-table-design.html">r042 ออกแบบตารางและ model ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

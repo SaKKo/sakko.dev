@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor และ API client · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ก่อนจะสร้างโปรเจกต์ Rails แรก ให้เลือก code editor ที่ถนัดมือและ API client ไว้ให้พร้อม เพราะ track นี้ไม่มีหน้าเว็บ HTML ตัว API client…">
+<meta name="keywords" content="vscode, ruby, lsp, rubocop, postman, hoppscotch, bruno, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r004-editor-and-clients.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r004-editor-and-clients.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r004-editor-and-clients.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r004-editor-and-clients.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Editor และ API client · Rails Guide | SaKKo">
+<meta property="og:description" content="ก่อนจะสร้างโปรเจกต์ Rails แรก ให้เลือก code editor ที่ถนัดมือและ API client ไว้ให้พร้อม เพราะ track นี้ไม่มีหน้าเว็บ HTML ตัว API client…">
+<meta property="og:url" content="https://www.sakko.dev/th/r004-editor-and-clients.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Editor และ API client · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Editor และ API client · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ก่อนจะสร้างโปรเจกต์ Rails แรก ให้เลือก code editor ที่ถนัดมือและ API client ไว้ให้พร้อม เพราะ track นี้ไม่มีหน้าเว็บ HTML ตัว API client…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Editor และ API client","name":"Editor และ API client · Rails Guide | SaKKo","description":"ก่อนจะสร้างโปรเจกต์ Rails แรก ให้เลือก code editor ที่ถนัดมือและ API client ไว้ให้พร้อม เพราะ track นี้ไม่มีหน้าเว็บ HTML ตัว API client…","url":"https://www.sakko.dev/th/r004-editor-and-clients.html","mainEntityOfPage":"https://www.sakko.dev/th/r004-editor-and-clients.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Editor และ API client","item":"https://www.sakko.dev/th/r004-editor-and-clients.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r004-editor-and-clients">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r004-editor-and-clients/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r004-editor-and-clients.html" data-setlang="en">EN</a><a href="r004-editor-and-clients.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" aria-current="page" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r004-editor-and-clients</b></p>
+<h1>Editor และ API client</h1>
+<p class="lede">ก่อนจะสร้างโปรเจกต์ Rails แรก ให้เลือก code editor ที่ถนัดมือและ API client ไว้ให้พร้อม เพราะ track นี้ไม่มีหน้าเว็บ HTML ตัว API client จะเป็นเครื่องมือหลักที่เราใช้ดูและทดสอบทุกอย่างที่สร้าง</p>
+<div class="tldr">ใช้ <b>VS Code + Ruby LSP</b> (หรือ Zed / RubyMine) สำหรับเขียนโค้ด และเตรียม <b>curl</b> คู่กับ GUI client สักตัว (<b>Postman</b>, <b>Hoppscotch</b> หรือ <b>Bruno</b>) ไว้ทดสอบ endpoint</div>
+
+<h2 class="h-style">การเลือก code editor</h2>
+<p>Editor ตัวไหนที่ไฮไลต์ syntax ของ Ruby ได้ก็ใช้ได้หมด แต่การมี language server (go-to-definition, hover docs, auto-formatting) จะช่วยให้ไล่โค้ดใน Rails ง่ายขึ้นเยอะ</p>
+<div class="note">หนังสือต้นฉบับใช้ <b>Atom.io</b> (พร้อมแพ็กเกจอย่าง <code>rails-snippets</code>, <code>ruby-block</code>, <code>rufo-autoformat</code> และ <code>indent-guide-improved</code>) แต่ GitHub ยุติการพัฒนา Atom ไปตั้งแต่ธันวาคม 2022 ปัจจุบันให้เลือกใช้ editor ยุคใหม่ด้านล่างแทน</div>
+<div class="tablewrap"><table>
+  <thead><tr><th>editor</th><th>ทำไมถึงน่าใช้</th></tr></thead>
+  <tbody>
+    <tr><td><b>VS Code</b></td><td>ฟรี ใช้ได้ทุก OS มี ecosystem ขนาดใหญ่ เป็นตัวเลือกเริ่มต้นที่ดีที่สุดสำหรับมือใหม่ส่วนใหญ่</td></tr>
+    <tr><td><b>Zed</b></td><td>Native editor ที่เร็วและเบามาก รองรับ Ruby LSP มาในตัว</td></tr>
+    <tr><td><b>RubyMine</b></td><td>IDE เต็มรูปแบบจาก JetBrains ที่สร้างมาเพื่อ Ruby on Rails โดยเฉพาะ (เสียเงิน แต่มี license ฟรีสำหรับนักศึกษาและ open-source)</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Extension ที่แนะนำสำหรับ VS Code และการจัดรูปแบบโค้ด</h3>
+<ul>
+  <li><b>Ruby LSP</b> (โดย Shopify) — language server ยุคใหม่อย่างเป็นทางการสำหรับ Ruby: มี autocomplete, go-to-definition, แสดง error ในบรรทัด และจัดรูปแบบโค้ด</li>
+  <li><b>Ruby LSP Rails</b> — เพิ่มความเข้าใจโครงสร้าง Rails (กระโดดจาก route หรือ model association ไปยังไฟล์ที่เกี่ยวข้องได้ทันที)</li>
+  <li><b>RuboCop</b> (หรือ <b>rufo</b>) — จัดรูปแบบโค้ดและตรวจ style อัตโนมัติ Rails 8 ยังแถม <code>rubocop-rails-omakase</code> มาให้ในโปรเจกต์ใหม่ด้วย ทำให้จัดรูปแบบโค้ดได้ทันที</li>
+  <li><b>Endwise</b> — เติมคำว่า <code>end</code> ให้อัตโนมัติเวลาคุณเริ่มบล็อก <code>def</code>, <code>class</code> หรือ <code>do</code> ใน Ruby</li>
+</ul>
+<div class="rs">เปิด <b>Format on Save</b> ใน editor คู่กับ RuboCop หรือ <code>rufo</code> การเยื้องบรรทัดที่สม่ำเสมอจะทำให้บล็อก <code>end</code> ของ Ruby อ่านง่ายขึ้นมาก</div>
+
+<h2 class="h-how">API client: เครื่องมือสำหรับทดสอบ endpoint</h2>
+<p>เว็บเบราว์เซอร์ส่งได้ง่ายแค่ request แบบ <code>GET</code> ธรรมดา ถ้าจะทดสอบ <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, header กำหนดเอง และ request body แบบ JSON คุณต้องใช้ <b>API client</b>:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>เครื่องมือ</th><th>ประเภท</th><th>เหมาะกับตอนไหน</th></tr></thead>
+  <tbody>
+    <tr><td><b>curl</b></td><td>Terminal CLI</td><td>ติดมากับ Mac/Linux/WSL อยู่แล้ว ก๊อปปี้วางได้ เขียนสคริปต์ได้ และเร็วที่สุดสำหรับการเช็กไวๆ</td></tr>
+    <tr><td><b>Postman</b></td><td>Desktop app (ฟรี)</td><td>GUI ครบเครื่องสำหรับเก็บ collection ของ request, header และ auth token แนะนำให้ใช้เป็น GUI client หลัก</td></tr>
+    <tr><td><b>Hoppscotch</b></td><td>Web app (<code>hoppscotch.io</code>)</td><td>ไม่ต้องติดตั้ง — รันในเบราว์เซอร์ได้เลย และเพราะรันจาก origin ของเบราว์เซอร์ ทำให้เราได้เห็นการทำงานของ <b>CORS</b> (Cross-Origin Resource Sharing) ในบทหลังๆ ด้วย!</td></tr>
+    <tr><td><b>Bruno</b></td><td>Desktop app (open-source)</td><td>ทางเลือกแทน Postman ที่เร็ว ทำงานแบบ offline และ local-first เก็บ collection เป็นไฟล์ธรรมดาใน repo ไม่ต้องสมัครบัญชี cloud</td></tr>
+  </tbody>
+</table></div>
+<div class="note">ถ้า Hoppscotch เข้าไม่ได้หรือติดการตั้งค่าของเบราว์เซอร์ ให้สลับมาใช้ <b>Postman</b> หรือ <b>Bruno</b> ยิง request เดียวกันแทนได้ทันที</div>
+
+<h2 class="h-ref">สรุปคำสั่ง <code>curl</code> ที่ใช้บ่อย</h2>
+<p>คุณจะเห็นคำสั่ง <code>curl</code> ตลอดทั้ง track นี้ นี่คือ 4 flag ที่จะได้ใช้ 99% ของเวลาทั้งหมด:</p>
+<ul>
+  <li><code>-i</code> — แสดงบรรทัด HTTP response status และ header ด้วย (จะได้เห็น <code>200 OK</code>, <code>201 Created</code>, <code>422 Unprocessable Content</code>)</li>
+  <li><code>-X METHOD</code> — กำหนด HTTP verb (<code>POST</code>, <code>PATCH</code>, <code>DELETE</code> ส่วน <code>GET</code> เป็นค่าเริ่มต้น)</li>
+  <li><code>-H "Header: value"</code> — เพิ่ม request header (เช่น <code>Content-Type: application/json</code> หรือ <code>Authorization: Bearer ...</code>)</li>
+  <li><code>-d '{...}'</code> — ส่ง request body</li>
+</ul>
+<div class="term" data-title="zsh — รูปแบบ curl ที่ใช้บ่อย" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/users", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n[{\"id\":1,\"name\":\"Ada\"}]", "n": "<b>GET</b> พร้อม <code>-i</code> แสดงทั้ง status code, header และ JSON body"},
+  {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"name\":\"Grace\"}'", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"id\":2,\"name\":\"Grace\"}", "n": "<b>POST</b> ข้อมูล JSON โดยใช้ <code>-X POST</code>, <code>-H</code> และ <code>-d</code> ร่วมกัน"},
+  {"c": "curl -i -X DELETE http://localhost:3000/users/2", "o": "HTTP/1.1 204 No Content", "n": "<b>DELETE</b> ใช้ลบ resource และมักตอบกลับด้วย <code>204 No Content</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมบางครั้งเราถึงทดสอบ API ด้วย Hoppscotch (client บนเบราว์เซอร์) นอกเหนือจาก Postman หรือ curl?</p>
+  <div class="opts">
+    <button type="button">Hoppscotch เป็นเครื่องมือเดียวที่รองรับ JSON</button>
+    <button type="button">เพราะมันรันในเบราว์เซอร์ จึงกระตุ้นการตรวจ CORS ทำให้เราเห็นการทำงานของ Cross-Origin Resource Sharing</button>
+    <button type="button">curl ส่ง POST request ไม่ได้</button>
+  </div>
+  <p class="explain">Desktop app อย่าง Postman และ CLI อย่าง curl ไม่สนกฎ CORS ของเบราว์เซอร์ แต่ web client อย่าง Hoppscotch รันบนเบราว์เซอร์จึงแสดงพฤติกรรมของ CORS ให้เห็น</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Flag ใดของ <code>curl</code> ที่แสดง HTTP status code และ response header คู่กับ body?</p>
+  <div class="opts">
+    <button type="button"><code>-i</code></button>
+    <button type="button"><code>-d</code></button>
+    <button type="button"><code>-X</code></button>
+  </div>
+  <p class="explain"><code>-i</code> แสดง response header และ status line ส่วน <code>-d</code> ใช้ส่ง request body และ <code>-X</code> ใช้กำหนด HTTP method</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>เครื่องมือยุคใหม่ที่แนะนำให้ใช้แทน Atom.io (ซึ่งใช้ในหนังสือต้นฉบับ) คืออะไร?</p>
+  <div class="opts">
+    <button type="button">Microsoft Word</button>
+    <button type="button">Atom 2.0</button>
+    <button type="button">VS Code พร้อม extension Ruby LSP (หรือ Zed / RubyMine)</button>
+  </div>
+  <p class="explain">Atom ยุติการพัฒนาไปแล้วตั้งแต่ปี 2022 ส่วน VS Code + Ruby LSP ให้ autocomplete, การนำทางโค้ด และการจัดรูปแบบที่ทันสมัยสำหรับ Ruby 4 และ Rails 8</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r004-editor-and-clients"> ทำเครื่องหมายว่าอ่านบท r004 แล้ว</label><div class="pager"><a href="r003-install-rails.html">◀ r003 ติดตั้ง Rails และ Node</a><a href="r005-new-project.html">r005 สร้างโปรเจกต์ด้วย rails new ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POST /users (create) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="สร้าง POST /users เพื่อเพิ่ม record ใหม่จาก JSON request body ป้องกันด้วย strong parameters ตั้งแต่วันแรก และดูความต่างระหว่าง JSON object ของรายการเดียวกับ…">
+<meta name="keywords" content="create, user.new, params, save, render, json, status, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r055-users-create.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r055-users-create.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r055-users-create.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r055-users-create.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="POST /users (create) · Rails Guide | SaKKo">
+<meta property="og:description" content="สร้าง POST /users เพื่อเพิ่ม record ใหม่จาก JSON request body ป้องกันด้วย strong parameters ตั้งแต่วันแรก และดูความต่างระหว่าง JSON object ของรายการเดียวกับ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r055-users-create.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POST /users (create) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="POST /users (create) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="สร้าง POST /users เพื่อเพิ่ม record ใหม่จาก JSON request body ป้องกันด้วย strong parameters ตั้งแต่วันแรก และดูความต่างระหว่าง JSON object ของรายการเดียวกับ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"POST /users (create)","name":"POST /users (create) · Rails Guide | SaKKo","description":"สร้าง POST /users เพื่อเพิ่ม record ใหม่จาก JSON request body ป้องกันด้วย strong parameters ตั้งแต่วันแรก และดูความต่างระหว่าง JSON object ของรายการเดียวกับ…","url":"https://www.sakko.dev/th/r055-users-create.html","mainEntityOfPage":"https://www.sakko.dev/th/r055-users-create.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"POST /users (create)","item":"https://www.sakko.dev/th/r055-users-create.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r055-users-create">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r055-users-create/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r055-users-create.html" data-setlang="en">EN</a><a href="r055-users-create.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" aria-current="page" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r055-users-create</b></p>
+<h1>POST /users (create)</h1>
+<p class="lede">สร้าง <code>POST /users</code> เพื่อเพิ่ม record ใหม่จาก JSON request body ป้องกันด้วย strong parameters ตั้งแต่วันแรก และดูความต่างระหว่าง JSON object ของรายการเดียวกับ JSON array ของรายการทั้งหมด</p>
+<div class="tldr">สร้าง record ใหม่ด้วย <code>User.new(user_params)</code> บันทึกลงฐานข้อมูล แล้วตอบกลับด้วย <code>render json: user, status: :created</code> (<code>201</code>) และกรองฟิลด์ที่รับเข้ามาด้วย private method <code>user_params</code> เสมอ</div>
+
+<h2 class="h-how">เขียน <code>users#create</code> พร้อม strong parameters</h2>
+<p>เปิด <code>app/controllers/users_controller.rb</code> แล้วเพิ่ม action <code>create</code> พร้อม private helper <code>user_params</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def index
+    users = User.all
+    render json: users
+  end
+
+  def create
+    user = User.new(user_params)
+    user.save
+    render json: user, status: :created
+  end
+
+  private
+
+  def user_params
+    params.permit(:title, :first_name, :last_name)
+  end
+end</pre></div>
+
+<p>ไล่ดูทีละบรรทัดว่าโค้ดทำอะไรบ้าง:</p>
+<ul>
+  <li><code>user_params</code> เรียก <code>params.permit(:title, :first_name, :last_name)</code> เพื่อให้กำหนดค่าได้เฉพาะ 3 ฟิลด์นี้จาก request body เท่านั้น key ส่วนเกินที่ client แอบส่งมา (เช่น <code>id</code> หรือ <code>is_admin</code>) จะถูกเมิน (ดู <a href="r039-params.html">Params และ strong parameters</a>)</li>
+  <li><code>User.new(user_params)</code> สร้างอ็อบเจกต์ <code>User</code> ในหน่วยความจำ (ยังไม่บันทึกลงฐานข้อมูล)</li>
+  <li><code>user.save</code> รันคำสั่ง <code>INSERT</code> ลงตาราง <code>users</code> และกำหนดค่า <code>id</code>, <code>created_at</code> และ <code>updated_at</code></li>
+  <li><code>render json: user, status: :created</code> คืน record ที่เพิ่งบันทึกเป็น JSON พร้อม HTTP status <code>201 Created</code></li>
+</ul>
+
+<div class="note">ในหนังสือเริ่มจากการกำหนดค่าทีละฟิลด์ (<code>user.title = params[:title]</code>…) และคืนค่าเริ่มต้น <code>200 OK</code> ก่อนจะแนะนำ strong parameters ภายหลัง การใช้ <code>user_params</code> และ <code>status: :created</code> ตั้งแต่แรกจะสะอาดกว่าและตรงตามแนวทางของ Rails 8 ถ้า client ห่อ JSON ไว้ใต้ key <code>"user"</code> (<code>{"user": {"title": "Mr."}}</code>) Rails 8 ยังมี <code>params.expect(user: [:title, :first_name, :last_name])</code> ให้ใช้ด้วย</div>
+
+<h2 class="h-how">ทดสอบด้วย <code>curl</code></h2>
+<p>ส่ง request <code>POST /users</code> พร้อม JSON body แล้วเรียก <code>GET /users</code> อีกครั้งเพื่อดูแถวใหม่ในรายการ:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\"}'", "o": "HTTP/1.1 201 Created\ncontent-type: application/json; charset=utf-8\n\n{\"id\":1,\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\",\"created_at\":\"2026-04-01T09:15:07.374Z\",\"updated_at\":\"2026-04-01T09:15:07.374Z\"}", "n": "<code>POST /users</code> คืน <code>201 Created</code> และข้อมูล user ที่เพิ่งบันทึกเป็น JSON <b>object</b> เดี่ยวๆ <code>{ ... }</code>"},
+  {"c": "curl -s http://localhost:3000/users", "o": "[{\"id\":1,\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\",\"created_at\":\"2026-04-01T09:15:07.374Z\",\"updated_at\":\"2026-04-01T09:15:07.374Z\"}]", "n": "<code>GET /users</code> คืน JSON <b>array</b> <code>[ ... ]</code> — แม้ว่าจะมี user แค่คนเดียวในฐานข้อมูล"}
+]</script></div>
+
+<h2 class="h-ref">JSON object <code>{}</code> vs JSON array <code>[]</code></h2>
+<p>สังเกตวงเล็บด้านนอกสุดของ response ทั้งสอง:</p>
+<ul>
+  <li><strong><code>POST /users</code> → <code>{ ... }</code> (JSON object)</strong>: คุณสร้าง user <em>หนึ่งคน</em> response จึงเป็น object เดี่ยว</li>
+  <li><strong><code>GET /users</code> → <code>[ { ... } ]</code> (JSON array)</strong>: <code>index</code> คืนรายการของ user เสมอ จึงห่อด้วย <code>[ ]</code> ตลอด ไม่ว่าจะมี 0, 1 หรือ 100 แถว</li>
+</ul>
+<p>โครงสร้างที่สม่ำเสมอทำให้ frontend และ mobile client ไม่ต้องเดาว่าจะต้องวนลูปหรืออ่านเป็น object เดี่ยว</p>
+
+<div class="note">แล้วถ้า client ส่งข้อมูลไม่ถูกต้องจน <code>user.save</code> ล้มเหลวล่ะ? เราจะเพิ่ม model validation และตอบกลับ error <code>422 Unprocessable Content</code> อย่างเหมาะสมในบท <a href="r072-validation-errors-api.html">Validation errors ใน API</a></div>
+
+<p>ตอนนี้เรามี user <code>id: 1</code> ในฐานข้อมูลแล้ว มาดึงข้อมูล user คนเดียวตาม ID ในบท <a href="r056-users-show.html"><code>GET /users/:id</code> (show)</a> กัน</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ทำไมเราจึงส่ง <code>user_params</code> (ที่ใช้ <code>params.permit(...)</code>) ให้ <code>User.new</code> แทนที่จะส่ง <code>params</code> ตรงๆ?</p>
+  <div class="opts">
+    <button type="button"><code>User.new</code> รับได้เฉพาะ private method</button>
+    <button type="button">มันแปลง JSON เป็น SQL ให้อัตโนมัติ</button>
+    <button type="button">มันคัดกรอง (whitelist) เฉพาะฟิลด์ที่อนุญาต เพื่อไม่ให้ client ทำ mass-assignment กับคอลัมน์ที่ไม่ต้องการได้</button>
+    <button type="button">มันตั้งค่า HTTP status code เป็น 201</button>
+  </div>
+  <p class="explain">strong parameters ป้องกันการโจมตีแบบ mass-assignment โดยอนุญาตเฉพาะ attribute ที่คุณระบุไว้เท่านั้น</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ถ้ามี user อยู่ในฐานข้อมูลแค่คนเดียว ชนิดข้อมูล JSON ระดับบนสุดที่ <code>GET /users</code> และ <code>POST /users</code> คืนกลับมาคืออะไร?</p>
+  <div class="opts">
+    <button type="button"><code>GET /users</code> คืน array <code>[...]</code>; <code>POST /users</code> คืน object <code>{...}</code></button>
+    <button type="button">ทั้งคู่คืน object <code>{...}</code> เมื่อมี user แค่คนเดียว</button>
+    <button type="button">ทั้งคู่คืน array <code>[...]</code></button>
+    <button type="button"><code>GET /users</code> คืน object; <code>POST /users</code> คืน array</button>
+  </div>
+  <p class="explain">collection endpoint (<code>index</code>) คืน JSON array เสมอ ส่วน single-record endpoint (<code>create</code>, <code>show</code>, <code>update</code>) คืน JSON object</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r055-users-create"> ทำเครื่องหมายว่าอ่านบท r055 แล้ว</label><div class="pager"><a href="r054-users-index.html">◀ r054 GET /users (index)</a><a href="r056-users-show.html">r056 GET /users/:id (show) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

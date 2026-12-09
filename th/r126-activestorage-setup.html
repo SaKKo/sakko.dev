@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง Active Storage · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Active Storage คือระบบในตัวของ Rails สำหรับแนบไฟล์ที่อัปโหลดเข้ากับ ActiveRecord model โดยเก็บ metadata ของไฟล์ไว้ในฐานข้อมูล และเก็บข้อมูลไฟล์จริงไว้บน…">
+<meta name="keywords" content="active, storage, install, has_one_attached, has_many_attached, blob, attachments, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r126-activestorage-setup.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r126-activestorage-setup.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r126-activestorage-setup.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r126-activestorage-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ติดตั้ง Active Storage · Rails Guide | SaKKo">
+<meta property="og:description" content="Active Storage คือระบบในตัวของ Rails สำหรับแนบไฟล์ที่อัปโหลดเข้ากับ ActiveRecord model โดยเก็บ metadata ของไฟล์ไว้ในฐานข้อมูล และเก็บข้อมูลไฟล์จริงไว้บน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r126-activestorage-setup.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ติดตั้ง Active Storage · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ติดตั้ง Active Storage · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Active Storage คือระบบในตัวของ Rails สำหรับแนบไฟล์ที่อัปโหลดเข้ากับ ActiveRecord model โดยเก็บ metadata ของไฟล์ไว้ในฐานข้อมูล และเก็บข้อมูลไฟล์จริงไว้บน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ติดตั้ง Active Storage","name":"ติดตั้ง Active Storage · Rails Guide | SaKKo","description":"Active Storage คือระบบในตัวของ Rails สำหรับแนบไฟล์ที่อัปโหลดเข้ากับ ActiveRecord model โดยเก็บ metadata ของไฟล์ไว้ในฐานข้อมูล และเก็บข้อมูลไฟล์จริงไว้บน…","url":"https://www.sakko.dev/th/r126-activestorage-setup.html","mainEntityOfPage":"https://www.sakko.dev/th/r126-activestorage-setup.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ติดตั้ง Active Storage","item":"https://www.sakko.dev/th/r126-activestorage-setup.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r126-activestorage-setup">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r126-activestorage-setup/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r126-activestorage-setup.html" data-setlang="en">EN</a><a href="r126-activestorage-setup.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 17 · อัปโหลดไฟล์และรูปภาพ:</span>
+<a href="r126-activestorage-setup.html" aria-current="page" title="ติดตั้ง Active Storage">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="API อัปโหลดรูปภาพ">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="ย่อรูปภาพด้วย variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="ตรวจสอบไฟล์ที่อัปโหลด">r130·file-validation</a>
+<a href="r131-storage-config.html" title="การตั้งค่า Storage Service">r131·storage-config</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r126-activestorage-setup</b></p>
+<h1>ติดตั้ง Active Storage</h1>
+<p class="lede">Active Storage คือระบบในตัวของ Rails สำหรับแนบไฟล์ที่อัปโหลดเข้ากับ ActiveRecord model โดยเก็บ metadata ของไฟล์ไว้ในฐานข้อมูล และเก็บข้อมูลไฟล์จริงไว้บน local disk หรือ cloud storage อย่าง S3</p>
+<div class="tldr">รัน <code>bin/rails active_storage:install</code> และ <code>bin/rails db:migrate</code> เพื่อสร้างตาราง storage ทั้งสาม จากนั้นเพิ่ม <code>has_one_attached :avatar</code> (หรือ <code>has_many_attached</code>) ใน model ที่ต้องการ</div>
+
+<h2 class="h-how">ติดตั้ง Active Storage</h2>
+<p>Rails มาพร้อมกับ Active Storage ในตัวอยู่แล้ว แม้แต่ใน<a href="r011-api-only-mode.html">โหมด API-only</a> (เว้นแต่คุณสร้างแอปด้วย <code>--skip-active-storage</code>) แต่ Rails จะยังไม่สร้างตาราง storage จนกว่าเราจะสั่งให้สร้าง</p>
+<p>รันคำสั่งติดตั้งเพื่อคัดลอก migration เข้าไปใน <code>db/migrate/</code> แล้วรัน migrate ฐานข้อมูล:</p>
+
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "bin/rails active_storage:install", "o": "Copied migration 20260401091500_create_active_storage_tables.active_storage.rb from active_storage", "n": "คัดลอก migration ในตัวเข้าไปไว้ในโฟลเดอร์ <code>db/migrate/</code> ของเรา"},
+ {"c": "bin/rails db:migrate", "o": "== 20260401091500 CreateActiveStorageTables: migrating ========================\n-- create_table(:active_storage_blobs)\n   -> 0.0024s\n-- create_table(:active_storage_attachments)\n   -> 0.0023s\n-- create_table(:active_storage_variant_records)\n   -> 0.0017s\n== 20260401091500 CreateActiveStorageTables: migrated (0.0065s) ===============", "n": "สร้างตารางทั้งสามที่ Active Storage ใช้ติดตามทุกไฟล์ที่ถูกอัปโหลด"}
+]</script></div>
+
+<h2 class="h-ref">ตารางทั้งสามที่ถูกสร้างขึ้น</h2>
+<p>เราไม่จำเป็นต้องเขียน SQL คุยกับตารางเหล่านี้เอง แต่การรู้ว่าแต่ละตารางเก็บอะไรจะช่วยให้ debug ปัญหาการอัปโหลดได้ง่ายขึ้นมาก:</p>
+<div class="tablewrap"><table><thead><tr><th>ตาราง</th><th>สิ่งที่เก็บ</th></tr></thead><tbody>
+<tr><td><code>active_storage_blobs</code></td><td>Metadata ของไฟล์ที่อัปโหลดแต่ละไฟล์: <code>key</code> (ชื่อสุ่มใน storage), <code>filename</code>, <code>content_type</code>, <code>byte_size</code>, <code>checksum</code> และ <code>service_name</code> ส่วนเนื้อไฟล์จริงเก็บอยู่บน disk หรือ cloud storage ไม่ได้เก็บในฐานข้อมูล</td></tr>
+<tr><td><code>active_storage_attachments</code></td><td>Polymorphic join table ที่เชื่อม blob เข้ากับแถวของ model ใดก็ได้ (<code>record_type</code>, <code>record_id</code>, <code>name</code> เช่น <code>"avatar"</code>) นี่คือเหตุผลที่เราไม่ต้องเพิ่มคอลัมน์ <code>avatar</code> ลงในตาราง <code>users</code></td></tr>
+<tr><td><code>active_storage_variant_records</code></td><td>ติดตาม image variant ที่ถูกย่อ/แปลงแล้ว (เช่น thumbnail หรือรูปขนาดกลาง) เพื่อให้ Rails ไม่ต้องประมวลผลรูปเดิมซ้ำสองรอบ อ่านต่อได้ใน<a href="r129-image-variants.html">การย่อรูปด้วย variants</a></td></tr>
+</tbody></table></div>
+
+<div class="note">ถ้าแอปของคุณใช้ primary key แบบ UUID ให้แน่ใจว่า <code>config/initializers/generators.rb</code> ตั้งค่า <code>g.orm :active_record, primary_key_type: :uuid</code> <em>ก่อน</em> รัน <code>active_storage:install</code> เพื่อให้ migration ที่สร้างขึ้นใช้ UUID สำหรับ <code>record_id</code></div>
+
+<h2 class="h-how">แนบไฟล์เข้ากับ model</h2>
+<p>ประกาศ attachment บน model ใดก็ได้ด้วย <code>has_one_attached</code> (สำหรับไฟล์เดียว เช่น รูป avatar ของผู้ใช้หรือปกหนังสือ) หรือ <code>has_many_attached</code> (สำหรับแกลเลอรีรูปภาพหลายรูป):</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  has_one_attached :avatar
+  has_many_attached :documents
+end</pre></div>
+<p>ไม่ต้องสร้าง migration เพิ่มบนตาราง <code>users</code> ข้อมูล attachment จะถูกเก็บใน <code>active_storage_attachments</code> ด้วย <code>record_type: "User"</code> และ <code>name: "avatar"</code></p>
+
+<h2 class="h-how">ทดสอบใน Rails console</h2>
+<p>ก่อนจะสร้าง API endpoint ลองตรวจสอบว่า Active Storage ทำงานได้จริงโดยแนบไฟล์จากเครื่องใน <code>bin/rails console</code>:</p>
+<div class="term" data-title="rails console — ~/project7" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "irb(main):001>", "c": "user = User.first", "o": "=> #&lt;User id: 1, name: \"Alice\"&gt;"},
+ {"p": "irb(main):002>", "c": "user.avatar.attach(io: File.open(\"test.png\"), filename: \"test.png\", content_type: \"image/png\")", "o": "=> #&lt;ActiveStorage::Attached::One ...&gt;", "n": "บันทึกไฟล์ลงใน <code>storage/</code> (local disk ในโหมด development) และเพิ่มแถวใน <code>active_storage_blobs</code> กับ <code>active_storage_attachments</code>"},
+ {"p": "irb(main):003>", "c": "user.avatar.attached?", "o": "=> true"},
+ {"p": "irb(main):004>", "c": "user.avatar.filename.to_s", "o": "=> \"test.png\""},
+ {"p": "irb(main):005>", "c": "user.avatar.purge", "o": "=> nil", "n": "ลบแถว attachment, แถว blob และไฟล์บน disk ทิ้งทั้งหมด ใน web request ควรใช้ <code>purge_later</code> เพื่อลบผ่าน background job"}
+]</script></div>
+
+<h2 class="h-style">ข้อควรรู้ในโหมด API-only</h2>
+<p>ในแอป Rails แบบ API-only ไม่มีหน้า HTML view หรือ helper <code>image_tag</code> มีสามเรื่องที่ควรจำไว้:</p>
+<ul>
+  <li><b>Mount route ให้อัตโนมัติ</b> — Active Storage เปิด route <code>/rails/active_storage/blobs/redirect/...</code> และ <code>/rails/active_storage/disk/...</code> ให้พร้อมใช้งานทันที</li>
+  <li><b>ส่ง URL กลับใน JSON</b> — client จะดึงรูปจาก URL ที่ API ของเราส่งกลับไป ซึ่งหมายความว่า Rails ต้องรู้จัก host name ของตัวเองผ่าน <code>default_url_options</code> (จะอธิบายในบทถัดไป <a href="r127-upload-image-api.html">API อัปโหลดรูปภาพ</a>)</li>
+  <li><b>ใช้ local disk เป็นค่าเริ่มต้นใน development</b> — ไฟล์จะถูกเก็บไว้ใต้ <code>storage/</code> (ซึ่งควรใส่ไว้ใน <code>.gitignore</code>) การเปลี่ยนไปใช้ S3 หรือ GCS บน production ทำได้แค่แก้ config ในบท <a href="r131-storage-config.html">การตั้งค่า storage service</a></li>
+</ul>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>หลังจากเพิ่ม <code>has_one_attached :avatar</code> ลงใน <code>User</code> แล้ว ต้องสร้าง migration อะไรเพิ่มบนตาราง <code>users</code>?</p><div class="opts"><button type="button">เพิ่มคอลัมน์ <code>avatar:binary</code> ลงใน <code>users</code></button><button type="button">ไม่ต้องเพิ่ม — Active Storage เชื่อมไฟล์ผ่านตาราง <code>active_storage_attachments</code></button><button type="button">เพิ่มคอลัมน์ <code>avatar_url:string</code> ลงใน <code>users</code></button></div><p class="explain"><code>active_storage_attachments</code> เป็น polymorphic join table ที่ชี้ไปยัง model และ record ID ใดก็ได้ ตารางของ model เราจึงไม่ต้องแก้ไขอะไรเลย</p></div>
+
+<div class="quiz" data-a="2"><p>ข้อมูล byte จริงๆ ของไฟล์ที่อัปโหลดถูกเก็บไว้ที่ไหน?</p><div class="opts"><button type="button">ในตารางฐานข้อมูล <code>active_storage_blobs</code></button><button type="button">ในโฟลเดอร์ <code>public/uploads/</code></button><button type="button">ใน storage service ที่ตั้งค่าไว้ (local disk <code>storage/</code> ตอน dev หรือ S3/GCS บน production)</button></div><p class="explain"><code>active_storage_blobs</code> เก็บแค่ metadata (ชื่อไฟล์, content type, ขนาดไฟล์, checksum, key) ส่วนข้อมูลไฟล์จริงอยู่ใน storage service ที่ตั้งค่าไว้ใน <code>config/storage.yml</code></p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมใน controller action ถึงควรใช้ <code>user.avatar.purge_later</code> แทน <code>user.avatar.purge</code>?</p><div class="opts"><button type="button"><code>purge_later</code> ลบไฟล์ใน background job ทำให้ HTTP request ไม่ต้องรอ I/O ของ disk หรือ S3</button><button type="button"><code>purge</code> ลบแค่แถวในฐานข้อมูลแต่ไม่ลบไฟล์จริง</button><button type="button"><code>purge</code> ใช้งานไม่ได้ในโหมด API-only</button></div><p class="explain">ทั้งสองแบบลบทั้งแถวในฐานข้อมูลและไฟล์ที่เก็บไว้ แต่ <code>purge_later</code> ส่งงานเข้า Active Job ทำให้ API ตอบกลับได้ทันที</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r126-activestorage-setup"> ทำเครื่องหมายว่าอ่านบท r126 แล้ว</label><div class="pager"><a href="r125-job-retries.html">◀ r125 การ Retry, จัดการ Error และ Idempotency</a><a href="r127-upload-image-api.html">r127 API อัปโหลดรูปภาพ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resourceful routing · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ในบทเรียนที่ผ่านมาคุณเขียน route แยกทีละ 6 บรรทัดสำหรับ resource เดียว แล้วเห็น rails g scaffold ยุบทั้งหมดเหลือบรรทัดเดียวคือ resources :books…">
+<meta name="keywords" content="resources, only, except, namespace, scope, routes, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r061-resourceful-routing.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r061-resourceful-routing.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r061-resourceful-routing.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r061-resourceful-routing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Resourceful routing · Rails Guide | SaKKo">
+<meta property="og:description" content="ในบทเรียนที่ผ่านมาคุณเขียน route แยกทีละ 6 บรรทัดสำหรับ resource เดียว แล้วเห็น rails g scaffold ยุบทั้งหมดเหลือบรรทัดเดียวคือ resources :books…">
+<meta property="og:url" content="https://www.sakko.dev/th/r061-resourceful-routing.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Resourceful routing · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resourceful routing · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ในบทเรียนที่ผ่านมาคุณเขียน route แยกทีละ 6 บรรทัดสำหรับ resource เดียว แล้วเห็น rails g scaffold ยุบทั้งหมดเหลือบรรทัดเดียวคือ resources :books…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Resourceful routing","name":"Resourceful routing · Rails Guide | SaKKo","description":"ในบทเรียนที่ผ่านมาคุณเขียน route แยกทีละ 6 บรรทัดสำหรับ resource เดียว แล้วเห็น rails g scaffold ยุบทั้งหมดเหลือบรรทัดเดียวคือ resources :books…","url":"https://www.sakko.dev/th/r061-resourceful-routing.html","mainEntityOfPage":"https://www.sakko.dev/th/r061-resourceful-routing.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Resourceful routing","item":"https://www.sakko.dev/th/r061-resourceful-routing.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r061-resourceful-routing">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r061-resourceful-routing/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r061-resourceful-routing.html" data-setlang="en">EN</a><a href="r061-resourceful-routing.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" aria-current="page" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r061-resourceful-routing</b></p>
+<h1>Resourceful routing</h1>
+<p class="lede">ในบทเรียนที่ผ่านมาคุณเขียน route แยกทีละ 6 บรรทัดสำหรับ resource เดียว แล้วเห็น <code>rails g scaffold</code> ยุบทั้งหมดเหลือบรรทัดเดียวคือ <code>resources :books</code> บทนี้จะอธิบายว่า <code>resources</code> สร้างอะไรให้บ้าง วิธีจำกัด action ด้วย <code>only:</code> และ <code>except:</code> รวมถึงการจัดกลุ่ม route ด้วย <code>namespace</code></p>
+<div class="tldr">ใช้ <code>resources :items, only: %i[ … ]</code> เพื่อผูก REST action มาตรฐานในบรรทัดเดียว ใช้ <code>resource :item</code> (เอกพจน์) เมื่อไม่มี <code>:id</code> และใช้ <code>namespace</code> เพื่อแบ่งเวอร์ชันและจัดกลุ่ม route ภายใต้ path และ module เดียวกัน</div>
+
+<h2 class="h-how">บรรทัดเดียวแทนหกบรรทัด</h2>
+<p>ตอนที่คุณสร้าง users API ด้วยมือในบท <a href="r053-generate-controller.html">การสร้าง controller</a> ไฟล์ <code>config/routes.rb</code> ต้องเขียนถึงหกบรรทัดสำหรับ <a href="r052-rest-principles.html">REST action</a> ทั้งห้าตัว แต่พอ <a href="r059-scaffold.html">scaffold</a> สร้าง books มันเขียนแค่บรรทัดเดียวแทน:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="ok">resources :books</span>                           <span class="c"># replaces all 6 lines below</span>
+
+  get    "users",     to: "users#index"
+  post   "users",     to: "users#create"
+  get    "users/:id", to: "users#show"
+  put    "users/:id", to: "users#update"
+  patch  "users/:id", to: "users#update"
+  delete "users/:id", to: "users#destroy"
+end</pre></div>
+<p><code>resources :users</code> สร้าง route ทั้งหกเส้นเหมือนข้างบนเป๊ะ (ครอบคลุม <code>index</code>, <code>create</code>, <code>show</code>, <code>update</code> ทั้ง <code>PATCH</code> และ <code>PUT</code> และ <code>destroy</code>) แถมยังสร้าง named route helper ให้ด้วย</p>
+<div class="note">ในแอปแบบ <a href="r011-api-only-mode.html">API-only</a> คำสั่ง <code>resources</code> จะข้าม <code>new</code> และ <code>edit</code> ให้อัตโนมัติ เพราะสอง action นั้นมีไว้เพื่อ render ฟอร์ม HTML เท่านั้น</div>
+
+<h2 class="h-how">จำกัด action ด้วย <code>only:</code> และ <code>except:</code></h2>
+<p>resource ส่วนใหญ่ไม่ได้จำเป็นต้องใช้ครบทุก action ตารางอ้างอิงแบบอ่านอย่างเดียวอาจต้องการแค่ <code>index</code> กับ <code>show</code> ส่วน audit log ไม่ควรอนุญาต <code>destroy</code> เด็ดขาด ส่ง <code>only:</code> เพื่อระบุเฉพาะ action ที่ต้องการ หรือ <code>except:</code> เพื่อตัด action ที่ไม่เอาออก:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :users, only: %i[ index show create ]     <span class="c"># only these 3 actions</span>
+resources :books, except: %i[ destroy ]             <span class="c"># everything except DELETE</span></pre></div>
+<div class="rs">ควรเลือกใช้ <code>only:</code> มากกว่า <code>except:</code> เสมอ route ที่คุณไม่ได้ใช้คือช่องทางที่คนอื่นอาจลองยิงเข้ามาได้ และในแอปที่มีระบบสิทธิ์ตาม role มันอาจโผล่เป็น permission ที่ไม่มีคนใช้ การระบุ <code>only:</code> ทำให้เห็นขอบเขตของ API ชัดเจนทันทีที่อ่าน</div>
+
+<h3>Singular resource: <code>resource</code></h3>
+<p>บางครั้ง resource ก็ไม่มี <code>:id</code> เพราะมันหมายถึง "ของ user ปัจจุบัน" เสมอ เช่น โปรไฟล์หรือการตั้งค่าของ user ตัดตัว <code>s</code> ออกแล้วใช้ <code>resource</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resource :profile, only: %i[ show update ]   <span class="c"># GET /profile → profiles#show (still plural controller!)</span></pre></div>
+<p>สังเกตสองอย่าง: URL จะไม่มีส่วน <code>:id</code> และจะไม่มี action <code>index</code> แต่ Rails ก็ยังส่งต่อไปยัง controller ชื่อพหูพจน์ (<code>ProfilesController</code>) เหมือนเดิม</p>
+
+<h2 class="h-style">จัดกลุ่ม route ด้วย <code>namespace</code></h2>
+<p>API จริงมักมีการแบ่งเวอร์ชัน (<code>/api/v1</code>) และแยกตามกลุ่มผู้ใช้ (<code>admin</code>, <code>client</code>, <code>public</code>) ครอบ resources ด้วยบล็อก <code>namespace</code> เพื่อแยกส่วนต่างๆ ให้เป็นระเบียบ:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>namespace :api do                            <span class="c"># path /api/..., module Api::, folder api/, helper api_...</span>
+  namespace :v1 do
+    namespace :admin do
+      resources :users, only: %i[ index show ]
+      resources :client_applications, only: %i[ index show create update ]
+    end
+  end
+end</pre></div>
+<p>บล็อก <code>namespace :admin</code> หนึ่งบล็อกจะเปลี่ยนสี่อย่างพร้อมกัน:</p>
+<div class="tablewrap"><table><thead><tr><th>สิ่งที่เปลี่ยน</th><th>เมื่อไม่มี namespace</th><th>เมื่ออยู่ใน <code>namespace :api / :v1 / :admin</code></th></tr></thead><tbody>
+<tr><td>URL path</td><td><code>/users</code></td><td><code>/api/v1/admin/users</code></td></tr>
+<tr><td>Controller class</td><td><code>UsersController</code></td><td><code>Api::V1::Admin::UsersController</code></td></tr>
+<tr><td>File path</td><td><code>app/controllers/users_controller.rb</code></td><td><code>app/controllers/api/v1/admin/users_controller.rb</code></td></tr>
+<tr><td>Helper prefix</td><td><code>users_path</code></td><td><code>api_v1_admin_users_path</code></td></tr>
+</tbody></table></div>
+<div class="note">ถ้าต้องการแค่ URL prefix โดยไม่ย้าย controller เข้าโฟลเดอร์ย่อย ให้ใช้ <code>scope "/api/v1" do … end</code> แทน <code>namespace</code> แต่สำหรับ API ส่วนใหญ่ <code>namespace</code> ดีกว่าเพราะแยก controller ของ v1 กับ v2 ไว้คนละโฟลเดอร์ชัดเจน</div>
+
+<h2 class="h-try">ลองประกอบ route แล้วดูผลลัพธ์</h2>
+<p>ลองเปิด-ปิดตัวเลือกด้านล่างเพื่อดูว่า <code>namespace</code>, การซ้อน route (nesting), singular <code>resource</code> และ <code>only:</code> เปลี่ยน route และ helper ที่สร้างขึ้นอย่างไร:</p>
+<div class="demo"><header><b>ตัวช่วยสร้าง route</b><span>สลับตัวเลือก แล้วคลิกที่แถว</span></header><div class="body"><div class="rbuild"><script type="application/json">{"l_scope": "ขอบเขต (scope)", "l_nested": "ซ้อนอยู่ใน users", "l_shape": "รูปแบบ", "l_only": "ใช้ only: (เอาติ๊กออกเพื่อดูทุก action)", "l_click": "คลิกที่แถว route ด้านล่างเพื่อดู helper และบรรทัดเทสต์", "helper": "named helpers", "test": "ใน integration test"}</script></div></div></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ในแอป Rails แบบ API-only คำสั่ง <code>resources :books</code> สร้าง route สำหรับ controller action ไหนบ้าง?</p><div class="opts"><button type="button">index, new, create, show, edit, update, destroy</button><button type="button">index, create, show, update, destroy</button><button type="button">index, show, create เท่านั้น</button><button type="button">show, update, destroy เท่านั้น</button></div><p class="explain">โหมด API-only จะข้าม <code>new</code> และ <code>edit</code> เพราะไม่มีฟอร์ม HTML ให้ render จึงเหลือแค่ REST action มาตรฐาน 5 ตัว</p></div>
+<div class="quiz" data-a="2"><p>Rails จะมองหา controller ที่ไฟล์ไหนเมื่อคุณเขียน <code>namespace :api { namespace :v1 { resources :orders } }</code>?</p><div class="opts"><button type="button"><code>app/controllers/orders_controller.rb</code></button><button type="button"><code>app/controllers/v1/orders_controller.rb</code></button><button type="button"><code>app/controllers/api/v1/orders_controller.rb</code></button><button type="button"><code>app/api/v1/orders_controller.rb</code></button></div><p class="explain"><code>namespace</code> แต่ละชั้นจะเพิ่ม URL prefix, Ruby module, helper prefix และโฟลเดอร์ย่อยที่ตรงกันใต้ <code>app/controllers/</code></p></div>
+<div class="quiz" data-a="0"><p>คุณต้องการ <code>GET /profile</code> และ <code>PATCH /profile</code> โดยไม่มี <code>:id</code> ใน URL ควรกำหนด route แบบไหน?</p><div class="opts"><button type="button"><code>resource :profile, only: %i[ show update ]</code></button><button type="button"><code>resources :profile, only: %i[ show update ]</code></button><button type="button"><code>resources :profiles, only: %i[ show update ]</code></button><button type="button"><code>namespace :profile, only: %i[ show update ]</code></button></div><p class="explain">Singular <code>resource</code> จะตัด <code>:id</code> ออกจาก path (และข้าม <code>index</code>) โดยยัง route ไปที่ <code>ProfilesController</code> เหมือนเดิม</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r061-resourceful-routing"> ทำเครื่องหมายว่าอ่านบท r061 แล้ว</label><div class="pager"><a href="r060-scaffold-test.html">◀ r060 ทดสอบ API ที่สร้างจาก scaffold</a><a href="r062-member-routes.html">r062 Member, collection และ nested routes ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

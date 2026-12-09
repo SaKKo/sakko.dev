@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ติดตั้ง Rails และ Node · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Ruby on Rails ถูกแจกจ่ายในรูปของ Ruby gem แค่คำสั่งเดียวก็ติดตั้งได้แล้ว — และเมื่อเข้าใจว่า gem ผูกอยู่กับ Ruby เวอร์ชันที่ใช้งานอยู่…">
+<meta name="keywords" content="gem, install, rails, rubygems, nvm, nodejs, gemset, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r003-install-rails.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r003-install-rails.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r003-install-rails.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r003-install-rails.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ติดตั้ง Rails และ Node · Rails Guide | SaKKo">
+<meta property="og:description" content="Ruby on Rails ถูกแจกจ่ายในรูปของ Ruby gem แค่คำสั่งเดียวก็ติดตั้งได้แล้ว — และเมื่อเข้าใจว่า gem ผูกอยู่กับ Ruby เวอร์ชันที่ใช้งานอยู่…">
+<meta property="og:url" content="https://www.sakko.dev/th/r003-install-rails.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ติดตั้ง Rails และ Node · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ติดตั้ง Rails และ Node · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Ruby on Rails ถูกแจกจ่ายในรูปของ Ruby gem แค่คำสั่งเดียวก็ติดตั้งได้แล้ว — และเมื่อเข้าใจว่า gem ผูกอยู่กับ Ruby เวอร์ชันที่ใช้งานอยู่…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ติดตั้ง Rails และ Node","name":"ติดตั้ง Rails และ Node · Rails Guide | SaKKo","description":"Ruby on Rails ถูกแจกจ่ายในรูปของ Ruby gem แค่คำสั่งเดียวก็ติดตั้งได้แล้ว — และเมื่อเข้าใจว่า gem ผูกอยู่กับ Ruby เวอร์ชันที่ใช้งานอยู่…","url":"https://www.sakko.dev/th/r003-install-rails.html","mainEntityOfPage":"https://www.sakko.dev/th/r003-install-rails.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ติดตั้ง Rails และ Node","item":"https://www.sakko.dev/th/r003-install-rails.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r003-install-rails">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r003-install-rails/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r003-install-rails.html" data-setlang="en">EN</a><a href="r003-install-rails.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 1 · เตรียมเครื่อง:</span>
+<a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" aria-current="page" title="ติดตั้ง Rails และ Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor และ API client">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ">r006·first-run</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r003-install-rails</b></p>
+<h1>ติดตั้ง Rails และ Node</h1>
+<p class="lede">Ruby on Rails ถูกแจกจ่ายในรูปของ Ruby gem แค่คำสั่งเดียวก็ติดตั้งได้แล้ว — และเมื่อเข้าใจว่า gem ผูกอยู่กับ Ruby เวอร์ชันที่ใช้งานอยู่ คุณจะเลี่ยงกับดักยอดฮิตของมือใหม่ได้</p>
+<div class="tldr">ติดตั้ง Rails ด้วย <code>gem install rails</code> แล้วเช็กด้วย <code>rails --version</code> สำหรับแอป <b>Rails 8 โหมด API-only</b> นั้น Node.js เป็นแค่ทางเลือก — ไม่จำเป็นต้องลงอย่างอื่นเพิ่ม</div>
+
+<h2 class="h-how">ติดตั้ง Rails ด้วย <code>gem</code></h2>
+<p><b>RubyGems</b> คือศูนย์รวมแพ็กเกจของ Ruby (เหมือน npm ของ JavaScript หรือ PyPI ของ Python) ไลบรารีที่เผยแพร่อยู่บนนั้นเรียกว่า <b>gems</b> และ Ruby มีคำสั่ง <code>gem</code> ติดมาให้ใช้ติดตั้ง ตัว Rails เองก็เป็น gem หนึ่ง (พร้อม dependency อย่าง ActiveRecord และ ActionPack)</p>
+<p>ขั้นแรกตรวจสอบให้แน่ใจว่า Ruby 4 จาก<a href="r002-install-ruby.html">บทก่อนหน้า</a>กำลังทำงานอยู่ แล้วค่อยติดตั้ง Rails:</p>
+<div class="term" data-title="zsh — ติดตั้ง Rails 8" data-prompt="~ %"><script type="application/json">[
+  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "เช็กก่อนเสมอว่ากำลังใช้ Ruby เวอร์ชันไหนอยู่ ก่อนจะติดตั้ง global gem"},
+  {"c": "gem install rails", "o": "Fetching rails-8.0.2.gem\nSuccessfully installed rails-8.0.2\nDone installing documentation for rails after 2 seconds\n1 gem installed", "n": "ดาวน์โหลดและติดตั้ง Rails 8 เวอร์ชันล่าสุดลงในโฟลเดอร์ gem ของ Ruby ที่ใช้งานอยู่"},
+  {"c": "rails --version", "o": "Rails 8.0.2", "n": "ยืนยันว่า CLI <code>rails</code> อยู่ใน PATH และพร้อมสร้างโปรเจกต์แล้ว"}
+]</script></div>
+
+<div class="note">ในหนังสือติดตั้ง Rails 6.1.3.2 บน Ruby 3.0.0 ส่วนที่นี่เราใช้ <b>Rails 8.x</b> บน <b>Ruby 4.x</b> — คำสั่ง <code>gem install rails</code> ตัวเดิมนี้จะติดตั้งเวอร์ชัน stable ล่าสุดให้เลย</div>
+
+<h2 class="h-danger">ทำไม <code>rails</code> หายไปเมื่อสลับเวอร์ชัน Ruby</h2>
+<p>Ruby แต่ละเวอร์ชันที่จัดการโดย rvm (หรือ rbenv / mise) จะมีโฟลเดอร์เก็บ gem แยกเป็นของตัวเอง — ใน rvm เรียกว่า <b>Ruby gemset</b> โดย gem จะ<em>ไม่</em>ถูกแชร์ข้ามเวอร์ชัน Ruby</p>
+<div class="term" data-title="zsh — ตัวอย่างการทำงานของ gemset" data-prompt="~ %"><script type="application/json">[
+  {"c": "rvm use 3.4.0", "o": "Using /Users/you/.rvm/gems/ruby-3.4.0", "n": "สลับไปใช้ Ruby เวอร์ชันอื่น"},
+  {"c": "rails --version", "o": "zsh: command not found: rails", "n": "<code>rails</code> ถูกติดตั้งไว้ใต้ Ruby 4.0.0 ดังนั้น Ruby 3.4.0 จึงไม่มี"},
+  {"c": "rvm use 4.0.0 && rails --version", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0\nRails 8.0.2", "n": "สลับกลับมาแล้ว <code>rails</code> ก็ยังอยู่ตรงเดิม"}
+]</script></div>
+<div class="warn">เมื่อไหร่ที่คำสั่งอย่าง <code>rails</code> จู่ๆ ขึ้น <code>command not found</code> ให้รัน <code>ruby --version</code> ดูก่อนเลย เก้าในสิบครั้งคือ terminal เปิดขึ้นมาด้วย Ruby คนละเวอร์ชันกับตอนที่คุณรัน <code>gem install rails</code></div>
+
+<h2 class="h-how">Node.js และ <code>nvm</code> (ไม่บังคับ)</h2>
+<p>ใน Rails เวอร์ชันเก่า (เช่น Rails 6 ที่มี Webpacker) มักต้องใช้ Node.js เพื่อ compile asset ของ JavaScript แต่ใน <b>Rails 8 โหมด API-only</b> คุณ<b>ไม่ต้อง</b>ใช้ Node.js, Yarn หรือ JavaScript bundler เลย — Rails 8 รัน API ได้ด้วยตัวมันเอง</p>
+<p>อย่างไรก็ตาม ถ้าคุณมีแผนจะสร้างแอป frontend (Vue, React, Next.js) คู่กับ Rails API ในอนาคต การติดตั้ง Node ผ่าน <b>nvm</b> (Node Version Manager) เป็นแนวทางที่ดีมาก หลักการทำงานเหมือน rvm แต่ใช้กับ Node:</p>
+<ul>
+  <li><b>Mac / Ubuntu / WSL:</b> ติดตั้งจาก <code>github.com/nvm-sh/nvm</code></li>
+  <li><b>Windows (native):</b> <code>github.com/coreybutler/nvm-windows</code></li>
+</ul>
+<div class="code" data-label="bash · ติดตั้ง Node LTS ผ่าน nvm (ไม่บังคับ)"><pre><span class="c"># Install the current Long-Term Support (LTS) Node release</span>
+nvm install --lts
+node --version</pre></div>
+<div class="note">ในหนังสือใช้คำสั่ง <code>nvm install 15.14.0</code> ปัจจุบันให้ใช้ <code>nvm install --lts</code> แทน (หรือข้ามการลง Node ไปเลยก็ได้ถ้าจะสร้างแค่ Rails API)</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>เมื่อวานคุณรัน <code>gem install rails</code> แล้วใช้งานได้ แต่วันนี้เปิด terminal ขึ้นมา สลับไปใช้ Ruby เวอร์ชันอื่น แล้วรัน <code>rails --version</code> กลับขึ้น <code>command not found</code> เพราะอะไร?</p>
+  <div class="opts">
+    <button type="button">Rails ถอนการติดตั้งตัวเองหลังจากผ่านไป 24 ชั่วโมง</button>
+    <button type="button">Gem ถูกแยกตามเวอร์ชันของ Ruby (gemset) ทำให้ Ruby อีกเวอร์ชันไม่มี Rails ติดตั้งอยู่</button>
+    <button type="button">คุณลืมติดตั้ง Node.js</button>
+  </div>
+  <p class="explain">Ruby แต่ละเวอร์ชันเก็บ gem แยกกัน ให้สลับกลับไปเวอร์ชันที่ลง Rails ไว้ หรือรัน <code>gem install rails</code> ในเวอร์ชันใหม่</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>จำเป็นต้องมี Node.js เพื่อสร้างแอป Rails 8 โหมด API-only หรือไม่?</p>
+  <div class="opts">
+    <button type="button">จำเป็น Rails 8 จะบูตไม่ขึ้นถ้าไม่มี Node.js</button>
+    <button type="button">จำเป็น ActiveRecord ต้องใช้ Node.js ในการคุยกับ PostgreSQL</button>
+    <button type="button">ไม่จำเป็น สำหรับแอป Rails 8 แบบ API-only ถือเป็นทางเลือกเท่านั้น</button>
+  </div>
+  <p class="explain">แอป Rails 8 โหมด API-only ส่งข้อมูลเป็น JSON และไม่ได้ compile JavaScript ฝั่ง frontend ดังนั้น Node.js จึงไม่จำเป็น</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r003-install-rails"> ทำเครื่องหมายว่าอ่านบท r003 แล้ว</label><div class="pager"><a href="r002-install-ruby.html">◀ r002 ติดตั้ง Ruby ด้วย version manager</a><a href="r004-editor-and-clients.html">r004 Editor และ API client ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

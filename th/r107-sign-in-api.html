@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Sign in รับ email และ password มาตรวจสอบกับ database แล้วส่ง signed JWT กลับไป การเขียนส่วนที่สำเร็จ (happy path) ใช้ Ruby แค่สิบบรรทัด…">
+<meta name="keywords" content="sign, in, login, sessions, controller, token, authenticate_by, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r107-sign-in-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r107-sign-in-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r107-sign-in-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r107-sign-in-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Sign in API · Rails Guide | SaKKo">
+<meta property="og:description" content="Sign in รับ email และ password มาตรวจสอบกับ database แล้วส่ง signed JWT กลับไป การเขียนส่วนที่สำเร็จ (happy path) ใช้ Ruby แค่สิบบรรทัด…">
+<meta property="og:url" content="https://www.sakko.dev/th/r107-sign-in-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sign in API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Sign in รับ email และ password มาตรวจสอบกับ database แล้วส่ง signed JWT กลับไป การเขียนส่วนที่สำเร็จ (happy path) ใช้ Ruby แค่สิบบรรทัด…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sign in API","name":"Sign in API · Rails Guide | SaKKo","description":"Sign in รับ email และ password มาตรวจสอบกับ database แล้วส่ง signed JWT กลับไป การเขียนส่วนที่สำเร็จ (happy path) ใช้ Ruby แค่สิบบรรทัด…","url":"https://www.sakko.dev/th/r107-sign-in-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r107-sign-in-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sign in API","item":"https://www.sakko.dev/th/r107-sign-in-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r107-sign-in-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r107-sign-in-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r107-sign-in-api.html" data-setlang="en">EN</a><a href="r107-sign-in-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" aria-current="page" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r107-sign-in-api</b></p>
+<h1>Sign in API</h1>
+<p class="lede">Sign in รับ email และ password มาตรวจสอบกับ database แล้วส่ง signed JWT กลับไป การเขียนส่วนที่สำเร็จ (happy path) ใช้ Ruby แค่สิบบรรทัด แต่การจัดการกรณีล้มเหลวให้ถูกต้องต่างหากที่ช่วยกันไม่ให้ attacker เดาได้ว่าใครมี account อยู่ในระบบบ้าง</p>
+<div class="tldr">ใช้ <code>User.authenticate_by</code> ของ Rails 8 ใน <code>SessionsController#create</code> คืนค่า <code>201 Created</code> พร้อม JWT เมื่อสำเร็จ และคืนค่า <code>401 Unauthorized</code> ด้วยข้อความ<b>เหมือนกันเป๊ะ</b>ไม่ว่า email หรือ password จะผิด</div>
+
+<h2 class="h-how">route และ auth endpoints ทั้ง 4 ตัว</h2>
+<p>ใน API การ sign in คือการสร้าง session ใหม่ (แทนด้วย token) จึงใช้ <code>POST</code> request เมื่อรวมกับ <a href="r106-sign-up-api.html">sign up</a>, <a href="r109-profile-api.html">profile</a> และ <a href="r110-sign-out-api.html">sign out</a> แล้ว auth routes ของเราจะหน้าตาแบบนี้:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  post   "users",    to: "users#create"      <span class="c"># sign up</span>
+  post   "sessions", to: "sessions#create"   <span class="c"># sign in (issue JWT)</span>
+  delete "sessions", to: "sessions#destroy"  <span class="c"># sign out (revoke JWT)</span>
+  get    "me",       to: "profiles#show"     <span class="c"># current user profile</span>
+  patch  "me",       to: "profiles#update"   <span class="c"># update own profile</span>
+end</pre></div>
+<div class="note">ในหนังสือใช้ path สไตล์ Devise (<code>POST /users/sign_in</code>, <code>DELETE /users/sign_out</code>, <code>GET /users/me</code>) โดย route ทั้งหมดไปที่ <code>SessionsController</code> การใช้ชื่อ resource แบบ RESTful (<code>POST /sessions</code>, <code>GET /me</code>) ช่วยให้แต่ละ controller เล็กกระชับและตรงตามมาตรฐานของ Rails มากกว่า</div>
+
+<h2 class="h-how">SessionsController#create</h2>
+<p>ในบท <a href="r103-user-model.html">User model</a> เราได้เพิ่ม <code>has_secure_password</code> และ <code>normalizes :email</code> ไปแล้ว ซึ่งทำให้เราได้ <code>User.authenticate_by</code> — class method ตัวเดียวที่ช่วยค้นหา user, normalize email และตรวจ bcrypt hash ให้ครบจบในคำสั่งเดียว:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  def create
+    user = User.authenticate_by(email: session_params[:email], password: session_params[:password])
+
+    if user
+      token = TokenService.encode(user.id)
+      render json: {
+        token: token,
+        user: { id: user.id, email: user.email, name: user.name }
+      }, status: :created
+    else
+      render json: { error: "Invalid email or password" }, status: :unauthorized
+    end
+  end
+
+  private
+
+  def session_params
+    params.expect(session: [:email, :password])
+  end
+end</pre></div>
+<p>จุดสำคัญที่ควรสังเกต:</p>
+<ul>
+  <li><code>status: :created</code> (<code>201</code>) — เพราะเราสร้าง token/session ใหม่ขึ้นมา</li>
+  <li>response ส่งกลับเฉพาะ field ของ user ที่ปลอดภัย (<code>id</code>, <code>email</code>, <code>name</code>) ห้ามส่ง <code>password_digest</code> กลับไปเด็ดขาด</li>
+  <li><code>skip_before_action :authenticate!, only: [:create]</code> — user ที่กำลัง sign in ยังไม่มี token เราจะมาต่อสาย <code>authenticate!</code> ใน<a href="r108-authenticate-requests.html">บทถัดไป</a></li>
+</ul>
+<div class="note">ในหนังสือใช้ <code>user.confirmed? &amp;&amp; user.valid_password?(params[:user][:password])</code> และ <code>user.jwt(1.days.from_now)</code> ของ Devise แต่ด้วย <code>has_secure_password</code> ที่มากับ Rails 8 และ <a href="r105-jwt-service.html">TokenService</a> ของเราเอง เราไม่จำเป็นต้องใช้ Devise สำหรับ JSON API ล้วนๆ</div>
+
+<h2 class="h-danger">ทำไม authenticate_by ถึงดีกว่า find_by + authenticate</h2>
+<p>หลายคนมักเผลอเขียนแบบนี้:</p>
+<div class="code" data-label="ruby · vulnerable to timing + enumeration"><pre><span class="bad">user = User.find_by(email: params[:email])</span>
+<span class="bad">return render json: { error: "Email not found" }, status: :unauthorized unless user</span>
+<span class="bad">return render json: { error: "Wrong password" }, status: :unauthorized unless user.authenticate(params[:password])</span></pre></div>
+<p>โค้ดแบบนี้มีช่องโหว่ด้านความปลอดภัยถึง <b>2 จุด</b> (ดูเพิ่มเติมใน <a href="05-authentication.html">Authentication</a> ในแทร็ก security):</p>
+<ol>
+  <li><b>Account enumeration ผ่าน error message</b> — การบอกผู้เรียกกลับไปว่า <code>"Email not found"</code> เทียบกับ <code>"Wrong password"</code> ทำให้ attacker ลองยิงลิสต์ email เพื่อสแกนหาได้ว่า email ไหนมี account ในระบบบ้าง ให้คืนข้อความกลางๆ เหมือนกันเสมอ เช่น <code>"Invalid email or password"</code></li>
+  <li><b>Account enumeration ผ่านเวลาตอบสนอง (timing)</b> — bcrypt จงใจทำให้ทำงานช้า (~100&nbsp;ms) ถ้าคุณ return ทันทีเมื่อ <code>user</code> เป็น <code>nil</code> (ใช้เวลา 2&nbsp;ms) และรัน bcrypt เฉพาะตอนที่เจอ email (100&nbsp;ms) ตัว attacker สามารถแยกได้ว่า email ไหนมีอยู่จริงแค่จับเวลา response</li>
+</ol>
+<p><code>User.authenticate_by</code> แก้ปัญหา timing leak ให้อัตโนมัติ: เมื่อไม่พบ user ที่ตรงกับ email ตัว Rails จะยังคง hash dummy password ด้วย bcrypt เพื่อให้ทั้งสองกรณีใช้เวลาตอบสนองใกล้เคียงกัน</p>
+<div class="rs">ใช้ <code>User.authenticate_by(email:, password:)</code> สำหรับการ sign in ด้วย password เสมอ และคืน error <code>401</code> ข้อความกลางๆ แบบเดียวกันทุกครั้งที่ล้มเหลว</div>
+
+<h2 class="h-how">ทดสอบ sign in ด้วย curl</h2>
+<p>ลองยิงทั้งกรณีที่ login ถูกต้องและกรณีที่ password ผิด แล้วก๊อปปี้ <code>token</code> จาก response <code>201</code> เก็บไว้ — เราจะใช้มันในบทถัดไป</p>
+<div class="term" data-title="zsh — sign in with curl" data-prompt="%"><script type="application/json">[
+ {"c": "curl -i -X POST http://localhost:3000/sessions -H 'Content-Type: application/json' -d '{\"session\":{\"email\":\"sakko@example.com\",\"password\":\"s3cret-pass\"}}'", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImp0aSI6IjlmOGMtLi4uIiwiZXhwIjoxNzM5MDAwMDAwfQ.abc123\",\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"name\":\"Sakko\"}}", "n": "ข้อมูลถูกต้องจะคืนค่า <code>201 Created</code> พร้อม JWT และ field ของ user ที่ปลอดภัย"},
+ {"c": "curl -i -X POST http://localhost:3000/sessions -H 'Content-Type: application/json' -d '{\"session\":{\"email\":\"sakko@example.com\",\"password\":\"wrong\"}}'", "o": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json; charset=utf-8\n\n{\"error\":\"Invalid email or password\"}", "n": "password ผิด — รวมถึงกรณีไม่มี email ในระบบ — ต่างก็คืน body <code>401</code> เหมือนกันเป๊ะ"}
+]</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไมเราควรใช้ <code>User.authenticate_by(email:, password:)</code> แทน <code>User.find_by(email:)&amp;.authenticate(password)</code>?</p><div class="opts"><button type="button">มันข้าม bcrypt ทำให้ sign in เร็วขึ้น</button><button type="button">มันสร้าง JWT ให้เราโดยอัตโนมัติ</button><button type="button">มันรัน dummy bcrypt check เมื่อไม่พบ email ช่วยป้องกันการทำ account enumeration จากเวลาตอบสนอง</button><button type="button">มันข้าม strong parameters ได้</button></div><p class="explain"><code>authenticate_by</code> จะรันการ hash dummy password เมื่อไม่พบ user ทำให้กรณี email มีอยู่จริงและไม่มีอยู่จริงใช้เวลาตอบสนองใกล้เคียงกัน</p></div>
+<div class="quiz" data-a="0"><p>มี user พยายาม sign in ด้วย email ที่ไม่มีอยู่ใน database ของเรา API ควรคืนค่าอะไรกลับไป?</p><div class="opts"><button type="button">401 Unauthorized พร้อมข้อความกลางๆ เหมือนกรณี password ผิด</button><button type="button">404 Not Found พร้อมข้อความ "No account for that email"</button><button type="button">422 Unprocessable Content พร้อมข้อความ "Email not registered"</button></div><p class="explain">การคืน status หรือข้อความที่ต่างกันจะเปิดเผยว่า email ไหนลงทะเบียนไว้แล้ว (account enumeration) จึงควรคืน 401 แบบเดียวกันเสมอ</p></div>
+<div class="quiz" data-a="1"><p>field ไหนที่<b>ห้าม</b>ปรากฏใน JSON response ของการ sign in เด็ดขาด?</p><div class="opts"><button type="button"><code>token</code></button><button type="button"><code>password_digest</code></button><button type="button"><code>email</code></button></div><p class="explain"><code>password_digest</code> คือ bcrypt hash ของ password ของ user แม้จะถูก hash แล้วก็ไม่ควรหลุดออกไปนอก server เด็ดขาด</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r107-sign-in-api"> ทำเครื่องหมายว่าอ่านบท r107 แล้ว</label><div class="pager"><a href="r106-sign-up-api.html">◀ r106 API สมัครสมาชิก (Sign up)</a><a href="r108-authenticate-requests.html">r108 ยืนยันตัวตน request ด้วย token ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

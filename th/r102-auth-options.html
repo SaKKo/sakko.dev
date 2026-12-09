@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลือกแนวทางการทำ Authentication · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ก่อนจะเขียนโค้ด login สักบรรทัด ให้เลือก authentication stack ที่เหมาะกับ API ก่อน ใน Rails 8 มีตัวเลือกติดมากับตัวเฟรมเวิร์กมากกว่าสมัย Rails 6…">
+<meta name="keywords" content="authentication, devise, has_secure_password, rails, 8, authentication, generator, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r102-auth-options.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r102-auth-options.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r102-auth-options.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r102-auth-options.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เลือกแนวทางการทำ Authentication · Rails Guide | SaKKo">
+<meta property="og:description" content="ก่อนจะเขียนโค้ด login สักบรรทัด ให้เลือก authentication stack ที่เหมาะกับ API ก่อน ใน Rails 8 มีตัวเลือกติดมากับตัวเฟรมเวิร์กมากกว่าสมัย Rails 6…">
+<meta property="og:url" content="https://www.sakko.dev/th/r102-auth-options.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เลือกแนวทางการทำ Authentication · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เลือกแนวทางการทำ Authentication · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ก่อนจะเขียนโค้ด login สักบรรทัด ให้เลือก authentication stack ที่เหมาะกับ API ก่อน ใน Rails 8 มีตัวเลือกติดมากับตัวเฟรมเวิร์กมากกว่าสมัย Rails 6…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เลือกแนวทางการทำ Authentication","name":"เลือกแนวทางการทำ Authentication · Rails Guide | SaKKo","description":"ก่อนจะเขียนโค้ด login สักบรรทัด ให้เลือก authentication stack ที่เหมาะกับ API ก่อน ใน Rails 8 มีตัวเลือกติดมากับตัวเฟรมเวิร์กมากกว่าสมัย Rails 6…","url":"https://www.sakko.dev/th/r102-auth-options.html","mainEntityOfPage":"https://www.sakko.dev/th/r102-auth-options.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เลือกแนวทางการทำ Authentication","item":"https://www.sakko.dev/th/r102-auth-options.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r102-auth-options">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r102-auth-options/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r102-auth-options.html" data-setlang="en">EN</a><a href="r102-auth-options.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" aria-current="page" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r102-auth-options</b></p>
+<h1>เลือกแนวทางการทำ Authentication</h1>
+<p class="lede">ก่อนจะเขียนโค้ด login สักบรรทัด ให้เลือก authentication stack ที่เหมาะกับ API ก่อน ใน Rails 8 มีตัวเลือกติดมากับตัวเฟรมเวิร์กมากกว่าสมัย Rails 6 และแต่ละแบบก็แลกเปลี่ยนกันระหว่างการควบคุม ความเร็ว และข้อสมมติเรื่องเบราว์เซอร์</p>
+<div class="tldr">สำหรับ JSON API ให้ข้าม generator ที่ใช้ session แบบ cookie แล้วสร้างบน <code>has_secure_password</code> คู่กับ JWT service เล็กๆ (หรือเลือกใช้ Devise / Rodauth เมื่อต้องการฟีเจอร์จัดการบัญชีครบชุดพร้อมใช้ทันที)</div>
+
+<h2 class="h-how">ในหนังสือทำอย่างไร — และอะไรเปลี่ยนไปในปี 2026</h2>
+<p>ในหนังสือ (ซึ่งเขียนสำหรับ Rails 6.1) บทเรื่อง authentication เริ่มจากการเพิ่ม gem สองตัวลงใน <code>Gemfile</code> คือ <code>devise</code> สำหรับสมัครสมาชิก, hash รหัสผ่าน และยืนยันอีเมล กับ <code>jwt</code> สำหรับออก API token แบบ stateless</p>
+<div class="note">ในหนังสือใช้ <code>gem "devise"</code> + <code>gem "jwt"</code> แล้วรัน <code>rails g devise:install</code> กับ <code>rails g devise User</code> ตัว Devise ยังใช้ได้ใน Rails 8 แต่ถูกออกแบบมาสำหรับเว็บ HTML ที่ render ฝั่ง server พร้อม cookie และ redirect การเอามาใช้ในแอป API-only จึงมักต้องคอยปิดหรือเลี่ยงค่า default ของมันหลายอย่าง</div>
+<p>ทุกวันนี้ใน Rails 8 คุณมีตัวเลือกที่ใช้งานได้จริงอยู่ 4 แบบ ไม่มีแบบไหนเป็นเวทมนตร์ ทุกแบบต่างเก็บ password hash (ไม่เคยเก็บรหัสผ่านจริง) และพิสูจน์ตัวตนผู้เรียกในทุก request หากอยากอ่านทฤษฎีความปลอดภัยเบื้องหลังการ hash รหัสผ่านและ session token ให้อ่าน <a href="05-authentication.html">Authentication</a> และ <a href="06-sessions.html">Sessions and tokens</a> ใน track ความปลอดภัย</p>
+
+<h2 class="h-ref">เปรียบเทียบทั้ง 4 แนวทาง</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>แนวทาง</th><th>ทำงานอย่างไร</th><th>เหมาะกับ</th><th>ข้อควรระวังใน API-only</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>Rails 8 generator</b><br><code>bin/rails g authentication</code></td>
+  <td>สร้าง <code>User</code>, <code>Session</code>, <code>has_secure_password</code> และ signed HTTP-only cookie ให้</td>
+  <td>แอป Rails แบบ full-stack ที่มีหน้า HTML หรือ SPA บน origin เดียวกัน</td>
+  <td>สร้างมาเพื่อ cookie และ redirect ไม่เหมาะกับแอปมือถือหรือ API client ภายนอกที่ส่ง header <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+  <td><b><code>has_secure_password</code> + token เอง</b></td>
+  <td>ใช้การ hash รหัสผ่านในตัวของ Rails (<code>bcrypt</code>) คู่กับ <code>TokenService</code> ประมาณ 30 บรรทัดที่ใช้ gem <code>jwt</code></td>
+  <td>เรียนรู้การทำงานของ auth จริงๆ และสร้าง JSON API ที่สะอาด โฟกัสตรงจุด ไม่ต้องสู้กับเฟรมเวิร์ก</td>
+  <td>ต้องเขียน sign-up, sign-in, รีเซ็ตรหัสผ่าน และการเพิกถอน token เอง (แต่มีแค่ไม่กี่ไฟล์เล็กๆ)</td>
+</tr>
+<tr>
+  <td><b>Devise + <code>devise-jwt</code></b></td>
+  <td>ecosystem ยอดนิยมที่มี module ครบ (<code>:confirmable</code>, <code>:lockable</code>, <code>:recoverable</code>) พร้อมระบบออกและเพิกถอน JWT</td>
+  <td>ทีมที่คุ้นเคยกับ Devise อยู่แล้ว และอยากได้ยืนยันอีเมล ล็อกบัญชี และ OmniAuth พร้อมใช้ทันที</td>
+  <td>ตั้งค่าในโหมด API ค่อนข้างเยอะ middleware ของ Warden และค่า default ของ Devise มักคาดหวัง session/flash ถ้าไม่ปิดไว้</td>
+</tr>
+<tr>
+  <td><b>Rodauth (<code>rodauth-rails</code>)</b></td>
+  <td>authentication framework ระดับ Rack ที่รองรับ JSON API และ JWT เป็นมาตรฐาน พร้อม MFA, WebAuthn และ passwordless</td>
+  <td>production API ที่เน้นความปลอดภัยสูงและต้องการ MFA, passkey หรือการจัดการอายุ token เข้มงวดพร้อมใช้ทันที</td>
+  <td>ใช้ DSL ของตัวเองและใช้ Sequel ใต้ฝากระโปรง (เชื่อมกับ ActiveRecord) จึงมี learning curve อยู่บ้าง</td>
+</tr>
+</tbody>
+</table></div>
+
+<div class="rs">ใน track นี้เราจะใช้ <code>has_secure_password</code> คู่กับ <code>TokenService</code> ที่เขียนเอง (ด้วย gem <code>jwt</code>) คุณจะเห็นโค้ดทุกบรรทัด ไม่มีอะไรเกิดขึ้นลับหลัง และแนวคิดเดียวกันนี้ยังเอาไปต่อยอดกับ Devise หรือ Rodauth ได้ทันทีในภายหลัง</div>
+
+<h2 class="h-how">generator ในตัวของ Rails 8 สร้างอะไรให้บ้าง</h2>
+<p>Rails 8 เพิ่มคำสั่ง <code>bin/rails generate authentication</code> เพื่อให้คุณไม่ต้องลง gem แค่เพื่อทำ login พื้นฐาน ควรรู้ไว้ว่ามันสร้างอะไรให้บ้าง — และทำไมในบทเรียนนี้เรายังเขียน API auth เอง:</p>
+<div class="demo"><header><b>rails g authentication</b><span>คลิกไฟล์ที่ถูกสร้าง</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "app/models/user.rb", "dir": false, "d": "เพิ่ม <code>has_secure_password</code>, <code>normalizes :email_address</code> และ <code>has_many :sessions</code> เราจะยืมรูปแบบ model นี้ไปใช้ใน<a href=\"r103-user-model.html\">บทถัดไป</a>"},
+ {"k": "app/models/session.rb", "dir": false, "d": "เก็บ 1 แถวในฐานข้อมูลต่อการ login 1 ครั้ง พร้อม <code>ip_address</code> และ <code>user_agent</code> เหมาะมากสำหรับการเพิกถอนสิทธิ์แยกตามอุปกรณ์"},
+ {"k": "app/controllers/concerns/authentication.rb", "dir": false, "d": "ค้นหา session จาก signed cookie (<code>cookies.signed[:session_id]</code>) แล้ว redirect ผู้ใช้ที่ยังไม่ login ไปยัง <code>new_session_path</code> — เป็นพฤติกรรมแบบ HTML ไม่ใช่ JSON 401"},
+ {"k": "app/controllers/sessions_controller.rb", "dir": false, "d": "จัดการฟอร์ม login/logout แบบ HTML และตั้งค่า session cookie ส่วนใน API เราจะส่งกลับเป็น JSON และ bearer token แทน"}
+]</script></div></div></div>
+
+<h2 class="h-danger">หมายเหตุเรื่องฐานข้อมูลกับ auth</h2>
+<p>ในหนังสือระบุว่า SQLite อาจจำกัดฟีเจอร์บางอย่างของ Devise และแนะนำ PostgreSQL สำหรับ production ใน Rails 8 ตัว SQLite เก่งขึ้นกว่าสมัย Rails 6 มาก แต่ PostgreSQL ก็ยังเป็นตัวเลือกมาตรฐานสำหรับ API ที่รันหลาย server — โดยเฉพาะเมื่อคุณต้องการ unique index แบบไม่สนตัวพิมพ์เล็ก-ใหญ่และการเขียนพร้อมกัน ไม่ว่าคุณจะใช้ฐานข้อมูลไหน ขั้นตอนการทำ authentication ที่เรากำลังจะสร้างก็เหมือนกัน:</p>
+<ol>
+  <li>สร้าง model <code>User</code> ด้วย <code>has_secure_password</code> (<a href="r103-user-model.html">r103</a>)</li>
+  <li>ทำความเข้าใจโครงสร้างและข้อควรระวังของ JWT (<a href="r104-jwt-explained.html">r104</a>) แล้วห่อ gem <code>jwt</code> ไว้ใน service เล็กๆ (<a href="r105-jwt-service.html">r105</a>)</li>
+  <li>สร้างระบบสมัครสมาชิก (<a href="r106-sign-up-api.html">r106</a>), เข้าสู่ระบบ (<a href="r107-sign-in-api.html">r107</a>), ตรวจสอบ request (<a href="r108-authenticate-requests.html">r108</a>), โปรไฟล์ (<a href="r109-profile-api.html">r109</a>), ออกจากระบบ (<a href="r110-sign-out-api.html">r110</a>) และ rate limiting (<a href="r112-auth-rate-limit.html">r112</a>)</li>
+</ol>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไม <code>bin/rails generate authentication</code> ของ Rails 8 ถึงยังไม่เหมาะจะใช้ตรงๆ กับแอปมือถือหรือ third-party JSON API ล้วนๆ?</p><div class="opts"><button type="button">เพราะมันไม่ได้ hash รหัสผ่านด้วย bcrypt</button><button type="button">เพราะมันใช้ได้กับฐานข้อมูล SQLite เท่านั้น</button><button type="button">เพราะมันพึ่งพา browser cookie และ HTML redirect แทนที่จะใช้ bearer token และ response JSON 401</button></div><p class="explain">generator ของ Rails 8 ใช้ <code>has_secure_password</code> (bcrypt) ซึ่งดีมาก แต่ controller concern ของมันอ่าน signed cookie และ redirect ไปหน้า login ซึ่งออกแบบมาสำหรับเว็บเบราว์เซอร์มากกว่า API แบบ bearer token</p></div>
+
+<div class="quiz" data-a="0"><p>แนวทาง authentication แบบไหนเหมาะที่สุดถ้า production Rails API ต้องการ MFA, passkey (WebAuthn) และรองรับ JSON/JWT เป็นมาตรฐานพร้อมใช้ทันที?</p><div class="opts"><button type="button">Rodauth (<code>rodauth-rails</code>)</button><button type="button"><code>bin/rails generate authentication</code></button><button type="button">เก็บรหัสผ่านแบบ plain text ในตาราง <code>users</code></button></div><p class="explain">Rodauth มาพร้อมโหมด JSON/JWT, MFA และ WebAuthn ในตัว ขณะที่ Rails 8 generator สร้างให้แค่ session อีเมล/รหัสผ่านพื้นฐาน</p></div>
+
+<div class="quiz" data-a="1"><p>ใน track นี้ เราใช้ชุดไหนในการสร้าง API authentication?</p><div class="opts"><button type="button">Devise พร้อมหน้า HTML และ session cookie</button><button type="button"><code>has_secure_password</code> ในตัวของ Rails คู่กับ <code>TokenService</code> เล็กๆ ที่ใช้ gem <code>jwt</code></button><button type="button">HTTP Basic Auth โดยใส่ credential ไว้ใน URL</button></div><p class="explain">การจับคู่ <code>has_secure_password</code> กับ JWT service เล็กๆ ทำให้เห็นโค้ดทุกบรรทัดชัดเจน และไม่ต้องคอยสู้กับค่า default แบบ HTML ของ gem</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r102-auth-options"> ทำเครื่องหมายว่าอ่านบท r102 แล้ว</label><div class="pager"><a href="r101-rails-errors.html">◀ r101 Error อื่นๆ ที่ควร rescue</a><a href="r103-user-model.html">r103 Model User กับ has_secure_password ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

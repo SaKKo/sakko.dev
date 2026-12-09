@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy ด้วย Kamal · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Kamal คือเครื่องมือ deploy เริ่มต้นของ Rails 8 แทนที่จะต้องมานั่งติดตั้ง Ruby, Nginx และ Passenger บนเซิร์ฟเวอร์เองทีละอย่าง Kamal จะ build Dockerfile…">
+<meta name="keywords" content="kamal, deploy.yml, setup, traefik, kamal-proxy, docker, registry, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r154-kamal.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r154-kamal.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r154-kamal.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r154-kamal.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Deploy ด้วย Kamal · Rails Guide | SaKKo">
+<meta property="og:description" content="Kamal คือเครื่องมือ deploy เริ่มต้นของ Rails 8 แทนที่จะต้องมานั่งติดตั้ง Ruby, Nginx และ Passenger บนเซิร์ฟเวอร์เองทีละอย่าง Kamal จะ build Dockerfile…">
+<meta property="og:url" content="https://www.sakko.dev/th/r154-kamal.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploy ด้วย Kamal · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploy ด้วย Kamal · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Kamal คือเครื่องมือ deploy เริ่มต้นของ Rails 8 แทนที่จะต้องมานั่งติดตั้ง Ruby, Nginx และ Passenger บนเซิร์ฟเวอร์เองทีละอย่าง Kamal จะ build Dockerfile…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Deploy ด้วย Kamal","name":"Deploy ด้วย Kamal · Rails Guide | SaKKo","description":"Kamal คือเครื่องมือ deploy เริ่มต้นของ Rails 8 แทนที่จะต้องมานั่งติดตั้ง Ruby, Nginx และ Passenger บนเซิร์ฟเวอร์เองทีละอย่าง Kamal จะ build Dockerfile…","url":"https://www.sakko.dev/th/r154-kamal.html","mainEntityOfPage":"https://www.sakko.dev/th/r154-kamal.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Deploy ด้วย Kamal","item":"https://www.sakko.dev/th/r154-kamal.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r154-kamal">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r154-kamal/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r154-kamal.html" data-setlang="en">EN</a><a href="r154-kamal.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" aria-current="page" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r154-kamal</b></p>
+<h1>Deploy ด้วย Kamal</h1>
+<p class="lede"><strong>Kamal</strong> คือเครื่องมือ deploy เริ่มต้นของ Rails 8 แทนที่จะต้องมานั่งติดตั้ง Ruby, Nginx และ Passenger บนเซิร์ฟเวอร์เองทีละอย่าง Kamal จะ build <a href="r153-docker.html">Dockerfile</a> ของคุณ push ขึ้น container registry และ deploy ไปยังเซิร์ฟเวอร์ Linux ผ่าน SSH แบบ zero-downtime</p>
+
+<div class="tldr">ตั้งค่าแอป, เซิร์ฟเวอร์, SSL ของ proxy และ database accessory ใน <code>config/deploy.yml</code> เก็บรหัสผ่านไว้ใน <code>.kamal/secrets</code> (ห้าม commit) รัน <code>kamal setup</code> ครั้งแรกครั้งเดียว แล้วส่งอัปเดตครั้งต่อไปด้วย <code>kamal deploy</code></div>
+
+<h2 class="h-how">การทำงานของ Kamal deploy แบบ zero-downtime</h2>
+<p>Kamal 2 รัน reverse proxy น้ำหนักเบาชื่อ <strong>kamal-proxy</strong> บนพอร์ต 80 และ 443 ของเซิร์ฟเวอร์ เมื่อคุณ deploy เวอร์ชันใหม่ มันจะเปิด container ใหม่ขึ้นมาคู่กับตัวเก่า รอจน <code>GET /up</code> ตอบกลับ <code>200 OK</code> แล้วค่อยสลับทราฟฟิกมาโดยไม่ทำ request ตกหล่นเลยแม้แต่ตัวเดียว:</p>
+
+<div class="anim" data-actors="เครื่องของคุณ|Registry|kamal-proxy|App Container" data-title="kamal deploy — สลับเวอร์ชันแบบ zero-downtime"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "docker build + push", "c": "Kamal build <code>Dockerfile</code> ของคุณแล้ว push image ที่ติดแท็กขึ้น Docker Hub, GHCR หรือ registry อื่น"},
+  {"f": 0, "t": 3, "l": "start new container", "c": "Kamal เชื่อมต่อผ่าน SSH เพื่อ pull image ใหม่และสตาร์ท container ใหม่คู่กับตัวเก่า"},
+  {"f": 2, "t": 3, "l": "GET /up", "c": "<code>kamal-proxy</code> ยิงเช็ก health endpoint ของ Rails 8 จนกว่า container ใหม่จะบูตเสร็จ"},
+  {"f": 3, "t": 2, "l": "200 OK", "k": "k", "c": "Health check ผ่าน — แอปพร้อมรับทราฟฟิกแล้ว"},
+  {"n": 2, "l": "สลับทราฟฟิกไป container ใหม่", "k": "k", "c": "<code>kamal-proxy</code> ส่งทราฟฟิกจริงไปที่ container ใหม่ แล้วระบายงานค้างและหยุด container เก่า"}
+]</script></div>
+
+<h2 class="h-style">config/deploy.yml และ .kamal/secrets</h2>
+<p>Rails 8 สร้างไฟล์ <code>config/deploy.yml</code> และ <code>.kamal/secrets</code> ไว้ให้แล้ว นี่คือตัวอย่างแบบครบถ้วนสำหรับ Rails API ที่มี Let's Encrypt SSL อัตโนมัติและ PostgreSQL accessory:</p>
+
+<div class="code" data-label="yaml · config/deploy.yml"><pre>service: my_api
+image: youruser/my_api
+
+servers:
+  web:
+    - 203.0.113.10
+
+<span class="c"># kamal-proxy terminates TLS with automatic Let's Encrypt certificates</span>
+proxy:
+  ssl: true
+  host: api.example.com
+
+<span class="c"># Where Kamal pushes and pulls your Docker images</span>
+registry:
+  username: youruser
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+<span class="c"># Environment variables injected into the Rails container</span>
+env:
+  clear:
+    DB_HOST: my_api-db
+  secret:
+    - RAILS_MASTER_KEY
+    - POSTGRES_PASSWORD
+
+<span class="c"># Companion containers managed separately from app deploys</span>
+accessories:
+  db:
+    image: postgres:16
+    host: 203.0.113.10
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: my_api
+        POSTGRES_DB: my_api_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data</pre></div>
+
+<p>ชื่อความลับทุกตัวที่ระบุไว้ใต้ <code>password:</code> หรือ <code>secret:</code> จะถูกโหลดจาก <code>.kamal/secrets</code> บนเครื่องของคุณตอน deploy โดยคุณสามารถดึงค่าจาก environment variable, ไฟล์ หรือ password manager ได้:</p>
+
+<div class="code" data-label="bash · .kamal/secrets"><pre>KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD
+RAILS_MASTER_KEY=$(cat config/master.key)
+POSTGRES_PASSWORD=$POSTGRES_PASSWORD</pre></div>
+
+<div class="warn">เพิ่ม <code>.kamal/secrets</code> ลงใน <code>.gitignore</code> หากคุณใส่ค่าจริงลงไปในไฟล์ และอย่า commit รหัสผ่านจริงหรือ <code>config/master.key</code> ขึ้น git เด็ดขาด การผูก PostgreSQL ไว้กับ <code>127.0.0.1:5432:5432</code> จะช่วยกันไม่ให้ฐานข้อมูลเปิดออกสู่อินเทอร์เน็ตสาธารณะ ขณะที่ container บนเครือข่าย Docker ยังเชื่อมต่อผ่านชื่อ <code>my_api-db</code> ได้ตามปกติ</div>
+
+<h2 class="h-how">คำสั่ง Kamal ที่ใช้เป็นประจำ</h2>
+<p>บนเซิร์ฟเวอร์ Ubuntu เปล่าที่เข้า SSH ได้ คุณใช้เพียงไม่กี่คำสั่งนี้สำหรับการดูแลแอปประจำวัน:</p>
+
+<div class="term" data-title="zsh — ~/my_api" data-prompt="~/my_api %"><script type="application/json">[
+  {"c": "kamal setup", "o": "Installing Docker on 203.0.113.10...\nBooting accessory db...\nBuilding and pushing youruser/my_api:8f2a1c...\nStarting kamal-proxy with SSL for api.example.com...\nContainer healthy on /up. Switching traffic.", "n": "รันครั้งเดียวบนเซิร์ฟเวอร์ใหม่: ติดตั้ง Docker, เปิด accessories (PostgreSQL) และ deploy ครั้งแรก"},
+  {"c": "kamal deploy", "o": "Building youruser/my_api:9c4d2e...\nPushing to registry...\nStarting new container...\nGET /up -&gt; 200 OK\nTraffic switched. Stopped old container.", "n": "ใช้สำหรับทุก release ถัดไป: build, push, เช็ก health และสลับทราฟฟิกแบบ zero-downtime"},
+  {"c": "kamal app logs -f", "o": "203.0.113.10 Started GET \"/api/v1/users\" for 198.51.100.4\n203.0.113.10 Completed 200 OK in 12ms (ActiveRecord: 2.1ms)", "n": "ดู Rails log แบบสดๆ จาก container ที่กำลังรัน ใช้ <code>-n 100</code> เพื่อดู 100 บรรทัดล่าสุด"},
+  {"c": "kamal app containers -q", "o": "9c4d2e\n8f2a1c", "n": "แสดงรายการเวอร์ชัน container ล่าสุดที่ยังแคชอยู่บนเซิร์ฟเวอร์"},
+  {"c": "kamal rollback 8f2a1c", "o": "Rolling back to youruser/my_api:8f2a1c...\nGET /up -&gt; 200 OK\nTraffic switched back to 8f2a1c.", "n": "สลับทราฟฟิกกลับไปยัง image เก่าที่ใช้งานได้ทันทีโดยไม่ต้อง build ใหม่"}
+]</script></div>
+
+<div class="note"><code>proxy: ssl: true</code> ใน <code>kamal-proxy</code> จะขอและต่ออายุใบรับรอง Let's Encrypt ให้อัตโนมัติสำหรับการติดตั้งแบบเซิร์ฟเวอร์เดียว ตราบใดที่ DNS ของโดเมนชี้มาที่เซิร์ฟเวอร์และเปิดพอร์ต 443 ไว้ อย่าลืมเปิด <code>config.assume_ssl = true</code> และ <code>config.force_ssl = true</code> ใน <code>config/environments/production.rb</code> ด้วย (ดู <a href="r152-ssl-config.html">ตั้งค่า SSL ด้วย Let's Encrypt</a>)</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>kamal setup</code> กับ <code>kamal deploy</code> ต่างกันอย่างไร?</p><div class="opts"><button type="button"><code>kamal setup</code> แค่แก้ไฟล์ <code>config/deploy.yml</code> บนเครื่อง</button><button type="button"><code>kamal setup</code> เตรียมเซิร์ฟเวอร์ใหม่ (ติดตั้ง Docker + เปิด accessories) และ deploy ครั้งแรก ส่วน <code>kamal deploy</code> ใช้ส่ง release ถัดๆ ไป</button><button type="button"><code>kamal deploy</code> รีสตาร์ท PostgreSQL ทุกครั้งที่ปล่อยเวอร์ชันใหม่ ส่วน <code>kamal setup</code> ไม่ทำ</button></div><p class="explain">รัน <code>kamal setup</code> ครั้งเดียวเพื่อเตรียมเซิร์ฟเวอร์และเปิด accessories อย่าง PostgreSQL จากนั้นใช้ <code>kamal deploy</code> สำหรับอัปเดตแอปประจำวันโดยไม่ไปแตะ accessories</p></div>
+
+<div class="quiz" data-a="0"><p><code>kamal-proxy</code> รู้ได้อย่างไรว่า Rails container ตัวใหม่พร้อมรับทราฟฟิกแล้ว?</p><div class="opts"><button type="button">มันยิง <code>GET /up</code> และรอรับ <code>200 OK</code> ก่อนสลับทราฟฟิก</button><button type="button">มันรอเวลาตายตัว 60 วินาทีแล้วปิด container เก่า</button><button type="button">มันอ่านไฟล์ <code>tmp/restart.txt</code> ภายใน container</button></div><p class="explain">Kamal ใช้ health check endpoint <code>/up</code> ที่มีมากับ Rails 8 หาก container ใหม่ไม่ตอบ <code>200 OK</code> ทราฟฟิกจะยังคงอยู่ที่ container เก่า</p></div>
+
+<div class="quiz" data-a="2"><p>ค่าความลับอย่าง <code>RAILS_MASTER_KEY</code> และ <code>KAMAL_REGISTRY_PASSWORD</code> ควรถูกเก็บไว้ที่ไหนในโปรเจกต์ Kamal?</p><div class="opts"><button type="button">ใส่ไว้ตรงๆ ใต้ <code>env: clear:</code> ใน <code>config/deploy.yml</code></button><button type="button">เขียนฝังไว้ใน <code>Dockerfile</code></button><button type="button">อ้างชื่อไว้ใต้ <code>secret:</code> ใน <code>config/deploy.yml</code> และส่งค่าจริงผ่าน <code>.kamal/secrets</code></button></div><p class="explain"><code>config/deploy.yml</code> ถูก commit ขึ้น git จึงระบุได้แค่ชื่อตัวแปรความลับ ส่วน <code>.kamal/secrets</code> จะเป็นตัวส่งค่าจริงเข้าไปตอน deploy</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r154-kamal"> ทำเครื่องหมายว่าอ่านบท r154 แล้ว</label><div class="pager"><a href="r153-docker.html">◀ r153 Dockerfile สำหรับ Rails</a><a href="r155-api-versioning.html">r155 การทำเวอร์ชันให้ API ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

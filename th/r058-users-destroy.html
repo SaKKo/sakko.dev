@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DELETE /users/:id (destroy) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="action สุดท้ายใน 5 CRUD คือการลบ record การเขียน destroy ใช้แค่ 3 บรรทัด แต่การตัดสินใจว่าจะคืนค่าอะไรให้ client — และแถวนั้นควรถูกลบหายไปจากฐานข้อมูลจริง ๆ…">
+<meta name="keywords" content="destroy, delete, head, no_content, 204, soft, delete, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r058-users-destroy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r058-users-destroy.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r058-users-destroy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r058-users-destroy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta property="og:description" content="action สุดท้ายใน 5 CRUD คือการลบ record การเขียน destroy ใช้แค่ 3 บรรทัด แต่การตัดสินใจว่าจะคืนค่าอะไรให้ client — และแถวนั้นควรถูกลบหายไปจากฐานข้อมูลจริง ๆ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r058-users-destroy.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="action สุดท้ายใน 5 CRUD คือการลบ record การเขียน destroy ใช้แค่ 3 บรรทัด แต่การตัดสินใจว่าจะคืนค่าอะไรให้ client — และแถวนั้นควรถูกลบหายไปจากฐานข้อมูลจริง ๆ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"DELETE /users/:id (destroy)","name":"DELETE /users/:id (destroy) · Rails Guide | SaKKo","description":"action สุดท้ายใน 5 CRUD คือการลบ record การเขียน destroy ใช้แค่ 3 บรรทัด แต่การตัดสินใจว่าจะคืนค่าอะไรให้ client — และแถวนั้นควรถูกลบหายไปจากฐานข้อมูลจริง ๆ…","url":"https://www.sakko.dev/th/r058-users-destroy.html","mainEntityOfPage":"https://www.sakko.dev/th/r058-users-destroy.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"DELETE /users/:id (destroy)","item":"https://www.sakko.dev/th/r058-users-destroy.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r058-users-destroy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r058-users-destroy/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r058-users-destroy.html" data-setlang="en">EN</a><a href="r058-users-destroy.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" aria-current="page" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r058-users-destroy</b></p>
+<h1>DELETE /users/:id (destroy)</h1>
+<p class="lede">action สุดท้ายใน 5 CRUD คือการลบ record การเขียน <code>destroy</code> ใช้แค่ 3 บรรทัด แต่การตัดสินใจว่าจะคืนค่า<i>อะไร</i>ให้ client — และแถวนั้นควรถูกลบหายไปจากฐานข้อมูลจริง ๆ หรือไม่ — เป็นเรื่องสำคัญมากใน production</p>
+
+<div class="tldr"><code>users#destroy</code> หา record, เรียก <code>user.destroy!</code>, แล้วคืน <code>head :no_content</code> (HTTP <code>204</code> แบบไม่มี body) ในแอป production ควรคิดให้รอบคอบก่อน hard-delete แถวที่มีตารางอื่นอ้างอิงอยู่</div>
+
+<h2 class="h-how">เขียน users#destroy</h2>
+<p>เช่นเดียวกับ <a href="r056-users-show.html">show</a> และ <a href="r057-users-update.html">update</a> ตัว <code>destroy</code> จะโหลด record จาก <code>params[:id]</code> แล้วลบทิ้ง:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def destroy
+  user = User.find(params[:id])
+  user.destroy!
+  head :no_content
+end</pre></div>
+
+<p><code>head :no_content</code> ส่ง HTTP status <code>204 No Content</code> โดยไม่มี response body (จริง ๆ แล้วถ้าไม่ใส่ทั้ง <code>render</code> และ <code>head</code> ใน Rails API controller ตัว Rails ก็ส่ง <code>204 No Content</code> ให้อัตโนมัติอยู่แล้ว การเขียน <code>head :no_content</code> ช่วยให้เห็นเจตนาชัดเจนขึ้น)</p>
+
+<div class="note">ในหนังสือคืนค่า <code>render json: { success: true }</code> (HTTP <code>200 OK</code>) แทน <code>204</code> เพราะผู้เขียนชอบให้มี JSON body กลับมาเสมอ ทั้งสองแบบใช้ได้เหมือนกัน — แค่เลือกใช้แนวทางเดียวให้เหมือนกันทั้ง API</div>
+
+<h2 class="h-try">ลองเรียก DELETE /users/1</h2>
+<p>เมื่อลบ user <code>1</code> ไปแล้ว การเรียก <code>show</code> หรือ <code>update</code> ที่ <code>/users/1</code> ในภายหลังจะได้ <code>404 Not Found</code> และ <code>GET /users</code> ก็จะไม่มี user คนนี้อีกต่อไป:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -i -X DELETE http://localhost:3000/users/1",
+    "o": "HTTP/1.1 204 No Content\nX-Request-Id: 8c2f4a19-...\n",
+    "n": "Status <code>204 No Content</code> และ body ว่างเปล่า — ลบสำเร็จแล้ว"
+  },
+  {
+    "c": "curl -i http://localhost:3000/users/1",
+    "o": "HTTP/1.1 404 Not Found\nContent-Type: application/json; charset=utf-8\n\n{\"status\":404,\"error\":\"Not Found\",...}",
+    "n": "แถวนี้หายไปจาก PostgreSQL แล้ว ดังนั้น <code>User.find(1)</code> จึง raise <code>ActiveRecord::RecordNotFound</code>"
+  }
+]</script></div>
+
+<div class="warn"><b>ข้อควรระวังฝั่ง client:</b> ถ้า API คืน <code>204 No Content</code> โค้ด frontend ที่สั่ง <code>await response.json()</code> ตรง ๆ จะโยน <code>SyntaxError</code> เพราะ body ว่างเปล่า ฝั่ง client ควรเช็ก <code>response.status === 204</code> ก่อน parse JSON</div>
+
+<h2 class="h-style">Hard delete vs soft delete</h2>
+<p><code>user.destroy!</code> รันคำสั่ง <code>DELETE FROM "users" WHERE "users"."id" = 1</code> นี่คือ <b>hard delete</b>: แถวข้อมูลจะหายไปจากตารางอย่างถาวร</p>
+
+<p>ในแอปจริง (โดยเฉพาะระบบที่มีออเดอร์, ใบแจ้งหนี้ หรือ audit trail) การ hard-delete user อาจทำให้รายงานย้อนหลังพังหรือผิดกฎ compliance หลายทีมจึงใช้ <b>soft delete</b> แทน: เพิ่มคอลัมน์ timestamp ชื่อ <code>deleted_at</code>, ตั้งค่าเป็น <code>Time.current</code> แทนการลบแถวจริง, แล้วกรองแถวที่ <code>deleted_at IS NOT NULL</code> ออกเป็นค่าเริ่มต้น ดูวิธีทำจริงใน production ได้ที่ <a href="r048-soft-delete-indexes.html">Partial indexes สำหรับ soft delete</a> และ <a href="r081-application-record.html">ApplicationRecord</a></p>
+
+<h2 class="h-danger">ระวัง record ที่ผูกอยู่ด้วย (dependent records)</h2>
+<p>จะเกิดอะไรขึ้นถ้า <code>User</code> มี <code>has_many :orders</code>? ถ้าคุณลบ user ทิ้ง ออเดอร์เหล่านั้นจะยังชี้ไปที่ <code>user_id</code> ที่ไม่มีอยู่จริง — และถ้าฐานข้อมูลมี foreign key constraint ตัว PostgreSQL จะโยน error และบล็อกการลบไว้</p>
+
+<p>ใน controller ให้ใช้ <code>destroy</code> (หรือ <code>destroy!</code>) เสมอ อย่าใช้ <code>delete</code>:</p>
+<ul>
+  <li><code>user.destroy!</code> จะรัน model callback และทำตาม option <code>dependent:</code> บน association (เช่น <code>dependent: :destroy</code>, <code>dependent: :nullify</code> หรือ <code>dependent: :restrict_with_error</code>)</li>
+  <li><code>user.delete</code> ส่งคำสั่ง SQL <code>DELETE</code> ตรงเข้าฐานข้อมูลโดยข้าม callback ทั้งหมดและอาจทิ้ง child record ให้เป็นกำพร้า</li>
+</ul>
+
+<p>เราลงรายละเอียดเรื่องการจัดการ association ตอนลบไว้ใน <a href="r068-associations-in-practice.html">Associations ที่ใช้จริงใน production</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+
+<div class="quiz" data-a="1">
+  <p><code>head :no_content</code> ส่ง HTTP status code และ body แบบไหน?</p>
+  <div class="opts">
+    <button type="button"><code>200 OK</code> พร้อม <code>{"success": true}</code></button>
+    <button type="button"><code>204 No Content</code> พร้อม body ว่างเปล่า</button>
+    <button type="button"><code>404 Not Found</code> พร้อม body ว่างเปล่า</button>
+  </div>
+  <p class="explain"><code>head :no_content</code> ส่ง status <code>204</code> ที่มีเฉพาะ header ไม่มี response body</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>ทำไม controller ควรเรียก <code>user.destroy!</code> แทน <code>user.delete</code>?</p>
+  <div class="opts">
+    <button type="button"><code>delete</code> ไม่มีอยู่ใน ActiveRecord model</button>
+    <button type="button"><code>destroy!</code> เร็วกว่าเพราะข้าม SQL</button>
+    <button type="button"><code>destroy!</code> รัน callback และกฎ <code>dependent:</code> ของ association ส่วน <code>delete</code> ข้ามทั้งหมด</button>
+  </div>
+  <p class="explain"><code>delete</code> รัน SQL <code>DELETE</code> ตรง ๆ โดยข้าม callback และกฎ <code>dependent:</code> ซึ่งอาจทิ้ง child record ค้างไว้หรือติด foreign-key constraint</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>Soft delete คืออะไร?</p>
+  <div class="opts">
+    <button type="button">การทำเครื่องหมายว่าแถวถูกลบแล้ว (เช่น ตั้งค่า <code>deleted_at</code>) โดยยังเก็บแถวนั้นไว้ในฐานข้อมูล</button>
+    <button type="button">การลบแถวออกจากหน่วยความจำของ Rails เท่านั้นโดยไม่แตะ PostgreSQL</button>
+    <button type="button">การคืน <code>204</code> โดยไม่ได้สั่ง <code>destroy</code> จริง</button>
+  </div>
+  <p class="explain">Soft delete เก็บแถวไว้ในตารางพร้อม timestamp <code>deleted_at</code> เพื่อให้ audit log และ foreign key ยังสมบูรณ์ พร้อมซ่อนแถวนั้นจาก query ปกติ</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r058-users-destroy"> ทำเครื่องหมายว่าอ่านบท r058 แล้ว</label><div class="pager"><a href="r057-users-update.html">◀ r057 PUT/PATCH /users/:id (update)</a><a href="r059-scaffold.html">r059 rails g scaffold ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

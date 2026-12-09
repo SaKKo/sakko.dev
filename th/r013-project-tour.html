@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สำรวจโครงสร้างโปรเจกต์จริง · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="rails new --api เปล่าๆ จะให้แค่โครงสร้างเริ่มต้น แต่ API ระดับ production จริงๆ จะเพิ่มโฟลเดอร์ที่คาดเดาได้อีกไม่กี่จุด…">
+<meta name="keywords" content="folders, tour, api, v1, admin, client, public, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r013-project-tour.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r013-project-tour.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r013-project-tour.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r013-project-tour.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สำรวจโครงสร้างโปรเจกต์จริง · Rails Guide | SaKKo">
+<meta property="og:description" content="rails new --api เปล่าๆ จะให้แค่โครงสร้างเริ่มต้น แต่ API ระดับ production จริงๆ จะเพิ่มโฟลเดอร์ที่คาดเดาได้อีกไม่กี่จุด…">
+<meta property="og:url" content="https://www.sakko.dev/th/r013-project-tour.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สำรวจโครงสร้างโปรเจกต์จริง · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สำรวจโครงสร้างโปรเจกต์จริง · Rails Guide | SaKKo">
+<meta name="twitter:description" content="rails new --api เปล่าๆ จะให้แค่โครงสร้างเริ่มต้น แต่ API ระดับ production จริงๆ จะเพิ่มโฟลเดอร์ที่คาดเดาได้อีกไม่กี่จุด…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สำรวจโครงสร้างโปรเจกต์จริง","name":"สำรวจโครงสร้างโปรเจกต์จริง · Rails Guide | SaKKo","description":"rails new --api เปล่าๆ จะให้แค่โครงสร้างเริ่มต้น แต่ API ระดับ production จริงๆ จะเพิ่มโฟลเดอร์ที่คาดเดาได้อีกไม่กี่จุด…","url":"https://www.sakko.dev/th/r013-project-tour.html","mainEntityOfPage":"https://www.sakko.dev/th/r013-project-tour.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สำรวจโครงสร้างโปรเจกต์จริง","item":"https://www.sakko.dev/th/r013-project-tour.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r013-project-tour">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r013-project-tour/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r013-project-tour.html" data-setlang="en">EN</a><a href="r013-project-tour.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 2 · โครงสร้างโปรเจกต์:</span>
+<a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์">r007·root-folder</a>
+<a href="r008-config-folder.html" title="โฟลเดอร์ config">r008·config-folder</a>
+<a href="r009-app-folder.html" title="โฟลเดอร์ app">r009·app-folder</a>
+<a href="r010-other-files.html" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="โหมด API-only">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="หนึ่ง request ตั้งแต่ต้นจนจบ">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" aria-current="page" title="สำรวจโครงสร้างโปรเจกต์จริง">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="ข้อตกลงที่ตั้งไว้ตอนบูต">r014·boot-conventions</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r013-project-tour</b></p>
+<h1>สำรวจโครงสร้างโปรเจกต์จริง</h1>
+<p class="lede"><code>rails new --api</code> เปล่าๆ จะให้แค่โครงสร้างเริ่มต้น แต่ API ระดับ production จริงๆ จะเพิ่มโฟลเดอร์ที่คาดเดาได้อีกไม่กี่จุด เพื่อให้นักพัฒนาทุกคนรู้ทันทีว่าควรวาง controller, service หรือ background job ใหม่ไว้ตรงไหนโดยไม่ต้องเดา</p>
+
+<div class="tldr">แยก controller ตามกลุ่มผู้เรียกใต้ <code>app/controllers/api/v1/</code> (<code>admin</code>, <code>client</code>, <code>public</code>) เก็บกฎที่ผูกกับฐานข้อมูลใน <code>app/models/</code>, การเชื่อมต่อระบบภายนอกใน <code>app/services/</code> และงานที่ช้าหรือ retry ได้ใน <code>app/jobs/</code></div>
+
+<h2 class="h-style">สำรวจโปรเจกต์ของเรา</h2>
+<p>คลิกที่โฟลเดอร์หรือไฟล์ด้านล่างเพื่อดูว่าอะไรควรอยู่ในนั้น และอะไรไม่ควร</p>
+
+<div class="demo"><header><b>สำรวจโปรเจกต์</b><span>คลิกที่ path</span></header><div class="body"><div class="pick"><script type="application/json">[{"k": "app/controllers/", "dir": true, "d": "controller ทั้งหมด ที่ระดับบนสุดมีแค่ <code>ApplicationController</code> และ <code>application_controller.rb</code> ส่วนทุกอย่างที่ให้บริการ API อยู่ใต้ <code>api/</code>"}, {"k": "app/controllers/api/v1/admin/", "dir": true, "d": "endpoint สำหรับเว็บ admin ทุก controller ในนี้สืบทอดจาก <code>Api::V1::Admin::AppController</code> ซึ่งตรวจ cookie login และสิทธิ์ก่อนทุก action"}, {"k": "app/controllers/api/v1/client/", "dir": true, "d": "endpoint ที่แอปอื่นเรียกแบบ server-to-server ยืนยันตัวตนด้วย <code>X-App-Key</code> และ JWT ที่เซ็นแล้วใน <code>X-App-Secret</code>"}, {"k": "app/controllers/api/v1/public/", "dir": true, "d": "endpoint ที่ไม่ต้อง login (เช่น การลงทะเบียน 2FA) แต่ยังได้การจัดการ error ร่วมกัน"}, {"k": "app/models/", "dir": true, "d": "หนึ่ง class ต่อหนึ่งตาราง ทุกตัวสืบทอด <code>ApplicationRecord</code> เก็บกฎทางธุรกิจ validation, callback และรูปแบบ JSON ของแต่ละ record (<code>as_admin_json</code>)"}, {"k": "app/models/concerns/", "dir": true, "d": "พฤติกรรมของ model ที่ใช้ร่วมกันในรูป module เช่น <code>SoftDeletable</code> include ใน <code>ApplicationRecord</code> หรือใน model ตัวเดียว"}, {"k": "app/services/", "dir": true, "d": "class Ruby ธรรมดาที่คุยกับระบบภายนอกหรือห่อ algorithm ไว้ เช่น <code>DirectoryService</code>, <code>TokenService</code> ไม่มีตารางในฐานข้อมูล"}, {"k": "app/jobs/", "dir": true, "d": "งานเบื้องหลังที่ retry ได้ เช่น การส่ง webhook (<code>ClientApplicationWebhookJob</code>) ใช้กับงานที่ช้าหรืออาจล้มเหลวเพราะเครือข่าย"}, {"k": "config/routes.rb", "dir": false, "d": "จับคู่ HTTP verb + path กับ controller#action แบ่ง namespace เป็น <code>api/v1/admin</code>, <code>api/v1/client</code>, <code>api/v1/public</code>"}, {"k": "config/initializers/", "dir": true, "d": "โค้ดที่รันตอนบูต: การตั้งค่า UUID ของ generator, class error ของเรา, ส่วนขยายเล็กๆ เช่น <code>String#to_bool</code>, CORS, Rack::Attack"}, {"k": "db/migrate/", "dir": true, "d": "ไฟล์ที่มี timestamp ใช้เปลี่ยน schema ทีละขั้น"}, {"k": "db/schema.rb", "dir": false, "d": "snapshot ของ schema ปัจจุบันที่ถูกสร้างอัตโนมัติ commit เข้า git แต่ห้ามแก้ด้วยมือ"}, {"k": "test/", "dir": true, "d": "Minitest: <code>models/</code>, <code>controllers/</code> (integration test), <code>services/</code>, <code>fixtures/</code> และ helper ใน <code>support/</code>"}]</script></div></div></div>
+
+<h2 class="h-style">ทำไมต้องแยก controller ตามกลุ่มผู้เรียก?</h2>
+<p>API ส่วนใหญ่ให้บริการผู้เรียกมากกว่าหนึ่งประเภท แทนที่จะเอาการตรวจสิทธิ์ admin, API key แบบ server-to-server และ endpoint สาธารณะมาปนกันใน controller เดียว เราจัดกลุ่มเป็นสาม namespace ใต้ <code>app/controllers/api/v1/</code>:</p>
+
+<div class="code" data-label="text · app/controllers/"><pre>app/controllers/
+├── application_controller.rb       # inherits ActionController::API
+└── api/
+    ├── app_controller.rb           # shared error handling (rescue_from)
+    └── v1/
+        ├── admin/                  # human admins (login cookie + permissions)
+        ├── client/                 # other backends (API key + signed JWT)
+        └── public/                 # no login required (health, 2FA enrol)</pre></div>
+
+<p>เพราะแต่ละโฟลเดอร์มี base controller ของตัวเอง ทุก endpoint ใหม่ที่คุณเพิ่มใน <code>admin/</code> จะได้รับการตรวจ login และสิทธิ์ของ admin โดยอัตโนมัติ ไม่มีทางลืมใส่ เราจะเจาะลึกลำดับชั้นนี้ในบท <a href="r090-controller-hierarchy.html">ลำดับชั้นของ Controller</a></p>
+
+<div class="rs">ทุกโฟลเดอร์ที่อยู่ใต้ <code>app/</code> โดยตรงจะถูก Rails autoload ด้วย Zeitwerk นั่นคือเหตุผลที่ <code>app/services/token_service.rb</code> ซึ่งนิยาม <code>TokenService</code> ทำงานได้ทันทีโดยไม่ต้องตั้งค่าเพิ่ม — ดูเพิ่มเติมใน <a href="r009-app-folder.html">โฟลเดอร์ app</a> และ <a href="r096-services.html">Service</a></div>
+
+<h2 class="h-ref">กฎสั้นๆ: class ใหม่ควรวางไว้ที่ไหน?</h2>
+<div class="tablewrap"><table><thead><tr><th>หน้าที่ของ class</th><th>โฟลเดอร์</th><th>อ่านเพิ่ม</th></tr></thead><tbody><tr><td>แทนตารางในฐานข้อมูลและกฎของมัน</td><td><code>app/models/</code></td><td><a href="r081-application-record.html">ApplicationRecord</a></td></tr><tr><td>module ที่ใช้ร่วมกันหลาย model</td><td><code>app/models/concerns/</code></td><td><a href="r029-modules.html">Module และ Mixin</a></td></tr><tr><td>รับ HTTP request และ render JSON</td><td><code>app/controllers/api/v1/…</code></td><td><a href="r090-controller-hierarchy.html">ลำดับชั้นของ Controller</a></td></tr><tr><td>เรียก API ภายนอกหรือห่อ algorithm (ไม่มีตาราง)</td><td><code>app/services/</code></td><td><a href="r095-layers.html">โค้ดแต่ละแบบควรอยู่ตรงไหน</a></td></tr><tr><td>รันแบบเบื้องหลังพร้อม retry (webhook, อีเมล)</td><td><code>app/jobs/</code></td><td><a href="r122-activejob-basics.html">พื้นฐาน Active Job</a></td></tr><tr><td>ตั้งค่าแอปครั้งเดียวตอนบูต</td><td><code>config/initializers/</code></td><td><a href="r014-boot-conventions.html">ข้อตกลงที่ตั้งไว้ตอนบูต</a></td></tr></tbody></table></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="2"><p>ต้องเขียน class ใหม่สำหรับคุยกับ directory ขององค์กร จะวางไว้ที่ไหน?</p><div class="opts"><button type="button"><code>app/models/</code></button><button type="button"><code>app/controllers/concerns/</code></button><button type="button"><code>app/services/</code></button><button type="button"><code>config/initializers/</code></button></div><p class="explain">มันคุยกับระบบภายนอกและไม่มีตารางในฐานข้อมูล จึงเป็น service ที่อยู่ใน <code>app/services/</code></p></div>
+
+<div class="quiz" data-a="0"><p>คุณต้องส่ง webhook ไปยังเซิร์ฟเวอร์ของพาร์ตเนอร์หลังจากสร้าง role และต้อง retry ได้ถ้าเซิร์ฟเวอร์ปลายทางล่ม class นี้ควรอยู่ที่ไหน?</p><div class="opts"><button type="button"><code>app/jobs/</code></button><button type="button"><code>db/migrate/</code></button><button type="button"><code>app/controllers/api/v1/public/</code></button><button type="button"><code>app/models/concerns/</code></button></div><p class="explain">การเรียกเครือข่ายที่ช้าและต้อง retry ควรอยู่ใน background job ใต้ <code>app/jobs/</code> เพื่อให้ HTTP request ตอบกลับได้ทันที</p></div>
+
+<div class="quiz" data-a="1"><p>เราควรแก้ไฟล์ <code>db/schema.rb</code> ด้วยมือเพื่อเพิ่มคอลัมน์หรือไม่?</p><div class="opts"><button type="button">ควร เพราะเร็วกว่าการเขียน migration</button><button type="button">ไม่ควร ต้องสร้าง migration ใน <code>db/migrate/</code> แล้วให้ Rails สร้าง <code>db/schema.rb</code> ใหม่เสมอ</button><button type="button">ทำเฉพาะบน production เท่านั้น</button></div><p class="explain"><code>db/schema.rb</code> เป็น snapshot ที่ถูกสร้างอัตโนมัติจากฐานข้อมูล ทุกการเปลี่ยน schema ต้องผ่าน migration ใน <code>db/migrate/</code> (ดู <a href="r043-code-first-migration.html">Migration แบบ Code-first</a>)</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r013-project-tour"> ทำเครื่องหมายว่าอ่านบท r013 แล้ว</label><div class="pager"><a href="r012-request-lifecycle.html">◀ r012 หนึ่ง request ตั้งแต่ต้นจนจบ</a><a href="r014-boot-conventions.html">r014 ข้อตกลงที่ตั้งไว้ตอนบูต ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

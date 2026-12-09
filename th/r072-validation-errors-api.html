@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การส่ง validation errors กลับจาก API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ client ส่งข้อมูลที่ไม่ถูกต้องเข้ามา API ของคุณควรตอบกลับด้วยโครงสร้าง JSON ที่คาดเดาได้แบบเดียวกันหมดพร้อม HTTP 422 เลือกรูปแบบนั้นครั้งเดียว ผูกไว้ใน…">
+<meta name="keywords" content="422, unprocessable, entity, errors, json, messages, rails, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r072-validation-errors-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r072-validation-errors-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r072-validation-errors-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r072-validation-errors-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การส่ง validation errors กลับจาก API · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ client ส่งข้อมูลที่ไม่ถูกต้องเข้ามา API ของคุณควรตอบกลับด้วยโครงสร้าง JSON ที่คาดเดาได้แบบเดียวกันหมดพร้อม HTTP 422 เลือกรูปแบบนั้นครั้งเดียว ผูกไว้ใน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r072-validation-errors-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การส่ง validation errors กลับจาก API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การส่ง validation errors กลับจาก API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ client ส่งข้อมูลที่ไม่ถูกต้องเข้ามา API ของคุณควรตอบกลับด้วยโครงสร้าง JSON ที่คาดเดาได้แบบเดียวกันหมดพร้อม HTTP 422 เลือกรูปแบบนั้นครั้งเดียว ผูกไว้ใน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การส่ง validation errors กลับจาก API","name":"การส่ง validation errors กลับจาก API · Rails Guide | SaKKo","description":"เมื่อ client ส่งข้อมูลที่ไม่ถูกต้องเข้ามา API ของคุณควรตอบกลับด้วยโครงสร้าง JSON ที่คาดเดาได้แบบเดียวกันหมดพร้อม HTTP 422 เลือกรูปแบบนั้นครั้งเดียว ผูกไว้ใน…","url":"https://www.sakko.dev/th/r072-validation-errors-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r072-validation-errors-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การส่ง validation errors กลับจาก API","item":"https://www.sakko.dev/th/r072-validation-errors-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r072-validation-errors-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r072-validation-errors-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r072-validation-errors-api.html" data-setlang="en">EN</a><a href="r072-validation-errors-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 8 · Validation:</span>
+<a href="r069-validation-basics.html" title="Validations: ทำไมต้องมีและใช้ยังไง">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length และ numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" aria-current="page" title="การส่ง validation errors กลับจาก API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r072-validation-errors-api</b></p>
+<h1>การส่ง validation errors กลับจาก API</h1>
+<p class="lede">เมื่อ client ส่งข้อมูลที่ไม่ถูกต้องเข้ามา API ของคุณควรตอบกลับด้วยโครงสร้าง JSON ที่คาดเดาได้แบบเดียวกันหมดพร้อม HTTP 422 เลือกรูปแบบนั้นครั้งเดียว ผูกไว้ใน <code>ApplicationController</code> แล้วทุก endpoint จะสม่ำเสมอเหมือนกันทั้งหมด</p>
+<div class="tldr">คืนค่า HTTP <code>422</code> ด้วย <code>status: :unprocessable_content</code> (ชื่อใน Rails 8 แทน <code>:unprocessable_entity</code>) และ JSON body ที่สม่ำเสมออย่าง <code>{ errors: record.errors }</code> ใช้ <code>errors.details</code> สำหรับ error code ที่โปรแกรมอ่านได้ และใช้ไฟล์ I18n YAML เพื่อปรับแต่งข้อความให้สะอาดตา</div>
+
+<h2 class="h-style">เลือกโครงสร้าง error แบบเดียวแล้วใช้ให้ตลอด</h2>
+<p>แอป frontend และ mobile มักแปลง error response ใน HTTP wrapper ตัวเดียวกัน ถ้า endpoint หนึ่งคืน <code>{ error: "bad" }</code> แต่อีกอันคืน <code>["First name can't be blank"]</code> ฝั่ง client ก็ต้องเขียนโค้ดดักหลายเงื่อนไขที่เปราะบาง</p>
+<p>อ็อบเจกต์ <code>record.errors</code> ของ Rails ให้รูปแบบที่มีประโยชน์ 3 แบบ:</p>
+<div class="tablewrap"><table><thead><tr><th>เมธอด</th><th>ผลลัพธ์</th><th>เหมาะกับ</th></tr></thead><tbody>
+<tr><td><code>user.errors</code> (หรือ <code>.as_json</code>)</td><td><code>{ "email": ["can't be blank", "is invalid"] }</code></td><td>ไฮไลต์ error ใต้ช่องกรอกข้อมูลแต่ละฟิลด์ใน UI</td></tr>
+<tr><td><code>user.errors.full_messages</code></td><td><code>["Email can't be blank", "Email is invalid"]</code></td><td>แบนเนอร์หรือรายการ toast แบบง่ายๆ</td></tr>
+<tr><td><code>user.errors.details</code></td><td><code>{ "email": [{ "error": "blank" }, { "error": "invalid" }] }</code></td><td>error code ที่โปรแกรมอ่านได้สำหรับนำไปแปลภาษาฝั่ง client</td></tr>
+</tbody></table></div>
+<p>สำหรับ JSON API ส่วนใหญ่ การคืน <code>{ errors: user.errors }</code> (ใช้ชื่อฟิลด์เป็น key) คือจุดที่ลงตัวที่สุด: client สามารถแมปแต่ละ key เข้ากับช่อง input ได้ตรงๆ และยังรวมทุกข้อความเข้าด้วยกันได้หากอยากแสดงแค่สรุปรวม</p>
+
+<h2 class="h-how">HTTP 422: :unprocessable_content ใน Rails 8</h2>
+<p>HTTP <code>422</code> หมายถึง request เป็น JSON ที่ถูกต้องและเซิร์ฟเวอร์เข้าใจได้ แต่ข้อมูลละเมิดกฎธุรกิจหรือกฎ validation (ต่างจาก <code>400 Bad Request</code> ที่ใช้เมื่อ syntax ผิดพลาด) ดูรายการ status code ทั้งหมดได้ใน <a href="r040-render-json.html">การ render JSON และ status codes</a></p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
+
+  private
+
+  def render_unprocessable(err)
+    render json: {
+      error: "Validation failed",
+      errors: err.record.errors,
+      details: err.record.errors.details
+    }, status: :unprocessable_content
+  end
+end</pre></div>
+<div class="note"><b>การเปลี่ยนแปลงใน Rails 8:</b> Rack 3.1+ (ที่มาพร้อม Rails 8) เปลี่ยนชื่อ <code>:unprocessable_entity</code> เป็น <code>:unprocessable_content</code> เพื่อให้ตรงตาม RFC 9110 ชื่อเก่ายังคืนค่า <code>422</code> อยู่ตอนนี้ แต่จะแจ้ง deprecation warning ควรใช้ <code>:unprocessable_content</code> ใน controller และเทสต์ที่เขียนใหม่</div>
+<p>เมื่อมี <a href="r100-rescue-from.html"><code>rescue_from</code></a> ตัวนี้ไว้ที่เดียว ทุก controller ก็สามารถเรียก <code>user.save!</code> หรือ <code>user.update!</code> แล้วได้ 422 response รูปแบบเดียวกันโดยอัตโนมัติ:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"user\":{\"email\":\"\",\"password\":\"123\"}}'", "o": "HTTP/1.1 422 Unprocessable Content\ncontent-type: application/json; charset=utf-8\n\n{\n  \"error\": \"Validation failed\",\n  \"errors\": {\n    \"email\": [\"can't be blank\"],\n    \"password\": [\"is too short (minimum is 8 characters)\"]\n  },\n  \"details\": {\n    \"email\": [{\"error\": \"blank\"}],\n    \"password\": [{\"error\": \"too_short\", \"count\": 8}]\n  }\n}", "n": "422 response รูปแบบเดียวที่สม่ำเสมอ มีทั้ง <code>errors</code> ที่คนอ่านได้ และ <code>details</code> ที่โปรแกรมอ่านได้"}
+]</script></div>
+
+<h2 class="h-how">ปรับแต่งข้อความด้วย I18n</h2>
+<p>คุณสามารถส่ง <code>message: "..."</code> เข้าไปใน validator ตรงๆ ได้ แต่การฝังข้อความภาษาอังกฤษไว้ในทุก model จะเริ่มรกเมื่อแอปโตขึ้นหรือต้องรองรับหลายภาษา Rails จะค้นหาข้อความ validation ผ่าน <code>I18n</code> ในไฟล์ <code>config/locales/en.yml</code>:</p>
+<div class="code" data-label="yaml · config/locales/en.yml"><pre>en:
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              blank: "is required to create an account"
+              taken: "is already registered"
+            password:
+              too_short: "must be at least %{count} characters"</pre></div>
+<p>Rails จะหาจาก key ที่เจาะจงที่สุดก่อน (<code>models.user.attributes.email.blank</code>) แล้วค่อยไล่ถอยไประดับ model และสุดท้ายคือค่าเริ่มต้นของ Rails สังเกตว่า <code>errors.details</code> จะยังคงรายงาน <code>{ "error": "blank" }</code> เหมือนเดิมไม่ว่าจะใช้ภาษาอะไร โค้ดฝั่ง client จึงไม่พังเมื่อทีมคอนเทนต์เปลี่ยนข้อความ</p>
+<div class="rs">ห้ามส่งข้อความ raw SQL หรือ database exception (เช่น <code>PG::UniqueViolation</code>) กลับไปให้ API client เด็ดขาด เพราะจะเปิดเผยชื่อตารางและชื่อคอลัมน์ เก็บ validation errors ไว้ใน model และ rescue database errors ให้กลายเป็น response 422 หรือ 409 ที่สะอาดตา</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ใน Rails 8 ควรส่ง status symbol ไหนให้ <code>render json: ...</code> สำหรับ validation error?</p><div class="opts"><button type="button"><code>:validation_failed</code></button><button type="button"><code>:unprocessable_entity</code></button><button type="button"><code>:unprocessable_content</code></button><button type="button"><code>:internal_server_error</code></button></div><p class="explain">Rack 3.1+ ใน Rails 8 เปลี่ยนชื่อ <code>:unprocessable_entity</code> เป็น <code>:unprocessable_content</code> (HTTP 422) และเลิกแนะนำชื่อเก่าแล้ว</p></div>
+
+<div class="quiz" data-a="1"><p>แอปมือถือต้องการแปลข้อความ error เองบนเครื่องและต้องได้ error code ที่คงที่อย่าง <code>"too_short"</code> พร้อม <code>count: 8</code> เมธอดไหนของ <code>user.errors</code> ที่ให้ข้อมูลนี้?</p><div class="opts"><button type="button"><code>user.errors.full_messages</code></button><button type="button"><code>user.errors.details</code></button><button type="button"><code>user.errors.as_json</code></button><button type="button"><code>user.errors.to_s</code></button></div><p class="explain"><code>errors.details</code> คืนค่า hash ที่มีโครงสร้างพร้อม symbol ชนิดของ error และค่าตัวแปรอย่าง <code>count</code></p></div>
+
+<div class="quiz" data-a="0"><p>Rails จะค้นหาข้อความ I18n สำหรับ <code>email</code> ที่ว่างเปล่าบน <code>User</code> จากที่ไหนเป็นอันดับแรก?</p><div class="opts"><button type="button"><code>activerecord.errors.models.user.attributes.email.blank</code></button><button type="button"><code>errors.messages.blank</code></button><button type="button"><code>user.email.errors.blank</code></button><button type="button"><code>rails.validations.user.email</code></button></div><p class="explain">Rails ไล่หาจาก key ที่เจาะจงที่สุด (<code>activerecord.errors.models.&lt;model&gt;.attributes.&lt;attr&gt;.&lt;type&gt;</code>) ขึ้นไปหาค่าเริ่มต้นทั่วไป</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r072-validation-errors-api"> ทำเครื่องหมายว่าอ่านบท r072 แล้ว</label><div class="pager"><a href="r071-custom-validations.html">◀ r071 Custom validations</a><a href="r073-find-where.html">r073 find, find_by และ where ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

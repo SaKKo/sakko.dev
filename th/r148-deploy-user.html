@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้าง user สำหรับ deploy · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การรันแอปด้วย root หมายความว่าบั๊กเดียวหรือพิมพ์คำสั่งพลาดครั้งเดียวอาจพังทั้งเครื่องได้ ให้สร้าง deploy user แยกที่ไม่ใช่ root ให้สิทธิ์เข้าผ่าน SSH key…">
+<meta name="keywords" content="adduser, sudo, ssh, authorized_keys, deploy, user, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r148-deploy-user.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r148-deploy-user.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r148-deploy-user.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r148-deploy-user.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สร้าง user สำหรับ deploy · Rails Guide | SaKKo">
+<meta property="og:description" content="การรันแอปด้วย root หมายความว่าบั๊กเดียวหรือพิมพ์คำสั่งพลาดครั้งเดียวอาจพังทั้งเครื่องได้ ให้สร้าง deploy user แยกที่ไม่ใช่ root ให้สิทธิ์เข้าผ่าน SSH key…">
+<meta property="og:url" content="https://www.sakko.dev/th/r148-deploy-user.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สร้าง user สำหรับ deploy · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สร้าง user สำหรับ deploy · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การรันแอปด้วย root หมายความว่าบั๊กเดียวหรือพิมพ์คำสั่งพลาดครั้งเดียวอาจพังทั้งเครื่องได้ ให้สร้าง deploy user แยกที่ไม่ใช่ root ให้สิทธิ์เข้าผ่าน SSH key…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สร้าง user สำหรับ deploy","name":"สร้าง user สำหรับ deploy · Rails Guide | SaKKo","description":"การรันแอปด้วย root หมายความว่าบั๊กเดียวหรือพิมพ์คำสั่งพลาดครั้งเดียวอาจพังทั้งเครื่องได้ ให้สร้าง deploy user แยกที่ไม่ใช่ root ให้สิทธิ์เข้าผ่าน SSH key…","url":"https://www.sakko.dev/th/r148-deploy-user.html","mainEntityOfPage":"https://www.sakko.dev/th/r148-deploy-user.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สร้าง user สำหรับ deploy","item":"https://www.sakko.dev/th/r148-deploy-user.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r148-deploy-user">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r148-deploy-user/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r148-deploy-user.html" data-setlang="en">EN</a><a href="r148-deploy-user.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" aria-current="page" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r148-deploy-user</b></p>
+<h1>สร้าง user สำหรับ deploy</h1>
+<p class="lede">การรันแอปด้วย <code>root</code> หมายความว่าบั๊กเดียวหรือพิมพ์คำสั่งพลาดครั้งเดียวอาจพังทั้งเครื่องได้ ให้สร้าง deploy user แยกที่ไม่ใช่ root ให้สิทธิ์เข้าผ่าน SSH key แล้วปิดการล็อกอินด้วย root และรหัสผ่าน</p>
+<div class="tldr">สร้าง user ชื่อ <code>deploy</code> ด้วย <code>adduser</code> คัดลอก SSH public key ไปไว้ที่ <code>~/.ssh/authorized_keys</code> ให้สิทธิ์ <code>sudo</code> เท่าที่จำเป็น แล้วปิดการ SSH ด้วย root และการล็อกอินด้วยรหัสผ่านใน <code>/etc/ssh/sshd_config</code></div>
+
+<h2 class="h-how">สร้าง deploy user</h2>
+<p>อย่ารัน Rails, Bundler หรือ deploy script ด้วย <code>root</code> เด็ดขาด ระหว่างที่ล็อกอินเป็น <code>root</code> บน VM เครื่องใหม่ (จากบท <a href="r147-server-prep.html">r147</a>) ให้สร้าง user ธรรมดา — เราตั้งชื่อว่า <code>deploy</code> — แล้วเพิ่มเข้ากลุ่ม <code>sudo</code> เพื่อให้รันคำสั่งแอดมินได้เฉพาะตอนพิมพ์ <code>sudo</code> นำหน้าเท่านั้น</p>
+<div class="note">ในหนังสือตั้งชื่อ user นี้ว่า <code>ubuntu</code> จะใช้ชื่อไหนก็ได้ แต่ชื่อ <code>deploy</code> สื่อความหมายชัดเจนกว่าและไม่ชนกับ user เริ่มต้นของ cloud บน AWS หรือ GCP</div>
+
+<div class="term" data-title="ssh — root@203.0.113.10" data-prompt="root@api:~#"><script type="application/json">[
+  {"c": "adduser deploy", "o": "info: Adding user `deploy' ...\ninfo: Creating home directory `/home/deploy' ...\nNew password: \nRetype new password: \npasswd: password updated successfully\nFull Name []: Deploy User\nIs the information correct? [Y/n] Y", "n": "สร้าง <code>/home/deploy</code> และตั้งรหัสผ่านที่แข็งแรงสำหรับใช้กับ <code>sudo</code>"},
+  {"c": "usermod -aG sudo deploy", "o": "", "n": "เพิ่ม <code>deploy</code> เข้ากลุ่ม <code>sudo</code> ต้องใช้ <code>-aG</code> (append) เสมอ อย่าใช้ <code>-G</code> ตัวเดียว"}
+]</script></div>
+
+<h2 class="h-style">ตั้งค่าการล็อกอินด้วย SSH key</h2>
+<p>คู่ SSH key ประกอบด้วย private key (เก็บไว้บนเครื่องเรา) และ public key (เอาไปวางบน server) ถ้ายังไม่มี ให้สร้าง key แบบ Ed25519 บนเครื่องเราก่อน แล้วคัดลอก public key ไปไว้ในไฟล์ <code>~/.ssh/authorized_keys</code> ของ <code>deploy</code></p>
+<div class="term" data-title="local terminal" data-prompt="local %"><script type="application/json">[
+  {"c": "ssh-keygen -t ed25519 -C \"deploy@api\"", "o": "Generating public/private ed25519 key pair.\nYour identification has been saved in ~/.ssh/id_ed25519\nYour public key has been saved in ~/.ssh/id_ed25519.pub", "n": "ข้ามขั้นตอนนี้ได้ถ้ามี <code>~/.ssh/id_ed25519.pub</code> อยู่แล้ว"},
+  {"c": "ssh-copy-id deploy@203.0.113.10", "o": "/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s)\nNumber of key(s) added: 1\nNow try logging into the machine, with: \"ssh 'deploy@203.0.113.10'\"", "n": "คัดลอก public key และตั้ง permission ที่เข้มงวดตามที่ SSH ต้องการ (<code>700</code> สำหรับ <code>~/.ssh</code>, <code>600</code> สำหรับ <code>authorized_keys</code>)"},
+  {"c": "ssh deploy@203.0.113.10", "o": "Welcome to Ubuntu 24.04.1 LTS\ndeploy@api:~$", "n": "ทดสอบล็อกอินเป็น <code>deploy</code> ด้วย key ให้ผ่านก่อนค่อยไปแก้ค่า SSH server"}
+]</script></div>
+
+<h2 class="h-fix">กฎ sudo และการล็อก SSH ให้ปลอดภัย</h2>
+<p>โดยค่าเริ่มต้น <code>sudo</code> จะถามรหัสผ่านของ <code>deploy</code> ในหนังสือจะแก้ไฟล์ <code>/etc/sudoers</code> ด้วย <code>sudo visudo</code> เพื่อใส่ <code>NOPASSWD:ALL</code> ให้สคริปต์ไม่ต้องถามรหัสผ่าน แต่บน server จริง ควรสร้างไฟล์แยกใน <code>/etc/sudoers.d/</code> และจำกัดสิทธิ์ให้แคบที่สุดเท่าที่จำเป็น (เช่น อนุญาตให้ reload Nginx โดยไม่ต้องใส่รหัสผ่าน แทนที่จะให้ทำได้ทุกอย่าง):</p>
+<div class="code" data-label="text · /etc/sudoers.d/deploy"><pre><span class="c"># Created with: sudo visudo -f /etc/sudoers.d/deploy</span>
+<span class="c"># Broad (book style, convenient for learning):</span>
+<span class="bad">deploy ALL=(ALL) NOPASSWD:ALL</span>
+
+<span class="c"># Tighter (production style — only reload nginx without a password):</span>
+<span class="ok">deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl reload nginx, /usr/bin/systemctl restart nginx</span></pre></div>
+<div class="note">แก้ไฟล์ sudoers ด้วย <code>visudo</code> เสมอ เพราะมันจะตรวจ syntax ก่อนบันทึก เพื่อไม่ให้พิมพ์ผิดแล้วทำ <code>sudo</code> พังทั้งเครื่อง</div>
+
+<p>เมื่อทดสอบแล้วว่า <code>ssh deploy@203.0.113.10</code> เข้าได้ด้วย key และ <code>sudo whoami</code> พิมพ์คำว่า <code>root</code> ออกมา ให้ปิดการ SSH ด้วย root และการล็อกอินด้วยรหัสผ่าน:</p>
+<div class="code" data-label="text · /etc/ssh/sshd_config.d/99-hardening.conf"><pre>PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes</pre></div>
+<p>ตรวจความถูกต้องของ config แล้ว reload SSH — <b>เปิด terminal เดิมค้างไว้ก่อน</b> ระหว่างที่ทดสอบล็อกอินใหม่ในอีกหน้าต่างหนึ่ง:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo sshd -t && sudo systemctl reload ssh", "o": "", "n": "<code>sshd -t</code> ตรวจ syntax error ก่อน reload บน Ubuntu 24.04 service นี้ชื่อ <code>ssh</code>"}
+]</script></div>
+<p>ดูการเสริมความปลอดภัย SSH เพิ่มเติม (เปลี่ยนพอร์ต, fail2ban และการจัดการหลาย key) ได้ที่ <a href="s01-ubuntu-server-setup.html">s01 · ตั้งค่า Ubuntu Server</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2">
+  <p>ทำไมเราควรเปิด SSH session เดิมค้างไว้ตอน reload <code>sshd</code> หลังปิดการล็อกอินด้วยรหัสผ่าน?</p>
+  <div class="opts">
+    <button type="button">เพราะ <code>sshd</code> จะไม่ยอม reload ถ้าไม่มีใครล็อกอินอยู่</button>
+    <button type="button">เพราะ SSH key จะเริ่มทำงานเมื่อมี 2 session พร้อมกันเท่านั้น</button>
+    <button type="button">เผื่อการทดสอบล็อกอินใหม่ล้มเหลว เราจะได้แก้ config กลับได้โดยไม่ถูกล็อกออกนอกเครื่อง</button>
+  </div>
+  <p class="explain">การ reload <code>sshd</code> ไม่ตัด session ที่เชื่อมต่ออยู่ การเปิดค้างไว้หนึ่งหน้าต่างช่วยให้เราแก้ config กลับได้หากล็อกอินด้วย key อย่างเดียวไม่ผ่าน</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ทำไมเราควรใช้ <code>visudo</code> ในการแก้กฎ sudoers เสมอ?</p>
+  <div class="opts">
+    <button type="button">มันตรวจ syntax ก่อนบันทึก เพื่อไม่ให้การพิมพ์ผิดทำให้ <code>sudo</code> พัง</button>
+    <button type="button">มันปิดการล็อกอิน root ผ่าน SSH ให้อัตโนมัติพร้อมกัน</button>
+    <button type="button">มันเข้ารหัสไฟล์ sudoers ด้วย SSH key ของเรา</button>
+  </div>
+  <p class="explain">syntax error ใน <code>/etc/sudoers</code> หรือ <code>/etc/sudoers.d/*</code> อาจทำให้ใช้ <code>sudo</code> ไม่ได้เลยทั้งเครื่อง <code>visudo</code> จะตรวจสอบไฟล์ก่อนบันทึกจริง</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r148-deploy-user"> ทำเครื่องหมายว่าอ่านบท r148 แล้ว</label><div class="pager"><a href="r147-server-prep.html">◀ r147 เตรียม Ubuntu server</a><a href="r149-install-rails-nginx.html">r149 ติดตั้ง Ruby, Rails และ Nginx บน server ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

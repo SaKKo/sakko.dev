@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApplicationRecord และโครงสร้างของ Model · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุก model ในแอป Rails สืบทอดมาจาก ApplicationRecord การเข้าใจว่ามีอะไรอยู่ในคลาสแม่ที่แชร์ร่วมกันนี้ — และไฟล์ model แต่ละไฟล์จัดเรียงยังไง —…">
+<meta name="keywords" content="applicationrecord, base, class, model, structure, concern, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r081-application-record.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r081-application-record.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r081-application-record.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r081-application-record.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ApplicationRecord และโครงสร้างของ Model · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุก model ในแอป Rails สืบทอดมาจาก ApplicationRecord การเข้าใจว่ามีอะไรอยู่ในคลาสแม่ที่แชร์ร่วมกันนี้ — และไฟล์ model แต่ละไฟล์จัดเรียงยังไง —…">
+<meta property="og:url" content="https://www.sakko.dev/th/r081-application-record.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ApplicationRecord และโครงสร้างของ Model · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ApplicationRecord และโครงสร้างของ Model · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุก model ในแอป Rails สืบทอดมาจาก ApplicationRecord การเข้าใจว่ามีอะไรอยู่ในคลาสแม่ที่แชร์ร่วมกันนี้ — และไฟล์ model แต่ละไฟล์จัดเรียงยังไง —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ApplicationRecord และโครงสร้างของ Model","name":"ApplicationRecord และโครงสร้างของ Model · Rails Guide | SaKKo","description":"ทุก model ในแอป Rails สืบทอดมาจาก ApplicationRecord การเข้าใจว่ามีอะไรอยู่ในคลาสแม่ที่แชร์ร่วมกันนี้ — และไฟล์ model แต่ละไฟล์จัดเรียงยังไง —…","url":"https://www.sakko.dev/th/r081-application-record.html","mainEntityOfPage":"https://www.sakko.dev/th/r081-application-record.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ApplicationRecord และโครงสร้างของ Model","item":"https://www.sakko.dev/th/r081-application-record.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r081-application-record">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r081-application-record/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r081-application-record.html" data-setlang="en">EN</a><a href="r081-application-record.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" aria-current="page" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r081-application-record</b></p>
+<h1>ApplicationRecord และโครงสร้างของ Model</h1>
+<p class="lede">ทุก model ในแอป Rails สืบทอดมาจาก <code>ApplicationRecord</code> การเข้าใจว่ามีอะไรอยู่ในคลาสแม่ที่แชร์ร่วมกันนี้ — และไฟล์ model แต่ละไฟล์จัดเรียงยังไง — จะช่วยให้คุณอ่าน model ไหนก็ได้เข้าใจภายในไม่กี่วินาที</p>
+<div class="tldr">วาง safety net ที่ใช้ร่วมกันทั้งแอป (soft delete, audit trail, การซ่อน secret) ไว้ครั้งเดียวใน <code>ApplicationRecord</code> และจัดเรียงไฟล์ model แต่ละไฟล์จากบนลงล่างให้เหมือนกันเสมอ: schema, associations, callbacks, validations, public methods, JSON shapes, และ private helpers</div>
+
+<h2 class="h-style">ApplicationRecord: คลาสแม่ของทุก model</h2>
+<p>Rails สร้าง <code>ApplicationRecord</code> มาให้เพื่อให้คุณมีจุดศูนย์กลางสำหรับใส่พฤติกรรมที่ทุก model แชร์ร่วมกัน คลาสนี้เป็น <b>abstract</b> class: ไม่มีตารางใน database ของตัวเอง และทุก model (<code>User</code>, <code>Role</code>, <code>ClientApplication</code>) จะสืบทอดจากมันแทนที่จะสืบทอดตรงจาก <code>ActiveRecord::Base</code></p>
+<p>ใน API ที่รันบน production, <code>ApplicationRecord</code> ช่วยทำงานป้องกันเบื้องหลังไว้หลายอย่าง:</p>
+<div class="code" data-label="ruby · app/models/application_record.rb"><pre>class ApplicationRecord &lt; ActiveRecord::Base
+  include SoftDeletable          <span class="c"># deleted_at, default_scope, soft_delete!, restore</span>
+  primary_abstract_class         <span class="c"># no table; the app's main DB connection</span>
+
+  has_paper_trail skip: [:authentication_token, :otp_secret]   <span class="c"># audit history</span>
+
+  <span class="c"># Ransack search: only columns that don't look like secrets</span>
+  def self.ransackable_attributes(auth_object = nil)
+    column_names - column_names.select { |x| ["passw", "token", "encryp"].any? { |f| x.include?(f) } } + _ransackers.keys
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    reflect_on_all_associations.map { |a| a.name.to_s }
+  end
+
+  <span class="c"># Last line of defence: never serialize secret-looking columns</span>
+  def as_json(options = {})
+    except = attributes.keys.select { |key| ["_ip", "sign_in", "_token", "password", "remember", "otp", "locked_at"].any? { |y| key.include?(y) } }
+    super(options).except(*except)
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>บรรทัด</th><th>สิ่งที่ทุก model ได้รับ…</th></tr></thead><tbody>
+<tr><td><code>primary_abstract_class</code></td><td>ระบุว่านี่คือ abstract base class สำหรับ primary database connection ของแอป (ไม่มีตารางของตัวเอง)</td></tr>
+<tr><td><code>include SoftDeletable</code></td><td>ใช้ soft delete แทนการลบจริง และซ่อนแถวที่ถูกลบไว้เป็นค่าเริ่มต้น (ดู <a href="r075-scopes.html">scopes</a>)</td></tr>
+<tr><td><code>has_paper_trail</code></td><td>เก็บประวัติ <code>versions</code> ของทุกการเปลี่ยนแปลง (ใครแก้อะไร) โดยยกเว้นคอลัมน์ที่เป็น secret</td></tr>
+<tr><td><code>ransackable_*</code></td><td>ตัวกรองค้นหาที่ปลอดภัย: client ไม่สามารถ filter ด้วย <code>password_digest</code> เพื่อเดารหัสผ่านได้</td></tr>
+<tr><td><code>as_json</code></td><td>ตัดคอลัมน์ token / password / OTP ออกจากการ serialize JSON แบบ default ที่อาจเผลอเรียกใช้</td></tr>
+</tbody></table></div>
+
+<div class="rs">เพิ่มพฤติกรรมที่ใช้ร่วมกันทั้งแอปใน <code>ApplicationRecord</code> (หรือ concern ที่มัน include) อย่า copy-paste ไปไว้ในทุก model ส่วนพฤติกรรมเฉพาะของแต่ละ model ให้เก็บไว้ใน model นั้นเอง</div>
+
+<h2 class="h-style">โครงสร้างของ model ในแอปเรา</h2>
+<p>ทุก model จัดเรียงจากบนลงล่างในลำดับเดียวกันหมด คุณจึงรู้ทันทีว่าต้องเลื่อนไปดูตรงไหนเมื่อเปิดไฟล์:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre><span class="c"># == Schema Information          &lt;- 1. generated by annotaterb, never hand-edit</span>
+<span class="c">#  id          :uuid  not null, primary key</span>
+<span class="c">#  name        :text  not null</span>
+<span class="c">#  app_key     :text  not null</span>
+<span class="c">#  ...</span>
+class ClientApplication &lt; ApplicationRecord
+  has_many :roles                                <span class="c"># 2. associations</span>
+  has_many :permissions
+
+  before_validation :generate_credentials, on: :create   <span class="c"># 3. callbacks</span>
+
+  validates :name, :app_key, :api_secret, presence: true <span class="c"># 4. validations</span>
+  validates :app_key, uniqueness: true
+
+  def notify_webhook(event_name, payload = {})   <span class="c"># 5. public behaviour</span>
+    return if webhook_url.blank?
+    ClientApplicationWebhookJob.perform_later(id, event_name, payload)
+  end
+
+  def as_admin_json                              <span class="c"># 6. JSON shapes per audience</span>
+    { id:, allowed_hosts:, app_key:, name:, created_at:, updated_at:, webhook_url: }
+  end
+
+  def as_admin_show_json                         <span class="c">#    the secret only on "show"</span>
+    as_admin_json.merge(api_secret:)
+  end
+
+  private                                        <span class="c"># 7. private helpers + soft-delete hooks</span>
+
+  def generate_credentials
+    self.app_key ||= loop do
+      token = SecureRandom.hex(16)
+      break token unless self.class.exists?(app_key: token)
+    end
+    self.api_secret ||= SecureRandom.hex(32)
+  end
+
+  def cascade_soft_delete
+    roles.not_deleted.find_each(&amp;:soft_delete!)
+  end
+
+  def cascade_restore
+    nil <span class="c"># nothing to cascade</span>
+  end
+end</pre></div>
+
+<div class="demo"><header><b>โครงสร้างของ model</b><span>คลิกแต่ละส่วนเพื่อดูว่าทำไมถึงวางไว้ตรงนั้น</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "1. Schema comment", "dir": false, "d": "สร้างอัตโนมัติโดย <code>annotaterb</code> หลังรัน migration ช่วยให้เห็นทุกคอลัมน์และชนิดข้อมูลโดยไม่ต้องเปิด <code>db/schema.rb</code>"},
+ {"k": "2. Associations", "dir": false, "d": "วาง <code>belongs_to</code> และ <code>has_many</code> ไว้บนสุดเพื่อให้เห็นว่าตารางนี้เชื่อมกับส่วนอื่นของ database ยังไง"},
+ {"k": "3. Callbacks", "dir": false, "d": "lifecycle hook อย่าง <code>before_validation</code> วางไว้เหนือ validation พอดี จะได้เห็นว่ามีค่าอะไรถูกเติมก่อนเริ่มตรวจสอบ (ดู <a href=\"r084-callbacks-intro.html\">model callbacks</a>)"},
+ {"k": "4. Validations", "dir": false, "d": "กฎที่ช่วยกันไม่ให้ข้อมูลไม่ถูกต้องหลุดเข้าไปในตาราง"},
+ {"k": "5. Public methods", "dir": false, "d": "พฤติกรรมระดับ domain ที่โค้ดภายนอกเรียกใช้ — ทั้ง <a href=\"r083-class-vs-instance.html\">class และ instance methods</a>"},
+ {"k": "6. JSON shapes", "dir": false, "d": "serializer ที่กำหนดฟิลด์ชัดเจนตามกลุ่มผู้ใช้ เช่น <code>as_admin_json</code> (ดู <a href=\"r082-json-shapes.html\">JSON shapes</a>)"},
+ {"k": "7. Private helpers", "dir": false, "d": "โค้ดของ callback และ helper ภายในเก็บไว้ใต้ <code>private</code> เพื่อให้ public interface กระชับที่สุด"}
+]</script></div></div></div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไม <code>ApplicationRecord</code> ถึงต้องเรียก <code>primary_abstract_class</code>?</p><div class="opts"><button type="button">เพื่อทำให้ทุก model เป็นแบบ read-only</button><button type="button">เพื่อสร้างตาราง <code>application_records</code></button><button type="button">เพื่อบอก Active Record ว่าคลาสนี้ไม่มีตารางของตัวเอง และเป็น base class สำหรับ primary DB</button><button type="button">เพื่อปิดการทำงานของ validation ใน child model</button></div><p class="explain"><code>ApplicationRecord</code> เป็น abstract parent class สำหรับแชร์พฤติกรรมข้าม model โดยไม่ได้ผูกกับตารางใดใน database</p></div>
+
+<div class="quiz" data-a="0"><p>คุณต้องการให้ทุก model ในแอปตัดคอลัมน์ที่ลงท้ายด้วย <code>_token</code> ออกหากมีใครเผลอเรียก <code>as_json</code> ควรใส่โค้ดนี้ไว้ที่ไหน?</p><div class="opts"><button type="button">ใน <code>ApplicationRecord</code> (หรือ concern ที่มัน include)</button><button type="button">ก๊อปปี้ไปใส่ในไฟล์ model ทุกไฟล์</button><button type="button">ใน <code>db/schema.rb</code></button><button type="button">ใน <code>config/routes.rb</code></button></div><p class="explain">safety net ที่ใช้ร่วมกันทั้งแอปควรอยู่ครั้งเดียวใน <code>ApplicationRecord</code> เพื่อให้ทั้ง model ปัจจุบันและที่จะสร้างในอนาคตสืบทอดไปใช้โดยอัตโนมัติ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r081-application-record"> ทำเครื่องหมายว่าอ่านบท r081 แล้ว</label><div class="pager"><a href="r080-pagination.html">◀ r080 Pagination</a><a href="r082-json-shapes.html">r082 รูปแบบ JSON และ Serializers ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

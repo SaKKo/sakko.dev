@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ดักจับ JWT และ API errors · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ client ส่ง token ที่หายไป ถูกดัดแปลง หมดอายุ หรือถูกยกเลิกเข้ามา API ของคุณต้องไม่พังด้วย 500 หรือทำ internal stack trace รั่วไหลออกไป การใช้…">
+<meta name="keywords" content="jwt, error, expired, decode, error, 401, unauthorized, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r111-jwt-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r111-jwt-errors.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r111-jwt-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r111-jwt-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ดักจับ JWT และ API errors · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ client ส่ง token ที่หายไป ถูกดัดแปลง หมดอายุ หรือถูกยกเลิกเข้ามา API ของคุณต้องไม่พังด้วย 500 หรือทำ internal stack trace รั่วไหลออกไป การใช้…">
+<meta property="og:url" content="https://www.sakko.dev/th/r111-jwt-errors.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ดักจับ JWT และ API errors · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ดักจับ JWT และ API errors · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ client ส่ง token ที่หายไป ถูกดัดแปลง หมดอายุ หรือถูกยกเลิกเข้ามา API ของคุณต้องไม่พังด้วย 500 หรือทำ internal stack trace รั่วไหลออกไป การใช้…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ดักจับ JWT และ API errors","name":"ดักจับ JWT และ API errors · Rails Guide | SaKKo","description":"เมื่อ client ส่ง token ที่หายไป ถูกดัดแปลง หมดอายุ หรือถูกยกเลิกเข้ามา API ของคุณต้องไม่พังด้วย 500 หรือทำ internal stack trace รั่วไหลออกไป การใช้…","url":"https://www.sakko.dev/th/r111-jwt-errors.html","mainEntityOfPage":"https://www.sakko.dev/th/r111-jwt-errors.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ดักจับ JWT และ API errors","item":"https://www.sakko.dev/th/r111-jwt-errors.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r111-jwt-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r111-jwt-errors/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r111-jwt-errors.html" data-setlang="en">EN</a><a href="r111-jwt-errors.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" aria-current="page" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r111-jwt-errors</b></p>
+<h1>ดักจับ JWT และ API errors</h1>
+<p class="lede">เมื่อ client ส่ง token ที่หายไป ถูกดัดแปลง หมดอายุ หรือถูกยกเลิกเข้ามา API ของคุณต้องไม่พังด้วย <code>500</code> หรือทำ internal stack trace รั่วไหลออกไป การใช้ <code>rescue_from</code> กลางเพียงจุดเดียวจะเปลี่ยนความล้มเหลวด้าน auth ทั้งหมดให้เป็น JSON <code>401</code> ที่สะอาดเหมือนกันหมด พร้อมบันทึกสาเหตุจริงลง log บน server</p>
+<div class="tldr">ดักจับ <code>AuthenticationError</code> และ <code>JWT::DecodeError</code> ใน <code>ApplicationController</code> ด้วย handler <code>401 Unauthorized</code> ตัวเดียว บันทึกชื่อ exception class และข้อความจริงไว้ใน server log แล้วคืน JSON error กลางๆ แบบเดียวกันให้ client</div>
+
+<h2 class="h-how">Exception ต่างๆ ที่ jwt gem โยนออกมา</h2>
+<p>ถ้าคุณเรียก <code>JWT.decode</code> โดยไม่ rescue exception ของมัน ตัว token ที่ถูกดัดแปลงหรือหมดอายุจะทำให้ request พังด้วย <code>500 Internal Server Error</code> (หรือหน้า debug สีแดงใน development) ตัว <code>jwt</code> gem มีลำดับชั้นของ error class เล็กๆ ที่ทั้งหมดสืบทอดมาจาก <code>JWT::DecodeError</code>:</p>
+<div class="tablewrap"><table><thead><tr><th>exception</th><th>เกิดขึ้นเมื่อไร</th></tr></thead><tbody><tr><td><code>JWT::DecodeError</code></td><td>Base class และยังถูก raise เมื่อสตริงผิดรูปแบบ/ไม่ใช่ JWT หรือจำนวน segment ไม่ถูกต้อง</td></tr><tr><td><code>JWT::VerificationError</code></td><td>Signature ไม่ตรงกัน (payload ถูกแก้ไขหรือใช้ secret ผิด)</td></tr><tr><td><code>JWT::ExpiredSignature</code></td><td>ค่า <code>exp</code> ผ่านพ้นไปแล้ว</td></tr><tr><td><code>JWT::ImmatureSignature</code></td><td>ค่า <code>nbf</code> (not before) ยังอยู่ในอนาคต</td></tr><tr><td><code>JWT::InvalidIssuerError</code></td><td>ค่า <code>iss</code> ไม่ตรงกับที่คาดไว้</td></tr><tr><td><code>JWT::InvalidIatError</code></td><td>ค่า <code>iat</code> (issued at) ไม่ถูกต้อง</td></tr></tbody></table></div>
+<p>เพราะ subclass ทั้งหมดนี้สืบทอดมาจาก <code>JWT::DecodeError</code> การ rescue <code>JWT::DecodeError</code> เพียงบรรทัดเดียวจึงดักจับได้ครบทุกตัว</p>
+
+<h2 class="h-how">ใช้ rescue_from ตัวเดียวใน ApplicationController</h2>
+<p>สร้าง <code>AuthenticationError</code> เล็กๆ สำหรับการตรวจเช็กของเราเอง (ไม่มี header, scheme ผิด, <code>jti</code> ถูกยกเลิก, user ถูกลบ) แล้ว raise มันใน <code>authenticate!</code> จากนั้นดักจับทั้งมันและ <code>JWT::DecodeError</code> ด้วย <code>rescue_from</code> (ดู <a href="r100-rescue-from.html">rescue_from</a>):</p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  class AuthenticationError &lt; StandardError; end
+
+  rescue_from AuthenticationError, JWT::DecodeError, with: :render_unauthorized
+
+  before_action :authenticate!
+
+  private
+
+  attr_reader :current_user
+
+  def authenticate!
+    token = bearer_token
+    raise AuthenticationError, "missing bearer token" if token.blank?
+
+    @jwt_payload = TokenService.decode(token)
+    raise AuthenticationError, "revoked token" if RevokedToken.revoked?(@jwt_payload["jti"])
+
+    @current_user = User.find_by(id: @jwt_payload["sub"])
+    raise AuthenticationError, "user not found" if @current_user.nil?
+  end
+
+  def bearer_token
+    scheme, token = request.authorization.to_s.split(" ", 2)
+    token if scheme == "Bearer" &amp;&amp; token.present?
+  end
+
+  def render_unauthorized(error)
+    Rails.logger.warn("[Auth] #{error.class}: #{error.message}")
+    render json: { error: "Unauthorized" }, status: :unauthorized
+  end
+end</pre></div>
+<p>ดูสิว่า <code>authenticate!</code> สะอาดขึ้นแค่ไหน: ทุกกรณีที่ล้มเหลวแค่ raise พร้อมเหตุผลชัดเจนสำหรับ log ของเรา แล้วให้ <code>render_unauthorized</code> จัดการ HTTP response ในที่เดียว</p>
+
+<h2 class="h-danger">เก็บเหตุผลไว้ใน log อย่าส่งให้ client</h2>
+<div class="note">ในหนังสือ rescue คลาส <code>JWT::*</code> แยกทีละตัวแล้ว render <code>{ success: false, error: err }</code> ซึ่งส่งข้อความอย่าง <code>"Signature verification failed"</code> กลับไปให้ client โดยตรง</div>
+<p>การส่งข้อความ exception ดิบๆ กลับไปให้ผู้เรียกอาจสะดวกใน development แต่ใน production มันคือการให้เบาะแสฟรีๆ กับ attacker — เขาจะรู้ได้ทันทีว่า token ผิดรูปแบบ, signature ไม่ตรง, ถูกยกเลิกไปแล้ว หรือชี้ไปยัง user ที่ถูกลบ (ดู <a href="19-misconfiguration-and-errors.html">Misconfiguration &amp; Errors</a>)</p>
+<p>ให้แยกหน้าที่กันอย่างชัดเจนแทน:</p>
+<ul>
+  <li><b>Client ได้รับ</b>: รูปแบบเดียวกันหมด — <code>401 Unauthorized</code> พร้อม <code>{"error": "Unauthorized"}</code></li>
+  <li><b>Server log บันทึก</b>: <code>[Auth] JWT::ExpiredSignature: Signature has expired</code> (แต่อย่า log สตริง token ดิบๆ ลงไปเด็ดขาด!)</li>
+</ul>
+<div class="rs">ห้าม log ตัว JWT ดิบๆ หรือ <code>Authorization</code> header เด็ดขาด หาก log ของคุณรั่วไหลหรือถูกส่งต่อให้ทีม support ตัว token ที่อยู่ใน log ก็คือ credential ที่ใช้งานได้จริงจนกว่าจะหมดอายุ</div>
+
+<h2 class="h-try">ฝึกแยกแยะ: client response กับ server log</h2>
+<p>จัดหมวดหมู่แต่ละรายละเอียดว่าควรอยู่ใน <b>HTTP response</b> ที่ส่งให้ client หรือเก็บไว้ใน <b>server log</b> เท่านั้น:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"client","label":"HTTP 401 response"},{"id":"log","label":"Server log เท่านั้น"}],
+ "items":[
+  {"t":"ข้อความกลางๆ: {\"error\": \"Unauthorized\"}","a":"client","why":"ปลอดภัยและเป็นรูปแบบเดียวกันสำหรับทุกความล้มเหลวด้าน auth"},
+  {"t":"Exception class: JWT::VerificationError","a":"log","why":"ช่วยให้คุณ debug token ที่ถูกดัดแปลงได้โดยไม่ชี้ช่องให้ attacker"},
+  {"t":"เหตุผล: \"revoked token\"","a":"log","why":"มีประโยชน์สำหรับตรวจสอบเหตุการณ์ แต่ฝั่ง client ต้องการแค่ 401"},
+  {"t":"HTTP status 401 Unauthorized","a":"client","why":"บอก client ให้ยืนยันตัวตนใหม่หรือขอ refresh token"}
+ ]}</script></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไม <code>rescue_from JWT::DecodeError</code> ถึงดักจับ <code>JWT::ExpiredSignature</code> และ <code>JWT::VerificationError</code> ได้ด้วย?</p><div class="opts"><button type="button">เพราะทั้งคู่เป็น subclass ของ <code>JWT::DecodeError</code></button><button type="button">เพราะ <code>rescue_from</code> ดักจับ Ruby exception ทุกตัวเป็นค่าเริ่มต้น</button><button type="button">เพราะ Rails แปลง JWT error ทุกตัวให้เป็น <code>JWT::DecodeError</code></button></div><p class="explain"><code>JWT::DecodeError</code> เป็น base class ของ error การ decode และตรวจสอบทั้งหมดใน gem นี้ การ rescue มันจึงจับ subclass ทั้งหมดได้</p></div>
+<div class="quiz" data-a="2"><p><code>render_unauthorized(error)</code> ควรส่งอะไรกลับไปให้ client เมื่อ signature ของ token ไม่ถูกต้อง?</p><div class="opts"><button type="button"><code>500 Internal Server Error</code> พร้อม stack trace</button><button type="button"><code>401 Unauthorized</code> พร้อม <code>{"error": "Signature verification failed"}</code></button><button type="button"><code>401 Unauthorized</code> พร้อมข้อความกลางๆ อย่าง <code>{"error": "Unauthorized"}</code> และบันทึกเหตุผลจริงไว้ใน server log</button></div><p class="explain">คืนค่า 401 รูปแบบเดียวกันหมดให้ client แล้วบันทึกเหตุผลเฉพาะเจาะจงไว้บน server เพื่อให้คุณ debug ได้โดยไม่เปิดเผยกลไก auth ภายใน</p></div>
+<div class="quiz" data-a="1"><p>ข้อใดที่คุณ<b>ห้าม</b>เขียนลงใน <code>Rails.logger</code> เด็ดขาดเมื่อการตรวจ auth ล้มเหลว?</p><div class="opts"><button type="button">ชื่อ exception class (<code>error.class</code>)</button><button type="button"><code>Authorization</code> header หรือสตริง JWT ดิบๆ</button><button type="button">request path</button></div><p class="explain">JWT ดิบๆ คือ bearer credential ที่ใช้งานได้จริง การ log มันลงไปจะเปิดเผย session ที่ยังใช้งานอยู่ให้ใครก็ตามที่อ่าน log ของคุณได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r111-jwt-errors"> ทำเครื่องหมายว่าอ่านบท r111 แล้ว</label><div class="pager"><a href="r110-sign-out-api.html">◀ r110 Sign out และการยกเลิก token</a><a href="r112-auth-rate-limit.html">r112 จำกัดอัตราการ sign-in (Rate Limiting) ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

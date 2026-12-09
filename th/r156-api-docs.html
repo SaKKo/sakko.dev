@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การเขียนเอกสาร API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="API ที่ไม่มีเอกสารจะบังคับให้คนเรียกใช้ทุกคนต้องมาเปิดอ่าน controller หรือเดาชื่อ field เอง OpenAPI ให้ contract กลางที่เครื่องอ่านได้…">
+<meta name="keywords" content="openapi, swagger, rswag, documentation, scalar, redoc, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r156-api-docs.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r156-api-docs.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r156-api-docs.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r156-api-docs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การเขียนเอกสาร API · Rails Guide | SaKKo">
+<meta property="og:description" content="API ที่ไม่มีเอกสารจะบังคับให้คนเรียกใช้ทุกคนต้องมาเปิดอ่าน controller หรือเดาชื่อ field เอง OpenAPI ให้ contract กลางที่เครื่องอ่านได้…">
+<meta property="og:url" content="https://www.sakko.dev/th/r156-api-docs.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การเขียนเอกสาร API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การเขียนเอกสาร API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="API ที่ไม่มีเอกสารจะบังคับให้คนเรียกใช้ทุกคนต้องมาเปิดอ่าน controller หรือเดาชื่อ field เอง OpenAPI ให้ contract กลางที่เครื่องอ่านได้…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การเขียนเอกสาร API","name":"การเขียนเอกสาร API · Rails Guide | SaKKo","description":"API ที่ไม่มีเอกสารจะบังคับให้คนเรียกใช้ทุกคนต้องมาเปิดอ่าน controller หรือเดาชื่อ field เอง OpenAPI ให้ contract กลางที่เครื่องอ่านได้…","url":"https://www.sakko.dev/th/r156-api-docs.html","mainEntityOfPage":"https://www.sakko.dev/th/r156-api-docs.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การเขียนเอกสาร API","item":"https://www.sakko.dev/th/r156-api-docs.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r156-api-docs">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r156-api-docs/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r156-api-docs.html" data-setlang="en">EN</a><a href="r156-api-docs.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 22 · API ระดับ Production:</span>
+<a href="r155-api-versioning.html" title="การทำเวอร์ชันให้ API">r155·api-versioning</a>
+<a href="r156-api-docs.html" aria-current="page" title="การเขียนเอกสาร API">r156·api-docs</a>
+<a href="r157-throttling.html" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health check และ observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="เช็กลิสต์ก่อนขึ้น Production">r159·launch-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r156-api-docs</b></p>
+<h1>การเขียนเอกสาร API</h1>
+<p class="lede">API ที่ไม่มีเอกสารจะบังคับให้คนเรียกใช้ทุกคนต้องมาเปิดอ่าน controller หรือเดาชื่อ field เอง OpenAPI ให้ contract กลางที่เครื่องอ่านได้ ใช้สร้างหน้าเอกสารแบบลองยิงได้จริงและช่วยจับความไม่ตรงกันในเทสต์</p>
+<div class="tldr">อธิบาย endpoint ของคุณในไฟล์ OpenAPI 3 แบบ YAML &mdash; จะเขียนเองหรือสร้างจาก spec ด้วย <code>rswag</code> ก็ได้ &mdash; นำไปแสดงผลด้วย Scalar หรือ Swagger UI แล้วตรวจใน CI เพื่อไม่ให้เอกสารล้าสมัย</div>
+
+<h2 class="h-how">ทำไมเอกสาร API ถึงสำคัญ</h2>
+<p>ต่อให้คุณทำโปรเจกต์คนเดียว อีกสามเดือนข้างหน้าคุณก็จะลืมว่า <code>POST /api/v1/orders</code> รับค่าอะไรบ้าง และทันทีที่มีทีม frontend แอปมือถือ หรือพาร์ตเนอร์มาเชื่อมต่อกับ API ของคุณ contract กลางที่ชัดเจนจะช่วยประหยัดเวลาถาม-ตอบไปได้หลายชั่วโมง</p>
+<p>ปัญหาคือหน้า wiki ที่เขียนด้วยมือมักจะล้าสมัยตั้งแต่อาทิตย์แรกที่มีคนเปลี่ยนชื่อ field ทางแก้คืออธิบาย API ในรูปแบบมาตรฐาน &mdash; <b>OpenAPI</b> &mdash; ที่เก็บอยู่ใน Git repo คู่กับโค้ดและถูกตรวจโดย test suite ของคุณ</p>
+
+<h2 class="h-how">พื้นฐาน OpenAPI</h2>
+<p><b>OpenAPI</b> (เดิมชื่อ Swagger) คือสเปกแบบ YAML หรือ JSON ที่อธิบายทุก path, HTTP verb, parameter, request body, status code และ JSON schema ของ API ตัวอย่างขั้นต่ำสำหรับหนึ่ง endpoint:</p>
+<div class="code" data-label="yaml · docs/openapi.yml"><pre>openapi: 3.1.0
+info:
+  title: Store API
+  version: "1.0"
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /users/{id}:
+    get:
+      summary: Fetch one user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id:    { type: string, format: uuid }
+        email: { type: string, format: email }
+        name:  { type: string }</pre></div>
+<p>เพราะไฟล์นี้เป็นข้อมูลที่มีโครงสร้าง เครื่องมือต่างๆ จึงนำไปแสดงเป็นหน้า "Try it" แบบโต้ตอบ สร้าง client ภาษา TypeScript หรือ Swift และตรวจความถูกต้องของ Rails response ได้อัตโนมัติ</p>
+
+<h2 class="h-style">เขียน YAML เอง vs ใช้ rswag</h2>
+<p>ทีม Rails มักดูแลไฟล์ OpenAPI ด้วยหนึ่งในสองวิธีนี้:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>แนวทาง</th><th>การทำงาน</th><th>เหมาะเมื่อ</th></tr></thead>
+  <tbody>
+    <tr><td><b>เขียน <code>openapi.yml</code> เอง</b></td><td>แก้ไฟล์ <code>docs/openapi.yml</code> โดยตรง (design-first) แล้วตรวจ request/response ใน Minitest</td><td>คุณใช้ <a href="r132-test-basics.html">Minitest</a> ที่มากับ Rails หรืออยากรีวิวดีไซน์ API ก่อนเริ่มเขียนโค้ด</td></tr>
+    <tr><td><b><code>rswag</code> (ขับเคลื่อนด้วย spec)</b></td><td>เขียน RSpec request spec ด้วย DSL ของ <code>rswag-specs</code> แล้วเจนไฟล์ <code>swagger/v1/swagger.yaml</code></td><td>ทีมใช้ RSpec อยู่แล้ว และอยากให้เทสต์เป็นแหล่งอ้างอิงเดียว (single source of truth)</td></tr>
+  </tbody>
+</table></div>
+<p>เมื่อใช้ <code>rswag</code> ไฟล์ request spec เดียวจะทั้งเทสต์ endpoint และสร้างไฟล์ OpenAPI YAML ไปพร้อมกัน:</p>
+<div class="code" data-label="ruby · spec/requests/api/v1/users_spec.rb"><pre>require "swagger_helper"
+
+RSpec.describe "api/v1/users", type: :request do
+  path "/api/v1/users/{id}" do
+    get "Fetch one user" do
+      produces "application/json"
+      parameter name: :id, in: :path, type: :string
+
+      response "200", "user found" do
+        let(:id) { User.create!(email: "a@example.com", password: "secret").id }
+        run_test!
+      end
+    end
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "bin/rails rswag:specs:swaggerize", "o": "Generating Swagger docs ...\nSwagger doc generated at swagger/v1/swagger.yaml", "n": "รัน rswag request spec แล้วเขียนไฟล์ OpenAPI YAML ออกมา"},
+  {"c": "git status --short", "o": " M swagger/v1/swagger.yaml", "n": "commit ไฟล์ที่เจนออกมาไว้ด้วย เพื่อให้คนรีวิว PR เห็นทุกการเปลี่ยนแปลงของ API contract ใน diff"}
+]</script></div>
+
+<h2 class="h-how">การโฮสต์หน้าเอกสาร</h2>
+<p>คุณไม่จำเป็นต้องเขียน frontend เองเพื่อแสดงไฟล์ OpenAPI ตัวแสดงผลยอดนิยมสามารถอ่านไฟล์ YAML บนเบราว์เซอร์ได้โดยตรง:</p>
+<ul>
+  <li><b>Scalar</b> &mdash; ทันสมัย เร็ว เป็นไฟล์ HTML เดียวที่มีตัวลองยิง request ในตัว</li>
+  <li><b>Swagger UI</b> &mdash; หน้าเอกสารแบบโต้ตอบสุดคลาสสิก (มากับ <code>rswag-ui</code> และ mount ไว้ที่ <code>/api-docs</code>)</li>
+  <li><b>Redoc</b> &mdash; เลย์เอาต์อ้างอิงแบบสามคอลัมน์สะอาดตา เหมาะกับ developer portal สาธารณะ</li>
+</ul>
+<p>ถ้าจะโฮสต์ด้วย Scalar แค่วาง <code>openapi.yml</code> ไว้ใน <code>public/</code> แล้วเสิร์ฟหน้า HTML เล็กๆ (หรือ mount controller action) ชี้ไปหามัน:</p>
+<div class="code" data-label="html · public/docs/index.html"><pre>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;&lt;title&gt;Store API Docs&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;script id="api-reference" data-url="/docs/openapi.yml"&gt;&lt;/script&gt;
+    &lt;script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre></div>
+<div class="warn">ถ้า API ของคุณใช้ภายในองค์กรหรือมี endpoint ของ admin <b>อย่า</b>เปิด <code>/api-docs</code> เป็นสาธารณะบน production ให้กั้นด้วย authentication จำกัดไว้เฉพาะ staging หรือเสิร์ฟบน host ภายในเท่านั้น</div>
+
+<h2 class="h-fix">ให้เอกสารตรงกับโค้ดเสมอผ่านเทสต์</h2>
+<p>ถ้าคุณดูแลไฟล์ <code>openapi.yml</code> เองคู่กับ Minitest ให้ใช้ gem ตรวจ schema อย่าง <code>openapi_first</code> หรือ <code>committee</code> ใน <a href="r136-integration-tests.html">integration tests</a> ทุกครั้งที่เทสต์ยิง request มันจะตรวจว่า HTTP status และ JSON body จริงตรงกับ OpenAPI schema ไหม &mdash; ถ้า controller เปลี่ยนชื่อ key โดยไม่ได้อัปเดต <code>openapi.yml</code> เทสต์จะ fail ทันที</p>
+<div class="rs">ปฏิบัติต่อ <code>openapi.yml</code> เหมือน <code>db/schema.rb</code>: commit ลง Git รีวิวความเปลี่ยนแปลงในทุก pull request และให้ CI fail ทันทีถ้าโค้ดกับสเปกไม่ตรงกัน</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม OpenAPI ถึงดีกว่าหน้า wiki ที่เขียนด้วยมือสำหรับทำเอกสาร API?</p><div class="opts"><button type="button">Rails จะซ่อน route ที่ไม่ได้เขียนเอกสารให้อัตโนมัติ</button><button type="button">เป็นรูปแบบที่เครื่องอ่านได้ ทำให้เทสต์และ CI ตรวจได้ว่า response จริงยังตรงกับเอกสารอยู่</button><button type="button">ใช้แทน strong parameters ได้เลย</button></div><p class="explain">OpenAPI เป็น contract ที่มีโครงสร้าง ตัวแสดงผลแบบโต้ตอบอ่านไปแสดงได้ทันที และเทสต์ตรวจ schema ก็จับความคลาดเคลื่อนระหว่างเอกสารกับ response จริงได้</p></div>
+
+<div class="quiz" data-a="0"><p>คำสั่ง <code>bin/rails rswag:specs:swaggerize</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">รัน rswag request spec แล้วสร้างไฟล์ OpenAPI YAML</button><button type="button">เปิดเซิร์ฟเวอร์เอกสารแยกต่างหากบนพอร์ต 4000</button><button type="button">สร้าง Rails controller จากไฟล์ YAML ที่มีอยู่</button></div><p class="explain"><code>rswag:specs:swaggerize</code> จะรัน spec example แล้วเขียนเอกสาร OpenAPI ออกมา (เช่น <code>swagger/v1/swagger.yaml</code>)</p></div>
+
+<div class="quiz" data-a="2"><p>เมื่อไหร่ที่คุณควรจำกัดการเข้าถึงหน้า <code>/api-docs</code> บน production?</p><div class="opts"><button type="button">ไม่ต้องเลย &mdash; สเปก OpenAPI ต้องเปิดเป็นสาธารณะเสมอ</button><button type="button">เฉพาะตอนที่ใช้ PostgreSQL เท่านั้น</button><button type="button">เมื่อ API ใช้ภายใน หรือมีเอกสารของ endpoint ส่วนตัว/admin</button></div><p class="explain">API สาธารณะสำหรับนักพัฒนาตั้งใจเปิดเอกสารอยู่แล้ว แต่เอกสารของ API ภายในหรือ admin จะกลายเป็นแผนที่ครบชุดของ endpoint และ parameter ให้ผู้โจมตี</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r156-api-docs"> ทำเครื่องหมายว่าอ่านบท r156 แล้ว</label><div class="pager"><a href="r155-api-versioning.html">◀ r155 การทำเวอร์ชันให้ API</a><a href="r157-throttling.html">r157 การจำกัดอัตราและป้องกันการใช้งานเกินควร ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="String ใช้เก็บข้อความ ไม่ว่าจะเป็นชื่อ อีเมล JSON body หรือ SQL query class String ของ Ruby อัดแน่นด้วย method…">
+<meta name="keywords" content="string, interpolation, upcase, gsub, split, freeze, heredoc, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r017-strings.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r017-strings.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r017-strings.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r017-strings.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="String · Rails Guide | SaKKo">
+<meta property="og:description" content="String ใช้เก็บข้อความ ไม่ว่าจะเป็นชื่อ อีเมล JSON body หรือ SQL query class String ของ Ruby อัดแน่นด้วย method…">
+<meta property="og:url" content="https://www.sakko.dev/th/r017-strings.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="String · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="String · Rails Guide | SaKKo">
+<meta name="twitter:description" content="String ใช้เก็บข้อความ ไม่ว่าจะเป็นชื่อ อีเมล JSON body หรือ SQL query class String ของ Ruby อัดแน่นด้วย method…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"String","name":"String · Rails Guide | SaKKo","description":"String ใช้เก็บข้อความ ไม่ว่าจะเป็นชื่อ อีเมล JSON body หรือ SQL query class String ของ Ruby อัดแน่นด้วย method…","url":"https://www.sakko.dev/th/r017-strings.html","mainEntityOfPage":"https://www.sakko.dev/th/r017-strings.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"String","item":"https://www.sakko.dev/th/r017-strings.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r017-strings">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r017-strings/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r017-strings.html" data-setlang="en">EN</a><a href="r017-strings.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" aria-current="page" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r017-strings</b></p>
+<h1>String</h1>
+<p class="lede">String ใช้เก็บข้อความ ไม่ว่าจะเป็นชื่อ อีเมล JSON body หรือ SQL query class <code>String</code> ของ Ruby อัดแน่นด้วย method ที่ช่วยให้จัดการข้อความในงานประจำวันได้สั้นและอ่านง่าย</p>
+<div class="tldr">Double quotes <code>"..."</code> รองรับ <code>#{}</code> interpolation และ escape sequence อย่าง <code>\n</code> ส่วน single quotes <code>'...'</code> จะมองทุกอย่างเป็นตัวอักษรตรงตัว ใส่ <code># frozen_string_literal: true</code> ไว้บรรทัดแรกของไฟล์ Ruby เพื่อให้ string แก้ไขไม่ได้เป็นค่าเริ่มต้น</div>
+
+<h2 class="h-how">Single quotes vs Double quotes และ interpolation</h2>
+<p>คุณเขียน string ด้วย single quotes <code>'...'</code> หรือ double quotes <code>"..."</code> ก็ได้ ความต่างสำคัญคือ <b>interpolation</b>: การแทรก expression ของ Ruby ไว้ใน <code>#{}</code> จะทำงานเฉพาะใน double-quoted string เท่านั้น</p>
+
+<div class="code" data-label="ruby · quotes.rb"><pre>x = "sakko"
+y = 10.1
+
+z1 = "hello #{x} #{y}"   # =&gt; "hello sakko 10.1"
+z2 = 'hello #{x} #{y}'   # =&gt; "hello \#{x} \#{y}"  (literal text!)
+
+# Escape sequences like \n (newline) also require double quotes
+puts "line 1\nline 2"    # prints two lines
+puts 'line 1\nline 2'    # prints: line 1\nline 2</pre></div>
+
+<p>คุณยังต่อ string ด้วย <code>+</code> (สร้าง string ใหม่) หรือ <code>&lt;&lt;</code> (แก้ไข string ฝั่งซ้ายตรงๆ — ยกเว้นจะถูก freeze ไว้):</p>
+
+<div class="code" data-label="ruby · concat.rb"><pre>"hello" + " " + "world"  # =&gt; "hello world"
+
+greeting = +"hello"      # unary + creates a mutable string
+greeting &lt;&lt; " world"     # =&gt; "hello world"</pre></div>
+
+<h2 class="h-how">การอ้างอิงตำแหน่ง (Indexing) และการตัดช่วง (Slicing)</h2>
+<p>string คือลำดับของตัวอักษรที่เริ่มนับ index จาก <code>0</code> index ติดลบจะนับย้อนจากท้าย และใช้ range เพื่อตัดข้อความบางส่วนออกมาได้:</p>
+
+<div class="code" data-label="ruby · indexing.rb"><pre>x = "sakko"
+x.class     # =&gt; String
+
+x[0]        # =&gt; "s"
+x[2]        # =&gt; "k"
+x[-1]       # =&gt; "o"  (last character)
+x[-2]       # =&gt; "k"
+
+x[1..3]     # =&gt; "akk" (index 1 through 3, inclusive)
+x[2..-1]    # =&gt; "kko" (index 2 through the end)</pre></div>
+
+<h2 class="h-ref">Method ของ String ที่ใช้บ่อย</h2>
+<p>นี่คือ method ที่คุณจะได้ใช้ตลอดใน Rails controller, model และ serializer:</p>
+
+<div class="term" data-title="irb — String methods" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "\"  hello@example.com  \".strip.upcase", "o": "=> \"HELLO@EXAMPLE.COM\"", "n": "<code>strip</code> ตัดช่องว่างหัวท้ายออก ส่วน <code>upcase</code> / <code>downcase</code> เปลี่ยนตัวพิมพ์ใหญ่-เล็ก"},
+ {"c": "\"ruby,rails,postgres\".split(\",\")", "o": "=> [\"ruby\", \"rails\", \"postgres\"]", "n": "<code>split</code> แยก string ออกเป็น Array"},
+ {"c": "\"foo bar foo\".sub(\"foo\", \"baz\")", "o": "=> \"baz bar foo\"", "n": "<code>sub</code> แทนที่เฉพาะตำแหน่งแรกที่เจอ"},
+ {"c": "\"foo bar foo\".gsub(\"foo\", \"baz\")", "o": "=> \"baz bar baz\"", "n": "<code>gsub</code> (global sub) แทนที่ทุกตำแหน่งที่เจอ"},
+ {"c": "\"Bearer abc123\".start_with?(\"Bearer \")", "o": "=> true", "n": "<code>start_with?</code>, <code>end_with?</code> และ <code>include?</code> คืนค่า boolean"},
+ {"c": "\"Rails\".center(11, \"-\")", "o": "=> \"---Rails---\"", "n": "<code>center</code> เติมตัวอักษรขนาบข้างให้ได้ความกว้างที่กำหนด"}
+]</script></div>
+
+<h2 class="h-style">Mutability และ frozen_string_literal</h2>
+<p>โดยค่าเริ่มต้นของ Ruby ทุก string literal จะจอง object ใหม่ที่แก้ไขได้ทุกครั้ง ถ้ารัน method เดิมพันครั้ง <code>"active"</code> ก็จะจอง string เหมือนเดิมพันก้อน การใส่ magic comment ไว้บรรทัดที่ 1 ของไฟล์จะ freeze string literal ทั้งหมดในไฟล์นั้น เพื่อให้ Ruby ใช้ object เดิมร่วมกันได้:</p>
+
+<div class="code" data-label="ruby · frozen.rb"><pre># frozen_string_literal: true
+
+status = "active"
+<span class="bad">status &lt;&lt; "!"     # FrozenError: can't modify frozen String: "active"</span>
+<span class="ok">status = "#{status}!"  # OK: builds a new string</span></pre></div>
+
+<div class="rs">ใส่ <code># frozen_string_literal: true</code> ไว้บรรทัดบนสุดของทุกไฟล์ Ruby ในแอป Rails (ดู <a href="r014-boot-conventions.html">ข้อตกลงตอนบูต</a>) ช่วยลดการจองหน่วยความจำและกัน bug จากการเผลอแก้ string ต้นฉบับ</div>
+
+<h2 class="h-how">String หลายบรรทัดและ heredoc</h2>
+<p>Double-quoted string เขียนข้ามบรรทัดได้ แต่จะเก็บช่องว่างย่อหน้าทั้งหมดติดมาด้วย ถ้าอยากได้ข้อความหลายบรรทัดที่สะอาดตา (เช่น SQL หรือเนื้อหาอีเมล) ให้ใช้ <b>squiggly heredoc</b> <code>&lt;&lt;~TAG</code> ซึ่งจะตัดช่องว่างย่อหน้าร่วมด้านซ้ายออกให้อัตโนมัติ:</p>
+
+<div class="code" data-label="ruby · heredoc.rb"><pre>name = "SaKKo"
+
+message = &lt;&lt;~TEXT
+  Hello #{name},
+  Your API key is ready.
+TEXT
+
+puts message
+# Hello SaKKo,
+# Your API key is ready.</pre></div>
+
+<p>ถ้าต้องการ heredoc ที่ไม่ทำ interpolation ให้ใส่ single quotes ครอบ tag: <code>&lt;&lt;~'TEXT'</code></p>
+
+<p>บทถัดไป: ชื่อที่แก้ไขไม่ได้และ "ความว่างเปล่า" ใน <a href="r018-symbols-nil.html">Symbol และ nil</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="1"><p><code>'Price: #{10 + 5}'</code> ประเมินค่าออกมาได้อะไร?</p>
+<div class="opts">
+<button type="button"><code>"Price: 15"</code></button>
+<button type="button"><code>"Price: \#{10 + 5}"</code> (ข้อความตรงตัว ไม่ทำ interpolation)</button>
+<button type="button">เกิด <code>SyntaxError</code></button>
+</div>
+<p class="explain">Single-quoted string ไม่ประเมิน <code>#{}</code> interpolation ให้ใช้ double quotes <code>"Price: #{10 + 5}"</code> เมื่อต้องการให้ Ruby รัน expression ข้างใน</p></div>
+
+<div class="quiz" data-a="2"><p><code>sub</code> กับ <code>gsub</code> ต่างกันอย่างไร?</p>
+<div class="opts">
+<button type="button"><code>sub</code> แก้ไข string ต้นฉบับตรงๆ ส่วน <code>gsub</code> คืนค่าเป็นสำเนาใหม่</button>
+<button type="button"><code>sub</code> สนใจตัวพิมพ์ใหญ่-เล็ก ส่วน <code>gsub</code> ไม่สนใจ</button>
+<button type="button"><code>sub</code> แทนที่เฉพาะตำแหน่งแรกที่เจอ ส่วน <code>gsub</code> แทนที่ทุกตำแหน่งที่เจอ</button>
+</div>
+<p class="explain"><code>sub</code> แทนที่เฉพาะจุดแรกที่พบ ส่วน <code>gsub</code> ("global sub") แทนที่ทุกจุดที่พบ ทั้งคู่ไม่แก้ไข string ต้นฉบับ เว้นแต่จะใช้เวอร์ชันมีเครื่องหมายตกใจ <code>sub!</code> / <code>gsub!</code></p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมไฟล์ Ruby จึงขึ้นต้นด้วย <code># frozen_string_literal: true</code>?</p>
+<div class="opts">
+<button type="button">เพื่อให้ string literal แก้ไขไม่ได้ Ruby จะได้นำกลับมาใช้ซ้ำแทนการจอง object ใหม่ทุกครั้ง</button>
+<button type="button">เพื่อปิดการใช้งาน <code>#{}</code> interpolation ทั้งไฟล์</button>
+<button type="button">เพื่อแปลง string ทั้งหมดเป็น symbol โดยอัตโนมัติ</button>
+</div>
+<p class="explain">การ freeze string literal ช่วยเลี่ยงการจองหน่วยความจำซ้ำๆ และดักจับการเผลอแก้ค่าต้นฉบับด้วย <code>FrozenError</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r017-strings"> ทำเครื่องหมายว่าอ่านบท r017 แล้ว</label><div class="pager"><a href="r016-numbers.html">◀ r016 ตัวเลข (Numbers)</a><a href="r018-symbols-nil.html">r018 Symbol และ nil ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

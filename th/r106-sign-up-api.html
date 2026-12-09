@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API สมัครสมาชิก (Sign up) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ตอนนี้มาเปิด authentication endpoint ตัวแรกกัน: POST /users เพื่อให้ client สร้างบัญชีได้ รับ response JSON 201 Created ที่สะอาด (ไม่หลุด password_digest)…">
+<meta name="keywords" content="sign, up, registration, create, user, api, password, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r106-sign-up-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r106-sign-up-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r106-sign-up-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r106-sign-up-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="API สมัครสมาชิก (Sign up) · Rails Guide | SaKKo">
+<meta property="og:description" content="ตอนนี้มาเปิด authentication endpoint ตัวแรกกัน: POST /users เพื่อให้ client สร้างบัญชีได้ รับ response JSON 201 Created ที่สะอาด (ไม่หลุด password_digest)…">
+<meta property="og:url" content="https://www.sakko.dev/th/r106-sign-up-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API สมัครสมาชิก (Sign up) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API สมัครสมาชิก (Sign up) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ตอนนี้มาเปิด authentication endpoint ตัวแรกกัน: POST /users เพื่อให้ client สร้างบัญชีได้ รับ response JSON 201 Created ที่สะอาด (ไม่หลุด password_digest)…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API สมัครสมาชิก (Sign up)","name":"API สมัครสมาชิก (Sign up) · Rails Guide | SaKKo","description":"ตอนนี้มาเปิด authentication endpoint ตัวแรกกัน: POST /users เพื่อให้ client สร้างบัญชีได้ รับ response JSON 201 Created ที่สะอาด (ไม่หลุด password_digest)…","url":"https://www.sakko.dev/th/r106-sign-up-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r106-sign-up-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API สมัครสมาชิก (Sign up)","item":"https://www.sakko.dev/th/r106-sign-up-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r106-sign-up-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r106-sign-up-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r106-sign-up-api.html" data-setlang="en">EN</a><a href="r106-sign-up-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" aria-current="page" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r106-sign-up-api</b></p>
+<h1>API สมัครสมาชิก (Sign up)</h1>
+<p class="lede">ตอนนี้มาเปิด authentication endpoint ตัวแรกกัน: <code>POST /users</code> เพื่อให้ client สร้างบัญชีได้ รับ response JSON <code>201 Created</code> ที่สะอาด (ไม่หลุด <code>password_digest</code>) และได้ข้อความ validation error ที่ชัดเจนเมื่อข้อมูลไม่ถูกต้อง</p>
+<div class="tldr">อนุญาตเฉพาะฟิลด์สมัครสมาชิกด้วย <code>params.expect</code> ของ Rails 8, คืน <code>201 Created</code> พร้อมโครงสร้าง JSON ที่ระบุชัดว่าไม่มี <code>password_digest</code> และคืน <code>422 Unprocessable Content</code> พร้อม <code>user.errors</code> เมื่อไม่ผ่าน validation</div>
+
+<h2 class="h-how">เพิ่ม route</h2>
+<p>ตามแนวทาง RESTful ของ Rails (<a href="r052-rest-principles.html">REST ในหน้าเดียว</a>) การสร้างผู้ใช้คือ <code>POST /users</code> ที่ชี้ไปที่ <code>users#create</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  post "users", to: "users#create"
+end</pre></div>
+<div class="note">ในหนังสือ (หน้า 110–112) ผูก <code>post "users/sign_up", to: "sessions#sign_up"</code> และรวม sign-up, sign-in, sign-out กับ profile ไว้ใน <code>SessionsController</code> ทั้งหมด การแยกการสมัครสมาชิกไปที่ <code>UsersController#create</code> และให้ login/logout อยู่ใน <code>SessionsController</code> เป็นไปตามมาตรฐาน REST ของ Rails และช่วยให้แต่ละ controller เล็กกระชับ</div>
+
+<h2 class="h-style">เขียน UsersController#create</h2>
+<p>สร้าง controller ด้วย <code>bin/rails g controller users</code> แล้วเขียน action <code>create</code> โดยใช้ <code>params.expect</code> ของ Rails 8 (<a href="r039-params.html">Params และ strong parameters</a>):</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+
+    if user.save
+      render json: {
+        user: {
+          id: user.id,
+          email: user.email,
+          first_name: user.first_name,
+          last_name: user.last_name
+        }
+      }, status: :created
+    else
+      render json: { errors: user.errors.as_json }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def user_params
+    params.expect(user: [ :email, :password, :password_confirmation, :first_name, :last_name ])
+  end
+end</pre></div>
+
+<div class="note">ในหนังสือใช้ <code>params.require(:user).permit(...)</code> และคืน <code>400 Bad Request</code> เมื่อไม่ผ่าน validation แต่ใน Rails 8 ตัว <code>params.expect(user: [...])</code> เป็นค่าเริ่มต้นที่ปลอดภัยกว่า (จะ raise <code>ActionController::ParameterMissing</code> ถ้าไม่มี <code>user</code> หรือไม่ใช่ hash) และ <code>:unprocessable_content</code> (HTTP 422) คือ status มาตรฐานสำหรับ validation error หากคุณใช้ <code>rescue_from ActiveRecord::RecordInvalid</code> ใน <code>ApplicationController</code> (<a href="r100-rescue-from.html">r100</a>) ก็สามารถเรียก <code>user.save!</code> แล้วให้ตัวจัดการกลางจัดรูปแบบ response 422 ให้ได้เช่นกัน</div>
+
+<div class="warn"><b>ห้ามเรียก <code>render json: user</code> กับ User model โดยตรงเด็ดขาด</b> เพราะโดยค่าเริ่มต้น <code>user.as_json</code> จะ serialize ทุกคอลัมน์ในตาราง — รวมถึง <code>password_digest</code> ด้วย! ให้สร้าง hash แบบระบุฟิลด์เองเสมอ (หรือเขียนเมธอดบน model อย่าง <code>user.as_profile_json</code>) เพื่อไม่ให้คอลัมน์สำคัญหลุดออกไป</div>
+
+<h2 class="h-how">ทดสอบสมัครสมาชิกด้วย curl</h2>
+<p>สตาร์ท server ด้วย <code>bin/rails server</code> แล้วลองทั้งกรณีสมัครสำเร็จและกรณีที่ไม่ผ่าน validation:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "curl -i --json '{\"user\":{\"email\":\"alice@example.com\",\"password\":\"secret123\",\"password_confirmation\":\"secret123\",\"first_name\":\"Alice\",\"last_name\":\"Smith\"}}' http://localhost:3000/users", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"user\":{\"id\":1,\"email\":\"alice@example.com\",\"first_name\":\"Alice\",\"last_name\":\"Smith\"}}", "n": "คืนค่า <code>201 Created</code> พร้อมเฉพาะฟิลด์สาธารณะที่ปลอดภัย — ไม่มี <code>password_digest</code>"},
+ {"c": "curl -i --json '{\"user\":{\"email\":\"alice@example.com\",\"password\":\"short\",\"password_confirmation\":\"mismatch\"}}' http://localhost:3000/users", "o": "HTTP/1.1 422 Unprocessable Content\nContent-Type: application/json; charset=utf-8\n\n{\"errors\":{\"email\":[\"has already been taken\"],\"password\":[\"is too short (minimum is 8 characters)\"],\"password_confirmation\":[\"doesn't match Password\"]}}", "n": "อีเมลซ้ำ รหัสผ่านสั้นเกินไป และรหัสผ่านยืนยันไม่ตรง ถูกจับได้หมดด้วย validation ของ <code>User</code>"}
+]</script></div>
+
+<h2 class="h-fix">แล้วการยืนยันอีเมลล่ะ?</h2>
+<p>ในหนังสือ (หน้า 113) module <code>:confirmable</code> ของ Devise จะสร้าง <code>confirmation_token</code> และส่งอีเมลให้ผู้ใช้กดยืนยันก่อนเข้าสู่ระบบ สำหรับ <code>has_secure_password</code> คุณสามารถเพิ่มฟีเจอร์นี้ทีหลังตอนเรียนเรื่อง Action Mailer (<a href="r114-actionmailer-basics.html">พื้นฐาน Action Mailer</a>) ด้วย <code>generates_token_for :email_confirmation</code> ที่มีมาให้ใน Rails ตอนนี้ให้บัญชีใช้งานได้ทันทีก่อน เพื่อที่เราจะได้ไปสร้าง <a href="r107-sign-in-api.html">API เข้าสู่ระบบ</a> ในบทถัดไป</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม <code>UsersController#create</code> จึงควรเลี่ยงการเขียน <code>render json: user, status: :created</code>?</p><div class="opts"><button type="button">Rails ไม่สามารถ serialize ActiveRecord model เป็น JSON ได้</button><button type="button"><code>as_json</code> ค่าเริ่มต้นจะรวมทุกคอลัมน์ ซึ่งจะทำให้ <code>password_digest</code> หลุดออกไป</button><button type="button">มันจะคืน HTTP 200 แทนที่จะเป็น 201</button></div><p class="explain">ถ้าไม่กำหนดรูปแบบ JSON เองหรือ override <code>as_json</code> เพื่อตัดคอลัมน์สำคัญออก การใช้ <code>render json: user</code> จะเปิดเผย <code>password_digest</code> ใน API response</p></div>
+
+<div class="quiz" data-a="0"><p>endpoint สมัครสมาชิกควรคืน HTTP status code ไหนเมื่อสร้างผู้ใช้ใหม่สำเร็จ?</p><div class="opts"><button type="button"><code>201 Created</code> (<code>:created</code>)</button><button type="button"><code>204 No Content</code> (<code>:no_content</code>)</button><button type="button"><code>401 Unauthorized</code> (<code>:unauthorized</code>)</button></div><p class="explain"><code>201 Created</code> สื่อว่า resource ใหม่ถูกสร้างขึ้นบน server เรียบร้อยแล้ว</p></div>
+
+<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้า client ส่ง <code>{"user": {"email": "a@b.com", "admin": true}}</code> มายัง action <code>create</code> ของเรา?</p><div class="opts"><button type="button">ผู้ใช้จะถูกสร้างเป็น admin</button><button type="button">Rails จะพังด้วย error 500</button><button type="button"><code>params.expect</code> จะตัด <code>:admin</code> ทิ้ง ทำให้ไม่ถูกส่งเข้า <code>User.new</code></button></div><p class="explain">Strong parameters (<code>params.expect</code>) อนุญาตเฉพาะ attribute ที่ระบุไว้ จึงป้องกันการทำ mass-assignment กับฟิลด์อย่าง <code>admin</code> ได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r106-sign-up-api"> ทำเครื่องหมายว่าอ่านบท r106 แล้ว</label><div class="pager"><a href="r105-jwt-service.html">◀ r105 สร้าง JWT Service</a><a href="r107-sign-in-api.html">r107 Sign in API ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

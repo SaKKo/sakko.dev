@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>พื้นฐาน Active Job · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="API request ควรทำงานเสร็จในระดับมิลลิวินาที ไม่ใช่ปล่อยให้รอเมลเซิร์ฟเวอร์หรือ webhook ภายนอกที่ช้า Active Job ช่วยให้คุณโยนงานที่ใช้เวลานานไปทำใน…">
+<meta name="keywords" content="activejob, job, perform_later, perform_now, queue, generate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r122-activejob-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r122-activejob-basics.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r122-activejob-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r122-activejob-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="พื้นฐาน Active Job · Rails Guide | SaKKo">
+<meta property="og:description" content="API request ควรทำงานเสร็จในระดับมิลลิวินาที ไม่ใช่ปล่อยให้รอเมลเซิร์ฟเวอร์หรือ webhook ภายนอกที่ช้า Active Job ช่วยให้คุณโยนงานที่ใช้เวลานานไปทำใน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r122-activejob-basics.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="พื้นฐาน Active Job · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="พื้นฐาน Active Job · Rails Guide | SaKKo">
+<meta name="twitter:description" content="API request ควรทำงานเสร็จในระดับมิลลิวินาที ไม่ใช่ปล่อยให้รอเมลเซิร์ฟเวอร์หรือ webhook ภายนอกที่ช้า Active Job ช่วยให้คุณโยนงานที่ใช้เวลานานไปทำใน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"พื้นฐาน Active Job","name":"พื้นฐาน Active Job · Rails Guide | SaKKo","description":"API request ควรทำงานเสร็จในระดับมิลลิวินาที ไม่ใช่ปล่อยให้รอเมลเซิร์ฟเวอร์หรือ webhook ภายนอกที่ช้า Active Job ช่วยให้คุณโยนงานที่ใช้เวลานานไปทำใน…","url":"https://www.sakko.dev/th/r122-activejob-basics.html","mainEntityOfPage":"https://www.sakko.dev/th/r122-activejob-basics.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"พื้นฐาน Active Job","item":"https://www.sakko.dev/th/r122-activejob-basics.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r122-activejob-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r122-activejob-basics/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r122-activejob-basics.html" data-setlang="en">EN</a><a href="r122-activejob-basics.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 16 · Background Jobs:</span>
+<a href="r122-activejob-basics.html" aria-current="page" title="พื้นฐาน Active Job">r122·activejob-basics</a>
+<a href="r123-queue-backends.html" title="Queue backends">r123·queue-backends</a>
+<a href="r124-jobs-with-mailer.html" title="ส่งอีเมลใน background ด้วย Mailer">r124·jobs-mailer</a>
+<a href="r125-job-retries.html" title="การ Retry, จัดการ Error และ Idempotency">r125·job-retries</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r122-activejob-basics</b></p>
+<h1>พื้นฐาน Active Job</h1>
+<p class="lede">API request ควรทำงานเสร็จในระดับมิลลิวินาที ไม่ใช่ปล่อยให้รอเมลเซิร์ฟเวอร์หรือ webhook ภายนอกที่ช้า <b>Active Job</b> ช่วยให้คุณโยนงานที่ใช้เวลานานไปทำใน background queue เพื่อให้ controller ตอบกลับลูกค้าได้ทันที</p>
+<div class="tldr">สร้าง job ด้วยคำสั่ง <code>bin/rails g job Name</code> ใส่งานที่ต้องการทำไว้ในเมธอด <code>perform</code> แล้วส่งเข้า queue ด้วย <code>perform_later</code> ให้ส่งแค่ค่าพื้นฐานหรือ Active Record model (ซึ่ง Rails จะ serialize ผ่าน <b>GlobalID</b>) — ห้ามส่ง object ขนาดใหญ่หรือ record ที่ยังไม่ถูกบันทึก</div>
+
+<h2 class="h-how">ทำไมต้องมี background job</h2>
+<p>ลองนึกภาพ background job เหมือนการฝากผู้ช่วยโทรไปบอกเพื่อนว่าเย็นนี้ไปกินข้าวด้วยไม่ได้ คุณแค่มอบหมายงานแล้วกลับไปทำอย่างอื่นต่อ ไม่ต้องยืนถือสายรอจนกว่าเพื่อนจะรับ</p>
+<p>ใน Rails API ทุกวินาทีที่ controller ต้องรอ external HTTP call, SMTP server หรือตัวสร้าง PDF คือวินาทีที่ Puma thread นั้นไม่สามารถรับ request จากผู้ใช้อื่นได้ ดังนั้นควรย้ายงานที่ช้า งานที่พึ่งพา network หรืองานที่อาจต้องลองใหม่ (retry) ไปทำใน job แล้วปล่อยให้ request path ทำงานให้เร็วที่สุด</p>
+
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"req","label":"ทำใน request เลย"},{"id":"job","label":"ย้ายไปทำใน background job"}],
+ "items":[
+  {"t":"ตรวจสอบ params และบันทึก Order แถวใหม่","a":"req","why":"เป็นการเขียนฐานข้อมูลที่เร็ว และ client ต้องรู้ผลลัพธ์ (201 หรือ 422) ทันที"},
+  {"t":"ส่งอีเมลต้อนรับผ่าน SMTP","a":"job","why":"เป็นการเรียก network ไปยังเมลเซิร์ฟเวอร์ภายนอก ซึ่งช้าและอาจล้มเหลวชั่วคราวได้"},
+  {"t":"ยิง request ไปยัง webhook URL ของลูกค้า","a":"job","why":"เราควบคุมความเร็วและความเสถียรของเซิร์ฟเวอร์ปลายทางไม่ได้"},
+  {"t":"สร้างใบแจ้งหนี้ PDF ความยาว 20 หน้า","a":"job","why":"เป็นงานที่ใช้ CPU หนัก ซึ่งจะบล็อก Puma thread ไปหลายวินาที"},
+  {"t":"ตรวจสอบว่า JWT token ของผู้ใช้ถูกต้องหรือไม่","a":"req","why":"การยืนยันตัวตนต้องเกิดขึ้นก่อนตัดสินใจว่าจะอนุญาตให้ทำ request หรือไม่"}
+ ]}</script></div>
+
+<h2 class="h-how">การสร้างและเขียน job</h2>
+<p>Active Job คืออินเทอร์เฟซสำหรับ background job ที่ติดมากับ Rails ทุกคลาสของ job จะสืบทอดมาจาก <code>ApplicationJob</code> และอยู่ในโฟลเดอร์ <code>app/jobs/</code> สร้างได้ด้วยคำสั่ง <code>bin/rails g job</code>:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="~/project6 %"><script type="application/json">[
+ {"c": "bin/rails g job Notify", "o": "      invoke  test_unit\n      create    test/jobs/notify_job_test.rb\n      create  app/jobs/notify_job.rb", "n": "สร้างคลาสของ job พร้อมไฟล์ Minitest คู่กัน"}
+]</script></div>
+
+<p>เปิดไฟล์ <code>app/jobs/notify_job.rb</code> ขึ้นมา job จะมีสองส่วนหลักคือ <code>queue_as</code> (ระบุว่าจะเข้า queue ไหน) และ <code>perform</code> (โค้ดที่ background worker จะรัน):</p>
+
+<div class="code" data-label="ruby · app/jobs/notify_job.rb"><pre>class NotifyJob &lt; ApplicationJob
+  queue_as :default
+
+  def perform(message)
+    Rails.logger.info "[NotifyJob] #{message}"
+  end
+end</pre></div>
+
+<div class="note">ตัวอย่างในหนังสือใช้ <code>def perform(*args)</code> และ <code>puts "#{args.first}"</code> เพื่อให้เห็นข้อความพิมพ์ออกมาใน terminal ของ worker แต่ในแอปจริงควรตั้งชื่อ parameter ให้ชัดเจน (<code>def perform(message)</code>) และใช้ <code>Rails.logger.info</code> เพื่อให้ออกไปยัง structured logs ของระบบ</div>
+
+<h2 class="h-how">การส่งเข้า queue: perform_later, perform_now และ set(wait:)</h2>
+<p>เราแทบไม่เคยเรียก <code>NotifyJob.new.perform</code> โดยตรง แต่จะเรียกผ่าน class methods เพื่อให้ผ่านระบบ queue และ callbacks ของ Active Job:</p>
+
+<div class="tablewrap"><table><thead><tr><th>คำสั่งที่เรียก</th><th>สิ่งที่เกิดขึ้น</th></tr></thead><tbody>
+<tr><td><code>NotifyJob.perform_later("hello")</code></td><td>ส่ง job เข้า queue แล้ว return กลับทันที จากนั้น worker ที่ว่างอยู่จะหยิบไปทำ</td></tr>
+<tr><td><code>NotifyJob.perform_now("hello")</code></td><td>รัน <code>perform</code> ทันทีใน process ปัจจุบัน (ข้าม queue) เหมาะกับการ debug ใน console หรือ rake task แบบรันครั้งเดียว</td></tr>
+<tr><td><code>NotifyJob.set(wait: 10.seconds).perform_later("hello")</code></td><td>ตั้งเวลาให้ job รันในอีก 10 วินาทีข้างหน้า</td></tr>
+<tr><td><code>NotifyJob.set(wait_until: 1.day.from_now).perform_later("hello")</code></td><td>ตั้งเวลาให้ job รันตามวันเวลาที่กำหนด (เช่น พรุ่งนี้ หรือ <code>Date.tomorrow.noon</code>)</td></tr>
+<tr><td><code>NotifyJob.set(queue: :low).perform_later("hello")</code></td><td>เปลี่ยน queue จากที่ตั้งไว้ใน <code>queue_as</code> เฉพาะการส่งเข้า queue ครั้งนี้</td></tr>
+</tbody></table></div>
+
+<p>ลองส่งเข้า queue จาก <code>bin/rails console</code> สังเกตว่า <code>perform_later</code> จะ return job object กลับมาทันที — ส่วนงานจริงจะไปรันใน background worker process ไม่ใช่ใน console ของคุณ:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"c": "NotifyJob.perform_later(\"hello, world\")", "o": "Enqueued NotifyJob (Job ID: ebbe78d9-7ba2-4418-997c-7086284e16f0) to SolidQueue(default) with arguments: \"hello, world\"\n=> #&lt;NotifyJob:0x00007f @arguments=[\"hello, world\"], @job_id=\"ebbe78d9-7ba2-4418-997c-7086284e16f0\", @queue_name=\"default\"&gt;", "n": "Return ทันที ส่วน worker process จะ log คำว่า <code>[NotifyJob] hello, world</code>"},
+ {"c": "NotifyJob.set(wait: 10.seconds).perform_later(\"10 seconds later\")", "o": "Enqueued NotifyJob (Job ID: 22d770be-ca0d-4653-b0e2-aca81d20c22e) to SolidQueue(default) at 2026-12-09 03:34:23 UTC with arguments: \"10 seconds later\"\n=> #&lt;NotifyJob:0x00007f @scheduled_at=2026-12-09 03:34:23 UTC ...&gt;", "n": "Worker จะเก็บ job ไว้ก่อนจนกว่าจะถึงเวลาที่ตั้งไว้"},
+ {"c": "NotifyJob.set(wait_until: 1.day.from_now).perform_later(\"tomorrow\")", "o": "Enqueued NotifyJob (Job ID: 91a4c210-1b2e-4f08-9e11-3c9a0d7f2a11) to SolidQueue(default) at 2026-12-10 03:34:30 UTC with arguments: \"tomorrow\""}
+]</script></div>
+
+<h2 class="h-danger">Arguments: ใช้ GlobalID ไม่ใช่ทั้ง object</h2>
+<p>เนื่องจาก job ต้องถูกเก็บลงฐานข้อมูลหรือ Redis แล้วค่อยให้คนละ process มาหยิบไปทำภายหลัง argument ทุกตัวจึงต้องแปลงเป็น JSON ได้ Active Job รองรับ:</p>
+<ul>
+<li>ชนิดข้อมูลพื้นฐาน: string, integer, float, boolean, <code>nil</code>, symbol, array และ hash</li>
+<li><code>Date</code>, <code>Time</code>, <code>DateTime</code> และ <code>BigDecimal</code></li>
+<li><b>Active Record models</b> — ผ่าน <b>GlobalID</b></li>
+</ul>
+<p>เมื่อคุณส่ง model ที่บันทึกแล้วอย่าง <code>SendInvoiceJob.perform_later(invoice)</code> Rails จะ<em>ไม่</em> dump Ruby object ทั้งก้อนลงใน queue แต่มันจะเก็บแค่สตริงสั้นๆ เช่น <code>gid://my-app/Invoice/42</code> พอ worker รัน job นี้ Rails จะเรียก <code>Invoice.find(42)</code> ให้เอง ทำให้ job ได้ข้อมูลแถวล่าสุดจากฐานข้อมูลเสมอ</p>
+
+<div class="code" data-label="ruby · app/jobs/send_invoice_job.rb"><pre>class SendInvoiceJob &lt; ApplicationJob
+  queue_as :default
+
+  <span class="ok">def perform(invoice)</span>
+    <span class="c"># Active Job reloaded `invoice` via GlobalID before calling perform</span>
+    InvoiceMailer.with(invoice: invoice).receipt.deliver_now
+  end
+end
+
+<span class="c"># Good: passes a saved record (serialized as "gid://app/Invoice/42")</span>
+<span class="ok">SendInvoiceJob.perform_later(@invoice)</span>
+
+<span class="c"># Bad: unsaved record has no ID, and an IO/file object cannot be serialized</span>
+<span class="bad">SendInvoiceJob.perform_later(Invoice.new(total: 100), File.open("a.pdf"))</span></pre></div>
+
+<div class="warn"><b>ห้ามส่งข้อมูลลับ (secrets) หรือ payload ขนาดใหญ่เป็น argument ของ job</b> เพราะ argument จะถูกเก็บในตาราง queue หรือ Redis แบบ plain text และมักโผล่ใน logs หรือหน้า dashboard ของ job ด้วย ให้ส่งแค่ record (หรือ <code>id</code> ของมัน) แล้วค่อยไปโหลดข้อมูลที่จำเป็นภายใน <code>perform</code></div>
+
+<p>บทถัดไป: <a href="r123-queue-backends.html">Queue backends</a> จะอธิบายว่าใน Rails 8 มีตัวไหนบ้างที่ทำหน้าที่เก็บและรัน job เหล่านี้จริง (Solid Queue, Sidekiq และ adapter สำหรับ dev/test)</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คำสั่ง <code>NotifyJob.perform_later(@user)</code> เก็บอะไรลงใน queue สำหรับ <code>@user</code>?</p><div class="opts"><button type="button">Marshal dump ของ Ruby User object ทั้งก้อน</button><button type="button">คอลัมน์ทั้งหมดของ user ในฐานข้อมูลเป็น JSON</button><button type="button">สตริง GlobalID (เช่น <code>gid://app/User/42</code>) ที่ Rails จะนำไปโหลดข้อมูลใหม่ตอน job รัน</button></div><p class="explain">Active Job จะ serialize Active Record model ด้วย GlobalID แล้วดึงข้อมูลล่าสุดจากฐานข้อมูลตอนที่ worker รัน <code>perform</code></p></div>
+
+<div class="quiz" data-a="0"><p>จะตั้งเวลาให้ <code>DigestJob</code> รันในอีก 30 นาทีข้างหน้าได้อย่างไร?</p><div class="opts"><button type="button"><code>DigestJob.set(wait: 30.minutes).perform_later</code></button><button type="button"><code>DigestJob.perform_later(wait: 30.minutes)</code></button><button type="button"><code>DigestJob.perform_now(delay: 30.minutes)</code></button></div><p class="explain">Active Job ใช้ <code>.set(wait: ...)</code> หรือ <code>.set(wait_until: ...)</code> ต่อท้ายด้วย <code>.perform_later</code> หากส่ง <code>wait:</code> เข้าไปใน <code>perform_later</code> โดยตรง มันจะถูกมองเป็น argument ของ job แทน</p></div>
+
+<div class="quiz" data-a="1"><p>งานข้อใดควรทำใน HTTP request ต่อไป แทนที่จะย้ายไปเป็น background job?</p><div class="opts"><button type="button">ยิง request ไปยัง third-party webhook URL</button><button type="button">ตรวจสอบ request body และบันทึก order ลงฐานข้อมูล</button><button type="button">สร้างไฟล์ CSV export ขนาดใหญ่</button></div><p class="explain">Client ต้องรู้ทันทีว่า request ที่ส่งมาถูกต้องหรือไม่ (201 หรือ 422) ส่วนงานที่ช้าหรือพึ่งพาระบบภายนอกค่อยย้ายไปทำใน job</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r122-activejob-basics"> ทำเครื่องหมายว่าอ่านบท r122 แล้ว</label><div class="pager"><a href="r121-http-caching.html">◀ r121 HTTP Caching: ETag และ Last-Modified</a><a href="r123-queue-backends.html">r123 Queue backends ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

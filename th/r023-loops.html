@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลูป (Loops) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ลูปใช้รันโค้ดซ้ำๆ Ruby มีทั้งลูปแบบดั้งเดิมอย่าง while, until และ for รวมถึง iterator ในตัวอย่าง each และ times ที่ชาว Ruby นิยมหยิบมาใช้เป็นอันดับแรก">
+<meta name="keywords" content="loop, for, while, until, each, times, upto, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r023-loops.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r023-loops.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r023-loops.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r023-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ลูป (Loops) · Rails Guide | SaKKo">
+<meta property="og:description" content="ลูปใช้รันโค้ดซ้ำๆ Ruby มีทั้งลูปแบบดั้งเดิมอย่าง while, until และ for รวมถึง iterator ในตัวอย่าง each และ times ที่ชาว Ruby นิยมหยิบมาใช้เป็นอันดับแรก">
+<meta property="og:url" content="https://www.sakko.dev/th/r023-loops.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ลูป (Loops) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ลูป (Loops) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ลูปใช้รันโค้ดซ้ำๆ Ruby มีทั้งลูปแบบดั้งเดิมอย่าง while, until และ for รวมถึง iterator ในตัวอย่าง each และ times ที่ชาว Ruby นิยมหยิบมาใช้เป็นอันดับแรก">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ลูป (Loops)","name":"ลูป (Loops) · Rails Guide | SaKKo","description":"ลูปใช้รันโค้ดซ้ำๆ Ruby มีทั้งลูปแบบดั้งเดิมอย่าง while, until และ for รวมถึง iterator ในตัวอย่าง each และ times ที่ชาว Ruby นิยมหยิบมาใช้เป็นอันดับแรก","url":"https://www.sakko.dev/th/r023-loops.html","mainEntityOfPage":"https://www.sakko.dev/th/r023-loops.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ลูป (Loops)","item":"https://www.sakko.dev/th/r023-loops.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r023-loops">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r023-loops/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r023-loops.html" data-setlang="en">EN</a><a href="r023-loops.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" aria-current="page" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r023-loops</b></p>
+<h1>ลูป (Loops)</h1>
+<p class="lede">ลูปใช้รันโค้ดซ้ำๆ Ruby มีทั้งลูปแบบดั้งเดิมอย่าง <code>while</code>, <code>until</code> และ <code>for</code> รวมถึง iterator ในตัวอย่าง <code>each</code> และ <code>times</code> ที่ชาว Ruby นิยมหยิบมาใช้เป็นอันดับแรก</p>
+<div class="tldr">นิยมใช้ <code>each</code>, <code>times</code> และ <code>upto</code> มากกว่า <code>for</code> และ <code>while</code> ใช้ <code>next</code> เพื่อข้ามรอบปัจจุบัน และ <code>break</code> เพื่อออกจากลูปก่อนกำหนด</div>
+
+<h2 class="h-how">สไตล์ Ruby: each, times, upto และเพื่อนๆ</h2>
+<p>แทนที่จะต้องดูแลตัวแปรนับรอบเอง Ruby ใส่เมธอดสำหรับวนลูปไว้บนตัวเลขและ collection โดยตรง:</p>
+<div class="code" data-label="ruby"><pre><span class="c"># Run N times (i goes 0, 1, ..., 9)</span>
+10.times do |i|
+  print i
+end
+<span class="c"># 0123456789</span>
+
+<span class="c"># Visit every element in an Array</span>
+["a", "b", "c"].each do |char|
+  print char
+end
+<span class="c"># abc</span></pre></div>
+
+<p>เมื่อต้องการทั้งสมาชิกและตำแหน่งของมัน ให้ใช้ <code>each_with_index</code> ส่วนการนับเลขระหว่างสองค่า ให้ใช้ <code>upto</code>, <code>downto</code> หรือ <code>step</code>:</p>
+<div class="term" data-title="irb — iterators" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "[\"a\", \"b\", \"c\"].each_with_index { |ch, idx| puts \"#{idx}: #{ch}\" }", "o": "0: a\n1: b\n2: c\n=> [\"a\", \"b\", \"c\"]", "n": "<code>each</code> และ <code>each_with_index</code> จะคืนค่า collection เดิมเสมอ"},
+ {"c": "1.upto(5) { |n| print n }", "o": "12345=> 1"},
+ {"c": "5.downto(1) { |n| print n }", "o": "54321=> 5"},
+ {"c": "0.step(10, 2) { |n| print \"#{n} \" }", "o": "0 2 4 6 8 10 => 0", "n": "<code>step(limit, by)</code> ใช้นับเพิ่ม (หรือลด) ทีละช่วงที่กำหนดเอง"}
+]</script></div>
+
+<h2 class="h-how">ลูปแบบดั้งเดิม: for, while, until และ loop do</h2>
+<p>Ruby รองรับลูปแบบดั้งเดิมด้วยเช่นกัน ส่วนใหญ่คุณจะใช้ <code>while</code>, <code>until</code> หรือ <code>loop do</code> เมื่อไม่รู้ล่วงหน้าว่าต้องวนกี่รอบ (เช่น การ poll คิว หรือสุ่มสร้าง token ที่ไม่ซ้ำ)</p>
+<div class="code" data-label="ruby"><pre><span class="c"># for..in (works on ranges and arrays)</span>
+for i in 10..15
+  print i
+end
+<span class="c"># 101112131415</span>
+
+<span class="c"># while: keeps running while the condition is true</span>
+x = 0
+while x &lt; 5
+  print x
+  x += 1
+end
+<span class="c"># 01234</span>
+
+<span class="c"># until: keeps running until the condition becomes true</span>
+until x == 0
+  x -= 1
+  print x
+end
+<span class="c"># 43210</span></pre></div>
+
+<div class="note">ในหนังสืออาจเห็นแบบ do-while ที่เขียนว่า <code>begin ... end while x &lt; 20</code> แต่ผู้สร้าง Ruby ไม่แนะนำให้ใช้รูปแบบนั้นเพราะพฤติกรรมต่างจาก <code>while</code> ปกติอยู่เล็กน้อย ปัจจุบันให้เขียน <code>loop do ... break unless x &lt; 20 end</code> แทน</div>
+
+<h2 class="h-fix">การควบคุมลูป: next และ break</h2>
+<p>ในลูปหรือ iterator ใดๆ <code>next</code> จะข้ามไปรอบถัดไป (เหมือน <code>continue</code> ในภาษาอื่น) และ <code>break</code> จะออกจากลูปทันที คุณยังส่งค่าให้ <code>break</code> เพื่อคืนค่านั้นออกจาก <code>loop do</code> ได้ด้วย:</p>
+<div class="code" data-label="ruby"><pre>token = loop do
+  candidate = rand(1000..9999)
+  next if candidate.even?     <span class="c"># skip even numbers</span>
+  break candidate             <span class="c"># exit loop and return candidate</span>
+end</pre></div>
+
+<div class="rs"><strong>กฎ: ชาว Ruby นิยม <code>each</code> มากกว่า</strong> ต่างจาก <code>for</code> ตรงที่ <code>each</code> เก็บตัวแปรลูปไว้เฉพาะใน scope ของบล็อก ไม่รั่วออกไปนอกเมธอด และถ้าคุณกำลังสร้าง array ใหม่จากของเดิม ให้ข้าม <code>each</code> ไปใช้ <a href="r024-map-select.html">map และ select</a> เลย</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>3.times { |i| print i }</code> พิมพ์อะไรออกมา?</p><div class="opts"><button type="button">123</button><button type="button">012</button><button type="button">0123</button><button type="button">321</button></div><p class="explain"><code>times</code> เริ่มนับจาก <code>0</code> และรัน 3 รอบ ส่งค่า <code>0</code>, <code>1</code> และ <code>2</code> เข้าไปในบล็อก</p></div>
+
+<div class="quiz" data-a="0"><p>คีย์เวิร์ดใดที่ใช้ข้ามส่วนที่เหลือของรอบปัจจุบันแล้วไปรอบถัดไป?</p><div class="opts"><button type="button">next</button><button type="button">continue</button><button type="button">skip</button><button type="button">break</button></div><p class="explain">Ruby ใช้ <code>next</code> (ไม่ใช่ <code>continue</code>) เพื่อข้ามไปรอบถัดไป และใช้ <code>break</code> เพื่อออกจากลูปทั้งหมด</p></div>
+
+<div class="quiz" data-a="2"><p>ทำไมชาว Ruby ถึงนิยมใช้ <code>items.each do |item|</code> มากกว่า <code>for item in items</code>?</p><div class="opts"><button type="button">for ใช้กับ array ไม่ได้</button><button type="button">each เร็วกว่า 10 เท่า</button><button type="button">each จำกัด scope ของตัวแปรลูปให้อยู่แค่ในบล็อก</button><button type="button">for ถูกถอดออกใน Ruby 4</button></div><p class="explain">ลูป <code>for</code> จะปล่อยให้ตัวแปรลูปรั่วออกไปสู่ scope ด้านนอกหลังจบลูป ขณะที่ <code>each</code> เก็บมันไว้อย่างสะอาดภายในบล็อก</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r023-loops"> ทำเครื่องหมายว่าอ่านบท r023 แล้ว</label><div class="pager"><a href="r022-case-when.html">◀ r022 case / when</a><a href="r024-map-select.html">r024 map, select และเพื่อนๆ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

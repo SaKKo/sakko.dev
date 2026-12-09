@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การส่งอีเมล · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แค่สร้าง mailer ขึ้นมายังไม่ได้ส่งอะไรออกไป คุณต้องส่งพารามิเตอร์ผ่าน .with เลือกระหว่าง deliver_now กับ deliver_later…">
+<meta name="keywords" content="deliver_now, deliver_later, mailer, params, with, welcome, email, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r115-sending-email.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r115-sending-email.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r115-sending-email.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r115-sending-email.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การส่งอีเมล · Rails Guide | SaKKo">
+<meta property="og:description" content="แค่สร้าง mailer ขึ้นมายังไม่ได้ส่งอะไรออกไป คุณต้องส่งพารามิเตอร์ผ่าน .with เลือกระหว่าง deliver_now กับ deliver_later…">
+<meta property="og:url" content="https://www.sakko.dev/th/r115-sending-email.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การส่งอีเมล · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การส่งอีเมล · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แค่สร้าง mailer ขึ้นมายังไม่ได้ส่งอะไรออกไป คุณต้องส่งพารามิเตอร์ผ่าน .with เลือกระหว่าง deliver_now กับ deliver_later…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การส่งอีเมล","name":"การส่งอีเมล · Rails Guide | SaKKo","description":"แค่สร้าง mailer ขึ้นมายังไม่ได้ส่งอะไรออกไป คุณต้องส่งพารามิเตอร์ผ่าน .with เลือกระหว่าง deliver_now กับ deliver_later…","url":"https://www.sakko.dev/th/r115-sending-email.html","mainEntityOfPage":"https://www.sakko.dev/th/r115-sending-email.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การส่งอีเมล","item":"https://www.sakko.dev/th/r115-sending-email.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r115-sending-email">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r115-sending-email/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r115-sending-email.html" data-setlang="en">EN</a><a href="r115-sending-email.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 14 · การส่งอีเมล:</span>
+<a href="r113-email-providers.html" title="ผู้ให้บริการอีเมลและ SMTP">r113·email-providers</a>
+<a href="r114-actionmailer-basics.html" title="พื้นฐาน Action Mailer">r114·actionmailer-basics</a>
+<a href="r115-sending-email.html" aria-current="page" title="การส่งอีเมล">r115·sending-email</a>
+<a href="r116-mailer-previews-tests.html" title="Preview และทดสอบ Mailer">r116·mailer-previews</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r115-sending-email</b></p>
+<h1>การส่งอีเมล</h1>
+<p class="lede">แค่สร้าง mailer ขึ้นมายังไม่ได้ส่งอะไรออกไป คุณต้องส่งพารามิเตอร์ผ่าน <code>.with</code> เลือกระหว่าง <code>deliver_now</code> กับ <code>deliver_later</code> และทำให้แน่ใจว่าผู้ให้บริการอีเมลที่ช้าหรือล่มจะไม่ทำให้การสมัครสมาชิกพังไปด้วย</p>
+<div class="tldr">เรียก <code>UserMailer.with(user_id: user.id).welcome_email.deliver_later</code> ในโค้ดแอปเพื่อให้ HTTP request ตอบกลับทันที ใช้ <code>deliver_now</code> เฉพาะตอนลองใน console และพึ่งระบบ retry ของ Active Job เมื่อผู้ให้บริการอีเมลล่ม</div>
+
+<h2 class="h-how">Parameterized mailer และการลองใน console</h2>
+<p>mailer ของ Rails มี <code>ActionMailer::Parameterized</code> มาให้ ซึ่งช่วยให้ส่งอาร์กิวเมนต์แบบระบุชื่อผ่าน <code>.with(...)</code> ได้ ภายใน action ของ mailer ก็อ่านค่าจาก <code>params</code> ได้เหมือนใน controller เลย</p>
+<p>วิธีตรวจ mailer ใหม่ที่เร็วที่สุดคือลองจาก <code>bin/rails console</code> ด้วย <code>deliver_now</code>:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"p": "myapp(dev)>", "c": "UserMailer.with(user_id: 1).welcome_email.deliver_now", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n  Rendered layout layouts/mailer.html.erb (Duration: 1.2ms | GC: 0.0ms)\n  Rendered layout layouts/mailer.text.erb (Duration: 0.4ms | GC: 0.0ms)\nUserMailer#welcome_email: processed outbound mail in 18.4ms\nDelivered mail 6937a1c2b4_1234@myapp.mail (42.1ms)\nDate: Wed, 09 Dec 2026 10:12:04 +0700\nFrom: no-reply@example.com\nTo: alice@example.com\nSubject: Welcome to MyApp\nContent-Type: multipart/alternative;\n boundary=\"--==_mimepart_6937a1c2\"\n\n----==_mimepart_6937a1c2\nContent-Type: text/plain; charset=UTF-8\n\nHi, Alice\n...\n----==_mimepart_6937a1c2\nContent-Type: text/html; charset=UTF-8\n\n&lt;!DOCTYPE html&gt;...", "n": "สังเกตว่าใน log มีทั้งส่วน <code>text/plain</code> และ <code>text/html</code> ถ้าเปิด Mailpit อยู่ อีเมลจะโผล่ที่ <code>http://localhost:8025</code> ทันที"}
+]</script></div>
+<div class="note">ถ้าตาราง <code>User</code> ของคุณยังไม่มีคอลัมน์ <code>email</code> (เหมือนในโปรเจกต์ของหนังสือ) ให้เพิ่มด้วย <code>bin/rails g migration AddEmailToUsers email:string</code> แล้วรัน <code>bin/rails db:migrate</code> จากนั้นใช้ <code>mail(to: @user.email, ...)</code> ใน <code>UserMailer</code></div>
+
+<h2 class="h-how">ส่งอีเมลต้อนรับเมื่อสมัครสมาชิก</h2>
+<p>ในหนังสือจะสร้าง helper method เล็กๆ บน <code>User</code> มาห่อการเรียก mailer เพื่อให้ฝั่งเรียกไม่ต้องจำชื่อคลาส mailer:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  def send_welcome_email
+    UserMailer.with(user_id: id).welcome_email.deliver_later
+  end
+end</pre></div>
+<p>สั่งทำงานจาก controller ตอนสมัครสมาชิก (ดู <a href="r055-users-create.html">POST /users</a>) หรือจาก registration service (ดู <a href="r096-services.html">Service objects และ jobs</a>) ทันทีที่บันทึก user เสร็จ:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def create
+  @user = User.new(user_params)
+  @user.save!
+  @user.send_welcome_email
+  render json: @user.as_json, status: :created
+end</pre></div>
+<div class="anim" data-actors="Client|Controller|Solid Queue|SMTP Provider" data-title="ทำไม deliver_later ถึงทำให้การสมัครสมาชิกรวดเร็ว"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "POST /users", "c": "ผู้ใช้ส่งฟอร์มสมัครสมาชิก"},
+  {"n": 1, "l": "User.save!", "k": "k", "c": "บันทึกแถวข้อมูลลงฐานข้อมูลก่อน"},
+  {"f": 1, "t": 2, "l": "enqueue MailDeliveryJob", "k": "k", "c": "<code>deliver_later</code> เขียนแถว job เล็กๆ ลงคิวในเวลาไม่กี่มิลลิวินาที"},
+  {"f": 1, "t": 0, "l": "201 Created (40ms)", "k": "k", "c": "client ได้รับ response ทันที — ไม่ต้องรอ SMTP"},
+  {"f": 2, "t": 3, "l": "SMTP send", "c": "background worker หยิบ job ไปทำงานและคุยกับ Mailgun/SES/Postmark"},
+  {"f": 3, "t": 2, "l": "250 OK", "k": "k", "c": "ส่งอีเมลสำเร็จ ถ้าผู้ให้บริการล่ม worker จะ retry ให้อัตโนมัติ"}
+]</script></div>
+
+<h2 class="h-fix">deliver_now เทียบกับ deliver_later</h2>
+<p>mailer action ทุกตัวจะคืนค่าออบเจ็กต์ <code>ActionMailer::MessageDelivery</code> ที่มี method สำหรับส่งสองแบบ:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>method</th><th>สิ่งที่เกิดขึ้น</th><th>ควรใช้เมื่อไร</th></tr></thead>
+  <tbody>
+    <tr><td><code>deliver_now</code></td><td>render และส่งแบบ synchronous ภายใน request หรือ console session ปัจจุบัน</td><td>ตอนลองส่งครั้งเดียวใน console หรือสคริปต์ที่ไม่มี queue worker รันอยู่</td></tr>
+    <tr><td><code>deliver_later</code></td><td>ส่ง <code>ActionMailer::MailDeliveryJob</code> เข้าคิวผ่าน <a href="r122-activejob-basics.html">Active Job</a> (ใช้ Solid Queue เป็นเบื้องหลังใน Rails 8)</td><td>ใช้เสมอใน controller, service และโค้ด production</td></tr>
+  </tbody>
+</table></div>
+<div class="note">การส่ง <code>user_id: id</code> (integer หรือ UUID) หรือ <code>user: self</code> (ซึ่ง Active Job แปลงผ่าน GlobalID) ใช้กับ <code>deliver_later</code> ได้ทั้งคู่ แต่การส่ง ID ทำให้เห็นชัดว่า worker จะโหลด record ล่าสุดจากฐานข้อมูลใหม่ เราจะเจาะลึกเรื่อง background mailer ในบท <a href="r124-jobs-with-mailer.html">Mailers ในเบื้องหลัง</a></div>
+
+<h2 class="h-danger">การจัดการข้อผิดพลาดเมื่อผู้ให้บริการล่ม</h2>
+<p>ผู้ให้บริการอีเมลอาจ timeout หรือคืนค่า SMTP error ตระกูล <code>4xx</code>/<code>5xx</code> ชั่วคราวได้เป็นบางครั้ง วิธีที่คุณส่งอีเมลจะเป็นตัวตัดสินว่าเหตุการณ์นั้นจะทำให้ API พังหรือไม่:</p>
+<ul>
+  <li><b>ถ้าใช้ <code>deliver_now</code></b> ใน controller, exception อย่าง <code>Net::SMTPServerBusy</code> หรือ <code>Net::OpenTimeout</code> จะทำให้ HTTP request พังเป็น <code>500</code> — ทั้งที่บัญชีผู้ใช้ถูกสร้างไปแล้ว</li>
+  <li><b>ถ้าใช้ <code>deliver_later</code></b>, request สมัครสมาชิกยังคืน <code>201 Created</code> ตามปกติ และ background job จะ retry แบบ exponential backoff ให้เอง (ดู <a href="r125-job-retries.html">Retries, errors และ idempotency</a>)</li>
+</ul>
+<p>เปิด <code>config.action_mailer.raise_delivery_errors = true</code> ไว้ใน production เสมอเพื่อไม่ให้การส่งที่ล้มเหลวถูกกลืนหายไปเงียบๆ แต่ให้ job backend บันทึก log และ retry แทน ถ้าจำเป็นต้องเรียก <code>deliver_now</code> ใน request จริงๆ ให้ rescue แล้ว log SMTP error ไว้เพื่อไม่ให้ flow หลักพัง:</p>
+<div class="code" data-label="ruby · การ rescue แบบป้องกันหากไม่สามารถใช้ deliver_later ได้"><pre>begin
+  UserMailer.with(user_id: @user.id).welcome_email.deliver_now
+rescue Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout =&gt; e
+  Rails.logger.error("Welcome email failed for user #{@user.id}: #{e.class} #{e.message}")
+end</pre></div>
+<div class="rs">ให้ใช้ <code>deliver_later</code> เป็นค่าเริ่มต้นทุกที่ในโค้ดแอป และมอง <code>deliver_now</code> เป็นแค่เครื่องมือสำหรับ debug</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไม endpoint สมัครสมาชิกควรเรียก <code>deliver_later</code> แทน <code>deliver_now</code>?</p><div class="opts"><button type="button"><code>deliver_now</code> ไม่ render HTML template</button><button type="button"><code>deliver_later</code> ข้ามการยืนยันตัวตน SMTP</button><button type="button"><code>deliver_later</code> ตอบกลับ HTTP response ทันทีและให้ background worker จัดการเน็ตเวิร์กที่ช้าหรือผู้ให้บริการที่ล่ม</button><button type="button"><code>deliver_now</code> ใช้ได้เฉพาะใน test environment เท่านั้น</button></div><p class="explain">การคุยผ่านเน็ตเวิร์กกับเซิร์ฟเวอร์ SMTP อาจใช้เวลาหลายวินาทีหรือล้มเหลวได้ การเข้าคิวด้วย <code>deliver_later</code> ช่วยให้ API เร็วและทนทาน</p></div>
+<div class="quiz" data-a="0"><p>ภายใน <code>UserMailer#welcome_email</code> เราอ่านค่าที่ส่งมาจาก <code>UserMailer.with(user_id: 42).welcome_email</code> ได้อย่างไร?</p><div class="opts"><button type="button"><code>params[:user_id]</code></button><button type="button"><code>arguments[:user_id]</code></button><button type="button"><code>@user_id</code> โดยอัตโนมัติ</button></div><p class="explain"><code>ActionMailer::Parameterized</code> เปิดให้เข้าถึงทุกอย่างที่ส่งเข้า <code>.with(...)</code> ผ่าน hash <code>params</code></p></div>
+<div class="quiz" data-a="1"><p>ทำไม <code>config.action_mailer.raise_delivery_errors</code> ควรเป็น <code>true</code> ใน production?</p><div class="opts"><button type="button">เพื่อให้ผู้ใช้เห็น SMTP stack trace ดิบๆ</button><button type="button">เพื่อให้การส่งที่ล้มเหลว raise error จน Active Job สามารถ log และ retry ได้ แทนที่จะทำอีเมลหายเงียบๆ</button><button type="button">เพราะไม่อย่างนั้น Rails จะบูตไม่ขึ้น</button></div><p class="explain">ถ้า <code>raise_delivery_errors</code> เป็น <code>false</code> ความล้มเหลวของ SMTP จะถูกมองข้ามและ background job จะเข้าใจว่าส่งอีเมลสำเร็จแล้ว</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r115-sending-email"> ทำเครื่องหมายว่าอ่านบท r115 แล้ว</label><div class="pager"><a href="r114-actionmailer-basics.html">◀ r114 พื้นฐาน Action Mailer</a><a href="r116-mailer-previews-tests.html">r116 Preview และทดสอบ Mailer ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

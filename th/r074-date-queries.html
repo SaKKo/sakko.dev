@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การ query ตามวันที่และช่วงเวลา · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="รายงาน dashboard และการเช็กวันหมดอายุล้วนต้องกรอง record ตามวันที่หรือเวลา Ruby range และ time helper ของ ActiveSupport…">
+<meta name="keywords" content="date, range, between, created_at, beginning_of_day, time, zone, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r074-date-queries.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r074-date-queries.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r074-date-queries.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r074-date-queries.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การ query ตามวันที่และช่วงเวลา · Rails Guide | SaKKo">
+<meta property="og:description" content="รายงาน dashboard และการเช็กวันหมดอายุล้วนต้องกรอง record ตามวันที่หรือเวลา Ruby range และ time helper ของ ActiveSupport…">
+<meta property="og:url" content="https://www.sakko.dev/th/r074-date-queries.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การ query ตามวันที่และช่วงเวลา · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การ query ตามวันที่และช่วงเวลา · Rails Guide | SaKKo">
+<meta name="twitter:description" content="รายงาน dashboard และการเช็กวันหมดอายุล้วนต้องกรอง record ตามวันที่หรือเวลา Ruby range และ time helper ของ ActiveSupport…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การ query ตามวันที่และช่วงเวลา","name":"การ query ตามวันที่และช่วงเวลา · Rails Guide | SaKKo","description":"รายงาน dashboard และการเช็กวันหมดอายุล้วนต้องกรอง record ตามวันที่หรือเวลา Ruby range และ time helper ของ ActiveSupport…","url":"https://www.sakko.dev/th/r074-date-queries.html","mainEntityOfPage":"https://www.sakko.dev/th/r074-date-queries.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การ query ตามวันที่และช่วงเวลา","item":"https://www.sakko.dev/th/r074-date-queries.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r074-date-queries">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r074-date-queries/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r074-date-queries.html" data-setlang="en">EN</a><a href="r074-date-queries.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" aria-current="page" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r074-date-queries</b></p>
+<h1>การ query ตามวันที่และช่วงเวลา</h1>
+<p class="lede">รายงาน dashboard และการเช็กวันหมดอายุล้วนต้องกรอง record ตามวันที่หรือเวลา Ruby range และ time helper ของ ActiveSupport ช่วยให้เขียนเงื่อนไขช่วงเวลาได้สะอาดโดยไม่ต้องเขียน SQL เอง</p>
+<div class="tldr">ส่ง Ruby range อย่าง <code>1.week.ago..</code> หรือ <code>Date.current.all_day</code> เข้าไปใน <code>where(created_at: ...)</code> ได้เลย และใช้ <code>Time.current</code> แทน <code>Time.now</code> เสมอ เพื่อให้ Rails อิงตาม time zone ของแอป</div>
+
+<h2 class="h-how">Time zone: Time.current กับ Time.now</h2>
+<p>Rails เก็บ timestamp ในฐานข้อมูลเป็น <b>UTC</b> และแปลงเป็น <code>Time.zone</code> ที่ตั้งค่าไว้ในแอปตอนอ่านกลับมาใน Ruby ส่วน <code>Time.now</code> และ <code>DateTime.now</code> ที่มากับ Ruby จะไม่สนใจ <code>Time.zone</code> และใช้นาฬิกา OS ของ server แทน</p>
+
+<div class="code" data-label="ruby · time-zone-aware helpers"><pre><span class="c"># Good: uses Rails Time.zone (returns ActiveSupport::TimeWithZone)</span>
+Time.current
+Date.current
+Time.zone.parse("2026-06-11 05:22:11")
+
+<span class="c"># Avoid: uses the server's local OS timezone</span>
+<span class="bad">Time.now</span>
+<span class="bad">Date.today</span></pre></div>
+
+<div class="note">ในหนังสือใช้ <code>DateTime.current</code> และ <code>DateTime.now</code> แต่ใน Ruby และ Rails ยุคใหม่ แนะนำให้ใช้ <code>Time.current</code> (ซึ่งคืนค่าเป็น <code>ActiveSupport::TimeWithZone</code>) เพราะเร็วกว่าและเอกสารของ Ruby เองก็ถือว่า <code>DateTime</code> เป็นของเก่าแล้ว</div>
+
+<h2 class="h-how">การคำนวณวันที่และขอบเขตวัน/เดือน</h2>
+<p>ActiveSupport เพิ่ม helper ที่อ่านง่ายให้กับตัวเลขและ time object สำหรับเวลาสัมพัทธ์และขอบเขตปฏิทิน:</p>
+
+<div class="code" data-label="ruby · relative times and boundaries"><pre>yesterday = 1.day.ago
+tomorrow  = 1.day.from_now
+month_ago = 1.month.ago
+
+<span class="c"># Calendar boundaries (all respect Time.zone)</span>
+Time.current.beginning_of_day     <span class="c"># 00:00:00</span>
+Time.current.end_of_day           <span class="c"># 23:59:59.999999</span>
+Time.current.all_day              <span class="c"># beginning_of_day..end_of_day</span>
+Time.current.beginning_of_month
+Time.current.end_of_month
+
+<span class="c"># Arithmetic</span>
+today = Time.current
+next_year   = today + 1.year
+next_week   = today + 7.days
+last_2_weeks = today - 2.weeks</pre></div>
+
+<h2 class="h-how">เงื่อนไขแบบช่วง (Range) ใน where</h2>
+<p>ส่ง Ruby <code>Range</code> เข้าไปใน <code>where</code> (หรือ <code>where.not</code>) ได้โดยตรง Rails จะแปลง range แบบรวมปลายทาง (<code>..</code>), ไม่รวมปลายทาง (<code>...</code>), ไม่มีจุดสิ้นสุด (<code>a..</code>) และไม่มีจุดเริ่มต้น (<code>..b</code>) เป็นตัวดำเนินการ SQL ที่ตรงกันเป๊ะ</p>
+
+<div class="code" data-label="ruby · range queries"><pre><span class="c"># Closed range -> SQL BETWEEN</span>
+User.where(created_at: 1.year.ago..Time.current)
+
+<span class="c"># Everything created today (in Time.zone)</span>
+User.where(created_at: Time.current.all_day)
+
+<span class="c"># Endless range -> SQL >= (created in the last 7 days)</span>
+User.where(created_at: 1.week.ago..)
+
+<span class="c"># Beginless range -> SQL &lt; (exclusive ... means strictly before)</span>
+User.where(created_at: ...Time.current.beginning_of_day)
+
+<span class="c"># Outside a range with where.not</span>
+User.where.not(created_at: 30.days.ago..)</pre></div>
+
+<div class="note">ในหนังสือใช้ <code>User.where("created_at &lt; ?", today)</code> สำหรับการเปรียบเทียบแบบปลายเปิด ซึ่งยังใช้ได้และปลอดภัยจาก SQL injection แต่ endless range (<code>1.week.ago..</code>) และ beginless range (<code>...Time.current</code>) ของ Ruby ช่วยให้เขียน query เดียวกันด้วย hash syntax ล้วนๆ ได้</div>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "User.where(created_at: 1.week.ago..).count", "o": "  User Count (0.4ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"created_at\" >= $1  [[\"created_at\", \"2026-12-02 02:58:00\"]]\n=> 14", "n": "Endless range <code>1.week.ago..</code> จะกลายเป็น <code>&gt;=</code> และถูกแปลงเป็น UTC สำหรับ PostgreSQL"},
+  {"c": "User.where(created_at: Time.current.all_day).count", "o": "  User Count (0.5ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"created_at\" BETWEEN $1 AND $2  [[\"created_at\", \"2026-12-08 17:00:00\"], [\"created_at\", \"2026-12-09 16:59:59.999999\"]]\n=> 3", "n": "<code>all_day</code> สร้าง <code>BETWEEN</code> ตลอดทั้งวันเป็น UTC ที่ตรงกับเที่ยงคืนถึงเที่ยงคืนตาม time zone ของแอป"}
+]</script></div>
+
+<div class="warn">อย่าเขียน <code>WHERE DATE(created_at) = '2026-12-09'</code> ใน SQL การครอบคอลัมน์ที่มี index ด้วยฟังก์ชันอย่าง <code>DATE()</code> จะทำให้ PostgreSQL ใช้ index บน <code>created_at</code> ไม่ได้ ให้ใช้ <code>created_at: date.all_day</code> แทน</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมควรใช้ <code>Time.current</code> แทน <code>Time.now</code> ในแอป Rails?</p>
+  <div class="opts">
+    <button type="button"><code>Time.now</code> ถูกถอดออกใน Ruby 4</button>
+    <button type="button"><code>Time.current</code> อิงตาม <code>Time.zone</code> ที่ตั้งค่าไว้ใน Rails ส่วน <code>Time.now</code> ใช้ timezone ของ OS บน server</button>
+    <button type="button"><code>Time.now</code> ใช้ใน Ruby range ไม่ได้</button>
+  </div>
+  <p class="explain">server มักรันด้วยเวลา UTC ขณะที่แอปอาจให้บริการผู้ใช้ใน time zone อื่น <code>Time.current</code> จะอิงตาม <code>Time.zone</code> เสมอ</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p><code>User.where(created_at: 7.days.ago..)</code> สร้างเงื่อนไข SQL แบบใด?</p>
+  <div class="opts">
+    <button type="button"><code>created_at &gt;= $1</code></button>
+    <button type="button"><code>created_at &lt;= $1</code></button>
+    <button type="button"><code>created_at BETWEEN $1 AND $2</code></button>
+  </div>
+  <p class="explain">Endless range (<code>start..</code>) ไม่มีขอบเขตบน ActiveRecord จึงแปลงเป็น <code>&gt;=</code></p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>query ใดค้นหา order ทั้งหมดที่สร้างวันนี้โดยยังให้ PostgreSQL ใช้ index บน <code>created_at</code> ได้?</p>
+  <div class="opts">
+    <button type="button"><code>Order.where("DATE(created_at) = ?", Date.current)</code></button>
+    <button type="button"><code>Order.where(created_at: Date.current)</code></button>
+    <button type="button"><code>Order.where(created_at: Time.current.all_day)</code></button>
+  </div>
+  <p class="explain"><code>all_day</code> สร้างช่วง <code>BETWEEN</code> บนคอลัมน์ <code>created_at</code> โดยตรง ทำให้ฐานข้อมูลใช้ index ได้</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r074-date-queries"> ทำเครื่องหมายว่าอ่านบท r074 แล้ว</label><div class="pager"><a href="r073-find-where.html">◀ r073 find, find_by และ where</a><a href="r075-scopes.html">r075 Scope ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

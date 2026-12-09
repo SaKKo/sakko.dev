@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dockerfile สำหรับ Rails · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Docker container แพ็กเวอร์ชัน Ruby, ไลบรารีของระบบ, gems และแอป Rails ของคุณไว้ใน image เดียวที่พกพาได้และรันเหมือนกันทั้งบนเครื่องของคุณและบนเซิร์ฟเวอร์…">
+<meta name="keywords" content="docker, dockerfile, build, run, compose, thruster, multi-stage, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r153-docker.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r153-docker.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r153-docker.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r153-docker.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Dockerfile สำหรับ Rails · Rails Guide | SaKKo">
+<meta property="og:description" content="Docker container แพ็กเวอร์ชัน Ruby, ไลบรารีของระบบ, gems และแอป Rails ของคุณไว้ใน image เดียวที่พกพาได้และรันเหมือนกันทั้งบนเครื่องของคุณและบนเซิร์ฟเวอร์…">
+<meta property="og:url" content="https://www.sakko.dev/th/r153-docker.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dockerfile สำหรับ Rails · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dockerfile สำหรับ Rails · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Docker container แพ็กเวอร์ชัน Ruby, ไลบรารีของระบบ, gems และแอป Rails ของคุณไว้ใน image เดียวที่พกพาได้และรันเหมือนกันทั้งบนเครื่องของคุณและบนเซิร์ฟเวอร์…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Dockerfile สำหรับ Rails","name":"Dockerfile สำหรับ Rails · Rails Guide | SaKKo","description":"Docker container แพ็กเวอร์ชัน Ruby, ไลบรารีของระบบ, gems และแอป Rails ของคุณไว้ใน image เดียวที่พกพาได้และรันเหมือนกันทั้งบนเครื่องของคุณและบนเซิร์ฟเวอร์…","url":"https://www.sakko.dev/th/r153-docker.html","mainEntityOfPage":"https://www.sakko.dev/th/r153-docker.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Dockerfile สำหรับ Rails","item":"https://www.sakko.dev/th/r153-docker.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r153-docker">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r153-docker/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r153-docker.html" data-setlang="en">EN</a><a href="r153-docker.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" aria-current="page" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r153-docker</b></p>
+<h1>Dockerfile สำหรับ Rails</h1>
+<p class="lede"><strong>Docker container</strong> แพ็กเวอร์ชัน Ruby, ไลบรารีของระบบ, gems และแอป Rails ของคุณไว้ใน image เดียวที่พกพาได้และรันเหมือนกันทั้งบนเครื่องของคุณและบนเซิร์ฟเวอร์ Linux ใดก็ได้ โดย Rails 8 จะสร้าง <code>Dockerfile</code> ที่พร้อมสำหรับ production มาให้โดยอัตโนมัติ</p>
+
+<div class="tldr"><code>Dockerfile</code> ที่ Rails 8 สร้างให้ใช้ multi-stage build, <code>libjemalloc2</code> เพื่อลดการใช้หน่วยความจำ, ผู้ใช้แบบ non-root ชื่อ <code>rails</code>, <code>bin/docker-entrypoint</code> สำหรับรัน migration และ <strong>Thruster</strong> ที่วางอยู่หน้า Puma ให้ส่ง <code>RAILS_MASTER_KEY</code> ตอนรันเสมอ — อย่าฝังไว้ใน image เด็ดขาด</div>
+
+<h2 class="h-how">ไล่ดูทีละส่วนของ Dockerfile ใน Rails 8</h2>
+<p>เมื่อคุณรัน <code>rails new --api</code> ใน Rails 8 คุณจะได้ไฟล์ <code>Dockerfile</code> สำหรับ production อยู่ที่รากของโปรเจกต์ ซึ่งแบ่งออกเป็น 3 stage เพื่อให้ image สุดท้ายมีขนาดเล็กและปลอดภัย:</p>
+
+<div class="code" data-label="dockerfile · Dockerfile"><pre><span class="c"># Stage 1: Base image shared by build and runtime</span>
+ARG RUBY_VERSION=4.0.0
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+
+WORKDIR /rails
+
+<span class="c"># Runtime OS packages: curl, jemalloc (cuts Ruby memory fragmentation), PostgreSQL client</span>
+RUN apt-get update -qq &amp;&amp; \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 &amp;&amp; \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+ENV RAILS_ENV="production" \
+    BUNDLE_DEPLOYMENT="1" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="development:test"
+
+<span class="c"># Stage 2: Build stage with compilers to install native gems</span>
+FROM base AS build
+
+RUN apt-get update -qq &amp;&amp; \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev pkg-config &amp;&amp; \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install &amp;&amp; \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache
+
+COPY . .
+RUN bundle exec bootsnap precompile app/ lib/
+
+<span class="c"># Stage 3: Lean final runtime image (no gcc, no git, no build headers)</span>
+FROM base
+
+COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+COPY --from=build /rails /rails
+
+<span class="c"># Run as a non-root user for security</span>
+RUN groupadd --system --gid 1000 rails &amp;&amp; \
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash &amp;&amp; \
+    chown -R rails:rails db log storage tmp
+USER 1000:1000
+
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
+EXPOSE 80
+CMD ["./bin/thrust", "./bin/rails", "server"]</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>ส่วนประกอบ</th><th>เหตุผลที่ต้องมี</th></tr></thead>
+  <tbody>
+    <tr><td><b>Multi-stage build</b></td><td><code>build-essential</code> และ <code>libpq-dev</code> อยู่ใน stage <code>build</code> เท่านั้น ทำให้ image สุดท้ายมีขนาดเล็กลงมากและลดพื้นผิวการโจมตี (attack surface)</td></tr>
+    <tr><td><code>libjemalloc2</code></td><td>แทนที่ตัวจัดการหน่วยความจำเริ่มต้นของ glibc ทำให้โปรเซส Puma ที่รันต่อเนื่องนานๆ ใช้ RAM ลดลงอย่างเห็นได้ชัด</td></tr>
+    <tr><td><code>USER 1000:1000</code></td><td>รัน Rails ด้วยผู้ใช้ <code>rails</code> แบบ non-root แทน <code>root</code> เพื่อจำกัดความเสียหายหากโปรเซสถูกโจมตี</td></tr>
+    <tr><td><code>bin/docker-entrypoint</code></td><td>ทำงานก่อนเริ่มเซิร์ฟเวอร์: เมื่อสตาร์ทเว็บเซิร์ฟเวอร์จะรัน <code>bin/rails db:prepare</code> ให้ migration ที่ค้างอยู่ถูกรันโดยอัตโนมัติ</td></tr>
+    <tr><td><code>./bin/thrust</code></td><td><strong>Thruster</strong> คือ HTTP/2 proxy น้ำหนักเบาที่มากับ Rails 8 วางอยู่หน้า Puma บนพอร์ต 80 ช่วยจัดการการบีบอัดและ buffering โดยไม่ต้องลง Nginx ใน container</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">ในหนังสือต้นฉบับเขียน <code>Dockerfile</code> แบบ stage เดียวจาก <code>ruby:3.0.0-buster</code> พร้อมเขียน <code>entrypoint.sh</code> เองเพื่อลบ <code>tmp/pids/server.pid</code> และรัน <code>rails server -b 0.0.0.0 -p 4000</code> แต่ใน Rails 8 คุณไม่ต้องเขียนไฟล์เหล่านี้เองแล้ว — Rails สร้าง <code>Dockerfile</code> แบบ multi-stage และ <code>bin/docker-entrypoint</code> มาให้เรียบร้อย</div>
+
+<h2 class="h-how">การ build และรัน image</h2>
+<p>Build image บนเครื่องของคุณ แล้วส่ง <a href="r144-credentials.html">Rails master key</a> และ URL ของฐานข้อมูลเข้าไปเป็น environment variable ตอนรัน:</p>
+
+<div class="term" data-title="zsh — ~/my_api" data-prompt="~/my_api %"><script type="application/json">[
+  {"c": "docker build -t my_api .", "o": "[+] Building 24.3s (16/16) FINISHED\n =&gt; exporting to image\n =&gt; naming to docker.io/library/my_api:latest", "n": "Build ทุก stage แล้วติดแท็ก image สุดท้ายชื่อ <code>my_api</code>"},
+  {"c": "docker run -d -p 3000:80 -e RAILS_MASTER_KEY=$(cat config/master.key) -e DATABASE_URL=postgres://postgres:secret@host.docker.internal:5432/my_api_production --name my_api my_api", "o": "9f3c2a1b8e7d...", "n": "แมปพอร์ต 3000 ของเครื่องเข้ากับพอร์ต 80 ใน container (Thruster) และส่งค่าความลับผ่าน <code>-e</code>"},
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8", "n": "Container พร้อมใช้งานและตอบรับ request ได้แล้ว"}
+]</script></div>
+
+<div class="warn">ห้ามใส่ <code>config/master.key</code> ลงใน Docker image เด็ดขาด ตรวจสอบให้แน่ใจว่ามี <code>config/master.key</code> อยู่ใน <code>.dockerignore</code> (Rails 8 เพิ่มไว้ให้แล้ว) และส่ง <code>RAILS_MASTER_KEY</code> ผ่าน environment variable เสมอ</div>
+
+<h2 class="h-style">รัน Rails + PostgreSQL ด้วย Docker Compose</h2>
+<p>หากต้องการทดสอบ production image ร่วมกับฐานข้อมูล PostgreSQL บนเครื่องของคุณ ให้เพิ่มไฟล์ <code>compose.yml</code>:</p>
+
+<div class="code" data-label="yaml · compose.yml"><pre>services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: my_api_production
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    ports:
+      - "3000:80"
+    environment:
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      DATABASE_URL: postgres://postgres:secret@db:5432/my_api_production
+      RAILS_ASSUME_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:</pre></div>
+
+<p>เริ่มต้นทั้งสอง container ด้วยคำสั่ง <code>RAILS_MASTER_KEY=$(cat config/master.key) docker compose up --build</code> โดย Docker Compose จะสร้างเครือข่ายส่วนตัวให้ container ของ Rails เชื่อมต่อ PostgreSQL ผ่าน hostname ชื่อ <code>db</code> ได้เลย จากนั้นในบทถัดไป <a href="r154-kamal.html">Deploy ด้วย Kamal</a> จะนำ <code>Dockerfile</code> เดียวกันนี้ขึ้นเซิร์ฟเวอร์ production จริง</p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไม <code>Dockerfile</code> ของ Rails 8 ถึงใช้ multi-stage build?</p><div class="opts"><button type="button">เพื่อคอมไพล์ native gems ใน stage build และไม่เอา compiler ติดไปใน runtime image สุดท้ายที่มีขนาดเล็กกว่า</button><button type="button">เพราะ Docker บังคับให้มี 1 stage ต่อ 1 Ruby gem</button><button type="button">เพื่อรัน PostgreSQL และ Rails อยู่ใน container เดียวกัน</button></div><p class="explain">เครื่องมือ build อย่าง <code>gcc</code> และ <code>libpq-dev</code> จำเป็นเฉพาะตอน <code>bundle install</code> เท่านั้น การคัดลอกเฉพาะ gems ที่คอมไพล์แล้วและโค้ดแอปไปยัง stage สุดท้ายทำให้ image เล็กลงและลด attack surface</p></div>
+
+<div class="quiz" data-a="2"><p>ควรส่ง <code>RAILS_MASTER_KEY</code> ให้กับ Rails Docker container อย่างไร?</p><div class="opts"><button type="button">คัดลอกเข้าไปใน image ด้วย <code>COPY config/master.key .</code></button><button type="button">เขียนฝังไว้ในบรรทัด <code>ENV</code> ภายใน <code>Dockerfile</code></button><button type="button">ส่งผ่าน environment variable ตอนรัน container และใส่ <code>config/master.key</code> ไว้ใน <code>.dockerignore</code></button></div><p class="explain">ใครก็ตามที่ pull image ได้สามารถเปิดดู layer และค่า <code>ENV</code> ได้ทั้งหมด ค่าความลับจึงต้องไม่อยู่ใน image และควรถูกส่งเข้าไปตอนรันเท่านั้น</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r153-docker"> ทำเครื่องหมายว่าอ่านบท r153 แล้ว</label><div class="pager"><a href="r152-ssl-config.html">◀ r152 ตั้งค่า SSL ด้วย Let&#x27;s Encrypt</a><a href="r154-kamal.html">r154 Deploy ด้วย Kamal ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

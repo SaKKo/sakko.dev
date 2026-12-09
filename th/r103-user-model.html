@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model User กับ has_secure_password · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกระบบ authentication เริ่มต้นจาก model User ที่เก็บอีเมลอย่างเป็นระเบียบและ hash รหัสผ่านอย่างปลอดภัย Rails มี has_secure_password และ normalizes…">
+<meta name="keywords" content="has_secure_password, bcrypt, password_digest, email, normalizes, authenticate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r103-user-model.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r103-user-model.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r103-user-model.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r103-user-model.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Model User กับ has_secure_password · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกระบบ authentication เริ่มต้นจาก model User ที่เก็บอีเมลอย่างเป็นระเบียบและ hash รหัสผ่านอย่างปลอดภัย Rails มี has_secure_password และ normalizes…">
+<meta property="og:url" content="https://www.sakko.dev/th/r103-user-model.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Model User กับ has_secure_password · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model User กับ has_secure_password · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกระบบ authentication เริ่มต้นจาก model User ที่เก็บอีเมลอย่างเป็นระเบียบและ hash รหัสผ่านอย่างปลอดภัย Rails มี has_secure_password และ normalizes…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Model User กับ has_secure_password","name":"Model User กับ has_secure_password · Rails Guide | SaKKo","description":"ทุกระบบ authentication เริ่มต้นจาก model User ที่เก็บอีเมลอย่างเป็นระเบียบและ hash รหัสผ่านอย่างปลอดภัย Rails มี has_secure_password และ normalizes…","url":"https://www.sakko.dev/th/r103-user-model.html","mainEntityOfPage":"https://www.sakko.dev/th/r103-user-model.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Model User กับ has_secure_password","item":"https://www.sakko.dev/th/r103-user-model.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r103-user-model">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r103-user-model/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r103-user-model.html" data-setlang="en">EN</a><a href="r103-user-model.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" aria-current="page" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r103-user-model</b></p>
+<h1>Model User กับ has_secure_password</h1>
+<p class="lede">ทุกระบบ authentication เริ่มต้นจาก model <code>User</code> ที่เก็บอีเมลอย่างเป็นระเบียบและ hash รหัสผ่านอย่างปลอดภัย Rails มี <code>has_secure_password</code> และ <code>normalizes</code> มาให้ในตัว — ไม่ต้องลง auth gem เพิ่มเลย</p>
+<div class="tldr">เก็บคอลัมน์ <code>password_digest</code> (ห้ามเก็บ <code>password</code>) เพิ่ม <code>has_secure_password</code> คู่กับ gem <code>bcrypt</code> และใช้ <code>normalizes :email</code> เพื่อให้ <code>Alice@Example.com</code> กับ <code>alice@example.com</code> เป็นบัญชีเดียวกันเสมอ</div>
+
+<h2 class="h-how">เพิ่ม bcrypt และสร้างตาราง users</h2>
+<p><code>has_secure_password</code> ของ Rails ใช้ <b>bcrypt</b> ซึ่งเป็นอัลกอริทึม hash ที่ทำงานช้าและมี salt ในตัว ออกแบบมาเพื่อรหัสผ่านโดยเฉพาะ (อ่านเหตุผลว่าทำไมการ hash และ salt ถึงสำคัญได้ใน <a href="05-authentication.html">บทเรียนความปลอดภัย 05: Authentication</a>) ให้เอาคอมเมนต์หน้า <code>gem "bcrypt"</code> ใน <code>Gemfile</code> ออก รัน <code>bundle install</code> แล้วสร้าง model <code>User</code></p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "bcrypt", "~&gt; 3.1.7"</pre></div>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bundle install", "o": "Fetching bcrypt 3.1.20\nInstalling bcrypt 3.1.20 with native extensions\nBundle complete!"},
+ {"c": "bin/rails g model User email:string:uniq password_digest:string first_name:string last_name:string", "o": "      invoke  active_record\n      create    db/migrate/20260410091200_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "การใส่ <code>:uniq</code> ให้ <code>email</code> จะสร้าง <code>add_index :users, :email, unique: true</code> ให้อัตโนมัติ"}
+]</script></div>
+<p>ปรับ migration ที่ได้ให้รัดกุมก่อนรัน: <code>email</code> และ <code>password_digest</code> ต้องไม่เป็น <code>NULL</code> ในฐานข้อมูลเด็ดขาด</p>
+<div class="code" data-label="ruby · db/migrate/20260410091200_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :users do |t|
+      t.string :email, null: false
+      t.string :password_digest, null: false
+      t.string :first_name
+      t.string :last_name
+
+      t.timestamps
+    end
+
+    add_index :users, :email, unique: true
+  end
+end</pre></div>
+<p>รัน <code>bin/rails db:migrate</code> เพื่อสร้างตาราง</p>
+<div class="note">ในหนังสือใช้ <code>rails g devise User</code> (ซึ่งสร้างคอลัมน์ <code>encrypted_password</code> พร้อมคอลัมน์ของ Devise อีกราวสิบคอลัมน์) และ migration ที่สองชื่อ <code>AddProfileToUser</code> สำหรับ <code>first_name</code>, <code>last_name</code> และ <code>auth_token</code> แต่ถ้าใช้ <code>has_secure_password</code> ชื่อคอลัมน์ที่ต้องใช้คือ <code>password_digest</code></div>
+
+<h2 class="h-style">เขียน User model</h2>
+<p>เปิดไฟล์ <code>app/models/user.rb</code> แล้วเพิ่ม <code>has_secure_password</code>, การ normalize อีเมล และ validation:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  has_secure_password
+
+  normalizes :email, with: -&gt;(e) { e.strip.downcase }
+
+  validates :email,
+            presence: true,
+            uniqueness: { case_sensitive: false },
+            format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: 8 }, if: -&gt; { new_record? || password.present? }
+end</pre></div>
+<p>สามบรรทัดนี้ช่วยทำงานหนักให้เราเยอะมาก:</p>
+<ul>
+  <li><code>has_secure_password</code> เพิ่ม virtual attribute <code>password</code> กับ <code>password_confirmation</code>, hash รหัสผ่านลง <code>password_digest</code> ตอนบันทึก, ตรวจว่าต้องมีรหัสผ่านตอนสร้าง record ใหม่ และให้เมธอด <code>user.authenticate(plain_password)</code> กับ <code>User.authenticate_by(email:, password:)</code></li>
+  <li><code>normalizes :email</code> (มีตั้งแต่ Rails 7.1 และเป็นมาตรฐานใน Rails 8) ตัดช่องว่างหัวท้ายและแปลงเป็นตัวพิมพ์เล็ก<b>ทั้ง</b>ตอนบันทึกและตอน query ด้วย <code>User.find_by(email: " Alice@Example.com ")</code></li>
+  <li>เงื่อนไข <code>if:</code> บน validation ความยาวรหัสผ่านช่วยให้ผู้ใช้แก้ไข <code>first_name</code> ทีหลังได้โดยไม่ต้องส่งรหัสผ่านกลับมาใหม่</li>
+</ul>
+<div class="warn">อย่าพึ่งพา <code>validates :email, uniqueness: true</code> เพียงอย่างเดียว — request สมัครสมาชิกสองอันที่เข้ามาพร้อมกันสามารถผ่านการตรวจฝั่ง Ruby ได้ทั้งคู่ ต้องจับคู่กับ unique index ในฐานข้อมูลที่เราเพิ่มใน migration เสมอ (ดู <a href="r047-indexes.html">Index และ unique constraint</a>)</div>
+
+<h2 class="h-how">ทดสอบใน Rails console</h2>
+<p>เปิด <code>bin/rails console</code> เพื่อดูการทำงานของ <code>has_secure_password</code>, <code>normalizes</code> และ <code>authenticate</code> จริงๆ:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"c": "u = User.create!(email: \"  Alice@Example.COM \", password: \"secret123\", password_confirmation: \"secret123\", first_name: \"Alice\")", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Create (0.7ms)  INSERT INTO \"users\" (\"email\", \"password_digest\", \"first_name\", ...) VALUES ($1, $2, $3, ...)\n  TRANSACTION (0.4ms)  COMMIT\n=> #<User id: 1, email: \"alice@example.com\", password_digest: \"[FILTERED]\", first_name: \"Alice\", ...>", "n": "สังเกตสองอย่าง: <code>email</code> ถูกตัดช่องว่างและแปลงเป็นตัวพิมพ์เล็กแล้ว ส่วน <code>password_digest</code> เป็น bcrypt hash (ถูก filter ไว้ตอน inspect)"},
+ {"c": "u.authenticate(\"wrong\")", "o": "=> false"},
+ {"c": "u.authenticate(\"secret123\")", "o": "=> #<User id: 1, email: \"alice@example.com\", ...>", "n": "<code>authenticate</code> คืนค่าอ็อบเจกต์ <code>User</code> เมื่อรหัสผ่านตรง และคืน <code>false</code> เมื่อไม่ตรง"},
+ {"c": "User.authenticate_by(email: \"ALICE@example.com\", password: \"secret123\")", "o": "=> #<User id: 1, email: \"alice@example.com\", ...>", "n": "<code>authenticate_by</code> จะ normalize อีเมลและรัน bcrypt แบบจำลองแม้ไม่มีอีเมลนั้นในระบบ ช่วยป้องกันการไล่เช็กบัญชีจากเวลาตอบสนอง (timing-based account enumeration)"}
+]</script></div>
+<p>เมธอดสุดท้าย — <code>User.authenticate_by</code> — คือจุดเด่นด้านความปลอดภัยของ Rails 7.1+/8 ถ้าผู้โจมตีลองสุ่มอีเมล การใช้ <code>find_by</code> แบบตรงไปตรงมาจะตอบกลับใน 1ms สำหรับอีเมลที่ไม่มีอยู่จริง และ 200ms สำหรับผู้ใช้ที่มีอยู่จริง (เพราะ bcrypt จงใจทำงานช้า) แต่ <code>authenticate_by</code> จะใช้เวลาใกล้เคียงกันทั้งสองกรณี อ่านเพิ่มเติมเรื่อง account enumeration ได้ใน <a href="05-authentication.html">บทเรียนความปลอดภัย 05</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>has_secure_password</code> ของ Rails คาดหวังชื่อคอลัมน์ในฐานข้อมูลว่าอะไรเป็นค่าเริ่มต้น?</p><div class="opts"><button type="button"><code>encrypted_password</code></button><button type="button"><code>password_digest</code></button><button type="button"><code>password_hash</code></button></div><p class="explain"><code>has_secure_password</code> เก็บ bcrypt hash ไว้ใน <code>password_digest</code> (ส่วน <code>encrypted_password</code> เป็นชื่อคอลัมน์ของ Devise)</p></div>
+
+<div class="quiz" data-a="2"><p>ทำไม <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> ถึงดีกว่า callback แบบ <code>before_validation</code>?</p><div class="opts"><button type="button">เพราะมันเข้ารหัสอีเมลในฐานข้อมูล</button><button type="button">เพราะมันข้ามการใช้ database index</button><button type="button">เพราะมัน normalize ค่าทั้งตอนเขียนข้อมูลและตอน query เช่น <code>User.find_by(email: ...)</code></button></div><p class="explain"><code>normalizes</code> แปลงค่าให้อัตโนมัติทั้งตอนกำหนดค่า attribute และตอนค้นหาด้วยคอลัมน์นั้น ทำให้การค้นหาไม่พลาดเพราะตัวพิมพ์เล็ก-ใหญ่หรือช่องว่างเกิน</p></div>
+
+<div class="quiz" data-a="0"><p><code>user.authenticate("secret123")</code> คืนค่าอะไรเมื่อรหัสผ่านถูกต้อง?</p><div class="opts"><button type="button">อ็อบเจกต์ <code>user</code> ตัวนั้นเอง</button><button type="button">ค่า boolean <code>true</code></button><button type="button">สตริง JWT</button></div><p class="explain"><code>authenticate</code> คืนค่า instance ของ <code>User</code> (ซึ่งเป็น truthy ใน Ruby) เมื่อสำเร็จ และคืน <code>false</code> เมื่อไม่ผ่าน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r103-user-model"> ทำเครื่องหมายว่าอ่านบท r103 แล้ว</label><div class="pager"><a href="r102-auth-options.html">◀ r102 เลือกแนวทางการทำ Authentication</a><a href="r104-jwt-explained.html">r104 เข้าใจ JWT แบบชัดๆ ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

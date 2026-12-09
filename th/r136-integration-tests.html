@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration Tests สำหรับ Endpoints · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Model test ตรวจสอบกฎข้อมูลแบบแยกส่วนก็จริง แต่ API ยังมี route, middleware, filter, authentication และ JSON serialization ด้วย Integration test จะยิง HTTP…">
+<meta name="keywords" content="integration, test, post, get, headers, json, assert_response, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r136-integration-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r136-integration-tests.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r136-integration-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r136-integration-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Integration Tests สำหรับ Endpoints · Rails Guide | SaKKo">
+<meta property="og:description" content="Model test ตรวจสอบกฎข้อมูลแบบแยกส่วนก็จริง แต่ API ยังมี route, middleware, filter, authentication และ JSON serialization ด้วย Integration test จะยิง HTTP…">
+<meta property="og:url" content="https://www.sakko.dev/th/r136-integration-tests.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Integration Tests สำหรับ Endpoints · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Integration Tests สำหรับ Endpoints · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Model test ตรวจสอบกฎข้อมูลแบบแยกส่วนก็จริง แต่ API ยังมี route, middleware, filter, authentication และ JSON serialization ด้วย Integration test จะยิง HTTP…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Integration Tests สำหรับ Endpoints","name":"Integration Tests สำหรับ Endpoints · Rails Guide | SaKKo","description":"Model test ตรวจสอบกฎข้อมูลแบบแยกส่วนก็จริง แต่ API ยังมี route, middleware, filter, authentication และ JSON serialization ด้วย Integration test จะยิง HTTP…","url":"https://www.sakko.dev/th/r136-integration-tests.html","mainEntityOfPage":"https://www.sakko.dev/th/r136-integration-tests.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Integration Tests สำหรับ Endpoints","item":"https://www.sakko.dev/th/r136-integration-tests.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r136-integration-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r136-integration-tests/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r136-integration-tests.html" data-setlang="en">EN</a><a href="r136-integration-tests.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" aria-current="page" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r136-integration-tests</b></p>
+<h1>Integration Tests สำหรับ Endpoints</h1>
+<p class="lede">Model test ตรวจสอบกฎข้อมูลแบบแยกส่วนก็จริง แต่ API ยังมี route, middleware, filter, authentication และ JSON serialization ด้วย Integration test จะยิง HTTP request จริงผ่านทั้ง stack ของ Rails แล้วเช็ก status code กับ JSON body</p>
+<div class="tldr">สืบทอดจาก <code>ActionDispatch::IntegrationTest</code> (หรือ base class ที่ใช้ร่วมกัน) เรียก endpoint ด้วย route helper แบบ <code>*_url</code> แล้ว assert ค่าด้วย <code>assert_response</code>, <code>response.parsed_body</code> และการเปลี่ยนแปลงในฐานข้อมูล</div>
+
+<h2 class="h-how">ตัวอย่าง integration test</h2>
+<p>ใน Rails ไฟล์ test ของ controller/endpoint จะอยู่ใต้ <code>test/controllers/</code> และสืบทอดจาก <code>ActionDispatch::IntegrationTest</code> นี่คือตัวอย่าง integration test สำหรับการสร้าง role ภายใต้ client application (ส่วน base class <code>AdminIntegrationTest</code> และ helper <code>sign_in_as_admin</code> จะอธิบายใน <a href="r137-test-helpers.html">Test helpers และการ sign in</a>):</p>
+
+<div class="code" data-label="ruby · test/controllers/api/v1/admin/roles_controller_test.rb"><pre>require "test_helper"
+
+class Api::V1::Admin::RolesControllerTest &lt; AdminIntegrationTest
+  setup do
+    @admin_user = users(:one)
+    @client_application = client_applications(:one)
+    @role_one = roles(:one)
+  end
+
+  <span class="c"># ============================================================================</span>
+  <span class="c"># POST #create</span>
+  <span class="c"># ============================================================================</span>
+
+  test "POST #create creates a role and sets client_application_id from the URL" do
+    sign_in_as_admin(@admin_user) do
+      assert_difference -&gt; { @client_application.roles.count }, 1 do
+        post api_v1_admin_client_application_roles_url(client_application_id: @client_application.id),
+             params: { role: { name: "Content Manager", permissions: [] } },
+             as: :json
+      end
+
+      assert_response :created
+      json_response = response.parsed_body
+      created_role = Role.find(json_response["role"]["id"])
+      assert_equal @client_application.id, created_role.client_application_id
+      assert_equal created_role.as_admin_json.as_json, json_response["role"]
+    end
+  end
+
+  test "POST #create returns 400 when the role key is missing" do
+    sign_in_as_admin(@admin_user) do
+      post api_v1_admin_client_application_roles_url(client_application_id: @client_application.id),
+           params: { name: "Direct Param" },
+           as: :json
+
+      assert_response :bad_request
+      assert_equal "ActionController::ParameterMissing", response.parsed_body["type"]
+    end
+  end
+end</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>ส่วนประกอบ</th><th>ทำหน้าที่อะไร</th></tr></thead>
+  <tbody>
+    <tr><td><code>post …_url(…), params:, headers:, as: :json</code></td><td>ส่ง request จริงผ่าน routing, middleware, filter และ action (<code>as: :json</code> จะตั้งค่า <code>Content-Type</code> และ <code>Accept</code> เป็น <code>application/json</code> พร้อมแปลง <code>params</code> เป็น JSON)</td></tr>
+    <tr><td><code>assert_response :created</code></td><td>เช็ก HTTP status (<code>:ok</code>, <code>:created</code>, <code>:no_content</code>, <code>:not_found</code>, <code>:bad_request</code>…)</td></tr>
+    <tr><td><code>response.parsed_body</code></td><td>แปลง JSON response เป็น Ruby Hash ที่มี key เป็น string (เป็นตัวย่อของ <code>JSON.parse(response.body)</code>)</td></tr>
+    <tr><td><code>assert_difference -&gt; { … }, 1 do</code></td><td>พิสูจน์ว่ามีแถวถูกสร้างขึ้นจริง (หรือไม่ได้สร้าง เมื่อใช้ <code>assert_no_difference</code>)</td></tr>
+    <tr><td><code>record.reload</code></td><td>อ่านค่าจากฐานข้อมูลใหม่หลัง update เพื่อเช็กว่าบันทึกอะไรลงไป</td></tr>
+    <tr><td><code>x.as_admin_json.as_json</code></td><td>เทียบกับ serializer ของ model เอง จะได้ไม่ต้องฮาร์ดโค้ดเช็กทุกฟิลด์ใน test</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-style">การใช้ named paths ใน tests</h2>
+<p>Integration test มี route helper ให้ใช้อยู่แล้ว จึงควรเรียกใช้แทนการพิมพ์ URL เป็นสตริงเอง ลองคลิกเลือก route ด้านล่างเพื่อดูวิธีเรียก helper และโค้ด test ที่เติม id ที่จำเป็นให้จาก path:</p>
+
+<div class="demo"><header><b>route → helper → test</b><span>คลิกเลือกแถว</span></header><div class="body"><div class="rfind"><script type="application/json">{"rows": [{"name": "health", "verb": "GET", "path": "/health(.:format)", "ca": "application#health"}, {"name": "api_v1_admin_sessions", "verb": "POST", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#create", "params": "{ user: { username: \"alice\", password: \"secret\", otp: \"123456\" } }", "expect": "created"}, {"name": "api_v1_admin_sessions_me", "verb": "GET", "path": "/api/v1/admin/sessions/me(.:format)", "ca": "api/v1/admin/sessions#me"}, {"name": "api_v1_admin_sessions", "verb": "DELETE", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#destroy", "hide": true}, {"name": "toggle_admin_api_v1_admin_user", "verb": "POST", "path": "/api/v1/admin/users/:id/toggle_admin(.:format)", "ca": "api/v1/admin/users#toggle_admin"}, {"name": "activate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/activate(.:format)", "ca": "api/v1/admin/user_roles#activate"}, {"name": "inactivate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/inactivate(.:format)", "ca": "api/v1/admin/user_roles#inactivate"}, {"name": "api_v1_admin_user_user_roles", "verb": "GET", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#index"}, {"name": "api_v1_admin_user_user_roles", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#create", "params": "{ user_role: { role_id: @role.id } }", "expect": "created"}, {"name": "api_v1_admin_users", "verb": "GET", "path": "/api/v1/admin/users(.:format)", "ca": "api/v1/admin/users#index"}, {"name": "api_v1_admin_user", "verb": "GET", "path": "/api/v1/admin/users/:id(.:format)", "ca": "api/v1/admin/users#show"}, {"name": "api_v1_admin_client_application_roles", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#index"}, {"name": "api_v1_admin_client_application_roles", "verb": "POST", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#create", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application_role", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#show"}, {"name": "api_v1_admin_client_application_role", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_role", "verb": "PUT", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_permissions", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/permissions(.:format)", "ca": "api/v1/admin/permissions#index"}, {"name": "api_v1_admin_client_applications", "verb": "GET", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#index"}, {"name": "api_v1_admin_client_applications", "verb": "POST", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#create", "params": "{ client_application: { name: \"HR Portal\", allowed_hosts: [\"hr.example.com\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application", "verb": "GET", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#show"}, {"name": "api_v1_admin_client_application", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_admin_client_application", "verb": "PUT", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_client_auth_login", "verb": "POST", "path": "/api/v1/client/auth/login(.:format)", "ca": "api/v1/client/auth#login", "params": "{ username: \"alice\", password: \"secret\", otp: \"123456\" }"}, {"name": "api_v1_client_auth_verify", "verb": "GET", "path": "/api/v1/client/auth/verify(.:format)", "ca": "api/v1/client/auth#verify"}, {"name": "api_v1_client_roles", "verb": "GET", "path": "/api/v1/client/roles(.:format)", "ca": "api/v1/client/roles#index"}, {"name": "api_v1_client_permissions", "verb": "GET", "path": "/api/v1/client/permissions(.:format)", "ca": "api/v1/client/permissions#index"}, {"name": "api_v1_public_two_factors_enroll", "verb": "POST", "path": "/api/v1/public/two_factors/enroll(.:format)", "ca": "api/v1/public/two_factors#enroll"}, {"name": "api_v1_public_two_factors_confirm", "verb": "POST", "path": "/api/v1/public/two_factors/confirm(.:format)", "ca": "api/v1/public/two_factors#confirm"}, {"name": "api_v1_public_two_factors_disable", "verb": "POST", "path": "/api/v1/public/two_factors/disable(.:format)", "ca": "api/v1/public/two_factors#disable"}], "l_click": "คลิกเลือกแถว route ด้านบน", "helper": "named helpers", "test": "ใน integration test"}</script></div></div></div>
+
+<ul>
+  <li><b>เปลี่ยนชื่อได้ปลอดภัย</b>: แก้ path ใน <code>routes.rb</code> แล้วทุก test จะเปลี่ยนตามให้เอง ถ้าลบ route ทิ้ง test จะพังชัดเจนด้วย <code>NoMethodError</code> แทนที่จะไปชน 404 เงียบ ๆ</li>
+  <li><b>อ่านเข้าใจได้ในตัว</b>: segment ที่จำเป็นจะถูกส่งเป็น keyword argument เช่น <code>client_application_id:</code> ทำให้เห็นความซ้อนของ route ชัดเจน</li>
+  <li><b>ใช้ <code>_url</code></b> ใน test (ตามแนวทางของเรา) แม้ <code>_path</code> จะใช้ได้เหมือนกัน ส่วน query params ใส่ใน helper (<code>api_v1_admin_users_url(page: 2)</code>) หรือใส่ใน <code>params:</code> สำหรับ GET ได้เลย</li>
+</ul>
+
+<p>บทต่อไป: แยกเรื่อง authentication และ header ออกไปไว้ใน base class ที่ใช้ร่วมกันใน <a href="r137-test-helpers.html">Test helpers และการ sign in</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไม controller test ของเราถึงเรียก <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> แทนที่จะเขียน <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p>
+  <div class="opts">
+    <button type="button">สตริงใช้ใน integration test ไม่ได้</button>
+    <button type="button">Helper จะแจ้งพังชัดเจนถ้า route เปลี่ยนหรือใส่ segment ไม่ครบ</button>
+    <button type="button">Helper ทำงานเร็วกว่า</button>
+    <button type="button">สตริงจะข้าม router ไปเลย</button>
+  </div>
+  <p class="explain">ถ้าพิมพ์สตริงผิดมันจะกลายเป็น 404 แบบเงียบ ๆ แต่ถ้าใช้ helper มันจะ raise <code>NoMethodError</code> หรือ <code>UrlGenerationError</code> ทันที</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p><code>as: :json</code> ในการเรียก <code>post</code> ของ Rails integration test ทำหน้าที่อะไร?</p>
+  <div class="opts">
+    <button type="button">ตรวจสอบ response กับ JSON Schema</button>
+    <button type="button">ข้าม controller filters ทั้งหมด</button>
+    <button type="button">แปลง <code>params</code> เป็น JSON body และตั้งค่า header <code>Content-Type</code> กับ <code>Accept</code> เป็น JSON</button>
+  </div>
+  <p class="explain">ถ้าไม่ใส่ <code>as: :json</code> ตัว Rails จะส่งแบบ form-encoded params ซึ่งอาจซ่อนความต่างตอน parse JSON ได้ (เช่น ชนิดข้อมูลของ boolean หรือ array ว่าง)</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r136-integration-tests"> ทำเครื่องหมายว่าอ่านบท r136 แล้ว</label><div class="pager"><a href="r135-model-tests.html">◀ r135 การทดสอบ Models</a><a href="r137-test-helpers.html">r137 Test helpers และการ sign in ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

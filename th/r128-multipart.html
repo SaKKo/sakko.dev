@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multipart/form-data · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุก API request ที่ผ่านมาเราส่งข้อมูลเป็น JSON แต่ไฟล์คือข้อมูล binary ดิบ HTTP จึงใช้รูปแบบการเข้ารหัสอีกแบบสำหรับการอัปโหลด นั่นคือ multipart/form-data">
+<meta name="keywords" content="multipart, form-data, boundary, curl, -F, postman, file, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r128-multipart.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r128-multipart.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r128-multipart.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r128-multipart.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="multipart/form-data · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุก API request ที่ผ่านมาเราส่งข้อมูลเป็น JSON แต่ไฟล์คือข้อมูล binary ดิบ HTTP จึงใช้รูปแบบการเข้ารหัสอีกแบบสำหรับการอัปโหลด นั่นคือ multipart/form-data">
+<meta property="og:url" content="https://www.sakko.dev/th/r128-multipart.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="multipart/form-data · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="multipart/form-data · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุก API request ที่ผ่านมาเราส่งข้อมูลเป็น JSON แต่ไฟล์คือข้อมูล binary ดิบ HTTP จึงใช้รูปแบบการเข้ารหัสอีกแบบสำหรับการอัปโหลด นั่นคือ multipart/form-data">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"multipart/form-data","name":"multipart/form-data · Rails Guide | SaKKo","description":"ทุก API request ที่ผ่านมาเราส่งข้อมูลเป็น JSON แต่ไฟล์คือข้อมูล binary ดิบ HTTP จึงใช้รูปแบบการเข้ารหัสอีกแบบสำหรับการอัปโหลด นั่นคือ multipart/form-data","url":"https://www.sakko.dev/th/r128-multipart.html","mainEntityOfPage":"https://www.sakko.dev/th/r128-multipart.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"multipart/form-data","item":"https://www.sakko.dev/th/r128-multipart.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r128-multipart">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r128-multipart/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r128-multipart.html" data-setlang="en">EN</a><a href="r128-multipart.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 17 · อัปโหลดไฟล์และรูปภาพ:</span>
+<a href="r126-activestorage-setup.html" title="ติดตั้ง Active Storage">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="API อัปโหลดรูปภาพ">r127·upload-image-api</a>
+<a href="r128-multipart.html" aria-current="page" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="ย่อรูปภาพด้วย variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="ตรวจสอบไฟล์ที่อัปโหลด">r130·file-validation</a>
+<a href="r131-storage-config.html" title="การตั้งค่า Storage Service">r131·storage-config</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r128-multipart</b></p>
+<h1>multipart/form-data</h1>
+<p class="lede">ทุก API request ที่ผ่านมาเราส่งข้อมูลเป็น JSON แต่ไฟล์คือข้อมูล binary ดิบ HTTP จึงใช้รูปแบบการเข้ารหัสอีกแบบสำหรับการอัปโหลด นั่นคือ <code>multipart/form-data</code></p>
+<div class="tldr">ส่งไฟล์อัปโหลดเป็น <code>multipart/form-data</code> (ใช้ <code>curl -F</code> หรือแท็บ <b>form-data</b> ใน Postman) อย่าส่งเป็น <code>application/json</code> โดย Rails จะส่งไฟล์ที่อัปโหลดมาให้ controller ในรูป <code>ActionDispatch::Http::UploadedFile</code></div>
+
+<h2 class="h-how">ทำไม JSON ถึงส่งไฟล์ตรงๆ ไม่ได้</h2>
+<p>JSON เป็นรูปแบบข้อความแบบ UTF-8 แต่รูปภาพหรือไฟล์ PDF คือกระแสของ byte อิสระ ซึ่งส่วนใหญ่ไม่ใช่ตัวอักษร UTF-8 ที่ถูกต้อง และจะทำให้ JSON payload เสียหายได้</p>
+<p>จริงๆ แล้วเรา<em>สามารถ</em>เข้ารหัสไฟล์เป็น Base64 string แล้วยัดใส่ JSON ได้ แต่มีข้อเสียชัดเจน:</p>
+<ul>
+  <li><b>Payload ใหญ่ขึ้น ~33%</b> — ทุกๆ 3 byte ของ binary จะกลายเป็นตัวอักษร Base64 4 ตัว</li>
+  <li><b>กินหน่วยความจำสูง</b> — Rails ต้อง parse JSON string ทั้งก้อนและ decode ไฟล์ทั้งหมดใน RAM แทนที่จะสตรีมลงไฟล์ชั่วคราว</li>
+  <li><b>ต้องเขียนโค้ดแปลงเพิ่ม</b> — Active Storage รับ multipart upload ได้ทันที แต่ Base64 ต้องมานั่ง decode เองด้วย <code>Base64.decode64</code> และ <code>StringIO</code></li>
+</ul>
+<p>ดังนั้นให้ใช้ <code>multipart/form-data</code> สำหรับการอัปโหลดไฟล์ ยกเว้นมีข้อจำกัดฝั่ง client ที่บังคับให้ใช้ Base64 กับไฟล์ขนาดเล็กมากจริงๆ</p>
+
+<h2 class="h-how">หน้าตาของ multipart body</h2>
+<p>Multipart request จะแบ่ง body ออกเป็นส่วนๆ (part) โดยใช้ string แบบสุ่มที่เรียกว่า <code>boundary</code> ซึ่งประกาศไว้ใน header <code>Content-Type</code> แต่ละ part มี header และค่าของตัวเอง ทำให้ส่ง text field กับไฟล์ binary ปนกันไปพร้อมกันได้:</p>
+<div class="code" data-label="text · raw HTTP request"><pre>PATCH /users/1 HTTP/1.1
+Host: localhost:3000
+Content-Type: multipart/form-data; boundary=----FormBoundary7MA4YWxkTrZu0gW
+
+------FormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="user[name]"
+
+Alice
+------FormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="user[avatar]"; filename="avatar.png"
+Content-Type: image/png
+
+&lt;raw PNG bytes...&gt;
+------FormBoundary7MA4YWxkTrZu0gW--</pre></div>
+<p>สังเกตชื่อ field: <code>user[name]</code> และ <code>user[avatar]</code> เพราะ controller คาดหวัง key <code>user</code> ที่ซ้อนกันอยู่ (เหมือน <code>{"user": {"name": "Alice"}}</code> ใน JSON) การใส่วงเล็บเหลี่ยมจึงบอก Rails ให้จัดกลุ่ม field เหล่านั้นไว้ใต้ <code>params[:user]</code></p>
+
+<h2 class="h-how">อัปโหลดด้วย curl และ Postman</h2>
+<p>สำหรับ <a href="r036-curl.html">curl</a> ให้ใช้ <code>-F</code> (form) สำหรับแต่ละ field และใส่ <code>@</code> นำหน้า path ของไฟล์เพื่อให้ <code>curl</code> อ่านเนื้อไฟล์จาก disk พร้อมแนบชื่อไฟล์และ MIME type ไปด้วย:</p>
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "curl -X PATCH http://localhost:3000/users/1 \\\n  -F \"user[name]=Alice\" \\\n  -F \"user[avatar]=@./avatar.png\"", "o": "{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"avatar_url\": \"http://localhost:3000/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ--a1b2c3/avatar.png\"\n}", "n": "<code>-F</code> จะตั้ง <code>Content-Type: multipart/form-data</code> พร้อม boundary ที่ถูกต้องให้อัตโนมัติ <b>ห้าม</b>ใส่ <code>-H \"Content-Type: application/json\"</code> เพิ่ม"}
+]</script></div>
+
+<p>ใน <b>Postman</b> หรือ <b>Hoppscotch</b>:</p>
+<ol>
+  <li>ตั้ง method และ URL (เช่น <code>POST http://localhost:3000/books</code> หรือ <code>PATCH http://localhost:3000/users/1</code>)</li>
+  <li>เปิดแท็บ <b>Body</b> แล้วเลือก <b>form-data</b> (<code>multipart/form-data</code>)</li>
+  <li>เพิ่ม text key เช่น <code>user[name]</code> จากนั้นเพิ่ม <code>user[avatar]</code> เปลี่ยนชนิดจาก <em>Text</em> เป็น <em>File</em> แล้วเลือกรูปจากเครื่องของคุณ</li>
+</ol>
+
+<h2 class="h-ref">สิ่งที่ Rails ส่งให้ controller</h2>
+<p>Rack จะ parse multipart stream เขียนเนื้อไฟล์ลงไฟล์ชั่วคราวบน disk แล้วส่ง object <code>ActionDispatch::Http::UploadedFile</code> มาให้ controller ใน <code>params[:user][:avatar]</code>:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>ค่าที่คืนกลับมา</th></tr></thead><tbody>
+<tr><td><code>file.original_filename</code></td><td>ชื่อไฟล์ที่ client ส่งมา เช่น <code>"avatar.png"</code></td></tr>
+<tr><td><code>file.content_type</code></td><td>MIME type header ที่ client ส่งมา เช่น <code>"image/png"</code> (ห้ามเชื่อถือโดยไม่ตรวจ — ดูบท <a href="r130-file-validation.html">การตรวจสอบไฟล์ที่อัปโหลด</a>)</td></tr>
+<tr><td><code>file.size</code></td><td>ขนาดไฟล์ในหน่วย byte</td></tr>
+<tr><td><code>file.tempfile</code></td><td>Ruby <code>Tempfile</code> ตัวจริงที่อยู่บน disk</td></tr>
+</tbody></table></div>
+
+<div class="warn">ห้ามตั้ง <code>Content-Type: multipart/form-data</code> เองโดยไม่มีพารามิเตอร์ <code>boundary=...</code> ให้ปล่อยให้ <code>curl -F</code>, Postman หรือ <code>FormData</code> API ของเบราว์เซอร์สร้าง header ให้เอง — ไม่อย่างนั้น Rack จะแยกแต่ละ part ไม่ออก</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ใน <code>curl -F "user[avatar]=@./avatar.png"</code> สัญลักษณ์ <code>@</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ระบุว่า field นี้เป็นอีเมล</button><button type="button">บอก <code>curl</code> ให้อ่านเนื้อไฟล์จาก disk แทนที่จะส่งข้อความตรงๆ ว่า <code>"./avatar.png"</code></button><button type="button">เข้ารหัสไฟล์เป็น Base64 ใส่ลงใน JSON</button></div><p class="explain">ถ้าไม่ใส่ <code>@</code> คำสั่ง <code>curl -F</code> จะส่งแค่ข้อความธรรมดา <code>"./avatar.png"</code> เป็น string field แทนที่จะอัปโหลดไฟล์</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมเราถึงใช้ <code>book[cover]</code> แทน <code>cover</code> ใน key ของ form-data บน Postman เมื่อ controller ใช้ <code>params.expect(book: [:title, :cover])</code>?</p><div class="opts"><button type="button">วงเล็บเหลี่ยมจะจัดกลุ่ม field ไว้ใต้ <code>params[:book]</code> ให้ตรงกับที่ strong parameters คาดหวัง</button><button type="button">Postman บังคับให้ใส่วงเล็บเหลี่ยมกับ file field ทุกตัว</button><button type="button">Active Storage รับเฉพาะ key ที่มีวงเล็บเหลี่ยมเท่านั้น</button></div><p class="explain">Rack จะแปลง <code>book[cover]</code> เป็น <code>params[:book][:cover]</code> ทำให้ได้โครงสร้างแบบซ้อนเหมือน JSON body <code>{"book": {"cover": ...}}</code></p></div>
+
+<div class="quiz" data-a="2"><p>ข้อเสียหลักของการเข้ารหัสรูปขนาดใหญ่เป็น Base64 ใน JSON request คืออะไร?</p><div class="opts"><button type="button">JSON ไม่อนุญาตให้ string ยาวเกิน 1 MB</button><button type="button">เบราว์เซอร์ไม่สามารถเข้ารหัส Base64 ได้</button><button type="button">ทำให้ payload ใหญ่ขึ้น ~33% และบังคับให้ server ต้อง decode ไฟล์ทั้งก้อนในหน่วยความจำ</button></div><p class="explain">การอัปโหลดแบบ multipart จะสตรีม binary ดิบลงไฟล์ชั่วคราวโดยไม่มีภาระขนาดที่เพิ่มขึ้น 33% หรือการใช้ RAM พุ่งสูงเหมือน Base64</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r128-multipart"> ทำเครื่องหมายว่าอ่านบท r128 แล้ว</label><div class="pager"><a href="r127-upload-image-api.html">◀ r127 API อัปโหลดรูปภาพ</a><a href="r129-image-variants.html">r129 ย่อรูปภาพด้วย variants ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

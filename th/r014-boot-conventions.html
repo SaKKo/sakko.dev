@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ข้อตกลงที่ตั้งไว้ตอนบูต · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ก่อนที่ Rails จะรับ request แรก มันจะรันทุกไฟล์ใน config/initializers/ initializer เล็กๆ ไม่กี่ไฟล์นี้เป็นตัวกำหนดข้อตกลงของทั้ง codebase: primary key แบบ…">
+<meta name="keywords" content="uuid, uuidv7, initializer, app_error, to_bool, frozen_string_literal, to_prepare, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r014-boot-conventions.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r014-boot-conventions.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r014-boot-conventions.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r014-boot-conventions.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ข้อตกลงที่ตั้งไว้ตอนบูต · Rails Guide | SaKKo">
+<meta property="og:description" content="ก่อนที่ Rails จะรับ request แรก มันจะรันทุกไฟล์ใน config/initializers/ initializer เล็กๆ ไม่กี่ไฟล์นี้เป็นตัวกำหนดข้อตกลงของทั้ง codebase: primary key แบบ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r014-boot-conventions.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ข้อตกลงที่ตั้งไว้ตอนบูต · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ข้อตกลงที่ตั้งไว้ตอนบูต · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ก่อนที่ Rails จะรับ request แรก มันจะรันทุกไฟล์ใน config/initializers/ initializer เล็กๆ ไม่กี่ไฟล์นี้เป็นตัวกำหนดข้อตกลงของทั้ง codebase: primary key แบบ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ข้อตกลงที่ตั้งไว้ตอนบูต","name":"ข้อตกลงที่ตั้งไว้ตอนบูต · Rails Guide | SaKKo","description":"ก่อนที่ Rails จะรับ request แรก มันจะรันทุกไฟล์ใน config/initializers/ initializer เล็กๆ ไม่กี่ไฟล์นี้เป็นตัวกำหนดข้อตกลงของทั้ง codebase: primary key แบบ…","url":"https://www.sakko.dev/th/r014-boot-conventions.html","mainEntityOfPage":"https://www.sakko.dev/th/r014-boot-conventions.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ข้อตกลงที่ตั้งไว้ตอนบูต","item":"https://www.sakko.dev/th/r014-boot-conventions.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r014-boot-conventions">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r014-boot-conventions/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r014-boot-conventions.html" data-setlang="en">EN</a><a href="r014-boot-conventions.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 2 · โครงสร้างโปรเจกต์:</span>
+<a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์">r007·root-folder</a>
+<a href="r008-config-folder.html" title="โฟลเดอร์ config">r008·config-folder</a>
+<a href="r009-app-folder.html" title="โฟลเดอร์ app">r009·app-folder</a>
+<a href="r010-other-files.html" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="โหมด API-only">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="หนึ่ง request ตั้งแต่ต้นจนจบ">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="สำรวจโครงสร้างโปรเจกต์จริง">r013·project-tour</a>
+<a href="r014-boot-conventions.html" aria-current="page" title="ข้อตกลงที่ตั้งไว้ตอนบูต">r014·boot-conventions</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r014-boot-conventions</b></p>
+<h1>ข้อตกลงที่ตั้งไว้ตอนบูต</h1>
+<p class="lede">ก่อนที่ Rails จะรับ request แรก มันจะรันทุกไฟล์ใน <code>config/initializers/</code> initializer เล็กๆ ไม่กี่ไฟล์นี้เป็นตัวกำหนดข้อตกลงของทั้ง codebase: primary key แบบ UUID, class error ที่ใช้ร่วมกัน และส่วนขยายเล็กๆ ของ core</p>
+
+<div class="tldr">ตั้งข้อตกลงทั้งแอปไว้ครั้งเดียวใน <code>config/initializers/</code>: primary key แบบ UUIDv7, class error ของเราที่ห่อด้วย <code>to_prepare</code>, ส่วนขยาย core เล็กๆ ที่ระมัดระวัง และ <code># frozen_string_literal: true</code> ที่บรรทัดแรกของทุกไฟล์ Ruby</div>
+
+<h2 class="h-style">primary key แบบ UUID</h2>
+<p>โดยค่าเริ่มต้น Rails จะให้ทุกตารางใช้ ID แบบตัวเลขที่เพิ่มขึ้นทีละหนึ่ง (<code>1</code>, <code>2</code>, <code>3</code>) แต่ใน API เลขเรียงลำดับทำให้คนอื่นเดาได้ว่าเรามีข้อมูลกี่แถว หรือไล่สุ่ม URL ข้างเคียงอย่าง <code>/users/2</code>, <code>/users/3</code> เราจึงตั้งค่า generator ของ Rails ให้ใช้ primary key แบบ <code>uuid</code> และกำหนดค่าเริ่มต้นเป็น <code>uuidv7()</code>:</p>
+
+<div class="code" data-label="ruby · config/initializers/generator.rb"><pre><span class="c"># config/initializers/generator.rb</span>
+Rails.application.config.generators do |g|
+  g.orm :active_record, primary_key_type: :uuid
+end
+
+<span class="c"># every create_table(id: :uuid) defaults to uuidv7(), which sorts by time</span>
+ActiveSupport.on_load(:active_record) do
+  require "active_record/connection_adapters/postgresql_adapter"
+
+  module PostgresUUIDv7Default
+    def create_table(table_name, **options, &amp;block)
+      if options[:id] == :uuid &amp;&amp; !options.key?(:default)
+        options[:default] = -&gt; { "uuidv7()" }
+      end
+      super(table_name, **options, &amp;block)
+    end
+  end
+
+  ActiveRecord::ConnectionAdapters::PostgreSQLAdapter.prepend(PostgresUUIDv7Default)
+end</pre></div>
+
+<p>ID เดาไม่ได้ด้วยการนับ และ UUID v7 ยังเรียงตามเวลาที่สร้างโดยประมาณ ทำให้ B-tree index ในฐานข้อมูลทำงานได้ดี เราใช้แบบนี้ในทุก migration (ดู <a href="r046-create-table-details.html">เจาะลึก create_table</a>)</p>
+
+<div class="note">PostgreSQL 18 มี <code>uuidv7()</code> มาให้ในตัว สำหรับ PostgreSQL เวอร์ชันเก่ากว่านั้น ให้ติดตั้ง extension <code>pg_uuidv7</code> หรือใช้ <code>gen_random_uuid()</code> (UUIDv4) แทน</div>
+
+<h2 class="h-style">class error ของเรา</h2>
+<p>แทนที่จะคืนค่า error hash แบบไม่เป็นระบบจาก model หรือ service เรานิยาม exception class ที่ตั้งชื่อชัดเจนไว้ชุดเล็กๆ ตอนบูต:</p>
+
+<div class="code" data-label="ruby · config/initializers/app_error.rb"><pre><span class="c"># config/initializers/app_error.rb</span>
+Rails.configuration.to_prepare do
+  class AppError &lt; StandardError; end                <span class="c"># 400 bad request</span>
+  class AppAuthenticationError &lt; StandardError; end  <span class="c"># 401 not logged in</span>
+  class AppPermissionDenied &lt; StandardError; end     <span class="c"># 403 logged in, not allowed</span>
+  class AppSoftDeleteError &lt; StandardError; end      <span class="c"># misuse of soft delete</span>
+end</pre></div>
+
+<p>model และ service แค่ <code>raise</code> exception เหล่านี้ แล้ว <code>Api::AppController</code> จะแปลงแต่ละ class เป็น HTTP status ในที่เดียวด้วย <a href="r100-rescue-from.html"><code>rescue_from</code></a> การห่อไว้ใน <code>Rails.configuration.to_prepare</code> จะทำให้ block ถูกรันใหม่ทุกครั้งที่โค้ด reload ตอน development คลาสจึงไม่ค้างเป็นเวอร์ชันเก่า</p>
+
+<div class="note">ในโปรเจกต์จริง class เหล่านี้ขึ้นต้นด้วยชื่อย่อของโปรเจกต์แทนคำว่า <code>App</code> สิ่งสำคัญคือรูปแบบ: มี exception ไม่กี่ตัวที่ตั้งชื่อชัดเจน และแปลงเป็น status ในที่เดียว ดูรูปแบบเต็มๆ ใน <a href="r099-custom-errors.html">Custom error</a></div>
+
+<h2 class="h-style">ส่วนขยายเล็กๆ ของ core และ frozen string</h2>
+<p>Ruby เปิดให้เราเพิ่ม helper method เข้าไปใน built-in class ได้ (อธิบายไว้ใน <a href="r030-open-classes.html">การเปิดแก้ built-in class</a>) ควรทำให้เล็กและชัดเจน เช่น การแปลง flag จาก query string หรือการปิดบังข้อมูลลับใน log:</p>
+
+<div class="code" data-label="ruby"><pre>params[:info].to_bool       <span class="c"># "true" / "yes" =&gt; true, "false" / "no" =&gt; false, nil =&gt; false</span>
+"some text".mask            <span class="c"># "so***ext"</span>
+ENV.fetch("DEBUG", false).to_bool</pre></div>
+
+<p>ค่าใน query string เป็น string เสมอ การนิยาม <code>to_bool</code> บน <code>String</code>, <code>NilClass</code>, <code>TrueClass</code> และ <code>FalseClass</code> ทำให้ controller อ่านค่า boolean flag ได้โดยไม่ต้องเขียน <code>== "true"</code> ซ้ำทุกที่</p>
+
+<div class="rs">ทุกไฟล์ Ruby ขึ้นต้นด้วย <code># frozen_string_literal: true</code> string literal จะแก้ไขไม่ได้ ช่วยลดการจองหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ (ดู <a href="r017-strings.html">String</a>)</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="1"><p>ทำไมเราจึงเลือกใช้ UUIDv7 แทน ID ตัวเลขแบบเพิ่มทีละหนึ่ง (auto-increment) ใน API?</p><div class="opts"><button type="button">UUID ใช้พื้นที่ดิสก์น้อยกว่าตัวเลข integer</button><button type="button">เดาไม่ได้ด้วยการนับ และ v7 ยังเรียงตามเวลาที่สร้างเพื่อให้ index ทำงานได้ดี</button><button type="button">Rails 8 ไม่รองรับ primary key แบบ integer แล้ว</button></div><p class="explain">ตัวเลขเรียงลำดับทำให้คนเดาจำนวน record และไล่สุ่ม ID ได้ง่าย ส่วน UUIDv7 เลี่ยง ID ที่เดาได้พร้อมยังคงการเรียงตามเวลาให้ B-tree index ทำงานได้ดี</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไม custom error class ใน <code>config/initializers/app_error.rb</code> ถึงต้องห่อไว้ใน <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">เพื่อให้ถูกรันใหม่หลังโค้ด reload ในโหมด development และไม่ค้างเป็นเวอร์ชันเก่า</button><button type="button">เพราะ Ruby ไม่สามารถนิยาม subclass ของ <code>StandardError</code> นอก block ได้</button><button type="button">เพื่อป้องกันไม่ให้ถูก raise บน production</button></div><p class="explain">initializer ปกติจะรันแค่ครั้งเดียวตอนบูต ขณะที่โหมด development จะ reload class ของแอปทุกครั้งที่แก้โค้ด <code>to_prepare</code> จึงรันทั้งตอนบูตและทุกครั้งที่มีการ reload</p></div>
+
+<div class="quiz" data-a="2"><p><code># frozen_string_literal: true</code> ที่ด้านบนของไฟล์ Ruby ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ห้ามไม่ให้แก้ไฟล์นี้ระหว่าง development</button><button type="button">แปลง string ทั้งหมดในไฟล์ให้เป็น symbol</button><button type="button">ทำให้ string literal แก้ไขไม่ได้ ช่วยลดการจองหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ</button></div><p class="explain">เมื่อเปิดใช้ frozen string literal Ruby จะใช้ object string เดิมซ้ำสำหรับ literal เดิม แทนที่จะจองหน่วยความจำใหม่ทุกครั้งที่บรรทัดนั้นทำงาน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r014-boot-conventions"> ทำเครื่องหมายว่าอ่านบท r014 แล้ว</label><div class="pager"><a href="r013-project-tour.html">◀ r013 สำรวจโครงสร้างโปรเจกต์จริง</a><a href="r015-irb-and-scripts.html">r015 รัน Ruby: irb, script, puts และ comment ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

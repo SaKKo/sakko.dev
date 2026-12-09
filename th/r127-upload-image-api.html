@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API อัปโหลดรูปภาพ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อติดตั้ง Active Storage เรียบร้อยแล้ว ขั้นต่อไปคือสร้าง API endpoint ที่รับไฟล์อัปโหลด แนบเข้ากับ record และส่ง URL กลับไปให้ client โหลดใช้งานได้">
+<meta name="keywords" content="upload, image, api, attach, params, url_for, rails_blob_url, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r127-upload-image-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r127-upload-image-api.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r127-upload-image-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r127-upload-image-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="API อัปโหลดรูปภาพ · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อติดตั้ง Active Storage เรียบร้อยแล้ว ขั้นต่อไปคือสร้าง API endpoint ที่รับไฟล์อัปโหลด แนบเข้ากับ record และส่ง URL กลับไปให้ client โหลดใช้งานได้">
+<meta property="og:url" content="https://www.sakko.dev/th/r127-upload-image-api.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API อัปโหลดรูปภาพ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API อัปโหลดรูปภาพ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อติดตั้ง Active Storage เรียบร้อยแล้ว ขั้นต่อไปคือสร้าง API endpoint ที่รับไฟล์อัปโหลด แนบเข้ากับ record และส่ง URL กลับไปให้ client โหลดใช้งานได้">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API อัปโหลดรูปภาพ","name":"API อัปโหลดรูปภาพ · Rails Guide | SaKKo","description":"เมื่อติดตั้ง Active Storage เรียบร้อยแล้ว ขั้นต่อไปคือสร้าง API endpoint ที่รับไฟล์อัปโหลด แนบเข้ากับ record และส่ง URL กลับไปให้ client โหลดใช้งานได้","url":"https://www.sakko.dev/th/r127-upload-image-api.html","mainEntityOfPage":"https://www.sakko.dev/th/r127-upload-image-api.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API อัปโหลดรูปภาพ","item":"https://www.sakko.dev/th/r127-upload-image-api.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r127-upload-image-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r127-upload-image-api/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r127-upload-image-api.html" data-setlang="en">EN</a><a href="r127-upload-image-api.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 17 · อัปโหลดไฟล์และรูปภาพ:</span>
+<a href="r126-activestorage-setup.html" title="ติดตั้ง Active Storage">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" aria-current="page" title="API อัปโหลดรูปภาพ">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="ย่อรูปภาพด้วย variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="ตรวจสอบไฟล์ที่อัปโหลด">r130·file-validation</a>
+<a href="r131-storage-config.html" title="การตั้งค่า Storage Service">r131·storage-config</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r127-upload-image-api</b></p>
+<h1>API อัปโหลดรูปภาพ</h1>
+<p class="lede">เมื่อติดตั้ง Active Storage เรียบร้อยแล้ว ขั้นต่อไปคือสร้าง API endpoint ที่รับไฟล์อัปโหลด แนบเข้ากับ record และส่ง URL กลับไปให้ client โหลดใช้งานได้</p>
+<div class="tldr">อนุญาต field ของ attachment ใน strong parameters (หรือเรียก <code>attach</code>), ตั้งค่า <code>default_url_options</code> เพื่อให้ Rails รู้จัก host ของตัวเอง แล้วส่ง <code>rails_blob_url(record.avatar)</code> กลับใน JSON response</div>
+
+<h2 class="h-how">ตั้งค่า default_url_options ก่อน</h2>
+<p>เมื่อ API ของเราส่ง URL เต็มอย่าง <code>http://localhost:3000/rails/active_storage/blobs/redirect/...</code> กลับไป Rails จำเป็นต้องรู้ host name ของ backend เรา ให้ตั้งค่า <code>default_url_options</code> ในไฟล์ environment ของแต่ละสภาพแวดล้อม:</p>
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>Rails.application.configure do
+  # ...
+  Rails.application.routes.default_url_options = { host: "localhost", port: 3000 }
+end</pre></div>
+<p>ใน <code>config/environments/production.rb</code> ให้ชี้ไปที่โดเมนจริงพร้อม HTTPS (<code>{ host: "api.example.com", protocol: "https" }</code>) ถ้าไม่ตั้งค่านี้ การเรียก <code>rails_blob_url</code> จะพังด้วย <code>ArgumentError: Missing host to link to!</code></p>
+
+<h2 class="h-how">รับไฟล์อัปโหลดใน controller</h2>
+<p>มีสองรูปแบบที่นิยมใช้: รับไฟล์เป็นส่วนหนึ่งของ action <code>create</code>/<code>update</code> ปกติ หรือแยกเป็น endpoint เฉพาะสำหรับการอัปโหลด</p>
+<p>ใน REST controller ทั่วไป แค่เพิ่ม <code>:avatar</code> (หรือ <code>:cover</code> เหมือนใน <code>BooksController</code> ของหนังสือ) เข้าไปใน <a href="r039-params.html">strong parameters</a> Rails จะแนบไฟล์ที่อัปโหลดให้อัตโนมัติเมื่อส่งเข้า <code>create</code> หรือ <code>update</code>:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  before_action :set_user, only: %i[show update]
+
+  def show
+    render json: user_json(@user)
+  end
+
+  def update
+    if @user.update(user_params)
+      render json: user_json(@user), status: :ok
+    else
+      render json: { errors: @user.errors.full_messages }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    params.expect(user: %i[name avatar])
+  end
+
+  def user_json(user)
+    {
+      id: user.id,
+      name: user.name,
+      avatar_url: user.avatar.attached? ? rails_blob_url(user.avatar) : nil
+    }
+  end
+end</pre></div>
+
+<div class="note">Rails 8 เพิ่ม <code>params.expect(user: %i[name avatar])</code> และ status symbol <code>:unprocessable_content</code> ส่วนในหนังสือ (Rails 6.1) ใช้ <code>params.require(:user).permit(:name, :avatar)</code> และ <code>:unprocessable_entity</code> — ทั้งสองแบบยังใช้ได้ แต่ <code>params.expect</code> เข้มงวดกว่าและแนะนำสำหรับโค้ดใหม่</div>
+
+<p>ถ้า endpoint ของคุณอัปเดตเฉพาะ avatar อย่างเดียว (เช่น <code>PATCH /profile/avatar</code> โดยส่ง <code>params[:avatar]</code> ไว้ระดับบนสุด) สามารถเรียก <code>attach</code> ได้โดยตรง:</p>
+<div class="code" data-label="ruby · app/controllers/avatars_controller.rb"><pre>def update
+  current_user.avatar.attach(params.require(:avatar))
+  render json: { avatar_url: rails_blob_url(current_user.avatar) }, status: :ok
+end</pre></div>
+
+<h2 class="h-style">rails_blob_url เทียบกับ rails_blob_path</h2>
+<p>helper ทั้งสองตัวสร้างลิงก์ไปยัง attachment และเรียกใช้ได้อัตโนมัติใน controller:</p>
+<div class="tablewrap"><table><thead><tr><th>helper</th><th>ค่าที่คืนกลับมา</th><th>ควรใช้เมื่อไร</th></tr></thead><tbody>
+<tr><td><code>rails_blob_url(user.avatar)</code></td><td>URL เต็ม: <code>http://localhost:3000/rails/active_storage/blobs/redirect/.../avatar.png</code></td><td>แนะนำสำหรับ API — แอปมือถือและ frontend ที่แยกโดเมนสามารถโหลดได้ทันทีโดยไม่ต้องเดา host ของ backend</td></tr>
+<tr><td><code>rails_blob_path(user.avatar, only_path: true)</code></td><td>Relative path: <code>/rails/active_storage/blobs/redirect/.../avatar.png</code></td><td>ใช้เฉพาะเมื่อ client รู้จัก origin ของ backend อยู่แล้วและเป็นคนต่อ prefix เอง</td></tr>
+</tbody></table></div>
+
+<div class="rs">ควรสร้าง URL ใน controller หรือ serializer ไม่ใช่ใน model แต่ถ้าคุณจำเป็นต้องสร้าง URL ใน method ของ model (เช่น <code>as_api_json</code> ในหนังสือ) ต้องเพิ่ม <code>include Rails.application.routes.url_helpers</code> ใน model เพราะปกติ model ไม่รู้จัก route</div>
+
+<h2 class="h-how">ขั้นตอนที่ client อัปโหลดและโหลดไฟล์</h2>
+<div class="anim" data-actors="Client|Controller|Active Storage|Storage Service" data-title="วงจรชีวิตการอัปโหลดและดึงไฟล์"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "PATCH /users/1 (multipart)", "c": "Client ส่งรูปภาพมาแบบ <code>multipart/form-data</code> (บทถัดไป)"},
+ {"f": 1, "t": 2, "l": "@user.update(user_params)", "c": "Active Storage บันทึก blob metadata ลง DB และสตรีมเนื้อไฟล์ไปยัง storage service"},
+ {"f": 2, "t": 3, "l": "write bytes", "k": "k", "c": "เขียนข้อมูลไฟล์ลง local <code>storage/</code> ตอน dev หรือ S3/GCS บน production"},
+ {"f": 1, "t": 0, "l": "200 { avatar_url: ... }", "k": "k", "c": "Controller ส่ง JSON ที่มี <code>rails_blob_url(@user.avatar)</code> กลับไป"},
+ {"f": 0, "t": 2, "l": "GET /rails/active_storage/blobs/redirect/...", "c": "Client เปิด URL นั้น Active Storage ตรวจ signed ID แล้ว redirect (302) ไปยังตัวไฟล์"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>คุณเรียก <code>rails_blob_url(@user.avatar)</code> ใน serializer แล้ว Rails แจ้ง error <code>Missing host to link to!</code> อะไรที่ขาดไป?</p><div class="opts"><button type="button">ยังไม่ได้ตั้งค่า <code>Rails.application.routes.default_url_options</code> ใน environment นั้น</button><button type="button">ลืมรัน <code>bin/rails active_storage:install</code></button><button type="button">ผู้ใช้ยังไม่ได้แนบ avatar</button></div><p class="explain">helper ตระกูล <code>*_url</code> ต้องการ host name เพื่อสร้าง URL เต็ม ให้ตั้งค่า <code>Rails.application.routes.default_url_options = { host: ... }</code> ในไฟล์ config ของ environment</p></div>
+
+<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้าเรียก <code>rails_blob_url(@user.avatar)</code> ทั้งที่ <code>@user.avatar.attached?</code> เป็น <code>false</code>?</p><div class="opts"><button type="button">คืนค่า <code>nil</code></button><button type="button">คืนค่า URL รูป placeholder</button><button type="button">เกิด error — ต้องเช็ก <code>attached?</code> ก่อนเสมอ</button></div><p class="explain">การส่ง proxy ที่ยังไม่มีไฟล์แนบเข้า <code>rails_blob_url</code> จะพังตอนสร้าง route ให้กันไว้ด้วย <code>user.avatar.attached? ? rails_blob_url(user.avatar) : nil</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r127-upload-image-api"> ทำเครื่องหมายว่าอ่านบท r127 แล้ว</label><div class="pager"><a href="r126-activestorage-setup.html">◀ r126 ติดตั้ง Active Storage</a><a href="r128-multipart.html">r128 multipart/form-data ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

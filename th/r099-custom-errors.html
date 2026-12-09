@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้าง error class เอง · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="RuntimeError ทั่วไปบอกเราได้แค่ว่ามีบางอย่างพัง แต่ไม่ได้บอกว่าพังแบบไหน การสร้าง error class เองช่วยให้ model และ service…">
+<meta name="keywords" content="custom, error, class, standarderror, status, code, domain, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r099-custom-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r099-custom-errors.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r099-custom-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r099-custom-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="สร้าง error class เอง · Rails Guide | SaKKo">
+<meta property="og:description" content="RuntimeError ทั่วไปบอกเราได้แค่ว่ามีบางอย่างพัง แต่ไม่ได้บอกว่าพังแบบไหน การสร้าง error class เองช่วยให้ model และ service…">
+<meta property="og:url" content="https://www.sakko.dev/th/r099-custom-errors.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="สร้าง error class เอง · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="สร้าง error class เอง · Rails Guide | SaKKo">
+<meta name="twitter:description" content="RuntimeError ทั่วไปบอกเราได้แค่ว่ามีบางอย่างพัง แต่ไม่ได้บอกว่าพังแบบไหน การสร้าง error class เองช่วยให้ model และ service…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"สร้าง error class เอง","name":"สร้าง error class เอง · Rails Guide | SaKKo","description":"RuntimeError ทั่วไปบอกเราได้แค่ว่ามีบางอย่างพัง แต่ไม่ได้บอกว่าพังแบบไหน การสร้าง error class เองช่วยให้ model และ service…","url":"https://www.sakko.dev/th/r099-custom-errors.html","mainEntityOfPage":"https://www.sakko.dev/th/r099-custom-errors.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"สร้าง error class เอง","item":"https://www.sakko.dev/th/r099-custom-errors.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r099-custom-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r099-custom-errors/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r099-custom-errors.html" data-setlang="en">EN</a><a href="r099-custom-errors.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 12 · การจัดการ Error:</span>
+<a href="r097-rescue.html" title="rescue: การจัดการ error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="การ raise error">r098·raising-errors</a>
+<a href="r099-custom-errors.html" aria-current="page" title="สร้าง error class เอง">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="การดักจับ error ใน controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Error อื่นๆ ที่ควร rescue">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r099-custom-errors</b></p>
+<h1>สร้าง error class เอง</h1>
+<p class="lede"><code>RuntimeError</code> ทั่วไปบอกเราได้แค่ว่ามีบางอย่างพัง แต่ไม่ได้บอกว่าพัง<em>แบบไหน</em> การสร้าง error class เองช่วยให้ model และ service ส่งสัญญาณความผิดพลาดทางธุรกิจด้วยชื่อที่ชัดเจน เพื่อให้ controller map เป็น HTTP status code ได้ทันที</p>
+<div class="tldr">สร้าง subclass ของ <code>StandardError</code> (เช่น <code>class AppError &lt; StandardError; end</code>) ตามหมวดหมู่ error ที่ API ของคุณต้องใช้ — 400, 401, 403 — แล้ว raise จาก model หรือ service</div>
+
+<h2 class="h-how">การนิยาม custom error class</h2>
+<p>ใน Ruby การสร้าง custom exception ใช้โค้ดแค่บรรทัดเดียว ให้สืบทอดจาก <code>StandardError</code> เสมอ — ห้ามสืบทอดจาก <code>Exception</code> — เพื่อให้อยู่ร่วมกับบล็อก <code>rescue</code> ปกติได้:</p>
+
+<div class="code" data-label="ruby · config/initializers/app_error.rb"><pre><span class="c"># frozen_string_literal: true</span>
+
+class AppError &lt; StandardError
+end</pre></div>
+
+<p>ไฟล์ใน <code>config/initializers/</code> จะถูกรันครั้งเดียวตอน Rails บูต ทุกครั้งที่แก้ไฟล์ initializer ต้องรีสตาร์ท server เพื่อให้ Rails โหลดใหม่ ตอนนี้คุณก็ raise class ของตัวเองแทน <code>RuntimeError</code> ได้แล้ว:</p>
+
+<div class="code" data-label="ruby · app/controllers/public_controller.rb"><pre>class PublicController &lt; ApplicationController
+  def home
+    raise AppError, "hello, error"          <span class="c"># same as raise AppError.new("hello, error")</span>
+    render json: { success: true, content: "home" }
+  end
+end</pre></div>
+
+<div class="note">ในหนังสือตั้งชื่อ class นี้ว่า <code>STBError</code> (สำหรับซีรีส์ <em>SoonToBe</em>) ในไฟล์ <code>config/initializers/stb_error.rb</code> ส่วน prefix จะตั้งเป็นอะไรก็ได้ตามโปรเจกต์ของคุณ — ในคู่มือนี้เราใช้ <code>App</code></div>
+
+<p>ณ จุดนี้ การเรียก <code>GET /public/home</code> จะยังคืน HTTP <code>500</code> อยู่ เพราะยังไม่มีอะไรมารับ rescue <code>AppError</code> — แต่ชนิดของ error เปลี่ยนเป็น <code>AppError</code> แทน <code>RuntimeError</code> แล้ว ในบทถัดไป (<a href="r100-rescue-from.html">การดักจับ error ใน controller</a>) เราจะดักมันแล้วคืน JSON <code>400</code></p>
+
+<h2 class="h-style">ชุด error class ของเรา</h2>
+<p>API ส่วนใหญ่ต้องการ custom error class แค่ไม่กี่ตัว — หนึ่งตัวต่อหนึ่งหมวด HTTP failure ตามที่เกริ่นไว้ใน <a href="r014-boot-conventions.html">ข้อตกลงตอนบูต</a> เรานิยามพวกมันไว้ใน <code>Rails.configuration.to_prepare</code>:</p>
+
+<div class="code" data-label="ruby · config/initializers/app_error.rb"><pre><span class="c"># frozen_string_literal: true</span>
+
+Rails.configuration.to_prepare do
+  class AppError &lt; StandardError; end                <span class="c"># 400 bad request</span>
+  class AppAuthenticationError &lt; StandardError; end  <span class="c"># 401 not logged in</span>
+  class AppPermissionDenied &lt; StandardError; end     <span class="c"># 403 logged in, not allowed</span>
+  class AppSoftDeleteError &lt; StandardError; end      <span class="c"># misuse of soft delete</span>
+end</pre></div>
+
+<p><code>to_prepare</code> จะรันบล็อกนี้ซ้ำทุกครั้งที่โหลดโค้ดใหม่ในโหมด development ทำให้ class ไม่ค้างเป็นของเก่าเวลาคุณแก้ controller หรือ model โดย model และ service จะเป็นฝ่าย <code>raise</code> ส่วน base controller ที่เดียวจะแปลงแต่ละ class เป็น HTTP status</p>
+
+<div class="demo"><header><b>เมื่อไหร่ควร raise class ไหน</b><span>คลิกที่ class</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "AppError", "dir": false, "d": "<strong>400 Bad Request</strong> ผิดกฎทางธุรกิจหรือ input จาก client ไม่ถูกต้องซึ่งไม่ใช่ model validation (เช่น พยายามคืนเงินออเดอร์เดิมซ้ำสองครั้ง)"},
+  {"k": "AppAuthenticationError", "dir": false, "d": "<strong>401 Unauthorized</strong> ไม่มี credentials หรือหมดอายุ/ไม่ถูกต้อง — ผู้เรียกยังไม่ได้ login"},
+  {"k": "AppPermissionDenied", "dir": false, "d": "<strong>403 Forbidden</strong> ผู้เรียก login <em>แล้ว</em> แต่ role ไม่มีสิทธิ์ทำ action นี้"},
+  {"k": "AppSoftDeleteError", "dir": false, "d": "<strong>400 / 500 ใช้งานผิดวิธีภายใน</strong> raise เมื่อโค้ดเรียก hard-delete กับ record ที่ตั้งค่า soft delete ไว้"}
+]</script></div></div></div>
+
+<h2 class="h-how">การแนบข้อมูลเพิ่มเติมไปกับ error</h2>
+<p>บางครั้งข้อความ string อย่างเดียวไม่พอ — client อาจต้องการ error <code>code</code> ที่โค้ดอ่านได้ หรือ <code>details</code> ระดับฟิลด์ด้วย ให้ override <code>initialize</code> แล้วเรียก <code>super(message)</code>:</p>
+
+<div class="code" data-label="ruby · error with extra fields"><pre>class AppError &lt; StandardError
+  attr_reader :code, :details
+
+  def initialize(message = "Bad request", code: nil, details: nil)
+    @code = code
+    @details = details
+    super(message)
+  end
+end
+
+<span class="c"># Raising it from a service:</span>
+raise AppError.new("Insufficient balance", code: "INSUFFICIENT_FUNDS", details: { needed: 500 })</pre></div>
+
+<h2 class="h-style">การตั้งชื่อและการจัดระเบียบ</h2>
+<ul>
+  <li><strong>ลงท้ายชื่อ class ด้วย <code>Error</code></strong> (หรือ <code>Denied</code> / <code>NotFound</code> เมื่อความหมายชัดมาก) เพื่อให้คนอ่านรู้ทันทีว่าเป็น exception</li>
+  <li><strong>จำกัดจำนวนให้น้อยเข้าไว้</strong> มีแค่ไม่กี่ class ที่ทุกคนรู้จัก ดีกว่ามี exception เฉพาะกิจห้าสิบตัวที่ไม่มีใครจำได้</li>
+  <li><strong>เก็บไว้ที่ไหนดี:</strong> ถ้ามีไม่กี่ตัว วางรวมใน <code>config/initializers/app_error.rb</code> ได้สะอาดดี แต่ถ้าอยากให้ autoload โดยไม่ต้องรีสตาร์ท server ให้แยกแต่ละ class ไว้ใน <code>app/errors/app_error.rb</code> (ทุกโฟลเดอร์ใต้ <code>app/</code> จะถูก Zeitwerk autoload ให้อัตโนมัติ)</li>
+</ul>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>custom error class ของคุณควรสืบทอดจาก class ใด?</p><div class="opts"><button type="button"><code>Exception</code></button><button type="button"><code>StandardError</code></button><button type="button"><code>Object</code></button><button type="button"><code>ApplicationRecord</code></button></div><p class="explain">การสืบทอดจาก <code>StandardError</code> ทำให้บล็อก <code>rescue</code> ปกติและเครื่องมือจัดการ error ของ Rails มอง class ของเราเป็น error ของแอป ไม่ใช่สัญญาณร้ายแรงของระบบ</p></div>
+
+<div class="quiz" data-a="2"><p>user ที่ login แล้วพยายามลบ invoice ของทีมอื่น error class ไหนเหมาะที่สุด?</p><div class="opts"><button type="button"><code>AppAuthenticationError</code> (401)</button><button type="button"><code>AppError</code> (400)</button><button type="button"><code>AppPermissionDenied</code> (403)</button></div><p class="explain">401 แปลว่า "คุณเป็นใคร?" ส่วน 403 แปลว่า "ฉันรู้ว่าคุณเป็นใคร แต่คุณไม่มีสิทธิ์ทำสิ่งนี้"</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมจึงครอบ error class ที่นิยามใน initializer ด้วย <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">เพื่อให้ reload ไปพร้อมกับ controller และ model ได้อย่างสะอาดในโหมด development</button><button type="button">เพราะ Ruby ห้ามนิยาม class ที่ระดับ top level</button><button type="button">เพื่อให้มันคืน 400 อัตโนมัติโดยไม่ต้องใช้ <code>rescue_from</code></button></div><p class="explain">ในโหมด development Rails จะ reload class ใต้ <code>app/</code> ทุกครั้งที่แก้ไฟล์ <code>to_prepare</code> ช่วยให้ error class ใน initializer ซิงก์ตามไปด้วย</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r099-custom-errors"> ทำเครื่องหมายว่าอ่านบท r099 แล้ว</label><div class="pager"><a href="r098-raising-errors.html">◀ r098 การ raise error</a><a href="r100-rescue-from.html">r100 การดักจับ error ใน controller ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

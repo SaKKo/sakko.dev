@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POST, PUT, PATCH และ DELETE · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="GET ใช้แค่อ่านข้อมูล แต่ API จริงต้องสร้าง แทนที่ อัปเดต และลบ record ได้ด้วย — และ HTTP ก็มี verb เฉพาะสำหรับแต่ละงาน">
+<meta name="keywords" content="post, put, patch, delete, verb, request, body, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r038-http-verbs.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r038-http-verbs.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r038-http-verbs.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r038-http-verbs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="POST, PUT, PATCH และ DELETE · Rails Guide | SaKKo">
+<meta property="og:description" content="GET ใช้แค่อ่านข้อมูล แต่ API จริงต้องสร้าง แทนที่ อัปเดต และลบ record ได้ด้วย — และ HTTP ก็มี verb เฉพาะสำหรับแต่ละงาน">
+<meta property="og:url" content="https://www.sakko.dev/th/r038-http-verbs.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POST, PUT, PATCH และ DELETE · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="POST, PUT, PATCH และ DELETE · Rails Guide | SaKKo">
+<meta name="twitter:description" content="GET ใช้แค่อ่านข้อมูล แต่ API จริงต้องสร้าง แทนที่ อัปเดต และลบ record ได้ด้วย — และ HTTP ก็มี verb เฉพาะสำหรับแต่ละงาน">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"POST, PUT, PATCH และ DELETE","name":"POST, PUT, PATCH และ DELETE · Rails Guide | SaKKo","description":"GET ใช้แค่อ่านข้อมูล แต่ API จริงต้องสร้าง แทนที่ อัปเดต และลบ record ได้ด้วย — และ HTTP ก็มี verb เฉพาะสำหรับแต่ละงาน","url":"https://www.sakko.dev/th/r038-http-verbs.html","mainEntityOfPage":"https://www.sakko.dev/th/r038-http-verbs.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"POST, PUT, PATCH และ DELETE","item":"https://www.sakko.dev/th/r038-http-verbs.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r038-http-verbs">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r038-http-verbs/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r038-http-verbs.html" data-setlang="en">EN</a><a href="r038-http-verbs.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 4 · คำสั่งและ Endpoint แรก:</span>
+<a href="r032-commands-daily.html" title="คำสั่ง Rails ที่ใช้ทุกวัน">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="API endpoint แบบ static ตัวแรกของคุณ">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง">r035·routes-basics</a>
+<a href="r036-curl.html" title="การเรียก API ด้วย curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS และ Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" aria-current="page" title="POST, PUT, PATCH และ DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params และ Strong Parameters">r039·params</a>
+<a href="r040-render-json.html" title="การ Render JSON และ Status Code">r040·render-json</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r038-http-verbs</b></p>
+<h1>POST, PUT, PATCH และ DELETE</h1>
+<p class="lede"><code>GET</code> ใช้แค่อ่านข้อมูล แต่ API จริงต้องสร้าง แทนที่ อัปเดต และลบ record ได้ด้วย — และ HTTP ก็มี verb เฉพาะสำหรับแต่ละงาน</p>
+<div class="tldr">route ใน Rails จับคู่ทั้ง <b>HTTP verb</b> และ <b>path</b> ใช้ <code>GET</code> เพื่ออ่าน, <code>POST</code> เพื่อสร้าง, <code>PUT</code> เพื่อแทนที่ทั้งก้อน, <code>PATCH</code> เพื่ออัปเดตบางส่วน และ <code>DELETE</code> เพื่อลบ</div>
+
+<h2 class="h-how">ทำไม POST ถึงพังบน route ที่มีแค่ GET</h2>
+<p>ในบท <a href="r034-static-endpoint.html">สร้าง static API endpoint แรก</a> เราผูก route ไว้ว่า <code>get "static/home", to: "static#home"</code> ถ้าคุณส่ง request แบบ <code>POST</code>, <code>PUT</code>, <code>PATCH</code> หรือ <code>DELETE</code> ไปที่ URL เดิมเป๊ะๆ Rails จะปฏิเสธด้วย <code>404 Not Found</code>:</p>
+<div class="code" data-label="text · Rails routing error"><pre>Routing Error
+No route matches [POST] "/static/home"</pre></div>
+<p>route ไม่ใช่แค่ URL — แต่มันคือคู่ของ <b>verb + path</b> การเพิ่ม route แบบ <code>GET</code> ไม่ได้บอก Rails เลยว่าต้องทำอะไรเมื่อ client ส่ง <code>POST</code> มาที่ path นั้น</p>
+
+<h2 class="h-how">การตั้ง route สำหรับ POST, PUT, PATCH และ DELETE</h2>
+<p>คุณสามารถประกาศแต่ละ verb แยกบรรทัดใน <code>config/routes.rb</code> หรือรวมหลาย verb เข้ากับ action เดียวด้วย <code>match</code> และ <code>via:</code> ก็ได้:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+
+  get  "static/home", to: "static#home"
+  post "static/home", to: "static#home"
+  match "static/home", to: "static#home", via: [:put, :patch, :delete]
+end</pre></div>
+<div class="note">ต้องใช้ <code>match</code> คู่กับ <code>via:</code> ที่ระบุ verb ชัดเจนเสมอ Rails จะไม่อนุญาตให้ใช้ <code>match</code> โดยไม่มี <code>via:</code> เพื่อกันไม่ให้คุณเผลอเปิด route ให้รับทุก HTTP verb โดยไม่ตั้งใจ</div>
+<p>ใน API จริง verb ที่ต่างกันมักชี้ไปคนละ action — และ verb ที่ใช้เขียนข้อมูลมักแนบ JSON body มาด้วย เมื่อ client ส่ง <code>Content-Type: application/json</code> Rails จะแปลง JSON body ให้อัตโนมัติแล้วเอา key ทั้งหมดใส่ไว้ใน <code>params</code>:</p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+  def home
+    render json: {
+      method: request.method,
+      text: params[:text] || "hello, world"
+    }
+  end
+end</pre></div>
+<p>เราจะมาเจาะลึกว่า <code>params</code> รวมข้อมูลจาก path, query และ body อย่างไร — และจะ whitelist ให้ปลอดภัยได้อย่างไร — ในบท <a href="r039-params.html">Params และ Strong Parameters</a></p>
+
+<h2 class="h-ref">verb ไหนใช้กับงานอะไร</h2>
+<p>แม้ Rails จะให้คุณผูก verb ไหนกับ action ไหนก็ได้ แต่ client และ proxy ต่างๆ ยึดตามความหมายมาตรฐานของ HTTP:</p>
+<div class="tablewrap"><table><thead><tr><th>verb</th><th>หน้าที่</th><th>มี body?</th><th>idempotent?</th><th>status ทั่วไป</th></tr></thead><tbody>
+<tr><td><code>GET</code></td><td>อ่าน resource หรือรายการข้อมูล</td><td>ไม่มี</td><td>ใช่ (และ safe)</td><td><code>200 OK</code></td></tr>
+<tr><td><code>POST</code></td><td>สร้าง resource ใหม่</td><td>มี</td><td>ไม่ใช่</td><td><code>201 Created</code></td></tr>
+<tr><td><code>PUT</code></td><td>แทนที่ resource ทั้งก้อน</td><td>มี</td><td>ใช่</td><td><code>200 OK</code></td></tr>
+<tr><td><code>PATCH</code></td><td>อัปเดตเฉพาะ field ที่ส่งมา</td><td>มี</td><td>แล้วแต่กรณี</td><td><code>200 OK</code></td></tr>
+<tr><td><code>DELETE</code></td><td>ลบ resource</td><td>ปกติไม่มี</td><td>ใช่</td><td><code>204 No Content</code></td></tr>
+</tbody></table></div>
+
+<h3>PUT เทียบกับ PATCH</h3>
+<p>ทั้งคู่อัปเดต record ที่มีอยู่แล้ว แต่มีความหมายต่างกัน:</p>
+<ul>
+  <li><b><code>PUT</code></b> แทนที่ resource ทั้งหมด ถ้า user มี <code>name</code> กับ <code>bio</code> แล้วคุณส่ง <code>PUT</code> มาแค่ <code>{"name": "Ada"}</code> แบบเคร่งครัด <code>PUT</code> จะล้างค่า <code>bio</code> ทิ้ง</li>
+  <li><b><code>PATCH</code></b> แก้ไขเฉพาะบางส่วน การส่ง <code>{"name": "Ada"}</code> จะอัปเดตแค่ <code>name</code> โดยไม่แตะ <code>bio</code></li>
+</ul>
+<div class="rs">ใน Rails API ให้เลือกใช้ <code>PATCH</code> สำหรับการอัปเดตเป็นหลัก resourceful route ของ Rails เองก็ผูกทั้ง <code>PATCH</code> และ <code>PUT</code> เข้ากับ <code>update</code> โดยให้ <code>PATCH</code> เป็น verb หลัก</div>
+
+<h3>Idempotency</h3>
+<p>การทำงานจะเรียกว่า <b>idempotent</b> เมื่อการส่ง request เดิมซ้ำสองครั้งทำให้สถานะของ server เหมือนกับการส่งแค่ครั้งเดียว:</p>
+<ul>
+  <li>ส่ง <code>PUT /users/42</code> พร้อม <code>{"name": "Ada"}</code> สองครั้ง → ชื่อของ user 42 ก็ยังเป็น <code>"Ada"</code> เหมือนเดิม ปลอดภัยที่จะ retry เมื่อเน็ตไม่เสถียร</li>
+  <li>ส่ง <code>DELETE /users/42</code> สองครั้ง → user 42 ก็ถูกลบไปแล้วอยู่ดี (ครั้งที่สองอาจตอบ <code>404 Not Found</code> ซึ่งก็ยังถือว่า idempotent เพราะสถานะฝั่ง server ไม่ได้เปลี่ยนเพิ่ม)</li>
+  <li>ส่ง <code>POST /orders</code> สองครั้ง → สร้าง order ขึ้นมา <b>2 รายการ</b> จึงไม่ idempotent</li>
+</ul>
+
+<h3>ความหมายของ DELETE</h3>
+<p><code>DELETE</code> ใช้ลบ resource เป้าหมาย เมื่อลบสำเร็จและไม่มีข้อมูลจำเป็นต้องส่งกลับ ให้ตอบด้วย <code>204 No Content</code> พร้อม body ว่าง (<code>head :no_content</code>) แต่ถ้า API ของคุณคืน object ยืนยันการลบ ให้ตอบ <code>200 OK</code> ดูทั้งสองรูปแบบได้ในบท <a href="r040-render-json.html">การ Render JSON และ Status Code</a></p>
+
+<h2 class="h-try">ลองยิงทุก verb ด้วย curl</h2>
+<p>ขณะที่ server รันอยู่ (<code>bin/rails server</code>) ลองทดสอบแต่ละ verb จาก terminal ด้วย <code>curl</code> (ดูความหมายของ flag ต่างๆ ได้ใน <a href="r036-curl.html">การเรียก API ด้วย curl</a>):</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "curl -s -i -X POST http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"created\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"POST\",\"text\":\"created\"}", "n": "<code>-X POST</code> กำหนด verb ส่วน <code>-H</code> บอก Rails ให้แปลง JSON body เข้าไปใน <code>params</code>"},
+ {"c": "curl -s -i -X PUT http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"replaced\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"PUT\",\"text\":\"replaced\"}", "n": "จับคู่ได้จาก <code>match ..., via: [:put, :patch, :delete]</code>"},
+ {"c": "curl -s -i -X PATCH http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"patched\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"PATCH\",\"text\":\"patched\"}", "n": "verb สำหรับอัปเดตบางส่วน ใน action <code>update</code> จริงจะมีแค่ field ที่ส่งมาเท่านั้นที่เปลี่ยน"},
+ {"c": "curl -s -i -X DELETE http://localhost:3000/static/home", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"DELETE\",\"text\":\"hello, world\"}", "n": "<code>DELETE</code> ไม่จำเป็นต้องมี body และใน action <code>destroy</code> จริงมักตอบกลับเป็น <code>204 No Content</code>"}
+]</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>คุณต้องการแก้แค่ <code>email</code> ของผู้ใช้โดยไม่แตะ field อื่นเลย ควรใช้ HTTP verb ตัวไหน?</p><div class="opts"><button type="button"><code>POST</code></button><button type="button"><code>PUT</code></button><button type="button"><code>PATCH</code></button><button type="button"><code>DELETE</code></button></div><p class="explain"><code>PATCH</code> ใช้สำหรับอัปเดตบางส่วน ส่วน <code>PUT</code> หมายถึงแทนที่ทั้ง resource และ <code>POST</code> ใช้สร้างใหม่</p></div>
+<div class="quiz" data-a="0"><p>verb ตัวไหนที่ <b>ไม่</b> idempotent — หมายความว่าการ retry request เดิมซ้ำอาจสร้าง record ซ้ำได้?</p><div class="opts"><button type="button"><code>POST</code></button><button type="button"><code>GET</code></button><button type="button"><code>PUT</code></button><button type="button"><code>DELETE</code></button></div><p class="explain">การส่ง <code>POST</code> เดิมซ้ำสองครั้งจะสร้าง resource ใหม่สองอัน ส่วน <code>GET</code>, <code>PUT</code> และ <code>DELETE</code> ทำซ้ำแล้วสถานะ server ยังเหมือนเดิม</p></div>
+<div class="quiz" data-a="1"><p>ใน <code>config/routes.rb</code> มีแค่ <code>get "static/home", to: "static#home"</code> ถ้าส่ง <code>POST /static/home</code> มา Rails จะตอบอะไร?</p><div class="opts"><button type="button"><code>200 OK</code> พร้อม JSON เดิม</button><button type="button"><code>404 Not Found</code> (<code>No route matches</code>)</button><button type="button"><code>201 Created</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">route จับคู่ทั้ง verb และ path เมื่อไม่มีการประกาศ <code>post</code> (หรือ <code>match ..., via: [:post]</code>) Rails จะตอบ 404</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r038-http-verbs"> ทำเครื่องหมายว่าอ่านบท r038 แล้ว</label><div class="pager"><a href="r037-cors.html">◀ r037 CORS และ Hoppscotch</a><a href="r039-params.html">r039 Params และ Strong Parameters ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

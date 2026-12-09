@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผู้ให้บริการอีเมลและ SMTP · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แอป Rails แทบไม่ควรส่งอีเมลออกจากเซิร์ฟเวอร์ของตัวเองโดยตรง ให้ส่งต่ออีเมลไปยังผู้ให้บริการเฉพาะทางผ่าน SMTP หรือ HTTP API เก็บ credentials แบบเข้ารหัส…">
+<meta name="keywords" content="mailgun, smtp, ses, postmark, resend, letter_opener, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r113-email-providers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r113-email-providers.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r113-email-providers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r113-email-providers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ผู้ให้บริการอีเมลและ SMTP · Rails Guide | SaKKo">
+<meta property="og:description" content="แอป Rails แทบไม่ควรส่งอีเมลออกจากเซิร์ฟเวอร์ของตัวเองโดยตรง ให้ส่งต่ออีเมลไปยังผู้ให้บริการเฉพาะทางผ่าน SMTP หรือ HTTP API เก็บ credentials แบบเข้ารหัส…">
+<meta property="og:url" content="https://www.sakko.dev/th/r113-email-providers.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ผู้ให้บริการอีเมลและ SMTP · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ผู้ให้บริการอีเมลและ SMTP · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แอป Rails แทบไม่ควรส่งอีเมลออกจากเซิร์ฟเวอร์ของตัวเองโดยตรง ให้ส่งต่ออีเมลไปยังผู้ให้บริการเฉพาะทางผ่าน SMTP หรือ HTTP API เก็บ credentials แบบเข้ารหัส…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ผู้ให้บริการอีเมลและ SMTP","name":"ผู้ให้บริการอีเมลและ SMTP · Rails Guide | SaKKo","description":"แอป Rails แทบไม่ควรส่งอีเมลออกจากเซิร์ฟเวอร์ของตัวเองโดยตรง ให้ส่งต่ออีเมลไปยังผู้ให้บริการเฉพาะทางผ่าน SMTP หรือ HTTP API เก็บ credentials แบบเข้ารหัส…","url":"https://www.sakko.dev/th/r113-email-providers.html","mainEntityOfPage":"https://www.sakko.dev/th/r113-email-providers.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ผู้ให้บริการอีเมลและ SMTP","item":"https://www.sakko.dev/th/r113-email-providers.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r113-email-providers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r113-email-providers/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r113-email-providers.html" data-setlang="en">EN</a><a href="r113-email-providers.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 14 · การส่งอีเมล:</span>
+<a href="r113-email-providers.html" aria-current="page" title="ผู้ให้บริการอีเมลและ SMTP">r113·email-providers</a>
+<a href="r114-actionmailer-basics.html" title="พื้นฐาน Action Mailer">r114·actionmailer-basics</a>
+<a href="r115-sending-email.html" title="การส่งอีเมล">r115·sending-email</a>
+<a href="r116-mailer-previews-tests.html" title="Preview และทดสอบ Mailer">r116·mailer-previews</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r113-email-providers</b></p>
+<h1>ผู้ให้บริการอีเมลและ SMTP</h1>
+<p class="lede">แอป Rails แทบไม่ควรส่งอีเมลออกจากเซิร์ฟเวอร์ของตัวเองโดยตรง ให้ส่งต่ออีเมลไปยังผู้ให้บริการเฉพาะทางผ่าน SMTP หรือ HTTP API เก็บ credentials แบบเข้ารหัส และดักจับอีเมลไว้ดูบนเครื่องระหว่างพัฒนา</p>
+<div class="tldr">ใช้ผู้ให้บริการ transactional email (Mailgun, Amazon SES, Postmark หรือ Resend) ที่ยืนยันตัวตนด้วย DNS record อย่าง SPF, DKIM และ DMARC เก็บ API key ไว้ใน Rails credentials และใช้ Mailpit หรือ <code>letter_opener</code> ใน development เพื่อไม่ให้เผลอส่งอีเมลหาผู้ใช้จริง</div>
+
+<h2 class="h-danger">ทำไมไม่ส่งอีเมลจากเซิร์ฟเวอร์ตัวเอง?</h2>
+<p>เซิร์ฟเวอร์ Linux สามารถรัน mail daemon อย่าง Postfix แล้วส่งอีเมลตรงผ่านพอร์ต 25 ได้ แต่ในทางปฏิบัติ อีเมลเหล่านั้นจะลงถังสแปมทันที — หรือไม่ออกจากเซิร์ฟเวอร์เลยด้วยซ้ำ:</p>
+<ul>
+  <li><b>ผู้ให้บริการคลาวด์บล็อกพอร์ต 25 เป็นค่าเริ่มต้น</b> เพื่อป้องกันไม่ให้สแปมเมอร์เปิดเซิร์ฟเวอร์ชั่วคราวมาส่งสแปม</li>
+  <li><b>ชื่อเสียงของ IP (IP reputation) ใช้เวลาสร้างเป็นเดือน</b> Gmail, Outlook และ Apple Mail ไม่ไว้ใจ IP ที่ไม่รู้จัก โดยเฉพาะ shared IP บนคลาวด์ที่ผู้เช่ารายก่อนอาจเคยนำไปใช้ในทางที่ผิด</li>
+  <li><b>การทำให้อีเมลส่งถึงกล่องขาเข้า (deliverability) เป็นงานเต็มเวลา</b> คุณต้องดูแลทั้ง TLS, การจัดการ bounce, การแจ้งสแปม, rate limit ของแต่ละโดเมนปลายทาง และ suppression list เองทั้งหมด</li>
+</ul>
+<p><b>ผู้ให้บริการ transactional email</b> มี IP ที่อุ่นเครื่องและน่าเชื่อถืออยู่แล้ว จัดการ retry และ bounce ให้เสร็จสรรพ แถมมีแดชบอร์ดให้ดูว่าอีเมลส่งถึง เด้งกลับ หรือถูกกดสแปม</p>
+
+<h2 class="h-ref">ตัวเลือกผู้ให้บริการ</h2>
+<p>ผู้ให้บริการรายใหญ่ทั้งหมดทำงานร่วมกับ Rails ได้ผ่าน <b>SMTP</b> (Simple Mail Transfer Protocol) มาตรฐาน หรือผ่าน gem ที่เรียก HTTP API:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>ผู้ให้บริการ</th><th>วิธีเชื่อมต่อกับ Rails</th><th>สิ่งที่ควรรู้</th></tr></thead>
+  <tbody>
+    <tr><td><b>Mailgun</b></td><td>SMTP หรือ <code>mailgun_rails</code></td><td>ใช้ในหนังสือ มี sandbox domain สำหรับลองส่งเร็วๆ และมีแพ็กเกจจ่ายตามจริงหรือราคาประหยัด</td></tr>
+    <tr><td><b>Amazon SES</b></td><td>SMTP หรือ <code>aws-sdk-sesv2</code></td><td>ถูกที่สุดเมื่อส่งปริมาณมาก ต้องขอออกจาก AWS sandbox ก่อนจึงจะส่งหาอีเมลทั่วไปได้</td></tr>
+    <tr><td><b>Postmark</b></td><td>SMTP หรือ <code>postmark-rails</code></td><td>เน้นเฉพาะ transactional mail (ไม่รับเมลมาร์เก็ตติ้งเหมาโหล) ทำให้ deliverability สูงสม่ำเสมอ</td></tr>
+    <tr><td><b>Resend</b></td><td>SMTP หรือ <code>resend</code></td><td>ประสบการณ์นักพัฒนาทันสมัย API สะอาดตา และมีแพ็กเกจฟรีที่ใจกว้างสำหรับโปรเจกต์ส่วนตัว</td></tr>
+  </tbody>
+</table></div>
+<div class="note">คุณยังสามารถทดสอบด้วยเซิร์ฟเวอร์ SMTP ของ Gmail โดยใช้ Google App Password ตามที่หนังสือพูดถึงได้ แต่ Gmail จำกัดจำนวนส่งต่อวันค่อนข้างเข้มงวดและแก้ header บางส่วน ให้เปลี่ยนมาใช้ผู้ให้บริการ transactional จริงก่อนขึ้น production</div>
+
+<h2 class="h-how">DNS records: SPF, DKIM และ DMARC</h2>
+<p>เมื่อคุณเชื่อมต่อโดเมนของตัวเอง (เช่น <code>example.com</code>) กับผู้ให้บริการ ระบบจะให้ DNS record สามรายการไปเพิ่มที่ผู้จดโดเมน เพื่อให้ Gmail และ Outlook มั่นใจว่าผู้ให้บริการมีสิทธิ์ส่งอีเมลในนามโดเมนของคุณ คลิกแต่ละรายการเพื่อดูหน้าที่ของมัน:</p>
+<div class="demo"><header><b>DNS records สำหรับอีเมล</b><span>คลิกเพื่อดูรายละเอียด</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "SPF (TXT record)", "dir": false, "d": "<b>Sender Policy Framework</b> รายชื่อเซิร์ฟเวอร์ที่ได้รับอนุญาตให้ส่งอีเมลแทนโดเมนของคุณ เช่น <code>v=spf1 include:mailgun.org ~all</code> เซิร์ฟเวอร์ปลายทางจะตรวจว่า IP ผู้ส่งอยู่ในรายชื่อนี้หรือไม่"},
+  {"k": "DKIM (TXT or CNAME)", "dir": false, "d": "<b>DomainKeys Identified Mail</b> ผู้ให้บริการจะเซ็นอีเมลขาออกทุกฉบับด้วย private key ส่วน public key ที่คู่กันจะอยู่ใน DNS ของคุณ ช่วยยืนยันว่าข้อความไม่ถูกแก้ไขระหว่างทาง"},
+  {"k": "DMARC (TXT record)", "dir": false, "d": "<b>Domain-based Message Authentication, Reporting &amp; Conformance</b> บอกเซิร์ฟเวอร์ปลายทางว่าควรทำอย่างไรเมื่อ SPF หรือ DKIM ไม่ผ่าน (<code>p=none</code> เพื่อเฝ้าดู, <code>p=quarantine</code> ส่งลงสแปม, <code>p=reject</code> บล็อกทิ้ง)"}
+]</script></div></div></div>
+
+<h2 class="h-how">การตั้งค่า Mailgun และการเก็บ secret ให้ปลอดภัย</h2>
+<p>ในหนังสือจะเชื่อม Mailgun ด้วย gem <code>mailgun_rails</code> ใน <code>Gemfile</code> และตั้งค่าใน <code>config/environments/development.rb</code>:</p>
+<div class="code" data-label="ruby · Gemfile"><pre><span class="c"># https://www.mailgun.com</span>
+gem "mailgun_rails"</pre></div>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.action_mailer.delivery_method = :mailgun
+config.action_mailer.mailgun_settings = {
+  api_key: Rails.application.credentials.dig(:mailgun, :api_key),
+  domain:  Rails.application.credentials.dig(:mailgun, :domain)
+}</pre></div>
+<div class="warn">ห้ามวาง API key หรือรหัสผ่าน SMTP ตรงๆ ลงใน <code>config/environments/*.rb</code> แล้ว commit ขึ้น Git เด็ดขาด ใครก็ตามที่เห็น repository จะสามารถส่งสแปมจากบัญชีของคุณและทำลายชื่อเสียงโดเมนได้ทันที</div>
+<div class="note">ในหนังสือวาง Mailgun API key ไว้ใน <code>development.rb</code> ชั่วคราวแล้วค่อยโน้ตให้ย้ายไป Rails credentials ทีหลัง แต่ในปัจจุบันควรเก็บ secret ไว้ใน <a href="r144-credentials.html">Rails credentials</a> แบบเข้ารหัส (หรือ <a href="r145-credentials-per-env.html">credentials แยกตาม environment</a>) ตั้งแต่วันแรก</div>
+<p>จริงๆ แล้วคุณไม่จำเป็นต้องลง gem เฉพาะของผู้ให้บริการด้วยซ้ำถ้าชอบใช้ SMTP มาตรฐาน — Rails คุย SMTP ได้ในตัว ซึ่งเราจะตั้งค่ากันในบท <a href="r114-actionmailer-basics.html">พื้นฐาน Action Mailer</a></p>
+
+<h2 class="h-fix">การพัฒนาบนเครื่อง: Mailpit และ letter_opener</h2>
+<p>ใน development คุณแทบไม่อยากยิงไปหาผู้ให้บริการจริง เพราะทุกครั้งที่ทดสอบจะเสียโควตา รอเน็ตเวิร์ก หรือเสี่ยงส่งอีเมลหาผู้ใช้จริงจากฐานข้อมูลที่ก๊อปมา ให้ดักจับอีเมลขาออกไว้บนเครื่องแทน:</p>
+<ul>
+  <li><b>Mailpit</b> (แนะนำ): เซิร์ฟเวอร์ SMTP ขนาดจิ๋วบนเครื่องพร้อมหน้าเว็บกล่องขาเข้าที่ <code>http://localhost:8025</code> แอปของคุณจะส่ง SMTP จริงไปที่ <code>localhost:1025</code> ทำให้ได้ทดสอบเส้นทาง SMTP แบบเดียวกับ production</li>
+  <li><b><code>letter_opener</code></b>: gem สำหรับ development ที่บันทึกอีเมลแต่ละฉบับเป็นไฟล์ HTML แล้วเปิดขึ้นมาในเบราว์เซอร์ให้อัตโนมัติ</li>
+</ul>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "brew install mailpit", "o": "==> Downloading mailpit\n==> Pouring mailpit--1.21.8.arm64_sequoia.bottle.tar.gz\n🍺  /opt/homebrew/Cellar/mailpit/1.21.8"},
+  {"c": "mailpit", "o": "INFO[2026/12/09 10:05:12] [smtpd] starting on [::]:1025 (no encryption)\nINFO[2026/12/09 10:05:12] [http] starting on [::]:8025\nINFO[2026/12/09 10:05:12] [http] accessible via http://localhost:8025/", "n": "เปิด Mailpit ทิ้งไว้ในแท็บเทอร์มินัล (หรือ Docker container) แล้วชี้ <code>development.rb</code> ไปที่พอร์ต <code>1025</code>"}
+]</script></div>
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>config.action_mailer.delivery_method = :smtp
+config.action_mailer.smtp_settings = { address: "127.0.0.1", port: 1025 }</pre></div>
+<div class="rs">ใช้ Mailpit (หรือ <code>letter_opener</code>) ใน development, ใช้ <code>:test</code> delivery ใน test และใช้ผู้ให้บริการจริงเฉพาะใน staging และ production</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>ทำไมแอป Rails ควรใช้ผู้ให้บริการ transactional email แทนการส่งเมลออกจากเซิร์ฟเวอร์ตัวเองโดยตรง?</p><div class="opts"><button type="button">Rails ไม่สามารถคุย SMTP ได้ถ้าไม่มี gem</button><button type="button">Ruby 4 บังคับให้ใช้ผู้ให้บริการ transactional email</button><button type="button">ผู้ให้บริการคลาวด์มักบล็อกพอร์ต 25 และ IP เซิร์ฟเวอร์เปล่าๆ ไม่มีชื่อเสียง ทำให้อีเมลลงถังสแปม</button><button type="button">เซิร์ฟเวอร์ของคุณไม่สามารถ render อีเมล HTML ได้</button></div><p class="explain">การส่งอีเมลให้ถึงกล่องขาเข้าขึ้นอยู่กับ IP reputation, TLS, การจัดการ bounce และพอร์ตที่ไม่ถูกบล็อก — ซึ่งผู้ให้บริการเฉพาะทางดูแลให้ทั้งหมด</p></div>
+<div class="quiz" data-a="0"><p>DNS record ตัวไหนที่ให้เซิร์ฟเวอร์อีเมลปลายทางตรวจสอบลายเซ็นดิจิทัลเพื่อยืนยันว่าอีเมลไม่ถูกแก้ไขระหว่างทาง?</p><div class="opts"><button type="button">DKIM</button><button type="button">SPF</button><button type="button">A record</button><button type="button">MX</button></div><p class="explain">DKIM เผยแพร่ public key ไว้ใน DNS เพื่อให้ฝั่งรับตรวจลายเซ็นดิจิทัลของแต่ละข้อความ ส่วน SPF ระบุรายชื่อ IP ที่อนุญาตให้ส่ง และ DMARC กำหนดนโยบายเมื่อตรวจไม่ผ่าน</p></div>
+<div class="quiz" data-a="1"><p>ควรเก็บ Mailgun API key หรือรหัสผ่าน SMTP ไว้ที่ไหน?</p><div class="opts"><button type="button">เขียนตรงๆ ไว้ใน <code>config/environments/production.rb</code></button><button type="button">เก็บใน Rails credentials แบบเข้ารหัส (หรือ environment variables) และไม่ commit เป็นข้อความธรรมดา</button><button type="button">ไว้ใน <code>app/mailers/application_mailer.rb</code></button></div><p class="explain">secret ที่เป็นข้อความธรรมดาใน Git อาจรั่วไหลและถูกนำไปใช้ส่งสแปมจากโดเมนของคุณได้ ให้ใช้ Rails credentials หรือ environment variables เสมอ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r113-email-providers"> ทำเครื่องหมายว่าอ่านบท r113 แล้ว</label><div class="pager"><a href="r112-auth-rate-limit.html">◀ r112 จำกัดอัตราการ sign-in (Rate Limiting)</a><a href="r114-actionmailer-basics.html">r114 พื้นฐาน Action Mailer ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

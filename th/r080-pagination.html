@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagination · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="endpoint GET /users ที่ไม่ทำ pagination ทำงานได้สบายตอนมี 20 แถวในเครื่อง dev — แต่จะทำเซิร์ฟเวอร์ล่มทันทีในวันที่ตารางโตถึง 200,000 แถว ทุก collection…">
+<meta name="keywords" content="pagination, pagy, kaminari, limit, offset, cursor, link, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r080-pagination.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r080-pagination.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r080-pagination.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r080-pagination.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Pagination · Rails Guide | SaKKo">
+<meta property="og:description" content="endpoint GET /users ที่ไม่ทำ pagination ทำงานได้สบายตอนมี 20 แถวในเครื่อง dev — แต่จะทำเซิร์ฟเวอร์ล่มทันทีในวันที่ตารางโตถึง 200,000 แถว ทุก collection…">
+<meta property="og:url" content="https://www.sakko.dev/th/r080-pagination.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pagination · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pagination · Rails Guide | SaKKo">
+<meta name="twitter:description" content="endpoint GET /users ที่ไม่ทำ pagination ทำงานได้สบายตอนมี 20 แถวในเครื่อง dev — แต่จะทำเซิร์ฟเวอร์ล่มทันทีในวันที่ตารางโตถึง 200,000 แถว ทุก collection…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Pagination","name":"Pagination · Rails Guide | SaKKo","description":"endpoint GET /users ที่ไม่ทำ pagination ทำงานได้สบายตอนมี 20 แถวในเครื่อง dev — แต่จะทำเซิร์ฟเวอร์ล่มทันทีในวันที่ตารางโตถึง 200,000 แถว ทุก collection…","url":"https://www.sakko.dev/th/r080-pagination.html","mainEntityOfPage":"https://www.sakko.dev/th/r080-pagination.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Pagination","item":"https://www.sakko.dev/th/r080-pagination.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r080-pagination">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r080-pagination/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r080-pagination.html" data-setlang="en">EN</a><a href="r080-pagination.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" aria-current="page" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r080-pagination</b></p>
+<h1>Pagination</h1>
+<p class="lede">endpoint <code>GET /users</code> ที่ไม่ทำ pagination ทำงานได้สบายตอนมี 20 แถวในเครื่อง dev — แต่จะทำเซิร์ฟเวอร์ล่มทันทีในวันที่ตารางโตถึง 200,000 แถว ทุก collection endpoint ต้องคืนข้อมูลทีละหน้าแบบจำกัดขนาดเสมอ</p>
+<div class="tldr">อย่าปล่อย <code>index</code> action แบบไม่จำกัดจำนวน ใช้ <b>offset pagination</b> (ด้วย <code>pagy</code>) สำหรับตาราง admin ที่ต้องมีเลขหน้า หรือ <b>cursor pagination</b> สำหรับ infinite feed และตารางใหญ่ — และจำกัดค่าสูงสุดของ <code>per_page</code> เสมอ</div>
+
+<h2 class="h-danger">ทำไมทุก index endpoint ต้องมี limit</h2>
+<p>การเรียก <code>render json: User.all</code> จะโหลดทุกแถวจาก PostgreSQL สร้าง Ruby object ทีละตัว serialize เป็น JSON ก้อนมหึมา แล้วส่งข้าม network แค่ request เดียวก็ทำให้ RAM พุ่ง ยึด Puma worker ไว้หลายวินาที และทำให้ user คนอื่นค้างไปด้วย</p>
+<p>กำหนดค่า default page size <em>และ</em> เพดานสูงสุดเสมอ เพื่อไม่ให้ client ส่ง <code>?per_page=1000000</code> เข้ามาได้:</p>
+<div class="code" data-label="ruby · จำกัดช่วงของ per_page"><pre>DEFAULT_PER_PAGE = 20
+MAX_PER_PAGE     = 100
+
+def per_page
+  params.fetch(:per_page, DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+end</pre></div>
+
+<h2 class="h-how">Offset pagination: limit, offset, Pagy และ Kaminari</h2>
+<p>วิธีที่เรียบง่ายที่สุดคือ SQL <code>LIMIT</code> และ <code>OFFSET</code> ให้จับคู่กับ <a href="r076-ordering.html"><code>order</code></a> ที่แน่นอนเสมอ (เช่น <code>order(created_at: :desc, id: :desc)</code>) เพราะถ้าไม่ระบุ order ชัดเจน PostgreSQL อาจคืนแถวสลับลำดับกันในหน้า 2</p>
+<div class="code" data-label="ruby · limit และ offset แบบเขียนเอง"><pre>page   = [params.fetch(:page, 1).to_i, 1].max
+offset = (page - 1) * per_page
+books  = Book.order(id: :asc).limit(per_page).offset(offset)</pre></div>
+<p>ในแอปจริงให้ใช้ gem แทนการเขียนสูตรคำนวณหน้าและจัดการ edge case เอง:</p>
+<ul>
+  <li><b>Pagy</b> (<code>gem "pagy"</code>) — ตัวเลือกมาตรฐานของ Rails ยุคใหม่: เบา เร็ว และกิน memory น้อย คืนค่า metadata object มาพร้อมชุด record</li>
+  <li><b>Kaminari</b> (<code>gem "kaminari"</code>) — เก่ากว่าแต่ยังพบได้บ่อยใน codebase เดิม (<code>Book.order(:id).page(params[:page]).per(per_page)</code>)</li>
+</ul>
+<div class="code" data-label="ruby · app/controllers/api/v1/books_controller.rb (ใช้ Pagy)"><pre>class Api::V1::BooksController &lt; ApplicationController
+  include Pagy::Backend   <span class="c"># or Pagy::Method on Pagy 43+</span>
+
+  def index
+    @pagy, @books = pagy(Book.order(created_at: :desc, id: :desc), limit: per_page)
+    render json: {
+      data: @books.map(&amp;:as_public_json),
+      meta: {
+        page:     @pagy.page,
+        per_page: @pagy.limit,
+        total:    @pagy.count,
+        pages:    @pagy.pages
+      }
+    }
+  end
+end</pre></div>
+<div class="note">Pagy เวอร์ชัน major ล่าสุดเปลี่ยนชื่อ <code>Pagy::Backend</code> เป็น <code>Pagy::Method</code> และเปลี่ยน <code>items:</code> เป็น <code>limit:</code> เช็กเวอร์ชันใน <code>Gemfile.lock</code> ของคุณตอนตั้งค่าด้วย</div>
+
+<h2 class="h-how">Cursor (keyset) pagination</h2>
+<p>Offset pagination มีจุดอ่อน 2 ข้อกับตารางใหญ่หรือตารางที่มีข้อมูลเข้าออกเร็ว:</p>
+<ul>
+  <li><b>หน้าลึกๆ จะช้า:</b> <code>OFFSET 500000 LIMIT 20</code> บังคับให้ database สแกนและทิ้ง 500,000 แถวเพื่อคืนค่าแค่ 20 แถว</li>
+  <li><b>ข้อมูลเลื่อน (Drift):</b> ถ้ามีแถวใหม่ถูกเพิ่มเข้ามาตอน user กำลังอ่านหน้า 1 รายการสุดท้ายของหน้า 1 จะเลื่อนไปโผล่ซ้ำในหน้า 2</li>
+</ul>
+<p><b>Cursor pagination</b> (เรียกอีกอย่างว่า <b>keyset pagination</b>) แก้ทั้งสองปัญหาด้วยการขอแถว <em>ต่อจาก ID ล่าสุดที่เห็น</em> โดยใช้ index ตรงๆ:</p>
+<div class="code" data-label="ruby · cursor pagination ด้วย id"><pre>scope = Book.order(id: :asc)
+scope = scope.where("id &gt; ?", params[:after]) if params[:after].present?
+
+books       = scope.limit(per_page + 1).to_a   <span class="c"># fetch 1 extra to know if more exist</span>
+has_more    = books.size &gt; per_page
+books       = books.first(per_page)
+next_cursor = has_more ? books.last.id : nil
+
+render json: { data: books, meta: { next_cursor:, has_more: } }</pre></div>
+<p>การดึงมา <code>per_page + 1</code> แถวทำให้รู้ว่ามีหน้าถัดไปหรือไม่โดยไม่ต้องรัน <a href="r079-calculations.html"><code>COUNT(*)</code></a> ที่ช้าบนตารางใหญ่ ข้อแลกเปลี่ยนคือ user ไม่สามารถกระโดดข้ามไป "หน้า 42" ตรงๆ ได้</p>
+
+<h2 class="h-style">Response envelope vs HTTP headers</h2>
+<p>มี 2 แนวทางมาตรฐานในการส่ง pagination metadata กลับไปให้ API client:</p>
+<div class="tablewrap"><table><thead><tr><th>รูปแบบ</th><th>ตำแหน่งของ metadata</th><th>ข้อดี / ข้อเสีย</th></tr></thead><tbody><tr><td><b>JSON envelope</b></td><td><code>{ "data": [...], "meta": { "page": 2, "total": 143 } }</code></td><td>จบในตัว อ่านง่ายใน log และ mobile client แต่ต้องห่อ array อีกชั้น</td></tr><tr><td><b>HTTP headers</b></td><td><code>Link: &lt;...?page=3&gt;; rel="next"</code> และ <code>Total-Count: 143</code></td><td>body ยังเป็น JSON array ล้วนๆ แต่ต้องเปิด expose header ใน CORS (<code>expose: %w[Link Total-Count]</code>)</td></tr></tbody></table></div>
+<div class="term" data-title="zsh — เรียก paginated endpoint" data-prompt="~/project2 %"><script type="application/json">[
+ {"c": "curl -s -i \"http://localhost:3000/api/v1/books?page=2&per_page=2\"", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\nLink: <http://localhost:3000/api/v1/books?page=1&per_page=2>; rel=\"prev\", <http://localhost:3000/api/v1/books?page=3&per_page=2>; rel=\"next\"\nTotal-Count: 47\n\n{\"data\":[{\"id\":3,\"name\":\"Ruby\"},{\"id\":4,\"name\":\"Rails\"}],\"meta\":{\"page\":2,\"per_page\":2,\"total\":47,\"pages\":24}}", "n": "เลือกใช้ <b>รูปแบบเดียว</b> (envelope หรือ headers) แล้วใช้ให้เหมือนกันทุก <code>index</code> endpoint ใน API ของคุณ"}
+]</script></div>
+<div class="rs">เริ่มจาก offset pagination ด้วย <code>pagy</code> และ JSON envelope <code>{ data, meta }</code> สำหรับ API ทั่วไป แล้วค่อยเปลี่ยนเป็น cursor pagination สำหรับ feed, log หรือตารางที่มีหลายแสนแถว และจำกัดค่า <code>per_page</code> เสมอ</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="0"><p>ทำไมต้อง clamp ค่า <code>params[:per_page]</code> ไว้ที่ค่าสูงสุดเช่น 100?</p><div class="opts"><button type="button">เพื่อไม่ให้ client ขอ <code>per_page=1000000</code> จนกิน memory เซิร์ฟเวอร์และเวลา database หมด</button><button type="button">เพราะ PostgreSQL ปฏิเสธค่า <code>LIMIT</code> ที่เกิน 100</button><button type="button">เพราะ JSON array เก็บ object ได้ไม่เกิน 100 ตัว</button></div><p class="explain">ถ้าไม่มีเพดานสูงสุด request เดียวที่ส่ง <code>per_page</code> มหาศาลจะไม่ต่างอะไรกับ <code>Model.all</code> ที่ไม่ทำ pagination และอาจทำให้ worker ล่มได้</p></div>
+<div class="quiz" data-a="2"><p>ทำไม cursor pagination ถึงยังเร็วในหน้า 10,000 ขณะที่ offset pagination ช้าลง?</p><div class="opts"><button type="button">Cursor pagination แคชทั้งตารางไว้ใน RAM</button><button type="button">Cursor pagination ข้ามการใช้ <code>ORDER BY</code></button><button type="button"><code>WHERE id &gt; ?</code> กระโดดไปตำแหน่งนั้นตรงๆ ผ่าน index ส่วน <code>OFFSET</code> ต้องสแกนและทิ้งทุกแถวก่อนหน้า</button></div><p class="explain">Keyset/cursor query วิ่งไปหาตำแหน่งตรงๆ ผ่าน index แทนที่จะต้องนับข้ามแถวเป็นแสนๆ แถว</p></div>
+<div class="quiz" data-a="1"><p>ทำไมตัวอย่าง cursor pagination ถึงดึงข้อมูล <code>per_page + 1</code> แถว?</p><div class="opts"><button type="button">เพื่อชดเชย array index ที่เริ่มจาก 0 ใน Ruby</button><button type="button">เพื่อรู้ว่ามีหน้าถัดไปหรือไม่ (<code>has_more</code>) โดยไม่ต้องรัน <code>COUNT(*)</code> แยกอีก query</button><button type="button">เพราะ ActiveRecord ตัดแถวสุดท้ายทิ้งเวลาใช้ <code>limit</code></button></div><p class="explain">ถ้า database คืนมา <code>per_page + 1</code> แถว แปลว่ามีข้อมูลเหลืออยู่อย่างน้อยอีก 1 แถว เราจึงตัดแถวเกินออกก่อน render แล้วตั้งค่า <code>has_more: true</code></p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r080-pagination"> ทำเครื่องหมายว่าอ่านบท r080 แล้ว</label><div class="pager"><a href="r079-calculations.html">◀ r079 การนับและคำนวณข้อมูล</a><a href="r081-application-record.html">r081 ApplicationRecord และโครงสร้างของ Model ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

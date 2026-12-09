@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Params และ Strong Parameters · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ทุกข้อมูลที่ client ส่งมา — ไม่ว่าจะอยู่ใน URL path, query string หรือ JSON body — จะมารวมกันอยู่ใน params ส่วน Strong Parameters จะคอยกันให้เฉพาะ field…">
+<meta name="keywords" content="params, require, permit, strong, parameters, expect, unpermitted, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r039-params.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r039-params.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r039-params.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r039-params.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Params และ Strong Parameters · Rails Guide | SaKKo">
+<meta property="og:description" content="ทุกข้อมูลที่ client ส่งมา — ไม่ว่าจะอยู่ใน URL path, query string หรือ JSON body — จะมารวมกันอยู่ใน params ส่วน Strong Parameters จะคอยกันให้เฉพาะ field…">
+<meta property="og:url" content="https://www.sakko.dev/th/r039-params.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Params และ Strong Parameters · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Params และ Strong Parameters · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ทุกข้อมูลที่ client ส่งมา — ไม่ว่าจะอยู่ใน URL path, query string หรือ JSON body — จะมารวมกันอยู่ใน params ส่วน Strong Parameters จะคอยกันให้เฉพาะ field…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Params และ Strong Parameters","name":"Params และ Strong Parameters · Rails Guide | SaKKo","description":"ทุกข้อมูลที่ client ส่งมา — ไม่ว่าจะอยู่ใน URL path, query string หรือ JSON body — จะมารวมกันอยู่ใน params ส่วน Strong Parameters จะคอยกันให้เฉพาะ field…","url":"https://www.sakko.dev/th/r039-params.html","mainEntityOfPage":"https://www.sakko.dev/th/r039-params.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Params และ Strong Parameters","item":"https://www.sakko.dev/th/r039-params.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r039-params">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r039-params/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r039-params.html" data-setlang="en">EN</a><a href="r039-params.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 4 · คำสั่งและ Endpoint แรก:</span>
+<a href="r032-commands-daily.html" title="คำสั่ง Rails ที่ใช้ทุกวัน">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="API endpoint แบบ static ตัวแรกของคุณ">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง">r035·routes-basics</a>
+<a href="r036-curl.html" title="การเรียก API ด้วย curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS และ Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH และ DELETE">r038·http-verbs</a>
+<a href="r039-params.html" aria-current="page" title="Params และ Strong Parameters">r039·params</a>
+<a href="r040-render-json.html" title="การ Render JSON และ Status Code">r040·render-json</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r039-params</b></p>
+<h1>Params และ Strong Parameters</h1>
+<p class="lede">ทุกข้อมูลที่ client ส่งมา — ไม่ว่าจะอยู่ใน URL path, query string หรือ JSON body — จะมารวมกันอยู่ใน <code>params</code> ส่วน Strong Parameters จะคอยกันให้เฉพาะ field ที่คุณอนุญาตเท่านั้นที่ส่งไปถึง model ได้</p>
+<div class="tldr">ห้ามส่ง <code>params</code> ดิบๆ ให้ model เด็ดขาด ให้ whitelist โครงสร้างที่คาดหวังให้ชัดเจนด้วย <code>params.expect(...)</code> (Rails 8) หรือ <code>params.require(...).permit(...)</code></div>
+
+<h2 class="h-how">params มาจากไหนบ้าง</h2>
+<p>Rails รวมข้อมูลขาเข้าจาก 3 แหล่งมาไว้ใน object <code>params</code> ตัวเดียว (ซึ่งเป็น instance ของ <code>ActionController::Parameters</code>):</p>
+<ul>
+  <li><b>Path parameters</b> — ส่วน dynamic ใน route เช่น <code>:id</code> ใน <code>/users/:id</code></li>
+  <li><b>Query string parameters</b> — คู่ key-value หลังเครื่องหมาย <code>?</code> เช่น <code>?page=2&amp;sort_order=desc</code> ค่าที่ได้จะเป็น string เสมอ</li>
+  <li><b>Request body parameters</b> — JSON ที่ถูกแปลงแล้ว (เมื่อส่ง <code>Content-Type: application/json</code>) หรือข้อมูล form</li>
+</ul>
+<div class="code" data-label="ruby · การอ่าน params ใน controller"><pre>params[:id]                                     <span class="c"># from the path: /users/:id</span>
+params[:page]                                   <span class="c"># from the query string: ?page=2</span>
+params.require(:role)                           <span class="c"># JSON body {"role": {...}}; raises if missing</span>
+      .permit(:name, :status, permissions: [])  <span class="c"># arrays need []; nested hashes need { }</span>
+params.permit(:sort_field, :sort_order)         <span class="c"># optional query params, no require</span>
+action_name                                     <span class="c"># "create", "update", ...</span></pre></div>
+<div class="note">ค่าจาก query string จะมาเป็น string เสมอ (<code>"2"</code>, <code>"true"</code>) ส่วนค่าจาก JSON body จะคงชนิดข้อมูลตาม JSON (ตัวเลข, boolean, array, hash) ดังนั้นถ้าต้องการใช้ค่าจาก query เป็น integer หรือ boolean ให้แปลงชนิดข้อมูลเองอย่างชัดเจน</div>
+
+<h2 class="h-danger">ทำไมห้ามส่ง params ดิบๆ ให้ model</h2>
+<p>ลองนึกภาพตาราง <code>users</code> ที่มีคอลัมน์ <code>role</code> (<code>"member"</code> หรือ <code>"admin"</code>) ถ้า controller ของคุณส่งข้อมูลดิบเข้า <code>User.create(params[:user])</code> ตรงๆ ผู้โจมตีก็แค่ส่ง <code>{"user": {"name": "Bob", "role": "admin"}}</code> เพื่อเลื่อนขั้นตัวเองเป็น admin ได้ทันที</p>
+<p>ช่องโหว่นี้เรียกว่า <b>mass assignment</b> (อ่านต่อใน <a href="09-mass-assignment-and-authorization.html">Mass Assignment &amp; Authorization</a> ใน track ความปลอดภัย) Rails ป้องกันเรื่องนี้โดยไม่ยอมบันทึก <code>ActionController::Parameters</code> ที่ยังไม่ผ่านการ permit — ถ้าคุณลืม whitelist ActiveRecord จะโยน <code>ActiveModel::ForbiddenAttributesError</code></p>
+
+<h2 class="h-fix">Strong parameters: expect เทียบกับ require/permit</h2>
+<p>Rails 8 เพิ่ม <code>params.expect</code> มาเป็นวิธีหลักที่แนะนำสำหรับการ whitelist parameter เพราะมันตรวจทั้ง <b>key</b> และ <b>โครงสร้าง (shape)</b> ไปพร้อมกัน (เช่น ตรวจว่า <code>role</code> เป็น hash จริงๆ ไม่ใช่ string หรือ array):</p>
+<div class="code" data-label="ruby · สไตล์ Rails 8 (params.expect)"><pre>def role_params
+  params.expect(role: [:name, :description, :status, permissions: []])
+end</pre></div>
+<p>ถ้า <code>role</code> หายไป ว่างเปล่า หรือไม่ใช่ hash <code>params.expect</code> จะโยน <code>ActionController::ParameterMissing</code> (ซึ่ง API จะแปลงเป็น <code>400 Bad Request</code>)</p>
+<p>นอกจากนี้คุณจะยังเห็นคู่ <code>require</code> + <code>permit</code> แบบเดิมอยู่ทั่วไปใน codebase Rails ที่มีอยู่ก่อนแล้ว:</p>
+<div class="code" data-label="ruby · สไตล์ดั้งเดิม (require + permit)"><pre>def role_params
+  params.require(:role).permit(:name, :description, :status, permissions: [])
+end</pre></div>
+<div class="note"><b>อัปเดตของ Rails 8:</b> <code>require</code> + <code>permit</code> ยังใช้งานได้ตามปกติ ไม่จำเป็นต้องรื้อแก้ controller เก่าทั้งหมด แต่สำหรับโค้ดใหม่แนะนำให้ใช้ <code>params.expect</code> เพราะจับ payload ที่โครงสร้างผิดรูป (เช่น ส่ง <code>"role": "oops"</code> แทน JSON object) เป็น 400 ได้สะอาดกว่าแทนที่จะพังเป็น 500</div>
+<p>สำหรับ query parameter ที่เป็นทางเลือก (มีหรือไม่มีก็ได้ เช่น การเรียงลำดับหรือกรองข้อมูล) ให้ใช้ <code>params.permit(:sort_field, :sort_order)</code> โดยไม่ต้องมี <code>require</code></p>
+
+<h2 class="h-how">Array, nested hash และ key ที่ไม่ได้อนุญาต</h2>
+<p>field แบบค่าเดี่ยว (string, ตัวเลข, boolean) ให้ใส่เป็น symbol ธรรมดา ส่วนข้อมูลที่มีโครงสร้างต้องระบุรูปทรงให้ชัดเจน:</p>
+<div class="code" data-label="ruby · array และ nested hash"><pre><span class="c"># Array of strings: {"role": {"permissions": ["read", "write"]}}</span>
+params.expect(role: [:name, permissions: []])
+
+<span class="c"># Nested hash: {"user": {"name": "Ada", "address": {"city": "Bangkok"}}}</span>
+params.expect(user: [:name, address: [:street, :city]])
+
+<span class="c"># Array of hashes: {"order": {"items": [{"sku": "A1", "qty": 2}]}}</span>
+params.expect(order: [items: [[:sku, :qty]]])</pre></div>
+<p>แล้วจะเกิดอะไรขึ้นถ้า client ส่ง key เกินมาจากที่คุณอนุญาต เช่น <code>"admin": true</code>? โดยค่าเริ่มต้น Rails จะตัดทิ้งแบบเงียบๆ และบันทึก log <code>Unpermitted parameter: :admin</code> ในโหมด development แต่ถ้าอยากให้พิมพ์ชื่อ field ผิดแล้วพังฟ้องชัดๆ ตอน development และ test ให้ตั้งค่านี้:</p>
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>config.action_controller.action_on_unpermitted_parameters = :raise</pre></div>
+
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"path","label":"Path param"},{"id":"query","label":"Query param"},{"id":"body","label":"JSON body"}],
+"items":[
+ {"t":"เลข 42 ใน GET /users/42","a":"path","why":"จับคู่จาก :id ใน route path"},
+ {"t":"page=2 ใน GET /users?page=2","a":"query","why":"ทุกอย่างหลัง ? คือ query string param (เป็น String เสมอ)"},
+ {"t":"{\"role\":{\"name\":\"Editor\"}} ที่ส่งมากับ POST","a":"body","why":"แปลงมาจาก JSON request body เมื่อส่ง Content-Type เป็น application/json"},
+ {"t":"sort_order=desc ใน GET /roles?sort_order=desc","a":"query","why":"flag สำหรับกรองหรือเรียงลำดับใน query string"}
+]}</script></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>จะเกิดอะไรขึ้นถ้าคุณเรียก <code>User.create(params[:user])</code> โดยไม่ permit attribute ก่อน?</p><div class="opts"><button type="button">Rails จะบันทึกทุกคอลัมน์ให้อัตโนมัติ</button><button type="button">Rails จะโยน <code>ActiveModel::ForbiddenAttributesError</code></button><button type="button">Rails จะตอบกลับ <code>204 No Content</code></button><button type="button">Rails จะสร้าง user ว่างๆ แบบเงียบๆ</button></div><p class="explain">Strong parameters บล็อก hash ที่ยังไม่ได้ permit โดยค่าเริ่มต้น เพื่อป้องกันการโจมตีแบบ mass assignment</p></div>
+<div class="quiz" data-a="2"><p>จะ permit array ของ string ที่ชื่อ <code>tags</code> ซึ่งอยู่ข้างใน <code>post</code> ได้อย่างไร?</p><div class="opts"><button type="button"><code>params.expect(post: [:title, :tags])</code></button><button type="button"><code>params.expect(post: [:title, tags: {}])</code></button><button type="button"><code>params.expect(post: [:title, tags: []])</code></button><button type="button"><code>params.permit(:tags)</code></button></div><p class="explain">symbol ธรรมดาอนุญาตเฉพาะค่าเดี่ยว (scalar) ถ้าเป็น array ของค่าเดี่ยวต้องประกาศเป็น <code>tags: []</code></p></div>
+<div class="quiz" data-a="0"><p>ทำไม Rails 8 ถึงแนะนำ <code>params.expect</code> แทน <code>params.require(...).permit(...)</code>?</p><div class="opts"><button type="button">เพราะช่วยตรวจโครงสร้างที่คาดหวัง (hash เทียบกับ array/scalar) และโยน <code>ParameterMissing</code> อย่างสะอาดเมื่อโครงสร้างผิด</button><button type="button">เพราะมันข้าม strong parameters สำหรับ JSON API</button><button type="button">เพราะมันแปลง string ทุกตัวเป็น integer ให้อัตโนมัติ</button></div><p class="explain"><code>params.expect</code> บังคับทั้งการมีอยู่ของ key และชนิด/โครงสร้างข้อมูล ช่วยเลี่ยง 500 error เมื่อ client ส่ง string มาในตำแหน่งที่คาดหวัง nested hash</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r039-params"> ทำเครื่องหมายว่าอ่านบท r039 แล้ว</label><div class="pager"><a href="r038-http-verbs.html">◀ r038 POST, PUT, PATCH และ DELETE</a><a href="r040-render-json.html">r040 การ Render JSON และ Status Code ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

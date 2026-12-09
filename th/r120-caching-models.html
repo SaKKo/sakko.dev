@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การ Cache Model และ Query · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ActiveRecord model ทุกตัวรู้จักวิธีสร้าง cache key ของตัวเองอยู่แล้ว — รวมถึงใส่ timestamp updated_at มาให้ด้วย เมื่อ record มีการเปลี่ยนแปลง key…">
+<meta name="keywords" content="cache_key_with_version, touch, invalidate, model, cache, updated_at, stale, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r120-caching-models.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r120-caching-models.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r120-caching-models.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r120-caching-models.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การ Cache Model และ Query · Rails Guide | SaKKo">
+<meta property="og:description" content="ActiveRecord model ทุกตัวรู้จักวิธีสร้าง cache key ของตัวเองอยู่แล้ว — รวมถึงใส่ timestamp updated_at มาให้ด้วย เมื่อ record มีการเปลี่ยนแปลง key…">
+<meta property="og:url" content="https://www.sakko.dev/th/r120-caching-models.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การ Cache Model และ Query · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การ Cache Model และ Query · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ActiveRecord model ทุกตัวรู้จักวิธีสร้าง cache key ของตัวเองอยู่แล้ว — รวมถึงใส่ timestamp updated_at มาให้ด้วย เมื่อ record มีการเปลี่ยนแปลง key…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การ Cache Model และ Query","name":"การ Cache Model และ Query · Rails Guide | SaKKo","description":"ActiveRecord model ทุกตัวรู้จักวิธีสร้าง cache key ของตัวเองอยู่แล้ว — รวมถึงใส่ timestamp updated_at มาให้ด้วย เมื่อ record มีการเปลี่ยนแปลง key…","url":"https://www.sakko.dev/th/r120-caching-models.html","mainEntityOfPage":"https://www.sakko.dev/th/r120-caching-models.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การ Cache Model และ Query","item":"https://www.sakko.dev/th/r120-caching-models.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r120-caching-models">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r120-caching-models/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r120-caching-models.html" data-setlang="en">EN</a><a href="r120-caching-models.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 15 · Caching:</span>
+<a href="r117-redis-install.html" title="การติดตั้ง Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="การตั้งค่า Rails Cache Store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="การทำ Cache แบบง่ายด้วย Key">r119·cache-keys</a>
+<a href="r120-caching-models.html" aria-current="page" title="การ Cache Model และ Query">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP Caching: ETag และ Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r120-caching-models</b></p>
+<h1>การ Cache Model และ Query</h1>
+<p class="lede">ActiveRecord model ทุกตัวรู้จักวิธีสร้าง cache key ของตัวเองอยู่แล้ว — รวมถึงใส่ timestamp <code>updated_at</code> มาให้ด้วย เมื่อ record มีการเปลี่ยนแปลง key ก็จะเปลี่ยนตามอัตโนมัติ ทำให้คุณแทบไม่ต้องมาไล่ลบ cache เองด้วยมือ</p>
+<div class="tldr">ใช้ <code>cache_key_with_version</code> เพื่อ cache JSON ของ model, เพิ่ม <code>touch: true</code> บน <code>belongs_to</code> เพื่อให้การแก้ไข child ไปล้าง cache ของ parent, ห้าม cache <code>ActiveRecord::Relation</code> แบบ lazy ตรงๆ และใช้ <code>counter_cache: true</code> เพื่อลดการยิง <code>COUNT(*)</code> query</div>
+
+<h2 class="h-how">cache_key vs cache_key_with_version</h2>
+<p>Rails แถม helper method สองตัวมาให้ ActiveRecord instance ทุกตัว ลองสร้าง model <code>Blog</code> (<code>bin/rails g scaffold Blog title:text content:text</code>) แล้วดูค่าของมันใน console กันครับ:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
+  {"c": "b = Blog.create!(title: \"hello, world\", content: \"some long content\")", "o": "=> #<Blog id: 1, title: \"hello, world\", ...>"},
+  {"c": "b.cache_key", "o": "=> \"blogs/1\"", "n": "ชื่อ model + primary key ค่านี้จะ <b>ไม่</b> เปลี่ยนเมื่อแถวข้อมูลถูกอัปเดต"},
+  {"c": "b.cache_key_with_version", "o": "=> \"blogs/1-20261209032423123456\"", "n": "ต่อท้ายด้วย <code>updated_at</code> เมื่ออัปเดต blog จะได้ key ใหม่ทันทีโดยอัตโนมัติ"}
+]</script></div>
+
+<p>ทีนี้สมมติว่า <code>Blog#slow_as_json</code> ใช้เวลาสร้าง 5 วินาที (เช่น ต้องรวมสถิติหรือจัดรูปแบบเนื้อหาหนักๆ) ให้ครอบมันด้วย <code>Rails.cache.fetch</code> โดยใช้ <code>cache_key_with_version</code>:</p>
+
+<div class="code" data-label="ruby · app/models/blog.rb"><pre>class Blog &lt; ApplicationRecord
+  def slow_as_json
+    Rails.cache.fetch("#{cache_key_with_version}/slow_as_json", expires_in: 5.minutes) do
+      json_to_cache = as_json
+      sleep 5 <span class="c"># simulates expensive work</span>
+      json_to_cache <span class="c"># implicit return — never write `return` here!</span>
+    end
+  end
+end</pre></div>
+
+<p>การเรียก <code>b.slow_as_json</code> ครั้งแรกจะใช้เวลา 5 วินาที แต่ครั้งที่สองจะตอบกลับในเวลาไม่ถึง 1 มิลลิวินาที และถ้ามีใครแก้ไขชื่อ blog ค่า <code>updated_at</code> จะเปลี่ยน <code>cache_key_with_version</code> ก็จะเปลี่ยนตาม และการเรียกครั้งถัดไปจะคำนวณ JSON ใหม่ให้อัตโนมัติโดยไม่ต้องสั่ง <code>Rails.cache.delete</code> เอง การใส่ <code>expires_in: 5.minutes</code> ยังช่วยจำกัดเวลาไม่ให้ข้อมูลเก่าค้างอยู่ใน cache นานเกินไปด้วย</p>
+
+<h2 class="h-how">การล้าง cache ของ parent ด้วย touch: true</h2>
+<p>แล้วถ้า <code>Blog#slow_as_json</code> รวมคอมเมนต์ (comments) เข้าไปด้วยล่ะ? การอัปเดต <code>Comment</code> จะเปลี่ยนแค่ <code>comments.updated_at</code> <b>ไม่ได้</b> เปลี่ยน <code>blogs.updated_at</code> — ทำให้ JSON ที่ cache ไว้ของ blog ยังคงเป็นข้อมูลเก่า!</p>
+<p>แก้ปัญหานี้ได้ด้วยการใช้ <code>touch: true</code> บน <code>belongs_to</code> ของ child model:</p>
+
+<div class="code" data-label="ruby · app/models/comment.rb"><pre>class Comment &lt; ApplicationRecord
+  belongs_to :blog, touch: true
+end</pre></div>
+
+<p>ตอนนี้ทุกครั้งที่มีการสร้าง แก้ไข หรือลบคอมเมนต์ Rails จะอัปเดต <code>blog.updated_at</code> ให้อัตโนมัติ ซึ่งจะไปเปลี่ยน <code>blog.cache_key_with_version</code> และล้าง cache ของ blog ให้ทันที</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>กลยุทธ์การล้าง cache</th><th>วิธีการทำงาน</th><th>ใช้เมื่อไหร่</th></tr></thead>
+  <tbody>
+    <tr><td><b>แบบอิง key (แนะนำ)</b></td><td>ใส่ <code>cache_key_with_version</code> ลงใน key</td><td>ActiveRecord model ทั่วไป หรือความสัมพันธ์ parent+child ที่ใช้ <code>touch: true</code></td></tr>
+    <tr><td><b>แบบอิงเวลา (TTL)</b></td><td><code>expires_in: 5.minutes</code></td><td>API ภายนอก, dashboard หรือรายงานที่ยอมให้ข้อมูลช้ากว่าจริงได้เล็กน้อย</td></tr>
+    <tr><td><b>ลบเองโดยตรง</b></td><td><code>Rails.cache.delete(key)</code></td><td>key แบบกำหนดเองที่ไม่ได้ผูกกับ <code>updated_at</code> ของ model ตัวเดียว</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-danger">การ cache query ที่ทำงานช้า: ระวัง Relation</h2>
+<p>บั๊กที่มือใหม่เจอบ่อยมากคือการเอา <code>ActiveRecord::Relation</code> ไป cache โดยไม่รู้ว่ามันทำงานแบบ <b>lazy</b> (มันเก็บแค่ตัว SQL query ยังไม่ได้ดึงแถวข้อมูลจริงออกมา):</p>
+
+<div class="code" data-label="ruby · bad vs good"><pre><span class="bad"># BAD: caches a lazy Relation; the SQL may still run or fail to marshal cleanly</span>
+Rails.cache.fetch("blogs/featured", expires_in: 10.minutes) do
+  Blog.where(featured: true).order(created_at: :desc).limit(10)
+end
+
+<span class="ok"># GOOD: materialize into plain hashes/JSON (or .to_a / .pluck) inside the block</span>
+Rails.cache.fetch("blogs/featured/v1", expires_in: 10.minutes) do
+  Blog.where(featured: true).order(created_at: :desc).limit(10).map(&amp;:as_public_json)
+end</pre></div>
+
+<div class="rs">ควร cache ข้อมูลธรรมดา (hash, array, string, ตัวเลข) — ไม่ใช่ ActiveRecord object ที่มีชีวิตอยู่ เพราะ hash ที่พร้อมแปลงเป็น JSON มีขนาดเล็กกว่า serialize เร็วกว่า และไม่พังถ้าคุณเปลี่ยนชื่อคอลัมน์ใน model ทีหลัง</div>
+
+<h2 class="h-fix">Counter cache: ข้าม COUNT(*) ไปเลย</h2>
+<p>ถ้า API ของคุณแสดงรายการ blog 50 รายการพร้อม <code>comments_count</code> ในแต่ละอัน การเรียก <code>blog.comments.count</code> จะยิง <code>SELECT COUNT(*)</code> แยกกันถึง 50 ครั้ง (เกิด N+1 query) ตัว <b>counter cache</b> จะเก็บตัวเลขจำนวนไว้บนแถวของ parent โดยตรง:</p>
+
+<div class="code" data-label="ruby · migration + model"><pre><span class="c"># 1. Migration: add an integer column with default 0, not null</span>
+add_column :blogs, :comments_count, :integer, default: 0, null: false
+
+<span class="c"># 2. Child model: tell Rails to keep the column in sync</span>
+class Comment &lt; ApplicationRecord
+  belongs_to :blog, counter_cache: true, touch: true
+end</pre></div>
+
+<p>ตอนนี้ <code>blog.comments.size</code> จะอ่านค่าจาก <code>blog.comments_count</code> โดยตรงโดยไม่ยิง SQL query เพิ่มเลย สำหรับข้อมูลเก่าที่มีอยู่แล้ว ให้รัน backfill รอบเดียวด้วย <code>Blog.find_each { |b| Blog.reset_counters(b.id, :comments) }</code></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ทำไม <code>cache_key_with_version</code> ถึงมักดีกว่า <code>cache_key</code> เวลา cache JSON ของ model?</p><div class="opts"><button type="button">เพราะมันสั้นกว่าและใช้หน่วยความจำน้อยกว่า</button><button type="button">เพราะมันใส่ <code>updated_at</code> มาด้วย เมื่ออัปเดต record จึงล้าง cache ให้อัตโนมัติ</button><button type="button">เพราะมันเข้ารหัส JSON ที่เก็บใน cache</button></div><p class="explain"><code>cache_key</code> เป็นแค่ <code>"blogs/1"</code> ซึ่งไม่เคยเปลี่ยนเวลาอัปเดต ส่วน <code>cache_key_with_version</code> จะต่อท้ายด้วย <code>updated_at</code> ทำให้การแก้ไขสร้าง key ใหม่โดยอัตโนมัติ</p></div>
+
+<div class="quiz" data-a="2"><p><code>Blog</code> cache JSON ของตัวเองโดยรวม <code>comments</code> ไว้ด้วย มีผู้ใช้โพสต์คอมเมนต์ใหม่ แต่ JSON ใน cache ของ blog ยังแสดงรายการเก่าอยู่ สิ่งที่ขาดไปคืออะไร?</p><div class="opts"><button type="button"><code>expires_in: 1.year</code></button><button type="button"><code>Rails.cache.clear</code></button><button type="button"><code>touch: true</code> บน <code>belongs_to :blog</code> ของ <code>Comment</code></button></div><p class="explain"><code>touch: true</code> จะอัปเดต <code>blog.updated_at</code> ทุกครั้งที่มีการสร้าง แก้ไข หรือลบคอมเมนต์ ทำให้ <code>blog.cache_key_with_version</code> เปลี่ยนตามไปด้วย</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมควรเรียก <code>.map(&amp;:as_public_json)</code> หรือ <code>.to_a</code> ภายใน block ของ <code>Rails.cache.fetch</code> แทนที่จะคืนค่า <code>Blog.where(...)</code> ออกมาตรงๆ?</p><div class="opts"><button type="button"><code>Blog.where(...)</code> คืนค่าเป็น <code>ActiveRecord::Relation</code> แบบ lazy ไม่ใช่ข้อมูลที่ดึงออกมาแล้ว</button><button type="button"><code>Rails.cache.fetch</code> รับเฉพาะ string เท่านั้น</button><button type="button">ไม่สามารถใช้ <code>where</code> ภายใน block ได้</button></div><p class="explain">ควรแปลงผลลัพธ์ของ query ให้เป็น hash/array ธรรมดา (หรือ <code>.to_a</code>) ภายใน block เสมอ เพื่อที่จะได้ cache ผลลัพธ์จริง ไม่ใช่ query object ที่ยังไม่ถูกรัน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r120-caching-models"> ทำเครื่องหมายว่าอ่านบท r120 แล้ว</label><div class="pager"><a href="r119-simple-cache-key.html">◀ r119 การทำ Cache แบบง่ายด้วย Key</a><a href="r121-http-caching.html">r121 HTTP Caching: ETag และ Last-Modified ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

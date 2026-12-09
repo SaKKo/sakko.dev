@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เปลี่ยนโครงสร้างตารางภายหลัง · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ความต้องการมักเปลี่ยนหลังจากตารางใช้งานจริงไปแล้ว ใน Rails คุณจะไม่แก้ไฟล์ migration เก่าที่แชร์ไปแล้วเด็ดขาด — แต่จะสร้าง migration ใหม่เพื่อเพิ่ม ลบ…">
+<meta name="keywords" content="add_column, remove_column, rename_column, change_column, migration, change, null, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r044-changing-schema.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r044-changing-schema.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r044-changing-schema.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r044-changing-schema.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เปลี่ยนโครงสร้างตารางภายหลัง · Rails Guide | SaKKo">
+<meta property="og:description" content="ความต้องการมักเปลี่ยนหลังจากตารางใช้งานจริงไปแล้ว ใน Rails คุณจะไม่แก้ไฟล์ migration เก่าที่แชร์ไปแล้วเด็ดขาด — แต่จะสร้าง migration ใหม่เพื่อเพิ่ม ลบ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r044-changing-schema.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เปลี่ยนโครงสร้างตารางภายหลัง · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เปลี่ยนโครงสร้างตารางภายหลัง · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ความต้องการมักเปลี่ยนหลังจากตารางใช้งานจริงไปแล้ว ใน Rails คุณจะไม่แก้ไฟล์ migration เก่าที่แชร์ไปแล้วเด็ดขาด — แต่จะสร้าง migration ใหม่เพื่อเพิ่ม ลบ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เปลี่ยนโครงสร้างตารางภายหลัง","name":"เปลี่ยนโครงสร้างตารางภายหลัง · Rails Guide | SaKKo","description":"ความต้องการมักเปลี่ยนหลังจากตารางใช้งานจริงไปแล้ว ใน Rails คุณจะไม่แก้ไฟล์ migration เก่าที่แชร์ไปแล้วเด็ดขาด — แต่จะสร้าง migration ใหม่เพื่อเพิ่ม ลบ…","url":"https://www.sakko.dev/th/r044-changing-schema.html","mainEntityOfPage":"https://www.sakko.dev/th/r044-changing-schema.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เปลี่ยนโครงสร้างตารางภายหลัง","item":"https://www.sakko.dev/th/r044-changing-schema.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r044-changing-schema">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r044-changing-schema/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r044-changing-schema.html" data-setlang="en">EN</a><a href="r044-changing-schema.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 5 · ฐานข้อมูลและ Migration:</span>
+<a href="r041-activerecord.html" title="ActiveRecord คืออะไร">r041·activerecord</a>
+<a href="r042-table-design.html" title="ออกแบบตารางและ model">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" aria-current="page" title="เปลี่ยนโครงสร้างตารางภายหลัง">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="เจาะลึก create_table">r046·create-table</a>
+<a href="r047-indexes.html" title="Index และ unique constraint">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ">r049·migration-rules</a>
+<a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console">r050·console-data</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r044-changing-schema</b></p>
+<h1>เปลี่ยนโครงสร้างตารางภายหลัง</h1>
+<p class="lede">ความต้องการมักเปลี่ยนหลังจากตารางใช้งานจริงไปแล้ว ใน Rails คุณจะไม่แก้ไฟล์ migration เก่าที่แชร์ไปแล้วเด็ดขาด — แต่จะสร้าง migration ใหม่เพื่อเพิ่ม ลบ เปลี่ยนชื่อ หรือแก้ไขคอลัมน์</p>
+<div class="tldr">เมื่อ migration ถูก merge แล้ว ห้ามแก้ไฟล์เดิม ให้สร้าง migration ใหม่ด้วย <code>bin/rails g migration</code> ใช้คำสั่งที่ย้อนกลับได้ใน <code>change</code> (หรือเขียน <code>up</code> กับ <code>down</code>) แล้วรัน <code>bin/rails db:migrate</code></div>
+
+<h2 class="h-how">เพิ่มและลบคอลัมน์ด้วยลูกเล่นการตั้งชื่อ</h2>
+<p>สมมติตาราง <code>users</code> จาก <a href="r043-code-first-migration.html">Code-first migration</a> ถูก migrate ไปแล้ว และตอนนี้เราอยากเพิ่มคอลัมน์ <code>date_of_birth</code> พร้อมลบ <code>title</code> ออก</p>
+<p><code>bin/rails generate migration</code> มีทางลัดจากการตั้งชื่อ: ถ้าชื่อขึ้นต้นด้วย <code>Add...To&lt;Table&gt;</code> หรือ <code>Remove...From&lt;Table&gt;</code> แล้วระบุชื่อคอลัมน์กับชนิดข้อมูล Rails จะเติมเนื้อหาใน <code>def change</code> ให้เอง:</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails g migration AddDateOfBirthToUsers date_of_birth:date", "o": "      invoke  active_record\n      create    db/migrate/20261102100000_add_date_of_birth_to_users.rb", "n": "<code>Add...ToUsers</code> บอก Rails ให้สร้างบรรทัด <code>add_column :users, :date_of_birth, :date</code> ให้อัตโนมัติ"},
+ {"c": "bin/rails g migration RemoveTitleFromUsers title:text", "o": "      invoke  active_record\n      create    db/migrate/20261102100100_remove_title_from_users.rb", "n": "<code>Remove...FromUsers</code> สร้าง <code>remove_column :users, :title, :text</code>"},
+ {"c": "bin/rails db:migrate", "o": "== 20261102100000 AddDateOfBirthToUsers: migrating ============================\n-- add_column(:users, :date_of_birth, :date)\n   -> 0.0020s\n== 20261102100000 AddDateOfBirthToUsers: migrated (0.0020s) ===================\n\n== 20261102100100 RemoveTitleFromUsers: migrating =============================\n-- remove_column(:users, :title, :text)\n   -> 0.0120s\n== 20261102100100 RemoveTitleFromUsers: migrated (0.0120s) ====================", "n": "Rails รันเฉพาะสองไฟล์ใหม่ — <code>CreateUsers</code> อยู่ใน <code>schema_migrations</code> แล้วจึงถูกข้าม"}
+]</script></div>
+
+<p>นี่คือสองไฟล์ที่ Rails สร้างให้:</p>
+<div class="code" data-label="ruby · db/migrate/20261102100000_add_date_of_birth_to_users.rb"><pre>class AddDateOfBirthToUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_column :users, :date_of_birth, :date
+  end
+end</pre></div>
+
+<div class="code" data-label="ruby · db/migrate/20261102100100_remove_title_from_users.rb"><pre>class RemoveTitleFromUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    remove_column :users, :title, :text
+  end
+end</pre></div>
+
+<div class="note">ถ้าชื่อ migration ของคุณไม่ได้ตรงกับรูปแบบ <code>Add...To...</code> หรือ <code>Remove...From...</code> (เช่น เปลี่ยนชื่อคอลัมน์หรือเพิ่ม index) ตัว Rails จะสร้าง <code>def change</code> เปล่าๆ ให้คุณเติมเอง แค่ตั้งชื่อให้อ่านเข้าใจชัดเจนก็พอ</div>
+
+<h2 class="h-how">การแก้ตารางและ migration ที่ย้อนกลับได้</h2>
+<p>คุณส่ง option เพิ่มเติมอย่าง <code>default:</code> หรือ <code>null: false</code> ให้ <code>add_column</code> ได้โดยตรง:</p>
+<div class="code" data-label="ruby · db/migrate/20261102100500_add_webhook_url_to_client_applications.rb"><pre>class AddWebhookUrlToClientApplications &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_column :client_applications, :webhook_url, :text, default: ""
+  end
+end</pre></div>
+
+<p>Rails สามารถย้อนกลับคำสั่งส่วนใหญ่ใน <code>change</code> ได้เอง: <code>create_table</code>, <code>add_column</code>, <code>add_index</code>, <code>add_reference</code>, <code>rename_column</code>, <code>add_foreign_key</code> แต่บางคำสั่งต้องให้ข้อมูลเพิ่มเพื่อให้ <code>bin/rails db:rollback</code> รู้ว่าต้องทำอะไร:</p>
+
+<div class="code" data-label="ruby"><pre><span class="c"># remove_column: give the type so rollback can re-create it</span>
+remove_column :users, :legacy_code, :text
+
+<span class="c"># change_column_default: give from/to</span>
+change_column_default :roles, :status, from: nil, to: "active"
+
+<span class="c"># change_column_null: third arg is nullability, fourth is backfill value for existing NULLs</span>
+change_column_null :users, :first_name, false, ""
+
+<span class="c"># anything else (like change_column): write up and down</span>
+def up
+  change_column :users, :email, :citext
+end
+
+def down
+  change_column :users, :email, :text
+end</pre></div>
+
+<div class="warn">ห้ามแก้ migration ที่ถูก merge หรือรันบนเครื่องอื่นไปแล้วเด็ดขาด ฐานข้อมูลอื่นบันทึก version ของมันไว้ใน <code>schema_migrations</code> แล้ว จึงไม่มีทางรันสิ่งที่คุณแก้ซ้ำ ให้เพิ่ม migration ใหม่เสมอ (ดู <a href="r049-migration-rules.html">กฎการเขียน migration ที่เราใช้</a>)</div>
+
+<h2 class="h-ref">method เปลี่ยน schema ที่ใช้บ่อย</h2>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>ย้อนกลับได้ใน <code>change</code> ไหม?</th><th>ตัวอย่าง</th></tr></thead><tbody>
+<tr><td><code>add_column</code></td><td>ได้</td><td><code>add_column :users, :bio, :text</code></td></tr>
+<tr><td><code>remove_column</code></td><td>ได้เฉพาะเมื่อระบุชนิดข้อมูล</td><td><code>remove_column :users, :bio, :text</code></td></tr>
+<tr><td><code>rename_column</code></td><td>ได้</td><td><code>rename_column :users, :dob, :date_of_birth</code></td></tr>
+<tr><td><code>change_column_default</code></td><td>ได้เฉพาะเมื่อระบุ <code>from:</code> และ <code>to:</code></td><td><code>change_column_default :roles, :status, from: nil, to: "active"</code></td></tr>
+<tr><td><code>change_column_null</code></td><td>ได้</td><td><code>change_column_null :users, :email, false</code></td></tr>
+<tr><td><code>change_column</code></td><td>ไม่ได้ — ใช้ <code>up</code> / <code>down</code></td><td><code>change_column :users, :email, :citext</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>ชื่อคอลัมน์ใน migration ของเดือนที่แล้วพิมพ์ผิด และ migration นั้นขึ้น production ไปแล้ว คุณควรทำอย่างไร?</p><div class="opts"><button type="button">แก้คำผิดในไฟล์ migration เก่า</button><button type="button">เขียน migration ใหม่ด้วย <code>rename_column</code></button><button type="button">แก้ <code>db/schema.rb</code></button><button type="button">รัน <code>bin/rails db:reset</code></button></div><p class="explain">production จะไม่รันไฟล์เก่าซ้ำ และ <code>schema.rb</code> เป็นไฟล์ที่ถูกสร้างอัตโนมัติ การเขียน migration ใหม่เป็นวิธีเดียวที่ส่งการเปลี่ยนแปลงไปยังทุกฐานข้อมูล</p></div>
+<div class="quiz" data-a="1"><p>ทำไม <code>remove_column :users, :legacy_code</code> ถึงพังตอน rollback?</p><div class="opts"><button type="button">ห้าม rollback ตาราง <code>users</code></button><button type="button">Rails ไม่รู้ว่าต้องสร้างคอลัมน์กลับคืนมาด้วยชนิดข้อมูลอะไร</button><button type="button">คอลัมน์ไม่สามารถลบได้</button><button type="button">ต้องใส่ <code>disable_ddl_transaction!</code></button></div><p class="explain">ระบุชนิดข้อมูลเข้าไป (<code>remove_column :users, :legacy_code, :text</code>) แล้วมันจะย้อนกลับได้</p></div>
+<div class="quiz" data-a="0"><p><code>bin/rails g migration AddBioToUsers bio:text</code> จะสร้างอะไรให้?</p><div class="opts"><button type="button">ไฟล์ migration ที่มี <code>add_column :users, :bio, :text</code></button><button type="button">model <code>Bio</code> และตาราง <code>bios</code> ใหม่</button><button type="button">ไฟล์ migration เปล่าที่ต้องเติมเองเสมอ</button><button type="button">การแก้ไขโดยตรงใน <code>db/schema.rb</code></button></div><p class="explain">รูปแบบชื่อ <code>Add...To&lt;Table&gt;</code> บอก generator ให้เขียน <code>add_column</code> ให้อัตโนมัติ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r044-changing-schema"> ทำเครื่องหมายว่าอ่านบท r044 แล้ว</label><div class="pager"><a href="r043-code-first-migration.html">◀ r043 Code-first migration</a><a href="r045-migrate-rollback.html">r045 Migrate, rollback และ reset ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

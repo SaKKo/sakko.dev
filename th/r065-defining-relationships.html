@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>belongs_to และ has_many · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อตารางเชื่อมกันด้วย foreign key แล้ว แค่โค้ด Ruby สองบรรทัด — belongs_to และ has_many — ก็ให้ method สำหรับดึง สร้าง และจัดการ record…">
+<meta name="keywords" content="belongs_to, has_many, foreign, key, references, association, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r065-defining-relationships.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r065-defining-relationships.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r065-defining-relationships.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r065-defining-relationships.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="belongs_to และ has_many · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อตารางเชื่อมกันด้วย foreign key แล้ว แค่โค้ด Ruby สองบรรทัด — belongs_to และ has_many — ก็ให้ method สำหรับดึง สร้าง และจัดการ record…">
+<meta property="og:url" content="https://www.sakko.dev/th/r065-defining-relationships.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="belongs_to และ has_many · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="belongs_to และ has_many · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อตารางเชื่อมกันด้วย foreign key แล้ว แค่โค้ด Ruby สองบรรทัด — belongs_to และ has_many — ก็ให้ method สำหรับดึง สร้าง และจัดการ record…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"belongs_to และ has_many","name":"belongs_to และ has_many · Rails Guide | SaKKo","description":"เมื่อตารางเชื่อมกันด้วย foreign key แล้ว แค่โค้ด Ruby สองบรรทัด — belongs_to และ has_many — ก็ให้ method สำหรับดึง สร้าง และจัดการ record…","url":"https://www.sakko.dev/th/r065-defining-relationships.html","mainEntityOfPage":"https://www.sakko.dev/th/r065-defining-relationships.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"belongs_to และ has_many","item":"https://www.sakko.dev/th/r065-defining-relationships.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r065-defining-relationships">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r065-defining-relationships/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r065-defining-relationships.html" data-setlang="en">EN</a><a href="r065-defining-relationships.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 7 · ความสัมพันธ์ของ Model:</span>
+<a href="r064-relationship-project.html" title="โปรเจกต์ 3: หนังสือและผู้เขียน">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" aria-current="page" title="belongs_to และ has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="API สำหรับ record ที่เกี่ยวข้องกัน">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one และ has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Association ที่เราใช้จริงบน production">r068·associations-practice</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r065-defining-relationships</b></p>
+<h1>belongs_to และ has_many</h1>
+<p class="lede">เมื่อตารางเชื่อมกันด้วย foreign key แล้ว แค่โค้ด Ruby สองบรรทัด — <code>belongs_to</code> และ <code>has_many</code> — ก็ให้ method สำหรับดึง สร้าง และจัดการ record ที่เกี่ยวข้องได้ทันที</p>
+<div class="tldr">ใช้ <code>author:references</code> ใน migration (เพิ่ม <code>author_id</code>, index และ foreign key), ใส่ <code>belongs_to :author</code> (เอกพจน์) ใน <code>Book</code> และ <code>has_many :books</code> (พหูพจน์) ใน <code>Author</code></div>
+
+<h2 class="h-how">Generate ตารางด้วย references</h2>
+<p>ใน <code>project3</code> ให้ generate <code>Author</code> ก่อน แล้วค่อยสร้าง <code>Book</code> ด้วย <code>author:references</code> ชนิดข้อมูล <code>references</code> จะบอก Rails ให้เพิ่มคอลัมน์ <code>author_id</code>, สร้าง index ให้ และเพิ่ม foreign key constraint ระดับฐานข้อมูล (ดู <a href="r046-create-table-details.html">เจาะลึก create_table</a>)</p>
+<div class="term" data-title="zsh — ~/project3" data-prompt="~/project3 %"><script type="application/json">[
+ {"c": "bin/rails g model Author name:string bio:text", "o": "      invoke  active_record\n      create    db/migrate/20261209020001_create_authors.rb\n      create    app/models/author.rb"},
+ {"c": "bin/rails g model Book title:string pages:integer author:references", "o": "      invoke  active_record\n      create    db/migrate/20261209020002_create_books.rb\n      create    app/models/book.rb", "n": "<code>author:references</code> จะเพิ่ม <code>belongs_to :author</code> ลงใน <code>app/models/book.rb</code> ให้อัตโนมัติ"},
+ {"c": "bin/rails db:migrate", "o": "== 20261209020001 CreateAuthors: migrating ====================================\n-- create_table(:authors)\n   -> 0.0041s\n== 20261209020002 CreateBooks: migrating ======================================\n-- create_table(:books)\n   -> 0.0053s"}
+]</script></div>
+
+<p>เปิดไฟล์ migration ของ <code>books</code> ที่ถูกสร้างขึ้นมาเพื่อดูว่า <code>author:references</code> เขียนอะไรไว้ให้:</p>
+<div class="code" data-label="ruby · db/migrate/20261209020002_create_books.rb"><pre>class CreateBooks &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :books do |t|
+      t.string :title
+      t.integer :pages
+      t.references :author, null: false, foreign_key: true
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<h2 class="h-how">ประกาศ belongs_to และ has_many ใน model</h2>
+<p>ตัว generator เพิ่ม <code>belongs_to :author</code> ให้ใน <code>Book</code> แล้ว แต่เราต้องเพิ่ม <code>has_many :books</code> คู่กันใน <code>Author</code> เอง</p>
+<div class="code" data-label="ruby · app/models/author.rb"><pre>class Author &lt; ApplicationRecord
+  has_many :books, dependent: :destroy
+end</pre></div>
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  belongs_to :author
+end</pre></div>
+<div class="warn"><b>เอกพจน์กับพหูพจน์ต้องเป๊ะ</b> <code>belongs_to</code> เป็น<b>เอกพจน์</b>เสมอ (<code>:author</code>) เพราะหนังสือหนึ่งเล่มมี <code>author_id</code> เดียว ส่วน <code>has_many</code> เป็น<b>พหูพจน์</b>เสมอ (<code>:books</code>) ถ้าสะกดผิดจะเกิด <code>NameError</code> หรือหา association ไม่เจอตอนรัน</div>
+
+<h2 class="h-how">ลองใช้งาน association ใน console</h2>
+<p>เปิด <code>bin/rails c</code> เพื่อดู method ที่ ActiveRecord สร้างให้ทั้งสอง model:</p>
+<div class="term" data-title="zsh — ~/project3" data-prompt="project3(dev)>"><script type="application/json">[
+ {"c": "author = Author.create!(name: \"Sandi Metz\", bio: \"Author of POODR\")", "o": "  Author Create (0.8ms)  INSERT INTO \"authors\" ...\n=> #<Author id: 1, name: \"Sandi Metz\", ...>"},
+ {"c": "book = author.books.create!(title: \"POODR\", pages: 272)", "o": "  Book Create (0.7ms)  INSERT INTO \"books\" (\"title\", \"pages\", \"author_id\", ...) VALUES ('POODR', 272, 1, ...)\n=> #<Book id: 1, title: \"POODR\", pages: 272, author_id: 1, ...>", "n": "<code>author.books.create!</code> จะกำหนด <code>author_id</code> ให้อัตโนมัติ"},
+ {"c": "author.books.count", "o": "  Book Count (0.4ms)  SELECT COUNT(*) FROM \"books\" WHERE \"books\".\"author_id\" = $1  [[\"author_id\", 1]]\n=> 1"},
+ {"c": "book.author.name", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\" WHERE \"authors\".\"id\" = $1 LIMIT $2\n=> \"Sandi Metz\""},
+ {"c": "Book.new(title: \"Orphan\").valid?", "o": "=> false", "n": "<code>belongs_to</code> จะ validate ว่าต้องมี <code>author</code> อยู่จริงเป็นค่าเริ่มต้น"}
+]</script></div>
+
+<h2 class="h-fix">dependent: และ optional: true</h2>
+<p>สอง option นี้จะได้ใช้แทบทุกครั้งที่เขียน association:</p>
+<ul>
+  <li><b><code>dependent:</code> บน <code>has_many</code></b> — กำหนดว่าจะทำอย่างไรกับแถวลูกเมื่อเราลบแถวแม่ ถ้าไม่ระบุ PostgreSQL จะโยน <code>ActiveRecord::InvalidForeignKey</code> ทันทีที่พยายามลบผู้เขียนที่ยังมีหนังสืออยู่
+    <ul>
+      <li><code>dependent: :destroy</code> — เรียก <code>destroy</code> บนลูกแต่ละตัว (รัน callback ของลูกด้วย)</li>
+      <li><code>dependent: :delete_all</code> — ลบลูกทั้งหมดด้วย SQL <code>DELETE</code> คำสั่งเดียว (เร็วกว่า แต่ข้าม callback)</li>
+      <li><code>dependent: :nullify</code> — ตั้งค่า <code>author_id = NULL</code> (ใช้ได้เฉพาะเมื่อคอลัมน์อนุญาตให้เป็น null)</li>
+      <li><code>dependent: :restrict_with_error</code> — ปฏิเสธการลบแม่ถ้ายังมีลูกอยู่ พร้อมเพิ่ม validation error</li>
+    </ul>
+  </li>
+  <li><b><code>optional: true</code> บน <code>belongs_to</code></b> — ตั้งแต่ Rails 5 เป็นต้นมา <code>belongs_to</code> ทุกตัวบังคับว่าต้องมีแม่อยู่จริง หาก foreign key นั้นไม่จำเป็นต้องมีจริงๆ (เช่น ticket ที่ยังไม่มีคนรับผิดชอบ) ให้เพิ่ม <code>belongs_to :assignee, optional: true</code> <i>และ</i> อนุญาตให้เป็น null ใน migration (<code>null: true</code>)</li>
+</ul>
+
+<div class="rs">ระบุกลยุทธ์ <code>dependent:</code> ให้ชัดเจนบน <code>has_many</code> ทุกตัวเสมอ การปล่อยว่างไว้คือบั๊กที่รอวันระเบิดทันทีที่มีคนลบ record แม่</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>คำสั่ง <code>rails g model Book title:string author:references</code> เพิ่มอะไรลงใน migration?</p>
+  <div class="opts">
+    <button type="button">แค่คอลัมน์ integer <code>author_id</code></button>
+    <button type="button">คอลัมน์ <code>author_id</code>, index บนคอลัมน์นั้น และ foreign key constraint</button>
+    <button type="button">บรรทัด <code>has_many :books</code> ใน <code>Author</code></button>
+    <button type="button">ตารางกลางแยกชื่อ <code>authors_books</code></button>
+  </div>
+  <p class="explain"><code>t.references :author, null: false, foreign_key: true</code> จะสร้างคอลัมน์, ใส่ index และเพิ่ม foreign key constraint ในฐานข้อมูลให้ครบ</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>คุณพยายามบันทึก <code>Book.create(title: "No Author")</code> โดยไม่มี <code>author</code> จะเกิดอะไรขึ้นเป็นค่าเริ่มต้นใน Rails 8?</p>
+  <div class="opts">
+    <button type="button">Validation ไม่ผ่าน พร้อมข้อความ <code>Author must exist</code></button>
+    <button type="button">บันทึกสำเร็จโดยมี <code>author_id: nil</code></button>
+    <button type="button">Rails สร้าง <code>Author</code> ว่างๆ ให้อัตโนมัติ</button>
+    <button type="button">โยน error <code>NameError</code></button>
+  </div>
+  <p class="explain"><code>belongs_to</code> บังคับให้ record ที่อ้างถึงต้องมีอยู่จริงเป็นค่าเริ่มต้น ใส่ <code>optional: true</code> เฉพาะกรณีที่ไม่มีแม่ได้จริงๆ เท่านั้น</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>option <code>dependent:</code> ตัวไหนที่ป้องกันไม่ให้ลบ <code>Author</code> หากยังมีหนังสืออยู่?</p>
+  <div class="opts">
+    <button type="button"><code>dependent: :destroy</code></button>
+    <button type="button"><code>dependent: :delete_all</code></button>
+    <button type="button"><code>dependent: :restrict_with_error</code></button>
+    <button type="button"><code>dependent: :nullify</code></button>
+  </div>
+  <p class="explain"><code>:restrict_with_error</code> จะป้องกันการลบและเพิ่ม error ให้กับ record แม่เมื่อยังมี record ลูกอยู่</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r065-defining-relationships"> ทำเครื่องหมายว่าอ่านบท r065 แล้ว</label><div class="pager"><a href="r064-relationship-project.html">◀ r064 โปรเจกต์ 3: หนังสือและผู้เขียน</a><a href="r066-relationship-apis.html">r066 API สำหรับ record ที่เกี่ยวข้องกัน ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

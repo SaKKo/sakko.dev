@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rails g scaffold · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="การเขียน index, create, show, update และ destroy ด้วยมือช่วยให้เข้าใจการทำงานของทุกชิ้นส่วน แต่เมื่อต้องสร้าง 5 action เดิมสำหรับ resource ใหม่อย่าง Book,…">
+<meta name="keywords" content="scaffold, generate, resources, api, test, controller, routes, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r059-scaffold.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r059-scaffold.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r059-scaffold.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r059-scaffold.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="rails g scaffold · Rails Guide | SaKKo">
+<meta property="og:description" content="การเขียน index, create, show, update และ destroy ด้วยมือช่วยให้เข้าใจการทำงานของทุกชิ้นส่วน แต่เมื่อต้องสร้าง 5 action เดิมสำหรับ resource ใหม่อย่าง Book,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r059-scaffold.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="rails g scaffold · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="rails g scaffold · Rails Guide | SaKKo">
+<meta name="twitter:description" content="การเขียน index, create, show, update และ destroy ด้วยมือช่วยให้เข้าใจการทำงานของทุกชิ้นส่วน แต่เมื่อต้องสร้าง 5 action เดิมสำหรับ resource ใหม่อย่าง Book,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"rails g scaffold","name":"rails g scaffold · Rails Guide | SaKKo","description":"การเขียน index, create, show, update และ destroy ด้วยมือช่วยให้เข้าใจการทำงานของทุกชิ้นส่วน แต่เมื่อต้องสร้าง 5 action เดิมสำหรับ resource ใหม่อย่าง Book,…","url":"https://www.sakko.dev/th/r059-scaffold.html","mainEntityOfPage":"https://www.sakko.dev/th/r059-scaffold.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"rails g scaffold","item":"https://www.sakko.dev/th/r059-scaffold.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r059-scaffold">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r059-scaffold/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r059-scaffold.html" data-setlang="en">EN</a><a href="r059-scaffold.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST ในหน้าเดียว">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="สร้าง Controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" aria-current="page" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection และ nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r059-scaffold</b></p>
+<h1>rails g scaffold</h1>
+<p class="lede">การเขียน <code>index</code>, <code>create</code>, <code>show</code>, <code>update</code> และ <code>destroy</code> ด้วยมือช่วยให้เข้าใจการทำงานของทุกชิ้นส่วน แต่เมื่อต้องสร้าง 5 action เดิมสำหรับ resource ใหม่อย่าง <code>Book</code>, Rails สามารถ generate ทั้งชุดได้ในคำสั่งเดียวด้วย <code>rails g scaffold</code></p>
+
+<div class="tldr"><code>bin/rails g scaffold Book name:text description:text pages:integer</code> สร้าง migration, model, API controller, route <code>resources :books</code> และไฟล์ test เริ่มต้นให้ครบในทีเดียว — โดยไม่สร้าง HTML view ในโหมด API</div>
+
+<h2 class="h-how">รันคำสั่ง rails g scaffold</h2>
+<p>รูปแบบคำสั่งเหมือนกับ <code>rails g model</code>: ใส่ชื่อ model แบบเอกพจน์ตามด้วยคู่ <code>column:type</code> รัน generator เสร็จแล้วอย่าลืม migrate ฐานข้อมูล:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "bin/rails g scaffold Book name:text description:text pages:integer",
+    "o": "      invoke  active_record\n      create    db/migrate/20260607064357_create_books.rb\n      create    app/models/book.rb\n      invoke    test_unit\n      create      test/models/book_test.rb\n      create      test/fixtures/books.yml\n      invoke  resource_route\n       route    resources :books\n      invoke  scaffold_controller\n      create    app/controllers/books_controller.rb\n      invoke    test_unit\n      create      test/controllers/books_controller_test.rb",
+    "n": "เพราะแอปนี้สร้างด้วย <code>--api</code> Rails จึงข้าม HTML view, helper และ stylesheet ไปเลย"
+  },
+  {
+    "c": "bin/rails db:migrate",
+    "o": "== 20260607064357 CreateBooks: migrating ======================================\n-- create_table(:books)\n   -> 0.0063s\n== 20260607064357 CreateBooks: migrated (0.0064s) =============================",
+    "n": "รัน <code>db:migrate</code> หลัง generate scaffold เสมอ เพื่อให้ตาราง <code>books</code> ถูกสร้างก่อนสตาร์ตเซิร์ฟเวอร์"
+  }
+]</script></div>
+
+<h2 class="h-style">สิ่งที่ scaffold สร้างให้</h2>
+<p>คลิกที่แต่ละไฟล์เพื่อดูว่าทำหน้าที่อะไร:</p>
+
+<div class="demo"><header><b>ทัวร์ไฟล์ scaffold</b><span>คลิกเลือกไฟล์</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "db/migrate/..._create_books.rb", "dir": false, "d": "Migration สำหรับสร้างตาราง <code>books</code> ที่มี <code>name</code>, <code>description</code>, <code>pages</code> และ <code>timestamps</code> — เหมือนกับ <code>rails g model</code>"},
+  {"k": "app/models/book.rb", "dir": false, "d": "Model ว่าง ๆ <code>class Book &lt; ApplicationRecord</code> พร้อมให้เพิ่ม validation และ association"},
+  {"k": "config/routes.rb", "dir": false, "d": "เพิ่มบรรทัดเดียวคือ <code>resources :books</code> ซึ่งผูก CRUD route ทั้ง 5 ตัวให้อัตโนมัติ"},
+  {"k": "app/controllers/books_controller.rb", "dir": false, "d": "API controller ครบชุดที่มี <code>index</code>, <code>show</code>, <code>create</code>, <code>update</code>, <code>destroy</code>, filter <code>set_book</code> และ <code>book_params</code>"},
+  {"k": "test/controllers/books_controller_test.rb", "dir": false, "d": "Minitest integration test พร้อมรันสำหรับทุก CRUD action (เราจะใช้ไฟล์นี้ใน <a href=\"r136-integration-tests.html\">Integration tests</a>)"}
+]</script></div></div></div>
+
+<h2 class="h-how">Route: <code>resources :books</code></h2>
+<p>เปิด <code>config/routes.rb</code> แล้วเทียบกันระหว่างบรรทัดใหม่กับ route 6 บรรทัดที่เราเขียนเองสำหรับ <code>users</code>:</p>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="ok">resources :books</span>
+
+  get    "users",     to: "users#index"
+  post   "users",     to: "users#create"
+  get    "users/:id", to: "users#show"
+  put    "users/:id", to: "users#update"
+  patch  "users/:id", to: "users#update"
+  delete "users/:id", to: "users#destroy"
+end</pre></div>
+
+<p><code>resources :books</code> แค่บรรทัดเดียวสร้าง route ทั้ง 6 ตัว (<code>index</code>, <code>create</code>, <code>show</code>, <code>update</code> ผ่าน <code>PUT</code>/<code>PATCH</code> และ <code>destroy</code>) ถ้าต้องการแค่บาง action ให้ส่ง <code>only:</code> หรือ <code>except:</code> — เช่น <code>resources :users, only: [:index, :show, :create]</code> เราจะเจาะลึกเรื่องนี้ต่อใน <a href="r061-resourceful-routing.html">Resourceful routing</a></p>
+
+<h2 class="h-how">อ่านโค้ด BooksController</h2>
+<p>นี่คือ controller ที่ Rails 8 สร้างให้ในโหมด API:</p>
+
+<div class="code" data-label="ruby · app/controllers/books_controller.rb"><pre>class BooksController &lt; ApplicationController
+  before_action :set_book, only: %i[ show update destroy ]
+
+  # GET /books
+  def index
+    @books = Book.all
+
+    render json: @books
+  end
+
+  # GET /books/1
+  def show
+    render json: @book
+  end
+
+  # POST /books
+  def create
+    @book = Book.new(book_params)
+
+    if @book.save
+      render json: @book, status: :created, location: @book
+    else
+      render json: @book.errors, status: :unprocessable_content
+    end
+  end
+
+  # PATCH/PUT /books/1
+  def update
+    if @book.update(book_params)
+      render json: @book
+    else
+      render json: @book.errors, status: :unprocessable_content
+    end
+  end
+
+  # DELETE /books/1
+  def destroy
+    @book.destroy!
+  end
+
+  private
+    def set_book
+      @book = Book.find(params.expect(:id))
+    end
+
+    def book_params
+      params.expect(book: [ :name, :description, :pages ])
+    end
+end</pre></div>
+
+<p>มี 3 แพตเทิร์นในนี้ที่ควรเข้าใจทันที:</p>
+<ul>
+  <li><b><code>before_action :set_book, only: %i[ show update destroy ]</code></b> — รัน <code>set_book</code> ให้อัตโนมัติก่อนเข้า 3 action นั้น แล้วเก็บ record ที่หาได้ไว้ใน instance variable <code>@book</code> ทำให้ <code>show</code>, <code>update</code> และ <code>destroy</code> ไม่ต้องเขียน <code>Book.find(...)</code> ซ้ำ (ดูเพิ่มใน <a href="r092-controller-filters.html">Controller callbacks</a>)</li>
+  <li><b><code>book_params</code></b> — คาดหวังว่า JSON body จะถูกห่อไว้ใต้ key ระดับบนสุดชื่อ <code>"book"</code> และอนุญาตเฉพาะ <code>name</code>, <code>description</code>, <code>pages</code> ส่วน key อื่นอย่าง <code>"author"</code> จะถูกตัดทิ้ง</li>
+  <li><b><code>if @book.save</code> / <code>if @book.update(book_params)</code></b> — คืน <code>201 Created</code> (หรือ <code>200 OK</code>) เมื่อสำเร็จ และคืน <code>422 Unprocessable Content</code> พร้อม <code>@book.errors</code> เมื่อ validation ไม่ผ่าน</li>
+</ul>
+
+<div class="note">Scaffold ของ Rails 6 ในหนังสือจะสร้าง <code>Book.find(params[:id])</code>, <code>@book.destroy</code>, <code>status: :unprocessable_entity</code> และ <code>params.require(:book).permit(:name, :description, :pages)</code> ส่วน Rails 8 อัปเดตเป็น <code>params.expect(...)</code>, <code>destroy!</code> และ <code>:unprocessable_content</code> — พฤติกรรมสำหรับ request ที่ถูกต้องเหมือนกัน</div>
+
+<p>เพราะ <code>book_params</code> บังคับให้มี key <code>"book"</code> ครอบไว้ด้านนอก request ที่ส่งไป <code>POST /books</code> และ <code>PATCH /books/:id</code> จึงมีหน้าตาแบบนี้:</p>
+
+<div class="code" data-label="json · request body"><pre>{
+  "book": {
+    "name": "soon to be programmer",
+    "description": "learn programming",
+    "pages": 256,
+    <span class="bad">"author": "sakko"</span>
+  }
+}</pre></div>
+
+<p>ต่อไปใน <a href="r060-scaffold-test.html">ทดสอบ API ที่สร้างจาก scaffold</a> เราจะลองยิง <code>curl</code> ไปที่ทุก endpoint แล้วดูผลลัพธ์กัน</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+
+<div class="quiz" data-a="2">
+  <p>ทำไม <code>rails g scaffold Book ...</code> ถึงไม่สร้างไฟล์ view แบบ <code>.html.erb</code> ในโปรเจกต์ของเรา?</p>
+  <div class="opts">
+    <button type="button">เพราะ <code>Book</code> ไม่มีคอลัมน์ชนิด string</button>
+    <button type="button">เพราะ Rails 8 ถอด ERB view ออกจากทุกแอปแล้ว</button>
+    <button type="button">เพราะแอปนี้ถูกสร้างด้วย <code>--api</code></button>
+  </div>
+  <p class="explain">ในโหมด API-only Rails จะตั้งค่า scaffold generator ให้ข้าม HTML view, helper และไฟล์ asset</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>ทำไม <code>BooksController</code> ถึงใช้ <code>before_action :set_book, only: %i[ show update destroy ]</code>?</p>
+  <div class="opts">
+    <button type="button">เพื่อโหลด <code>@book</code> แค่ที่เดียว แทนที่จะเขียน <code>Book.find</code> ซ้ำใน 3 action</button>
+    <button type="button">เพื่อทำให้ <code>index</code> และ <code>create</code> ทำงานเร็วขึ้น</button>
+    <button type="button">เพื่อข้าม strong parameters ตอน <code>update</code></button>
+  </div>
+  <p class="explain">ทั้ง <code>show</code>, <code>update</code> และ <code>destroy</code> ต่างก็ทำงานกับหนังสือ 1 เล่มที่มีอยู่แล้ว <code>set_book</code> จึงโหลด <code>@book</code> ให้ทั้งสามตัว</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>ถ้า client ส่ง <code>{"book": {"name": "Ruby", "author": "sakko"}}</code> ไปที่ <code>POST /books</code> จะเกิดอะไรขึ้นกับ <code>author</code>?</p>
+  <div class="opts">
+    <button type="button">Rails จะเพิ่มคอลัมน์ <code>author</code> ในตารางให้อัตโนมัติ</button>
+    <button type="button"><code>book_params</code> จะตัด <code>author</code> ทิ้งเพราะไม่อยู่ในรายการที่อนุญาต</button>
+    <button type="button">Request จะพังด้วย <code>500 Internal Server Error</code></button>
+  </div>
+  <p class="explain"><code>book_params</code> อนุญาตเฉพาะ <code>:name</code>, <code>:description</code> และ <code>:pages</code> ส่วน key อื่นที่ไม่ได้รับอนุญาตจะถูกกรองออก</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r059-scaffold"> ทำเครื่องหมายว่าอ่านบท r059 แล้ว</label><div class="pager"><a href="r058-users-destroy.html">◀ r058 DELETE /users/:id (destroy)</a><a href="r060-scaffold-test.html">r060 ทดสอบ API ที่สร้างจาก scaffold ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy โค้ดขึ้น server · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อติดตั้ง Ruby, PostgreSQL และ Nginx เสร็จแล้ว ก็ถึงเวลาเอาโค้ด Rails ขึ้น server ติดตั้ง gem สำหรับ production ใส่ master key และ migrate ฐานข้อมูล">
+<meta name="keywords" content="deploy, git, clone, bundle, install, db:migrate, credentials, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r150-deploying-code.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r150-deploying-code.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r150-deploying-code.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r150-deploying-code.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Deploy โค้ดขึ้น server · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อติดตั้ง Ruby, PostgreSQL และ Nginx เสร็จแล้ว ก็ถึงเวลาเอาโค้ด Rails ขึ้น server ติดตั้ง gem สำหรับ production ใส่ master key และ migrate ฐานข้อมูล">
+<meta property="og:url" content="https://www.sakko.dev/th/r150-deploying-code.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploy โค้ดขึ้น server · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploy โค้ดขึ้น server · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อติดตั้ง Ruby, PostgreSQL และ Nginx เสร็จแล้ว ก็ถึงเวลาเอาโค้ด Rails ขึ้น server ติดตั้ง gem สำหรับ production ใส่ master key และ migrate ฐานข้อมูล">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Deploy โค้ดขึ้น server","name":"Deploy โค้ดขึ้น server · Rails Guide | SaKKo","description":"เมื่อติดตั้ง Ruby, PostgreSQL และ Nginx เสร็จแล้ว ก็ถึงเวลาเอาโค้ด Rails ขึ้น server ติดตั้ง gem สำหรับ production ใส่ master key และ migrate ฐานข้อมูล","url":"https://www.sakko.dev/th/r150-deploying-code.html","mainEntityOfPage":"https://www.sakko.dev/th/r150-deploying-code.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Deploy โค้ดขึ้น server","item":"https://www.sakko.dev/th/r150-deploying-code.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r150-deploying-code">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r150-deploying-code/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r150-deploying-code.html" data-setlang="en">EN</a><a href="r150-deploying-code.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์:</span>
+<a href="r147-server-prep.html" title="เตรียม Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" aria-current="page" title="Deploy โค้ดขึ้น server">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile สำหรับ Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploy ด้วย Kamal">r154·kamal</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r150-deploying-code</b></p>
+<h1>Deploy โค้ดขึ้น server</h1>
+<p class="lede">เมื่อติดตั้ง Ruby, PostgreSQL และ Nginx เสร็จแล้ว ก็ถึงเวลาเอาโค้ด Rails ขึ้น server ติดตั้ง gem สำหรับ production ใส่ master key และ migrate ฐานข้อมูล</p>
+<div class="tldr">Clone repo ด้วย user <code>deploy</code> ตั้งค่า Bundler เป็นโหมด deployment ใส่ไฟล์ <code>config/master.key</code> (หรือ <code>RAILS_MASTER_KEY</code>) แล้วรัน <code>RAILS_ENV=production bin/rails db:prepare</code> จากนั้นรวมขั้นตอนทั้งหมดไว้ในสคริปต์ deploy สั้นๆ — หรือขยับไปใช้ Capistrano หรือ Kamal เมื่ออยากได้ระบบปล่อยเวอร์ชันอัตโนมัติ</div>
+
+<h2 class="h-how">Deploy ด้วยมือ: ทีละขั้น</h2>
+<p>การ deploy ครั้งแรกด้วยมือจะทำให้คุณเข้าใจทุกชิ้นส่วนที่เกี่ยวข้อง เมื่อเข้าใจ 5 ขั้นตอนนี้แล้ว เครื่องมือ deploy อัตโนมัติตัวไหนก็จะเข้าใจได้ทันที</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "mkdir -p ~/apps && cd ~/apps && git clone https://github.com/your-org/my-api.git", "o": "Cloning into 'my-api'...\nResolving deltas: 100% (42/42), done.", "n": "1. ดึงโค้ดแอปลงมาที่ server (ใช้ SSH deploy key สำหรับ private repo)"},
+  {"c": "cd my-api && bundle config set --local deployment 'true' && bundle config set --local without 'development test' && bundle install", "o": "Fetching gem metadata from https://rubygems.org/...\nBundle complete! 18 Gemfile dependencies, 64 gems now installed.\nBundled gems are installed into `./vendor/bundle`", "n": "2. ติดตั้ง gem เวอร์ชันตรงตาม <code>Gemfile.lock</code> ไว้ใน <code>vendor/bundle</code> โดยข้าม gem ของ dev/test"},
+  {"c": "install -m 600 /dev/null config/master.key && printf '%s' 'YOUR_32_HEX_KEY' > config/master.key", "o": "", "n": "3. ใส่ master key เพื่อให้ Rails ถอดรหัส <code>config/credentials.yml.enc</code> ได้ (ดู <a href=\"r144-credentials.html\">r144</a>) <code>chmod 600</code> ช่วยให้มีแค่ <code>deploy</code> ที่อ่านได้"},
+  {"c": "RAILS_ENV=production bin/rails db:prepare", "o": "Created database 'my_api_production'\n== 20260110090000 CreateUsers: migrating ======================================\n== 20260110090000 CreateUsers: migrated (0.0142s) =============================", "n": "4. สร้างฐานข้อมูล production (ถ้ายังไม่มี) และรัน migration ที่ค้างอยู่ทั้งหมด"}
+]</script></div>
+
+<div class="note">คู่มือเก่าๆ (รวมถึงในหนังสือ) จะรัน <code>bundle install --deployment</code> ตรงๆ แต่ Bundler รุ่นใหม่เลิกใช้ flag นี้แล้ว ให้ใช้ <code>bundle config set --local deployment 'true'</code> แทน ซึ่งจะเขียนค่าลง <code>.bundle/config</code> เพื่อให้ <code>bundle install</code> ครั้งต่อๆ ไปจำค่าไว้เอง</div>
+
+<p>การกำหนด <code>RAILS_ENV=production</code> บอก Rails สองเรื่องสำคัญ: ให้โหลด <code>config/environments/production.rb</code> (eager loading, caching, production logging) และใช้บล็อก <code>production:</code> ใน <code>config/database.yml</code></p>
+<div class="warn">ห้าม commit <code>config/master.key</code> เข้า Git เด็ดขาด ให้เขียนไฟล์ลงบน server โดยตรงพร้อม <code>chmod 600</code> หรือส่งผ่าน environment variable <code>RAILS_MASTER_KEY</code> (ดู <a href="r146-env-vars.html">r146</a>)</div>
+
+<h2 class="h-style">สคริปต์ deploy แบบมินิมอล</h2>
+<p>การมานั่งพิมพ์คำสั่งเดิมทุกครั้งที่ปล่อยโค้ดมีโอกาสพลาดง่าย เขียน shell script แค่ 15 บรรทัดก็เปลี่ยนการ redeploy ให้เหลือคำสั่งเดียวได้:</p>
+<div class="code" data-label="bash · ~/apps/my-api/bin/deploy.sh"><pre>#!/usr/bin/env bash
+set -euo pipefail
+
+cd /home/deploy/apps/my-api
+
+git fetch origin main
+git reset --hard origin/main
+
+bundle install
+RAILS_ENV=production bin/rails db:migrate
+
+<span class="c"># Tell Passenger to gracefully restart workers (covered in r151)</span>
+mkdir -p tmp
+touch tmp/restart.txt
+echo "Deployed $(git rev-parse --short HEAD)"</pre></div>
+<p>บรรทัด <code>set -euo pipefail</code> ทำให้สคริปต์หยุดทำงานทันทีถ้ามีคำสั่งไหนพัง — เพื่อไม่ให้ migration ที่พังเผลอไปรีสตาร์ต server ต่อ</p>
+
+<h2 class="h-ref">เมื่อไหร่ควรใช้เครื่องมืออัตโนมัติ: Capistrano vs. Kamal</h2>
+<p>Shell script เหมาะมากสำหรับ VM เครื่องเดียวและนักพัฒนาคนเดียว แต่เมื่อไหร่ที่อยากได้ atomic release, rollback ทันที หรือ deploy หลาย server ให้เลือกใช้เครื่องมือจริงจัง:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>เครื่องมือ</th><th>วิธีการทำงาน</th><th>เหมาะกับ</th></tr></thead>
+  <tbody>
+    <tr><td><b>Capistrano</b></td><td>SSH เข้า VM, clone โค้ดลงโฟลเดอร์ <code>releases/</code> ตาม timestamp, รัน migration แล้วสลับ symlink <code>current</code></td><td>ระบบ VM แบบคลาสสิกที่ใช้ Nginx + Passenger หรือ systemd Puma</td></tr>
+    <tr><td><b>Kamal</b></td><td>สร้าง Docker image ของแอป Rails 8 แล้ว deploy container แบบ zero-downtime ไปยัง Linux VM ใดก็ได้</td><td>แนวทางสมัยใหม่ที่เป็นค่าเริ่มต้นของ Rails 8 — ดู <a href="r153-docker.html">r153</a> และ <a href="r154-kamal.html">r154</a></td></tr>
+  </tbody>
+</table></div>
+<div class="rs">ต่อให้วางแผนจะใช้ Kamal ทีหลัง การลอง deploy บน VM ด้วยมือสักครั้งก็คุ้มค่ามาก เพราะคุณจะเข้าใจว่าข้างใน container มันเกิดอะไรขึ้นบ้าง</div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>การใส่ <code>RAILS_ENV=production</code> เปลี่ยนอะไรตอนเรารัน <code>bin/rails db:migrate</code>?</p>
+  <div class="opts">
+    <button type="button">ข้าม validation ใน model เพื่อให้ migration รันเร็วขึ้น</button>
+    <button type="button">โหลด <code>config/environments/production.rb</code> และเชื่อมต่อกับฐานข้อมูล <code>production</code> ใน <code>config/database.yml</code></button>
+    <button type="button">สตาร์ต Nginx และ Passenger ให้อัตโนมัติหลัง migrate เสร็จ</button>
+  </div>
+  <p class="explain">ถ้าไม่ใส่ <code>RAILS_ENV=production</code> Rails จะใช้ค่าเริ่มต้นเป็น <code>development</code> และไป migrate ฐานข้อมูลผิดตัว</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>ทำไมเราถึงตั้งค่า Bundler เป็น <code>deployment 'true'</code> บน production server?</p>
+  <div class="opts">
+    <button type="button">เพื่อให้มันคอมไพล์ Ruby จากซอร์สโค้ดให้อัตโนมัติ</button>
+    <button type="button">เพื่อให้ Bundler อัปเกรด gem เป็นเวอร์ชันที่ใหม่กว่า <code>Gemfile.lock</code> ได้</button>
+    <button type="button">เพื่อติดตั้ง gem ตาม <code>Gemfile.lock</code> อย่างเคร่งครัดลงใน <code>vendor/bundle</code> และแจ้ง error ถ้า lockfile ไม่ตรง</button>
+  </div>
+  <p class="explain">โหมด deployment รับประกันว่า production จะรัน gem เวอร์ชันเดียวกับที่เราทดสอบบนเครื่องเป๊ะๆ โดยไม่ไปแก้ <code>Gemfile.lock</code> บน server</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>ทำไม <code>config/master.key</code> ต้องมี permission เป็น <code>600</code> และห้าม commit เข้า Git?</p>
+  <div class="opts">
+    <button type="button">ใครก็ตามที่มี master key จะสามารถถอดรหัสความลับบน production ทั้งหมดใน <code>config/credentials.yml.enc</code> ได้</button>
+    <button type="button">Git ไม่ยอมให้ push ไฟล์ที่ชื่อ <code>master.key</code></button>
+    <button type="button">Passenger จะลบไฟล์ทิ้งถ้าคนอื่นอ่านได้</button>
+  </div>
+  <p class="explain"><code>credentials.yml.enc</code> เก็บใน Git ได้อย่างปลอดภัยก็เพราะ key ที่ใช้ถอดรหัสไม่ได้อยู่ใน repo และมีแค่ user <code>deploy</code> ที่อ่านได้</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r150-deploying-code"> ทำเครื่องหมายว่าอ่านบท r150 แล้ว</label><div class="pager"><a href="r149-install-rails-nginx.html">◀ r149 ติดตั้ง Ruby, Rails และ Nginx บน server</a><a href="r151-nginx-passenger.html">r151 ตั้งค่า Nginx และ Passenger ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

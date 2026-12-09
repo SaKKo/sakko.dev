@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbol และ nil · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="แนวคิดเล็กๆ สองอย่างของ Ruby ที่โผล่แทบทุกบรรทัดใน Rails: symbol (ชื่อน้ำหนักเบาที่แก้ไขไม่ได้) และ nil (วิธีบอกว่า &quot;ไม่มีค่า&quot; ของ Ruby)">
+<meta name="keywords" content="symbol, nil, truthy, falsy, safe, navigation, &amp;., ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r018-symbols-nil.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r018-symbols-nil.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r018-symbols-nil.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r018-symbols-nil.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Symbol และ nil · Rails Guide | SaKKo">
+<meta property="og:description" content="แนวคิดเล็กๆ สองอย่างของ Ruby ที่โผล่แทบทุกบรรทัดใน Rails: symbol (ชื่อน้ำหนักเบาที่แก้ไขไม่ได้) และ nil (วิธีบอกว่า &quot;ไม่มีค่า&quot; ของ Ruby)">
+<meta property="og:url" content="https://www.sakko.dev/th/r018-symbols-nil.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Symbol และ nil · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Symbol และ nil · Rails Guide | SaKKo">
+<meta name="twitter:description" content="แนวคิดเล็กๆ สองอย่างของ Ruby ที่โผล่แทบทุกบรรทัดใน Rails: symbol (ชื่อน้ำหนักเบาที่แก้ไขไม่ได้) และ nil (วิธีบอกว่า &quot;ไม่มีค่า&quot; ของ Ruby)">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Symbol และ nil","name":"Symbol และ nil · Rails Guide | SaKKo","description":"แนวคิดเล็กๆ สองอย่างของ Ruby ที่โผล่แทบทุกบรรทัดใน Rails: symbol (ชื่อน้ำหนักเบาที่แก้ไขไม่ได้) และ nil (วิธีบอกว่า \"ไม่มีค่า\" ของ Ruby)","url":"https://www.sakko.dev/th/r018-symbols-nil.html","mainEntityOfPage":"https://www.sakko.dev/th/r018-symbols-nil.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Symbol และ nil","item":"https://www.sakko.dev/th/r018-symbols-nil.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r018-symbols-nil">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r018-symbols-nil/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r018-symbols-nil.html" data-setlang="en">EN</a><a href="r018-symbols-nil.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 3 · พื้นฐานภาษา Ruby:</span>
+<a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="ตัวเลข (Numbers)">r016·numbers</a>
+<a href="r017-strings.html" title="String">r017·strings</a>
+<a href="r018-symbols-nil.html" aria-current="page" title="Symbol และ nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Array">r019·arrays</a>
+<a href="r020-hashes.html" title="Hash">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="ลูป (Loops)">r023·loops</a>
+<a href="r024-map-select.html" title="map, select และเพื่อนๆ">r024·map-select</a>
+<a href="r025-methods.html" title="Method และค่าที่ return">r025·methods</a>
+<a href="r026-blocks.html" title="Block, Proc และ yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Class และ Object">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)">r028·subclasses</a>
+<a href="r029-modules.html" title="Module และ Mixin">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r018-symbols-nil</b></p>
+<h1>Symbol และ nil</h1>
+<p class="lede">แนวคิดเล็กๆ สองอย่างของ Ruby ที่โผล่แทบทุกบรรทัดใน Rails: <b>symbol</b> (ชื่อน้ำหนักเบาที่แก้ไขไม่ได้) และ <b><code>nil</code></b> (วิธีบอกว่า "ไม่มีค่า" ของ Ruby)</p>
+<div class="tldr">ใช้ <code>:symbols</code> สำหรับชื่อคงที่อย่าง hash key และชื่อ option ใน Ruby <b>มีแค่ <code>nil</code> กับ <code>false</code> เท่านั้นที่เป็น falsy</b> — <code>0</code>, <code>""</code> และ <code>[]</code> ล้วนเป็น truthy ป้องกัน <code>nil</code> ด้วย <code>&amp;.</code>, <code>||=</code> และ <code>present?</code> / <code>blank?</code> ของ Rails</div>
+
+<h2 class="h-how">Symbol: ชื่อที่แก้ไขไม่ได้</h2>
+<p><b>Symbol</b> ขึ้นต้นด้วยเครื่องหมายโคลอน เช่น <code>:success</code> หรือ <code>:created</code> ให้คิดเสียว่าเป็นป้ายชื่อที่แก้ไม่ได้ ต่างจาก <code>String</code> ที่แก้ไขได้ ตรงที่ทุกจุดในโปรแกรมที่เขียน <code>:success</code> จะชี้ไปที่ object ตัวเดียวกันเป๊ะในหน่วยความจำ ทำให้การเปรียบเทียบ symbol และการค้นหาใน hash เร็วมาก</p>
+
+<div class="code" data-label="ruby · symbols.rb"><pre>:success.class              # =&gt; Symbol
+:success.object_id == :success.object_id   # =&gt; true (always the same object)
+
+# Symbols are the standard key type for Hashes and Rails options
+json = { success: true, data: [1, 2, 3, 4] }
+json[:success]              # =&gt; true
+json["success"]             # =&gt; nil  (Symbol != String!)
+
+# Converting between Symbol and String
+:active.to_s                # =&gt; "active"
+"active".to_sym             # =&gt; :active</pre></div>
+
+<div class="warn">อย่าเรียก <code>.to_sym</code> กับข้อมูลที่รับมาจากผู้ใช้โดยไม่กรองในลูปที่รันยาวๆ เว้นแต่รู้ดีว่ากำลังทำอะไรอยู่ — ใช้ String สำหรับข้อมูลจากผู้ใช้ และใช้ Symbol สำหรับชื่อคงที่ในโค้ด (เช่น hash key, ชื่อ method, status code)</div>
+
+<h2 class="h-how">nil และ truthiness</h2>
+<p><code>nil</code> เป็น instance เดียวของ <code>NilClass</code> Ruby จะคืน <code>nil</code> เมื่อไม่มีค่า เช่น หา key ใน hash ไม่เจอ, index เกินขนาด array หรือ query ด้วย <code>find_by</code> แล้วไม่เจอแถวใดเลย</p>
+
+<p>นี่คือกฎที่มักทำให้นักพัฒนาที่ย้ายมาจาก JavaScript หรือ Python สะดุด: <b>ใน Ruby มีแค่ <code>nil</code> กับ <code>false</code> เท่านั้นที่เป็น falsy นอกนั้นทั้งหมดเป็น truthy</b></p>
+
+<div class="term" data-title="irb — Truthiness in Ruby" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "nil.class", "o": "=> NilClass", "n": "<code>nil</code> เป็น object จริงๆ ไม่ใช่ keyword พิเศษ"},
+ {"c": "nil.nil?", "o": "=> true", "n": "ทุก object ใน Ruby ตอบรับ <code>nil?</code> ได้ มีแค่ <code>nil</code> เท่านั้นที่คืน <code>true</code>"},
+ {"c": "!!0", "o": "=> true", "n": "<code>0</code> เป็น TRUTHY ใน Ruby!"},
+ {"c": "!!\"\"", "o": "=> true", "n": "string ว่าง <code>\"\"</code> เป็น TRUTHY ใน Ruby!"},
+ {"c": "!![]", "o": "=> true", "n": "array ว่าง <code>[]</code> เป็น TRUTHY ใน Ruby!"},
+ {"c": "!!nil", "o": "=> false", "n": "มีแค่ <code>nil</code> กับ <code>false</code> ที่ถูกมองเป็นเท็จใน <code>if</code>"}
+]</script></div>
+
+<h2 class="h-fix">จัดการ nil อย่างปลอดภัย: &amp;. และ ||=</h2>
+<p>การเรียก method บน <code>nil</code> จะเกิด <code>NoMethodError: undefined method ... for nil</code> Ruby มีตัวดำเนินการ 2 ตัวที่ช่วยจัดการ <code>nil</code> ได้สะอาดโดยไม่ต้องเขียน <code>if</code> ซ้อนกันรกๆ:</p>
+
+<ul>
+  <li><b>Safe navigation (<code>&amp;.</code>)</b>: เรียก method เฉพาะเมื่อตัวรับไม่ใช่ <code>nil</code> ถ้าเป็น <code>nil</code> จะหยุดทันทีแล้วคืน <code>nil</code></li>
+  <li><b>Or-equals (<code>||=</code>)</b>: กำหนดค่าฝั่งขวาให้ก็ต่อเมื่อตัวแปรฝั่งซ้ายเป็น <code>nil</code> หรือ <code>false</code> เหมาะมากสำหรับค่า default และ memoization</li>
+</ul>
+
+<div class="code" data-label="ruby · safe_nav.rb"><pre>user = nil
+<span class="bad">user.profile.city       # NoMethodError: undefined method 'profile' for nil</span>
+<span class="ok">user&amp;.profile&amp;.city     # =&gt; nil (no crash)</span>
+
+# Default value / memoization with ||=
+page = nil
+page ||= 1              # =&gt; 1
+page ||= 2              # =&gt; 1 (already truthy, so unchanged)</pre></div>
+
+<h2 class="h-ref">nil? vs blank? vs present? (Rails)</h2>
+<p>Ruby เพียวๆ มี <code>nil?</code> กับ <code>empty?</code> ส่วน Rails (ผ่าน ActiveSupport) เพิ่ม <code>blank?</code> และตัวตรงข้ามคือ <code>present?</code> มาให้ ซึ่งเช็กได้ครบทั้ง <code>nil</code>, string ว่าง, string ที่มีแต่ช่องว่าง, array ว่าง และ hash ว่างในการเรียกครั้งเดียว:</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>ค่า</th><th><code>.nil?</code> (Ruby)</th><th><code>.blank?</code> (Rails)</th><th><code>.present?</code> (Rails)</th></tr></thead>
+<tbody>
+<tr><td><code>nil</code></td><td><code>true</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+<tr><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+<tr><td><code>""</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+<tr><td><code>"   "</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+<tr><td><code>[]</code> / <code>{}</code></td><td><code>false</code></td><td><code>true</code></td><td><code>false</code></td></tr>
+<tr><td><code>0</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td></tr>
+<tr><td><code>"hello"</code></td><td><code>false</code></td><td><code>false</code></td><td><code>true</code></td></tr>
+</tbody></table></div>
+
+<div class="rs">ใน Rails controller และ model ให้เขียน <code>if email.present?</code> หรือ <code>return if token.blank?</code> แทนที่จะเขียน <code>if !email.nil? &amp;&amp; !email.empty?</code></div>
+
+<p>ต่อไปมาลองเก็บค่าเป็นชุดแบบมีลำดับใน <a href="r019-arrays.html">Array</a> แล้วต่อด้วยคู่ key-value ใน <a href="r020-hashes.html">Hash</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+
+<div class="quiz" data-a="2"><p>ข้อใดเป็น <b>falsy</b> ใน Ruby?</p>
+<div class="opts">
+<button type="button"><code>0</code></button>
+<button type="button"><code>""</code> (string ว่าง)</button>
+<button type="button"><code>nil</code></button>
+<button type="button"><code>[]</code> (array ว่าง)</button>
+</div>
+<p class="explain">ใน Ruby มีแค่ <code>nil</code> กับ <code>false</code> เท่านั้นที่เป็น falsy ส่วน <code>0</code>, <code>""</code> และ <code>[]</code> ล้วนเป็น truthy</p></div>
+
+<div class="quiz" data-a="0"><p>เมื่อ <code>user</code> เป็น <code>nil</code> คำสั่ง <code>user&amp;.name</code> จะคืนค่าอะไร?</p>
+<div class="opts">
+<button type="button"><code>nil</code></button>
+<button type="button"><code>""</code></button>
+<button type="button">เกิด <code>NoMethodError</code></button>
+</div>
+<p class="explain">ตัวดำเนินการ safe navigation <code>&amp;.</code> จะคืน <code>nil</code> ทันทีโดยไม่พยายามเรียก <code>name</code> บน <code>nil</code></p></div>
+
+<div class="quiz" data-a="1"><p>ในแอป Rails คำสั่ง <code>"   ".blank?</code> คืนค่าอะไร?</p>
+<div class="opts">
+<button type="button"><code>false</code> เพราะ string มี 3 ตัวอักษร</button>
+<button type="button"><code>true</code> เพราะ string ที่มีแต่ช่องว่างถือว่า blank ใน Rails</button>
+<button type="button">เกิด <code>NoMethodError</code></button>
+</div>
+<p class="explain">ActiveSupport ของ Rails นิยามให้ <code>blank?</code> เป็น <code>true</code> สำหรับ <code>nil</code>, <code>false</code>, collection ว่าง และ string ที่มีแต่ช่องว่าง</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r018-symbols-nil"> ทำเครื่องหมายว่าอ่านบท r018 แล้ว</label><div class="pager"><a href="r017-strings.html">◀ r017 String</a><a href="r019-arrays.html">r019 Array ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

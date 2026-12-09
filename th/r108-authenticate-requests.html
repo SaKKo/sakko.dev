@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ยืนยันตัวตน request ด้วย token · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="เมื่อ client ได้ JWT จากการ sign in แล้ว มันจะต้องส่ง token นั้นแนบมากับทุก request ที่ต้องยืนยันตัวตน API ของคุณจึงต้องมี &quot;ด่านตรวจ&quot; กลางหนึ่งจุดใน…">
+<meta name="keywords" content="authorization, bearer, header, current_user, before_action, authenticate, request, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r108-authenticate-requests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r108-authenticate-requests.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r108-authenticate-requests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r108-authenticate-requests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="ยืนยันตัวตน request ด้วย token · Rails Guide | SaKKo">
+<meta property="og:description" content="เมื่อ client ได้ JWT จากการ sign in แล้ว มันจะต้องส่ง token นั้นแนบมากับทุก request ที่ต้องยืนยันตัวตน API ของคุณจึงต้องมี &quot;ด่านตรวจ&quot; กลางหนึ่งจุดใน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r108-authenticate-requests.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ยืนยันตัวตน request ด้วย token · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ยืนยันตัวตน request ด้วย token · Rails Guide | SaKKo">
+<meta name="twitter:description" content="เมื่อ client ได้ JWT จากการ sign in แล้ว มันจะต้องส่ง token นั้นแนบมากับทุก request ที่ต้องยืนยันตัวตน API ของคุณจึงต้องมี &quot;ด่านตรวจ&quot; กลางหนึ่งจุดใน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ยืนยันตัวตน request ด้วย token","name":"ยืนยันตัวตน request ด้วย token · Rails Guide | SaKKo","description":"เมื่อ client ได้ JWT จากการ sign in แล้ว มันจะต้องส่ง token นั้นแนบมากับทุก request ที่ต้องยืนยันตัวตน API ของคุณจึงต้องมี \"ด่านตรวจ\" กลางหนึ่งจุดใน…","url":"https://www.sakko.dev/th/r108-authenticate-requests.html","mainEntityOfPage":"https://www.sakko.dev/th/r108-authenticate-requests.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ยืนยันตัวตน request ด้วย token","item":"https://www.sakko.dev/th/r108-authenticate-requests.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r108-authenticate-requests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r108-authenticate-requests/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r108-authenticate-requests.html" data-setlang="en">EN</a><a href="r108-authenticate-requests.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" aria-current="page" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r108-authenticate-requests</b></p>
+<h1>ยืนยันตัวตน request ด้วย token</h1>
+<p class="lede">เมื่อ client ได้ JWT จากการ sign in แล้ว มันจะต้องส่ง token นั้นแนบมากับทุก request ที่ต้องยืนยันตัวตน API ของคุณจึงต้องมี "ด่านตรวจ" กลางหนึ่งจุดใน <code>ApplicationController</code> เพื่อตรวจ token และกำหนดค่า <code>current_user</code> ก่อนที่ action ใดๆ จะทำงาน</p>
+<div class="tldr">ใส่ <code>before_action :authenticate!</code> ไว้ใน <code>ApplicationController</code> เพื่อให้ทุก endpoint ถูกป้องกันไว้เป็นค่าเริ่มต้น อ่านค่าจาก header <code>Authorization: Bearer &lt;token&gt;</code> แล้ว decode ด้วย <code>TokenService</code> จากนั้นค่อยเปิดข้อยกเว้นให้ public endpoints ด้วย <code>skip_before_action</code></div>
+
+<h2 class="h-how">วิธีที่ client ส่ง token</h2>
+<p>HTTP มี header มาตรฐานสำหรับส่ง credentials คือ <code>Authorization</code> สำหรับ JWT เราจะใช้ scheme ชื่อ <code>Bearer</code> ตามด้วยเว้นวรรคหนึ่งช่องและตัว token:</p>
+<div class="code" data-label="text · HTTP request header"><pre>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTczOTAwMDAwMH0.abc123</pre></div>
+<p>ส่ง token ผ่าน <code>Authorization</code> header เสมอ — ห้ามส่งผ่าน URL query string (<code>?token=...</code>) เด็ดขาด เพราะ query string จะถูกบันทึกลงใน server access logs, proxy logs และประวัติการเข้าชมของ browser</p>
+
+<h2 class="h-how">ด่านตรวจใน ApplicationController</h2>
+<p>เพราะทุก controller สืบทอดมาจาก <code>ApplicationController</code> (ดู <a href="r090-controller-hierarchy.html">ลำดับชั้นของ controller</a>) การวาง <code>before_action :authenticate!</code> ไว้ที่นี่จะช่วยป้องกัน API ทั้งหมดของคุณโดยอัตโนมัติ:</p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  before_action :authenticate!
+
+  private
+
+  attr_reader :current_user
+
+  def authenticate!
+    token = bearer_token
+    return render_unauthorized if token.blank?
+
+    payload = TokenService.decode(token)
+    @current_user = User.find_by(id: payload["sub"])
+    render_unauthorized if @current_user.nil?
+  rescue JWT::DecodeError
+    render_unauthorized
+  end
+
+  def bearer_token
+    header = request.authorization.to_s
+    scheme, token = header.split(" ", 2)
+    token if scheme == "Bearer" &amp;&amp; token.present?
+  end
+
+  def render_unauthorized
+    render json: { error: "Unauthorized" }, status: :unauthorized
+  end
+end</pre></div>
+<p>มาไล่ดูทีละขั้นว่าเกิดอะไรขึ้นในแต่ละ request:</p>
+<ol>
+  <li><code>request.authorization</code> อ่านค่าจาก header <code>Authorization</code> เราแยกสตริงออกเป็นสองส่วนและตรวจว่า scheme คือ <code>"Bearer"</code></li>
+  <li><code>TokenService.decode(token)</code> ตรวจสอบลายเซ็น (signature) และวันหมดอายุ (<code>exp</code>) หากมีอะไรผิดพลาดจะ raise <code>JWT::DecodeError</code> (ซึ่งเราจะปรับให้เนียนขึ้นด้วย <code>rescue_from</code> ในบท <a href="r111-jwt-errors.html">ดักจับ JWT errors</a>)</li>
+  <li><code>User.find_by(id: payload["sub"])</code> โหลด user จาก database แล้วเก็บไว้ใน <code>@current_user</code> ซึ่งเปิดให้อ่านผ่าน <code>attr_reader :current_user</code></li>
+  <li>หากขั้นใดขั้นหนึ่งล้มเหลว <code>render_unauthorized</code> จะส่ง <code>401 Unauthorized</code> กลับไปและหยุด filter chain ทันที — controller action จะไม่ถูกเรียกทำงาน</li>
+</ol>
+<div class="note">ในหนังสือตั้งชื่อ method นี้ว่า <code>set_current_user_from_jwt</code> อ่านค่าจาก <code>request.headers["Authorization"]</code> และ raise <code>STBAuthenticationError</code> ที่สร้างเอง การตั้งชื่อว่า <code>authenticate!</code> และรันเป็น default <code>before_action</code> จะสะอาดกว่าเพราะคุณไม่มีทางเผลอลืมเรียกมันเวลาสร้าง endpoint ใหม่</div>
+
+<h2 class="h-how">ไล่ดู request ที่ผ่านด่านตรวจ</h2>
+<div class="anim" data-actors="Client|ApplicationController|TokenService|Database" data-title="Authenticated request flow"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "GET /me + Bearer <jwt>", "c": "Client ส่ง JWT มาใน <code>Authorization</code> header"},
+ {"f": 1, "t": 2, "l": "decode(token)", "c": "<code>before_action :authenticate!</code> ดึง token ออกมาแล้วส่งให้ <code>TokenService</code> ตรวจสอบ"},
+ {"f": 2, "t": 1, "l": "{\"sub\" => 1, \"exp\" => ...}", "k": "k", "c": "signature และวันหมดอายุถูกต้อง คืนค่า payload กลับมา"},
+ {"f": 1, "t": 3, "l": "SELECT * FROM users WHERE id = 1", "c": "โหลด <code>@current_user</code> จาก database"},
+ {"f": 3, "t": 1, "l": "User(id: 1)", "k": "k", "c": "พบ user แล้ว ตอนนี้ <code>current_user</code> พร้อมใช้งานใน action"},
+ {"f": 1, "t": 0, "l": "200 OK { user: ... }", "k": "k", "c": "controller action ทำงานและส่ง JSON กลับไป"},
+ {"f": 0, "t": 1, "l": "GET /me (no header)", "k": "a", "c": "ทีนี้ลองส่งแบบไม่มี token ดูบ้าง"},
+ {"f": 1, "t": 0, "l": "401 Unauthorized", "k": "a", "c": "<code>authenticate!</code> หยุดการทำงานทันที — action ไม่ถูกรันเลย"}
+]</script></div>
+
+<h2 class="h-style">ปิดไว้เป็นค่าเริ่มต้น: ใช้ skip_before_action สำหรับ public endpoints</h2>
+<p>เมื่อ <code>before_action :authenticate!</code> อยู่ใน <code>ApplicationController</code> ทุก controller ใหม่ที่คุณสร้างจะ<b>เป็นส่วนตัว (private) โดยอัตโนมัติ</b> คุณค่อยเปิดเฉพาะไม่กี่ action ที่ต้องเป็นสาธารณะจริงๆ — เช่น sign up และ sign in:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  def create
+    <span class="c"># sign up: no token required</span>
+  end
+end</pre></div>
+<div class="rs">ยึดหลักปิดไว้เป็นค่าเริ่มต้น (<code>before_action :authenticate!</code> ใน <code>ApplicationController</code>) แล้วค่อยเปิดยกเว้นด้วย <code>skip_before_action ..., only: [...]</code> เสมอ ถ้าใช้วิธีแปะทีละ controller แค่ลืมใส่ <code>before_action</code> ครั้งเดียวก็อาจเปิด endpoint ให้คนภายนอกเข้าถึงได้ทันที ดูเพิ่มเติมใน <a href="r093-auth-chain.html">authentication chains</a></div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>client ควรส่ง JWT มากับ API request ตรงไหน?</p><div class="opts"><button type="button">ใน URL query string (<code>?jwt=...</code>)</button><button type="button">ใน HTTP header ชื่อ <code>Authorization: Bearer &lt;token&gt;</code></button><button type="button">ใน JSON request body ของทุก GET request</button></div><p class="explain"><code>Authorization: Bearer</code> header คือตำแหน่งมาตรฐานสำหรับส่ง token ส่วน query string จะรั่วไหลลงไปใน server และ proxy logs ได้</p></div>
+<div class="quiz" data-a="0"><p>ทำไมการใส่ <code>before_action :authenticate!</code> ใน <code>ApplicationController</code> แล้วใช้ <code>skip_before_action</code> บน public routes ถึงปลอดภัยกว่า?</p><div class="opts"><button type="button">endpoint ใหม่ๆ จะถูกป้องกันไว้เป็นค่าเริ่มต้น การลืมใส่ filter จะไม่ทำให้ endpoint รั่วไหล</button><button type="button">Rails บังคับให้ใส่ <code>before_action</code> ทั้งหมดไว้ใน <code>ApplicationController</code></button><button type="button">ช่วยให้ decode JWT เร็วขึ้นสองเท่า</button></div><p class="explain">การปิดไว้เป็นค่าเริ่มต้น (default-closed) หมายความว่าคุณต้องตั้งใจเปิด action ให้เป็น public เอง แทนที่จะต้องคอยจำให้ล็อกทุก controller ใหม่ที่สร้างขึ้น</p></div>
+<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นเมื่อ <code>render_unauthorized</code> ทำงานภายใน <code>before_action</code>?</p><div class="opts"><button type="button">controller action ยังคงทำงานต่อ แล้ว response ค่อยถูกเขียนทับทีหลัง</button><button type="button">Rails จะ raise <code>DoubleRenderError</code></button><button type="button">Rails จะหยุด filter chain และส่ง response 401 กลับไปโดยไม่รัน action</button></div><p class="explain">การ render หรือ redirect ภายใน <code>before_action</code> จะหยุด callback chain ทันที ทำให้ตัว action ไม่ถูกเรียกทำงาน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r108-authenticate-requests"> ทำเครื่องหมายว่าอ่านบท r108 แล้ว</label><div class="pager"><a href="r107-sign-in-api.html">◀ r107 Sign in API</a><a href="r109-profile-api.html">r109 Profile API ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

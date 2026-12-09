@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ฐานข้อมูลที่ว่างเปล่าทำให้ทดสอบ pagination, การเรียงลำดับ หรือการค้นหาได้ยาก Rails มีไฟล์ db/seeds.rb ให้คุณสร้างข้อมูลสมจริงได้ตามต้องการ —…">
+<meta name="keywords" content="seed, db:seed, faker, seeds.rb, find_or_create_by, idempotent, bulk, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r140-seed-data.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r140-seed-data.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r140-seed-data.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r140-seed-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) · Rails Guide | SaKKo">
+<meta property="og:description" content="ฐานข้อมูลที่ว่างเปล่าทำให้ทดสอบ pagination, การเรียงลำดับ หรือการค้นหาได้ยาก Rails มีไฟล์ db/seeds.rb ให้คุณสร้างข้อมูลสมจริงได้ตามต้องการ —…">
+<meta property="og:url" content="https://www.sakko.dev/th/r140-seed-data.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ฐานข้อมูลที่ว่างเปล่าทำให้ทดสอบ pagination, การเรียงลำดับ หรือการค้นหาได้ยาก Rails มีไฟล์ db/seeds.rb ให้คุณสร้างข้อมูลสมจริงได้ตามต้องการ —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)","name":"เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) · Rails Guide | SaKKo","description":"ฐานข้อมูลที่ว่างเปล่าทำให้ทดสอบ pagination, การเรียงลำดับ หรือการค้นหาได้ยาก Rails มีไฟล์ db/seeds.rb ให้คุณสร้างข้อมูลสมจริงได้ตามต้องการ —…","url":"https://www.sakko.dev/th/r140-seed-data.html","mainEntityOfPage":"https://www.sakko.dev/th/r140-seed-data.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)","item":"https://www.sakko.dev/th/r140-seed-data.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r140-seed-data">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r140-seed-data/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r140-seed-data.html" data-setlang="en">EN</a><a href="r140-seed-data.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 19 · การค้นหาข้อมูล:</span>
+<a href="r140-seed-data.html" aria-current="page" title="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)">r140·seed-data</a>
+<a href="r141-ransack.html" title="ค้นหาด้วย SQL ผ่าน Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" title="ค้นหาพร้อมกันหลายคอลัมน์">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" title="Elasticsearch และ Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r140-seed-data</b></p>
+<h1>เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)</h1>
+<p class="lede">ฐานข้อมูลที่ว่างเปล่าทำให้ทดสอบ pagination, การเรียงลำดับ หรือการค้นหาได้ยาก Rails มีไฟล์ <code>db/seeds.rb</code> ให้คุณสร้างข้อมูลสมจริงได้ตามต้องการ — และเมื่อใช้คู่กับ <code>Faker</code> กับ <code>insert_all</code> คุณสามารถสร้างข้อมูลเป็นพัน ๆ แถวได้ในพริบตา</p>
+<div class="tldr">ใส่ข้อมูลตั้งต้นที่ต้องรันซ้ำได้ไว้ใน <code>db/seeds.rb</code> แล้วรัน <code>bin/rails db:seed</code> ทำให้ seed เป็นแบบ <b>idempotent</b> เพื่อให้รันซ้ำได้อย่างปลอดภัย ใช้ <code>Faker</code> สร้างข้อมูลปริมาณมากที่สมจริง และเลือกใช้ <code>insert_all</code> เมื่อต้องการเพิ่มข้อมูลหลายพันแถวอย่างรวดเร็ว</div>
+
+<h2 class="h-how">ตั้งค่าตัวอย่าง Books</h2>
+<p>สำหรับส่วนนี้ของ track เราจะสร้างแคตตาล็อก <code>Book</code> ขนาดย่อมที่มีข้อมูล 10,000 แถว เพื่อให้ search query ของเราได้ทำงานจริง เริ่มจากสร้าง scaffold พร้อม index บน <code>name</code> และ <code>author</code> จากนั้นเพิ่ม gem <code>faker</code></p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>group :development, :test do
+  gem "faker"
+end</pre></div>
+
+<div class="note">ในหนังสือวาง <code>gem "faker"</code> ไว้ที่ระดับบนสุดของ <code>Gemfile</code> การย้ายมาไว้ใน <code>group :development, :test</code> จะช่วยไม่ให้ library สร้างข้อมูลปลอมไปกินหน่วยความจำบน production server</div>
+
+<p>ทีนี้มา generate resource <code>Book</code>, ติดตั้ง gem และรัน migration กัน (ดู <a href="r045-migrate-rollback.html">Migrate, roll back และ reset</a> หากอยากทบทวนคำสั่งจัดการฐานข้อมูล):</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="~/project10 %"><script type="application/json">[
+ {"c": "bin/rails g scaffold Book name:text:index author:text:index description:text", "o": "      invoke  active_record\n      create    db/migrate/20261209030000_create_books.rb\n      create    app/models/book.rb\n      invoke  resource_route\n       route    resources :books\n      invoke  scaffold_controller\n      create    app/controllers/books_controller.rb", "n": "สร้างตาราง <code>books</code> พร้อม index บนคอลัมน์ <code>name</code> และ <code>author</code>"},
+ {"c": "bundle install && bin/rails db:migrate", "o": "Bundle complete! 14 Gemfile dependencies, 68 gems now installed.\n== 20261209030000 CreateBooks: migrating ======================================\n-- create_table(:books)\n   -> 0.0061s\n== 20261209030000 CreateBooks: migrated (0.0062s) ============================="}
+]</script></div>
+
+<h2 class="h-how">เขียน db/seeds.rb ด้วย Faker</h2>
+<p><code>db/seeds.rb</code> คือไฟล์ Ruby ธรรมดาที่รันอยู่ภายใต้สภาพแวดล้อมของ Rails เมื่อคุณสั่ง <code>bin/rails db:seed</code> ส่วน gem <code>Faker</code> จะช่วยสุ่มชื่อหนังสือ ชื่อผู้แต่ง และคำคมที่ดูสมจริงให้โดยไม่ต้องนั่งคิดเอง</p>
+
+<div class="code" data-label="ruby · db/seeds.rb"><pre>10_000.times do
+  Book.create!(
+    name: Faker::Book.title,
+    author: Faker::Book.author,
+    description: Faker::Quote.matz
+  )
+end</pre></div>
+
+<p>รันคำสั่ง seed แล้วตรวจสอบจำนวนแถวใน <a href="r050-console-data.html">Rails console</a>:</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="~/project10 %"><script type="application/json">[
+ {"c": "bin/rails db:seed", "o": "", "n": "รัน <code>db/seeds.rb</code> ถ้าเงียบไม่มีข้อความอะไรแปลว่าสำเร็จไร้ error"},
+ {"c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "irb(main):001>", "c": "Book.count", "o": "  Book Count (1.2ms)  SELECT COUNT(*) FROM \"books\"\n=> 10000", "n": "ได้หนังสือสุ่ม 10,000 เล่มพร้อมให้ทดลองค้นหาแล้ว"}
+]</script></div>
+
+<h2 class="h-fix">Idempotent seeds และการ insert ปริมาณมากอย่างรวดเร็ว</h2>
+<p>พอทีมเริ่มใช้ <code>db/seeds.rb</code> ร่วมกัน ปัญหา 2 อย่างนี้จะโผล่มาทันที:</p>
+<ul>
+  <li><b>ข้อมูลซ้ำ (Duplicate rows)</b> — ถ้ารัน <code>bin/rails db:seed</code> อีกรอบ ลูปด้านบนจะแทรกหนังสือเพิ่มอีก 10,000 เล่มทันที</li>
+  <li><b>Insert ช้า</b> — การเรียก <code>Book.create!</code> 10,000 ครั้ง จะส่งคำสั่ง <code>INSERT</code> แยกกันถึง 10,000 ครั้ง พร้อมรัน validation และ callback ทุกแถว</li>
+</ul>
+
+<p>Seed แบบ <b>idempotent</b> จะให้ผลลัพธ์ของฐานข้อมูลเหมือนเดิมไม่ว่าจะรัน 1 ครั้งหรือ 5 ครั้ง สำหรับข้อมูลอ้างอิงที่จำเป็น (เช่น roles หรือ categories) ให้ใช้ <code>find_or_create_by!</code> ส่วนข้อมูลตัวอย่างปริมาณมาก ให้เช็กเงื่อนไขก่อนรันลูปและใช้ <code>insert_all</code> เพื่อส่งข้อมูลเป็นชุดใหญ่ทีเดียว:</p>
+
+<div class="code" data-label="ruby · db/seeds.rb"><pre><span class="c"># 1. Reference data: safe to run in any environment, any number of times</span>
+["Fiction", "Science", "History"].each do |title|
+  Category.find_or_create_by!(name: title)
+end
+
+<span class="c"># 2. Volume data: development only, skipped if already seeded</span>
+if Rails.env.development? &amp;&amp; Book.count &lt; 10_000
+  rows = Array.new(10_000) do
+    {
+      name: Faker::Book.title,
+      author: Faker::Book.author,
+      description: Faker::Quote.matz
+    }
+  end
+
+  Book.insert_all(rows)
+end</pre></div>
+
+<div class="warn"><code>insert_all</code> คุยกับ SQL โดยตรง จึงข้าม ActiveRecord validation และ callback ทั้งหมด นั่นคือเหตุผลที่มันเร็วกว่า 20–50 เท่า และเป็นเหตุผลว่าทำไมควรใช้กับข้อมูล seed หรือข้อมูล import ที่คุณสร้างเองและเชื่อถือได้เท่านั้น</div>
+
+<h2 class="h-ref">คำสั่ง seed ที่มีประโยชน์</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>คำสั่ง</th><th>การทำงาน</th></tr></thead>
+  <tbody>
+    <tr><td><code>bin/rails db:seed</code></td><td>รัน <code>db/seeds.rb</code> โดยไม่แตะต้องข้อมูลเดิมที่มีอยู่</td></tr>
+    <tr><td><code>bin/rails db:seed:replant</code></td><td>ล้างข้อมูลทุกตาราง (truncate) แล้วรัน <code>db/seeds.rb</code> ใหม่จากศูนย์</td></tr>
+    <tr><td><code>bin/rails db:setup</code></td><td>สร้างฐานข้อมูล โหลด <code>db/schema.rb</code> และรัน <code>db/seeds.rb</code></td></tr>
+    <tr><td><code>bin/rails db:reset</code></td><td>ลบฐานข้อมูลทิ้งแล้วรัน <code>db:setup</code> ใหม่</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs">ห้ามรัน <code>db:seed:replant</code> หรือ <code>db:reset</code> บน production เด็ดขาด เพราะทั้งสองคำสั่งล้างข้อมูลที่มีอยู่ทั้งหมด และควรครอบข้อมูลปลอมจาก <code>Faker</code> ด้วย <code>if Rails.env.development?</code> เสมอ เผื่อเผลอรัน <code>db:seed</code> บน production จะได้สร้างเฉพาะข้อมูลอ้างอิงที่จำเป็นเท่านั้น</div>
+
+<p>เมื่อมีหนังสือ 10,000 เล่มอยู่ในฐานข้อมูลแล้ว ก็พร้อมไปลุยการค้นหาใน <a href="r141-ransack.html">ค้นหาด้วย SQL ผ่าน Ransack</a> กันต่อได้เลย</p>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="2"><p>การที่ <code>db/seeds.rb</code> เป็นแบบ idempotent หมายความว่าอย่างไร?</p><div class="opts"><button type="button">ใช้ <code>Faker</code> สร้างข้อมูลใหม่ที่ไม่ซ้ำกันทุกครั้งที่รัน</button><button type="button">จะรันเฉพาะตอนสั่ง <code>bin/rails db:migrate</code> เท่านั้น</button><button type="button">รัน <code>bin/rails db:seed</code> กี่ครั้งก็ได้ผลลัพธ์เหมือนเดิมโดยไม่สร้างข้อมูลซ้ำ</button><button type="button">ลบทุกตารางทิ้งก่อนแทรกข้อมูลใหม่</button></div><p class="explain">Idempotent หมายถึงการทำซ้ำกี่ครั้งระบบก็ยังอยู่ในสถานะเดิม การใช้ <code>find_or_create_by!</code> หรือการเช็กจำนวนแถวที่มีอยู่ก่อนจะช่วยป้องกันข้อมูลซ้ำได้</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไม <code>Book.insert_all(rows)</code> ถึงเร็วกว่าการวนลูปเรียก <code>Book.create!</code> 10,000 ครั้งมาก?</p><div class="opts"><button type="button">ส่งคำสั่ง SQL <code>INSERT</code> แบบรวมชุด (batched) และข้าม ActiveRecord validation กับ callback</button><button type="button">เขียนลงไฟล์ <code>db/schema.rb</code> โดยตรงแทนที่จะเขียนลง PostgreSQL</button><button type="button">ปิดการทำงานของ database index โดยอัตโนมัติ</button></div><p class="explain"><code>insert_all</code> สร้างคำสั่ง SQL <code>INSERT</code> แบบหลายแถวในครั้งเดียว และข้ามการสร้าง model object, validation และ callback จึงเหมาะมากกับข้อมูล seed ที่เชื่อถือได้</p></div>
+
+<div class="quiz" data-a="1"><p>คำสั่งใดที่ล้างข้อมูลทุกตาราง (truncate) แล้วรัน <code>db/seeds.rb</code> ใหม่โดยไม่ลบฐานข้อมูล?</p><div class="opts"><button type="button"><code>bin/rails db:seed</code></button><button type="button"><code>bin/rails db:seed:replant</code></button><button type="button"><code>bin/rails db:migrate:redo</code></button></div><p class="explain"><code>bin/rails db:seed:replant</code> จะ truncate ทุกตารางแล้วรัน <code>db/seeds.rb</code> ใหม่ สะดวกมากใน development เวลาอยากได้ชุดข้อมูลใหม่แบบเร็ว ๆ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r140-seed-data"> ทำเครื่องหมายว่าอ่านบท r140 แล้ว</label><div class="pager"><a href="r139-test-checklist.html">◀ r139 สิ่งที่ควร test สำหรับทุก endpoint</a><a href="r141-ransack.html">r141 ค้นหาด้วย SQL ผ่าน Ransack ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

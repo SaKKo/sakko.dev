@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การเรียงลำดับและจำกัดจำนวน · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="ฐานข้อมูลเชิงสัมพันธ์ไม่รับประกันลำดับของแถวข้อมูลเว้นแต่เราจะสั่งให้เรียง ใช้ order, limit และ offset เพื่อให้ API คืนผลลัพธ์ที่คาดเดาได้และมีขอบเขตชัดเจน">
+<meta name="keywords" content="order, asc, desc, limit, offset, reorder, reverse_order, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r076-ordering.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r076-ordering.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r076-ordering.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r076-ordering.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การเรียงลำดับและจำกัดจำนวน · Rails Guide | SaKKo">
+<meta property="og:description" content="ฐานข้อมูลเชิงสัมพันธ์ไม่รับประกันลำดับของแถวข้อมูลเว้นแต่เราจะสั่งให้เรียง ใช้ order, limit และ offset เพื่อให้ API คืนผลลัพธ์ที่คาดเดาได้และมีขอบเขตชัดเจน">
+<meta property="og:url" content="https://www.sakko.dev/th/r076-ordering.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การเรียงลำดับและจำกัดจำนวน · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การเรียงลำดับและจำกัดจำนวน · Rails Guide | SaKKo">
+<meta name="twitter:description" content="ฐานข้อมูลเชิงสัมพันธ์ไม่รับประกันลำดับของแถวข้อมูลเว้นแต่เราจะสั่งให้เรียง ใช้ order, limit และ offset เพื่อให้ API คืนผลลัพธ์ที่คาดเดาได้และมีขอบเขตชัดเจน">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การเรียงลำดับและจำกัดจำนวน","name":"การเรียงลำดับและจำกัดจำนวน · Rails Guide | SaKKo","description":"ฐานข้อมูลเชิงสัมพันธ์ไม่รับประกันลำดับของแถวข้อมูลเว้นแต่เราจะสั่งให้เรียง ใช้ order, limit และ offset เพื่อให้ API คืนผลลัพธ์ที่คาดเดาได้และมีขอบเขตชัดเจน","url":"https://www.sakko.dev/th/r076-ordering.html","mainEntityOfPage":"https://www.sakko.dev/th/r076-ordering.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การเรียงลำดับและจำกัดจำนวน","item":"https://www.sakko.dev/th/r076-ordering.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r076-ordering">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r076-ordering/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r076-ordering.html" data-setlang="en">EN</a><a href="r076-ordering.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 9 · การคิวรีข้อมูล:</span>
+<a href="r073-find-where.html" title="find, find_by และ where">r073·find-where</a>
+<a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scope">r075·scopes</a>
+<a href="r076-ordering.html" aria-current="page" title="การเรียงลำดับและจำกัดจำนวน">r076·ordering</a>
+<a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1">r078·joins-includes</a>
+<a href="r079-calculations.html" title="การนับและคำนวณข้อมูล">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r076-ordering</b></p>
+<h1>การเรียงลำดับและจำกัดจำนวน</h1>
+<p class="lede">ฐานข้อมูลเชิงสัมพันธ์ไม่รับประกันลำดับของแถวข้อมูลเว้นแต่เราจะสั่งให้เรียง ใช้ <code>order</code>, <code>limit</code> และ <code>offset</code> เพื่อให้ API คืนผลลัพธ์ที่คาดเดาได้และมีขอบเขตชัดเจน</p>
+<div class="tldr">ระบุ <code>order</code> ให้ชัดเจนเสมอ (พร้อมคอลัมน์ unique อย่าง <code>id</code> ไว้ตัดสินกรณีค่าซ้ำเวลาทำ pagination) จำกัดจำนวนด้วย <code>limit</code> และห้ามส่งค่าดิบจาก user เข้า <code>order</code> เด็ดขาด</div>
+
+<h2 class="h-how">การเรียงแถวข้อมูล: asc, desc และหลายคอลัมน์</h2>
+<p>ถ้าไม่มี <code>ORDER BY</code> ตัว PostgreSQL จะคืนแถวตามลำดับที่เก็บอยู่จริงบนดิสก์ ซึ่งเปลี่ยนได้ทุกครั้งที่มีการอัปเดตแถว ส่งชื่อคอลัมน์แบบ symbol หรือ hash เข้าไปใน <code>order</code> เพื่อเรียงลำดับอย่างชัดเจน:</p>
+
+<div class="code" data-label="ruby · ordering"><pre><span class="c"># Default direction is ascending (:asc)</span>
+Book.order(:name)
+Book.order(name: :asc)
+
+<span class="c"># Descending</span>
+Book.order(created_at: :desc)
+
+<span class="c"># Multiple columns (sorted left to right)</span>
+Book.order(status: :asc, created_at: :desc)
+
+<span class="c"># Chaining after where</span>
+Book.where.not(name: nil).order(name: :desc)
+
+<span class="c"># Replace or flip an existing order</span>
+Book.order(:name).reorder(created_at: :desc)
+Book.order(:name).reverse_order</pre></div>
+
+<div class="note">ในหนังสือเคยแสดง <code>default_scope -&gt; { order(id: :asc) }</code> เป็นวิธีหนึ่งในการตั้งลำดับเริ่มต้น แต่ในงานจริงควรเลี่ยงการใส่ <code>order</code> ใน <code>default_scope</code> เพราะจะทำให้ query ที่มี <code>GROUP BY</code> พังและต้องคอยเรียก <code>reorder</code> ทุกที่ ให้สร้างเป็น named scope อย่าง <code>scope :ordered, -&gt; { order(id: :asc) }</code> แทน (ดูบท <a href="r075-scopes.html">Scope</a>)</div>
+
+<h2 class="h-how">การจำกัดจำนวน (limit), เลื่อนตำแหน่ง (offset) และ pagination ที่เสถียร</h2>
+<p>อย่าคืนข้อมูลทั้งตารางแบบไม่จำกัดจำนวนจาก API endpoint ใช้ <code>limit</code> และ <code>offset</code> เพื่อแบ่งหน้าข้อมูล (สำหรับรูปแบบ pagination เต็มรูปแบบอย่าง Pagy และ cursor pagination ดูบท <a href="r080-pagination.html">Pagination</a>)</p>
+
+<div class="code" data-label="ruby · limit, offset and stable ordering"><pre><span class="c"># Page 2 with 20 items per page</span>
+Book.order(created_at: :desc, id: :desc).limit(20).offset(20)</pre></div>
+
+<p>สังเกตคอลัมน์เรียงลำดับตัวที่สองคือ <code>id: :desc</code> หากมีสองแถวที่มี <code>created_at</code> ตรงกันเป๊ะ PostgreSQL อาจสลับลำดับระหว่างหน้า 1 กับหน้า 2 ทำให้แถวเดิมโผล่ซ้ำหรือหายไป การเพิ่มคอลัมน์ unique (<code>id</code>) ไว้ตัดสินกรณีค่าซ้ำจะรับประกัน<b>การเรียงลำดับที่เสถียร (stable ordering)</b></p>
+
+<h2 class="h-how">การจัดการค่า NULL (NULLS LAST)</h2>
+<p>ใน PostgreSQL ค่า <code>NULL</code> จะถูกเรียงไว้<em>บนสุด</em>เมื่อเรียงแบบ <code>DESC</code> หากเรียงบทความตาม <code>published_at DESC</code> ฉบับร่างที่ยังไม่เผยแพร่ (<code>published_at IS NULL</code>) จะเด้งขึ้นมาบนสุด ใช้ <code>Arel.sql</code> กับ string ค่าคงที่เพื่อดันค่า null ไปไว้ล่างสุด:</p>
+
+<div class="code" data-label="ruby · NULLS LAST in PostgreSQL"><pre>Article.order(Arel.sql("published_at DESC NULLS LAST, id DESC"))</pre></div>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "Book.where.not(name: nil).order(created_at: :desc, id: :desc).limit(5).offset(5)", "o": "  Book Load (0.5ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NOT NULL ORDER BY \"books\".\"created_at\" DESC, \"books\".\"id\" DESC LIMIT $1 OFFSET $2  [[\"LIMIT\", 5], [\"OFFSET\", 5]]\n=> [#<Book id: 42, ...>, ...]", "n": "การเพิ่ม <code>id: :desc</code> ช่วยตัดสินลำดับเมื่อหนังสือสองเล่มมี <code>created_at</code> เท่ากัน"},
+  {"c": "Book.order(:name).reorder(id: :desc).limit(2)", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" DESC LIMIT $1  [[\"LIMIT\", 2]]\n=> [#<Book id: 50, ...>, #<Book id: 49, ...>]", "n": "<code>reorder</code> จะแทนที่ <code>ORDER BY</code> เดิมแทนที่จะต่อท้าย"}
+]</script></div>
+
+<h2 class="h-danger">ห้ามส่งค่าจาก user เข้า order โดยตรง</h2>
+<p>ต่างจากค่าใน <code>where</code> ชื่อคอลัมน์และทิศทางการเรียง (<code>ASC</code>/<code>DESC</code>) ใน SQL ไม่สามารถส่งเป็น bound parameter ได้ การส่ง <code>params[:sort]</code> เข้า <code>order</code> โดยตรงจะเปิดช่องโหว่ SQL injection (ดู <a href="02-sql-injection.html">บทเรียนความปลอดภัย 02: SQL Injection</a>)</p>
+
+<div class="code" data-label="ruby · allowlisting sort params"><pre><span class="bad">Book.order(params[:sort])                         # SQL INJECTION — NEVER DO THIS</span>
+
+<span class="c"># Good: allowlist both column and direction</span>
+ALLOWED_SORTS = %w[name created_at price].freeze
+ALLOWED_DIRS  = %w[asc desc].freeze
+
+col = ALLOWED_SORTS.include?(params[:sort]) ? params[:sort] : "created_at"
+dir = ALLOWED_DIRS.include?(params[:dir])   ? params[:dir]  : "desc"
+
+<span class="ok">Book.order(col =&gt; dir, id: :desc)</span></pre></div>
+
+<div class="warn">ตรวจสอบทั้งชื่อคอลัมน์และทิศทางการเรียงกับ allowlist ที่กำหนดไว้ชัดเจนเสมอก่อนส่งเข้า <code>order</code></div>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไมควรเพิ่ม <code>id: :desc</code> เป็นคอลัมน์เรียงลำดับตัวที่สองเมื่อทำ pagination ตาม <code>created_at: :desc</code>?</p>
+  <div class="opts">
+    <button type="button">Rails บังคับให้ใส่สองคอลัมน์ทุกครั้งที่เรียก <code>order</code></button>
+    <button type="button">ช่วยตัดสินลำดับอย่างแน่นอนเมื่อ timestamp ซ้ำกัน ทำให้ข้อมูลไม่โผล่ซ้ำหรือหายไประหว่างหน้า</button>
+    <button type="button">PostgreSQL ใช้ <code>OFFSET</code> ไม่ได้ถ้าไม่เรียงตาม <code>id</code></button>
+  </div>
+  <p class="explain">หากไม่มีตัวตัดสินค่าซ้ำที่เป็น unique แถวที่มี <code>created_at</code> เท่ากันจะไม่มีลำดับที่แน่นอนและอาจสลับข้ามหน้าได้</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p><code>Book.order(:name).reorder(:created_at)</code> ทำอะไร?</p>
+  <div class="opts">
+    <button type="button">เรียงตาม <code>name</code> แล้วตามด้วย <code>created_at</code></button>
+    <button type="button">raise error เพราะมีการตั้งค่า order ไว้แล้ว</button>
+    <button type="button">แทนที่ <code>ORDER BY name</code> ด้วย <code>ORDER BY created_at</code></button>
+  </div>
+  <p class="explain"><code>reorder</code> จะทิ้งเงื่อนไข <code>order</code> เดิมทั้งหมดบน relation แล้วแทนที่ด้วยอันใหม่</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>client ส่ง <code>?sort=price&amp;dir=asc</code> มา ควรนำไปใช้กับ query อย่างไรให้ปลอดภัย?</p>
+  <div class="opts">
+    <button type="button">ตรวจสอบทั้งสองค่ากับ allowlist ของคอลัมน์และทิศทางที่กำหนดไว้ชัดเจน พร้อมค่า default ที่ปลอดภัย</button>
+    <button type="button">ส่ง <code>Book.order("#{params[:sort]} #{params[:dir]}")</code></button>
+    <button type="button">ส่ง <code>Book.order("? ?", params[:sort], params[:dir])</code></button>
+  </div>
+  <p class="explain">placeholder ใน SQL ใช้ได้กับค่า (value) เท่านั้น ใช้กับชื่อคอลัมน์หรือคีย์เวิร์ดอย่าง <code>ASC</code>/<code>DESC</code> ไม่ได้ allowlist ช่วยรับประกันว่าจะมีเฉพาะคอลัมน์และทิศทางที่ปลอดภัยเท่านั้นที่ไปถึง SQL</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r076-ordering"> ทำเครื่องหมายว่าอ่านบท r076 แล้ว</label><div class="pager"><a href="r075-scopes.html">◀ r075 Scope</a><a href="r077-readonly-select.html">r077 การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

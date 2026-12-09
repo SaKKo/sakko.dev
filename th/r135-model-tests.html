@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การทดสอบ Models · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Model test ตรวจสอบกฎข้อมูลของคุณกับ ActiveRecord โดยตรง — ไม่มี HTTP ไม่มี router และไม่มี controller จึงเป็นจุดที่เร็วที่สุดสำหรับเช็ก validation, scope,…">
+<meta name="keywords" content="model, test, validation, scope, callback, assert_not, valid, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r135-model-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r135-model-tests.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r135-model-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r135-model-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การทดสอบ Models · Rails Guide | SaKKo">
+<meta property="og:description" content="Model test ตรวจสอบกฎข้อมูลของคุณกับ ActiveRecord โดยตรง — ไม่มี HTTP ไม่มี router และไม่มี controller จึงเป็นจุดที่เร็วที่สุดสำหรับเช็ก validation, scope,…">
+<meta property="og:url" content="https://www.sakko.dev/th/r135-model-tests.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การทดสอบ Models · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การทดสอบ Models · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Model test ตรวจสอบกฎข้อมูลของคุณกับ ActiveRecord โดยตรง — ไม่มี HTTP ไม่มี router และไม่มี controller จึงเป็นจุดที่เร็วที่สุดสำหรับเช็ก validation, scope,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การทดสอบ Models","name":"การทดสอบ Models · Rails Guide | SaKKo","description":"Model test ตรวจสอบกฎข้อมูลของคุณกับ ActiveRecord โดยตรง — ไม่มี HTTP ไม่มี router และไม่มี controller จึงเป็นจุดที่เร็วที่สุดสำหรับเช็ก validation, scope,…","url":"https://www.sakko.dev/th/r135-model-tests.html","mainEntityOfPage":"https://www.sakko.dev/th/r135-model-tests.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การทดสอบ Models","item":"https://www.sakko.dev/th/r135-model-tests.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r135-model-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r135-model-tests/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r135-model-tests.html" data-setlang="en">EN</a><a href="r135-model-tests.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
+<a href="r132-test-basics.html" title="เขียน Test แรกใน Rails">r132·test-basics</a>
+<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" aria-current="page" title="การทดสอบ Models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r135-model-tests</b></p>
+<h1>การทดสอบ Models</h1>
+<p class="lede">Model test ตรวจสอบกฎข้อมูลของคุณกับ ActiveRecord โดยตรง — ไม่มี HTTP ไม่มี router และไม่มี controller จึงเป็นจุดที่เร็วที่สุดสำหรับเช็ก validation, scope, callback และเมธอดที่เขียนเอง</p>
+<div class="tldr">สืบทอดจาก <code>ActiveSupport::TestCase</code> ใน <code>test/models/*_test.rb</code> โหลดข้อมูลตั้งต้นจาก fixtures ใน <code>setup</code> แล้ว assert ค่า <code>valid?</code>, <code>errors</code>, ผลลัพธ์ของ query และสถานะที่บันทึกลงฐานข้อมูล</div>
+
+<h2 class="h-how">ตัวอย่าง model test</h2>
+<p>นี่คือ model test จริงสำหรับ <code>Role</code> ที่สังกัด <code>ClientApplication</code> โดย array <code>permissions</code> ของ role จะใส่ได้เฉพาะชื่อ permission ที่ลงทะเบียนไว้ในแอปตัวแม่เท่านั้น:</p>
+
+<div class="code" data-label="ruby · test/models/role_test.rb"><pre>require "test_helper"
+
+class RoleTest &lt; ActiveSupport::TestCase
+  def setup
+    @client_app = client_applications(:one)
+    @client_app.permissions.create!(name: "reports:view")
+  end
+
+  test "is invalid when permissions contain strings not in client_application.permissions" do
+    role = @client_app.roles.new(name: "intruder", permissions: ["reports:view", "admin:destroy"])
+
+    assert_not role.valid?
+    assert_includes role.errors[:permissions], "contains invalid permissions: admin:destroy"
+  end
+end</pre></div>
+
+<p>สังเกตนิสัยที่ดีสองอย่างใน test นี้:</p>
+<ul>
+  <li><b>เช็กทั้ง <code>valid?</code> และข้อความ error ที่เจาะจง</b> — การเช็ก <code>assert_not role.valid?</code> อย่างเดียวอาจผ่านด้วยเหตุผลผิด ๆ (เช่น ลืมใส่ <code>name</code>) การ assert ค่า <code>role.errors[:permissions]</code> ช่วยพิสูจน์ว่า validation ตัวที่เราตั้งใจทดสอบทำงานจริง</li>
+  <li><b>ใช้ <code>new</code> แทน <code>save</code> ตอนเทสต์ validation</b> — การเรียก <code>role.valid?</code> จะรัน validation โดยไม่ต้องยิงเข้าฐานข้อมูลเมื่อเราแค่อยากเช็กความถูกต้อง</li>
+</ul>
+
+<h2 class="h-how">การทดสอบ scopes และ queries</h2>
+<p>Scope ก็คือ class method ที่คืนค่า <code>ActiveRecord::Relation</code> วิธีเทสต์คือ assert ว่าแถวไหนควรถูกรวมอยู่ด้วย และแถวไหนควรถูกคัดออก:</p>
+
+<div class="code" data-label="ruby · test/models/role_test.rb"><pre>test "active scope returns only active roles" do
+  active_role   = @client_app.roles.create!(name: "Editor", status: "active")
+  inactive_role = @client_app.roles.create!(name: "Archived", status: "inactive")
+
+  result = Role.active
+
+  assert_includes result, active_role
+  assert_not_includes result, inactive_role
+end</pre></div>
+
+<p>การ assert ทั้งฝั่งที่รวม<i>และ</i>ฝั่งที่คัดออกจะช่วยจับ scope ที่เผลอคืนค่า <code>Role.all</code> ได้</p>
+
+<h2 class="h-how">การทดสอบ callbacks และ normalizations</h2>
+<p>Callbacks (อย่าง <code>before_validation</code> หรือ <code>before_create</code>) และกฎ <code>normalizes</code> จะแก้ไขข้อมูลตอนบันทึก ให้เทสต์โดยการบันทึก record เรียก <code>reload</code> แล้วเช็กค่าที่ถูกเก็บจริงในฐานข้อมูล:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>test "normalizes email to lowercase and strips spaces on save" do
+  user = User.create!(first_name: "SaKKo", email: "  SAKKO@Example.COM  ")
+
+  assert_equal "sakko@example.com", user.reload.email
+end</pre></div>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails test test/models/role_test.rb", "o": "Run options: --seed 44102\n\n# Running:\n\n..\n\nFinished in 0.142105s, 14.0741 runs/s, 28.1482 assertions/s.\n2 runs, 4 assertions, 0 failures, 0 errors, 0 skips", "n": "Model test ข้ามชั้น HTTP ไปเลย จึงรันจบในระดับมิลลิวินาที"}
+]</script></div>
+
+<h2 class="h-style">อะไรบ้างที่ควรอยู่ใน model test</h2>
+<ul>
+  <li><b>Validations</b> — ฟิลด์ที่ต้องมี, กฎรูปแบบ, ความไม่ซ้ำ และ custom validator (ทั้งเคสที่ผ่านและไม่ผ่าน)</li>
+  <li><b>Scopes</b> — เงื่อนไขขอบเขต, ข้อมูลที่ทำ soft-delete และการเรียงลำดับ</li>
+  <li><b>Callbacks &amp; normalizations</b> — ค่าเริ่มต้นตอนสร้าง, การจัดรูปแบบฟิลด์ และ side effect ต่าง ๆ</li>
+  <li><b>Instance methods</b> — ค่าที่คำนวณขึ้น (เช่น <code>full_name</code>) และการเปลี่ยนสถานะ</li>
+</ul>
+<p>ส่วน HTTP status code, authentication header และโครงสร้าง JSON เก็บไว้เทสต์ใน <a href="r136-integration-tests.html">Integration test สำหรับ endpoints</a></p>
+
+<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
+<div class="quiz" data-a="1">
+  <p>ทำไม validation test ควรเช็ก <code>role.errors[:permissions]</code> เพิ่มเติมจาก <code>assert_not role.valid?</code>?</p>
+  <div class="opts">
+    <button type="button"><code>role.valid?</code> จะไม่เติมค่าใน <code>errors</code> จนกว่าเราจะอ่านมัน</button>
+    <button type="button">เพื่อพิสูจน์ว่า record ไม่ผ่านเพราะ validation ตัวที่เรากำลังเทสต์จริง ไม่ใช่เพราะลืมใส่ฟิลด์อื่น</button>
+    <button type="button">Minitest บังคับให้มีอย่างน้อยสอง assertion ต่อหนึ่ง test</button>
+  </div>
+  <p class="explain">ถ้าเผลอปล่อยให้ฟิลด์จำเป็นตัวอื่นว่างอยู่ <code>assert_not role.valid?</code> ก็จะยังผ่านอยู่ดีแม้ custom validation ของเราจะพังก็ตาม</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>เวลาเทสต์ scope อย่าง <code>Role.active</code> ทำไมต้องเช็กทั้ง <code>assert_includes</code> และ <code>assert_not_includes</code>?</p>
+  <div class="opts">
+    <button type="button">เพื่อพิสูจน์ว่า scope เก็บแถวที่ตรงเงื่อนไขไว้ และกรองแถวที่ไม่ตรงเงื่อนไขออกจริง</button>
+    <button type="button">เพราะ <code>assert_includes</code> เช็กแค่แถวแรกเท่านั้น</button>
+    <button type="button">เพื่อบังคับให้ ActiveRecord รัน SQL query สองรอบ</button>
+  </div>
+  <p class="explain">ถ้าไม่มี <code>assert_not_includes</code> ตัว scope ที่พังแล้วเผลอคืน <code>Role.all</code> ก็จะยังผ่าน test ไปได้</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r135-model-tests"> ทำเครื่องหมายว่าอ่านบท r135 แล้ว</label><div class="pager"><a href="r134-fixtures.html">◀ r134 Fixtures</a><a href="r136-integration-tests.html">r136 Integration Tests สำหรับ Endpoints ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

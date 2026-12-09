@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview และทดสอบ Mailer · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="คุณไม่จำเป็นต้องส่งอีเมลจริงเพื่อตรวจ layout หรือเช็กว่าการสมัครสมาชิกส่งอีเมลต้อนรับออกไปไหม Rails มี preview บนเบราว์เซอร์แบบสดๆ ใน development และ…">
+<meta name="keywords" content="mailer, preview, test, assert_emails, deliveries, test, delivery_method, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r116-mailer-previews-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r116-mailer-previews-tests.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r116-mailer-previews-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r116-mailer-previews-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="Preview และทดสอบ Mailer · Rails Guide | SaKKo">
+<meta property="og:description" content="คุณไม่จำเป็นต้องส่งอีเมลจริงเพื่อตรวจ layout หรือเช็กว่าการสมัครสมาชิกส่งอีเมลต้อนรับออกไปไหม Rails มี preview บนเบราว์เซอร์แบบสดๆ ใน development และ…">
+<meta property="og:url" content="https://www.sakko.dev/th/r116-mailer-previews-tests.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Preview และทดสอบ Mailer · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preview และทดสอบ Mailer · Rails Guide | SaKKo">
+<meta name="twitter:description" content="คุณไม่จำเป็นต้องส่งอีเมลจริงเพื่อตรวจ layout หรือเช็กว่าการสมัครสมาชิกส่งอีเมลต้อนรับออกไปไหม Rails มี preview บนเบราว์เซอร์แบบสดๆ ใน development และ…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Preview และทดสอบ Mailer","name":"Preview และทดสอบ Mailer · Rails Guide | SaKKo","description":"คุณไม่จำเป็นต้องส่งอีเมลจริงเพื่อตรวจ layout หรือเช็กว่าการสมัครสมาชิกส่งอีเมลต้อนรับออกไปไหม Rails มี preview บนเบราว์เซอร์แบบสดๆ ใน development และ…","url":"https://www.sakko.dev/th/r116-mailer-previews-tests.html","mainEntityOfPage":"https://www.sakko.dev/th/r116-mailer-previews-tests.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Preview และทดสอบ Mailer","item":"https://www.sakko.dev/th/r116-mailer-previews-tests.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r116-mailer-previews-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r116-mailer-previews-tests/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r116-mailer-previews-tests.html" data-setlang="en">EN</a><a href="r116-mailer-previews-tests.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 14 · การส่งอีเมล:</span>
+<a href="r113-email-providers.html" title="ผู้ให้บริการอีเมลและ SMTP">r113·email-providers</a>
+<a href="r114-actionmailer-basics.html" title="พื้นฐาน Action Mailer">r114·actionmailer-basics</a>
+<a href="r115-sending-email.html" title="การส่งอีเมล">r115·sending-email</a>
+<a href="r116-mailer-previews-tests.html" aria-current="page" title="Preview และทดสอบ Mailer">r116·mailer-previews</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r116-mailer-previews-tests</b></p>
+<h1>Preview และทดสอบ Mailer</h1>
+<p class="lede">คุณไม่จำเป็นต้องส่งอีเมลจริงเพื่อตรวจ layout หรือเช็กว่าการสมัครสมาชิกส่งอีเมลต้อนรับออกไปไหม Rails มี preview บนเบราว์เซอร์แบบสดๆ ใน development และ assertion ในหน่วยความจำที่รวดเร็วสำหรับ test</p>
+<div class="tldr">ตรวจดูอีเมลที่ render แล้วได้ที่ <code>/rails/mailers</code> ผ่านคลาส preview ใน <code>test/mailers/previews/</code> ส่วนใน test นั้น Rails ใช้ <code>delivery_method = :test</code> จึงไม่มีอีเมลจริงหลุดออกจากเครื่อง และตรวจ mailer ด้วย <code>assert_emails</code> กับ <code>assert_enqueued_emails</code></div>
+
+<h2 class="h-how">ดู Mailer preview บนเบราว์เซอร์</h2>
+<p>ตอนที่คุณรัน <code>bin/rails g mailer UserMailer welcome_email</code> Rails ได้สร้างคลาส preview ไว้ใน <code>test/mailers/previews/</code> ให้แล้ว method ใน preview จะสร้างออบเจ็กต์ mailer (โดยไม่เรียก <code>deliver_now</code>) เพื่อให้ Rails render ให้ดูบนเบราว์เซอร์ได้ทันที:</p>
+<div class="code" data-label="ruby · test/mailers/previews/user_mailer_preview.rb"><pre>class UserMailerPreview &lt; ActionMailer::Preview
+  <span class="c"># Preview at http://localhost:3000/rails/mailers/user_mailer/welcome_email</span>
+  def welcome_email
+    user = User.first || User.new(first_name: "Alice", email: "alice@example.com")
+    UserMailer.with(user_id: user.id).welcome_email
+  end
+end</pre></div>
+<p>รัน <code>bin/rails server</code> แล้วเปิด <code>http://localhost:3000/rails/mailers</code> คุณสามารถสลับดูระหว่างส่วน HTML และ plain-text ตรวจ header (<code>From</code>, <code>To</code>, <code>Subject</code>) และกดรีโหลดหลังแก้ template ได้เลย — โดยไม่ต้องยิง SMTP request แม้แต่ครั้งเดียว</p>
+<div class="note">Mailer preview ใช้งานได้ใน development แม้จะเป็นแอป API-only และ Rails จะปิดการใช้งานให้อัตโนมัติใน production</div>
+
+<h2 class="h-fix">ไม่ส่งอีเมลจริงใน test environment</h2>
+<p>โดยค่าเริ่มต้น <code>config/environments/test.rb</code> ตั้งค่า Action Mailer ให้เก็บข้อความขาออกไว้ในหน่วยความจำแทนการคุยกับเซิร์ฟเวอร์อีเมล:</p>
+<div class="code" data-label="ruby · config/environments/test.rb"><pre>config.action_mailer.delivery_method = :test
+config.action_mailer.default_url_options = { host: "example.com" }</pre></div>
+<p>เมื่อใช้ <code>:test</code> delivery อีเมลทุกฉบับที่ส่งระหว่าง test จะถูกต่อท้ายเข้าไปใน <code>ActionMailer::Base.deliveries</code> (array ของออบเจ็กต์ <code>Mail::Message</code>) และถูกล้างค่าระหว่างแต่ละ test ทำให้ test suite รวดเร็ว ทำงานออฟไลน์ได้ และปลอดภัย</p>
+
+<h2 class="h-how">การเขียน Unit test ให้ mailer</h2>
+<p>unit test ของ mailer จะสืบทอดจาก <code>ActionMailer::TestCase</code> (ดูพื้นฐาน Minitest ใน <a href="r132-test-basics.html">Rails test แรกของคุณ</a>) ใช้ <code>assert_emails</code> เพื่อยืนยันว่าอีเมลถูกส่งออก แล้วค่อย assert ที่ header และเนื้อหาทั้งสองส่วน:</p>
+<div class="code" data-label="ruby · test/mailers/user_mailer_test.rb"><pre>require "test_helper"
+
+class UserMailerTest &lt; ActionMailer::TestCase
+  test "welcome_email renders headers and body" do
+    user = users(:alice)
+    email = UserMailer.with(user_id: user.id).welcome_email
+
+    assert_emails 1 do
+      email.deliver_now
+    end
+
+    assert_equal ["no-reply@example.com"], email.from
+    assert_equal [user.email], email.to
+    assert_equal "Welcome to MyApp", email.subject
+    assert_match "Hi, #{user.first_name}", email.html_part.body.to_s
+    assert_match "Hi, #{user.first_name}", email.text_part.body.to_s
+  end
+end</pre></div>
+<p>สังเกตว่า <code>email.from</code> และ <code>email.to</code> คืนค่าเป็น <b>array</b> ของอีเมล แม้จะมีผู้รับเพียงคนเดียว สำหรับอีเมลแบบ multipart ให้ตรวจ <code>email.html_part.body.to_s</code> และ <code>email.text_part.body.to_s</code> แยกกัน เพื่อจับบั๊กได้ทั้งสอง template</p>
+
+<h2 class="h-how">การทดสอบ deliver_later ใน integration test</h2>
+<p>เมื่อ controller เรียก <code>deliver_later</code> อีเมลจะยังไม่ถูกส่งทันที — แต่จะถูกนำเข้าคิวเป็น job แทน ใน integration test (ดู <a href="r136-integration-tests.html">Integration tests สำหรับ endpoints</a>) ให้ตรวจว่ามีการนำ email job เข้าคิวด้วย <code>assert_enqueued_emails</code>:</p>
+<div class="code" data-label="ruby · test/integration/users_test.rb"><pre>require "test_helper"
+
+class UsersTest &lt; ActionDispatch::IntegrationTest
+  test "POST /users enqueues a welcome email" do
+    assert_enqueued_emails 1 do
+      post "/users", params: {
+        user: { first_name: "Bob", email: "bob@example.com", password: "password123" }
+      }
+    end
+
+    assert_response :created
+  end
+end</pre></div>
+<p>ถ้าอยากตรวจอีเมลที่ render แล้วภายใน integration test ด้วย ให้ห่อ request ด้วย <code>perform_enqueued_jobs</code> แล้ว assert กับ <code>ActionMailer::Base.deliveries.last</code></p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails test test/mailers/user_mailer_test.rb", "o": "Running 1 tests in a single process (parallelization threshold is 50)\nRun options: --seed 41820\n\n# Running:\n\n.\n\nFinished in 0.142108s, 7.0369 runs/s, 42.2214 assertions/s.\n1 runs, 6 assertions, 0 failures, 0 errors, 0 skips", "n": "รวดเร็วและออฟไลน์ 100% — ไม่ต้องมีเซิร์ฟเวอร์ SMTP"}
+]</script></div>
+<div class="rs">ทดสอบ header และเนื้อหาอีเมลครั้งเดียวใน <code>ActionMailer::TestCase</code> และใช้ <code>assert_enqueued_emails 1</code> ใน integration test เพื่อยืนยันว่า endpoint สั่งส่งจริง</div>
+
+<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p><code>config.action_mailer.delivery_method = :test</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ส่งอีเมลไปที่ Mailpit บนพอร์ต 1025</button><button type="button">ดักเก็บอีเมลขาออกไว้ใน <code>ActionMailer::Base.deliveries</code> ในหน่วยความจำโดยไม่ส่งออกทางเน็ตเวิร์ก</button><button type="button">ปิด Action Mailer เพื่อให้การเรียก mailer raise error</button></div><p class="explain">ใน test environment อีเมลจะถูกเก็บไว้ใน array ในหน่วยความจำ เพื่อให้ test รันเร็วและไม่ติดต่อผู้รับจริง</p></div>
+<div class="quiz" data-a="2"><p>controller ของคุณเรียก <code>UserMailer.with(user_id: @user.id).welcome_email.deliver_later</code> ควรใช้ assertion ตัวไหนตรวจว่า endpoint นำอีเมลเข้าคิวแล้ว?</p><div class="opts"><button type="button"><code>assert_emails 1</code></button><button type="button"><code>assert_mail_sent 1</code></button><button type="button"><code>assert_enqueued_emails 1</code></button><button type="button"><code>assert_delivered 1</code></button></div><p class="explain"><code>deliver_later</code> นำงานเข้าคิวแทนการส่งแบบ synchronous จึงต้องใช้ <code>assert_enqueued_emails</code> (หรือห่อด้วย <code>perform_enqueued_jobs</code>)</p></div>
+<div class="quiz" data-a="0"><p>ใน <code>ActionMailer::TestCase</code> ค่า <code>email.to</code> คืนค่าเป็นชนิดข้อมูลแบบใด?</p><div class="opts"><button type="button">Array ของสตริงอีเมล เช่น <code>["alice@example.com"]</code></button><button type="button">String เดี่ยวๆ เช่น <code>"alice@example.com"</code></button><button type="button">record ของ <code>User</code></button></div><p class="explain">header อย่าง <code>to</code>, <code>from</code>, <code>cc</code> และ <code>bcc</code> สามารถเก็บได้หลายอีเมล Rails จึงคืนค่าเป็น array เสมอ</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r116-mailer-previews-tests"> ทำเครื่องหมายว่าอ่านบท r116 แล้ว</label><div class="pager"><a href="r115-sending-email.html">◀ r115 การส่งอีเมล</a><a href="r117-redis-install.html">r117 การติดตั้ง Redis ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

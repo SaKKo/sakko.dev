@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การตั้งค่า Rails Cache Store · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rails ซ่อนระบบ cache เบื้องหลังไว้ภายใต้อินเทอร์เฟซเดียวคือ Rails.cache คุณสามารถเลือกได้ว่าจะใช้ store ตัวไหนในแต่ละ environment — Solid Cache หรือ Redis…">
+<meta name="keywords" content="cache, store, redis_cache_store, solid_cache, memory_store, dev, caching, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r118-configure-cache.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r118-configure-cache.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r118-configure-cache.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r118-configure-cache.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การตั้งค่า Rails Cache Store · Rails Guide | SaKKo">
+<meta property="og:description" content="Rails ซ่อนระบบ cache เบื้องหลังไว้ภายใต้อินเทอร์เฟซเดียวคือ Rails.cache คุณสามารถเลือกได้ว่าจะใช้ store ตัวไหนในแต่ละ environment — Solid Cache หรือ Redis…">
+<meta property="og:url" content="https://www.sakko.dev/th/r118-configure-cache.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การตั้งค่า Rails Cache Store · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การตั้งค่า Rails Cache Store · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rails ซ่อนระบบ cache เบื้องหลังไว้ภายใต้อินเทอร์เฟซเดียวคือ Rails.cache คุณสามารถเลือกได้ว่าจะใช้ store ตัวไหนในแต่ละ environment — Solid Cache หรือ Redis…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การตั้งค่า Rails Cache Store","name":"การตั้งค่า Rails Cache Store · Rails Guide | SaKKo","description":"Rails ซ่อนระบบ cache เบื้องหลังไว้ภายใต้อินเทอร์เฟซเดียวคือ Rails.cache คุณสามารถเลือกได้ว่าจะใช้ store ตัวไหนในแต่ละ environment — Solid Cache หรือ Redis…","url":"https://www.sakko.dev/th/r118-configure-cache.html","mainEntityOfPage":"https://www.sakko.dev/th/r118-configure-cache.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การตั้งค่า Rails Cache Store","item":"https://www.sakko.dev/th/r118-configure-cache.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r118-configure-cache">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r118-configure-cache/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r118-configure-cache.html" data-setlang="en">EN</a><a href="r118-configure-cache.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 15 · Caching:</span>
+<a href="r117-redis-install.html" title="การติดตั้ง Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" aria-current="page" title="การตั้งค่า Rails Cache Store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="การทำ Cache แบบง่ายด้วย Key">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="การ Cache Model และ Query">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP Caching: ETag และ Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r118-configure-cache</b></p>
+<h1>การตั้งค่า Rails Cache Store</h1>
+<p class="lede">Rails ซ่อนระบบ cache เบื้องหลังไว้ภายใต้อินเทอร์เฟซเดียวคือ <code>Rails.cache</code> คุณสามารถเลือกได้ว่าจะใช้ store ตัวไหนในแต่ละ environment — Solid Cache หรือ Redis บน production, memory store ที่เปิด-ปิดได้ใน development และ no-op store ใน test</p>
+<div class="tldr">ตั้งค่า <code>config.cache_store</code> แยกตาม environment ใน <code>config/environments/*.rb</code> เปิด-ปิด cache ใน development ด้วย <code>bin/rails dev:cache</code> ใช้ <code>:null_store</code> ใน test และใช้ <code>:solid_cache_store</code> (ค่าเริ่มต้นของ Rails 8) หรือ <code>:redis_cache_store</code> บน production</div>
+
+<h2 class="h-how">หนึ่ง config ต่อหนึ่ง environment</h2>
+<p>แต่ละ environment ใน <code>config/environments/</code> มีความต้องการต่างกัน cache ที่เก็บข้อมูลข้ามรอบการรันเป็นเรื่องดีบน production แต่น่ารำคาญเวลาแก้โค้ดใน development และอันตรายมากใน test เพราะข้อมูล cache จาก test หนึ่งอาจรั่วไปทำให้ test ถัดไปพังได้</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Environment</th><th><code>config.cache_store</code> ที่นิยมใช้</th><th>เหตุผล</th></tr></thead>
+  <tbody>
+    <tr><td><code>development.rb</code></td><td><code>:null_store</code> (หรือ <code>:memory_store</code> เมื่อเปิดใช้งาน)</td><td>ปิด cache เป็นค่าเริ่มต้นเพื่อให้เห็นผลทันทีเวลาแก้โค้ด</td></tr>
+    <tr><td><code>test.rb</code></td><td><code>:null_store</code></td><td>ให้แต่ละ test แยกขาดจากกันและไม่เผลออ่านค่าเก่าจาก test ก่อนหน้า</td></tr>
+    <tr><td><code>production.rb</code></td><td><code>:solid_cache_store</code> หรือ <code>:redis_cache_store</code></td><td>แชร์ร่วมกันได้ทุก Puma worker และ web server และข้อมูลไม่หายเมื่อ restart</td></tr>
+  </tbody>
+</table></div>
+
+<p>มี built-in store สองตัวที่ควรรู้จักชื่อไว้:</p>
+<ul>
+  <li><code>:memory_store</code> — เก็บค่า cache ไว้ใน RAM ของ Ruby process นั้นๆ เร็วและไม่ต้องตั้งค่าอะไรเพิ่ม แต่ข้อมูลทั้งหมดจะหายเมื่อ process restart และ Puma worker หลายตัวจะไม่แชร์ข้อมูลกัน</li>
+  <li><code>:null_store</code> — ไม่ทำอะไรเลยตอน <code>write</code> และคืนค่า <code>nil</code> เสมอตอน <code>read</code> โค้ดของคุณยังคงเรียกผ่าน <code>Rails.cache</code> ตามปกติ เพียงแต่ปิดการทำงานของ cache ไว้</li>
+</ul>
+
+<h2 class="h-how">การเปิด-ปิด cache ใน development</h2>
+<p>โดยค่าเริ่มต้น แอป Rails ที่สร้างใหม่จะเช็กไฟล์ <code>tmp/caching-dev.txt</code> ใน <code>config/environments/development.rb</code> ถ้าไม่มีไฟล์นี้ Rails จะใช้ <code>:null_store</code> คุณสามารถรัน <code>bin/rails dev:cache</code> เพื่อสลับเปิดหรือปิดได้เลย:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails dev:cache", "o": "Development mode is now being cached.", "n": "สร้างไฟล์ <code>tmp/caching-dev.txt</code> และ restart server เพื่อให้ <code>:memory_store</code> เริ่มทำงาน"},
+  {"c": "bin/rails dev:cache", "o": "Development mode is no longer being cached.", "n": "ลบไฟล์ <code>tmp/caching-dev.txt</code> และสลับกลับไปใช้ <code>:null_store</code>"}
+]</script></div>
+
+<h2 class="h-how">การตั้งค่า Redis เป็น cache store</h2>
+<p>ถ้าคุณติดตั้ง Redis จาก <a href="r117-redis-install.html">r117</a> และอยากให้ Rails ใช้งาน ให้เพิ่ม gem <code>redis</code> ลงใน <code>Gemfile</code> แล้วรัน <code>bundle install</code>:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "redis", "~&gt; 5.0"</pre></div>
+
+<div class="note">ในหนังสือเพิ่มทั้ง <code>gem "redis"</code> และ <code>gem "hiredis"</code> แต่สำหรับ <code>redis</code> 5.x (ที่ใช้ <code>redis-client</code> อยู่เบื้องหลัง) คุณไม่จำเป็นต้องลง gem <code>hiredis</code> ตัวเก่าแล้ว</div>
+
+<p>จากนั้นตั้งค่า <code>config.cache_store</code> ใน <code>config/environments/production.rb</code> (หรือ <code>development.rb</code> เวลาทดสอบ Redis บนเครื่อง) โดยอ่าน URL จาก environment variable เพื่อไม่ให้เผลอ hardcode host หรือรหัสผ่านของ production ลงในโค้ด:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.cache_store = :redis_cache_store, {
+  url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"),
+  namespace: "myapp_cache",
+  connect_timeout: 1,
+  read_timeout: 0.2,
+  write_timeout: 0.2,
+  reconnect_attempts: 1,
+  error_handler: -&gt;(method:, returning:, exception:) {
+    Rails.logger.error("Redis cache error (#{method}): #{exception.message}")
+  }
+}</pre></div>
+
+<p>สังเกตค่า timeout และ <code>error_handler</code>: ถ้า Redis เชื่อมต่อไม่ได้ชั่วคราว Rails จะบันทึก log error ไว้แล้วถือว่าเป็นการ cache miss แทนที่จะทำให้ HTTP request พัง คุณยังสามารถ override URL เฉพาะตอนรันคำสั่งได้ด้วย:</p>
+
+<div class="code" data-label="bash"><pre>REDIS_URL="redis://10.0.0.5:6379/0" bin/rails server</pre></div>
+
+<div class="warn">ถ้าคุณตั้งค่า <code>:redis_cache_store</code> ใน <code>development.rb</code> อย่าลืมลบหรือ comment บล็อก <code>if Rails.root.join("tmp/caching-dev.txt").exist?</code> ที่อยู่ด้านล่างออกด้วย — ไม่อย่างนั้นบล็อกนั้นจะไปเขียนทับ <code>config.cache_store</code> ของคุณด้วย <code>:null_store</code>!</div>
+
+<h2 class="h-style">ค่าเริ่มต้นของ Rails 8: Solid Cache</h2>
+<p>แอป Rails 8 ที่เพิ่งสร้างใหม่จะผูก Solid Cache มาให้เรียบร้อยแล้วใน <code>config/environments/production.rb</code>:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.cache_store = :solid_cache_store</pre></div>
+
+<p>ค่าตั้งค่าต่างๆ (database connection, ขนาด cache สูงสุด, ระยะเวลาเก็บ) จะอยู่ใน <code>config/cache.yml</code> และเนื่องจากโค้ดแอปของคุณคุยกับ <code>Rails.cache</code> เพียงอย่างเดียว ทุกอย่างใน <a href="r119-simple-cache-key.html">r119</a> และ <a href="r120-caching-models.html">r120</a> จึงทำงานเหมือนกันหมดไม่ว่าจะใช้ Solid Cache, Redis หรือ Memory Store</p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>คุณเพิ่ม <code>config.cache_store = :redis_cache_store</code> ไว้บนสุดของ <code>development.rb</code> แต่ <code>Rails.cache.write</code> ยังไม่เก็บข้อมูลอะไรเลย สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?</p><div class="opts"><button type="button">Redis บังคับให้ใช้ HTTPS ใน development</button><button type="button">บล็อก <code>caching-dev.txt</code> ค่าเริ่มต้นที่อยู่ด้านล่างของไฟล์ไปเขียนทับด้วย <code>:null_store</code></button><button type="button"><code>Rails.cache</code> ใช้งานได้เฉพาะบน production เท่านั้น</button></div><p class="explain">ไฟล์ <code>development.rb</code> ที่ Rails สร้างมาจะตั้งค่า <code>config.cache_store = :null_store</code> เมื่อไม่มีไฟล์ <code>tmp/caching-dev.txt</code> ซึ่งจะไปทับค่าที่กำหนดไว้ก่อนหน้า</p></div>
+
+<div class="quiz" data-a="2"><p>ทำไม <code>config/environments/test.rb</code> ถึงควรใช้ <code>:null_store</code> เป็นค่าเริ่มต้น?</p><div class="opts"><button type="button">เพราะมันเร็วกว่า Redis</button><button type="button">Minitest ไม่รองรับ <code>Rails.cache</code></button><button type="button">เพื่อไม่ให้ค่า cache จาก test หนึ่งรั่วไหลไปทำให้ test อื่นพัง</button></div><p class="explain">เมื่อใช้ <code>:null_store</code> ทุก test จะเริ่มต้นแบบสะอาดเสมอ ส่วน test ไหนที่ต้องการทดสอบพฤติกรรมของ cache โดยเฉพาะ ค่อยสลับ store ชั่วคราวภายใน test นั้นแทน</p></div>
+
+<div class="quiz" data-a="0"><p><code>error_handler</code> ใน <code>:redis_cache_store</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">บันทึก log error เมื่อเชื่อมต่อ Redis ไม่ได้ แล้วให้แอป fallback เป็น cache miss แทนที่จะพัง</button><button type="button">restart Redis server ให้อัตโนมัติ</button><button type="button">ลองยิงคำสั่งไปที่ Redis ซ้ำไปเรื่อยๆ จนกว่าจะสำเร็จ</button></div><p class="explain">จำกฎจาก r117 ได้ไหมครับ: แอปของคุณต้องยังทำงานได้แม้ cache จะล่ม <code>error_handler</code> จะคอยดักจับ error ของ Redis เพื่อให้ request ทำงานต่อได้อย่างราบรื่น</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r118-configure-cache"> ทำเครื่องหมายว่าอ่านบท r118 แล้ว</label><div class="pager"><a href="r117-redis-install.html">◀ r117 การติดตั้ง Redis</a><a href="r119-simple-cache-key.html">r119 การทำ Cache แบบง่ายด้วย Key ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

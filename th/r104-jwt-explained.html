@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เข้าใจ JWT แบบชัดๆ · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="JSON Web Token (JWT) คือสตริงที่ถูกเซ็นชื่อดิจิทัลไว้ เพื่อให้ API รู้ว่าใครกำลังเรียกเข้ามาโดยไม่ต้องเปิดดู session cookie แต่ก่อนจะเริ่มสร้างมัน…">
+<meta name="keywords" content="jwt, json, web, token, header, payload, signature, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r104-jwt-explained.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r104-jwt-explained.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r104-jwt-explained.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r104-jwt-explained.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="เข้าใจ JWT แบบชัดๆ · Rails Guide | SaKKo">
+<meta property="og:description" content="JSON Web Token (JWT) คือสตริงที่ถูกเซ็นชื่อดิจิทัลไว้ เพื่อให้ API รู้ว่าใครกำลังเรียกเข้ามาโดยไม่ต้องเปิดดู session cookie แต่ก่อนจะเริ่มสร้างมัน…">
+<meta property="og:url" content="https://www.sakko.dev/th/r104-jwt-explained.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="เข้าใจ JWT แบบชัดๆ · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="เข้าใจ JWT แบบชัดๆ · Rails Guide | SaKKo">
+<meta name="twitter:description" content="JSON Web Token (JWT) คือสตริงที่ถูกเซ็นชื่อดิจิทัลไว้ เพื่อให้ API รู้ว่าใครกำลังเรียกเข้ามาโดยไม่ต้องเปิดดู session cookie แต่ก่อนจะเริ่มสร้างมัน…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"เข้าใจ JWT แบบชัดๆ","name":"เข้าใจ JWT แบบชัดๆ · Rails Guide | SaKKo","description":"JSON Web Token (JWT) คือสตริงที่ถูกเซ็นชื่อดิจิทัลไว้ เพื่อให้ API รู้ว่าใครกำลังเรียกเข้ามาโดยไม่ต้องเปิดดู session cookie แต่ก่อนจะเริ่มสร้างมัน…","url":"https://www.sakko.dev/th/r104-jwt-explained.html","mainEntityOfPage":"https://www.sakko.dev/th/r104-jwt-explained.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"เข้าใจ JWT แบบชัดๆ","item":"https://www.sakko.dev/th/r104-jwt-explained.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r104-jwt-explained">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r104-jwt-explained/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r104-jwt-explained.html" data-setlang="en">EN</a><a href="r104-jwt-explained.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 13 · ยืนยันตัวตน API:</span>
+<a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication">r102·auth-options</a>
+<a href="r103-user-model.html" title="Model User กับ has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" aria-current="page" title="เข้าใจ JWT แบบชัดๆ">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="สร้าง JWT Service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r104-jwt-explained</b></p>
+<h1>เข้าใจ JWT แบบชัดๆ</h1>
+<p class="lede">JSON Web Token (JWT) คือสตริงที่ถูกเซ็นชื่อดิจิทัลไว้ เพื่อให้ API รู้ว่าใครกำลังเรียกเข้ามาโดยไม่ต้องเปิดดู session cookie แต่ก่อนจะเริ่มสร้างมัน คุณต้องรู้ก่อนว่าข้างในมีอะไร — และมัน<em>ไม่ได้</em>ปกป้องอะไรบ้าง</p>
+<div class="tldr">JWT ประกอบด้วย 3 ส่วนที่เข้ารหัส Base64URL คั่นด้วยจุด (<code>header.payload.signature</code>) ใครก็อ่าน payload ได้ แต่มีแค่ server ของคุณเท่านั้นที่สร้างหรือตรวจลายเซ็นด้วย secret key ได้</div>
+
+<h2 class="h-how">สามส่วน คั่นด้วยจุด</h2>
+<p>JWT ของจริงหน้าตาเป็นสตริงยาวๆ หนึ่งเส้นที่มีจุดคั่นสองจุด:</p>
+<div class="code" data-label="text · example JWT"><pre>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImV4cCI6MTc0NDI4NDAwMCwiaWF0IjoxNzQ0MjgwNDAwLCJqdGkiOiI5ZjJjLi4uIn0.tRkIXa2oJlPd5VEcjSy9UoslkVGT6KzeaXkzHL1b67A</pre></div>
+<p>คลิกแต่ละส่วนด้านล่างเพื่อดูว่าข้างในเก็บอะไรไว้:</p>
+<div class="demo"><header><b>โครงสร้างของ JWT</b><span>คลิกแต่ละส่วน</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "1. Header (eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)", "dir": false, "d": "JSON ที่เข้ารหัส Base64URL บอกชนิดของ token และอัลกอริทึมที่ใช้เซ็น: <code>{\"alg\":\"HS256\",\"typ\":\"JWT\"}</code>"},
+ {"k": "2. Payload (eyJzdWIiOjEsImV4cCI6...)", "dir": false, "d": "JSON ที่เข้ารหัส Base64URL เก็บ <b>claims</b> — ข้อมูลเกี่ยวกับผู้ใช้และ token เช่น <code>sub</code> (user ID), <code>exp</code> (เวลาหมดอายุ), <code>iat</code> (เวลาที่ออก) และ <code>jti</code> (รหัสเฉพาะของ token)"},
+ {"k": "3. Signature (tRkIXa2oJlPd5VEcj...)", "dir": false, "d": "<code>HMACSHA256(base64url(header) + \".\" + base64url(payload), secret)</code> ถ้าใครแก้แม้แต่ตัวอักษรเดียวใน header หรือ payload ลายเซ็นจะไม่ตรงทันที"}
+]</script></div></div></div>
+
+<div class="warn"><b>Base64URL คือการ encode ไม่ใช่การเข้ารหัส (encryption)</b> ใครก็ตามที่เห็น JWT — ไม่ว่าจะเป็นเบราว์เซอร์, proxy หรือผู้โจมตีที่ขโมย token ไปได้ — สามารถเอาไปวางใน <code>jwt.io</code> หรือรัน <code>Base64.urlsafe_decode64</code> เพื่ออ่าน payload ทั้งหมดได้ทันที ห้ามใส่รหัสผ่าน secret หรือข้อมูลส่วนตัวที่ละเอียดอ่อนไว้ใน JWT เด็ดขาด</div>
+
+<h2 class="h-ref">Standard claims ที่ควรใส่</h2>
+<p>Claims ก็คือ key ใน hash ของ payload การใช้ชื่อมาตรฐาน 3 ตัวอักษรตาม RFC 7519 ทำให้ gem <code>jwt</code> ตรวจสอบให้คุณโดยอัตโนมัติ:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Claim</th><th>ความหมาย</th><th>ตัวอย่าง</th><th>ทำไมถึงสำคัญ</th></tr></thead>
+<tbody>
+<tr><td><code>sub</code></td><td>Subject (token นี้เป็นของใคร)</td><td><code>user.id</code></td><td>ใช้ระบุตัวตนผู้ใช้ในทุก request</td></tr>
+<tr><td><code>exp</code></td><td>Expiration time (Unix epoch เป็นวินาที)</td><td><code>1.hour.from_now.to_i</code></td><td>gem <code>jwt</code> จะปฏิเสธ token ที่หมดอายุให้อัตโนมัติด้วย <code>JWT::ExpiredSignature</code></td></tr>
+<tr><td><code>iat</code></td><td>Issued at (Unix epoch เป็นวินาที)</td><td><code>Time.current.to_i</code></td><td>มีประโยชน์สำหรับ audit และยกเลิก token ที่ออกก่อนการเปลี่ยนรหัสผ่าน</td></tr>
+<tr><td><code>jti</code></td><td>JWT ID (ไม่ซ้ำกันต่อ token)</td><td><code>SecureRandom.uuid</code></td><td>ช่วยให้เพิกถอน token เฉพาะใบตอน sign-out ผ่าน denylist ได้ (<a href="r110-sign-out-api.html">r110</a>)</td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-how">การเซ็นและการตรวจสอบทำงานอย่างไร</h2>
+<div class="anim" data-actors="Client|Rails API|TokenService" data-title="การ sign-in ด้วย JWT และการตรวจ request"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "POST /sessions (email + password)", "c": "client ส่งอีเมลและรหัสผ่านเข้ามาครั้งเดียว"},
+ {"f": 1, "t": 2, "l": "encode(user_id)", "c": "<code>TokenService</code> เซ็น header + payload ด้วย secret key ของ server จาก Rails credentials"},
+ {"f": 2, "t": 0, "l": "200 { token: \"eyJ...\" }", "k": "k", "c": "client เก็บ token ไว้แล้วส่งแนบมาใน request ถัดๆ ไป"},
+ {"f": 0, "t": 1, "l": "GET /me (Authorization: Bearer eyJ...)", "c": "client แนบ token มาใน header <code>Authorization</code>"},
+ {"f": 1, "t": 2, "l": "decode(token)", "c": "<code>TokenService</code> คำนวณลายเซ็นใหม่ด้วย secret เดิมแล้วตรวจ <code>exp</code>"},
+ {"n": 2, "l": "signature valid &amp; not expired", "k": "k", "c": "คืนค่า <code>sub</code> (user ID) ถ้าถูกแก้ไขหรือหมดอายุจะ raise <code>JWT::DecodeError</code>"}
+]</script></div>
+
+<h2 class="h-danger">หลุมพรางด้านความปลอดภัยที่ต้องเลี่ยง</h2>
+<ul>
+  <li><b>ตั้งอายุให้สั้นเข้าไว้</b> JWT ที่ถูกขโมยจะใช้งานได้จนกว่าจะเลย <code>exp</code> ในหนังสือใช้ <code>1.day.from_now</code> เพื่อความง่าย แต่ใน production ควรใช้ access token อายุสั้น (15–60 นาที) คู่กับ refresh flow หรือ denylist สำหรับเพิกถอนสิทธิ์ (<a href="r110-sign-out-api.html">ออกจากระบบและเพิกถอน token</a>)</li>
+  <li><b>เก็บ secret สำหรับเซ็นไว้ใน Rails credentials</b> ห้าม hardcode <code>"my_secret"</code> ลงในซอร์สโค้ด ให้ดึงจาก <code>Rails.application.credentials.secret_key_base</code> (หรือสร้าง <code>Rails.application.credentials.jwt_secret</code> แยกต่างหาก) เพื่อให้ถูกเข้ารหัสไว้และไม่หลุดเป็น plain text ใน Git</li>
+  <li><b>ล็อกอัลกอริทึมเสมอตอน decode</b> ส่ง <code>true, { algorithm: "HS256" }</code> ให้ <code>JWT.decode</code> ถ้าข้ามการ verify หรือเชื่อใจ header <code>alg</code> ใน token ตรงๆ ผู้โจมตีอาจส่ง <code>{"alg": "none"}</code> เพื่อข้ามการตรวจลายเซ็นไปเลย</li>
+  <li><b>อย่าผสม HS256 กับ RS256 โดยไม่ล็อกอัลกอริทึม</b> ถ้า server คาดหวัง public key แบบ RS256 แต่ยอมรับ HS256 จาก header ผู้โจมตีสามารถเอา public key มาใช้เป็น HMAC secret เพื่อปลอม token ได้ การล็อก <code>algorithm: "HS256"</code> จะปิดช่องโหว่กลุ่มนี้ได้ทันที</li>
+</ul>
+<p>อ่านเพิ่มเติมเรื่องการเก็บ token และการโจมตี session ได้ใน <a href="06-sessions.html">บทเรียนความปลอดภัย 06: Sessions and tokens</a></p>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>client หรือผู้ดักฟังสามารถอ่านค่า <code>sub</code> และ <code>exp</code> ข้างใน JWT ทั่วไปได้หรือไม่?</p><div class="opts"><button type="button">ไม่ได้ เพราะ payload ถูกเข้ารหัสด้วย secret key ของ server</button><button type="button">ได้ เพราะ payload แค่ถูก encode ด้วย Base64URL ไม่ได้เข้ารหัส</button><button type="button">ได้เฉพาะเมื่อรู้ HS256 secret เท่านั้น</button></div><p class="explain">การเซ็นชื่อช่วยพิสูจน์ว่า payload ไม่ได้ถูกแก้ไข แต่ Base64URL ใครก็ decode กลับได้ง่ายๆ ห้ามใส่ความลับไว้ใน JWT payload</p></div>
+
+<div class="quiz" data-a="0"><p>ทำไมต้องส่ง <code>algorithm: "HS256"</code> ให้ <code>JWT.decode</code> อย่างชัดเจน?</p><div class="opts"><button type="button">เพื่อป้องกันผู้โจมตีเปลี่ยน header เป็น <code>alg: "none"</code> หรืออัลกอริทึมอื่น</button><button type="button">เพราะ gem <code>jwt</code> อ่าน header เองไม่ได้</button><button type="button">เพื่อทำให้สตริง token สั้นลง</button></div><p class="explain">การเชื่อใจฟิลด์ <code>alg</code> จาก token ที่ยังไม่น่าเชื่อถือเปิดช่องให้เกิดการโจมตีแบบ algorithm-confusion เช่น <code>alg: "none"</code> จึงต้องบังคับอัลกอริทึมที่คาดหวังไว้ฝั่ง server เสมอ</p></div>
+
+<div class="quiz" data-a="2"><p>standard JWT claim ตัวไหนที่ช่วยให้เพิกถอน token เฉพาะใบตอน sign-out ได้?</p><div class="opts"><button type="button"><code>sub</code></button><button type="button"><code>iat</code></button><button type="button"><code>jti</code></button></div><p class="explain"><code>jti</code> (JWT ID) คือรหัสเฉพาะของ token แต่ละใบ ทำให้เราบันทึกมันลง denylist ตอนผู้ใช้ sign-out ได้</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r104-jwt-explained"> ทำเครื่องหมายว่าอ่านบท r104 แล้ว</label><div class="pager"><a href="r103-user-model.html">◀ r103 Model User กับ has_secure_password</a><a href="r105-jwt-service.html">r105 สร้าง JWT Service ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

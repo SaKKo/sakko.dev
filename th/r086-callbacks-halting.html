@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>การหยุด, การข้าม และหลักการเลือกใช้ Callback · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Callback สามารถหยุดการ save หรือ destroy กลางคันได้ และ Active Record ก็มี method อีกกลุ่มใหญ่ที่ข้าม callback ไปแบบเงียบๆ การเข้าใจทั้งสองอย่าง —…">
+<meta name="keywords" content="throw, abort, skip, callbacks, update_columns, update_all, rules, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/r086-callbacks-halting.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r086-callbacks-halting.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/r086-callbacks-halting.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r086-callbacks-halting.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="คู่มือนักพัฒนา · SaKKo">
+<meta property="og:title" content="การหยุด, การข้าม และหลักการเลือกใช้ Callback · Rails Guide | SaKKo">
+<meta property="og:description" content="Callback สามารถหยุดการ save หรือ destroy กลางคันได้ และ Active Record ก็มี method อีกกลุ่มใหญ่ที่ข้าม callback ไปแบบเงียบๆ การเข้าใจทั้งสองอย่าง —…">
+<meta property="og:url" content="https://www.sakko.dev/th/r086-callbacks-halting.html">
+<meta property="og:locale" content="th_TH">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="การหยุด, การข้าม และหลักการเลือกใช้ Callback · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="การหยุด, การข้าม และหลักการเลือกใช้ Callback · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Callback สามารถหยุดการ save หรือ destroy กลางคันได้ และ Active Record ก็มี method อีกกลุ่มใหญ่ที่ข้าม callback ไปแบบเงียบๆ การเข้าใจทั้งสองอย่าง —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"การหยุด, การข้าม และหลักการเลือกใช้ Callback","name":"การหยุด, การข้าม และหลักการเลือกใช้ Callback · Rails Guide | SaKKo","description":"Callback สามารถหยุดการ save หรือ destroy กลางคันได้ และ Active Record ก็มี method อีกกลุ่มใหญ่ที่ข้าม callback ไปแบบเงียบๆ การเข้าใจทั้งสองอย่าง —…","url":"https://www.sakko.dev/th/r086-callbacks-halting.html","mainEntityOfPage":"https://www.sakko.dev/th/r086-callbacks-halting.html","inLanguage":"th","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"คู่มือนักพัฒนา · SaKKo","url":"https://www.sakko.dev/th/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"หน้าแรก","item":"https://www.sakko.dev/th/"},{"@type":"ListItem","position":2,"name":"Track #3 · คู่มือ Ruby on Rails API","item":"https://www.sakko.dev/th/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"การหยุด, การข้าม และหลักการเลือกใช้ Callback","item":"https://www.sakko.dev/th/r086-callbacks-halting.html"}]}]}</script>
+<!-- seo:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r086-callbacks-halting">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r086-callbacks-halting/th — zsh — 100×40</span>
+    <a class="by" href="about.html" title="เกี่ยวกับผู้เขียน"><span class="w0">เขียนโดย </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="ช่อง YouTube ของ SaKKo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../r086-callbacks-halting.html" data-setlang="en">EN</a><a href="r086-callbacks-halting.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#rails" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| ส่วนที่ 10 · เจาะลึก Model:</span>
+<a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" aria-current="page" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r086-callbacks-halting</b></p>
+<h1>การหยุด, การข้าม และหลักการเลือกใช้ Callback</h1>
+<p class="lede">Callback สามารถหยุดการ save หรือ destroy กลางคันได้ และ Active Record ก็มี method อีกกลุ่มใหญ่ที่ข้าม callback ไปแบบเงียบๆ การเข้าใจทั้งสองอย่าง — รวมถึงรู้ว่าเมื่อไร <em>ไม่ควร</em> ใช้ callback — จะช่วยให้ model ของคุณคาดเดาพฤติกรรมได้ง่าย</p>
+<div class="tldr">หยุด <code>before_*</code> callback ด้วย <code>throw :abort</code> (ไม่ใช่ <code>return false</code>) จำไว้ว่า method แบบ bulk และแบบยิง SQL ตรงๆ อย่าง <code>update_columns</code> และ <code>delete_all</code> จะข้ามทั้ง callback และ validation ทั้งหมด พยายามให้ callback โฟกัสแค่เรื่องของ record ตัวเองเท่านั้น</div>
+
+<h2 class="h-danger">การหยุด callback chain</h2>
+<p>บางครั้ง <code>before_*</code> callback ตัดสินใจว่าไม่ควรให้ operation ทำงานต่อ — เช่น บล็อกไม่ให้ลบ admin คนสุดท้ายออกจากระบบ ใน Rails การ return <code>false</code> จะ <b>ไม่</b> หยุด callback chain คุณต้องเรียก <code>throw :abort</code> อย่างชัดเจน</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  before_destroy :ensure_not_last_admin
+
+  private
+
+  def ensure_not_last_admin
+    return unless is_admin? &amp;&amp; User.where(is_admin: true).count == 1
+
+    errors.add(:base, "Cannot remove the last admin")
+    throw :abort                     <span class="c"># stops the chain; destroy returns false / destroy! raises</span>
+  end
+end</pre></div>
+<p>เมื่อ <code>before_*</code> callback ทำการ throw <code>:abort</code> ตัว Active Record จะ roll back transaction ที่ครอบอยู่และหยุดรัน callback ที่เหลือทั้งหมด Method แบบไม่มีเครื่องหมายตกใจ (<code>save</code>, <code>destroy</code>) จะคืนค่า <code>false</code> ส่วนแบบมีเครื่องหมายตกใจ (<code>save!</code>, <code>destroy!</code>) จะ raise <code>ActiveRecord::RecordNotSaved</code> หรือ <code>ActiveRecord::RecordNotDestroyed</code></p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"p": "myapp(dev)>", "c": "admin = User.find_by!(is_admin: true)", "o": "=> #<User id: \"0193...\", username: \"alice\", is_admin: true>"},
+  {"p": "myapp(dev)>", "c": "admin.destroy", "o": "  TRANSACTION (0.2ms)  BEGIN\n  User Count (0.4ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"is_admin\" = $1\n  TRANSACTION (0.2ms)  ROLLBACK\n=> false"},
+  {"p": "myapp(dev)>", "c": "admin.errors.full_messages", "o": "=> [\"Cannot remove the last admin\"]", "n": "เพิ่ม error ลงใน <code>errors</code> ก่อน <code>throw :abort</code> เสมอ เพื่อให้ฝั่งที่เรียกใช้รู้ว่าทำไมถึงล้มเหลว"},
+  {"p": "myapp(dev)>", "c": "admin.destroy!", "o": "ActiveRecord::RecordNotDestroyed: Failed to destroy User with id=0193...", "n": "Method แบบ bang (!) จะ raise exception แทนที่จะคืนค่า <code>false</code>"}
+]</script></div>
+<div class="note">มีแค่ <code>before_*</code> และ <code>around_*</code> callback เท่านั้นที่หยุด chain ด้วย <code>throw :abort</code> ได้ เมื่อ SQL statement รันไปแล้ว <code>after_*</code> callback จะ abort ไม่ได้อีก (ทำได้แค่ raise exception เพื่อ roll back transaction — ดู <a href="r084-callbacks-intro.html">Model callbacks: ลำดับการทำงาน</a>)</div>
+
+<h2 class="h-danger">Method ที่ข้าม callback</h2>
+<p>Method ของ Active Record กลุ่มนี้จะยิงตรงไปที่ SQL และ <b>ข้ามทั้ง callback และ validation</b> ทั้งหมด ใช้เมื่อตั้งใจเท่านั้น อย่าเผลอใช้โดยไม่รู้ตัว:</p>
+<div class="tablewrap"><table><thead><tr><th>หมวดหมู่</th><th>method ที่ข้าม callback</th></tr></thead><tbody>
+<tr><td>อัปเดตแถวเดียว</td><td><code>update_column</code> · <code>update_columns</code> · <code>increment!</code> · <code>decrement!</code> · <code>toggle!</code></td></tr>
+<tr><td>อัปเดตหลายแถว (Bulk updates)</td><td><code>update_all</code> · <code>touch_all</code> · <code>update_counters</code></td></tr>
+<tr><td>เพิ่มหลายแถว (Bulk inserts)</td><td><code>insert</code> · <code>insert!</code> · <code>insert_all</code> · <code>insert_all!</code> · <code>upsert</code> · <code>upsert_all</code></td></tr>
+<tr><td>ลบตรงๆ (Direct deletes)</td><td><code>delete</code> · <code>delete_all</code> · <code>delete_by</code></td></tr>
+</tbody></table></div>
+<div class="warn">เพราะ <code>update_columns</code> ข้าม <code>before_save</code>, <code>after_save</code> และ <code>after_commit</code> ดังนั้นพวก audit trail, webhook หรือการล้าง cache ที่ผูกไว้กับ callback เหล่านั้นจะ <b>ไม่</b> ทำงาน อย่างที่เราเห็นใน <a href="r085-callbacks-practice.html">Callbacks ในการใช้งานจริง</a> ถ้าคุณสร้าง custom operation บน <code>update_columns</code> ให้ครอบมันด้วย <code>define_model_callbacks</code></div>
+
+<h2 class="h-fix">หลักการเลือกใช้ (Rules of thumb)</h2>
+<p>Callback นั้นสะดวกมากจนคนมักใช้เกินพอดี Model ที่มี callback พันกันสิบตัวจะเขียนเทสต์ยากและมักเกิดเรื่องเซอร์ไพรส์เวลา save ใน console หรือใน seed script ยึด 4 ข้อนี้ไว้:</p>
+<ul>
+  <li><b>ให้ callback จัดการแค่เรื่องของ record ตัวเอง</b> ค่า default, การสร้าง key, การ normalize ข้อมูล และการ cascade soft delete เหมาะที่จะอยู่ใน callback</li>
+  <li><b>ผลัก side effect ภายนอกไปไว้ใน <code>after_commit</code></b> อะไรก็ตามที่ออกไปนอก process — HTTP calls, อีเมล, webhook — ให้ไว้ใน <code>after_commit</code> และปกติมักจะแค่ enqueue background job เท่านั้น</li>
+  <li><b>ห้ามเรียก service ที่ทำงานช้าภายใน transaction</b> การยิง external API ใน <code>before_save</code> หรือ <code>after_save</code> จะถือ database connection และ row lock ค้างไว้ระหว่างรอ network</li>
+  <li><b>อย่าใช้ callback สำหรับ logic ที่ผูกกับ request</b> ถ้า callback ต้องรู้ว่า <em>ใคร</em> เป็นคนสั่งแก้ หรือถูกเรียกจาก <em>endpoint ไหน</em> โค้ดนั้นควรอยู่ใน controller หรือ service object แทน (ดู <a href="r095-layers.html">Controller, model หรือ service?</a>)</li>
+</ul>
+<div class="rs">ถ้าไม่แน่ใจ ให้ถามตัวเองว่า: "สิ่งนี้ควรเกิดขึ้นด้วยไหมตอนที่ฉันรัน <code>User.create!</code> ใน migration, seed script หรือ Rails console?" ถ้าคำตอบคือ <b>ไม่</b> อย่าเอาไปใส่ใน model callback — ให้เอาไปใส่ใน service แทน</div>
+
+<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
+<div class="quiz" data-a="1"><p>จะหยุด <code>before_destroy</code> callback เพื่อไม่ให้ record ถูกลบต้องทำอย่างไร?</p><div class="opts"><button type="button">Return <code>false</code> จาก method</button><button type="button">เรียก <code>throw :abort</code></button><button type="button">เรียก <code>skip_callback</code></button><button type="button">กำหนด <code>self.destroyed = false</code></button></div><p class="explain">การ return <code>false</code> ไม่ได้หยุด chain ใน Rails ต้องใช้ <code>throw :abort</code> (และควรเพิ่มข้อความลงใน <code>errors</code> ก่อนด้วย)</p></div>
+<div class="quiz" data-a="2"><p>คุณรัน <code>User.where(inactive: true).update_all(status: "archived")</code> มี callback ไหนทำงานบ้าง?</p><div class="opts"><button type="button"><code>before_save</code> และ <code>after_save</code></button><button type="button">เฉพาะ <code>after_commit</code></button><button type="button">ไม่มีเลย — <code>update_all</code> ข้ามทั้ง callback และ validation</button><button type="button">เฉพาะ <code>before_update</code></button></div><p class="explain"><code>update_all</code> ยิงคำสั่ง SQL <code>UPDATE</code> เดียวตรงๆ และข้าม validation รวมถึง callback ทั้งหมดของ Active Record</p></div>
+<div class="quiz" data-a="0"><p>คุณต้องการส่งแจ้งเตือนไปที่ Slack เฉพาะเวลาที่ admin สั่งระงับบัญชีผู้ใช้ผ่าน admin API เท่านั้น ไม่ให้ส่งตอนรัน automated test หรือ seed โค้ดนี้ควรอยู่ที่ไหน?</p><div class="opts"><button type="button">ใน service object ที่ถูกเรียกโดย admin controller</button><button type="button">ใน <code>before_save</code> callback บน <code>User</code></button><button type="button">ใน <code>after_update</code> callback บน <code>User</code></button><button type="button">ใน <code>ApplicationRecord</code></button></div><p class="explain">Side effect ที่ผูกกับ request หรือผู้กระทำ (actor) ไม่ควรอยู่ใน model callback ให้เอาไปไว้ใน service ที่ถูกเรียกจาก endpoint นั้นแทน</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r086-callbacks-halting"> ทำเครื่องหมายว่าอ่านบท r086 แล้ว</label><div class="pager"><a href="r085-callbacks-practice.html">◀ r085 การใช้ Callbacks ในงานจริง</a><a href="r087-enums.html">r087 Enums ▶</a></div></div>
+  </main>
+  <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
+</div>
+<script src="../assets/site.js?v=3679aafbd8"></script>
+
+<script src="../assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>
