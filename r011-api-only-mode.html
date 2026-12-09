@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API-only mode · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Our backends are Rails in API-only mode: no HTML views, just JSON in and JSON out. This lesson shows what that mode keeps, what it drops, and how to add a…">
+<meta name="keywords" content="actioncontroller::api, api_only, cookies, middleware, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r011-api-only-mode.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r011-api-only-mode.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r011-api-only-mode.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="API-only mode · Rails Guide | SaKKo">
+<meta property="og:description" content="Our backends are Rails in API-only mode: no HTML views, just JSON in and JSON out. This lesson shows what that mode keeps, what it drops, and how to add a…">
+<meta property="og:url" content="https://www.sakko.dev/r011-api-only-mode.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API-only mode · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API-only mode · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Our backends are Rails in API-only mode: no HTML views, just JSON in and JSON out. This lesson shows what that mode keeps, what it drops, and how to add a…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API-only mode","name":"API-only mode · Rails Guide | SaKKo","description":"Our backends are Rails in API-only mode: no HTML views, just JSON in and JSON out. This lesson shows what that mode keeps, what it drops, and how to add a…","url":"https://www.sakko.dev/r011-api-only-mode.html","mainEntityOfPage":"https://www.sakko.dev/r011-api-only-mode.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API-only mode","item":"https://www.sakko.dev/r011-api-only-mode.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r011-api-only-mode">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r011-api-only-mode — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r011-api-only-mode.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" aria-current="page" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r011-api-only-mode</b></p>
+<h1>API-only mode</h1>
+<p class="lede">Our backends are Rails in API-only mode: no HTML views, just JSON in and JSON out. This lesson shows what that mode keeps, what it drops, and how to add a single module back when you need it.</p>
+<div class="tldr"><code>rails new myapp --api</code> gives you a lighter Rails: controllers inherit from <code>ActionController::API</code>, and there are no views, assets, sessions or flash. Everything else (routing, Active Record, jobs, mailers, tests) works the same.</div>
+
+<h2 class="h-how">Creating an API-only app</h2>
+<p>One flag changes the generator. We always use PostgreSQL, because we rely on <code>uuid</code> keys, <code>jsonb</code> and array columns.</p>
+<div class="term" data-title="zsh — ~"><script type="application/json">[{"p": "~ %", "c": "rails new myapp --api -d postgresql", "o": "      create  \n      create  README.md\n      create  Gemfile\n      create  config/routes.rb\n      create  app/controllers/application_controller.rb\n      create  app/models/application_record.rb\n      create  app/jobs/application_job.rb\n      create  app/mailers/application_mailer.rb\n      create  config/initializers/cors.rb\n      create  test/test_helper.rb\n         run  bundle install\nBundle complete! 24 Gemfile dependencies, 102 gems now installed.", "n": "Notice what is <b>not<\/b> created: no <code>app/views<\/code> for pages, no <code>app/assets<\/code>, no <code>app/helpers<\/code>. A <code>cors.rb<\/code> initializer appears instead, because browsers on other origins will call us."}, {"p": "~ %", "c": "cd myapp && grep -n api_only config/application.rb", "o": "    config.api_only = true", "n": "This one setting slims the middleware stack and makes generators skip views."}, {"c": "cat app/controllers/application_controller.rb", "o": "class ApplicationController < ActionController::API\nend", "n": "<code>ActionController::API<\/code> instead of <code>ActionController::Base<\/code>. That is the whole difference at controller level."}]</script></div>
+
+<h2 class="h-ref">What API mode keeps and drops</h2>
+<div class="tablewrap"><table><thead><tr><th>kept</th><th>dropped (add back only if you need it)</th></tr></thead><tbody><tr><td>routing, <code>params</code>, strong parameters</td><td>views, layouts, helpers, asset pipeline</td></tr><tr><td><code>render json:</code>, <code>head</code>, status codes</td><td>cookies (<code>ActionController::Cookies</code>)</td></tr><tr><td><code>before_action</code>, <code>rescue_from</code></td><td>session store and flash messages</td></tr><tr><td>Active Record, Active Job, Action Mailer</td><td>CSRF protection (<code>protect_from_forgery</code>)</td></tr><tr><td>caching, logging, instrumentation</td><td>browser-only middleware (method override, flash)</td></tr></tbody></table></div>
+
+<div class="rs">Our admin API logs in with an encrypted cookie, so <code>Api::AppController</code> adds one module back: <code>include ActionController::Cookies</code>. Add modules back one at a time, only where they are needed. Don't switch to <code>ActionController::Base</code>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which of these is <b>not</b> available in <code>ActionController::API</code> out of the box?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">Cookies are a browser concern, so API mode leaves them out. We add <code>ActionController::Cookies</code> back in <code>Api::AppController</code> for the admin login cookie.</p></div>
+
+<div class="quiz" data-a="2"><p>Your API-only app needs encrypted cookies for one set of admin endpoints. What is the right way to enable them?</p><div class="opts"><button type="button">Set <code>config.api_only = false</code> in <code>config/application.rb</code></button><button type="button">Change <code>ApplicationController</code> to inherit from <code>ActionController::Base</code></button><button type="button">Keep <code>ActionController::API</code> and add <code>include ActionController::Cookies</code> where needed</button></div><p class="explain">Add back only the single module you need instead of pulling in the entire browser stack of <code>ActionController::Base</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r011-api-only-mode"> Mark lesson r011 as read</label><div class="pager"><a href="r010-other-files.html">◀ r010 Other files you will meet</a><a href="r012-request-lifecycle.html">r012 One request, start to finish ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

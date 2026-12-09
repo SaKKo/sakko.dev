@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparing the Ubuntu server · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Code on your laptop only helps you. To let a frontend or mobile app talk to your Rails API, you need a Linux server on the public internet — updated,…">
+<meta name="keywords" content="ubuntu, server, prepare, apt, update, ufw, ssh, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r147-server-prep.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r147-server-prep.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r147-server-prep.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Preparing the Ubuntu server · Rails Guide | SaKKo">
+<meta property="og:description" content="Code on your laptop only helps you. To let a frontend or mobile app talk to your Rails API, you need a Linux server on the public internet — updated,…">
+<meta property="og:url" content="https://www.sakko.dev/r147-server-prep.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Preparing the Ubuntu server · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preparing the Ubuntu server · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Code on your laptop only helps you. To let a frontend or mobile app talk to your Rails API, you need a Linux server on the public internet — updated,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Preparing the Ubuntu server","name":"Preparing the Ubuntu server · Rails Guide | SaKKo","description":"Code on your laptop only helps you. To let a frontend or mobile app talk to your Rails API, you need a Linux server on the public internet — updated,…","url":"https://www.sakko.dev/r147-server-prep.html","mainEntityOfPage":"https://www.sakko.dev/r147-server-prep.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Preparing the Ubuntu server","item":"https://www.sakko.dev/r147-server-prep.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r147-server-prep">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r147-server-prep — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r147-server-prep.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" aria-current="page" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r147-server-prep</b></p>
+<h1>Preparing the Ubuntu server</h1>
+<p class="lede">Code on your laptop only helps you. To let a frontend or mobile app talk to your Rails API, you need a Linux server on the public internet — updated, firewalled, and ready for Ruby.</p>
+<div class="tldr">Provision a small Ubuntu 24.04 LTS cloud VM (at least 1 vCPU, 2 GB RAM, 20 GB SSD), update packages with <code>apt</code>, and lock the firewall to ports <code>22</code>, <code>80</code>, and <code>443</code>. For the full walkthrough, follow the Server track (<a href="s01-ubuntu-server-setup.html">s01</a> and <a href="s02-ubuntu-server-folders.html">s02</a>).</div>
+
+<h2 class="h-how">Picking a cloud VM</h2>
+<p>Deploying a Rails API to a virtual machine (VM) is the classic way to learn what production actually looks like. Every major cloud provider sells small Ubuntu VMs under slightly different names:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>provider</th><th>VM product name</th></tr></thead>
+  <tbody>
+    <tr><td>DigitalOcean</td><td>Droplet</td></tr>
+    <tr><td>Vultr</td><td>Cloud Compute / Instance</td></tr>
+    <tr><td>Google Cloud</td><td>Compute Engine</td></tr>
+    <tr><td>AWS</td><td>EC2</td></tr>
+    <tr><td>Microsoft Azure</td><td>Azure Virtual Machines</td></tr>
+  </tbody>
+</table></div>
+
+<p>For a first Rails API server, pick a minimum spec that will not run out of memory while compiling Ruby gems:</p>
+<ul>
+  <li><b>CPU:</b> 1 vCPU or more (for faster deploys, scale RAM at ~2 GB per core, e.g. 2 vCPU / 4 GB).</li>
+  <li><b>RAM:</b> 2 GB minimum (1 GB often fails during <code>bundle install</code> or native gem builds).</li>
+  <li><b>Disk:</b> 20 GB SSD or more.</li>
+  <li><b>OS:</b> <b>Ubuntu 24.04 LTS</b> (64-bit).</li>
+  <li><b>Region:</b> closest datacenter to your users (e.g. Singapore for Southeast Asia) to keep latency low.</li>
+</ul>
+<div class="note">The book used DigitalOcean with Ubuntu 18.04 LTS / 20.04 LTS. Both are past standard support — always pick the current Ubuntu LTS release (24.04 LTS, codename <code>noble</code>) so security patches keep arriving.</div>
+
+<h2 class="h-fix">Authentication, hostname, and first login</h2>
+<p>When creating the VM, choose <b>SSH keys</b> instead of a root password if your provider offers it. Give the server a clear hostname (like <code>api.example.com</code>) and note the <b>Public IP</b> once it boots.</p>
+<div class="warn">Avoid password login in production. Public IPv4 addresses are scanned by bots within minutes of booting. If you had to start with a password, switch to SSH keys and disable password login in the next lesson (<a href="r148-deploy-user.html">r148</a>).</div>
+
+<p>Once the VM is running, SSH in, update the OS packages, install the build tools Ruby needs later, and enable the <code>ufw</code> firewall so only SSH, HTTP, and HTTPS are reachable:</p>
+<div class="term" data-title="ssh — root@203.0.113.10" data-prompt="root@api:~#"><script type="application/json">[
+  {"p": "local %", "c": "ssh root@203.0.113.10", "o": "Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-45-generic x86_64)\nLast login: Mon Dec  9 03:10:02 2026 from 198.51.100.4", "n": "Connect using the public IP from your cloud dashboard. On GCP, use <code>gcloud compute ssh</code> instead."},
+  {"c": "apt update && apt upgrade -y", "o": "Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nReading package lists... Done\nUpgrading 14 packages... Done.", "n": "Pull the latest security patches before installing anything else."},
+  {"c": "apt install -y git curl build-essential libssl-dev libyaml-dev zlib1g-dev", "o": "Setting up git (1:2.43.0-1ubuntu7) ...\nSetting up build-essential (12.10ubuntu1) ...", "n": "Git for cloning your repo, plus C build headers needed when installing Ruby and native gems."},
+  {"c": "ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw enable", "o": "Rule added\nRule added\nRule added\nFirewall is active and enabled on system startup", "n": "Allow only SSH (22), HTTP (80), and HTTPS (443). Always allow <code>OpenSSH</code> before enabling <code>ufw</code> so you do not lock yourself out."}
+]</script></div>
+
+<h2 class="h-ref">Continue in the Server track for the full setup</h2>
+<p>We keep this Rails deploy section focused on getting your app live. For a deeper guide to Linux server hygiene — timezones, unattended security upgrades, fail2ban, and where files live on Ubuntu — read Track #2:</p>
+<ul>
+  <li><a href="s01-ubuntu-server-setup.html">s01 · Ubuntu Server Setup</a> — initial hardening, SSH keys, firewall, and updates.</li>
+  <li><a href="s02-ubuntu-server-folders.html">s02 · Ubuntu Server Folders</a> — what <code>/etc</code>, <code>/var/log</code>, <code>/home</code>, and <code>/srv</code> are for so Nginx and Rails paths make sense.</li>
+</ul>
+<div class="rs">Keep a short deploy checklist in your repo (or notes): every time you fix a server mistake, write it down so you never repeat it on the next VM.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why should you run <code>ufw allow OpenSSH</code> <i>before</i> <code>ufw enable</code>?</p>
+  <div class="opts">
+    <button type="button">Because <code>ufw</code> cannot open port 22 after it is enabled</button>
+    <button type="button">Because enabling the firewall with default-deny drops new SSH connections and can lock you out</button>
+    <button type="button">Because Nginx requires port 22 to talk to Passenger</button>
+  </div>
+  <p class="explain">UFW defaults to denying incoming traffic. Adding the OpenSSH rule first guarantees you can still reconnect over SSH after the firewall turns on.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Which three inbound TCP ports does a standard Rails + Nginx production VM need open to the internet?</p>
+  <div class="opts">
+    <button type="button">22 (SSH), 80 (HTTP), and 443 (HTTPS)</button>
+    <button type="button">22 (SSH), 3000 (Puma), and 5432 (PostgreSQL)</button>
+    <button type="button">80 (HTTP), 443 (HTTPS), and 5432 (PostgreSQL)</button>
+  </div>
+  <p class="explain">Only SSH, HTTP, and HTTPS should be public. PostgreSQL (5432) and internal app ports stay bound to localhost or a private network.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Why is 2 GB RAM recommended as the minimum for a Rails VM instead of 512 MB or 1 GB?</p>
+  <div class="opts">
+    <button type="button">Ubuntu 24.04 refuses to boot with less than 2 GB RAM</button>
+    <button type="button">Nginx alone uses 1.5 GB of RAM at idle</button>
+    <button type="button">Compiling Ruby and native gems during <code>bundle install</code> can exhaust 1 GB and get killed by the OOM killer</button>
+  </div>
+  <p class="explain">Ruby and C-extension gems need memory headroom during compilation and while running multiple Rails workers.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r147-server-prep"> Mark lesson r147 as read</label><div class="pager"><a href="r146-env-vars.html">◀ r146 Environment variables and settings</a><a href="r148-deploy-user.html">r148 A deploy user ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

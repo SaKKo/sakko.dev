@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting and calculating · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Never load thousands of rows into Ruby just to count them or add up a column. ActiveRecord lets you push COUNT, SUM, AVG, MIN, and MAX straight to the…">
+<meta name="keywords" content="count, sum, average, minimum, maximum, group, having, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r079-calculations.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r079-calculations.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r079-calculations.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Counting and calculating · Rails Guide | SaKKo">
+<meta property="og:description" content="Never load thousands of rows into Ruby just to count them or add up a column. ActiveRecord lets you push COUNT, SUM, AVG, MIN, and MAX straight to the…">
+<meta property="og:url" content="https://www.sakko.dev/r079-calculations.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Counting and calculating · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Counting and calculating · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Never load thousands of rows into Ruby just to count them or add up a column. ActiveRecord lets you push COUNT, SUM, AVG, MIN, and MAX straight to the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Counting and calculating","name":"Counting and calculating · Rails Guide | SaKKo","description":"Never load thousands of rows into Ruby just to count them or add up a column. ActiveRecord lets you push COUNT, SUM, AVG, MIN, and MAX straight to the…","url":"https://www.sakko.dev/r079-calculations.html","mainEntityOfPage":"https://www.sakko.dev/r079-calculations.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Counting and calculating","item":"https://www.sakko.dev/r079-calculations.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r079-calculations">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r079-calculations — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r079-calculations.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" aria-current="page" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r079-calculations</b></p>
+<h1>Counting and calculating</h1>
+<p class="lede">Never load thousands of rows into Ruby just to count them or add up a column. ActiveRecord lets you push <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> straight to the database.</p>
+<div class="tldr">Use ActiveRecord calculation methods (<code>count</code>, <code>sum</code>, <code>average</code>, <code>minimum</code>, <code>maximum</code>) with <code>group</code> and <code>having</code> so the database returns one number (or a small hash) instead of instantiating every model object.</div>
+
+<h2 class="h-how">Basic calculations</h2>
+<p>Every calculation method can be called directly on a model or chained onto any <a href="r073-find-where.html"><code>where</code></a> / <a href="r075-scopes.html">scope</a> relation:</p>
+<div class="code" data-label="ruby · SQL aggregate methods"><pre><span class="c"># SELECT COUNT(*) FROM "users"</span>
+User.count
+User.where(first_name: nil).count
+
+<span class="c"># SELECT SUM("books"."pages") FROM "books" WHERE "books"."name" = 'ruby'</span>
+User.sum(:weight)
+Book.where(name: "ruby").sum(:pages)
+
+<span class="c"># SELECT AVG("books"."pages") ...  (returns BigDecimal or nil)</span>
+User.average(:weight)
+Book.where(name: "ruby").average(:pages)
+
+<span class="c"># SELECT MIN(...) and SELECT MAX(...)</span>
+User.minimum(:weight)
+Book.where(name: "ruby").maximum(:pages)</pre></div>
+<div class="note">The book's code snippet wrote <code>avg</code>, <code>min</code>, and <code>max</code>, which are SQL names rather than ActiveRecord methods. In Rails, always use the full names: <code>average</code>, <code>minimum</code>, and <code>maximum</code>.</div>
+<p>Under the hood, all five methods call <code>calculate(operation, column_name)</code>. You rarely need <code>calculate</code> directly, except when the operation itself is chosen dynamically from an allowlist:</p>
+<div class="code" data-label="ruby · generic calculate"><pre>Book.calculate(:sum, :pages)     <span class="c"># same as Book.sum(:pages)</span></pre></div>
+
+<h2 class="h-how">Grouping with group and having</h2>
+<p>Combine a calculation with <code>group</code> to get a Ruby <code>Hash</code> of <code>{ group_value =&gt; result }</code> in a single query. Use <code>having</code> to filter <em>after</em> grouping (whereas <code>where</code> filters rows <em>before</em> grouping):</p>
+<div class="term" data-title="rails console — group and having" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "UserBook.group(:book_id).count", "o": "  UserBook Count (0.5ms)  SELECT COUNT(*) AS \"count_all\", \"user_books\".\"book_id\" AS \"user_books_book_id\" FROM \"user_books\" GROUP BY \"user_books\".\"book_id\"\n=> {1=>14, 2=>3, 5=>29}", "n": "Returns a hash mapping each <code>book_id</code> to its favourite count — one query, zero model objects allocated."},
+ {"p": "irb(main):002>", "c": "UserBook.group(:book_id).having(\"COUNT(*) >= ?\", 10).count", "o": "  UserBook Count (0.4ms)  SELECT COUNT(*) AS \"count_all\", \"user_books\".\"book_id\" AS \"user_books_book_id\" FROM \"user_books\" GROUP BY \"user_books\".\"book_id\" HAVING (COUNT(*) >= 10)\n=> {1=>14, 5=>29}", "n": "<code>having</code> filters out books with fewer than 10 favourites. Always use <code>?</code> placeholders, never string interpolation."}
+]</script></div>
+<div class="warn">Just like <code>where</code>, never interpolate user input into <code>having("COUNT(*) >= #{params[:min]}")</code> — that is a SQL injection vulnerability (see <a href="02-sql-injection.html">SQL injection</a>). Always pass bind parameters: <code>having("COUNT(*) &gt;= ?", min)</code>.</div>
+
+<h2 class="h-danger">count vs size vs length, and large tables</h2>
+<p>Three methods look identical on an association or relation, but they behave very differently:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>what it does</th><th>when to use</th></tr></thead><tbody><tr><td><code>count</code></td><td>Always runs <code>SELECT COUNT(*)</code></td><td>When you want a fresh count from the DB and have not loaded the rows</td></tr><tr><td><code>length</code></td><td>Loads <em>all</em> rows into memory, then counts the Ruby array</td><td>Only if the collection is already loaded in memory</td></tr><tr><td><code>size</code></td><td>Uses the loaded array if already loaded, uses a <code>counter_cache</code> if present, otherwise runs <code>SELECT COUNT(*)</code></td><td>The safe default in views, serializers, and services</td></tr></tbody></table></div>
+<p>On a table with millions of rows, even <code>SELECT COUNT(*)</code> is slow in PostgreSQL because Postgres must scan the table (or an index) to check which rows are visible to your transaction. If an API endpoint needs a child count on every row — like <code>favourites_count</code> on every book — add a <b>counter cache</b>:</p>
+<div class="code" data-label="ruby · app/models/user_book.rb"><pre>class UserBook &lt; ApplicationRecord
+  belongs_to :book, counter_cache: true   <span class="c"># keeps books.user_books_count up to date</span>
+end</pre></div>
+<p>Add an integer column <code>user_books_count</code> (default <code>0</code>, <code>null: false</code>) to <code>books</code>. Rails automatically increments and decrements it on create/destroy, and <code>book.user_books.size</code> reads the column with <b>zero</b> extra queries — avoiding both slow counts and <a href="r078-joins-includes.html">N+1 queries</a>.</p>
+<div class="rs">Prefer <code>size</code> over <code>count</code> on associations, and add a <code>counter_cache</code> column whenever a list endpoint displays a child count per item.</div>
+<p>Next: why you should never return an unbounded list from an index endpoint in <a href="r080-pagination.html">Pagination</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Which ActiveRecord call computes the average page count of published books in SQL?</p><div class="opts"><button type="button"><code>Book.where(published: true).avg(:pages)</code></button><button type="button"><code>Book.where(published: true).map(&amp;:pages).average</code></button><button type="button"><code>Book.where(published: true).average(:pages)</code></button></div><p class="explain">ActiveRecord's method is <code>average</code> (not <code>avg</code>). Running it on the relation executes <code>SELECT AVG("books"."pages")</code> in the database.</p></div>
+<div class="quiz" data-a="0"><p>When should you use <code>having</code> instead of <code>where</code>?</p><div class="opts"><button type="button">When filtering on an aggregate result (like <code>COUNT(*) &gt;= 10</code>) after <code>group</code></button><button type="button">When filtering rows by a column value before grouping</button><button type="button">Whenever you want to avoid writing a <code>joins</code></button></div><p class="explain"><code>where</code> filters individual rows before grouping; <code>having</code> filters the grouped results after aggregate functions like <code>COUNT</code> or <code>SUM</code> are computed.</p></div>
+<div class="quiz" data-a="1"><p>You have a <code>counter_cache: true</code> column <code>user_books_count</code> on <code>books</code>. Which call reads that cached integer without running a <code>SELECT COUNT(*)</code> query?</p><div class="opts"><button type="button"><code>book.user_books.count</code></button><button type="button"><code>book.user_books.size</code></button><button type="button"><code>book.user_books.length</code></button></div><p class="explain"><code>size</code> checks for a counter cache first and returns it without querying. <code>count</code> always runs <code>SELECT COUNT(*)</code>, and <code>length</code> loads every row into memory.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r079-calculations"> Mark lesson r079 as read</label><div class="pager"><a href="r078-joins-includes.html">◀ r078 Joins, includes and the N+1 problem</a><a href="r080-pagination.html">r080 Pagination ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

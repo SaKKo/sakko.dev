@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callbacks in practice · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Knowing the callback order is half the story; the other half is picking the right hook — or skipping callbacks altogether when a better Rails feature exists.">
+<meta name="keywords" content="before_validation, after_commit, define_model_callbacks, normalizes, email, downcase, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r085-callbacks-practice.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r085-callbacks-practice.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r085-callbacks-practice.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Callbacks in practice · Rails Guide | SaKKo">
+<meta property="og:description" content="Knowing the callback order is half the story; the other half is picking the right hook — or skipping callbacks altogether when a better Rails feature exists.">
+<meta property="og:url" content="https://www.sakko.dev/r085-callbacks-practice.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Callbacks in practice · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Callbacks in practice · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Knowing the callback order is half the story; the other half is picking the right hook — or skipping callbacks altogether when a better Rails feature exists.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Callbacks in practice","name":"Callbacks in practice · Rails Guide | SaKKo","description":"Knowing the callback order is half the story; the other half is picking the right hook — or skipping callbacks altogether when a better Rails feature exists.","url":"https://www.sakko.dev/r085-callbacks-practice.html","mainEntityOfPage":"https://www.sakko.dev/r085-callbacks-practice.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Callbacks in practice","item":"https://www.sakko.dev/r085-callbacks-practice.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r085-callbacks-practice">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r085-callbacks-practice — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r085-callbacks-practice.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" aria-current="page" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r085-callbacks-practice</b></p>
+<h1>Callbacks in practice</h1>
+<p class="lede">Knowing the callback order is half the story; the other half is picking the right hook — or skipping callbacks altogether when a better Rails feature exists.</p>
+<div class="tldr">Generate required defaults in <code>before_validation</code>, trigger external side effects (jobs, webhooks, emails) in <code>after_commit</code>, use <code>define_model_callbacks</code> for custom operations, and use <code>normalizes</code> instead of <code>before_save</code> to clean up input.</div>
+
+<h2 class="h-style">Callbacks in our code</h2>
+
+<h3>before_validation, on: :create</h3>
+<p>Whenever a record needs an auto-generated token or key on creation, generate it in <code>before_validation</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  before_validation :generate_auth_token, on: :create
+
+  validates :auth_token, presence: true, uniqueness: true
+
+  def generate_auth_token(force = false)
+    self.auth_token ||= SecureRandom.urlsafe_base64
+    self.auth_token = SecureRandom.urlsafe_base64 if force
+  end
+end</pre></div>
+<p>Our <code>ClientApplication</code> model uses the exact same pattern for <code>app_key</code> and <code>api_secret</code>:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre>class ClientApplication &lt; ApplicationRecord
+  before_validation :generate_credentials, on: :create
+
+  validates :name, :app_key, :api_secret, presence: true
+  validates :app_key, uniqueness: true
+  ...
+end</pre></div>
+<p>Why <code>before_validation</code> and not <code>before_create</code>? Because <code>before_create</code> runs <i>after</i> validation (see <a href="r084-callbacks-intro.html">callback order</a>), and the presence check on <code>app_key</code> or <code>auth_token</code> would fail first.</p>
+
+<h3>after_commit</h3>
+<div class="code" data-label="ruby · app/models/role.rb"><pre>class Role &lt; ApplicationRecord
+  after_commit :broadcast_webhook_event
+
+  def broadcast_webhook_event
+    return if client_application.nil?
+
+    event_type = determine_event_type          <span class="c"># created / updated / destroyed</span>
+    return if event_type.nil?
+    <span class="c"># ignore saves where only updated_at changed</span>
+    return if event_type == "role.updated" &amp;&amp; previous_changes.except("updated_at").empty?
+
+    client_application.notify_webhook(event_type, role_payload)   <span class="c"># -&gt; perform_later</span>
+  end
+
+  def determine_event_type
+    if destroyed? || deleted_at.present? then "role.destroyed"
+    elsif previously_new_record? then "role.created"
+    else "role.updated"
+    end
+  end
+end</pre></div>
+<p>Side effects that leave the database (jobs, webhooks, emails) belong in <code>after_commit</code>. In <code>after_save</code> the transaction is still open: a background worker could start before the row is visible, or the transaction could roll back after the webhook is already sent. <code>previous_changes</code> and <code>previously_new_record?</code> tell you what just happened.</p>
+<div class="warn">Gotcha: <code>soft_delete!</code> writes with <code>update_columns</code>, which skips <code>after_commit</code>. So the <code>"role.destroyed"</code> branch above never runs on a soft delete. If a client must hear about deletions, call <code>broadcast_webhook_event</code> from <code>after_soft_delete</code>.</div>
+
+<h3>Custom callbacks: define_model_callbacks</h3>
+<div class="code" data-label="ruby · app/models/concerns/soft_deletable.rb"><pre>module SoftDeletable
+  included do
+    define_model_callbacks :soft_delete, :restore    <span class="c"># creates before_/around_/after_soft_delete etc.</span>
+    after_soft_delete :execute_cascade_soft_delete
+    after_restore :execute_cascade_restore
+    validate :ensure_unique_attributes_on_restore, on: :restore   <span class="c"># custom validation context</span>
+  end
+
+  def soft_delete!
+    return false if soft_deleted?
+    run_callbacks :soft_delete do                     <span class="c"># before_* ... block ... after_*</span>
+      update_columns(deleted_at: Time.current, updated_at: Time.current)
+    end
+    true
+  end
+
+  def restore(context: :restore)
+    self.deleted_at = nil
+    return false unless valid?(context)               <span class="c"># runs validations tagged on: :restore</span>
+    run_callbacks(:restore) { update_columns(deleted_at: nil, updated_at: Time.current) }
+    true
+  end
+end</pre></div>
+<p><code>define_model_callbacks</code> gives your own operations the same <code>before_/around_/after_</code> hooks as <code>save</code>. Validation contexts (<code>valid?(:restore)</code>) let one validation run only for one operation: here, restoring a user whose username was taken while they were deleted fails cleanly.</p>
+
+<h3>Normalizing input: <code>normalizes</code> instead of a callback</h3>
+<p>A classic callback example in older Rails code (and the book) is downcasing an email before saving:</p>
+<div class="code" data-label="ruby · the older callback way"><pre><span class="bad">before_save { self.email = email.downcase.strip }</span></pre></div>
+<p>That works on save, but it has two blind spots: validations still see the un-normalized value (if you used <code>before_save</code>), and queries like <code>User.find_by(email: "ALICE@EXAMPLE.COM")</code> don't normalize the lookup value.</p>
+<p>Since Rails 7.1 (and standard in Rails 8), use the built-in <code>normalizes</code> macro instead:</p>
+<div class="code" data-label="ruby · app/models/user.rb (Rails 8)"><pre><span class="ok">class User &lt; ApplicationRecord</span>
+  <span class="ok">normalizes :email, with: -&gt;(e) { e.strip.downcase }</span>
+<span class="ok">end</span></pre></div>
+<p><code>normalizes</code> runs the moment the attribute is assigned <i>and</i> automatically applies the same transformation to query methods like <code>User.find_by(email: "  Alice@Example.com ")</code>. By default it ignores <code>nil</code> values (pass <code>apply_to_nil: true</code> if you want to normalize <code>nil</code> too).</p>
+<div class="note">For custom data structures (like sorting an array of strings), you can also override the attribute writer directly: <code>def permissions=(values); super(Array(values).compact.map(&amp;:to_s).sort); end</code>. Like <code>normalizes</code>, it cleans the value on assignment so validations and <code>changed?</code> always see the clean version.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You need to email the user after their account is created. Which callback should you use?</p><div class="opts"><button type="button"><code>before_create</code></button><button type="button"><code>after_save</code></button><button type="button"><code>after_create_commit</code></button><button type="button"><code>after_initialize</code></button></div><p class="explain">After commit, the user row is guaranteed to be persisted and visible to the background mail job. Enqueue with <code>deliver_later</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>Why is <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> better than <code>before_save { self.email = email.strip.downcase }</code>?</p><div class="opts"><button type="button"><code>normalizes</code> skips database transactions</button><button type="button"><code>normalizes</code> cleans the value on assignment and also normalizes query arguments like <code>find_by(email: ...)</code></button><button type="button"><code>before_save</code> cannot modify string attributes</button></div><p class="explain"><code>normalizes</code> runs immediately on assignment (so validations see the clean value) and automatically normalizes values passed to finder methods like <code>find_by</code> and <code>where</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r085-callbacks-practice"> Mark lesson r085 as read</label><div class="pager"><a href="r084-callbacks-intro.html">◀ r084 Model callbacks: the order</a><a href="r086-callbacks-halting.html">r086 Halting, skipping and rules of thumb ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

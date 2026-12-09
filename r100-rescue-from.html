@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catching errors in the controller · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Writing begin … rescue in every controller action would bury your real logic in boilerplate. Rails gives controllers rescue_from: one place at the top of…">
+<meta name="keywords" content="rescue_from, handler, json, error, response, controller, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r100-rescue-from.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r100-rescue-from.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r100-rescue-from.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Catching errors in the controller · Rails Guide | SaKKo">
+<meta property="og:description" content="Writing begin … rescue in every controller action would bury your real logic in boilerplate. Rails gives controllers rescue_from: one place at the top of…">
+<meta property="og:url" content="https://www.sakko.dev/r100-rescue-from.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Catching errors in the controller · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Catching errors in the controller · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Writing begin … rescue in every controller action would bury your real logic in boilerplate. Rails gives controllers rescue_from: one place at the top of…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Catching errors in the controller","name":"Catching errors in the controller · Rails Guide | SaKKo","description":"Writing begin … rescue in every controller action would bury your real logic in boilerplate. Rails gives controllers rescue_from: one place at the top of…","url":"https://www.sakko.dev/r100-rescue-from.html","mainEntityOfPage":"https://www.sakko.dev/r100-rescue-from.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Catching errors in the controller","item":"https://www.sakko.dev/r100-rescue-from.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r100-rescue-from">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r100-rescue-from — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r100-rescue-from.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 12 · error handling:</span>
+<a href="r097-rescue.html" title="rescue: handling an error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="Raising errors">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="Custom error classes">r099·custom-errors</a>
+<a href="r100-rescue-from.html" aria-current="page" title="Catching errors in the controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Other errors worth rescuing">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r100-rescue-from</b></p>
+<h1>Catching errors in the controller</h1>
+<p class="lede">Writing <code>begin … rescue</code> in every controller action would bury your real logic in boilerplate. Rails gives controllers <code>rescue_from</code>: one place at the top of the hierarchy that turns any exception into a consistent JSON response.</p>
+<div class="tldr">Declare <code>rescue_from ErrorClass, with: :handler_method</code> in <code>ApplicationController</code> (or <code>Api::AppController</code>). Handlers are matched <strong>bottom to top</strong> — put general classes first and specific subclasses last.</div>
+
+<h2 class="h-how">Adding rescue_from to the base controller</h2>
+<p>Put <code>rescue_from</code> in <code>ApplicationController</code> (or <code>Api::AppController</code> in a layered hierarchy — see <a href="r090-controller-hierarchy.html">The controller class hierarchy</a>) so every controller that inherits from it gets the same error handling automatically:</p>
+
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from AppError, with: :handle_app_error
+
+  private
+
+  def handle_app_error(error)
+    render json: {
+      success: false,
+      type: error.class.to_s,
+      error: error.message
+    }, status: :bad_request
+  end
+end</pre></div>
+
+<p>Now, whenever <em>any</em> action, <code>before_action</code>, model, or service called during a request raises <code>AppError</code>, Rails aborts the action and runs <code>handle_app_error(error)</code> instead.</p>
+
+<div class="anim" data-actors="Client|Controller|Service|rescue_from" data-title="exception to JSON response"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /public/home", "c": "Client sends a normal request."},
+  {"f": 1, "t": 2, "l": "call service / run action", "c": "Controller delegates work to a model or service."},
+  {"f": 2, "t": 3, "l": "raise AppError, \"hello, error\"", "k": "a", "c": "An exception is raised; the rest of the action is skipped."},
+  {"n": 3, "l": "handle_app_error(error)", "k": "k", "c": "<code>rescue_from</code> matches <code>AppError</code> and renders the standard JSON envelope."},
+  {"f": 3, "t": 0, "l": "400 { success: false, type: \"AppError\", error: \"hello, error\" }", "k": "k", "c": "Client gets a clean 400 JSON response instead of a 500 crash."}
+]</script></div>
+
+<div class="note">You may see <code>render json: …, status: :bad_request and return</code> in older Rails tutorials (including the book). Inside a dedicated <code>rescue_from</code> handler where <code>render</code> is the last line, <code>and return</code> is not required — but if you ever render early in the middle of a method, add <code>return</code> so Rails does not try to render twice (<code>AbstractController::DoubleRenderError</code>).</div>
+
+<h2 class="h-style">A consistent JSON error envelope</h2>
+<p>Front-end code is much simpler when every error response shares the exact same shape. In our APIs, <code>Api::AppController</code> maps all common exceptions to one envelope: <code>{ success: false, type:, error: }</code> (plus <code>details:</code> for validation errors):</p>
+
+<div class="code" data-label="ruby · app/controllers/api/app_controller.rb"><pre>class Api::AppController &lt; ApplicationController
+  rescue_from AppError, with: :handle_app_error                       <span class="c"># 400</span>
+  rescue_from AppAuthenticationError, with: :handle_auth_error        <span class="c"># 401</span>
+  rescue_from AppPermissionDenied, with: :handle_forbidden_error      <span class="c"># 403</span>
+  rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found   <span class="c"># 404</span>
+  rescue_from ActiveRecord::RecordInvalid, with: :handle_invalid      <span class="c"># 422</span>
+  rescue_from ActionController::ParameterMissing, with: :handle_bad_request
+
+  private
+
+  def render_error(error, status:, details: nil)
+    payload = { success: false, type: error.class.to_s, error: error.message }
+    payload[:details] = details if details.present?
+    render json: payload, status: status
+  end
+
+  def handle_app_error(error)        = render_error(error, status: :bad_request)
+  def handle_auth_error(error)       = render_error(error, status: :unauthorized)
+  def handle_forbidden_error(error)  = render_error(error, status: :forbidden)
+  def handle_not_found(error)        = render_error(error, status: :not_found)
+  def handle_bad_request(error)      = render_error(error, status: :bad_request)
+
+  def handle_invalid(error)
+    render_error(error, status: :unprocessable_content, details: error.record.errors.messages)
+  end
+end</pre></div>
+
+<div class="term" data-title="zsh — ~/project4" data-prompt="~/project4 %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/public/home", "o": "HTTP/1.1 400 Bad Request\nContent-Type: application/json; charset=utf-8\n\n{\"success\":false,\"type\":\"AppError\",\"error\":\"hello, error\"}", "n": "The same <code>raise AppError, \"hello, error\"</code> from the previous lesson now returns 400 JSON."}
+]</script></div>
+
+<p>See <a href="r040-render-json.html">Rendering JSON and status codes</a> for the full list of status symbols.</p>
+
+<h2 class="h-danger">Order of handlers: last wins</h2>
+<p>This trips up almost everyone once: unlike a Ruby <code>begin … rescue</code> block (which checks top to bottom), Rails evaluates <code>rescue_from</code> declarations <strong>bottom to top</strong>. The <em>last</em> matching handler wins.</p>
+
+<div class="code" data-label="ruby · handler order matters"><pre><span class="bad"># WRONG: StandardError is last, so it catches AppError too!</span>
+rescue_from AppError, with: :handle_app_error
+rescue_from StandardError, with: :handle_internal_error
+
+<span class="ok"># RIGHT: general class first, specific subclasses below it</span>
+rescue_from StandardError, with: :handle_internal_error
+rescue_from AppError, with: :handle_app_error</pre></div>
+
+<p>Because subclasses inherit their parent's <code>rescue_from</code> list, bottom-to-top order is what lets a child controller override a handler defined in <code>ApplicationController</code>.</p>
+
+<p>Next: the full catalogue of built-in Rails exceptions you should rescue in <a href="r101-rails-errors.html">Other errors worth rescuing</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>In what order does Rails match multiple <code>rescue_from</code> declarations?</p><div class="opts"><button type="button">Top to bottom (first match wins)</button><button type="button">Bottom to top (last match wins)</button><button type="button">Alphabetically by class name</button></div><p class="explain"><code>rescue_from</code> is searched from the bottom up so child controllers can override handlers declared in <code>ApplicationController</code>. Always put more general classes (like <code>StandardError</code>) above specific ones.</p></div>
+
+<div class="quiz" data-a="0"><p>Why declare <code>rescue_from</code> in <code>ApplicationController</code> (or <code>Api::AppController</code>) instead of each resource controller?</p><div class="opts"><button type="button">Every child controller inherits the same error mapping and JSON shape automatically</button><button type="button"><code>rescue_from</code> is only allowed in <code>ApplicationController</code></button><button type="button">It makes database queries faster</button></div><p class="explain">Inheritance guarantees no leaf controller forgets to format errors consistently.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r100-rescue-from"> Mark lesson r100 as read</label><div class="pager"><a href="r099-custom-errors.html">◀ r099 Custom error classes</a><a href="r101-rails-errors.html">r101 Other errors worth rescuing ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

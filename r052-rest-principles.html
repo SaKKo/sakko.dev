@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST in one page · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="REST means two simple rules: URLs name things (resources), and HTTP verbs say what to do with them. Every request stands on its own without the server…">
+<meta name="keywords" content="rest, resource, verb, path, index, show, create, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r052-rest-principles.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r052-rest-principles.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r052-rest-principles.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="REST in one page · Rails Guide | SaKKo">
+<meta property="og:description" content="REST means two simple rules: URLs name things (resources), and HTTP verbs say what to do with them. Every request stands on its own without the server…">
+<meta property="og:url" content="https://www.sakko.dev/r052-rest-principles.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="REST in one page · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST in one page · Rails Guide | SaKKo">
+<meta name="twitter:description" content="REST means two simple rules: URLs name things (resources), and HTTP verbs say what to do with them. Every request stands on its own without the server…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"REST in one page","name":"REST in one page · Rails Guide | SaKKo","description":"REST means two simple rules: URLs name things (resources), and HTTP verbs say what to do with them. Every request stands on its own without the server…","url":"https://www.sakko.dev/r052-rest-principles.html","mainEntityOfPage":"https://www.sakko.dev/r052-rest-principles.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"REST in one page","item":"https://www.sakko.dev/r052-rest-principles.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r052-rest-principles">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r052-rest-principles — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r052-rest-principles.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" aria-current="page" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r052-rest-principles</b></p>
+<h1>REST in one page</h1>
+<p class="lede">REST means two simple rules: URLs name <i>things</i> (resources), and HTTP verbs say what to do with them. Every request stands on its own without the server remembering what you did a second ago.</p>
+<div class="tldr">REST APIs are <b>stateless</b>: each request carries everything the server needs in its URL, HTTP verb, headers and body. Five verb + path pairs cover almost every CRUD endpoint.</div>
+
+<h2 class="h-how">State and stateless</h2>
+<p><strong>REST</strong> stands for <em>Representational State Transfer</em>. Before you write a single route, you need one concept: <strong>stateless</strong>.</p>
+<p><strong>State</strong> is where a user or client currently is in a workflow — what screen they opened, what they clicked last, or what they looked up five seconds ago. In a <strong>stateless</strong> API, the server does not track that state between requests:</p>
+<ol>
+  <li>When a client calls your API for the first time, the server has no idea what screen the user is on. It only sees the URL, HTTP method, headers and body, and responds based on those alone.</li>
+  <li>When the client wants more data, it sends a brand-new request with a different path, query parameters or headers. Again, the server treats it as an independent request — no memory of the previous call.</li>
+</ol>
+<p>This makes APIs dramatically simpler to build, debug and scale: any server instance can handle any request, because all required context arrives with the request itself.</p>
+
+<h2 class="h-ref">Five actions cover almost everything</h2>
+<p>In REST, you combine a plural resource path with an <a href="r038-http-verbs.html">HTTP verb</a>. Those five combinations map directly to the five standard Rails API controller actions:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>verb</th><th>path</th><th>action</th><th>meaning</th><th>success</th></tr></thead>
+  <tbody>
+    <tr><td class="y">GET</td><td><code>/users</code></td><td><code>#index</code></td><td>list all</td><td>200</td></tr>
+    <tr><td class="y">POST</td><td><code>/users</code></td><td><code>#create</code></td><td>create one</td><td>201</td></tr>
+    <tr><td class="y">GET</td><td><code>/users/:id</code></td><td><code>#show</code></td><td>read one</td><td>200</td></tr>
+    <tr><td class="y">PATCH / PUT</td><td><code>/users/:id</code></td><td><code>#update</code></td><td>change one</td><td>200</td></tr>
+    <tr><td class="y">DELETE</td><td><code>/users/:id</code></td><td><code>#destroy</code></td><td>remove one</td><td>204 / 200</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">API-only apps skip <code>new</code> and <code>edit</code>: those two actions only exist in classic Rails apps to render HTML forms.</div>
+
+<h2 class="h-style">Good paths, bad paths</h2>
+<p>When teams ignore REST, verbs leak into URLs and every endpoint invents its own naming style. Compare:</p>
+
+<div class="grid2">
+  <div class="box"><p class="cap">✗</p><pre class="out" style="margin:0">POST /api/getRoles?appId=42
+POST /api/v1/admin/createRole
+GET  /api/v1/admin/deleteUser?id=7
+POST /api/v1/admin/role/update
+GET  /api/v1/admin/RolesForApp/42</pre></div>
+  <div class="box"><p class="cap">✓</p><pre class="out" style="margin:0">GET    /api/v1/admin/client_applications/:id/roles
+POST   /api/v1/admin/client_applications/:id/roles
+DELETE /api/v1/admin/users/:id
+PATCH  /api/v1/admin/client_applications/:ca_id/roles/:id
+POST   /api/v1/admin/users/:id/toggle_admin</pre></div>
+</div>
+
+<ul>
+  <li>Plural nouns, <code>snake_case</code>, versioned under <code>/api/v1</code> in production apps.</li>
+  <li>The verb is the HTTP method. Never change or delete data with <code>GET</code>: browsers, proxies and crawlers repeat GETs freely.</li>
+  <li>Ownership lives in the path: roles <i>of</i> an application are nested under it.</li>
+  <li>A verb in the path is allowed only as a <b>member action</b> for a state change that isn't plain CRUD (<code>toggle_admin</code>, <code>activate</code>).</li>
+</ul>
+
+<h2 class="h-try">Practice: good REST or bad REST?</h2>
+<p>Sort each endpoint into the right bucket:</p>
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "good", "label": "Good REST"},
+    {"id": "bad", "label": "Bad REST"}
+  ],
+  "items": [
+    {"t": "GET /users/42", "a": "good", "why": "Plural noun + :id with GET to read one resource."},
+    {"t": "GET /deleteUser?id=42", "a": "bad", "why": "Never delete with GET, and don't put the verb in the path. Use DELETE /users/42."},
+    {"t": "POST /users", "a": "good", "why": "POST to the collection path creates a new user."},
+    {"t": "POST /users/createUser", "a": "bad", "why": "Redundant verb in the path; POST /users already means create."},
+    {"t": "PATCH /users/42", "a": "good", "why": "PATCH on a member path updates part of that user."}
+  ]
+}</script></div>
+
+<p>Next, let's <a href="r053-generate-controller.html">generate <code>UsersController</code></a> and wire up these exact five actions in <code>project2</code>. Later in <a href="r061-resourceful-routing.html">Resourceful routing</a> you'll see how Rails generates all of them in a single line.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What does it mean that a REST API is <em>stateless</em>?</p>
+  <div class="opts">
+    <button type="button">The API cannot use a database</button>
+    <button type="button">Each request contains all information needed to handle it; the server does not track client screen state between requests</button>
+    <button type="button">Every endpoint must use <code>GET</code></button>
+    <button type="button">Responses must always be empty</button>
+  </div>
+  <p class="explain">Stateless means no hidden session/screen state on the server between requests — the database still stores your persistent data.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Why is <code>GET /users/delete?id=7</code> a bad endpoint design?</p>
+  <div class="opts">
+    <button type="button">Rails cannot read query strings</button>
+    <button type="button"><code>id</code> must always be a string</button>
+    <button type="button"><code>GET</code> must not mutate data, and the verb belongs in the HTTP method (<code>DELETE /users/7</code>)</button>
+    <button type="button"><code>DELETE</code> requests cannot include an ID</button>
+  </div>
+  <p class="explain">Browsers, proxies and link prefetchers can replay <code>GET</code> requests automatically. Use <code>DELETE /users/7</code> instead.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r052-rest-principles"> Mark lesson r052 as read</label><div class="pager"><a href="r051-crud-new-project.html">◀ r051 Starting the CRUD project</a><a href="r053-generate-controller.html">r053 Generating a controller ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

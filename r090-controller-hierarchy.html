@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The controller class hierarchy · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A controller turns one HTTP request into one JSON response. Ours stay short because each layer of the class hierarchy takes one job off their hands.">
+<meta name="keywords" content="applicationcontroller, hierarchy, admin, client, public, base, controller, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r090-controller-hierarchy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r090-controller-hierarchy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r090-controller-hierarchy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="The controller class hierarchy · Rails Guide | SaKKo">
+<meta property="og:description" content="A controller turns one HTTP request into one JSON response. Ours stay short because each layer of the class hierarchy takes one job off their hands.">
+<meta property="og:url" content="https://www.sakko.dev/r090-controller-hierarchy.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The controller class hierarchy · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The controller class hierarchy · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A controller turns one HTTP request into one JSON response. Ours stay short because each layer of the class hierarchy takes one job off their hands.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"The controller class hierarchy","name":"The controller class hierarchy · Rails Guide | SaKKo","description":"A controller turns one HTTP request into one JSON response. Ours stay short because each layer of the class hierarchy takes one job off their hands.","url":"https://www.sakko.dev/r090-controller-hierarchy.html","mainEntityOfPage":"https://www.sakko.dev/r090-controller-hierarchy.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"The controller class hierarchy","item":"https://www.sakko.dev/r090-controller-hierarchy.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r090-controller-hierarchy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r090-controller-hierarchy — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r090-controller-hierarchy.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 11 · controllers and services:</span>
+<a href="r090-controller-hierarchy.html" aria-current="page" title="The controller class hierarchy">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="Anatomy of a resource controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller callbacks (filters)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="Authentication and permission chains">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action and after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controllers, models or services?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service objects and jobs">r096·service-objects</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r090-controller-hierarchy</b></p>
+<h1>The controller class hierarchy</h1>
+<p class="lede">A controller turns one HTTP request into one JSON response. Ours stay short because each layer of the class hierarchy takes one job off their hands.</p>
+<div class="tldr">Every leaf controller inherits from an audience-specific base controller (<code>Admin::AppController</code>, <code>Client::AppController</code>, or <code>Public::AppController</code>). Auth, permissions, and JSON error formatting live in the parents so leaf controllers cannot forget them.</div>
+
+<h2 class="h-style">The class hierarchy</h2>
+<div class="code" data-label="text"><pre>ActionController::API
+└── ApplicationController                 health check, paginate, sort, safe render
+    └── Api::AppController                cookies + rescue_from → JSON errors
+        └── Api::V1::AppController        version seam (empty today)
+            ├── Api::V1::Admin::AppController    cookie login + permission check
+            │   ├── Api::V1::Admin::RolesController
+            │   ├── Api::V1::Admin::UsersController
+            │   └── Api::V1::Admin::SessionsController (skips login for create)
+            ├── Api::V1::Client::AppController   X-App-Key + signed JWT
+            │   ├── Api::V1::Client::RolesController
+            │   └── Api::V1::Client::AuthController
+            └── Api::V1::Public::AppController   no auth
+                └── Api::V1::Public::TwoFactorsController</pre></div>
+
+<div class="demo"><header><b>what each layer adds</b><span>click a class</span></header><div class="body"><div class="pick"><script type="application/json">[{"k": "ApplicationController", "d": "<p>The only controller allowed to inherit <code>ActionController::API</code> directly. Holds things every endpoint might need:</p><ul><li><code>health</code> for load balancers</li><li><code>paginate</code> and <code>sort_with_mapping</code> (private helpers)</li><li>a <code>render</code> override that replaces SQL/stack-trace error text with a generic message in production</li><li><code>append_info_to_payload</code> to add IP, user agent and user id to request logs</li></ul><pre class=\"out\" style=\"margin:0\">def sort_with_mapping(main_result, key_mapping)\n  sort_params = params.permit(:sort_field, :sort_order)\n  field = key_mapping[sort_params[:sort_field]]   # only mapped columns\n  ...\nend</pre>"}, {"k": "Api::AppController", "d": "<p>Turns exceptions into JSON. Every error response in the API has the same envelope: <code>{ success: false, type:, error: }</code> (plus <code>details</code> for validation errors). Also adds cookies back (<code>include ActionController::Cookies</code>) with <code>update_cookies</code> / <code>fetch_cookies</code> helpers that always encrypt.</p><pre class=\"out\" style=\"margin:0\">rescue_from AppError, with: :handle_app_error                       # 400\nrescue_from AppAuthenticationError, with: :handle_authentication_error # 401\nrescue_from AppPermissionDenied, with: :handle_forbidden_error       # 403\nrescue_from ActiveRecord::RecordNotFound, with: :handle_not_found_error # 404\nrescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid_error # 400\nrescue_from ActionController::ParameterMissing, with: :handle_other_error  # 400\nrescue_from AASM::InvalidTransition, with: :handle_invalid_transition_error # 400\nrescue_from JWT::DecodeError, with: :jwt_failed                     # 401</pre>"}, {"k": "Api::V1::AppController", "d": "<p>Empty on purpose. When we need <code>/api/v2</code> with a different error format or pagination, <code>Api::V2::AppController</code> changes it without touching any v1 endpoint.</p>"}, {"k": "Api::V1::Admin::AppController", "d": "<p>Everything an admin endpoint needs before the action runs: a CSRF guard for cookie auth (<code>X-Requested-With</code>), load and refresh the logged-in user from the encrypted cookie, tag audit history, and check <code>\"controller#action\"</code> against the user's permissions. <a href=\"r093-auth-chain.html\">Authentication and permission chains</a> walks through this chain.</p>"}, {"k": "Api::V1::Client::AppController", "d": "<p>Server-to-server: reads <code>X-App-Key</code>, finds the <code>ClientApplication</code>, verifies the <code>X-App-Secret</code> JWT with that app's own secret, and exposes <code>current_client_application</code>. Client controllers scope everything through it, so one app can never read another's roles.</p>"}, {"k": "Api::V1::Public::AppController", "d": "<p>No authentication, but still inherits the JSON error handling. Keep public endpoints few and boring.</p>"}, {"k": "Admin::RolesController", "d": "<p>A leaf controller: it only knows about roles. It never checks login or formats errors. It can't forget to, because the parent does it.</p>"}]</script></div></div></div>
+
+<div class="rs">When you generate a controller, change its parent to the right <code>…::AppController</code> immediately. A leaf controller inheriting <code>ApplicationController</code> is a security bug: no login, no permission check.</div>
+
+<h2 class="h-how">Why split by audience?</h2>
+<p>An API rarely serves only one kind of caller. Admins sign in from a browser with cookies and need per-action permissions. External services call server-to-server with an API key and a signed JWT. A few endpoints (like health checks or 2FA verification) are public.</p>
+<p>If all of those shared one base controller, every action would need <code>if</code> branches or manual <code>before_action</code> calls to remember which auth rule applies. Splitting the hierarchy by audience makes the default safe: put a controller under <code>Api::V1::Admin</code> and it is locked down automatically.</p>
+<p>The same goes for shared plumbing. <a href="r100-rescue-from.html">Error handling</a> lives once in <code>Api::AppController</code>, <a href="r155-api-versioning.html">versioning</a> gets its own seam at <code>Api::V1::AppController</code>, and leaf controllers stay focused on one resource — which we will inspect next in <a href="r091-controller-anatomy.html">Anatomy of a resource controller</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You run <code>bin/rails g controller Api::V1::Admin::AuditLogs</code> and leave its parent as <code>ApplicationController</code>. What is the problem?</p><div class="opts"><button type="button">Rails refuses to boot</button><button type="button">The routes will not match</button><button type="button">It skips admin login, permission checks, and JSON error handling</button><button type="button">It cannot render JSON</button></div><p class="explain"><code>ApplicationController</code> has no auth, no permission check, and none of <code>Api::AppController</code>'s <code>rescue_from</code> handlers. Always change the parent to <code>Api::V1::Admin::AppController</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Why does <code>Api::V1::AppController</code> exist if it is empty today?</p><div class="opts"><button type="button">It is a version seam so <code>Api::V2::AppController</code> can change behavior without touching v1</button><button type="button">Rails requires one controller per folder</button><button type="button">ActiveRecord needs it to find models</button><button type="button">It is where public endpoints inherit from</button></div><p class="explain">Keeping a version-level base class costs nothing now and lets you change pagination, headers, or error envelopes in v2 without breaking v1 clients.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r090-controller-hierarchy"> Mark lesson r090 as read</label><div class="pager"><a href="r089-aasm-callbacks-guards.html">◀ r089 AASM callbacks, guards and persistence</a><a href="r091-controller-anatomy.html">r091 Anatomy of a resource controller ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

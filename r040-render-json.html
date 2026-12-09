@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rendering JSON and status codes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every controller action ends with one response: a JSON body (or an empty body) paired with an HTTP status code that tells the client what happened.">
+<meta name="keywords" content="render, json, head, status, 200, 201, 204, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r040-render-json.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r040-render-json.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r040-render-json.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Rendering JSON and status codes · Rails Guide | SaKKo">
+<meta property="og:description" content="Every controller action ends with one response: a JSON body (or an empty body) paired with an HTTP status code that tells the client what happened.">
+<meta property="og:url" content="https://www.sakko.dev/r040-render-json.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rendering JSON and status codes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rendering JSON and status codes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every controller action ends with one response: a JSON body (or an empty body) paired with an HTTP status code that tells the client what happened.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Rendering JSON and status codes","name":"Rendering JSON and status codes · Rails Guide | SaKKo","description":"Every controller action ends with one response: a JSON body (or an empty body) paired with an HTTP status code that tells the client what happened.","url":"https://www.sakko.dev/r040-render-json.html","mainEntityOfPage":"https://www.sakko.dev/r040-render-json.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Rendering JSON and status codes","item":"https://www.sakko.dev/r040-render-json.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r040-render-json">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r040-render-json — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r040-render-json.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" aria-current="page" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r040-render-json</b></p>
+<h1>Rendering JSON and status codes</h1>
+<p class="lede">Every controller action ends with one response: a JSON body (or an empty body) paired with an HTTP status code that tells the client what happened.</p>
+<div class="tldr">Use <code>render json:</code> for responses with a body (default <code>200 :ok</code>), pass <code>status: :created</code> (and optional <code>location:</code>) when creating a record, and use <code>head :no_content</code> when there is no body to send.</div>
+
+<h2 class="h-how">render json:, status: and head</h2>
+<p>In an API-only Rails app, you almost always finish an action in one of three ways:</p>
+<div class="code" data-label="ruby · app/controllers/api/v1/roles_controller.rb"><pre><span class="c"># 1. Read or update — 200 OK with a JSON body</span>
+def show
+  render json: { role: @role.as_admin_json }
+end
+
+<span class="c"># 2. Create — 201 Created, optional Location header</span>
+def create
+  @role = @client_application.roles.create!(role_params)
+  render json: { role: @role.as_admin_json },
+         status: :created,
+         location: api_v1_role_url(@role)
+end
+
+<span class="c"># 3. Delete — 204 No Content (headers only, no body)</span>
+def destroy
+  @role.destroy!
+  head :no_content
+end</pre></div>
+<ul>
+  <li><b><code>render json:</code></b> serializes your hash or model to JSON and sets <code>Content-Type: application/json; charset=utf-8</code>. If you omit <code>status:</code>, Rails sends <code>200 OK</code>.</li>
+  <li><b><code>status: :created</code></b> accepts either a symbol (<code>:created</code>) or a number (<code>201</code>). Symbols are easier to read at a glance.</li>
+  <li><b><code>location:</code></b> sets the HTTP <code>Location</code> response header to the URL of the newly created resource — a nice REST convention so clients know where to fetch it later.</li>
+  <li><b><code>head :no_content</code></b> sends only the status line (<code>204 No Content</code>) and headers, with an empty response body. Never send a JSON body with <code>204</code> — HTTP forbids it.</li>
+</ul>
+<div class="warn">Calling <code>render</code> does <b>not</b> stop the Ruby method. If you render early inside an <code>if</code> branch, add <code>return</code> (<code>render json: ..., status: :bad_request and return</code> or <code>return render ...</code>) or Rails will raise <code>AbstractController::DoubleRenderError</code>.</div>
+
+<h2 class="h-ref">Status codes we use</h2>
+<p>You do not need to memorize all 60+ HTTP status codes. Most APIs live on this small set:</p>
+<div class="tablewrap"><table><thead><tr><th>status</th><th>when</th><th>comes from</th></tr></thead><tbody>
+<tr><td><code>200 :ok</code></td><td>read / update succeeded</td><td><code>render json:</code></td></tr>
+<tr><td><code>201 :created</code></td><td>create succeeded</td><td><code>render json:, status: :created</code></td></tr>
+<tr><td><code>204 :no_content</code></td><td>delete (or silent action) succeeded</td><td><code>head :no_content</code></td></tr>
+<tr><td><code>400 :bad_request</code></td><td>invalid data, missing param, bad state transition</td><td><code>AppError, RecordInvalid, ParameterMissing, AASM::InvalidTransition</code></td></tr>
+<tr><td><code>401 :unauthorized</code></td><td>not logged in / bad token</td><td><code>AppAuthenticationError, JWT errors</code></td></tr>
+<tr><td><code>403 :forbidden</code></td><td>logged in but not allowed</td><td><code>AppPermissionDenied</code></td></tr>
+<tr><td><code>404 :not_found</code></td><td>no such record (or not yours)</td><td><code>ActiveRecord::RecordNotFound</code></td></tr>
+</tbody></table></div>
+<div class="note">Rails' default scaffolds use <code>422 :unprocessable_content</code> (formerly <code>:unprocessable_entity</code>) for validation errors. Both <code>400</code> and <code>422</code> are valid choices — what matters is picking one convention and using it consistently across your API.</div>
+
+<h2 class="h-try">See it respond</h2>
+<p>Here is what real responses look like when a client hits a resource controller with valid data, invalid data, a missing wrapper key, and a non-existent ID:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"Content Manager\",\"permissions\":[\"read_articles\"]}}'", "o": "{\"role\":{\"id\":\"0193a7b1-...\",\"name\":\"Content Manager\",\"client_application_id\":\"0193a6f2-...\",\"description\":\"\",\"status\":\"active\",\"permissions\":[\"read_articles\"],...}}", "n": "201 Created. <code>client_application_id</code> came from the URL, not the body."},
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"\"}}'", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordInvalid\",\"error\":\"Validation failed: Name can't be blank\",\"details\":{\"name\":[\"can't be blank\"]}}", "n": "400. <code>save!</code> raised; <code>rescue_from</code> rendered the standard envelope with field <code>details</code> for the form."},
+ {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"name\":\"no wrapper\"}'", "o": "{\"success\":false,\"type\":\"ActionController::ParameterMissing\",\"error\":\"param is missing or the value is empty or invalid: role\"}", "n": "400 from <code>params.require(:role)</code> (or <code>params.expect</code>)."},
+ {"c": "curl -s localhost:3000/api/v1/admin/client_applications/not-a-real-id/roles -b cookies.txt", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordNotFound\",\"error\":\"Couldn't find ClientApplication with 'id'=\\\"not-a-real-id\\\"\"}", "n": "404 from <code>set_client_application</code>. The action never ran."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>A <code>DELETE /roles/42</code> action succeeds and has nothing to return in the body. What should the controller call?</p><div class="opts"><button type="button"><code>render json: {}, status: :no_content</code></button><button type="button"><code>render json: nil, status: :ok</code></button><button type="button"><code>head :no_content</code></button><button type="button"><code>head :created</code></button></div><p class="explain"><code>head :no_content</code> sends <code>204 No Content</code> with headers only and an empty body.</p></div>
+<div class="quiz" data-a="1"><p>A logged-in user tries to call an admin-only endpoint they do not have permission for. Which status code fits?</p><div class="opts"><button type="button"><code>401 :unauthorized</code></button><button type="button"><code>403 :forbidden</code></button><button type="button"><code>404 :not_found</code></button><button type="button"><code>400 :bad_request</code></button></div><p class="explain"><code>401</code> means not authenticated (who are you?). <code>403</code> means authenticated, but not allowed to do this.</p></div>
+<div class="quiz" data-a="0"><p>What does passing <code>location: api_v1_role_url(@role)</code> to <code>render json: ..., status: :created</code> do?</p><div class="opts"><button type="button">Adds a <code>Location</code> HTTP response header pointing to the new resource's URL</button><button type="button">Redirects the client with a <code>302 Found</code></button><button type="button">Adds a <code>location</code> key inside the JSON body</button></div><p class="explain"><code>location:</code> sets the HTTP <code>Location</code> header without changing the <code>201 Created</code> status or the JSON body.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r040-render-json"> Mark lesson r040 as read</label><div class="pager"><a href="r039-params.html">◀ r039 Params and strong parameters</a><a href="r041-activerecord.html">r041 What ActiveRecord is ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller callbacks (filters) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Controller callbacks (&quot;filters&quot;) run code before, after, or around an action. They keep repeated setup — loading records, checking login, setting headers —…">
+<meta name="keywords" content="before_action, only, except, filter, chain, callbacks, order, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r092-controller-filters.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r092-controller-filters.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r092-controller-filters.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Controller callbacks (filters) · Rails Guide | SaKKo">
+<meta property="og:description" content="Controller callbacks (&quot;filters&quot;) run code before, after, or around an action. They keep repeated setup — loading records, checking login, setting headers —…">
+<meta property="og:url" content="https://www.sakko.dev/r092-controller-filters.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Controller callbacks (filters) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Controller callbacks (filters) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Controller callbacks (&quot;filters&quot;) run code before, after, or around an action. They keep repeated setup — loading records, checking login, setting headers —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Controller callbacks (filters)","name":"Controller callbacks (filters) · Rails Guide | SaKKo","description":"Controller callbacks (\"filters\") run code before, after, or around an action. They keep repeated setup — loading records, checking login, setting headers —…","url":"https://www.sakko.dev/r092-controller-filters.html","mainEntityOfPage":"https://www.sakko.dev/r092-controller-filters.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Controller callbacks (filters)","item":"https://www.sakko.dev/r092-controller-filters.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r092-controller-filters">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r092-controller-filters — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r092-controller-filters.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 11 · controllers and services:</span>
+<a href="r090-controller-hierarchy.html" title="The controller class hierarchy">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="Anatomy of a resource controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" aria-current="page" title="Controller callbacks (filters)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="Authentication and permission chains">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action and after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controllers, models or services?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service objects and jobs">r096·service-objects</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r092-controller-filters</b></p>
+<h1>Controller callbacks (filters)</h1>
+<p class="lede">Controller callbacks ("filters") run code before, after, or around an action. They keep repeated setup — loading records, checking login, setting headers — out of every action method.</p>
+<div class="tldr">Use <code>before_action</code> with <code>only:</code> or <code>except:</code> to run shared setup before actions. Parent class callbacks always run before child class callbacks, in the order they are declared.</div>
+
+<h2 class="h-how">The classic before_action: set_user</h2>
+<p>When you ran <a href="r059-scaffold.html"><code>rails g scaffold</code></a>, Rails generated a <code>before_action</code> at the top of the controller so <code>show</code>, <code>update</code>, and <code>destroy</code> do not each repeat <code>User.find(params[:id])</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  before_action :set_user, only: %i[ show update destroy ]
+
+  def index
+    render json: User.all
+  end
+
+  def show
+    render json: @user
+  end
+
+  def update
+    @user.update!(user_params)
+    render json: @user
+  end
+
+  def destroy
+    @user.destroy!
+    head :no_content
+  end
+
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+end</pre></div>
+
+<p>If <code>User.find</code> raises <code>ActiveRecord::RecordNotFound</code>, the action never runs and Rails returns a <code>404</code>. Because <code>set_user</code> is restricted with <code>only: %i[ show update destroy ]</code>, <code>index</code> and <code>create</code> skip it.</p>
+
+<h2 class="h-ref">The callbacks</h2>
+<div class="tablewrap"><table><thead><tr><th>callback</th><th>runs</th><th>typical use</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>before the action; can halt</td><td>auth, permissions, loading records</td></tr><tr><td><code>after_action</code></td><td>after the action, only if it finished normally</td><td>response headers, metrics</td></tr><tr><td><code>around_action</code></td><td>wraps the action; must <code>yield</code></td><td>timing, transactions, setting context</td></tr><tr><td><code>skip_before_action</code></td><td>removes an inherited callback</td><td>public actions in an authenticated controller</td></tr><tr><td><code>prepend_before_action</code></td><td>adds to the front of the chain</td><td>must run before inherited ones</td></tr><tr><td><code>rescue_from</code></td><td>when an exception escapes anything above</td><td>turn exceptions into JSON</td></tr></tbody></table></div>
+<p>Options on all of them: <code>only:</code>, <code>except:</code>, <code>if:</code>, <code>unless:</code>. Order: parent class callbacks first, then the child's, each in the order declared.</p>
+
+<h2 class="h-try">Follow a request through the filters</h2>
+<p>In a real app, callbacks stack across the <a href="r090-controller-hierarchy.html">controller hierarchy</a>. Pick a request below and break different steps to see where the chain halts:</p>
+
+<div class="demo"><header><b>explorer: follow a request through the filters</b><span>pick a request, then break something</span></header><div class="body"><div class="chain"><script type="application/json">{"reqs": [{"label": "POST …/client_applications/:id/roles", "rows": [{"cls": "Api::V1::Admin::AppController", "h": "verify_x_requested_with", "st": "run", "x": "<code>X-Requested-With: XMLHttpRequest</code> present ✓"}, {"cls": "Api::V1::Admin::AppController", "h": "set_current_user", "st": "run", "x": "cookie → JWT → <code>User</code>; cookie refreshed ✓"}, {"cls": "Api::V1::Admin::AppController", "h": "set_paper_trail_whodunnit", "st": "run", "x": "audit versions will name this admin"}, {"cls": "Api::V1::Admin::AppController", "h": "check_permissions", "st": "run", "x": "\"api/v1/admin/roles#create\" ∈ current_user.permissions ✓"}, {"cls": "Admin::RolesController", "h": "set_client_application", "st": "run", "x": "ClientApplication.find(params[:client_application_id])"}, {"cls": "Admin::RolesController", "h": "set_role", "st": "skip", "x": "<code>only: %i[ show update ]</code>: skipped for create"}, {"cls": "Admin::RolesController", "h": "create", "st": "act", "x": "Role.new(role_params).save!"}], "scen": [{"label": "all good", "code": 201, "body": "{\"role\":{\"id\":\"0193a7b1-…\",\"name\":\"Content Manager\",\"status\":\"active\",…}}"}, {"label": "no X-Requested-With", "fail": 0, "x": "<code>render json:, status: :forbidden</code>: rendering in a before_action halts the chain", "code": 403, "body": "{\"error\":\"Missing required client header\"}"}, {"label": "not logged in", "fail": 1, "x": "raise AppAuthenticationError, \"not logged in\"", "rescue": "rescue_from AppAuthenticationError → handle_authentication_error", "rx": "also clears the bearer cookie", "code": 401, "body": "{\"success\":false,\"type\":\"AppAuthenticationError\",\"error\":\"not logged in\"}"}, {"label": "no permission", "fail": 3, "x": "raise AppPermissionDenied", "rescue": "rescue_from AppPermissionDenied → handle_forbidden_error", "code": 403, "body": "{\"success\":false,\"type\":\"AppPermissionDenied\",\"error\":\"You are not allowed to call api/v1/admin/roles#create\"}"}, {"label": "unknown app id", "fail": 4, "x": "ActiveRecord::RecordNotFound", "rescue": "rescue_from ActiveRecord::RecordNotFound → handle_not_found_error", "code": 404, "body": "{\"success\":false,\"type\":\"ActiveRecord::RecordNotFound\",\"error\":\"Couldn't find ClientApplication with 'id'=…\"}"}, {"label": "blank name", "fail": 6, "x": "<code>save!</code> raises ActiveRecord::RecordInvalid", "rescue": "rescue_from ActiveRecord::RecordInvalid → handle_record_invalid_error", "code": 400, "body": "{\"success\":false,\"type\":\"ActiveRecord::RecordInvalid\",\"error\":\"Validation failed: Name can't be blank\",\"details\":{\"name\":[\"can't be blank\"]}}"}]}, {"label": "POST /api/v1/admin/sessions", "rows": [{"cls": "Api::V1::Admin::AppController", "h": "verify_x_requested_with", "st": "run", "x": "<code>X-Requested-With: XMLHttpRequest</code> present ✓"}, {"cls": "Admin::SessionsController", "h": "set_current_user", "st": "skip", "x": "<code>skip_before_action :set_current_user, only: [:create, :destroy]</code>: you can't be logged in yet"}, {"cls": "Admin::SessionsController", "h": "set_paper_trail_whodunnit", "st": "skip", "x": "skipped for create / destroy"}, {"cls": "Api::V1::Admin::AppController", "h": "check_permissions", "st": "run", "x": "returns early: <code>api/v1/admin/sessions</code> is always allowed"}, {"cls": "Admin::SessionsController", "h": "create", "st": "act", "x": "password → admin? → OTP → set encrypted bearer cookie"}], "scen": [{"label": "correct login", "code": 201, "body": "{\"success\":true}"}, {"label": "wrong 2FA code", "fail": 4, "x": "raise AppAuthenticationError, \"401: Invalid 2FA code\"", "rescue": "rescue_from AppAuthenticationError → handle_authentication_error", "code": 401, "body": "{\"success\":false,\"type\":\"AppAuthenticationError\",\"error\":\"401: Invalid 2FA code\"}"}]}, {"label": "GET /api/v1/client/roles", "rows": [{"cls": "Api::V1::Client::AppController", "h": "authenticate_client_application!", "st": "run", "x": "<code>X-App-Key</code> → app; verify <code>X-App-Secret</code> JWT with app.api_secret (HS256), <code>sub == app_key</code> ✓"}, {"cls": "Client::RolesController", "h": "index", "st": "act", "x": "current_client_application.roles"}], "scen": [{"label": "valid headers", "code": 200, "body": "{\"user_id\":null,\"username\":null,\"roles\":[{\"id\":\"…\",\"name\":\"HR Viewer\",\"permissions\":[\"reports:view\"]}]}"}, {"label": "headers missing", "fail": 0, "x": "raise AppAuthenticationError, \"App key and secret headers are required\"", "rescue": "rescue_from AppAuthenticationError", "code": 401, "body": "{\"success\":false,\"type\":\"AppAuthenticationError\",\"error\":\"App key and secret headers are required\"}"}, {"label": "JWT signed with wrong secret", "fail": 0, "x": "JWT::VerificationError → raise AppPermissionDenied", "rescue": "rescue_from AppPermissionDenied → handle_forbidden_error", "code": 403, "body": "{\"success\":false,\"type\":\"AppPermissionDenied\",\"error\":\"Invalid client application credentials\"}"}]}, {"label": "POST /api/v1/admin/users/:id/toggle_admin", "rows": [{"cls": "Api::V1::Admin::AppController", "h": "verify_x_requested_with", "st": "run", "x": "<code>X-Requested-With: XMLHttpRequest</code> present ✓"}, {"cls": "Api::V1::Admin::AppController", "h": "set_current_user", "st": "run", "x": "cookie → JWT → <code>User</code>; cookie refreshed ✓"}, {"cls": "Api::V1::Admin::AppController", "h": "set_paper_trail_whodunnit", "st": "run", "x": "audit versions will name this admin"}, {"cls": "Api::V1::Admin::AppController", "h": "check_permissions", "st": "run", "x": "\"api/v1/admin/users#toggle_admin\" ∈ current_user.permissions ✓"}, {"cls": "Admin::UsersController", "h": "set_user", "st": "run", "x": "<code>only: %i[ show toggle_admin ]</code> → User.find(params[:id])"}, {"cls": "Admin::UsersController", "h": "toggle_admin", "st": "act", "x": "@user.toggle_admin!"}], "scen": [{"label": "all good", "code": 200, "body": "{\"user\":{\"id\":\"…\",\"username\":\"bob\",\"is_admin\":true,\"actionables\":[\"toggle_admin\"]}}"}, {"label": "no permission", "fail": 3, "x": "raise AppPermissionDenied", "rescue": "rescue_from AppPermissionDenied → handle_forbidden_error", "code": 403, "body": "{\"success\":false,\"type\":\"AppPermissionDenied\",\"error\":\"You are not allowed to call api/v1/admin/users#toggle_admin\"}"}]}], "l_req": "request", "l_sc": "scenario"}</script></div></div></div>
+
+<p>Next, we will look closely at how <a href="r093-auth-chain.html">authentication and permission chains</a> are built with these filters, and when to use <a href="r094-around-after.html"><code>around_action</code> and <code>after_action</code></a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p><code>Api::V1::Admin::AppController</code> declares <code>before_action :set_current_user</code>. <code>RolesController</code> declares <code>before_action :set_client_application</code>. Which runs first?</p><div class="opts"><button type="button">set_current_user</button><button type="button">set_client_application</button><button type="button">Random</button><button type="button">Alphabetical</button></div><p class="explain">Parent callbacks run first, in declaration order. That is why the record lookup can rely on <code>current_user</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>You want a child controller's <code>before_action</code> to run <em>before</em> an inherited <code>before_action</code> from its parent. Which method do you use?</p><div class="opts"><button type="button"><code>before_action</code> with <code>first: true</code></button><button type="button"><code>around_action</code></button><button type="button"><code>prepend_before_action</code></button><button type="button"><code>skip_before_action</code></button></div><p class="explain"><code>prepend_before_action</code> inserts the callback at the front of the chain, ahead of any callbacks declared in parent classes.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r092-controller-filters"> Mark lesson r092 as read</label><div class="pager"><a href="r091-controller-anatomy.html">◀ r091 Anatomy of a resource controller</a><a href="r093-auth-chain.html">r093 Authentication and permission chains ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

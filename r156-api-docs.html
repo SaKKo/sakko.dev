@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documenting the API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An undocumented API forces every consumer to read your controllers or guess field names. OpenAPI gives you one machine-readable contract that powers…">
+<meta name="keywords" content="openapi, swagger, rswag, documentation, scalar, redoc, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r156-api-docs.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r156-api-docs.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r156-api-docs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Documenting the API · Rails Guide | SaKKo">
+<meta property="og:description" content="An undocumented API forces every consumer to read your controllers or guess field names. OpenAPI gives you one machine-readable contract that powers…">
+<meta property="og:url" content="https://www.sakko.dev/r156-api-docs.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Documenting the API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Documenting the API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An undocumented API forces every consumer to read your controllers or guess field names. OpenAPI gives you one machine-readable contract that powers…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Documenting the API","name":"Documenting the API · Rails Guide | SaKKo","description":"An undocumented API forces every consumer to read your controllers or guess field names. OpenAPI gives you one machine-readable contract that powers…","url":"https://www.sakko.dev/r156-api-docs.html","mainEntityOfPage":"https://www.sakko.dev/r156-api-docs.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Documenting the API","item":"https://www.sakko.dev/r156-api-docs.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r156-api-docs">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r156-api-docs — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r156-api-docs.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 22 · production-grade APIs:</span>
+<a href="r155-api-versioning.html" title="API versioning">r155·api-versioning</a>
+<a href="r156-api-docs.html" aria-current="page" title="Documenting the API">r156·api-docs</a>
+<a href="r157-throttling.html" title="Throttling and abuse protection">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health checks and observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="Launch checklist">r159·launch-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r156-api-docs</b></p>
+<h1>Documenting the API</h1>
+<p class="lede">An undocumented API forces every consumer to read your controllers or guess field names. OpenAPI gives you one machine-readable contract that powers interactive docs and catches drift in tests.</p>
+<div class="tldr">Describe your endpoints in an OpenAPI 3 YAML file &mdash; either hand-written or generated from specs with <code>rswag</code> &mdash; render it with Scalar or Swagger UI, and verify it in CI so docs never go stale.</div>
+
+<h2 class="h-how">Why API docs matter</h2>
+<p>Even if you are the only developer on a project, you will forget what <code>POST /api/v1/orders</code> expects three months from now. Once a frontend engineer, mobile app, or partner integrates with your API, a shared contract saves hours of back-and-forth.</p>
+<p>The catch: hand-written wiki pages rot the first week someone renames a field. The fix is to describe your API in a standard format &mdash; <b>OpenAPI</b> &mdash; that lives in your Git repo alongside the code and is checked by your test suite.</p>
+
+<h2 class="h-how">OpenAPI basics</h2>
+<p><b>OpenAPI</b> (formerly Swagger) is a YAML or JSON specification that describes every path, HTTP verb, parameter, request body, status code, and JSON schema in your API. Here is a minimal example for one endpoint:</p>
+<div class="code" data-label="yaml · docs/openapi.yml"><pre>openapi: 3.1.0
+info:
+  title: Store API
+  version: "1.0"
+servers:
+  - url: https://api.example.com/api/v1
+paths:
+  /users/{id}:
+    get:
+      summary: Fetch one user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: User not found
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id:    { type: string, format: uuid }
+        email: { type: string, format: email }
+        name:  { type: string }</pre></div>
+<p>Because this file is structured data, tools can render interactive "Try it" pages, generate TypeScript or Swift clients, and validate your Rails responses automatically.</p>
+
+<h2 class="h-style">Hand-written YAML vs rswag</h2>
+<p>Rails teams usually maintain their OpenAPI file in one of two ways:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>approach</th><th>how it works</th><th>best when</th></tr></thead>
+  <tbody>
+    <tr><td><b>Hand-written <code>openapi.yml</code></b></td><td>You edit <code>docs/openapi.yml</code> directly (design-first), then validate requests/responses in Minitest</td><td>You use Rails' default <a href="r132-test-basics.html">Minitest</a> or want to review API design before writing code</td></tr>
+    <tr><td><b><code>rswag</code> (spec-driven)</b></td><td>You write RSpec request specs using <code>rswag-specs</code> DSL and generate <code>swagger/v1/swagger.yaml</code></td><td>Your team already uses RSpec and wants tests to be the single source of truth</td></tr>
+  </tbody>
+</table></div>
+<p>With <code>rswag</code>, a request spec both tests the endpoint and emits the OpenAPI YAML:</p>
+<div class="code" data-label="ruby · spec/requests/api/v1/users_spec.rb"><pre>require "swagger_helper"
+
+RSpec.describe "api/v1/users", type: :request do
+  path "/api/v1/users/{id}" do
+    get "Fetch one user" do
+      produces "application/json"
+      parameter name: :id, in: :path, type: :string
+
+      response "200", "user found" do
+        let(:id) { User.create!(email: "a@example.com", password: "secret").id }
+        run_test!
+      end
+    end
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "bin/rails rswag:specs:swaggerize", "o": "Generating Swagger docs ...\nSwagger doc generated at swagger/v1/swagger.yaml", "n": "Runs the rswag request specs and writes the OpenAPI YAML file."},
+  {"c": "git status --short", "o": " M swagger/v1/swagger.yaml", "n": "Commit the generated file so PR reviewers see every API contract change in the diff."}
+]</script></div>
+
+<h2 class="h-how">Hosting the docs</h2>
+<p>You do not need a custom frontend to display an OpenAPI file. Popular renderers read the YAML directly in the browser:</p>
+<ul>
+  <li><b>Scalar</b> &mdash; modern, fast, single-HTML-file viewer with a built-in request runner.</li>
+  <li><b>Swagger UI</b> &mdash; the classic interactive docs UI (bundled with <code>rswag-ui</code> and mounted at <code>/api-docs</code>).</li>
+  <li><b>Redoc</b> &mdash; clean three-panel reference layout, great for public developer portals.</li>
+</ul>
+<p>To host with Scalar, place <code>openapi.yml</code> in <code>public/</code> and serve a tiny HTML page (or mount a controller action) pointing to it:</p>
+<div class="code" data-label="html · public/docs/index.html"><pre>&lt;!doctype html&gt;
+&lt;html&gt;
+  &lt;head&gt;&lt;title&gt;Store API Docs&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;
+    &lt;script id="api-reference" data-url="/docs/openapi.yml"&gt;&lt;/script&gt;
+    &lt;script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre></div>
+<div class="warn">If your API is internal or has admin endpoints, do <b>not</b> expose <code>/api-docs</code> publicly in production. Gate it behind authentication, restrict it to staging, or serve it on an internal host.</div>
+
+<h2 class="h-fix">Keep docs in sync via tests</h2>
+<p>If you maintain a hand-written <code>openapi.yml</code> with Minitest, use a schema-validation gem such as <code>openapi_first</code> or <code>committee</code> in your <a href="r136-integration-tests.html">integration tests</a>. On every test request, it checks that the actual HTTP status and JSON body match your OpenAPI schema &mdash; if a controller renames a key without updating <code>openapi.yml</code>, the test fails immediately.</p>
+<div class="rs">Treat <code>openapi.yml</code> like <code>db/schema.rb</code>: commit it to Git, review changes in every pull request, and fail CI if the code and spec disagree.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why is OpenAPI better than a hand-written wiki page for API documentation?</p><div class="opts"><button type="button">Rails automatically hides undocumented routes</button><button type="button">It is machine-readable, so tests and CI can verify that your responses still match the docs</button><button type="button">It replaces the need for strong parameters</button></div><p class="explain">OpenAPI is a structured contract: interactive viewers render it directly, and schema-validation tests catch any drift between docs and real responses.</p></div>
+
+<div class="quiz" data-a="0"><p>What does <code>bin/rails rswag:specs:swaggerize</code> do?</p><div class="opts"><button type="button">Runs your rswag request specs and generates the OpenAPI YAML file</button><button type="button">Starts a separate documentation server on port 4000</button><button type="button">Generates Rails controllers from an existing YAML file</button></div><p class="explain"><code>rswag:specs:swaggerize</code> executes the spec examples and writes the resulting OpenAPI document (e.g. <code>swagger/v1/swagger.yaml</code>).</p></div>
+
+<div class="quiz" data-a="2"><p>When should you restrict access to your hosted <code>/api-docs</code> page in production?</p><div class="opts"><button type="button">Never &mdash; OpenAPI specs must always be public</button><button type="button">Only when using PostgreSQL</button><button type="button">Whenever the API is internal or documents private/admin endpoints</button></div><p class="explain">Public developer APIs intentionally publish their docs, but internal or admin API docs give attackers a complete map of your endpoints and parameters.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r156-api-docs"> Mark lesson r156 as read</label><div class="pager"><a href="r155-api-versioning.html">◀ r155 API versioning</a><a href="r157-throttling.html">r157 Throttling and abuse protection ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

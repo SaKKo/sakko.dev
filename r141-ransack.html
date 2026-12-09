@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL search with Ransack · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="For straightforward search and filtering, you do not need to hand-write SQL WHERE clauses for every query parameter. The ransack gem turns structured query…">
+<meta name="keywords" content="ransack, search, q, cont, eq, matcher, sort, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r141-ransack.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r141-ransack.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r141-ransack.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="SQL search with Ransack · Rails Guide | SaKKo">
+<meta property="og:description" content="For straightforward search and filtering, you do not need to hand-write SQL WHERE clauses for every query parameter. The ransack gem turns structured query…">
+<meta property="og:url" content="https://www.sakko.dev/r141-ransack.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SQL search with Ransack · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL search with Ransack · Rails Guide | SaKKo">
+<meta name="twitter:description" content="For straightforward search and filtering, you do not need to hand-write SQL WHERE clauses for every query parameter. The ransack gem turns structured query…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"SQL search with Ransack","name":"SQL search with Ransack · Rails Guide | SaKKo","description":"For straightforward search and filtering, you do not need to hand-write SQL WHERE clauses for every query parameter. The ransack gem turns structured query…","url":"https://www.sakko.dev/r141-ransack.html","mainEntityOfPage":"https://www.sakko.dev/r141-ransack.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"SQL search with Ransack","item":"https://www.sakko.dev/r141-ransack.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r141-ransack">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r141-ransack — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r141-ransack.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 19 · searching:</span>
+<a href="r140-seed-data.html" title="Seeding the database">r140·seed-data</a>
+<a href="r141-ransack.html" aria-current="page" title="SQL search with Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" title="Searching several columns">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" title="Elasticsearch and Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r141-ransack</b></p>
+<h1>SQL search with Ransack</h1>
+<p class="lede">For straightforward search and filtering, you do not need to hand-write SQL <code>WHERE</code> clauses for every query parameter. The <code>ransack</code> gem turns structured query params into ActiveRecord queries — as long as you lock down which columns clients are allowed to search.</p>
+<div class="tldr">Pass <code>params[:q]</code> to <code>Book.ransack(params[:q]).result</code> to filter and sort with SQL. Always define <code>ransackable_attributes</code> and <code>ransackable_associations</code> on every searchable model so attackers cannot probe private columns.</div>
+
+<h2 class="h-how">Installing Ransack and running queries</h2>
+<p>Add <code>ransack</code> to your <code>Gemfile</code> and run <code>bundle install</code>:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "ransack"</pre></div>
+
+<p>Ransack builds SQL queries from a hash whose keys combine a <b>column name</b> and a <b>predicate</b> (also called a matcher), such as <code>name_start</code> or <code>name_cont</code>. Calling <code>.result</code> returns an ordinary <code>ActiveRecord::Relation</code>.</p>
+
+<p>Before Ransack 4 will let you search <code>Book</code>, you must declare which attributes are searchable (we will explain the security reason right after this):</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  def self.ransackable_attributes(auth_object = nil)
+    %w[name author description created_at]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    []
+  end
+end</pre></div>
+
+<p>Now try searching the 10,000 books you seeded in <a href="r140-seed-data.html">Seeding the database</a> inside the Rails console (your exact counts will differ because Faker data is random):</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "books = Book.ransack(name_start: \"The\").result", "o": "=> #&lt;ActiveRecord::Relation [...]&gt;", "n": "<code>_start</code> matches titles that begin with \"The\"."},
+ {"p": "irb(main):002>", "c": "books.count", "o": "  Book Count (3.1ms)  SELECT COUNT(*) FROM \"books\" WHERE \"books\".\"name\" ILIKE 'The%'\n=> 2539"},
+ {"p": "irb(main):003>", "c": "books.first(3).map(&amp;:name)", "o": "=> [\"The Soldier's Art\", \"The Wives of Bath\", \"The Way of All Flesh\"]"},
+ {"p": "irb(main):004>", "c": "Book.ransack(name_cont: \"and\").result.count", "o": "  Book Count (6.8ms)  SELECT COUNT(*) FROM \"books\" WHERE \"books\".\"name\" ILIKE '%and%'\n=> 791", "n": "<code>_cont</code> matches \"and\" anywhere inside <code>name</code>."}
+]</script></div>
+
+<h2 class="h-ref">Common Ransack matchers</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>matcher</th><th>meaning</th><th>example key</th></tr></thead>
+  <tbody>
+    <tr><td><code>_eq</code> / <code>_not_eq</code></td><td>exact match / not equal</td><td><code>author_eq</code></td></tr>
+    <tr><td><code>_cont</code> / <code>_not_cont</code></td><td>contains substring (<code>LIKE '%x%'</code>)</td><td><code>name_cont</code></td></tr>
+    <tr><td><code>_start</code> / <code>_end</code></td><td>starts with / ends with</td><td><code>name_start</code>, <code>name_end</code></td></tr>
+    <tr><td><code>_gt</code>, <code>_gteq</code>, <code>_lt</code>, <code>_lteq</code></td><td>greater/less than (numbers, dates)</td><td><code>created_at_gteq</code></td></tr>
+    <tr><td><code>_in</code> / <code>_not_in</code></td><td>matches any value in an array</td><td><code>author_in</code></td></tr>
+    <tr><td><code>_null</code> / <code>_present</code></td><td>is <code>NULL</code> / is not blank</td><td><code>description_present</code></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">Using Ransack in a controller (with sorting)</h2>
+<p>In an API controller, pass <code>params[:q]</code> straight to <code>Book.ransack</code>. Ransack also understands the special <code>s</code> key for sorting, such as <code>q[s]=name+asc</code> or <code>q[s]=created_at+desc</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/books_controller.rb"><pre>class BooksController &lt; ApplicationController
+  def index
+    @q = Book.ransack(params[:q])
+    @books = @q.result(distinct: true).limit(25)
+
+    render json: @books
+  end
+end</pre></div>
+
+<div class="term" data-title="zsh — curl" data-prompt="~ %"><script type="application/json">[
+ {"c": "curl -s \"http://localhost:3000/books?q\\[name_cont\\]=and&amp;q\\[s\\]=name+asc\"", "o": "[{\"id\":412,\"name\":\"Arms and the Man\",\"author\":\"George Bernard Shaw\"},...]", "n": "Filters by <code>name_cont=and</code> and sorts ascending by <code>name</code>."}
+]</script></div>
+
+<h2 class="h-danger">Security: why the allowlist is mandatory</h2>
+<p>Before Ransack 4, every column and every association on a model was searchable by default. That turned <code>Model.ransack(params[:q])</code> into a data-exfiltration oracle: an attacker could send <code>?q[password_digest_start]=a</code>, then <code>b</code>, then <code>c</code> — or jump across associations like <code>?q[user_reset_password_token_start]=...</code> — and extract secrets one character at a time.</p>
+
+<div class="warn"><b>Ransack 4+ requires an explicit allowlist.</b> If you forget to define <code>ransackable_attributes</code> or <code>ransackable_associations</code>, Ransack raises a <code>RuntimeError</code> instead of exposing your schema. Never return <code>column_names</code> blindly on a model that holds tokens, password digests, or private fields. See <a href="03-unsafe-query-generation.html">Unsafe Query Generation</a> in the security track for the full attack.</div>
+
+<div class="note">The book used Ransack 2/3, where <code>Book.ransack(...)</code> worked without defining <code>ransackable_attributes</code>. In Ransack 4 (current for Rails 8), the allowlist methods are mandatory.</div>
+
+<p>Next, learn how to search across several columns at once — and when to move beyond <code>LIKE</code> queries — in <a href="r142-multi-column-search.html">Searching several columns</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which query parameter searches for books whose <code>name</code> contains <code>ruby</code> and sorts them newest first?</p><div class="opts"><button type="button"><code>?name=ruby&amp;sort=desc</code></button><button type="button"><code>?q[name_cont]=ruby&amp;q[s]=created_at+desc</code></button><button type="button"><code>?q[name_start]=ruby&amp;q[order]=created_at</code></button></div><p class="explain">Ransack reads predicates from <code>q[...]</code> (<code>_cont</code> for contains) and sort order from <code>q[s]</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Why does Ransack 4 require <code>self.ransackable_attributes</code> on every searchable model?</p><div class="opts"><button type="button">To stop attackers from filtering on sensitive columns like <code>password_digest</code> or tokens to guess their values.</button><button type="button">To make PostgreSQL automatically add B-tree indexes to those columns.</button><button type="button">To prevent SQL injection in the <code>LIKE</code> clause.</button></div><p class="explain">Ransack already parameterizes values against SQL injection, but without an attribute allowlist a client can probe sensitive columns via <code>_start</code> or <code>_cont</code> matchers.</p></div>
+
+<div class="quiz" data-a="2"><p>What does <code>Book.ransack(params[:q]).result</code> return?</p><div class="opts"><button type="button">A JSON string ready for the response body.</button><button type="button">A plain Ruby <code>Array</code> of hashes.</button><button type="button">An <code>ActiveRecord::Relation</code> you can chain with <code>.limit</code>, <code>.where</code>, or <code>.order</code>.</button></div><p class="explain"><code>.result</code> returns an <code>ActiveRecord::Relation</code>, so it stays lazy and composes cleanly with pagination and other scopes.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r141-ransack"> Mark lesson r141 as read</label><div class="pager"><a href="r140-seed-data.html">◀ r140 Seeding the database</a><a href="r142-multi-column-search.html">r142 Searching several columns ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

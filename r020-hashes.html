@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hashes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A Hash stores pairs of keys and values — like a dictionary, or a JSON object. Every request body and response payload in a Rails API is a hash.">
+<meta name="keywords" content="hash, key, value, fetch, dig, merge, symbol, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r020-hashes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r020-hashes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r020-hashes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Hashes · Rails Guide | SaKKo">
+<meta property="og:description" content="A Hash stores pairs of keys and values — like a dictionary, or a JSON object. Every request body and response payload in a Rails API is a hash.">
+<meta property="og:url" content="https://www.sakko.dev/r020-hashes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hashes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hashes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A Hash stores pairs of keys and values — like a dictionary, or a JSON object. Every request body and response payload in a Rails API is a hash.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Hashes","name":"Hashes · Rails Guide | SaKKo","description":"A Hash stores pairs of keys and values — like a dictionary, or a JSON object. Every request body and response payload in a Rails API is a hash.","url":"https://www.sakko.dev/r020-hashes.html","mainEntityOfPage":"https://www.sakko.dev/r020-hashes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Hashes","item":"https://www.sakko.dev/r020-hashes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r020-hashes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r020-hashes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r020-hashes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" aria-current="page" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r020-hashes</b></p>
+<h1>Hashes</h1>
+<p class="lede">A <strong>Hash</strong> stores pairs of keys and values — like a dictionary, or a JSON object. Every request body and response payload in a Rails API is a hash.</p>
+<div class="tldr">Write hashes with symbol keys using <code>{ name: "Ada", role: "admin" }</code>. Read safely with <code>fetch</code> or <code>dig</code>, combine with <code>merge</code>, and convert to and from JSON with <code>JSON.generate</code> and <code>JSON.parse</code>.</div>
+
+<h2 class="h-how">Creating a hash: hash rockets vs colons</h2>
+<p>Unlike an <a href="r019-arrays.html">Array</a>, which looks up values by numeric position (<code>0, 1, 2</code>), a Hash looks up values by a <strong>key</strong>. Ruby has two ways to write a hash literal.</p>
+<p>The older style uses the <strong>hash rocket</strong> (<code>=&gt;</code>) to point each key to its value. This works with any key type, including strings:</p>
+<div class="code" data-label="ruby"><pre>json = { "success" =&gt; true, "data" =&gt; [1, 2, 3, 4] }
+
+json["success"]   <span class="c"># =&gt; true</span>
+json["data"]      <span class="c"># =&gt; [1, 2, 3, 4]</span></pre></div>
+
+<p>The modern style uses a <strong>colon</strong> (<code>:</code>), just like JavaScript or JSON. Watch what happens to the keys when you do this:</p>
+<div class="code" data-label="ruby"><pre>json = { success: true, data: [1, 2, 3, 4] }
+
+json["success"]   <span class="c"># =&gt; nil   (string key does NOT match!)</span>
+json[:success]    <span class="c"># =&gt; true  (colon syntax creates Symbol keys)</span></pre></div>
+
+<div class="warn"><code>"success"</code> (a String) and <code>:success</code> (a <a href="r018-symbols-nil.html">Symbol</a>) are <strong>not</strong> the same key. Even if you write <code>{ "success": true }</code> with quotes and a colon, Ruby still turns the key into the symbol <code>:success</code>.</div>
+<p>Symbols are immutable and reused in memory, so Rubyists prefer symbol keys for hashes you build in code. You will still see string keys whenever you parse JSON from the outside world.</p>
+
+<h2 class="h-how">Reading values: [], fetch, defaults, and dig</h2>
+<p>Square brackets <code>[]</code> return <code>nil</code> when a key is missing. That is convenient, but it can hide typos. Use <code>fetch</code> when a missing key should raise an error or fall back to a default, and <code>dig</code> to walk nested hashes without crashing on <code>nil</code>.</p>
+<div class="term" data-title="irb — hashes" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "user = { name: \"Ada\", role: \"admin\" }", "o": "=> {name: \"Ada\", role: \"admin\"}", "n": "In Ruby 3.4+, inspect prints symbol-key hashes with the modern <code>key: value</code> syntax."},
+ {"c": "user[:email]", "o": "=> nil", "n": "<code>[]</code> returns <code>nil</code> for a missing key."},
+ {"c": "user.fetch(:email, \"none@example.com\")", "o": "=> \"none@example.com\"", "n": "<code>fetch</code> with a second argument returns that fallback instead of <code>nil</code>. Without a fallback, it raises <code>KeyError</code>."},
+ {"c": "payload = { user: { profile: { city: \"Bangkok\" } } }", "o": "=> {user: {profile: {city: \"Bangkok\"}}}"},
+ {"c": "payload.dig(:user, :profile, :city)", "o": "=> \"Bangkok\""},
+ {"c": "payload.dig(:user, :billing, :city)", "o": "=> nil", "n": "<code>dig</code> safely returns <code>nil</code> at the first missing level instead of raising <code>NoMethodError</code>."}
+]</script></div>
+
+<p>You can also give a hash a default value for every missing key with <code>Hash.new(default)</code> — handy for counting:</p>
+<div class="code" data-label="ruby"><pre>counts = Hash.new(0)
+counts[:hits] += 1
+counts[:hits]   <span class="c"># =&gt; 1</span>
+counts[:misses] <span class="c"># =&gt; 0</span></pre></div>
+
+<h2 class="h-ref">Everyday hash methods</h2>
+<p>Hashes share many methods with arrays, plus a few of their own for updating, combining, and filtering pairs.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>method</th><th>example</th><th>result</th></tr></thead>
+<tbody>
+<tr><td><code>[]=</code></td><td><code>h[:age] = 30</code></td><td>adds or overwrites a key</td></tr>
+<tr><td><code>delete</code></td><td><code>h.delete(:age)</code></td><td>removes the key and returns its value</td></tr>
+<tr><td><code>merge</code></td><td><code>a.merge(b)</code></td><td>returns a new hash; keys in <code>b</code> win</td></tr>
+<tr><td><code>keys</code> / <code>values</code></td><td><code>h.keys</code></td><td>array of all keys (or all values)</td></tr>
+<tr><td><code>key?</code></td><td><code>h.key?(:name)</code></td><td><code>true</code> if the key exists (even if its value is <code>nil</code>)</td></tr>
+<tr><td><code>each</code></td><td><code>h.each { |k, v| ... }</code></td><td>loops over every key/value pair</td></tr>
+<tr><td><code>select</code></td><td><code>h.select { |k, v| v &gt; 0 }</code></td><td>returns a new hash with matching pairs</td></tr>
+<tr><td><code>to_a</code> / <code>to_h</code></td><td><code>[[:a, 1]].to_h</code></td><td>converts between a hash and an array of <code>[key, value]</code> pairs</td></tr>
+</tbody>
+</table></div>
+
+<div class="code" data-label="ruby"><pre>defaults = { per_page: 25, sort: "asc" }
+options  = defaults.merge(sort: "desc")
+<span class="c"># =&gt; { per_page: 25, sort: "desc" }  (defaults is unchanged)</span>
+
+scores = { ada: 95, bob: 40, lin: 88 }
+passed = scores.select { |_name, score| score &gt;= 50 }
+<span class="c"># =&gt; { ada: 95, lin: 88 }</span></pre></div>
+
+<h2 class="h-style">Hashes and JSON: the shape of every API</h2>
+<p>JSON objects map directly to Ruby hashes. Ruby's standard library includes <code>json</code>, so you can convert in both directions in one line:</p>
+<div class="code" data-label="ruby"><pre>require "json"
+
+body = JSON.generate({ success: true, data: [1, 2, 3] })
+<span class="c"># =&gt; "{\"success\":true,\"data\":[1,2,3]}"</span>
+
+parsed = JSON.parse(body)
+<span class="c"># =&gt; {"success" =&gt; true, "data" =&gt; [1, 2, 3]}   (string keys by default)</span>
+
+sym = JSON.parse(body, symbolize_names: true)
+<span class="c"># =&gt; { success: true, data: [1, 2, 3] }       (symbol keys)</span></pre></div>
+<div class="note">In Rails, <code>render json: { ok: true }</code> calls JSON serialization for you, and incoming <code>params</code> can be read with either string or symbol keys (thanks to Rails' <code>HashWithIndifferentAccess</code>). In plain Ruby, remember that string and symbol keys are distinct.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Given <code>h = { status: 200 }</code>, what does <code>h["status"]</code> return?</p><div class="opts"><button type="button">200</button><button type="button">KeyError</button><button type="button">nil</button><button type="button">false</button></div><p class="explain">Colon syntax creates a Symbol key (<code>:status</code>). Looking up the String key <code>"status"</code> with <code>[]</code> misses and returns <code>nil</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>You have a deeply nested API response <code>res</code> and want <code>res[:data][:user][:email]</code> without crashing if <code>:user</code> is missing. Which method should you use?</p><div class="opts"><button type="button">res.dig(:data, :user, :email)</button><button type="button">res.fetch(:data, :user, :email)</button><button type="button">res.merge(:data, :user, :email)</button><button type="button">res.select(:data, :user, :email)</button></div><p class="explain"><code>dig</code> walks nested hashes (and arrays) step by step and returns <code>nil</code> as soon as any level is missing.</p></div>
+
+<div class="quiz" data-a="1"><p>What is the difference between <code>h[:role]</code> and <code>h.fetch(:role)</code> when <code>:role</code> is not in <code>h</code>?</p><div class="opts"><button type="button">Both return nil</button><button type="button">[] returns nil; fetch raises KeyError</button><button type="button">[] raises KeyError; fetch returns nil</button><button type="button">Both return false</button></div><p class="explain"><code>fetch</code> without a default raises <code>KeyError</code>, which catches missing required keys early instead of letting <code>nil</code> silently flow through your code.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r020-hashes"> Mark lesson r020 as read</label><div class="pager"><a href="r019-arrays.html">◀ r019 Arrays</a><a href="r021-conditionals.html">r021 if / else / elsif / unless ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

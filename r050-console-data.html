@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing data in the Rails console · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="The Rails console (bin/rails console) is an interactive Ruby session with your entire app and database loaded. It is the fastest way to create, read,…">
+<meta name="keywords" content="rails, console, create, save, update, destroy, sandbox, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r050-console-data.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r050-console-data.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r050-console-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Writing data in the Rails console · Rails Guide | SaKKo">
+<meta property="og:description" content="The Rails console (bin/rails console) is an interactive Ruby session with your entire app and database loaded. It is the fastest way to create, read,…">
+<meta property="og:url" content="https://www.sakko.dev/r050-console-data.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Writing data in the Rails console · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Writing data in the Rails console · Rails Guide | SaKKo">
+<meta name="twitter:description" content="The Rails console (bin/rails console) is an interactive Ruby session with your entire app and database loaded. It is the fastest way to create, read,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Writing data in the Rails console","name":"Writing data in the Rails console · Rails Guide | SaKKo","description":"The Rails console (bin/rails console) is an interactive Ruby session with your entire app and database loaded. It is the fastest way to create, read,…","url":"https://www.sakko.dev/r050-console-data.html","mainEntityOfPage":"https://www.sakko.dev/r050-console-data.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Writing data in the Rails console","item":"https://www.sakko.dev/r050-console-data.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r050-console-data">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r050-console-data — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r050-console-data.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" aria-current="page" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r050-console-data</b></p>
+<h1>Writing data in the Rails console</h1>
+<p class="lede">The Rails console (<code>bin/rails console</code>) is an interactive Ruby session with your entire app and database loaded. It is the fastest way to create, read, update, and delete rows while watching the exact SQL ActiveRecord generates.</p>
+<div class="tldr">Run <code>bin/rails c</code> to test models interactively, <code>bin/rails c --sandbox</code> to roll back every change on exit, and know the difference between <code>new</code>/<code>create</code> and <code>save</code>/<code>save!</code>.</div>
+
+<h2 class="h-how">Opening the console</h2>
+<p>From your project root, run <code>bin/rails console</code> (or the shortcut <code>bin/rails c</code>). It works like <code>irb</code>, except your models, gems, and Rails helpers (like <code>"".blank?</code>, <code>"mouse".pluralize</code>, and <code>"mice".singularize</code>) are already loaded.</p>
+<div class="note">The book ran <code>rails console</code> on Rails 6.1 with Spring preloader and SQLite. Rails 8 removed Spring and runs <code>bin/rails c</code> directly; we use PostgreSQL by default, so SQL uses <code>$1</code> placeholders instead of <code>?</code>.</div>
+
+<h2 class="h-try">CRUD in the console</h2>
+<p>Suppose you have a <code>User</code> model (<code>class User &lt; ApplicationRecord; end</code>) backed by a <code>users</code> table with <code>first_name</code>, <code>last_name</code>, and <code>date_of_birth</code>. Every ActiveRecord call prints the SQL it ran right above the return value (<code>=&gt;</code>):</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+  {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.0)\nirb(main):001>", "n": "Boots your app in <code>development</code> mode."},
+  {"p": "irb(main):001>", "c": "u = User.new(first_name: \"sakko\", last_name: \"sama\")", "o": "=> #<User id: nil, first_name: \"sakko\", last_name: \"sama\", date_of_birth: nil, created_at: nil, updated_at: nil>", "n": "<code>User.new</code> builds an object in memory only. Notice <code>id: nil</code> — no SQL ran yet."},
+  {"p": "irb(main):002>", "c": "u.save", "o": "  TRANSACTION (0.2ms)  BEGIN\n  User Create (1.1ms)  INSERT INTO \"users\" (\"first_name\", \"last_name\", \"created_at\", \"updated_at\") VALUES ($1, $2, $3, $4) RETURNING \"id\"  [[\"first_name\", \"sakko\"], [\"last_name\", \"sama\"], [\"created_at\", \"2026-12-09 02:10:00\"], [\"updated_at\", \"2026-12-09 02:10:00\"]]\n  TRANSACTION (0.6ms)  COMMIT\n=> true", "n": "<code>u.save</code> runs <code>INSERT</code> and returns a boolean (<code>true</code> or <code>false</code>)."},
+  {"p": "irb(main):003>", "c": "u = User.find(1)", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n=> #<User id: 1, first_name: \"sakko\", last_name: \"sama\", date_of_birth: nil, created_at: \"2026-12-09 02:10:00\", updated_at: \"2026-12-09 02:10:00\">", "n": "<code>find(id)</code> loads one row by primary key, or raises <code>ActiveRecord::RecordNotFound</code>."},
+  {"p": "irb(main):004>", "c": "u.update(first_name: \"Sakko\")", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Update (0.8ms)  UPDATE \"users\" SET \"first_name\" = $1, \"updated_at\" = $2 WHERE \"users\".\"id\" = $3  [[\"first_name\", \"Sakko\"], [\"updated_at\", \"2026-12-09 02:11:12\"], [\"id\", 1]]\n  TRANSACTION (0.5ms)  COMMIT\n=> true", "n": "ActiveRecord sees <code>id: 1</code> already exists and generates an <code>UPDATE</code> statement."},
+  {"p": "irb(main):005>", "c": "u.destroy", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Destroy (0.7ms)  DELETE FROM \"users\" WHERE \"users\".\"id\" = $1  [[\"id\", 1]]\n  TRANSACTION (0.4ms)  COMMIT\n=> #<User id: 1, first_name: \"Sakko\", last_name: \"sama\", ...>", "n": "<code>destroy</code> deletes the row from the database. <code>u</code> stays in memory, but <code>User.find(1)</code> now raises <code>RecordNotFound</code>, and the next created user gets <code>id: 2</code> (deleted IDs are not reused)."}
+]</script></div>
+
+<h2 class="h-how">new vs create, save vs save!, and errors</h2>
+<p>Pay close attention to what each method <b>returns</b>:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>what it does</th><th>returns</th></tr></thead><tbody><tr><td><code>User.new(attrs)</code></td><td>Builds an unsaved object in memory</td><td>The <code>User</code> object (<code>id: nil</code>)</td></tr><tr><td><code>u.save</code></td><td>Runs validations, then <code>INSERT</code> or <code>UPDATE</code></td><td><code>true</code> or <code>false</code></td></tr><tr><td><code>u.save!</code></td><td>Same as <code>save</code>, but loud on failure</td><td><code>true</code> or raises <code>ActiveRecord::RecordInvalid</code></td></tr><tr><td><code>User.create(attrs)</code></td><td><code>new</code> + <code>save</code> in one step</td><td>The <code>User</code> object (check <code>u.persisted?</code> or <code>u.errors</code>)</td></tr><tr><td><code>User.create!(attrs)</code></td><td><code>new</code> + <code>save!</code> in one step</td><td>The <code>User</code> object or raises <code>ActiveRecord::RecordInvalid</code></td></tr></tbody></table></div>
+<div class="warn">A classic beginner bug: writing <code>u = u.save</code> overwrites your <code>User</code> variable with <code>true</code> (or <code>false</code>)! Just call <code>u.save</code> on its own line.</div>
+<p>When <code>save</code> returns <code>false</code>, inspect <code>u.errors.full_messages</code> to see why validation failed:</p>
+<div class="code" data-label="ruby · rails console"><pre>u = User.new(first_name: "")
+u.save                    <span class="c"># =&gt; false</span>
+u.errors.full_messages    <span class="c"># =&gt; ["First name can't be blank"]</span>
+u.save!                   <span class="c"># =&gt; ActiveRecord::RecordInvalid: Validation failed: First name can't be blank</span></pre></div>
+
+<h2 class="h-how">Querying, inspecting, and safe experimenting</h2>
+<p>ActiveRecord gives you handy query and state-inspection methods right in the console:</p>
+<div class="code" data-label="ruby · rails console"><pre><span class="c"># Find first match (returns nil if missing)</span>
+User.find_by(first_name: "Jibby")
+
+<span class="c"># Filter rows — always returns an ActiveRecord::Relation (case-sensitive in Postgres)</span>
+users = User.where(last_name: "sama")
+users.count               <span class="c"># =&gt; SELECT COUNT(*) FROM "users" WHERE "users"."last_name" = 'sama'</span>
+users.as_json             <span class="c"># =&gt; array of Ruby hashes (use .to_json for a JSON string)</span>
+users.reload              <span class="c"># re-runs the SQL query to pick up newly inserted rows</span>
+
+<span class="c"># Track unsaved state on an object</span>
+u = User.new
+u.new_record?             <span class="c"># =&gt; true (false after u.save)</span>
+u.first_name = "Pawit"
+u.changed?                <span class="c"># =&gt; true (false again after u.save)</span></pre></div>
+<ul>
+  <li><b><code>reload!</code></b> (with a bang, typed at the top level of the console) reloads your Ruby code from disk after you edit a model file — no need to exit and restart <code>bin/rails c</code>. (By contrast, <code>u.reload</code> or <code>users.reload</code> re-fetches data from the database.)</li>
+  <li><b><code>bin/rails c --sandbox</code></b> wraps your entire console session in a database transaction and rolls everything back when you type <code>exit</code>. Use it whenever you want to test destructive queries safely.</li>
+</ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>You run <code>u = User.new(first_name: "Ana")</code> and then <code>u = u.save</code>. What is <code>u</code> now?</p><div class="opts"><button type="button"><code>true</code> (or <code>false</code> if validation failed)</button><button type="button">The saved <code>User</code> object with an <code>id</code></button><button type="button"><code>nil</code></button><button type="button">An <code>ActiveRecord::Relation</code></button></div><p class="explain"><code>save</code> returns a boolean, not the record. Call <code>u.save</code> without reassigning <code>u</code>, or use <code>u = User.create(...)</code>.</p></div>
+<div class="quiz" data-a="2"><p>You want to test deleting rows in the console without permanently changing your development database. How do you start the console?</p><div class="opts"><button type="button"><code>bin/rails c --readonly</code></button><button type="button"><code>bin/rails c --dry-run</code></button><button type="button"><code>bin/rails c --sandbox</code></button><button type="button"><code>bin/rails db:rollback</code></button></div><p class="explain"><code>bin/rails c --sandbox</code> wraps the session in a transaction and rolls back all changes when you exit.</p></div>
+<div class="quiz" data-a="1"><p>You edited <code>app/models/user.rb</code> while the Rails console is open. What command loads your code changes without restarting the console?</p><div class="opts"><button type="button"><code>User.reload</code></button><button type="button"><code>reload!</code></button><button type="button"><code>bin/rails db:migrate</code></button><button type="button"><code>u.save!</code></button></div><p class="explain"><code>reload!</code> reloads your application's Ruby classes inside the console. <code>reload</code> (without <code>!</code>) on a record or relation re-queries the database.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r050-console-data"> Mark lesson r050 as read</label><div class="pager"><a href="r049-migration-rules.html">◀ r049 Migration rules we follow</a><a href="r051-crud-new-project.html">r051 Starting the CRUD project ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

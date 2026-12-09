@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loops · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Loops repeat a block of code. Ruby has classic while, until, and for loops, plus built-in iterators like each and times that Rubyists reach for first.">
+<meta name="keywords" content="loop, for, while, until, each, times, upto, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r023-loops.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r023-loops.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r023-loops.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Loops · Rails Guide | SaKKo">
+<meta property="og:description" content="Loops repeat a block of code. Ruby has classic while, until, and for loops, plus built-in iterators like each and times that Rubyists reach for first.">
+<meta property="og:url" content="https://www.sakko.dev/r023-loops.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Loops · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Loops · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Loops repeat a block of code. Ruby has classic while, until, and for loops, plus built-in iterators like each and times that Rubyists reach for first.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Loops","name":"Loops · Rails Guide | SaKKo","description":"Loops repeat a block of code. Ruby has classic while, until, and for loops, plus built-in iterators like each and times that Rubyists reach for first.","url":"https://www.sakko.dev/r023-loops.html","mainEntityOfPage":"https://www.sakko.dev/r023-loops.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Loops","item":"https://www.sakko.dev/r023-loops.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r023-loops">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r023-loops — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r023-loops.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" aria-current="page" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r023-loops</b></p>
+<h1>Loops</h1>
+<p class="lede">Loops repeat a block of code. Ruby has classic <code>while</code>, <code>until</code>, and <code>for</code> loops, plus built-in iterators like <code>each</code> and <code>times</code> that Rubyists reach for first.</p>
+<div class="tldr">Prefer <code>each</code>, <code>times</code>, and <code>upto</code> over <code>for</code> and <code>while</code>. Use <code>next</code> to skip an iteration and <code>break</code> to stop the loop early.</div>
+
+<h2 class="h-how">The Ruby way: each, times, upto, and friends</h2>
+<p>Instead of managing a counter variable by hand, Ruby puts looping methods right on numbers and collections:</p>
+<div class="code" data-label="ruby"><pre><span class="c"># Run N times (i goes 0, 1, ..., 9)</span>
+10.times do |i|
+  print i
+end
+<span class="c"># 0123456789</span>
+
+<span class="c"># Visit every element in an Array</span>
+["a", "b", "c"].each do |char|
+  print char
+end
+<span class="c"># abc</span></pre></div>
+
+<p>When you need both the element and its position, use <code>each_with_index</code>. For counting between two numbers, use <code>upto</code>, <code>downto</code>, or <code>step</code>:</p>
+<div class="term" data-title="irb — iterators" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "[\"a\", \"b\", \"c\"].each_with_index { |ch, idx| puts \"#{idx}: #{ch}\" }", "o": "0: a\n1: b\n2: c\n=> [\"a\", \"b\", \"c\"]", "n": "<code>each</code> and <code>each_with_index</code> always return the original collection."},
+ {"c": "1.upto(5) { |n| print n }", "o": "12345=> 1"},
+ {"c": "5.downto(1) { |n| print n }", "o": "54321=> 5"},
+ {"c": "0.step(10, 2) { |n| print \"#{n} \" }", "o": "0 2 4 6 8 10 => 0", "n": "<code>step(limit, by)</code> counts up (or down) by a custom stride."}
+]</script></div>
+
+<h2 class="h-how">Classic loops: for, while, until, and loop do</h2>
+<p>Ruby also supports traditional loops. You will mostly use <code>while</code>, <code>until</code>, or <code>loop do</code> when you do not know in advance how many times the loop will run (for example, polling a queue or generating a unique token).</p>
+<div class="code" data-label="ruby"><pre><span class="c"># for..in (works on ranges and arrays)</span>
+for i in 10..15
+  print i
+end
+<span class="c"># 101112131415</span>
+
+<span class="c"># while: keeps running while the condition is true</span>
+x = 0
+while x &lt; 5
+  print x
+  x += 1
+end
+<span class="c"># 01234</span>
+
+<span class="c"># until: keeps running until the condition becomes true</span>
+until x == 0
+  x -= 1
+  print x
+end
+<span class="c"># 43210</span></pre></div>
+
+<div class="note">The book shows a do-while style using <code>begin ... end while x &lt; 20</code>. Ruby's creator discourages that form because it behaves subtly differently from a normal <code>while</code>. Today, write <code>loop do ... break unless x &lt; 20 end</code> instead.</div>
+
+<h2 class="h-fix">Controlling a loop: next and break</h2>
+<p>Inside any loop or iterator, <code>next</code> skips to the next iteration (like <code>continue</code> in other languages), and <code>break</code> exits the loop immediately. You can also pass a value to <code>break</code> to return it from <code>loop do</code>:</p>
+<div class="code" data-label="ruby"><pre>token = loop do
+  candidate = rand(1000..9999)
+  next if candidate.even?     <span class="c"># skip even numbers</span>
+  break candidate             <span class="c"># exit loop and return candidate</span>
+end</pre></div>
+
+<div class="rs"><strong>Rule: Rubyists prefer <code>each</code>.</strong> Unlike <code>for</code>, <code>each</code> keeps its loop variable scoped inside the block so it does not leak into the surrounding method. And if you are building a new array from an old one, skip <code>each</code> too and use <a href="r024-map-select.html">map and select</a>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What does <code>3.times { |i| print i }</code> print?</p><div class="opts"><button type="button">123</button><button type="button">012</button><button type="button">0123</button><button type="button">321</button></div><p class="explain"><code>times</code> starts at <code>0</code> and runs 3 times, yielding <code>0</code>, <code>1</code>, and <code>2</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Which keyword skips the rest of the current iteration and moves to the next one?</p><div class="opts"><button type="button">next</button><button type="button">continue</button><button type="button">skip</button><button type="button">break</button></div><p class="explain">Ruby uses <code>next</code> (not <code>continue</code>) to jump to the next iteration, and <code>break</code> to exit the loop completely.</p></div>
+
+<div class="quiz" data-a="2"><p>Why do Rubyists prefer <code>items.each do |item|</code> over <code>for item in items</code>?</p><div class="opts"><button type="button">for does not work on arrays</button><button type="button">each is 10x faster</button><button type="button">each keeps the loop variable scoped to the block</button><button type="button">for was removed in Ruby 4</button></div><p class="explain">A <code>for</code> loop leaks its variable into the outer scope after the loop ends, whereas <code>each</code> keeps it cleanly inside the block.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r023-loops"> Mark lesson r023 as read</label><div class="pager"><a href="r022-case-when.html">◀ r022 case / when</a><a href="r024-map-select.html">r024 map, select and friends ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

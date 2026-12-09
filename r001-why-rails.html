@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Rails for APIs · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Ruby on Rails lets you build a clean, production-ready JSON API fast. This track teaches Rails from zero — no HTML, CSS, or JavaScript required.">
+<meta name="keywords" content="rails, ruby, convention, over, configuration, api, json, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r001-why-rails.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r001-why-rails.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r001-why-rails.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Why Rails for APIs · Rails Guide | SaKKo">
+<meta property="og:description" content="Ruby on Rails lets you build a clean, production-ready JSON API fast. This track teaches Rails from zero — no HTML, CSS, or JavaScript required.">
+<meta property="og:url" content="https://www.sakko.dev/r001-why-rails.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Why Rails for APIs · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why Rails for APIs · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Ruby on Rails lets you build a clean, production-ready JSON API fast. This track teaches Rails from zero — no HTML, CSS, or JavaScript required.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Why Rails for APIs","name":"Why Rails for APIs · Rails Guide | SaKKo","description":"Ruby on Rails lets you build a clean, production-ready JSON API fast. This track teaches Rails from zero — no HTML, CSS, or JavaScript required.","url":"https://www.sakko.dev/r001-why-rails.html","mainEntityOfPage":"https://www.sakko.dev/r001-why-rails.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Why Rails for APIs","item":"https://www.sakko.dev/r001-why-rails.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r001-why-rails">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r001-why-rails — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r001-why-rails.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 1 · get set up:</span>
+<a href="r001-why-rails.html" aria-current="page" title="Why Rails for APIs">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="Install Ruby with a version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="Install Rails and Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor and API clients">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="Create a project with rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="Run it and see it respond">r006·first-run</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r001-why-rails</b></p>
+<h1>Why Rails for APIs</h1>
+<p class="lede">Ruby on Rails lets you build a clean, production-ready JSON API fast. This track teaches Rails from zero — no HTML, CSS, or JavaScript required.</p>
+<div class="tldr">This track uses <b>Ruby 4</b> and <b>Rails 8</b> in <b>API-only mode</b>. Follow the lessons in order; every endpoint is tested with <code>curl</code>, Postman, or Hoppscotch.</div>
+
+<h2 class="h-how">Who this track is for</h2>
+<p>You are in the right place if you want to:</p>
+<ul>
+  <li>Build a backend API quickly without wiring up twenty separate libraries first.</li>
+  <li>Return clean <b>JSON</b> (JavaScript Object Notation — the text format mobile apps and web frontends use to talk to servers) from a real database.</li>
+  <li>Focus purely on backend engineering: there is no HTML, CSS, or frontend JavaScript in this track.</li>
+</ul>
+<p>You do not need to know Ruby before starting. Part 3 teaches just enough Ruby to read and write Rails comfortably.</p>
+
+<h2 class="h-style">Why Ruby on Rails</h2>
+<p>Rails has been around for over twenty years and still powers some of the busiest web apps on the planet. Four reasons it stays a favourite for APIs:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>strength</th><th>what it means for you</th></tr></thead>
+  <tbody>
+    <tr><td><b>Convention over configuration</b></td><td>Rails has one clear place for models, controllers, routes, and tests. You spend time on business logic instead of debating folder layouts — and the same conventions carry over to frameworks like Laravel, Django, and NestJS.</td></tr>
+    <tr><td><b>Readable Ruby</b></td><td>Ruby reads close to plain English. Less ceremony means you can focus on solving the problem instead of fighting syntax.</td></tr>
+    <tr><td><b>Batteries included</b></td><td>Database access (ActiveRecord), migrations, background jobs, email, caching, file uploads, and testing all ship with Rails out of the box, backed by a huge ecosystem of <b>gems</b> (Ruby packages).</td></tr>
+    <tr><td><b>Secure defaults</b></td><td>Follow Rails's built-in patterns and you get protection against SQL injection, mass assignment, and credential leaks by default.</td></tr>
+  </tbody>
+</table></div>
+
+<p>Here is a complete, working JSON endpoint in Rails — two files, eight lines total:</p>
+<div class="code" data-label="ruby · app/controllers/health_controller.rb"><pre>class HealthController &lt; ApplicationController
+  def show
+    render json: { status: "ok", rails: Rails.version }
+  end
+end</pre></div>
+
+<h2 class="h-ref">Who uses Rails in production</h2>
+<p>Rails is famous for helping startups ship fast, and many of those startups grew into massive companies without ever leaving it: <b>GitHub</b>, <b>Shopify</b>, <b>Basecamp</b>, <b>HEY</b>, <b>Airbnb</b>, <b>Twitch</b>, <b>SoundCloud</b>, <b>Hulu</b>, <b>Zendesk</b>, <b>Square</b>, <b>Cookpad</b>, and <b>dev.to</b> — plus many engineering teams across Southeast Asia and worldwide.</p>
+
+<h2 class="h-ref">What you need on your machine</h2>
+<p>Any of these three setups works smoothly for this track:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>operating system</th><th>notes</th></tr></thead>
+  <tbody>
+    <tr><td><b>macOS</b></td><td>MacBook Air, MacBook Pro, Mac mini, or iMac — both Apple Silicon (M-series) and Intel Macs work.</td></tr>
+    <tr><td><b>Windows + WSL</b></td><td>Windows 10 or 11 with <b>WSL</b> (Windows Subsystem for Linux) running Ubuntu. Do not install Rails directly on native Windows; use the Ubuntu terminal inside WSL.</td></tr>
+    <tr><td><b>Ubuntu Desktop</b></td><td>Ubuntu 22.04 LTS or newer (18.04+ works).</td></tr>
+  </tbody>
+</table></div>
+<p>You do not need an expensive machine. Aim for <b>8–16 GB RAM</b> and a <b>256–512 GB SSD</b> so you have room for databases, Docker, and future projects.</p>
+
+<h2 class="h-how">Versions and how to read this track</h2>
+<p>Every lesson in this track targets <b>Ruby 4.x</b> and <b>Rails 8.x</b>.</p>
+<div class="note">The original book was written with Ruby 2.7/3.0 and Rails 6.1. Rails's core conventions have stayed remarkably stable since Rails 4.2, so the concepts transfer directly — and wherever Rails 8 or modern tooling changed, we call it out explicitly.</div>
+<p>Read the lessons <b>in order</b>. Each part builds on the previous one, from <a href="r002-install-ruby.html">installing Ruby</a> and <a href="r005-new-project.html">creating your first project</a> through databases, authentication, testing, and deployment. Because we are building APIs, we test every endpoint by sending HTTP requests with <code>curl</code>, Postman, or Hoppscotch:</p>
+<div class="term" data-title="zsh — testing a Rails API" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -s http://localhost:3000/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "Rails 8 ships with a built-in <code>/up</code> health endpoint out of the box."},
+  {"c": "curl -s http://localhost:3000/users", "o": "[{\"id\":1,\"name\":\"Ada\",\"email\":\"ada@example.com\"}]", "n": "Your own endpoints return clean JSON arrays and objects."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What is the best way to run Rails on a Windows computer for this track?</p>
+  <div class="opts">
+    <button type="button">Install Ruby and Rails directly in Windows Command Prompt</button>
+    <button type="button">Install WSL (Windows Subsystem for Linux) with Ubuntu and work inside it</button>
+    <button type="button">You cannot use Windows at all; you must buy a Mac</button>
+  </div>
+  <p class="explain">WSL gives you a real Ubuntu Linux environment on Windows, which avoids native Windows gem compilation headaches.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>What does "convention over configuration" mean in Rails?</p>
+  <div class="opts">
+    <button type="button">You are not allowed to change any settings in a Rails app</button>
+    <button type="button">Rails requires XML config files for every route and model</button>
+    <button type="button">Rails provides sensible default locations and names so you write less boilerplate</button>
+  </div>
+  <p class="explain">By following Rails's standard folder and naming conventions, parts of your app wire together automatically without manual config.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>How will we test the APIs we build in this track?</p>
+  <div class="opts">
+    <button type="button">By sending HTTP requests with curl, Postman, or Hoppscotch (plus automated Rails tests later)</button>
+    <button type="button">By building an HTML and CSS frontend for every endpoint</button>
+    <button type="button">By inspecting raw database files in a text editor</button>
+  </div>
+  <p class="explain">This is an API-only track — no HTML/CSS/JS frontend. We call our endpoints directly with HTTP clients.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r001-why-rails"> Mark lesson r001 as read</label><div class="pager"><a href="index.html#rails">◀ ~/</a><a href="r002-install-ruby.html">r002 Install Ruby with a version manager ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

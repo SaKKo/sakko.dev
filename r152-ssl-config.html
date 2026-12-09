@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSL with Let&#x27;s Encrypt · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Running an API over plain HTTP (port 80) exposes every request, password, and JWT token in cleartext. Let&#x27;s Encrypt gives you free, auto-renewing HTTPS…">
+<meta name="keywords" content="ssl, letsencrypt, certbot, force_ssl, assume_ssl, nginx, redirect, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r152-ssl-config.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r152-ssl-config.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r152-ssl-config.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="SSL with Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta property="og:description" content="Running an API over plain HTTP (port 80) exposes every request, password, and JWT token in cleartext. Let&#x27;s Encrypt gives you free, auto-renewing HTTPS…">
+<meta property="og:url" content="https://www.sakko.dev/r152-ssl-config.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SSL with Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SSL with Let&#x27;s Encrypt · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Running an API over plain HTTP (port 80) exposes every request, password, and JWT token in cleartext. Let&#x27;s Encrypt gives you free, auto-renewing HTTPS…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"SSL with Let's Encrypt","name":"SSL with Let's Encrypt · Rails Guide | SaKKo","description":"Running an API over plain HTTP (port 80) exposes every request, password, and JWT token in cleartext. Let's Encrypt gives you free, auto-renewing HTTPS…","url":"https://www.sakko.dev/r152-ssl-config.html","mainEntityOfPage":"https://www.sakko.dev/r152-ssl-config.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"SSL with Let's Encrypt","item":"https://www.sakko.dev/r152-ssl-config.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r152-ssl-config">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r152-ssl-config — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r152-ssl-config.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" aria-current="page" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r152-ssl-config</b></p>
+<h1>SSL with Let&#x27;s Encrypt</h1>
+<p class="lede">Running an API over plain HTTP (port 80) exposes every request, password, and JWT token in cleartext. Let's Encrypt gives you free, auto-renewing HTTPS certificates, and Rails 8 pairs that with <code>config.assume_ssl</code> and <code>config.force_ssl</code>.</p>
+
+<div class="tldr">Use Certbot with Nginx to get a free Let's Encrypt certificate on port 443, then enable both <code>config.assume_ssl = true</code> and <code>config.force_ssl = true</code> in <code>config/environments/production.rb</code> so Rails enforces HTTPS without redirect loops.</div>
+
+<h2 class="h-how">Getting a certificate with Certbot</h2>
+<p>Before you request a certificate, point your domain's DNS <code>A</code> record at your server's IP and make sure ports <code>80</code> and <code>443</code> are open in the firewall. If you want the full walkthrough of how certificates and handshakes work, read <a href="s03-lets-encrypt-ssl.html">Let's Encrypt SSL</a> and <a href="s04-how-ssl-works.html">How SSL Works</a> in the Server track.</p>
+
+<p>On Ubuntu with <a href="r151-nginx-passenger.html">Nginx and Passenger</a> already serving your app on port 80, Certbot can obtain the certificate and update your Nginx config in one command:</p>
+
+<div class="term" data-title="ssh — deploy@api.example.com" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo apt update && sudo apt install -y certbot python3-certbot-nginx", "o": "Setting up certbot (2.9.0-1) ...\nSetting up python3-certbot-nginx (2.9.0-1) ...", "n": "Install Certbot and its Nginx plugin."},
+  {"c": "sudo certbot --nginx -d api.example.com", "o": "Requesting a certificate for api.example.com\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/api.example.com/privkey.pem\nDeploying certificate\nSuccessfully deployed certificate for api.example.com to /etc/nginx/sites-enabled/api.example.com.conf", "n": "Certbot proves you own the domain, saves the certificate, and rewrites your Nginx server block to listen on 443 and redirect port 80."},
+  {"c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "Let's Encrypt certificates expire after 90 days; Certbot installs a systemd timer that renews them automatically."}
+]</script></div>
+
+<h2 class="h-style">What your Nginx server block looks like</h2>
+<p>After Certbot finishes, your Nginx config listens on port <code>443 ssl</code>, points to the certificate files, and adds an HSTS header telling clients to always use HTTPS:</p>
+
+<div class="code" data-label="nginx · /etc/nginx/sites-available/api.example.com.conf"><pre>server {
+  listen 443 ssl http2;
+  server_name api.example.com;
+
+  root /home/deploy/my_api/public;
+  passenger_enabled on;
+  passenger_app_env production;
+
+  ssl_certificate     /etc/letsencrypt/live/api.example.com/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
+  include /etc/letsencrypt/options-ssl-nginx.conf;
+  ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  client_max_body_size 20M;
+}
+
+server {
+  listen 80;
+  server_name api.example.com;
+  return 301 https://$host$request_uri;
+}</pre></div>
+
+<div class="note">The book manually generated <code>/etc/nginx/dhparams/dhparams.pem</code> with <code>openssl dhparam</code> and pasted a long <code>ssl_protocols TLSv1 TLSv1.1 TLSv1.2</code> cipher list. Today, <code>TLSv1</code> and <code>TLSv1.1</code> are deprecated and insecure — let Certbot's <code>options-ssl-nginx.conf</code> manage modern TLS 1.2 and 1.3 defaults for you.</div>
+
+<h2 class="h-how">config.assume_ssl and config.force_ssl in Rails 8</h2>
+<p>Nginx terminates TLS at the edge and forwards requests to your Rails app over plain HTTP internally. Rails 8 gives you two settings in <code>config/environments/production.rb</code> to work cleanly behind that proxy:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># Tell Rails that a reverse proxy (Nginx, load balancer, Kamal) terminates SSL</span>
+config.assume_ssl = true
+
+<span class="c"># Force HTTPS redirects, HSTS headers, and secure cookies</span>
+config.force_ssl = true
+
+<span class="c"># Skip the HTTP-&gt;HTTPS redirect for internal health checks</span>
+config.ssl_options = { redirect: { exclude: -&gt;(request) { request.path == "/up" } } }</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>setting</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>config.assume_ssl = true</code></td><td>Inserts <code>ActionDispatch::AssumeSSL</code>, which marks every incoming request as HTTPS (<code>rack.url_scheme = "https"</code>). Without it, Rails sees plain HTTP from Nginx and can bounce requests in an infinite redirect loop.</td></tr>
+    <tr><td><code>config.force_ssl = true</code></td><td>Inserts <code>ActionDispatch::SSL</code>: redirects any plain HTTP request to HTTPS, sends the <code>Strict-Transport-Security</code> (HSTS) header, and marks cookies as <code>Secure</code>.</td></tr>
+    <tr><td><code>config.ssl_options</code></td><td>Excludes <code>/up</code> from redirects so load balancers and proxies probing your health check over internal HTTP get <code>200 OK</code> instead of a <code>301</code>.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">Never enable <code>config.force_ssl = true</code> on a server that has no SSL certificate yet — every request will redirect to a broken HTTPS URL. Get Certbot working first, then deploy with SSL enabled.</div>
+
+<p>If you deploy with <a href="r154-kamal.html">Kamal</a> instead of Nginx + Passenger, <code>kamal-proxy</code> handles Let's Encrypt certificates automatically — you still keep <code>assume_ssl</code> and <code>force_ssl</code> enabled in Rails.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why do you set <code>config.assume_ssl = true</code> when Rails sits behind Nginx or a load balancer?</p><div class="opts"><button type="button">It makes Rails generate a Let's Encrypt certificate on boot</button><button type="button">It tells Rails the proxy already terminated SSL, preventing HTTPS redirect loops</button><button type="button">It disables TLS 1.0 and 1.1 inside Puma</button></div><p class="explain">Nginx terminates SSL and forwards plain HTTP internally. <code>assume_ssl</code> tells Rails to treat those proxied requests as HTTPS so <code>force_ssl</code> does not redirect them in a loop.</p></div>
+
+<div class="quiz" data-a="2"><p>Why does Rails 8 exclude <code>/up</code> in <code>config.ssl_options</code>?</p><div class="opts"><button type="button">Because <code>/up</code> returns sensitive data that should not be cached</button><button type="button">Because Certbot uses <code>/up</code> to verify domain ownership</button><button type="button">So internal HTTP health checks from proxies or load balancers receive 200 OK instead of a 301 redirect</button></div><p class="explain">Load balancers and proxies often probe <code>GET /up</code> over internal HTTP; excluding it prevents a 301 redirect from being treated as an unhealthy app.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r152-ssl-config"> Mark lesson r152 as read</label><div class="pager"><a href="r151-nginx-passenger.html">◀ r151 Nginx and Passenger config</a><a href="r153-docker.html">r153 Dockerfile for Rails ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

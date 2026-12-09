@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indexes and unique constraints · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An index lets PostgreSQL find rows without scanning the whole table, and a unique: true index is the only ironclad way to stop duplicate rows from ever…">
+<meta name="keywords" content="index, unique, add_index, composite, validates, uniqueness, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r047-indexes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r047-indexes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r047-indexes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Indexes and unique constraints · Rails Guide | SaKKo">
+<meta property="og:description" content="An index lets PostgreSQL find rows without scanning the whole table, and a unique: true index is the only ironclad way to stop duplicate rows from ever…">
+<meta property="og:url" content="https://www.sakko.dev/r047-indexes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Indexes and unique constraints · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Indexes and unique constraints · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An index lets PostgreSQL find rows without scanning the whole table, and a unique: true index is the only ironclad way to stop duplicate rows from ever…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Indexes and unique constraints","name":"Indexes and unique constraints · Rails Guide | SaKKo","description":"An index lets PostgreSQL find rows without scanning the whole table, and a unique: true index is the only ironclad way to stop duplicate rows from ever…","url":"https://www.sakko.dev/r047-indexes.html","mainEntityOfPage":"https://www.sakko.dev/r047-indexes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Indexes and unique constraints","item":"https://www.sakko.dev/r047-indexes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r047-indexes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r047-indexes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r047-indexes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" aria-current="page" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r047-indexes</b></p>
+<h1>Indexes and unique constraints</h1>
+<p class="lede">An index lets PostgreSQL find rows without scanning the whole table, and a <code>unique: true</code> index is the only ironclad way to stop duplicate rows from ever entering your database.</p>
+<div class="tldr">Add a composite <code>add_index ..., unique: true</code> for columns that must be unique together, put the most-queried column first, and pair it with a model <code>validates ..., uniqueness:</code> for friendly errors.</div>
+
+<h2 class="h-how">Why indexes exist</h2>
+<p>Without an index, finding a user by <code>email</code> forces PostgreSQL to read every row in <code>users</code> one by one (a sequential scan). An <b>index</b> is a separate sorted lookup structure that points straight to the matching rows, turning a slow scan into a fast lookup.</p>
+<p>When you add <code>unique: true</code>, the index also becomes a database constraint: PostgreSQL refuses any <code>INSERT</code> or <code>UPDATE</code> that would create a duplicate value, raising <code>ActiveRecord::RecordNotUnique</code> in Rails. In <a href="r046-create-table-details.html">create_table in detail</a>, <code>t.references</code> added plain indexes for foreign keys; here we add unique indexes across multiple columns.</p>
+
+<h2 class="h-how">Unique index on several columns</h2>
+<p>A user may hold a role once. Neither column is unique alone (a user has many roles, a role has many users); the <i>pair</i> is. Put both columns in one unique index:</p>
+<div class="code" data-label="ruby · db/migrate/20261104090000_create_user_roles.rb"><pre>class CreateUserRoles &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :user_roles, id: :uuid do |t|
+      t.references :user, null: false, foreign_key: true, type: :uuid   <span class="c"># index on user_id</span>
+      t.references :role, null: false, foreign_key: true, type: :uuid   <span class="c"># index on role_id</span>
+      t.text :status, default: "active"
+      t.datetime :deleted_at
+      t.timestamps
+    end
+
+    add_index :user_roles, [:user_id, :role_id],          <span class="c"># order matters (see below)</span>
+              unique: true,
+              where: "deleted_at IS NULL",                 <span class="c"># only live rows must be unique</span>
+              name: "index_user_roles_on_user_id_role_id_where_active"
+  end
+end
+
+<span class="c"># also valid, inside create_table:</span>
+<span class="c">#   t.index [:user_id, :role_id], unique: true</span></pre></div>
+
+<div class="demo"><header><b>playground: the user_roles table</b><span>pick an index, insert rows, soft delete, restore</span></header><div class="body"><div class="uidx"><script type="application/json">{"users": ["alice", "bob"], "roles": ["hr_viewer", "payroll_admin"], "modes": [{"id": "none", "label": "no unique index", "name": "", "sql": ""}, {"id": "uniq", "label": "unique [user_id, role_id]", "name": "index_user_roles_on_user_id_and_role_id", "sql": "CREATE UNIQUE INDEX index_user_roles_on_user_id_and_role_id ON user_roles (user_id, role_id);"}, {"id": "partial", "label": "… WHERE deleted_at IS NULL", "name": "index_user_roles_on_user_id_role_id_where_active", "sql": "CREATE UNIQUE INDEX index_user_roles_on_user_id_role_id_where_active ON user_roles (user_id, role_id) WHERE deleted_at IS NULL;"}], "l_index": "index", "l_soft": "soft delete", "l_restore": "restore", "l_empty": "(empty: insert a row)", "l_rails": "→ in Rails: ActiveRecord::RecordNotUnique"}</script></div></div></div>
+<p>Try: insert alice + hr_viewer twice with no index (duplicates get in). Switch to the unique index: Postgres refuses to build it while duplicates exist. Soft-delete one, then compare the plain and partial index: the plain one still counts the deleted row; the partial one lets alice get the role again, and blocks a <i>restore</i> that would create a second live copy. We cover partial indexes in depth in <a href="r048-soft-delete-indexes.html">Partial indexes for soft delete</a>.</p>
+
+<h2 class="h-how">Column order</h2>
+<p>A multi-column index is sorted by the first column, then the second. It can serve queries on <code>user_id</code> alone (<code>user.user_roles</code>), or on both <code>user_id</code> and <code>role_id</code>, but <b>not</b> on <code>role_id</code> alone. That’s why <code>t.references :role</code> keeps its own index. Put the column you filter by most often first.</p>
+
+<h2 class="h-fix">Pair it with a validation</h2>
+<p>A database index protects your data, but when it fires you get an unhandled <code>ActiveRecord::RecordNotUnique</code> exception. Pair the index with a model validation so normal requests return a clean <code>422</code> / <code>400</code> error message:</p>
+<div class="code" data-label="ruby · app/models/user_role.rb"><pre>class UserRole &lt; ApplicationRecord
+  validates :role_id, uniqueness: {
+                        scope: :user_id,                        <span class="c"># same columns as the index</span>
+                        conditions: -&gt; { not_deleted },         <span class="c"># same WHERE as the index</span>
+                        message: "has already been assigned to this user",
+                      }
+end</pre></div>
+<ul>
+  <li>The <b>validation</b> gives a friendly error response with <code>details</code>. The <b>index</b> is the real guarantee: two requests arriving at the same moment can both pass the validation, and only the index stops the second insert (raising <code>ActiveRecord::RecordNotUnique</code>).</li>
+  <li>Keep them in sync. The uniqueness validator ignores <code>default_scope</code>, so without <code>conditions: -&gt; { not_deleted }</code> it counts soft-deleted rows and refuses to re-add a role the partial index would allow.</li>
+  <li>In Postgres, <code>NULL</code>s never collide: two rows with <code>role_id = NULL</code> both fit a unique index. Use <code>null: false</code>, or <code>nulls_not_distinct: true</code> (Rails 7.1+, Postgres 15+).</li>
+</ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why do we need both a model <code>validates ..., uniqueness:</code> and a database unique index?</p><div class="opts"><button type="button">Rails ignores the database index unless a validation is present</button><button type="button">The validation makes queries faster and the index formats error messages</button><button type="button">The validation gives friendly errors; the index prevents race-condition duplicates</button><button type="button">PostgreSQL only enforces uniqueness on single columns</button></div><p class="explain">Two concurrent requests can both pass the Ruby validation check before either inserts. Only the database unique index guarantees no duplicate row is written.</p></div>
+<div class="quiz" data-a="0"><p>You have a composite index on <code>[:user_id, :role_id]</code>. Which query can <b>not</b> use this index efficiently on its own?</p><div class="opts"><button type="button"><code>WHERE role_id = ?</code></button><button type="button"><code>WHERE user_id = ?</code></button><button type="button"><code>WHERE user_id = ? AND role_id = ?</code></button></div><p class="explain">A composite index is sorted by its leading column first. Queries filtering only by the second column (<code>role_id</code>) need their own index.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r047-indexes"> Mark lesson r047 as read</label><div class="pager"><a href="r046-create-table-details.html">◀ r046 create_table in detail</a><a href="r048-soft-delete-indexes.html">r048 Partial indexes for soft delete ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

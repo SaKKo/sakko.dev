@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>multipart/form-data · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every API request so far has sent JSON. Files are raw binary bytes, so HTTP uses a different encoding for uploads: multipart/form-data.">
+<meta name="keywords" content="multipart, form-data, boundary, curl, -F, postman, file, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r128-multipart.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r128-multipart.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r128-multipart.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="multipart/form-data · Rails Guide | SaKKo">
+<meta property="og:description" content="Every API request so far has sent JSON. Files are raw binary bytes, so HTTP uses a different encoding for uploads: multipart/form-data.">
+<meta property="og:url" content="https://www.sakko.dev/r128-multipart.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="multipart/form-data · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="multipart/form-data · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every API request so far has sent JSON. Files are raw binary bytes, so HTTP uses a different encoding for uploads: multipart/form-data.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"multipart/form-data","name":"multipart/form-data · Rails Guide | SaKKo","description":"Every API request so far has sent JSON. Files are raw binary bytes, so HTTP uses a different encoding for uploads: multipart/form-data.","url":"https://www.sakko.dev/r128-multipart.html","mainEntityOfPage":"https://www.sakko.dev/r128-multipart.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"multipart/form-data","item":"https://www.sakko.dev/r128-multipart.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r128-multipart">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r128-multipart — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r128-multipart.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 17 · file uploads:</span>
+<a href="r126-activestorage-setup.html" title="Active Storage setup">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="Upload image API">r127·upload-image-api</a>
+<a href="r128-multipart.html" aria-current="page" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="Resizing images with variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="Validating uploaded files">r130·file-validation</a>
+<a href="r131-storage-config.html" title="Storage services and config">r131·storage-config</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r128-multipart</b></p>
+<h1>multipart/form-data</h1>
+<p class="lede">Every API request so far has sent JSON. Files are raw binary bytes, so HTTP uses a different encoding for uploads: <code>multipart/form-data</code>.</p>
+<div class="tldr">Send file uploads as <code>multipart/form-data</code> (<code>curl -F</code> or Postman's <b>form-data</b> tab), never as <code>application/json</code>. Rails hands the uploaded file to your controller as an <code>ActionDispatch::Http::UploadedFile</code>.</div>
+
+<h2 class="h-how">Why JSON cannot carry files directly</h2>
+<p>JSON is a UTF-8 text format. An image or PDF is a stream of arbitrary bytes — most of which are not valid UTF-8 characters and would corrupt a JSON payload.</p>
+<p>You <em>can</em> encode a file as a Base64 string inside JSON, but it comes with real trade-offs:</p>
+<ul>
+  <li><b>~33% larger payloads</b> — every 3 binary bytes become 4 Base64 characters.</li>
+  <li><b>High memory use</b> — Rails has to parse the entire JSON string and decode the whole file in RAM instead of streaming it to a temp file.</li>
+  <li><b>Extra glue code</b> — Active Storage accepts multipart uploads directly, whereas Base64 requires manual decoding with <code>Base64.decode64</code> and <code>StringIO</code>.</li>
+</ul>
+<p>Use <code>multipart/form-data</code> for file uploads unless a client constraint forces Base64 on very small files.</p>
+
+<h2 class="h-how">What a multipart body looks like</h2>
+<p>A multipart request splits the body into separate parts using a random <code>boundary</code> string declared in the <code>Content-Type</code> header. Each part has its own headers and value — text fields and binary files sit side by side:</p>
+<div class="code" data-label="text · raw HTTP request"><pre>PATCH /users/1 HTTP/1.1
+Host: localhost:3000
+Content-Type: multipart/form-data; boundary=----FormBoundary7MA4YWxkTrZu0gW
+
+------FormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="user[name]"
+
+Alice
+------FormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="user[avatar]"; filename="avatar.png"
+Content-Type: image/png
+
+&lt;raw PNG bytes...&gt;
+------FormBoundary7MA4YWxkTrZu0gW--</pre></div>
+<p>Notice the field names: <code>user[name]</code> and <code>user[avatar]</code>. Because the controller expects a nested <code>user</code> key (just like <code>{"user": {"name": "Alice"}}</code> in JSON), bracket notation tells Rails to group those fields under <code>params[:user]</code>.</p>
+
+<h2 class="h-how">Uploading with curl and Postman</h2>
+<p>With <a href="r036-curl.html">curl</a>, use <code>-F</code> (form) for each field. Prefix a file path with <code>@</code> so <code>curl</code> reads the file from disk and attaches its filename and MIME type:</p>
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "curl -X PATCH http://localhost:3000/users/1 \\\n  -F \"user[name]=Alice\" \\\n  -F \"user[avatar]=@./avatar.png\"", "o": "{\n  \"id\": 1,\n  \"name\": \"Alice\",\n  \"avatar_url\": \"http://localhost:3000/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MSwicHVyIjoiYmxvYl9pZCJ9fQ--a1b2c3/avatar.png\"\n}", "n": "<code>-F</code> automatically sets <code>Content-Type: multipart/form-data</code> with a valid boundary. Do <b>not</b> add <code>-H \"Content-Type: application/json\"</code>."}
+]</script></div>
+
+<p>In <b>Postman</b> or <b>Hoppscotch</b>:</p>
+<ol>
+  <li>Set the method and URL (e.g. <code>POST http://localhost:3000/books</code> or <code>PATCH http://localhost:3000/users/1</code>).</li>
+  <li>Open the <b>Body</b> tab and select <b>form-data</b> (<code>multipart/form-data</code>).</li>
+  <li>Add text keys like <code>user[name]</code>, then add <code>user[avatar]</code>, switch its type from <em>Text</em> to <em>File</em>, and pick an image from your computer.</li>
+</ol>
+
+<h2 class="h-ref">What Rails gives your controller</h2>
+<p>Rack parses the multipart stream, writes the file bytes to a temporary file on disk, and hands your controller an <code>ActionDispatch::Http::UploadedFile</code> object inside <code>params[:user][:avatar]</code>:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>returns</th></tr></thead><tbody>
+<tr><td><code>file.original_filename</code></td><td>The filename sent by the client, e.g. <code>"avatar.png"</code></td></tr>
+<tr><td><code>file.content_type</code></td><td>The MIME type header sent by the client, e.g. <code>"image/png"</code> (do not trust blindly — see <a href="r130-file-validation.html">Validating uploaded files</a>)</td></tr>
+<tr><td><code>file.size</code></td><td>File size in bytes</td></tr>
+<tr><td><code>file.tempfile</code></td><td>The underlying Ruby <code>Tempfile</code> on disk</td></tr>
+</tbody></table></div>
+
+<div class="warn">Never set <code>Content-Type: multipart/form-data</code> manually without a <code>boundary=...</code> parameter. Let <code>curl -F</code>, Postman, or the browser's <code>FormData</code> API generate the header for you — otherwise Rack cannot split the parts.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>In <code>curl -F "user[avatar]=@./avatar.png"</code>, what does the <code>@</code> symbol do?</p><div class="opts"><button type="button">Marks the field as an email address</button><button type="button">Tells <code>curl</code> to read the file contents from disk instead of sending the literal string <code>"./avatar.png"</code></button><button type="button">Base64-encodes the file into JSON</button></div><p class="explain">Without <code>@</code>, <code>curl -F</code> sends the plain text <code>"./avatar.png"</code> as a string field instead of uploading the file.</p></div>
+
+<div class="quiz" data-a="0"><p>Why do we use <code>book[cover]</code> instead of <code>cover</code> in Postman's form-data keys when the controller uses <code>params.expect(book: [:title, :cover])</code>?</p><div class="opts"><button type="button">Bracket notation nests the field under <code>params[:book]</code>, matching what strong parameters expect</button><button type="button">Postman requires brackets on all file fields</button><button type="button">Active Storage only accepts keys with brackets</button></div><p class="explain">Rack parses <code>book[cover]</code> into <code>params[:book][:cover]</code>, giving the same nested structure as a JSON body <code>{"book": {"cover": ...}}</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>What is the main downside of Base64-encoding a large image inside a JSON request?</p><div class="opts"><button type="button">JSON does not allow strings longer than 1 MB</button><button type="button">Browsers cannot encode Base64</button><button type="button">It inflates the payload by ~33% and forces the server to decode the whole file in memory</button></div><p class="explain">Multipart uploads stream raw binary bytes to a temp file without the 33% size overhead or RAM spike of Base64.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r128-multipart"> Mark lesson r128 as read</label><div class="pager"><a href="r127-upload-image-api.html">◀ r127 Upload image API</a><a href="r129-image-variants.html">r129 Resizing images with variants ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Now let&#x27;s expose our first authentication endpoint: POST /users so a client can create an account, get a clean 201 Created JSON response (without leaking…">
+<meta name="keywords" content="sign, up, registration, create, user, api, password, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r106-sign-up-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r106-sign-up-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r106-sign-up-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Sign up API · Rails Guide | SaKKo">
+<meta property="og:description" content="Now let&#x27;s expose our first authentication endpoint: POST /users so a client can create an account, get a clean 201 Created JSON response (without leaking…">
+<meta property="og:url" content="https://www.sakko.dev/r106-sign-up-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sign up API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign up API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Now let&#x27;s expose our first authentication endpoint: POST /users so a client can create an account, get a clean 201 Created JSON response (without leaking…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sign up API","name":"Sign up API · Rails Guide | SaKKo","description":"Now let's expose our first authentication endpoint: POST /users so a client can create an account, get a clean 201 Created JSON response (without leaking…","url":"https://www.sakko.dev/r106-sign-up-api.html","mainEntityOfPage":"https://www.sakko.dev/r106-sign-up-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sign up API","item":"https://www.sakko.dev/r106-sign-up-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r106-sign-up-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r106-sign-up-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r106-sign-up-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" aria-current="page" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r106-sign-up-api</b></p>
+<h1>Sign up API</h1>
+<p class="lede">Now let's expose our first authentication endpoint: <code>POST /users</code> so a client can create an account, get a clean <code>201 Created</code> JSON response (without leaking <code>password_digest</code>), and receive helpful validation errors when input is bad.</p>
+<div class="tldr">Permit only the sign-up fields with Rails 8's <code>params.expect</code>, return <code>201 Created</code> with an explicit JSON shape that omits <code>password_digest</code>, and return <code>422 Unprocessable Content</code> with <code>user.errors</code> on failure.</div>
+
+<h2 class="h-how">Adding the route</h2>
+<p>In RESTful Rails (<a href="r052-rest-principles.html">REST in one page</a>), creating a user is <code>POST /users</code> mapped to <code>users#create</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  post "users", to: "users#create"
+end</pre></div>
+<div class="note">The book (p. 110–112) mapped <code>post "users/sign_up", to: "sessions#sign_up"</code> and put sign-up, sign-in, sign-out, and profile all inside <code>SessionsController</code>. Splitting user registration into <code>UsersController#create</code> and login/logout into <code>SessionsController</code> follows standard Rails REST conventions and keeps each controller small.</div>
+
+<h2 class="h-style">Writing UsersController#create</h2>
+<p>Generate the controller with <code>bin/rails g controller users</code>, then implement <code>create</code> using Rails 8's <code>params.expect</code> (<a href="r039-params.html">Params and strong parameters</a>):</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+
+    if user.save
+      render json: {
+        user: {
+          id: user.id,
+          email: user.email,
+          first_name: user.first_name,
+          last_name: user.last_name
+        }
+      }, status: :created
+    else
+      render json: { errors: user.errors.as_json }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def user_params
+    params.expect(user: [ :email, :password, :password_confirmation, :first_name, :last_name ])
+  end
+end</pre></div>
+
+<div class="note">The book used <code>params.require(:user).permit(...)</code> and returned <code>400 Bad Request</code> on validation failure. In Rails 8, <code>params.expect(user: [...])</code> is the safer default (it raises <code>ActionController::ParameterMissing</code> if <code>user</code> is missing or not a hash), and <code>:unprocessable_content</code> (HTTP 422) is the standard status for validation errors. If you use <code>rescue_from ActiveRecord::RecordInvalid</code> in <code>ApplicationController</code> (<a href="r100-rescue-from.html">r100</a>), you can also call <code>user.save!</code> and let the global handler format the 422 response.</div>
+
+<div class="warn"><b>Never call <code>render json: user</code> directly on a User model.</b> By default, <code>user.as_json</code> serializes every column in the table — including <code>password_digest</code>! Always build an explicit hash (or a model method like <code>user.as_profile_json</code>) so sensitive columns can never leak.</div>
+
+<h2 class="h-how">Testing sign-up with curl</h2>
+<p>Start the server with <code>bin/rails server</code> and test both a valid sign-up and a validation failure:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "curl -i --json '{\"user\":{\"email\":\"alice@example.com\",\"password\":\"secret123\",\"password_confirmation\":\"secret123\",\"first_name\":\"Alice\",\"last_name\":\"Smith\"}}' http://localhost:3000/users", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"user\":{\"id\":1,\"email\":\"alice@example.com\",\"first_name\":\"Alice\",\"last_name\":\"Smith\"}}", "n": "Returns <code>201 Created</code> with only the safe public fields — no <code>password_digest</code>."},
+ {"c": "curl -i --json '{\"user\":{\"email\":\"alice@example.com\",\"password\":\"short\",\"password_confirmation\":\"mismatch\"}}' http://localhost:3000/users", "o": "HTTP/1.1 422 Unprocessable Content\nContent-Type: application/json; charset=utf-8\n\n{\"errors\":{\"email\":[\"has already been taken\"],\"password\":[\"is too short (minimum is 8 characters)\"],\"password_confirmation\":[\"doesn't match Password\"]}}", "n": "Duplicate email, short password, and mismatched confirmation are all caught by our <code>User</code> validations."}
+]</script></div>
+
+<h2 class="h-fix">What about email confirmation?</h2>
+<p>In the book (p. 113), Devise's <code>:confirmable</code> module generated a <code>confirmation_token</code> and sent an email so users had to verify their address before signing in. With <code>has_secure_password</code>, you can add that later when you cover Action Mailer (<a href="r114-actionmailer-basics.html">Action Mailer basics</a>) using Rails's built-in <code>generates_token_for :email_confirmation</code>. For now, accounts are active immediately so we can build <a href="r107-sign-in-api.html">Sign in API</a> next.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why should <code>UsersController#create</code> avoid writing <code>render json: user, status: :created</code>?</p><div class="opts"><button type="button">Rails cannot serialize ActiveRecord models to JSON</button><button type="button">Default <code>as_json</code> includes every column, which would leak <code>password_digest</code></button><button type="button">It returns HTTP 200 instead of 201</button></div><p class="explain">Without an explicit JSON shape or an <code>as_json</code> override that strips sensitive columns, <code>render json: user</code> exposes <code>password_digest</code> in the API response.</p></div>
+
+<div class="quiz" data-a="0"><p>What HTTP status code should a sign-up endpoint return when a new user is created?</p><div class="opts"><button type="button"><code>201 Created</code> (<code>:created</code>)</button><button type="button"><code>204 No Content</code> (<code>:no_content</code>)</button><button type="button"><code>401 Unauthorized</code> (<code>:unauthorized</code>)</button></div><p class="explain"><code>201 Created</code> signals that a new resource was successfully created on the server.</p></div>
+
+<div class="quiz" data-a="2"><p>What happens if a client sends <code>{"user": {"email": "a@b.com", "admin": true}}</code> to our <code>create</code> action?</p><div class="opts"><button type="button">The user is created as an admin</button><button type="button">Rails crashes with a 500 error</button><button type="button"><code>params.expect</code> strips <code>:admin</code> so it is never passed to <code>User.new</code></button></div><p class="explain">Strong parameters (<code>params.expect</code>) only allow the listed attributes, blocking mass-assignment of fields like <code>admin</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r106-sign-up-api"> Mark lesson r106 as read</label><div class="pager"><a href="r105-jwt-service.html">◀ r105 A JWT service</a><a href="r107-sign-in-api.html">r107 Sign in API ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

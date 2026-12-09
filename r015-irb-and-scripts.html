@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Ruby: irb, scripts, puts and comments · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Before you write Rails controllers and models, you need a place to try Ruby one line at a time. Meet irb, script files, the four printing methods, and…">
+<meta name="keywords" content="irb, ruby, puts, print, p, comment, pry, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r015-irb-and-scripts.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r015-irb-and-scripts.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r015-irb-and-scripts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Running Ruby: irb, scripts, puts and comments · Rails Guide | SaKKo">
+<meta property="og:description" content="Before you write Rails controllers and models, you need a place to try Ruby one line at a time. Meet irb, script files, the four printing methods, and…">
+<meta property="og:url" content="https://www.sakko.dev/r015-irb-and-scripts.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Running Ruby: irb, scripts, puts and comments · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Running Ruby: irb, scripts, puts and comments · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Before you write Rails controllers and models, you need a place to try Ruby one line at a time. Meet irb, script files, the four printing methods, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Running Ruby: irb, scripts, puts and comments","name":"Running Ruby: irb, scripts, puts and comments · Rails Guide | SaKKo","description":"Before you write Rails controllers and models, you need a place to try Ruby one line at a time. Meet irb, script files, the four printing methods, and…","url":"https://www.sakko.dev/r015-irb-and-scripts.html","mainEntityOfPage":"https://www.sakko.dev/r015-irb-and-scripts.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Running Ruby: irb, scripts, puts and comments","item":"https://www.sakko.dev/r015-irb-and-scripts.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r015-irb-and-scripts">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r015-irb-and-scripts — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r015-irb-and-scripts.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" aria-current="page" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r015-irb-and-scripts</b></p>
+<h1>Running Ruby: irb, scripts, puts and comments</h1>
+<p class="lede">Before you write Rails controllers and models, you need a place to try Ruby one line at a time. Meet <code>irb</code>, script files, the four printing methods, and comments.</p>
+<div class="tldr">Use <code>irb</code> (or <code>bin/rails console</code> inside a Rails app) to test Ruby interactively, and <code>ruby file.rb</code> to run a script. Use <code>puts</code> for readable output, <code>p</code> or <code>pp</code> when debugging, and <code>#</code> for comments.</div>
+
+<h2 class="h-how">Why Ruby?</h2>
+<p>Ruby is a dynamic, open-source language designed around one goal: making code easy to read and pleasant to write. If you already know Python or JavaScript, you can pick up Ruby as you build Rails apps. If this is your first language, Part 3 gives you just enough Ruby to read every line of Rails you will write.</p>
+
+<h2 class="h-how">Interactive Ruby: irb and Rails console</h2>
+<p><b>irb</b> stands for <em>Interactive Ruby</em>. It is a REPL (Read–Eval–Print Loop): you type a line of Ruby, press Enter, and Ruby immediately runs it and shows the result. Inside <code>irb</code>, everything you type must be Ruby — not shell commands like <code>ls</code> or <code>cd</code>. Type <code>exit</code> (or press <code>Ctrl+D</code>) to leave.</p>
+
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+ {"c": "ruby -v", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) [arm64-darwin24]", "n": "Check that Ruby 4 is active before opening irb."},
+ {"c": "irb", "o": "irb(main):001> ", "n": "The prompt shows you are inside Ruby. The number counts lines in this session."},
+ {"p": "irb(main):001>", "c": "1 + 2", "o": "=> 3", "n": "Every expression evaluates to a value, shown after <code>=></code>."},
+ {"p": "irb(main):002>", "c": "puts \"Hello, Ruby!\"", "o": "Hello, Ruby!\n=> nil", "n": "<code>puts</code> prints text to the screen and returns <code>nil</code>."},
+ {"p": "irb(main):003>", "c": "exit", "o": "", "n": "Leaves irb and returns you to your regular shell."}
+]</script></div>
+
+<div class="note">The book showed Ruby 3.0 with the prompt <code>3.0.0 :001 &gt;</code>. Modern <code>irb</code> in Ruby 4 uses <code>irb(main):001&gt;</code> with syntax highlighting and autocomplete built in.</div>
+
+<p>Once you are inside a Rails project, you will rarely run plain <code>irb</code>. Instead, run <code>bin/rails console</code> (or <code>bin/rails c</code>). It is the exact same <code>irb</code> shell, except Rails has already booted your app, loaded your models, and connected to your database.</p>
+
+<h2 class="h-how">Running a Ruby script file</h2>
+<p>When you want to save code and run it more than once, put it in a <code>.rb</code> file and pass it to <code>ruby</code>:</p>
+
+<div class="code" data-label="ruby · hello.rb"><pre>name = "Rails"
+puts "Hello, #{name}!"</pre></div>
+
+<div class="term" data-title="zsh — ~/scratch" data-prompt="~/scratch %"><script type="application/json">[
+ {"c": "ruby hello.rb", "o": "Hello, Rails!", "n": "Ruby reads the file from top to bottom, runs it, and exits."}
+]</script></div>
+
+<h2 class="h-ref">Printing output: puts vs print vs p vs pp</h2>
+<p>Ruby gives you four ways to display values. They look similar at first, but each has a distinct job:</p>
+
+<div class="code" data-label="ruby · output.rb"><pre>x = "hello"
+
+puts x; puts x; puts x
+# hello
+# hello
+# hello
+
+print x; print x; print x
+# hellohellohello
+
+p "hello"          # "hello"  (shows quotes, returns "hello")
+p nil              # nil      (puts nil prints a blank line!)
+
+user = { id: 1, name: "SaKKo", roles: ["admin", "editor"] }
+pp user            # pretty-prints nested hashes and arrays across lines</pre></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>method</th><th>adds newline?</th><th>format</th><th>return value</th><th>best for</th></tr></thead>
+<tbody>
+<tr><td><code>puts</code></td><td>yes</td><td>calls <code>to_s</code> (human-friendly)</td><td><code>nil</code></td><td>normal output, scripts</td></tr>
+<tr><td><code>print</code></td><td>no</td><td>calls <code>to_s</code></td><td><code>nil</code></td><td>progress bars, prompts</td></tr>
+<tr><td><code>p</code></td><td>yes</td><td>calls <code>inspect</code> (raw Ruby)</td><td>the object itself</td><td>quick debugging (distinguishes <code>"1"</code>, <code>1</code>, <code>nil</code>)</td></tr>
+<tr><td><code>pp</code></td><td>yes</td><td>pretty-printed <code>inspect</code></td><td>the object itself</td><td>nested hashes, arrays, API payloads</td></tr>
+</tbody></table></div>
+
+<div class="rs">Reach for <code>p</code> or <code>pp</code> when debugging. Because <code>puts nil</code> prints an empty line and <code>puts "42"</code> looks identical to <code>puts 42</code>, <code>puts</code> can hide type bugs that <code>p</code> exposes immediately.</div>
+
+<h2 class="h-how">Comments</h2>
+<p>Ruby ignores everything after a <code>#</code> until the end of the line. You can place a comment on its own line or after a statement:</p>
+
+<div class="code" data-label="ruby · comments.rb"><pre># Full-line comment explaining why the next line exists
+x = 10 # End-of-line comment
+
+=begin
+Multi-line block comment.
+=begin and =end MUST start at column 0 (no leading spaces).
+=end</pre></div>
+
+<div class="note">Rubyists almost never use <code>=begin</code> / <code>=end</code> in real codebases. Standard practice — and RuboCop's default — is to prefix each line of a multi-line comment with <code>#</code>.</div>
+
+<p>Now that you can run Ruby and inspect output, let's look at the first building block of data: <a href="r016-numbers.html">Numbers</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="2"><p>What is the difference between <code>puts "hi"</code> and <code>print "hi"</code>?</p>
+<div class="opts">
+<button type="button"><code>print</code> only works in scripts, while <code>puts</code> only works in <code>irb</code>.</button>
+<button type="button"><code>print</code> adds a newline at the end; <code>puts</code> does not.</button>
+<button type="button"><code>puts</code> adds a newline at the end; <code>print</code> does not.</button>
+<button type="button"><code>puts</code> prints quotes around strings; <code>print</code> hides them.</button>
+</div>
+<p class="explain"><code>puts</code> ("put string") always appends a newline (<code>\n</code>) if the string does not already end with one. <code>print</code> writes the characters with no trailing newline.</p></div>
+
+<div class="quiz" data-a="0"><p>You want to check whether a variable holds the string <code>"42"</code>, the integer <code>42</code>, or <code>nil</code>. Which method makes the difference obvious?</p>
+<div class="opts">
+<button type="button"><code>p value</code></button>
+<button type="button"><code>puts value</code></button>
+<button type="button"><code>print value</code></button>
+</div>
+<p class="explain"><code>p</code> calls <code>inspect</code>, so it prints <code>"42"</code>, <code>42</code>, or <code>nil</code>. Both <code>puts</code> and <code>print</code> call <code>to_s</code>, which prints <code>42</code> for both the string and the integer and nothing for <code>nil</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>How is <code>bin/rails console</code> related to <code>irb</code>?</p>
+<div class="opts">
+<button type="button">It is a completely different language shell for SQL.</button>
+<button type="button">It is an <code>irb</code> session with your Rails app and models already loaded.</button>
+<button type="button">It only runs <code>.rb</code> script files and cannot be used interactively.</button>
+</div>
+<p class="explain"><code>bin/rails console</code> starts <code>irb</code> inside your Rails environment so you can query models and test helpers interactively.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r015-irb-and-scripts"> Mark lesson r015 as read</label><div class="pager"><a href="r014-boot-conventions.html">◀ r014 Boot-time conventions</a><a href="r016-numbers.html">r016 Numbers ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

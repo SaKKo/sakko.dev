@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Redis · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When an API endpoint is slow, the first instinct is to cache it. Redis is the most common in-memory cache server — fast, simple, and available on every…">
+<meta name="keywords" content="redis, install, redis-cli, brew, apt, server, port, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r117-redis-install.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r117-redis-install.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r117-redis-install.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Installing Redis · Rails Guide | SaKKo">
+<meta property="og:description" content="When an API endpoint is slow, the first instinct is to cache it. Redis is the most common in-memory cache server — fast, simple, and available on every…">
+<meta property="og:url" content="https://www.sakko.dev/r117-redis-install.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Installing Redis · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Installing Redis · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When an API endpoint is slow, the first instinct is to cache it. Redis is the most common in-memory cache server — fast, simple, and available on every…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Installing Redis","name":"Installing Redis · Rails Guide | SaKKo","description":"When an API endpoint is slow, the first instinct is to cache it. Redis is the most common in-memory cache server — fast, simple, and available on every…","url":"https://www.sakko.dev/r117-redis-install.html","mainEntityOfPage":"https://www.sakko.dev/r117-redis-install.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Installing Redis","item":"https://www.sakko.dev/r117-redis-install.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r117-redis-install">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r117-redis-install — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r117-redis-install.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 15 · caching:</span>
+<a href="r117-redis-install.html" aria-current="page" title="Installing Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="Configuring the Rails cache store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="Simple caching with keys">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="Caching models and queries">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP caching: ETag and Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r117-redis-install</b></p>
+<h1>Installing Redis</h1>
+<p class="lede">When an API endpoint is slow, the first instinct is to cache it. Redis is the most common in-memory cache server — fast, simple, and available on every cloud — though Rails 8 also gives you a database-backed option when you do not want another service to run.</p>
+<div class="tldr">Redis is an in-memory key-value store on port <code>6379</code>. Install it with Homebrew, <code>apt</code>, or Docker, test it with <code>redis-cli ping</code>, and remember: a cache is never a database, and in Rails 8 you can use <b>Solid Cache</b> instead if you do not need Redis.</div>
+
+<h2 class="h-how">Why cache — and why be careful</h2>
+<p>A <b>cache</b> stores the result of expensive work (a slow SQL query, a call to another service, a heavy JSON payload) so the next request can reuse it instead of computing it again.</p>
+<ul>
+  <li><b>Skip repeated work:</b> data that rarely changes does not need to be fetched from PostgreSQL or a microservice on every request.</li>
+  <li><b>Handle hot traffic:</b> endpoints that thousands of clients hit at once stay fast when the answer is already prepared in memory.</li>
+</ul>
+<div class="warn">A cache is not a database. Your application must still work if the cache is completely empty (even if it runs slower). And whenever you cache something, you must know <b>when to clear or replace it</b> — otherwise your API keeps serving stale, wrong data.</div>
+<p>There is a famous saying by Phil Karlton that every backend developer eventually learns the hard way: <i>"There are only two hard things in Computer Science: cache invalidation and naming things."</i> The next four lessons show how Rails makes both much easier to manage.</p>
+
+<h2 class="h-how">Installing Redis</h2>
+<p><b>Redis</b> (Remote Dictionary Server) keeps keys and values in RAM, so reads and writes take less than a millisecond. It listens on port <code>6379</code> by default. Pick the install method that matches your machine:</p>
+
+<div class="code" data-label="bash · macOS (Homebrew)"><pre>brew install redis
+brew services start redis</pre></div>
+
+<div class="code" data-label="bash · Ubuntu / WSL"><pre>sudo apt update
+sudo apt install redis-server
+sudo systemctl enable --now redis-server</pre></div>
+
+<div class="code" data-label="bash · Docker (any OS)"><pre>docker run -d --name redis -p 6379:6379 redis:7-alpine</pre></div>
+
+<div class="note">On Apple Silicon Macs, Homebrew puts the config file at <code>/opt/homebrew/etc/redis.conf</code> (the book lists <code>/usr/local/etc/redis.conf</code>, which is the Intel Mac path). On Ubuntu, the config file is at <code>/etc/redis/redis.conf</code>.</div>
+
+<p>If you want to run Redis in the foreground for a quick local test instead of as a background service, run <code>redis-server</code> directly in a terminal and press <code>Ctrl-C</code> to stop it.</p>
+
+<h2 class="h-how">Talking to Redis with redis-cli</h2>
+<p>Redis ships with a command-line client called <code>redis-cli</code>. Use it to verify that the server is running and to inspect keys when debugging.</p>
+
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+  {"c": "redis-cli ping", "o": "PONG", "n": "If you get <code>PONG</code>, Redis is running on <code>127.0.0.1:6379</code>."},
+  {"c": "redis-cli", "o": "", "n": "Open an interactive session."},
+  {"p": "127.0.0.1:6379>", "c": "SET greeting \"hello, world\"", "o": "OK"},
+  {"p": "127.0.0.1:6379>", "c": "GET greeting", "o": "\"hello, world\""},
+  {"p": "127.0.0.1:6379>", "c": "SET otp:42 \"839201\" EX 60", "o": "OK", "n": "<code>EX 60</code> sets a Time-To-Live (TTL) of 60 seconds. After that, Redis deletes the key automatically."},
+  {"p": "127.0.0.1:6379>", "c": "TTL otp:42", "o": "(integer) 54", "n": "Seconds remaining. <code>-1</code> means no expiry; <code>-2</code> means the key does not exist."},
+  {"p": "127.0.0.1:6379>", "c": "DEL greeting", "o": "(integer) 1"},
+  {"p": "127.0.0.1:6379>", "c": "exit", "o": ""}
+]</script></div>
+
+<h2 class="h-style">When you do not need Redis at all</h2>
+<p>For years, every Rails app in production ran a separate Redis server just for caching. <b>Rails 8 changed that</b> by shipping <b>Solid Cache</b> as the default production cache store.</p>
+<p>Solid Cache stores cache entries in your existing SQL database (PostgreSQL, MySQL, or SQLite) on fast SSDs instead of RAM. Because SSDs are much cheaper than RAM, you can keep a much larger cache without paying for or operating another server.</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Use Solid Cache (Rails 8 default)</th><th>Use Redis</th></tr></thead>
+  <tbody>
+    <tr><td>Standard API caching, model JSON, query results</td><td>Sub-millisecond hot counters, rate limiters, leaderboards</td></tr>
+    <tr><td>You want fewer moving parts in production</td><td>You already run Redis for Sidekiq or Action Cable pub/sub</td></tr>
+    <tr><td>Large caches that do not fit comfortably in RAM</td><td>Tiny, ultra-hot keys read thousands of times per second</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs">Start with Solid Cache on a new Rails 8 app unless you already need Redis for something else. Both use the exact same <code>Rails.cache</code> API you will learn in <a href="r118-configure-cache.html">r118</a> and <a href="r119-simple-cache-key.html">r119</a>, so you can switch later with a one-line config change.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What does <code>redis-cli ping</code> return when Redis is running normally?</p><div class="opts"><button type="button"><code>OK</code></button><button type="button"><code>6379</code></button><button type="button"><code>PONG</code></button><button type="button"><code>true</code></button></div><p class="explain"><code>PING</code> is Redis's built-in health check and replies with <code>PONG</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>You run <code>TTL mykey</code> in <code>redis-cli</code> and it returns <code>-1</code>. What does that mean?</p><div class="opts"><button type="button">The key exists and has no expiration time</button><button type="button">The key has already expired</button><button type="button">Redis is out of memory</button></div><p class="explain"><code>-1</code> means the key exists with no TTL set. <code>-2</code> means the key does not exist (or already expired).</p></div>
+
+<div class="quiz" data-a="1"><p>Why does Rails 8 default to Solid Cache instead of requiring Redis?</p><div class="opts"><button type="button">Redis no longer works with Ruby 4</button><button type="button">Solid Cache stores cache entries in your SQL database on SSD, avoiding an extra server to run</button><button type="button">Solid Cache stores data permanently like a primary database</button></div><p class="explain">Solid Cache uses your SQL database on SSD so most apps do not need to operate a separate Redis service, while still behaving as a normal evictable cache.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r117-redis-install"> Mark lesson r117 as read</label><div class="pager"><a href="r116-mailer-previews-tests.html">◀ r116 Mailer previews and tests</a><a href="r118-configure-cache.html">r118 Configuring the Rails cache store ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

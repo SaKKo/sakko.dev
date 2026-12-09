@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch checklist · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Shipping a Rails API is more than pushing code to a server. This checklist ties the whole track together so you do not forget SSL, secrets, rate limits,…">
+<meta name="keywords" content="checklist, production, launch, brakeman, bundler-audit, force_ssl, credentials, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r159-launch-checklist.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r159-launch-checklist.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r159-launch-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Launch checklist · Rails Guide | SaKKo">
+<meta property="og:description" content="Shipping a Rails API is more than pushing code to a server. This checklist ties the whole track together so you do not forget SSL, secrets, rate limits,…">
+<meta property="og:url" content="https://www.sakko.dev/r159-launch-checklist.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Launch checklist · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Launch checklist · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Shipping a Rails API is more than pushing code to a server. This checklist ties the whole track together so you do not forget SSL, secrets, rate limits,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Launch checklist","name":"Launch checklist · Rails Guide | SaKKo","description":"Shipping a Rails API is more than pushing code to a server. This checklist ties the whole track together so you do not forget SSL, secrets, rate limits,…","url":"https://www.sakko.dev/r159-launch-checklist.html","mainEntityOfPage":"https://www.sakko.dev/r159-launch-checklist.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Launch checklist","item":"https://www.sakko.dev/r159-launch-checklist.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r159-launch-checklist">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r159-launch-checklist — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r159-launch-checklist.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 22 · production-grade APIs:</span>
+<a href="r155-api-versioning.html" title="API versioning">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="Documenting the API">r156·api-docs</a>
+<a href="r157-throttling.html" title="Throttling and abuse protection">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health checks and observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" aria-current="page" title="Launch checklist">r159·launch-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r159-launch-checklist</b></p>
+<h1>Launch checklist</h1>
+<p class="lede">Shipping a Rails API is more than pushing code to a server. This checklist ties the whole track together so you do not forget SSL, secrets, rate limits, backups, or a way to roll back on launch day.</p>
+<div class="tldr">Before pointing real users at your API, verify secrets and SSL, lock down CORS and rate limits, run <code>brakeman</code> and <code>bundler-audit</code> in CI, turn on logs and error tracking, and test both your database backup restore and your rollback command.</div>
+
+<h2 class="h-ref">1. Security and configuration</h2>
+<p>Walk through every item in <code>config/environments/production.rb</code> and your server environment before going live:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>check</th><th>what to verify</th><th>lesson</th></tr></thead>
+  <tbody>
+    <tr><td><b>Secrets &amp; env</b></td><td><code>RAILS_MASTER_KEY</code> and env vars are set on the host; no secrets or <code>.env</code> files in Git; separate credentials per environment</td><td><a href="r144-credentials.html">Credentials</a> &middot; <a href="r146-env-vars.html">Env vars</a></td></tr>
+    <tr><td><b>HTTPS / SSL</b></td><td><code>config.force_ssl = true</code> (and <code>assume_ssl = true</code> behind a TLS-terminating proxy); valid Let's Encrypt or Kamal certificate</td><td><a href="r152-ssl-config.html">SSL config</a></td></tr>
+    <tr><td><b>CORS origins</b></td><td>Explicit allowlist of frontend origins in <code>config/initializers/cors.rb</code>; never <code>origins "*"</code> with credentials</td><td><a href="r037-cors.html">CORS</a></td></tr>
+    <tr><td><b>Rate limits</b></td><td><code>Rack::Attack</code> throttles per IP/token backed by Redis or Solid Cache, plus tighter limits on auth endpoints</td><td><a href="r157-throttling.html">Throttling</a> &middot; <a href="r112-auth-rate-limit.html">Auth limits</a></td></tr>
+    <tr><td><b>Parameter filtering</b></td><td>Passwords, tokens, and secrets listed in <code>config.filter_parameters</code> so they never hit logs</td><td><a href="r158-health-checks.html">Health &amp; logs</a></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-fix">2. CI, observability and recovery</h2>
+<p>Rails 8 ships with <code>brakeman</code> (static security scanner) and a GitHub Actions workflow out of the box. Pair it with <code>bundler-audit</code> to catch vulnerable gems on every pull request:</p>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "bin/rails test", "o": "Running 84 tests in parallel using 4 processes\n....................................................................................\n\nFinished in 2.41s, 34.85 runs/s.\n84 runs, 219 assertions, 0 failures, 0 errors", "n": "Full test suite passes in CI before every deploy."},
+  {"c": "bin/brakeman --no-pager", "o": "Security Warnings: 0", "n": "Scans your Ruby code for SQL injection, mass assignment, and unsafe redirects."},
+  {"c": "bin/bundler-audit check --update", "o": "Updating ruby-advisory-db ...\nNo vulnerabilities found", "n": "Checks Gemfile.lock against known CVEs in Ruby gems."}
+]</script></div>
+<ul>
+  <li><b>Logs &amp; health checks</b> &mdash; <code>/up</code> and <code>/ready</code> respond cleanly, JSON logs (<code>lograge</code>) include <code>request_id</code>, and log retention/rotation is configured.</li>
+  <li><b>Error tracking</b> &mdash; Sentry, Honeybadger, or AppSignal is wired up and tested with a deliberate test exception so you know alerts reach you.</li>
+  <li><b>Automated backups</b> &mdash; Daily encrypted PostgreSQL backups stored off-server, and you have <b>tested restoring</b> a backup to a fresh database.</li>
+  <li><b>Rollback plan</b> &mdash; You know the exact command to roll back a bad release (e.g. <code>kamal rollback</code> in <a href="r154-kamal.html">Kamal</a>) and your migrations stay backward-compatible (<a href="r049-migration-rules.html">Migration rules</a>).</li>
+</ul>
+
+<h2 class="h-try">Sort the launch checks</h2>
+<p>Practice grouping each pre-launch task into the right bucket:</p>
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "sec", "label": "Security & Config"},
+    {"id": "ci", "label": "CI & Quality"},
+    {"id": "ops", "label": "Ops & Recovery"}
+  ],
+  "items": [
+    {"t": "Set config.force_ssl = true and lock down CORS origins", "a": "sec", "why": "Transport security and origin allowlists are production configuration."},
+    {"t": "Run bin/brakeman and bin/bundler-audit on every PR", "a": "ci", "why": "Automated security checks belong in CI so vulnerable code never merges."},
+    {"t": "Test restoring a PostgreSQL backup to a fresh database", "a": "ops", "why": "An untested backup is not a backup; recovery drills are an operations task."},
+    {"t": "Verify kamal rollback works on staging", "a": "ops", "why": "Knowing how to revert a bad deploy is part of your rollback plan."},
+    {"t": "Check that RAILS_MASTER_KEY is not committed to Git", "a": "sec", "why": "Secret management is a core security and config check."}
+  ]
+}</script></div>
+
+<h2 class="h-how">Where to go next: the Security track</h2>
+<p>You have finished the Rails API track &mdash; from <code>rails new --api</code> to a versioned, documented, throttled, observable production service. To deepen your defence-in-depth skills, continue into the <a href="01-introduction.html">Web Security track</a>, especially:</p>
+<ul>
+  <li><a href="15-environmental-security.html">Environmental security</a> &mdash; secrets, keys, and production hardening.</li>
+  <li><a href="17-dependencies-and-cves.html">Dependencies and CVEs</a> &mdash; managing gem vulnerabilities over time.</li>
+  <li><a href="19-misconfiguration-and-errors.html">Misconfiguration and errors</a> &mdash; safe defaults and error responses.</li>
+  <li><a href="21-logging-and-incident-response.html">Logging and incident response</a> &mdash; what to record and how to respond when things go wrong.</li>
+</ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What is the difference between <code>brakeman</code> and <code>bundler-audit</code> in CI?</p><div class="opts"><button type="button"><code>brakeman</code> runs unit tests; <code>bundler-audit</code> formats Ruby code</button><button type="button"><code>brakeman</code> scans your app's Ruby code for security bugs; <code>bundler-audit</code> checks <code>Gemfile.lock</code> for known CVEs</button><button type="button">They do the exact same thing</button></div><p class="explain">Use both: Brakeman catches vulnerabilities in your own code (like SQL injection), while bundler-audit catches vulnerable third-party gems.</p></div>
+
+<div class="quiz" data-a="0"><p>Why is "we have nightly database backups" not enough for a launch checklist?</p><div class="opts"><button type="button">Because you have not verified that a backup actually restores cleanly</button><button type="button">Because PostgreSQL cannot be backed up while running</button><button type="button">Because Rails automatically backs up the database on every deploy</button></div><p class="explain">Backup scripts fail silently all the time (wrong permissions, empty dumps, missing encryption keys). Always test a restore before launch.</p></div>
+
+<div class="quiz" data-a="2"><p>Which setting should be checked in <code>config/initializers/cors.rb</code> before launching a production API that uses auth credentials?</p><div class="opts"><button type="button">Allow <code>origins "*"</code> so every domain works</button><button type="button">Disable CORS completely in production</button><button type="button">Restrict <code>origins</code> to your exact frontend domain(s)</button></div><p class="explain">Only allow the specific origins that need browser access to your API, and never combine wildcard <code>*</code> with credentials.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r159-launch-checklist"> Mark lesson r159 as read</label><div class="pager"><a href="r158-health-checks.html">◀ r158 Health checks and observability</a><a href="index.html#rails">all lessons ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

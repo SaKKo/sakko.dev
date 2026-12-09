@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>has_one and has_many :through · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="One-to-many covers parents and children, but many real relationships are many-to-many (users and roles, or users and favorite books) or one-to-one (a user…">
+<meta name="keywords" content="has_one, has_many, through, join, table, many, to, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r067-has-many-through.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r067-has-many-through.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r067-has-many-through.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="has_one and has_many :through · Rails Guide | SaKKo">
+<meta property="og:description" content="One-to-many covers parents and children, but many real relationships are many-to-many (users and roles, or users and favorite books) or one-to-one (a user…">
+<meta property="og:url" content="https://www.sakko.dev/r067-has-many-through.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="has_one and has_many :through · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="has_one and has_many :through · Rails Guide | SaKKo">
+<meta name="twitter:description" content="One-to-many covers parents and children, but many real relationships are many-to-many (users and roles, or users and favorite books) or one-to-one (a user…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"has_one and has_many :through","name":"has_one and has_many :through · Rails Guide | SaKKo","description":"One-to-many covers parents and children, but many real relationships are many-to-many (users and roles, or users and favorite books) or one-to-one (a user…","url":"https://www.sakko.dev/r067-has-many-through.html","mainEntityOfPage":"https://www.sakko.dev/r067-has-many-through.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"has_one and has_many :through","item":"https://www.sakko.dev/r067-has-many-through.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r067-has-many-through">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r067-has-many-through — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r067-has-many-through.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 7 · relationships:</span>
+<a href="r064-relationship-project.html" title="Project 3: books and authors">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to and has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="APIs over related records">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" aria-current="page" title="has_one and has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Associations we use in production">r068·associations-practice</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r067-has-many-through</b></p>
+<h1>has_one and has_many :through</h1>
+<p class="lede">One-to-many covers parents and children, but many real relationships are many-to-many (users and roles, or users and favorite books) or one-to-one (a user and their profile). Rails handles these with <code>has_many :through</code> and <code>has_one</code>.</p>
+<div class="tldr">For many-to-many, create a real join model (like <code>UserRole</code>) and connect both sides with <code>has_many :through</code> — never <code>has_and_belongs_to_many</code>. Use <code>has_one</code> when the child table holds the foreign key and only one child exists per parent.</div>
+
+<h2 class="h-how">Many-to-many with has_many :through</h2>
+<p>Suppose one <code>User</code> can hold many <code>Role</code>s, and one <code>Role</code> can be assigned to many <code>User</code>s. Neither table can hold a single foreign key to the other — you need a third <b>join table</b> (<code>user_roles</code>) with foreign keys to both:</p>
+<pre class="plain">+-----------+        +--------------+        +-----------+
+|   users   |        |  user_roles  |        |   roles   |
++-----------+        +--------------+        +-----------+
+| PK  id    | 1    * | PK  id       | *    1 | PK  id    |
+|     email |-------&lt;| FK  user_id  |&gt;-------|     name  |
++-----------+        | FK  role_id  |        +-----------+
+                     |     status   |
+                     +--------------+</pre>
+
+<p>Generate the join model with two <code>references</code> columns (just like the book's <code>UserBook</code> favorites table):</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bin/rails g model UserRole user:references role:references status:string", "o": "      invoke  active_record\n      create    db/migrate/20261209021001_create_user_roles.rb\n      create    app/models/user_role.rb"},
+ {"c": "bin/rails db:migrate", "o": "== 20261209021001 CreateUserRoles: migrating ==================================\n-- create_table(:user_roles)\n   -> 0.0044s"}
+]</script></div>
+
+<p>Now wire up all three models. The join model has two <code>belongs_to</code> lines, and each side declares <code>has_many :user_roles</code> followed by <code>has_many ..., through: :user_roles</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb, user_role.rb, role.rb"><pre>class User &lt; ApplicationRecord
+  has_many :user_roles, dependent: :destroy
+  has_many :roles, through: :user_roles
+end
+
+class UserRole &lt; ApplicationRecord
+  belongs_to :user
+  belongs_to :role
+end
+
+class Role &lt; ApplicationRecord
+  has_many :user_roles, dependent: :destroy
+  has_many :users, through: :user_roles
+end</pre></div>
+
+<p>With <code>through: :user_roles</code> in place, you can write <code>user.roles</code> directly instead of manually mapping <code>user.user_roles.map(&amp;:role)</code>. Rails generates a single <code>INNER JOIN</code> query for you.</p>
+
+<h2 class="h-style">Why has_many :through beats HABTM</h2>
+<p>Rails also has an older macro called <code>has_and_belongs_to_many</code> (HABTM) that uses a bare join table with no Ruby model. We avoid it in production.</p>
+<div class="rs">Always use <code>has_many :through</code> with a real join model. The moment a link needs a timestamp, a <code>status</code>, soft delete, a validation, or a callback, HABTM hits a wall and forces a painful rewrite.</div>
+
+<h2 class="h-how">One-to-one with has_one</h2>
+<p><code>has_one</code> is like <code>has_many</code>, except it returns a single record instead of a collection. The foreign key still lives on the <i>other</i> table (the one with <code>belongs_to</code>):</p>
+<div class="code" data-label="ruby · app/models/user.rb &amp; profile.rb"><pre>class User &lt; ApplicationRecord
+  has_one :profile, dependent: :destroy
+end
+
+class Profile &lt; ApplicationRecord
+  belongs_to :user   <span class="c"># profiles table has user_id (add a unique index on user_id!)</span>
+end</pre></div>
+<div class="note">Add a <b>unique index</b> on <code>profiles.user_id</code> in the database migration (<code>index: { unique: true }</code>). Without it, <code>has_one</code> only fetches the first matching row and will not stop two profiles from pointing to the same user.</div>
+
+<h2 class="h-fix">inverse_of: keeping in-memory objects in sync</h2>
+<p>When you load <code>author = Author.first</code> and then iterate <code>author.books.each { |b| b.author }</code>, Rails normally avoids re-querying <code>author</code> from the database because it automatically infers the <b>inverse</b> association in memory.</p>
+<p>Automatic inference breaks when you customize the association with <code>foreign_key:</code>, <code>class_name:</code>, or a scope lambda. In those cases, pass <code>inverse_of:</code> explicitly so both sides share the same in-memory object (and so unsaved parent/child validations work together):</p>
+<div class="code" data-label="ruby · app/models/author.rb &amp; book.rb"><pre>class Author &lt; ApplicationRecord
+  has_many :written_books, class_name: "Book", foreign_key: :writer_id, inverse_of: :writer
+end
+
+class Book &lt; ApplicationRecord
+  belongs_to :writer, class_name: "Author", inverse_of: :written_books
+end</pre></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why do we prefer <code>has_many :through</code> over <code>has_and_belongs_to_many</code> (HABTM)?</p>
+  <div class="opts">
+    <button type="button">HABTM was removed in Rails 8</button>
+    <button type="button">A real join model lets you add columns, validations, callbacks, and soft delete to the link itself</button>
+    <button type="button">HABTM does not support PostgreSQL</button>
+    <button type="button"><code>has_many :through</code> does not need a join table</button>
+  </div>
+  <p class="explain">Join tables almost always grow extra data (<code>status</code>, <code>created_at</code>, <code>deleted_at</code>). Starting with a join model avoids a painful migration later.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>In a <code>User has_one :profile</code> / <code>Profile belongs_to :user</code> relationship, which table holds the foreign key?</p>
+  <div class="opts">
+    <button type="button"><code>profiles</code> holds <code>user_id</code> (ideally with a unique index)</button>
+    <button type="button"><code>users</code> holds <code>profile_id</code></button>
+    <button type="button">Both tables hold foreign keys</button>
+    <button type="button">A separate <code>user_profiles</code> table</button>
+  </div>
+  <p class="explain">The model with <code>belongs_to</code> always owns the foreign key column. Adding a unique index on <code>profiles.user_id</code> enforces true one-to-one at the database level.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>When do you need to specify <code>inverse_of:</code> manually on an association?</p>
+  <div class="opts">
+    <button type="button">On every <code>belongs_to</code> and <code>has_many</code> in Rails 8</button>
+    <button type="button">Only when using SQLite</button>
+    <button type="button">When custom options like <code>class_name:</code>, <code>foreign_key:</code>, or a scope prevent Rails from inferring the inverse</button>
+    <button type="button">Never; Rails ignores <code>inverse_of:</code></button>
+  </div>
+  <p class="explain">Rails infers standard inverses automatically, but custom names, foreign keys, or scopes require an explicit <code>inverse_of:</code> to keep in-memory objects in sync.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r067-has-many-through"> Mark lesson r067 as read</label><div class="pager"><a href="r066-relationship-apis.html">◀ r066 APIs over related records</a><a href="r068-associations-in-practice.html">r068 Associations we use in production ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

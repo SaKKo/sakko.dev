@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GET /users (index) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Implement your first live database endpoint: GET /users. Fetch all users with ActiveRecord, serialize them to JSON, and test the response with curl.">
+<meta name="keywords" content="index, user.all, render, json, as_json, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r054-users-index.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r054-users-index.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r054-users-index.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="GET /users (index) · Rails Guide | SaKKo">
+<meta property="og:description" content="Implement your first live database endpoint: GET /users. Fetch all users with ActiveRecord, serialize them to JSON, and test the response with curl.">
+<meta property="og:url" content="https://www.sakko.dev/r054-users-index.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GET /users (index) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GET /users (index) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Implement your first live database endpoint: GET /users. Fetch all users with ActiveRecord, serialize them to JSON, and test the response with curl.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"GET /users (index)","name":"GET /users (index) · Rails Guide | SaKKo","description":"Implement your first live database endpoint: GET /users. Fetch all users with ActiveRecord, serialize them to JSON, and test the response with curl.","url":"https://www.sakko.dev/r054-users-index.html","mainEntityOfPage":"https://www.sakko.dev/r054-users-index.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"GET /users (index)","item":"https://www.sakko.dev/r054-users-index.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r054-users-index">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r054-users-index — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r054-users-index.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" aria-current="page" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r054-users-index</b></p>
+<h1>GET /users (index)</h1>
+<p class="lede">Implement your first live database endpoint: <code>GET /users</code>. Fetch all users with ActiveRecord, serialize them to JSON, and test the response with <code>curl</code>.</p>
+<div class="tldr"><code>users#index</code> runs <code>User.all</code> and passes the result to <code>render json:</code>. On an empty table it returns <code>200 OK</code> with <code>[]</code>.</div>
+
+<h2 class="h-how">Write <code>users#index</code></h2>
+<p>Open <code>app/controllers/users_controller.rb</code> and fill in the <code>index</code> action:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def index
+    users = User.all
+    render json: users
+  end
+end</pre></div>
+
+<p>Two things happen here:</p>
+<ul>
+  <li><code>User.all</code> queries the <code>users</code> table and returns an ActiveRecord collection of <code>User</code> objects.</li>
+  <li><code>render json: users</code> serializes that collection to JSON and sets <code>Content-Type: application/json; charset=utf-8</code> with HTTP status <code>200 OK</code> (see <a href="r040-render-json.html">Rendering JSON and status codes</a>).</li>
+</ul>
+
+<div class="note">The book writes <code>render json: users.as_json</code>. Calling <code>.as_json</code> explicitly works, and <code>render json: users</code> calls <code>as_json</code> under the hood for you — both produce the exact same JSON.</div>
+
+<h2 class="h-how">Test it with <code>curl</code></h2>
+<p>With Puma running in your first terminal, call <code>GET /users</code> from a second terminal (see <a href="r036-curl.html">Calling the API with curl</a> for the <code>-i</code> flag):</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/users", "o": "HTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\ncontent-length: 2\n\n[]", "n": "The database has no users yet, so Rails returns an empty JSON array <code>[]</code> with status <code>200 OK</code>."}
+]</script></div>
+
+<p>Returning <code>[]</code> with <code>200 OK</code> is the right REST behaviour for an empty collection — <em>not</em> <code>404 Not Found</code>. The <code>/users</code> collection exists; it simply has zero items right now.</p>
+<p>Check the Puma server tab and you'll see the SQL Rails ran for you:</p>
+
+<div class="code" data-label="text · Puma server log"><pre>Started GET "/users" for 127.0.0.1 at 2026-04-01 09:10:12 +0700
+Processing by UsersController#index as */*
+  User Load (0.3ms)  SELECT "users".* FROM "users"
+Completed 200 OK in 4ms (Views: 0.2ms | ActiveRecord: 0.3ms)</pre></div>
+
+<h2 class="h-danger">A note on <code>User.all</code> in production</h2>
+<div class="warn"><code>User.all</code> loads <strong>every row</strong> in the table into memory at once. That's great for learning with a handful of rows, but on a table with 500,000 users it will slow down or crash your server. In real APIs you always paginate list endpoints — we'll add pagination in <a href="r080-pagination.html">Pagination</a>.</div>
+
+<p>Now that <code>GET /users</code> works, let's insert a real user with <a href="r055-users-create.html"><code>POST /users</code> (create)</a> and watch <code>GET /users</code> fill up.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>What should <code>GET /users</code> return when the <code>users</code> table is empty?</p>
+  <div class="opts">
+    <button type="button"><code>404 Not Found</code></button>
+    <button type="button"><code>200 OK</code> with <code>{}</code></button>
+    <button type="button"><code>200 OK</code> with <code>[]</code></button>
+    <button type="button"><code>204 No Content</code></button>
+  </div>
+  <p class="explain">The collection endpoint exists and succeeded; it just contains zero records, so it returns <code>200 OK</code> and an empty JSON array <code>[]</code>.</p>
+</div>
+<div class="quiz" data-a="1">
+  <p>Why shouldn't a production API return <code>User.all</code> directly on a large table?</p>
+  <div class="opts">
+    <button type="button"><code>User.all</code> does not support JSON serialization</button>
+    <button type="button">It loads every row into memory and sends a huge response; list endpoints should be paginated</button>
+    <button type="button"><code>User.all</code> only returns the first 10 rows</button>
+    <button type="button">ActiveRecord deprecates <code>all</code> in Rails 8</button>
+  </div>
+  <p class="explain">Unbounded queries grow with your table size. Always add pagination (like Pagy or Kaminari) in production.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r054-users-index"> Mark lesson r054 as read</label><div class="pager"><a href="r053-generate-controller.html">◀ r053 Generating a controller</a><a href="r055-users-create.html">r055 POST /users (create) ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

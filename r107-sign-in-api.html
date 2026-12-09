@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Sign in takes an email and password, checks them against the database, and hands back a signed JWT. Getting the happy path right is ten lines of Ruby;…">
+<meta name="keywords" content="sign, in, login, sessions, controller, token, authenticate_by, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r107-sign-in-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r107-sign-in-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r107-sign-in-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Sign in API · Rails Guide | SaKKo">
+<meta property="og:description" content="Sign in takes an email and password, checks them against the database, and hands back a signed JWT. Getting the happy path right is ten lines of Ruby;…">
+<meta property="og:url" content="https://www.sakko.dev/r107-sign-in-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sign in API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign in API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Sign in takes an email and password, checks them against the database, and hands back a signed JWT. Getting the happy path right is ten lines of Ruby;…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sign in API","name":"Sign in API · Rails Guide | SaKKo","description":"Sign in takes an email and password, checks them against the database, and hands back a signed JWT. Getting the happy path right is ten lines of Ruby;…","url":"https://www.sakko.dev/r107-sign-in-api.html","mainEntityOfPage":"https://www.sakko.dev/r107-sign-in-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sign in API","item":"https://www.sakko.dev/r107-sign-in-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r107-sign-in-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r107-sign-in-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r107-sign-in-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" aria-current="page" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r107-sign-in-api</b></p>
+<h1>Sign in API</h1>
+<p class="lede">Sign in takes an email and password, checks them against the database, and hands back a signed JWT. Getting the happy path right is ten lines of Ruby; getting the failure path right is what stops attackers from guessing who has an account.</p>
+<div class="tldr">Use Rails 8's <code>User.authenticate_by</code> in <code>SessionsController#create</code>, return <code>201 Created</code> with a JWT on success, and return the <b>exact same</b> <code>401 Unauthorized</code> error whether the email or the password was wrong.</div>
+
+<h2 class="h-how">The route and the four auth endpoints</h2>
+<p>In an API, signing in creates a new session (represented by a token), so it is a <code>POST</code> request. Together with <a href="r106-sign-up-api.html">sign up</a>, <a href="r109-profile-api.html">profile</a>, and <a href="r110-sign-out-api.html">sign out</a>, our auth routes look like this:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  post   "users",    to: "users#create"      <span class="c"># sign up</span>
+  post   "sessions", to: "sessions#create"   <span class="c"># sign in (issue JWT)</span>
+  delete "sessions", to: "sessions#destroy"  <span class="c"># sign out (revoke JWT)</span>
+  get    "me",       to: "profiles#show"     <span class="c"># current user profile</span>
+  patch  "me",       to: "profiles#update"   <span class="c"># update own profile</span>
+end</pre></div>
+<div class="note">The book used Devise-style paths (<code>POST /users/sign_in</code>, <code>DELETE /users/sign_out</code>, <code>GET /users/me</code>) all routed to <code>SessionsController</code>. Using RESTful resource names (<code>POST /sessions</code>, <code>GET /me</code>) keeps each controller small and matches standard Rails conventions.</div>
+
+<h2 class="h-how">SessionsController#create</h2>
+<p>In <a href="r103-user-model.html">the User model</a> we added <code>has_secure_password</code> and <code>normalizes :email</code>. That gives us <code>User.authenticate_by</code> — a single class method that looks up the user, normalizes the email, and checks the bcrypt hash:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  def create
+    user = User.authenticate_by(email: session_params[:email], password: session_params[:password])
+
+    if user
+      token = TokenService.encode(user.id)
+      render json: {
+        token: token,
+        user: { id: user.id, email: user.email, name: user.name }
+      }, status: :created
+    else
+      render json: { error: "Invalid email or password" }, status: :unauthorized
+    end
+  end
+
+  private
+
+  def session_params
+    params.expect(session: [:email, :password])
+  end
+end</pre></div>
+<p>A few details to notice:</p>
+<ul>
+  <li><code>status: :created</code> (<code>201</code>) — we created a new token/session.</li>
+  <li>The response includes only safe user fields (<code>id</code>, <code>email</code>, <code>name</code>). Never return <code>password_digest</code>.</li>
+  <li><code>skip_before_action :authenticate!, only: [:create]</code> — a user who is signing in does not have a token yet. We will wire up <code>authenticate!</code> in <a href="r108-authenticate-requests.html">the next lesson</a>.</li>
+</ul>
+<div class="note">The book used Devise's <code>user.confirmed? &amp;&amp; user.valid_password?(params[:user][:password])</code> and <code>user.jwt(1.days.from_now)</code>. With Rails 8's built-in <code>has_secure_password</code> and our <a href="r105-jwt-service.html">TokenService</a>, we don't need Devise for a pure JSON API.</div>
+
+<h2 class="h-danger">Why authenticate_by beats find_by + authenticate</h2>
+<p>It is tempting to write:</p>
+<div class="code" data-label="ruby · vulnerable to timing + enumeration"><pre><span class="bad">user = User.find_by(email: params[:email])</span>
+<span class="bad">return render json: { error: "Email not found" }, status: :unauthorized unless user</span>
+<span class="bad">return render json: { error: "Wrong password" }, status: :unauthorized unless user.authenticate(params[:password])</span></pre></div>
+<p>That has <b>two</b> security bugs (see <a href="05-authentication.html">Authentication</a> in the security track):</p>
+<ol>
+  <li><b>Account enumeration via error message</b> — telling the caller <code>"Email not found"</code> vs <code>"Wrong password"</code> lets an attacker test a list of emails and discover which ones have accounts. Always return the same generic message: <code>"Invalid email or password"</code>.</li>
+  <li><b>Account enumeration via timing</b> — bcrypt is intentionally slow (~100&nbsp;ms). If you return immediately when <code>user</code> is <code>nil</code> (2&nbsp;ms) and only run bcrypt when the email exists (100&nbsp;ms), an attacker can tell valid emails apart just by measuring response time.</li>
+</ol>
+<p><code>User.authenticate_by</code> solves the timing leak automatically: when no user matches the email, Rails still hashes a dummy password with bcrypt so both branches take roughly the same time.</p>
+<div class="rs">Always use <code>User.authenticate_by(email:, password:)</code> for password sign-in, and always return one generic <code>401</code> error message on failure.</div>
+
+<h2 class="h-how">Testing sign in with curl</h2>
+<p>Try both a valid login and a bad password. Copy the <code>token</code> from the <code>201</code> response — we will use it in the next lesson.</p>
+<div class="term" data-title="zsh — sign in with curl" data-prompt="%"><script type="application/json">[
+ {"c": "curl -i -X POST http://localhost:3000/sessions -H 'Content-Type: application/json' -d '{\"session\":{\"email\":\"sakko@example.com\",\"password\":\"s3cret-pass\"}}'", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"token\":\"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImp0aSI6IjlmOGMtLi4uIiwiZXhwIjoxNzM5MDAwMDAwfQ.abc123\",\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"name\":\"Sakko\"}}", "n": "Valid credentials return <code>201 Created</code> with the JWT and safe user fields."},
+ {"c": "curl -i -X POST http://localhost:3000/sessions -H 'Content-Type: application/json' -d '{\"session\":{\"email\":\"sakko@example.com\",\"password\":\"wrong\"}}'", "o": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json; charset=utf-8\n\n{\"error\":\"Invalid email or password\"}", "n": "Wrong password — and unknown email — both return the exact same <code>401</code> body."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why should you use <code>User.authenticate_by(email:, password:)</code> instead of <code>User.find_by(email:)&amp;.authenticate(password)</code>?</p><div class="opts"><button type="button">It skips bcrypt so sign-in is faster</button><button type="button">It automatically generates a JWT for you</button><button type="button">It runs a dummy bcrypt check when the email is missing, preventing timing-based account enumeration</button><button type="button">It bypasses strong parameters</button></div><p class="explain"><code>authenticate_by</code> runs a dummy password hash when no user is found, so valid and invalid emails take roughly the same time to respond.</p></div>
+<div class="quiz" data-a="0"><p>A user tries to sign in with an email that does not exist in your database. What should the API return?</p><div class="opts"><button type="button">401 Unauthorized with the same generic message as a wrong password</button><button type="button">404 Not Found with "No account for that email"</button><button type="button">422 Unprocessable Content with "Email not registered"</button></div><p class="explain">Returning a different status or message reveals which emails are registered (account enumeration). Always return the same 401 error.</p></div>
+<div class="quiz" data-a="1"><p>Which field must NEVER appear in the sign-in JSON response?</p><div class="opts"><button type="button"><code>token</code></button><button type="button"><code>password_digest</code></button><button type="button"><code>email</code></button></div><p class="explain"><code>password_digest</code> is the bcrypt hash of the user's password. Even hashed, it should never leave the server.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r107-sign-in-api"> Mark lesson r107 as read</label><div class="pager"><a href="r106-sign-up-api.html">◀ r106 Sign up API</a><a href="r108-authenticate-requests.html">r108 Authenticating requests with the token ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

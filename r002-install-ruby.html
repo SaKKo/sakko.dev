@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Ruby with a version manager · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Never use the system Ruby that came pre-installed with your OS. Install Ruby with a version manager so you can switch Ruby versions per project without…">
+<meta name="keywords" content="rvm, rbenv, mise, ruby, version, homebrew, gpg, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r002-install-ruby.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r002-install-ruby.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r002-install-ruby.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Install Ruby with a version manager · Rails Guide | SaKKo">
+<meta property="og:description" content="Never use the system Ruby that came pre-installed with your OS. Install Ruby with a version manager so you can switch Ruby versions per project without…">
+<meta property="og:url" content="https://www.sakko.dev/r002-install-ruby.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Install Ruby with a version manager · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install Ruby with a version manager · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Never use the system Ruby that came pre-installed with your OS. Install Ruby with a version manager so you can switch Ruby versions per project without…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Install Ruby with a version manager","name":"Install Ruby with a version manager · Rails Guide | SaKKo","description":"Never use the system Ruby that came pre-installed with your OS. Install Ruby with a version manager so you can switch Ruby versions per project without…","url":"https://www.sakko.dev/r002-install-ruby.html","mainEntityOfPage":"https://www.sakko.dev/r002-install-ruby.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Install Ruby with a version manager","item":"https://www.sakko.dev/r002-install-ruby.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r002-install-ruby">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r002-install-ruby — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r002-install-ruby.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 1 · get set up:</span>
+<a href="r001-why-rails.html" title="Why Rails for APIs">r001·why-rails</a>
+<a href="r002-install-ruby.html" aria-current="page" title="Install Ruby with a version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="Install Rails and Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor and API clients">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="Create a project with rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="Run it and see it respond">r006·first-run</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r002-install-ruby</b></p>
+<h1>Install Ruby with a version manager</h1>
+<p class="lede">Never use the system Ruby that came pre-installed with your OS. Install Ruby with a version manager so you can switch Ruby versions per project without breaking your machine.</p>
+<div class="tldr">Use a Ruby version manager (<b>rvm</b> as in the book, or modern alternatives <b>mise</b> / <b>rbenv</b>) to install <b>Ruby 4</b> cleanly in your home directory.</div>
+
+<h2 class="h-how">Why you need a version manager</h2>
+<p>macOS and Linux often ship with an older "system Ruby" that the operating system itself depends on. Installing gems into it requires <code>sudo</code> and can break system tools. Worse, real projects rarely all use the same Ruby version: one repo might need Ruby 3.3 while a new project uses Ruby 4.0.</p>
+<p>A <b>version manager</b> installs multiple Ruby versions inside your own home folder and lets you switch between them with one command.</p>
+
+<div class="warn">
+  <b>Start clean and read every prompt.</b> Mixing multiple Ruby installers (system Ruby, Homebrew Ruby, rvm, rbenv) is the #1 cause of "command not found" and broken gem errors. If you run into trouble during setup, read the terminal output carefully — installers often print the exact next command you need:
+  <ul>
+    <li><b>Mac (Homebrew path):</b> if the installer asks for the Homebrew path, press <b>Enter</b> to accept the default.</li>
+    <li><b>Mac (password):</b> the installer may ask for your macOS login password. If your account has no password, set one first in <i>System Settings &gt; Users &amp; Groups</i>.</li>
+    <li><b>Ubuntu / WSL (GPG key):</b> if rvm asks you to import a GPG key to verify downloads, copy and run the exact <code>gpg --keyserver ...</code> command shown in your terminal, then re-run the rvm installer.</li>
+  </ul>
+</div>
+
+<h2 class="h-how">Installing Ruby with rvm</h2>
+<p><b>rvm</b> (Ruby Version Manager) is the classic tool used in the book. Open your Terminal (macOS, Ubuntu Desktop, or Ubuntu inside WSL) and install rvm, restart your terminal, then install Ruby 4:</p>
+<div class="term" data-title="zsh — install rvm and Ruby 4" data-prompt="~ %"><script type="application/json">[
+  {"c": "\\curl -sSL https://get.rvm.io | bash -s stable", "o": "Downloading https://github.com/rvm/rvm/archive/1.29.12.tar.gz\nInstalling RVM to /Users/you/.rvm/\nInstallation of RVM in /Users/you/.rvm/ is almost complete.", "n": "The leading backslash <code>\\curl</code> bypasses any shell alias for <code>curl</code>. <b>Restart your terminal</b> after this finishes."},
+  {"c": "rvm install 4.0.0", "o": "Searching for binary rubies, this might take some time.\nruby-4.0.0 - #configuring\nruby-4.0.0 - #compiling\nruby-4.0.0 - #installing\nInstall of ruby-4.0.0 - #complete", "n": "Compiles or downloads Ruby 4.0.0 into <code>~/.rvm/rubies/</code>. Wait until it prints <code>#complete</code>."},
+  {"c": "rvm --default use 4.0.0", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0", "n": "Sets Ruby 4.0.0 as the default for every new terminal window."},
+  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "Confirm your active Ruby is 4.x, not the old system Ruby."}
+]</script></div>
+
+<div class="note"><b>Mac note (Homebrew):</b> Installing Ruby with rvm on macOS also installs <b>Homebrew</b> (the macOS package manager) if you do not have it yet. Verify with <code>brew --version</code> or <code>which brew</code>.</div>
+
+<h2 class="h-ref">Essential rvm commands</h2>
+<p>You only need five commands day to day:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>command</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>rvm list</code></td><td>Show all Ruby versions currently installed on your machine.</td></tr>
+    <tr><td><code>rvm list known</code></td><td>Show all Ruby versions available to install.</td></tr>
+    <tr><td><code>rvm --default use 4.0.0</code></td><td>Switch to Ruby 4.0.0 and make it the default for new shells.</td></tr>
+    <tr><td><code>rvm get stable</code></td><td>Update rvm itself to the latest stable release.</td></tr>
+    <tr><td><code>rvm --help</code></td><td>Print the full list of rvm subcommands.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>Gemsets preview:</b> Each Ruby version in rvm has its own isolated <b>gemset</b> (collection of installed gems). If you install Rails under Ruby 4.0.0 and later switch to another Ruby version, <code>rails</code> will not be there until you install it in that version too. We cover this in <a href="r003-install-rails.html">Install Rails and Node</a>.</div>
+
+<h2 class="h-style">Modern alternatives: mise and rbenv</h2>
+<div class="note">The book used <b>rvm</b> (with Ruby 2.7 and 3.0). rvm still works, but today most Ruby teams prefer <b>mise</b> or <b>rbenv</b> because they are lighter and do not override shell built-ins like <code>cd</code>.</div>
+<p>If you prefer a modern tool, pick <b>one</b> (never install two at the same time):</p>
+<ul>
+  <li><b>mise</b> (<code>mise use --global ruby@4.0</code>) — manages Ruby, Node, Python, and more in one fast tool, and reads <code>.ruby-version</code> automatically.</li>
+  <li><b>rbenv</b> (<code>rbenv install 4.0.0 &amp;&amp; rbenv global 4.0.0</code>) — minimal, Ruby-only, very popular on macOS via Homebrew.</li>
+</ul>
+<p>Whichever manager you choose, the goal is identical: <code>ruby --version</code> prints <b>4.x</b> and <code>which ruby</code> points inside your home directory, not <code>/usr/bin/ruby</code>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>Why should you install Ruby with a version manager instead of using the OS's built-in Ruby?</p>
+  <div class="opts">
+    <button type="button">System Ruby cannot run Rails at all</button>
+    <button type="button">Version managers make Ruby code execute 10x faster</button>
+    <button type="button">You can install modern Ruby versions without sudo and switch versions per project</button>
+  </div>
+  <p class="explain">System Ruby is often outdated and owned by the OS. A version manager keeps Ruby and its gems isolated in your home folder.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Which rvm command makes Ruby 4.0.0 the default in every new terminal?</p>
+  <div class="opts">
+    <button type="button"><code>rvm --default use 4.0.0</code></button>
+    <button type="button"><code>rvm list known</code></button>
+    <button type="button"><code>rvm get stable</code></button>
+  </div>
+  <p class="explain"><code>rvm --default use VERSION</code> switches to that Ruby and persists it as your default.</p>
+</div>
+<div class="quiz" data-a="1">
+  <p>What should you do right after installing rvm before running <code>rvm install</code>?</p>
+  <div class="opts">
+    <button type="button">Reboot your computer twice</button>
+    <button type="button">Restart your terminal window so the shell loads rvm</button>
+    <button type="button">Delete Homebrew</button>
+  </div>
+  <p class="explain">The rvm installer adds a startup line to your shell profile; opening a fresh terminal loads it so the <code>rvm</code> command is available.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r002-install-ruby"> Mark lesson r002 as read</label><div class="pager"><a href="r001-why-rails.html">◀ r001 Why Rails for APIs</a><a href="r003-install-rails.html">r003 Install Rails and Node ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

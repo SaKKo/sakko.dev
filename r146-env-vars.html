@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment variables and settings · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Not every setting belongs in Rails credentials. Some values belong in environment variables, and others belong in plain YAML files checked into Git.">
+<meta name="keywords" content="env, fetch, dotenv, config_for, settings, environment, variables, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r146-env-vars.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r146-env-vars.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r146-env-vars.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Environment variables and settings · Rails Guide | SaKKo">
+<meta property="og:description" content="Not every setting belongs in Rails credentials. Some values belong in environment variables, and others belong in plain YAML files checked into Git.">
+<meta property="og:url" content="https://www.sakko.dev/r146-env-vars.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Environment variables and settings · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Environment variables and settings · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Not every setting belongs in Rails credentials. Some values belong in environment variables, and others belong in plain YAML files checked into Git.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Environment variables and settings","name":"Environment variables and settings · Rails Guide | SaKKo","description":"Not every setting belongs in Rails credentials. Some values belong in environment variables, and others belong in plain YAML files checked into Git.","url":"https://www.sakko.dev/r146-env-vars.html","mainEntityOfPage":"https://www.sakko.dev/r146-env-vars.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Environment variables and settings","item":"https://www.sakko.dev/r146-env-vars.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r146-env-vars">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r146-env-vars — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r146-env-vars.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 20 · configuration and secrets:</span>
+<a href="r144-credentials.html" title="Rails credentials">r144·credentials</a>
+<a href="r145-credentials-per-env.html" title="Credentials per environment">r145·credentials-per-env</a>
+<a href="r146-env-vars.html" aria-current="page" title="Environment variables and settings">r146·env-vars</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r146-env-vars</b></p>
+<h1>Environment variables and settings</h1>
+<p class="lede">Not every setting belongs in Rails credentials. Some values belong in environment variables, and others belong in plain YAML files checked into Git.</p>
+<div class="tldr">Put secrets in Rails credentials, per-host runtime knobs in <code>ENV</code> (read with <code>ENV.fetch</code>), and structured non-secret settings in <code>config/*.yml</code> (read with <code>config_for</code>). Use <code>dotenv</code> only in development and fail fast at boot.</div>
+
+<h2 class="h-ref">Credentials vs <code>ENV</code> vs <code>config/*.yml</code></h2>
+<p>Rails gives you three places to store configuration. Picking the right one keeps secrets safe and deploys predictable:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Mechanism</th><th>Committed to Git?</th><th>Best for</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Rails credentials</strong><br><code>config/credentials/*.yml.enc</code></td>
+      <td>Yes (encrypted)</td>
+      <td>App secrets shared across the team and versioned with the code</td>
+      <td>Third-party API keys, JWT signing secrets, SMTP passwords, <code>secret_key_base</code></td>
+    </tr>
+    <tr>
+      <td><strong>Environment variables</strong><br><code>ENV</code></td>
+      <td>No</td>
+      <td>Per-host / per-container runtime knobs and infrastructure connection strings</td>
+      <td><code>RAILS_MASTER_KEY</code>, <code>DATABASE_URL</code>, <code>PORT</code>, <code>RAILS_MAX_THREADS</code>, <code>WEB_CONCURRENCY</code></td>
+    </tr>
+    <tr>
+      <td><strong>YAML config files</strong><br><code>config/*.yml</code> + <code>config_for</code></td>
+      <td>Yes (plain text)</td>
+      <td>Non-secret, structured app settings that differ by environment</td>
+      <td>External API base URLs, timeouts, pagination defaults, feature flags</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Practice sorting real settings into the right bucket:</p>
+
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "cred", "label": "Rails credentials"},
+    {"id": "env", "label": "ENV variable"},
+    {"id": "yml", "label": "config/*.yml"}
+  ],
+  "items": [
+    {"t": "Stripe secret API key", "a": "cred", "why": "It is a secret shared by the app; encrypt it in credentials."},
+    {"t": "RAILS_MAX_THREADS for Puma", "a": "env", "why": "A per-container tuning knob that ops may adjust without a code deploy."},
+    {"t": "Default page size (25) and max page size (100)", "a": "yml", "why": "Non-secret structured app setting; plain YAML in Git is easiest to review."},
+    {"t": "RAILS_MASTER_KEY", "a": "env", "why": "The decryption key itself can never live inside the encrypted file—it must come from ENV."},
+    {"t": "JWT signing secret", "a": "cred", "why": "A cryptographic secret; belongs in encrypted credentials."},
+    {"t": "External API timeout in seconds (dev: 10, prod: 3)", "a": "yml", "why": "Non-secret per-environment setting; ideal for config_for."}
+  ]
+}</script></div>
+
+<h2 class="h-how">Reading <code>ENV</code> safely with <code>ENV.fetch</code></h2>
+<p>Avoid <code>ENV["KEY"]</code>. If the variable is unset or misspelled, <code>ENV["KEY"]</code> silently returns <code>nil</code> and causes a confusing crash later in a controller or background job. Always use <code>ENV.fetch</code>:</p>
+
+<div class="code" data-label="ruby · ENV.fetch patterns"><pre><span class="c"># Required: raises KeyError immediately if unset</span>
+webhook_url = ENV.fetch("PAYMENT_WEBHOOK_URL")
+
+<span class="c"># Optional with a sensible default</span>
+max_threads = ENV.fetch("RAILS_MAX_THREADS", 3).to_i
+
+<span class="c"># Boolean flag (remember: ENV values are always Strings, and "false" is truthy in Ruby!)</span>
+strict_ssl = ActiveModel::Type::Boolean.new.cast(ENV.fetch("FORCE_SSL", "true"))</pre></div>
+
+<div class="warn">Every value in <code>ENV</code> is a <code>String</code>. Writing <code>if ENV["ENABLE_CACHE"]</code> is a classic bug: the string <code>"false"</code> is truthy in Ruby. Cast booleans with <code>ActiveModel::Type::Boolean.new.cast(...)</code> and numbers with <code>.to_i</code>.</div>
+
+<h2 class="h-how">Structured settings with <code>config_for</code></h2>
+<p>When you have non-secret settings that vary between development, test, and production, put them in <code>config/&lt;name&gt;.yml</code> and load them with <code>Rails.application.config_for(:&lt;name&gt;)</code>. Rails merges the <code>shared:</code> block with the current <code>RAILS_ENV</code> block and even supports ERB:</p>
+
+<div class="code" data-label="yaml · config/payment.yml"><pre>shared:
+  timeout_seconds: 5
+  currency: THB
+
+development:
+  base_url: https://sandbox.payments.example.com
+
+test:
+  base_url: https://test.payments.example.com
+
+production:
+  base_url: &lt;%= ENV.fetch("PAYMENT_BASE_URL", "https://api.payments.example.com") %&gt;
+  timeout_seconds: 3</pre></div>
+
+<div class="code" data-label="ruby · config/application.rb"><pre>config.payment = config_for(:payment)</pre></div>
+
+<div class="code" data-label="ruby · anywhere in the app"><pre>Rails.configuration.payment.base_url         <span class="c"># =&gt; "https://sandbox.payments.example.com"</span>
+Rails.configuration.payment.timeout_seconds  <span class="c"># =&gt; 5</span></pre></div>
+
+<h2 class="h-style"><code>dotenv</code> for dev only, and fail fast at boot</h2>
+<p>In development, typing five environment variables before every <code>bin/rails s</code> gets old fast. The <code>dotenv</code> gem loads a local <code>.env</code> file into <code>ENV</code> automatically—but only install it in the <code>development</code> and <code>test</code> groups:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>group :development, :test do
+  gem "dotenv"
+end</pre></div>
+
+<div class="rs">Add <code>.env</code> to <code>.gitignore</code> and commit a <code>.env.example</code> with fake placeholder values so teammates know which variables to set. Never use <code>dotenv</code> in production: production servers, <a href="r153-docker.html">Docker</a> containers, and <a href="r154-kamal.html">Kamal</a> inject real environment variables directly.</div>
+
+<p>Finally, <strong>fail fast at boot</strong>. A missing <code>ENV</code> variable or credential should crash the process during startup—never on the first real user request at 3 AM. Combine <code>config.require_master_key = true</code> (from <a href="r145-credentials-per-env.html">Credentials per environment</a>) with a tiny boot check:</p>
+
+<div class="code" data-label="ruby · config/initializers/00_required_config.rb"><pre>if Rails.env.production?
+  ENV.fetch("DATABASE_URL")
+  Rails.application.credentials.secret_key_base!
+end</pre></div>
+
+<p>If a deploy is missing <code>DATABASE_URL</code> or <code>RAILS_MASTER_KEY</code>, Puma refuses to start, your health check fails, and the deploy rolls back cleanly before any traffic hits the broken container. For more on protecting secrets and environment configuration, see <a href="15-environmental-security.html">Environmental Security</a> and <a href="r144-credentials.html">Rails credentials</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why is <code>ENV.fetch("API_HOST")</code> safer than <code>ENV["API_HOST"]</code> for a required setting?</p><div class="opts"><button type="button"><code>ENV.fetch</code> automatically decrypts the value</button><button type="button"><code>ENV.fetch</code> raises <code>KeyError</code> immediately if the variable is missing instead of returning <code>nil</code></button><button type="button"><code>ENV.fetch</code> converts the value to an integer</button></div><p class="explain"><code>ENV["API_HOST"]</code> returns <code>nil</code> silently when unset; <code>ENV.fetch</code> without a default fails loudly with <code>KeyError</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>You set <code>FEATURE_X=false</code> in your shell and write <code>if ENV["FEATURE_X"]</code> in Ruby. What happens?</p><div class="opts"><button type="button">The <code>if</code> branch runs, because the string <code>"false"</code> is truthy in Ruby</button><button type="button">The <code>if</code> branch is skipped</button><button type="button">Ruby raises a <code>TypeError</code></button></div><p class="explain">In Ruby, only <code>nil</code> and <code>false</code> are falsy. Any string—including <code>"false"</code>—is truthy. Cast booleans with <code>ActiveModel::Type::Boolean.new.cast</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>Where should the <code>dotenv</code> gem be placed in your <code>Gemfile</code>?</p><div class="opts"><button type="button">At the top level so production can read <code>.env</code> too</button><button type="button">In <code>group :production</code> only</button><button type="button">In <code>group :development, :test</code> only</button></div><p class="explain"><code>dotenv</code> is a convenience for local development and tests. Production should receive real environment variables from the host, container, or deploy tool.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r146-env-vars"> Mark lesson r146 as read</label><div class="pager"><a href="r145-credentials-per-env.html">◀ r145 Credentials per environment</a><a href="r147-server-prep.html">r147 Preparing the Ubuntu server ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

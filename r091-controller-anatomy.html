@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of a resource controller · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="With auth, permissions, and error formatting handled by parent classes, a leaf resource controller only has one job: load the right record, validate params,…">
+<meta name="keywords" content="resource, controller, anatomy, actions, set_, scoped, lookup, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r091-controller-anatomy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r091-controller-anatomy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r091-controller-anatomy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Anatomy of a resource controller · Rails Guide | SaKKo">
+<meta property="og:description" content="With auth, permissions, and error formatting handled by parent classes, a leaf resource controller only has one job: load the right record, validate params,…">
+<meta property="og:url" content="https://www.sakko.dev/r091-controller-anatomy.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Anatomy of a resource controller · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Anatomy of a resource controller · Rails Guide | SaKKo">
+<meta name="twitter:description" content="With auth, permissions, and error formatting handled by parent classes, a leaf resource controller only has one job: load the right record, validate params,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Anatomy of a resource controller","name":"Anatomy of a resource controller · Rails Guide | SaKKo","description":"With auth, permissions, and error formatting handled by parent classes, a leaf resource controller only has one job: load the right record, validate params,…","url":"https://www.sakko.dev/r091-controller-anatomy.html","mainEntityOfPage":"https://www.sakko.dev/r091-controller-anatomy.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Anatomy of a resource controller","item":"https://www.sakko.dev/r091-controller-anatomy.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r091-controller-anatomy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r091-controller-anatomy — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r091-controller-anatomy.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 11 · controllers and services:</span>
+<a href="r090-controller-hierarchy.html" title="The controller class hierarchy">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" aria-current="page" title="Anatomy of a resource controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller callbacks (filters)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="Authentication and permission chains">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action and after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controllers, models or services?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service objects and jobs">r096·service-objects</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r091-controller-anatomy</b></p>
+<h1>Anatomy of a resource controller</h1>
+<p class="lede">With auth, permissions, and error formatting handled by parent classes, a leaf resource controller only has one job: load the right record, validate params, call the model, and render JSON.</p>
+<div class="tldr">A resource controller action should: load records scoped to what the caller may see, pass whitelisted params to a model or service with <code>save!</code> / <code>update!</code>, and render a model's JSON shape.</div>
+
+<h2 class="h-style">Anatomy of a resource controller</h2>
+<p>Here is a complete leaf controller under <code>Api::V1::Admin</code>. Notice how short every action is: there are no <code>if @role.save</code> branches and no auth checks.</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/roles_controller.rb"><pre>class Api::V1::Admin::RolesController &lt; Api::V1::Admin::AppController
+  before_action :set_client_application                 <span class="c"># parent from the URL</span>
+  before_action :set_role, only: %i[ show update ]      <span class="c"># the record, scoped to the parent</span>
+
+  <span class="c"># GET /api/v1/admin/client_applications/:client_application_id/roles</span>
+  def index
+    result = @client_application.roles
+    total_count = result.count
+    key_mapping = {
+      "created_at" =&gt; "created_at",
+    }
+    result = sort_with_mapping(result, key_mapping) if result.present?
+    result, total_pages = paginate(result)
+    render json: { roles: result.map(&amp;:as_admin_json), total_pages:, total_count: }
+  end
+
+  def show
+    render json: { role: @role.as_admin_json }
+  end
+
+  def create
+    @role = Role.new(role_params)
+    @role.save!                                         <span class="c"># raises → rescue_from → 400</span>
+    render json: { role: @role.as_admin_json }, status: :created
+  end
+
+  def update
+    @role.update!(role_params)
+    render json: { role: @role.as_admin_json }
+  end
+
+  private
+
+  def set_client_application
+    @client_application = ClientApplication.find(params[:client_application_id])
+  end
+
+  def set_role
+    @role = @client_application.roles.find(params[:id])   <span class="c"># not Role.find!</span>
+  end
+
+  def role_params
+    p = params.require(:role).permit(:name, :description, :status, permissions: [])
+    p[:client_application_id] = @client_application.id if action_name == "create"
+    p
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>pattern</th><th>why</th></tr></thead><tbody><tr><td><code>set_* before_actions</code></td><td>load records once, before the action; <code>find</code> raises → 404 automatically</td></tr><tr><td><code>@client_application.roles.find</code></td><td>scope through the parent: a role id from another app is a 404, not a leak (IDOR)</td></tr><tr><td><code>save! / update!</code></td><td>no <code>if/else</code>; failures raise and become the standard 400 JSON</td></tr><tr><td><code>require(:role).permit(…)</code></td><td>whitelist; anything else in the body is dropped (mass assignment)</td></tr><tr><td><code>p[:client_application_id] = …</code></td><td>the parent comes from the URL the user was authorized for, never from the body</td></tr><tr><td><code>as_admin_json</code></td><td>the model decides the JSON shape (<a href="r082-json-shapes.html">JSON shapes</a>); the controller picks which one</td></tr><tr><td><code>{ roles:, total_pages:, total_count: }</code></td><td>every list has the same envelope, so the front end has one table component</td></tr></tbody></table></div>
+
+<h2 class="h-try">See it respond</h2>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"Content Manager\",\"permissions\":[\"read_articles\"]}}'", "o": "{\"role\":{\"id\":\"0193a7b1-...\",\"name\":\"Content Manager\",\"client_application_id\":\"0193a6f2-...\",\"description\":\"\",\"status\":\"active\",\"permissions\":[\"read_articles\"],...}}", "n": "201 Created. <code>client_application_id</code> came from the URL, not the body."}, {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"role\":{\"name\":\"\"}}'", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordInvalid\",\"error\":\"Validation failed: Name can't be blank\",\"details\":{\"name\":[\"can't be blank\"]}}", "n": "400. <code>save!</code> raised; <code>rescue_from</code> rendered the standard envelope with field <code>details</code> for the form."}, {"c": "curl -s -X POST localhost:3000/api/v1/admin/client_applications/$APP/roles -b cookies.txt -H 'X-Requested-With: XMLHttpRequest' -H 'Content-Type: application/json' -d '{\"name\":\"no wrapper\"}'", "o": "{\"success\":false,\"type\":\"ActionController::ParameterMissing\",\"error\":\"param is missing or the value is empty or invalid: role\"}", "n": "400 from <code>params.require(:role)</code>."}, {"c": "curl -s localhost:3000/api/v1/admin/client_applications/not-a-real-id/roles -b cookies.txt", "o": "{\"success\":false,\"type\":\"ActiveRecord::RecordNotFound\",\"error\":\"Couldn't find ClientApplication with 'id'=\\\"not-a-real-id\\\"\"}", "n": "404 from <code>set_client_application</code>. The action never ran."}]</script></div>
+
+<h2 class="h-how">Params, briefly</h2>
+<p>Rails merges path segments, query strings, and the JSON body into one <code>params</code> object (covered in <a href="r039-params.html">Params and strong parameters</a>):</p>
+<div class="code" data-label="ruby"><pre>params[:id]                                   <span class="c"># from the path: /users/:id</span>
+params[:page]                                 <span class="c"># from the query string: ?page=2</span>
+params.require(:role)                         <span class="c"># JSON body {"role": {...}}; raises if missing</span>
+      .permit(:name, :status, permissions: [])<span class="c"># arrays need [] ; nested hashes need { }</span>
+params.permit(:sort_field, :sort_order)       <span class="c"># optional query params, no require</span>
+params[:info].to_bool                         <span class="c"># query values are strings</span>
+action_name                                   <span class="c"># "create", "update", ...</span></pre></div>
+
+<div class="note">Rails 8 also introduced <code>params.expect(role: [:name, :description, :status, permissions: []])</code> as a stricter shorthand for <code>require + permit</code> (it raises <code>ActionController::ParameterMissing</code> if the shape is wrong, e.g. a string where a hash was expected). Both styles work in Rails 8.</div>
+
+<h2 class="h-ref">Status codes we use</h2>
+<div class="tablewrap"><table><thead><tr><th>status</th><th>when</th><th>comes from</th></tr></thead><tbody><tr><td><code>200 :ok</code></td><td>read / update succeeded</td><td><code>render json:</code></td></tr><tr><td><code>201 :created</code></td><td>create succeeded</td><td><code>render json:, status: :created</code></td></tr><tr><td><code>400 :bad_request</code></td><td>invalid data, missing param, bad state transition</td><td><code>AppError, RecordInvalid, ParameterMissing, AASM::InvalidTransition</code></td></tr><tr><td><code>401 :unauthorized</code></td><td>not logged in / bad token</td><td><code>AppAuthenticationError, JWT errors</code></td></tr><tr><td><code>403 :forbidden</code></td><td>logged in but not allowed</td><td><code>AppPermissionDenied</code></td></tr><tr><td><code>404 :not_found</code></td><td>no such record (or not yours)</td><td><code>ActiveRecord::RecordNotFound</code></td></tr></tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>A user calls <code>GET /client_applications/A/roles/R</code> where role R belongs to app B. What happens with our <code>set_role</code>?</p><div class="opts"><button type="button">200 with role R</button><button type="button">404, because the lookup is scoped to app A</button><button type="button">403</button><button type="button">500</button></div><p class="explain"><code>@client_application.roles.find(id)</code> adds <code>WHERE client_application_id = A</code>. With <code>Role.find(id)</code> it would be 200: an IDOR bug.</p></div>
+
+<div class="quiz" data-a="2"><p>Where should the <code>client_application_id</code> of a new role come from?</p><div class="opts"><button type="button"><code>permit(:client_application_id)</code> from the body</button><button type="button">A hidden form field</button><button type="button">The URL's parent record, set in <code>role_params</code></button><button type="button">The model's default</button></div><p class="explain">The user was authorized for the parent in the URL. Permitting the id from the body would let them create roles in any app.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r091-controller-anatomy"> Mark lesson r091 as read</label><div class="pager"><a href="r090-controller-hierarchy.html">◀ r090 The controller class hierarchy</a><a href="r092-controller-filters.html">r092 Controller callbacks (filters) ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

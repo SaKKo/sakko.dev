@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The root folder · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When rails new finishes, it leaves a dozen folders and files in your project root. Knowing which ones you edit and which ones Rails manages keeps you from…">
+<meta name="keywords" content="gemfile, gemfile.lock, rakefile, bin, lib, log, public, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r007-root-folder.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r007-root-folder.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r007-root-folder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="The root folder · Rails Guide | SaKKo">
+<meta property="og:description" content="When rails new finishes, it leaves a dozen folders and files in your project root. Knowing which ones you edit and which ones Rails manages keeps you from…">
+<meta property="og:url" content="https://www.sakko.dev/r007-root-folder.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The root folder · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The root folder · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When rails new finishes, it leaves a dozen folders and files in your project root. Knowing which ones you edit and which ones Rails manages keeps you from…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"The root folder","name":"The root folder · Rails Guide | SaKKo","description":"When rails new finishes, it leaves a dozen folders and files in your project root. Knowing which ones you edit and which ones Rails manages keeps you from…","url":"https://www.sakko.dev/r007-root-folder.html","mainEntityOfPage":"https://www.sakko.dev/r007-root-folder.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"The root folder","item":"https://www.sakko.dev/r007-root-folder.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r007-root-folder">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r007-root-folder — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r007-root-folder.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" aria-current="page" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r007-root-folder</b></p>
+<h1>The root folder</h1>
+<p class="lede">When <code>rails new</code> finishes, it leaves a dozen folders and files in your project root. Knowing which ones you edit and which ones Rails manages keeps you from getting lost—or accidentally breaking your setup.</p>
+<div class="tldr">You will spend 95% of your time in <code>app/</code>, <code>config/</code>, <code>db/</code>, <code>test/</code>, and <code>Gemfile</code>. Everything else is either generated by Rails or rarely touched.</div>
+
+<h2 class="h-style">Tour of the root folder</h2>
+<p>Click any entry in the project root to see what it does and whether you should edit it by hand.</p>
+<div class="demo"><header><b>root folder tour</b><span>click a path</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "app/", "dir": true, "d": "Your application code: models, controllers, jobs, mailers, channels, and any custom folders like <code>services/</code>. Covered in <a href=\"r009-app-folder.html\">The app folder</a>."},
+ {"k": "bin/", "dir": true, "d": "Binstubs—small wrapper scripts like <code>bin/rails</code>, <code>bin/setup</code>, and <code>bin/dev</code> that run commands using this project's exact gem versions."},
+ {"k": "config/", "dir": true, "d": "Routes, database settings, environments, initializers, and encrypted credentials. Covered in <a href=\"r008-config-folder.html\">The config folder</a>."},
+ {"k": "db/", "dir": true, "d": "Database migrations (<code>db/migrate/</code>), the generated schema snapshot (<code>db/schema.rb</code>), and seed data (<code>db/seeds.rb</code>)."},
+ {"k": "lib/", "dir": true, "d": "Reusable code that is not tied to Rails MVC—custom Rake tasks in <code>lib/tasks/</code> and standalone Ruby libraries."},
+ {"k": "log/", "dir": true, "d": "Log files written by Rails as it runs (<code>development.log</code>, <code>test.log</code>). Generated automatically and ignored by Git."},
+ {"k": "public/", "dir": true, "d": "Static files served directly by the web server without hitting Rails (e.g. <code>robots.txt</code> or error pages)."},
+ {"k": "storage/", "dir": true, "d": "Local disk storage for <a href=\"r126-activestorage-setup.html\">Active Storage</a> uploads in development, and SQLite database files when using SQLite in Rails 8."},
+ {"k": "test/", "dir": true, "d": "Automated Minitest suite: model tests, integration tests, fixtures, and test helpers (see <a href=\"r132-test-basics.html\">Minitest basics</a>)."},
+ {"k": "tmp/", "dir": true, "d": "Temporary files: cache, PID files, and sockets. Safe to clear with <code>bin/rails tmp:clear</code>; ignored by Git."},
+ {"k": "vendor/", "dir": true, "d": "Third-party code vendored directly into your repo. Rarely used in an API-only app."},
+ {"k": "Gemfile", "dir": false, "d": "Lists every Ruby gem (library) your project depends on. Edit this file whenever you want to add or remove a gem."},
+ {"k": "Gemfile.lock", "dir": false, "d": "Auto-generated by <code>bundle install</code>. Locks the exact version of every gem and sub-dependency so every developer and server runs identical code. Never edit by hand."},
+ {"k": "Rakefile", "dir": false, "d": "Loads Rails' built-in Rake tasks and anything in <code>lib/tasks/</code>. You almost never need to edit it."},
+ {"k": "config.ru", "dir": false, "d": "The Rack entry point used by web servers like Puma to boot your Rails app. Rarely touched."},
+ {"k": ".ruby-version", "dir": false, "d": "A hidden dotfile stating which Ruby version this project expects (for example <code>4.0.0</code>). Version managers like <code>rbenv</code> or <code>mise</code> read it automatically."},
+ {"k": "README.md", "dir": false, "d": "Project documentation. Replace the generated template with setup steps for your team."}
+]</script></div></div></div>
+
+<h2 class="h-how">Gemfile, Gemfile.lock, and hidden dotfiles</h2>
+<p>Files whose names start with a dot—like <code>.ruby-version</code> and <code>.gitignore</code>—are hidden by default on macOS and Linux. Use <code>ls -la</code> in your terminal to see them.</p>
+<p>Whenever you add or remove a gem in <code>Gemfile</code>, run <code>bundle install</code>. Bundler resolves all dependencies and rewrites <code>Gemfile.lock</code>. If someone else clones the repo and runs <code>bundle install</code> without changing <code>Gemfile</code>, Bundler installs the exact versions recorded in <code>Gemfile.lock</code>.</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "ls -la", "o": "total 72\ndrwxr-xr-x  20 dev  staff   640 Dec  9 10:00 .\ndrwxr-xr-x   5 dev  staff   160 Dec  9 09:58 ..\n-rw-r--r--   1 dev  staff   247 Dec  9 10:00 .gitattributes\n-rw-r--r--   1 dev  staff   812 Dec  9 10:00 .gitignore\n-rw-r--r--   1 dev  staff     6 Dec  9 10:00 .ruby-version\n-rw-r--r--   1 dev  staff  1420 Dec  9 10:00 Gemfile\n-rw-r--r--   1 dev  staff  4890 Dec  9 10:00 Gemfile.lock\n-rw-r--r--   1 dev  staff   227 Dec  9 10:00 Rakefile\n-rw-r--r--   1 dev  staff   160 Dec  9 10:00 config.ru", "n": "<code>ls -la</code> reveals dotfiles like <code>.ruby-version</code> and <code>.gitignore</code>."},
+ {"c": "cat .ruby-version", "o": "4.0.0", "n": "One line: the Ruby version this project was created with."},
+ {"c": "bundle install", "o": "Using rake 13.2.1\nUsing rails 8.0.1\nUsing pg 1.5.9\nBundle complete! 18 Gemfile dependencies, 96 gems now installed.", "n": "Bundler reads <code>Gemfile</code> and updates <code>Gemfile.lock</code>."}
+]</script></div>
+
+<div class="note">The book created a <code>.ruby-gemset</code> file for RVM (and warned that you had to restart your terminal or run <code>cd .</code> so RVM would reload the gemset). Today, Bundler isolates each project's gems via <code>Gemfile.lock</code> and <code>bin/</code> binstubs, and modern version managers (<code>rbenv</code>, <code>mise</code>, <code>asdf</code>) only need <code>.ruby-version</code>. You do not need <code>.ruby-gemset</code>.</div>
+
+<h2 class="h-ref">What you edit vs. what Rails generates</h2>
+<p>A quick mental model for the root directory: separate the files you write from the files tools maintain for you.</p>
+<div class="tablewrap"><table><thead><tr><th>you edit regularly</th><th>generated / managed by tools</th><th>rarely touched</th></tr></thead><tbody>
+<tr><td><code>app/</code>, <code>config/</code>, <code>db/migrate/</code>, <code>test/</code>, <code>Gemfile</code>, <code>README.md</code></td><td><code>Gemfile.lock</code>, <code>db/schema.rb</code>, <code>log/</code>, <code>tmp/</code>, <code>storage/</code></td><td><code>Rakefile</code>, <code>config.ru</code>, <code>vendor/</code>, <code>public/</code></td></tr>
+</tbody></table></div>
+
+<p>We cover the extra files Rails 8 adds to the root—like <code>Dockerfile</code>, <code>.rubocop.yml</code>, and <code>.github/</code>—in <a href="r010-other-files.html">Other files you will meet</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You want to add a new Ruby gem to your project. Which file do you edit?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>Rakefile</code></button><button type="button"><code>Gemfile</code></button><button type="button"><code>config.ru</code></button></div><p class="explain">Edit <code>Gemfile</code>, then run <code>bundle install</code>. Bundler updates <code>Gemfile.lock</code> for you.</p></div>
+
+<div class="quiz" data-a="0"><p>Why should <code>Gemfile.lock</code> be committed to Git instead of ignored?</p><div class="opts"><button type="button">So every teammate and server installs the exact same gem versions</button><button type="button">Because Ruby cannot boot without a lockfile</button><button type="button">Because it stores your database password</button></div><p class="explain"><code>Gemfile.lock</code> pins exact versions of every gem and sub-dependency, preventing "works on my machine" bugs.</p></div>
+
+<div class="quiz" data-a="1"><p>You ran <code>ls</code> in your project root and cannot see <code>.ruby-version</code>. Why?</p><div class="opts"><button type="button">Rails 8 deleted it after setup</button><button type="button">Files starting with a dot are hidden by default; run <code>ls -la</code></button><button type="button">It lives inside <code>config/</code></button></div><p class="explain">On macOS and Linux, dotfiles are hidden from plain <code>ls</code>. Pass <code>-la</code> to list them.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r007-root-folder"> Mark lesson r007 as read</label><div class="pager"><a href="r006-first-run.html">◀ r006 Run it and see it respond</a><a href="r008-config-folder.html">r008 The config folder ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

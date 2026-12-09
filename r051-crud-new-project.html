@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting the CRUD project · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Time to connect models and controllers into a real API. In this lesson you create a fresh Rails 8 app called project2, generate the User model, and run its…">
+<meta name="keywords" content="new, project, users, model, migration, project2, crud, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r051-crud-new-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r051-crud-new-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r051-crud-new-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Starting the CRUD project · Rails Guide | SaKKo">
+<meta property="og:description" content="Time to connect models and controllers into a real API. In this lesson you create a fresh Rails 8 app called project2, generate the User model, and run its…">
+<meta property="og:url" content="https://www.sakko.dev/r051-crud-new-project.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Starting the CRUD project · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Starting the CRUD project · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Time to connect models and controllers into a real API. In this lesson you create a fresh Rails 8 app called project2, generate the User model, and run its…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Starting the CRUD project","name":"Starting the CRUD project · Rails Guide | SaKKo","description":"Time to connect models and controllers into a real API. In this lesson you create a fresh Rails 8 app called project2, generate the User model, and run its…","url":"https://www.sakko.dev/r051-crud-new-project.html","mainEntityOfPage":"https://www.sakko.dev/r051-crud-new-project.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Starting the CRUD project","item":"https://www.sakko.dev/r051-crud-new-project.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r051-crud-new-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r051-crud-new-project — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r051-crud-new-project.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" aria-current="page" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r051-crud-new-project</b></p>
+<h1>Starting the CRUD project</h1>
+<p class="lede">Time to connect models and controllers into a real API. In this lesson you create a fresh Rails 8 app called <code>project2</code>, generate the <code>User</code> model, and run its migration so the next lessons have a live <code>users</code> table to work against.</p>
+<div class="tldr">Start the CRUD project with <code>rails new project2 --api</code>, generate <code>User</code> with <code>title</code>, <code>first_name</code> and <code>last_name</code>, run <code>bin/rails db:migrate</code>, and boot Puma.</div>
+
+<h2 class="h-how">Create <code>project2</code></h2>
+<p>In <a href="r034-static-endpoint.html">Part 4</a> we used <code>project1</code> for static JSON responses. For a full database-backed CRUD API, start clean with a new app named <code>project2</code> (if you already have a folder with that name, pick another).</p>
+
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+  {"c": "rails new project2 --api", "o": "      create  \n      create  README.md\n      create  Gemfile\n      create  app/controllers/application_controller.rb\n      create  app/models/application_record.rb\n      create  config/routes.rb\n      create  db/seeds.rb\n         run  bundle install\nBundle complete! 14 Gemfile dependencies, 72 gems now installed.", "n": "<code>--api</code> skips HTML views, assets and cookie middleware. Rails 8 defaults to SQLite, which needs zero setup for local practice."},
+  {"c": "cd project2", "o": "", "n": "Move into the new project folder before running any <code>bin/rails</code> commands."}
+]</script></div>
+
+<div class="note">The book passed <code>--database=sqlite3 --skip-bundle</code> and created an rvm <code>.ruby-gemset</code> file so each project kept its own gems. In Rails 8, SQLite is already the default and Bundler isolates gems per project via <code>Gemfile.lock</code>, so a plain <code>rails new project2 --api</code> is all you need.</div>
+
+<h2 class="h-how">Optional: enable CORS for Hoppscotch</h2>
+<p>If you test endpoints with <code>curl</code>, Postman or Bruno, you can skip this step. If you use a browser-based client like Hoppscotch, enable <code>rack-cors</code> so the browser does not block requests to <code>localhost:3000</code> (see <a href="r037-cors.html">CORS and Hoppscotch</a> for why).</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "rack-cors"</pre></div>
+
+<p>Uncomment <code>gem "rack-cors"</code> in <code>Gemfile</code>, run <code>bundle install</code>, then allow your client origin in <code>config/initializers/cors.rb</code>:</p>
+
+<div class="code" data-label="ruby · config/initializers/cors.rb"><pre>Rails.application.config.middleware.insert_before 0, Rack::Cors do
+  allow do
+    origins "https://hoppscotch.io"
+
+    resource "*",
+      headers: :any,
+      methods: [:get, :post, :put, :patch, :delete, :options, :head]
+  end
+end</pre></div>
+
+<div class="note">The book added the <code>Rack::Cors</code> block inside <code>config/environments/development.rb</code>. Rails generates <code>config/initializers/cors.rb</code> specifically for this — keeping CORS config there keeps your environment files tidy.</div>
+
+<h2 class="h-how">Generate the <code>User</code> model and migrate</h2>
+<p>Every endpoint in this part reads or writes rows in a <code>users</code> table. Generate the <code>User</code> model with three text columns, run the migration, and start the server:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "bin/rails g model User title:text first_name:text last_name:text", "o": "      invoke  active_record\n      create    db/migrate/20260401090000_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "Creates the migration, the <code>User</code> model class, and test files."},
+  {"c": "bin/rails db:migrate", "o": "== 20260401090000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0018s\n== 20260401090000 CreateUsers: migrated (0.0019s) =============================", "n": "Applies the migration and updates <code>db/schema.rb</code>."},
+  {"c": "bin/rails s", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Leave Puma running in this terminal tab and open a second tab for generators and <code>curl</code>."}
+]</script></div>
+
+<h2 class="h-ref">The <code>users</code> table</h2>
+<p>Rails automatically added the primary key <code>id</code> and the two timestamp columns alongside the three fields you asked for. Here is the schema the next lessons will use:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>column</th><th>type</th><th>notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>integer (primary key)</td><td>auto-incremented by Rails</td></tr>
+    <tr><td><code>title</code></td><td>text</td><td>e.g. <code>"Mr."</code>, <code>"Ms."</code></td></tr>
+    <tr><td><code>first_name</code></td><td>text</td><td>e.g. <code>"sakko"</code></td></tr>
+    <tr><td><code>last_name</code></td><td>text</td><td>e.g. <code>"sama"</code></td></tr>
+    <tr><td><code>created_at</code></td><td>datetime</td><td>managed automatically by <code>t.timestamps</code></td></tr>
+    <tr><td><code>updated_at</code></td><td>datetime</td><td>updated automatically on every save</td></tr>
+  </tbody>
+</table></div>
+
+<p>Your database is ready. Before writing any endpoints, let's spend one page on the <a href="r052-rest-principles.html">REST rules</a> that decide our URLs and HTTP verbs.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>After running <code>bin/rails g model User title:text first_name:text last_name:text</code>, what must you run before the <code>users</code> table exists in the database?</p>
+  <div class="opts">
+    <button type="button"><code>bundle install</code></button>
+    <button type="button"><code>bin/rails s</code></button>
+    <button type="button"><code>bin/rails db:migrate</code></button>
+    <button type="button"><code>bin/rails routes</code></button>
+  </div>
+  <p class="explain">The generator only writes the migration file; <code>bin/rails db:migrate</code> executes it and creates the table.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Why do we pass <code>--api</code> to <code>rails new project2 --api</code>?</p>
+  <div class="opts">
+    <button type="button">It skips HTML views, asset pipelines and browser middleware we don't need for a JSON API</button>
+    <button type="button">It installs PostgreSQL automatically</button>
+    <button type="button">It generates a <code>UsersController</code> for us</button>
+    <button type="button">It enables CORS for all origins</button>
+  </div>
+  <p class="explain">API-only mode trims Rails down to a lean JSON server built on <code>ActionController::API</code> (see <a href="r011-api-only-mode.html">API-only mode</a>).</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r051-crud-new-project"> Mark lesson r051 as read</label><div class="pager"><a href="r050-console-data.html">◀ r050 Writing data in the Rails console</a><a href="r052-rest-principles.html">r052 REST in one page ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

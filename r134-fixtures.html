@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixtures · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Building a valid record from scratch in every test gets repetitive fast — and breaks whenever you add a new required column. Fixtures load a small set of…">
+<meta name="keywords" content="fixtures, yml, labels, association, erb, uuid, test, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r134-fixtures.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r134-fixtures.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r134-fixtures.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Fixtures · Rails Guide | SaKKo">
+<meta property="og:description" content="Building a valid record from scratch in every test gets repetitive fast — and breaks whenever you add a new required column. Fixtures load a small set of…">
+<meta property="og:url" content="https://www.sakko.dev/r134-fixtures.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fixtures · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fixtures · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Building a valid record from scratch in every test gets repetitive fast — and breaks whenever you add a new required column. Fixtures load a small set of…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Fixtures","name":"Fixtures · Rails Guide | SaKKo","description":"Building a valid record from scratch in every test gets repetitive fast — and breaks whenever you add a new required column. Fixtures load a small set of…","url":"https://www.sakko.dev/r134-fixtures.html","mainEntityOfPage":"https://www.sakko.dev/r134-fixtures.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Fixtures","item":"https://www.sakko.dev/r134-fixtures.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r134-fixtures">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r134-fixtures — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r134-fixtures.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" aria-current="page" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r134-fixtures</b></p>
+<h1>Fixtures</h1>
+<p class="lede">Building a valid record from scratch in every test gets repetitive fast — and breaks whenever you add a new required column. Fixtures load a small set of YAML rows into the test database once, then roll back each test in a transaction.</p>
+<div class="tldr">Define sample rows in <code>test/fixtures/*.yml</code>, reference them by label with <code>users(:one)</code>, and link associations by label name instead of hard-coded IDs.</div>
+
+<h2 class="h-how">Why fixtures exist</h2>
+<p>In <a href="r133-tdd.html">Test-driven development</a>, our email tests created records with <code>User.new(email: "...")</code> and never set <code>first_name</code>. The moment you add <code>validates :first_name, presence: true</code> to <code>User</code>, all of those email tests fail — not because email broke, but because <code>first_name</code> is blank.</p>
+<p>Fixtures solve this by giving you ready-made, valid records in YAML files under <code>test/fixtures/</code> (one file per table). Rails loads them into the test database and wraps every test in a database transaction that rolls back when the test finishes, so tests stay fast and isolated.</p>
+
+<h2 class="h-how">YAML fixtures and labels</h2>
+<p>Each top-level key in a fixture file is a <b>label</b> (like <code>one</code> or <code>two</code>). You do not need to set <code>id</code> — Rails generates a deterministic ID from the label and exposes a helper method named after the table.</p>
+
+<div class="code" data-label="yaml · test/fixtures/users.yml"><pre>one:
+  first_name: SaKKo
+  last_name: sama
+  email: saklism@gmail.com
+
+two:
+  first_name: Jibby
+  last_name: sama
+  email: jibby@gmail.com</pre></div>
+
+<p>Inside any test (and only inside tests), call <code>users(:one)</code> or <code>users(:two)</code> to fetch that row. If several tests start from the same record, load it once in a <code>setup</code> block:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  setup do
+    @user = users(:one)
+  end
+
+  test "first_name must not be blank" do
+    @user.first_name = ""
+    assert_not @user.save, "first_name must not be blank"
+  end
+end</pre></div>
+
+<p>Because <code>@user</code> starts as a complete, valid user, changing only <code>first_name</code> tests that one rule in isolation. Adding another required column later only requires updating <code>users.yml</code> once.</p>
+
+<h2 class="h-how">Associations and ERB in fixtures</h2>
+<p>When one table belongs to another, reference the parent fixture by its <b>label</b> — Rails fills in the foreign key (integer or UUID) automatically:</p>
+
+<div class="code" data-label="yaml · test/fixtures/client_applications.yml &amp; roles.yml"><pre><span class="c"># test/fixtures/client_applications.yml</span>
+one:
+  name: HR Portal
+  app_key: key_one
+  api_secret: secret_one
+
+<span class="c"># test/fixtures/roles.yml</span>
+one:
+  client_application: one          <span class="c"># refer to another fixture by label; Rails fills the uuid</span>
+  name: MyString1
+  status: active</pre></div>
+
+<p>Every test starts with these rows loaded, inside a transaction that is rolled back afterwards. Read them with <code>roles(:one)</code> and <code>client_applications(:one)</code>.</p>
+
+<p>Fixtures also support <b>ERB</b> (<code>&lt;%= ... %&gt;</code>) for computed values like password digests or timestamps:</p>
+<div class="code" data-label="yaml · test/fixtures/users.yml"><pre>admin:
+  first_name: Admin
+  last_name: User
+  email: admin@example.com
+  password_digest: &lt;%= BCrypt::Password.create("secret123") %&gt;
+  created_at: &lt;%= 2.days.ago %&gt;</pre></div>
+
+<div class="warn"><b>Fixtures bypass validations and callbacks.</b> Rails inserts fixture rows directly with SQL for speed. That means a typo in a fixture can slip past model validations — keep fixture data valid and small.</div>
+
+<h2 class="h-ref">Fixtures vs factory_bot</h2>
+<p>Many Rails teams use the <code>factory_bot_rails</code> gem instead of (or alongside) fixtures. Both work well; here is the trade-off:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>dimension</th><th>Fixtures (Rails default)</th><th>factory_bot</th></tr></thead>
+  <tbody>
+    <tr><td><b>Speed</b></td><td>Very fast — loaded once per test run via bulk SQL, rolled back per test</td><td>Slower — runs Ruby + validations + SQL <code>INSERT</code> on every <code>create(:user)</code></td></tr>
+    <tr><td><b>Setup</b></td><td>Built into Rails, zero extra gems</td><td>Requires gem + factory definitions</td></tr>
+    <tr><td><b>Flexibility</b></td><td>Static set of named scenarios; can get messy if you need 20 slight variations</td><td>Easy to build one-off variations with traits: <code>create(:user, :suspended)</code></td></tr>
+    <tr><td><b>Validations</b></td><td>Bypassed on load (fast, but stale fixtures can drift)</td><td>Runs model validations and callbacks on every build</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs"><b>Our rule:</b> Start with fixtures. They are built in, blazing fast, and keep <code>test_helper.rb</code> simple. Reach for <code>factory_bot</code> only when your domain has complex object graphs with many per-test variations.</div>
+
+<p>Now that you have fixture data ready, put it to work in <a href="r135-model-tests.html">Testing models</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>In <code>test/fixtures/roles.yml</code>, what does <code>client_application: one</code> do?</p>
+  <div class="opts">
+    <button type="button">Sets <code>client_application_id</code> to the integer <code>1</code></button>
+    <button type="button">Links the role to the <code>one:</code> fixture in <code>client_applications.yml</code> and fills the foreign key automatically</button>
+    <button type="button">Creates a new <code>ClientApplication</code> named <code>"one"</code></button>
+  </div>
+  <p class="explain">Rails resolves the association label against <code>client_applications.yml</code> and fills in the matching primary key (whether integer or UUID).</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why don't changes made to <code>users(:one)</code> in one test leak into the next test?</p>
+  <div class="opts">
+    <button type="button">Fixtures are read-only in Ruby</button>
+    <button type="button">Rails drops and recreates the database between tests</button>
+    <button type="button">Each test runs inside a database transaction that is rolled back when the test finishes</button>
+  </div>
+  <p class="explain">Transactional tests roll back all SQL writes after each test, keeping the fixture rows clean without reloading them.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>What is one important gotcha when writing YAML fixtures?</p>
+  <div class="opts">
+    <button type="button">Fixtures are inserted directly into the database and bypass model validations and callbacks</button>
+    <button type="button">Fixtures cannot contain ERB expressions</button>
+    <button type="button">Fixtures only work with SQLite, not PostgreSQL</button>
+  </div>
+  <p class="explain">Because Rails inserts fixtures with raw SQL for speed, invalid rows will not raise a validation error at load time.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r134-fixtures"> Mark lesson r134 as read</label><div class="pager"><a href="r133-tdd.html">◀ r133 Test-driven development</a><a href="r135-model-tests.html">r135 Testing models ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

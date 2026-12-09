@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploying the code · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="With Ruby, PostgreSQL, and Nginx installed, it is time to put your Rails code on the server, install production gems, supply the master key, and migrate the…">
+<meta name="keywords" content="deploy, git, clone, bundle, install, db:migrate, credentials, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r150-deploying-code.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r150-deploying-code.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r150-deploying-code.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Deploying the code · Rails Guide | SaKKo">
+<meta property="og:description" content="With Ruby, PostgreSQL, and Nginx installed, it is time to put your Rails code on the server, install production gems, supply the master key, and migrate the…">
+<meta property="og:url" content="https://www.sakko.dev/r150-deploying-code.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploying the code · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploying the code · Rails Guide | SaKKo">
+<meta name="twitter:description" content="With Ruby, PostgreSQL, and Nginx installed, it is time to put your Rails code on the server, install production gems, supply the master key, and migrate the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Deploying the code","name":"Deploying the code · Rails Guide | SaKKo","description":"With Ruby, PostgreSQL, and Nginx installed, it is time to put your Rails code on the server, install production gems, supply the master key, and migrate the…","url":"https://www.sakko.dev/r150-deploying-code.html","mainEntityOfPage":"https://www.sakko.dev/r150-deploying-code.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Deploying the code","item":"https://www.sakko.dev/r150-deploying-code.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r150-deploying-code">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r150-deploying-code — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r150-deploying-code.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" aria-current="page" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r150-deploying-code</b></p>
+<h1>Deploying the code</h1>
+<p class="lede">With Ruby, PostgreSQL, and Nginx installed, it is time to put your Rails code on the server, install production gems, supply the master key, and migrate the database.</p>
+<div class="tldr">Clone your repo as <code>deploy</code>, configure Bundler for deployment mode, provide <code>config/master.key</code> (or <code>RAILS_MASTER_KEY</code>), and run <code>RAILS_ENV=production bin/rails db:prepare</code>. Wrap those steps in a small deploy script — or graduate to Capistrano or Kamal when you want automated releases.</div>
+
+<h2 class="h-how">Manual deploy: step by step</h2>
+<p>Doing your first deploy by hand teaches you every moving part. Once you understand these five steps, any automated deploy tool will make complete sense.</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "mkdir -p ~/apps && cd ~/apps && git clone https://github.com/your-org/my-api.git", "o": "Cloning into 'my-api'...\nResolving deltas: 100% (42/42), done.", "n": "1. Pull the application code onto the server (use SSH deploy keys for private repos)."},
+  {"c": "cd my-api && bundle config set --local deployment 'true' && bundle config set --local without 'development test' && bundle install", "o": "Fetching gem metadata from https://rubygems.org/...\nBundle complete! 18 Gemfile dependencies, 64 gems now installed.\nBundled gems are installed into `./vendor/bundle`", "n": "2. Install exact gem versions from <code>Gemfile.lock</code> into <code>vendor/bundle</code>, skipping dev/test gems."},
+  {"c": "install -m 600 /dev/null config/master.key && printf '%s' 'YOUR_32_HEX_KEY' > config/master.key", "o": "", "n": "3. Provide the master key so Rails can decrypt <code>config/credentials.yml.enc</code> (see <a href=\"r144-credentials.html\">r144</a>). <code>chmod 600</code> keeps it readable only by <code>deploy</code>."},
+  {"c": "RAILS_ENV=production bin/rails db:prepare", "o": "Created database 'my_api_production'\n== 20260110090000 CreateUsers: migrating ======================================\n== 20260110090000 CreateUsers: migrated (0.0142s) =============================", "n": "4. Create the production database (if missing) and run all pending migrations."}
+]</script></div>
+
+<div class="note">Older guides (and the book) run <code>bundle install --deployment</code> directly. Modern Bundler deprecated the CLI flag in favour of <code>bundle config set --local deployment 'true'</code>, which writes the setting into <code>.bundle/config</code> so every future <code>bundle install</code> remembers it.</div>
+
+<p>Setting <code>RAILS_ENV=production</code> tells Rails two critical things: load <code>config/environments/production.rb</code> (eager loading, caching, production logging) and use the <code>production:</code> block in <code>config/database.yml</code>.</p>
+<div class="warn">Never commit <code>config/master.key</code> to Git. Either write it directly on the server with <code>chmod 600</code> or pass it via the <code>RAILS_MASTER_KEY</code> environment variable (see <a href="r146-env-vars.html">r146</a>).</div>
+
+<h2 class="h-style">A minimal deploy script</h2>
+<p>Re-typing those commands on every release is error-prone. A 15-line shell script turns a redeploy into a single command:</p>
+<div class="code" data-label="bash · ~/apps/my-api/bin/deploy.sh"><pre>#!/usr/bin/env bash
+set -euo pipefail
+
+cd /home/deploy/apps/my-api
+
+git fetch origin main
+git reset --hard origin/main
+
+bundle install
+RAILS_ENV=production bin/rails db:migrate
+
+<span class="c"># Tell Passenger to gracefully restart workers (covered in r151)</span>
+mkdir -p tmp
+touch tmp/restart.txt
+echo "Deployed $(git rev-parse --short HEAD)"</pre></div>
+<p>The <code>set -euo pipefail</code> header makes the script abort immediately if any command fails — so a broken migration never silently restarts the server.</p>
+
+<h2 class="h-ref">When to automate: Capistrano vs. Kamal</h2>
+<p>A shell script is great for one VM and one developer. As soon as you want atomic releases, instant rollbacks, or multi-server deploys, pick a real tool:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>tool</th><th>how it works</th><th>best for</th></tr></thead>
+  <tbody>
+    <tr><td><b>Capistrano</b></td><td>SSHes into your VM, clones into timestamped <code>releases/</code> folders, runs migrations, and flips a <code>current</code> symlink.</td><td>Classic VM setups with Nginx + Passenger or systemd Puma.</td></tr>
+    <tr><td><b>Kamal</b></td><td>Builds a Docker image of your Rails 8 app and deploys zero-downtime containers to any Linux VM.</td><td>Rails 8's default modern path — see <a href="r153-docker.html">r153</a> and <a href="r154-kamal.html">r154</a>.</td></tr>
+  </tbody>
+</table></div>
+<div class="rs">Even if you plan to use Kamal later, doing one manual VM deploy first pays off forever: you will know what is actually happening inside the container.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What does <code>RAILS_ENV=production</code> change when you run <code>bin/rails db:migrate</code>?</p>
+  <div class="opts">
+    <button type="button">It skips validations in your models so migrations run faster</button>
+    <button type="button">It loads <code>config/environments/production.rb</code> and connects to the <code>production</code> database in <code>config/database.yml</code></button>
+    <button type="button">It automatically starts Nginx and Passenger after migrating</button>
+  </div>
+  <p class="explain">Without <code>RAILS_ENV=production</code>, Rails defaults to <code>development</code> and migrates the wrong database.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Why do we configure Bundler with <code>deployment 'true'</code> on a production server?</p>
+  <div class="opts">
+    <button type="button">It compiles Ruby from source automatically</button>
+    <button type="button">It allows Bundler to upgrade gems to newer versions than <code>Gemfile.lock</code></button>
+    <button type="button">It installs gems strictly from <code>Gemfile.lock</code> into <code>vendor/bundle</code> and fails if the lockfile is out of date</button>
+  </div>
+  <p class="explain">Deployment mode guarantees production runs the exact gem versions you tested locally, without modifying <code>Gemfile.lock</code> on the server.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Why should <code>config/master.key</code> have permissions <code>600</code> and never be committed to Git?</p>
+  <div class="opts">
+    <button type="button">Anyone with the master key can decrypt all production secrets in <code>config/credentials.yml.enc</code></button>
+    <button type="button">Git refuses to push files named <code>master.key</code></button>
+    <button type="button">Passenger deletes the file if it is world-readable</button>
+  </div>
+  <p class="explain"><code>credentials.yml.enc</code> is safe in Git only because the key that decrypts it stays out of the repo and readable only by the <code>deploy</code> user.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r150-deploying-code"> Mark lesson r150 as read</label><div class="pager"><a href="r149-install-rails-nginx.html">◀ r149 Installing Ruby, Rails and Nginx on the server</a><a href="r151-nginx-passenger.html">r151 Nginx and Passenger config ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

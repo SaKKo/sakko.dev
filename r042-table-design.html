@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing tables and models · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Before you generate a model or write a migration, you need to name the model and table correctly and pick the right column types. Follow Rails naming…">
+<meta name="keywords" content="table, design, column, types, string, text, integer, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r042-table-design.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r042-table-design.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r042-table-design.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Designing tables and models · Rails Guide | SaKKo">
+<meta property="og:description" content="Before you generate a model or write a migration, you need to name the model and table correctly and pick the right column types. Follow Rails naming…">
+<meta property="og:url" content="https://www.sakko.dev/r042-table-design.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Designing tables and models · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Designing tables and models · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Before you generate a model or write a migration, you need to name the model and table correctly and pick the right column types. Follow Rails naming…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Designing tables and models","name":"Designing tables and models · Rails Guide | SaKKo","description":"Before you generate a model or write a migration, you need to name the model and table correctly and pick the right column types. Follow Rails naming…","url":"https://www.sakko.dev/r042-table-design.html","mainEntityOfPage":"https://www.sakko.dev/r042-table-design.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Designing tables and models","item":"https://www.sakko.dev/r042-table-design.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r042-table-design">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r042-table-design — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r042-table-design.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" aria-current="page" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r042-table-design</b></p>
+<h1>Designing tables and models</h1>
+<p class="lede">Before you generate a model or write a migration, you need to name the model and table correctly and pick the right column types. Follow Rails naming conventions and ActiveRecord wires everything together for free.</p>
+<div class="tldr">Models are singular (<code>Book</code> in <code>app/models/book.rb</code>), tables are plural <code>snake_case</code> (<code>books</code>), and every table gets <code>id</code>, <code>created_at</code>, and <code>updated_at</code> by default.</div>
+
+<h2 class="h-style">Naming rules: class, file, and table</h2>
+<p>Rails relies on strict naming conventions to connect your model file, Ruby class, and database table without extra configuration:</p>
+<ul>
+<li><b>Class name</b>: singular <code>PascalCase</code> (TitleCase) — e.g. <code>Book</code>, <code>UserRole</code>.</li>
+<li><b>File name</b>: singular <code>snake_case.rb</code> inside <code>app/models/</code> — e.g. <code>book.rb</code>, <code>user_role.rb</code>.</li>
+<li><b>Table name</b>: plural <code>snake_case</code> — e.g. <code>books</code>, <code>user_roles</code>.</li>
+</ul>
+<p>Rails even knows irregular English plurals:</p>
+<div class="tablewrap"><table><thead><tr><th>file (<code>app/models/</code>)</th><th>class</th><th>database table</th></tr></thead><tbody>
+<tr><td><code>book.rb</code></td><td><code>Book</code></td><td><code>books</code></td></tr>
+<tr><td><code>user.rb</code></td><td><code>User</code></td><td><code>users</code></td></tr>
+<tr><td><code>user_role.rb</code></td><td><code>UserRole</code></td><td><code>user_roles</code></td></tr>
+<tr><td><code>mouse.rb</code></td><td><code>Mouse</code></td><td><code>mice</code></td></tr>
+<tr><td><code>person.rb</code></td><td><code>Person</code></td><td><code>people</code></td></tr>
+</tbody></table></div>
+
+<div class="warn">Never let the file name and class name drift apart — if <code>app/models/user_role.rb</code> defines <code>class UserRoles</code>, Rails' autoloader raises a <code>NameError</code>. Table names can be overridden with <code>self.table_name = ...</code> if you inherit a legacy database, but stick to the convention on new projects. Using <code>bin/rails generate model</code> gets all three right automatically.</div>
+
+<h2 class="h-how">Columns every Rails table gets</h2>
+<p>When you create a table with a Rails migration, three columns are added for you automatically:</p>
+<div class="tablewrap"><table><thead><tr><th>column</th><th>type</th><th>what it does</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>bigint</code> (or <code>uuid</code>)</td><td>Primary key — uniquely identifies every row.</td></tr>
+<tr><td><code>created_at</code></td><td><code>datetime</code></td><td>Automatically set by ActiveRecord when a row is inserted.</td></tr>
+<tr><td><code>updated_at</code></td><td><code>datetime</code></td><td>Automatically updated by ActiveRecord whenever a row changes.</td></tr>
+</tbody></table></div>
+<p>All other columns should also use <code>snake_case</code> (<code>first_name</code>, <code>published_on</code>, <code>price_cents</code>). Avoid fighting these defaults — Rails tools, associations, and timestamps all expect them.</p>
+
+<h2 class="h-how">Designing an example: users and books</h2>
+<p>Suppose we are designing two tables for a small library API: <code>users</code> and <code>books</code>. For each entity, list the facts you need to store, pick the most accurate type, and decide two constraints up front:</p>
+<ul>
+<li><b><code>null: false</code></b> — can this column ever be empty? If a book must have a title, forbid <code>NULL</code> in the database.</li>
+<li><b><code>default:</code></b> — should new rows start with a sensible value? Booleans (<code>available: true</code>) and counters (<code>pages: 0</code>) should almost always have a default and <code>null: false</code> so you never deal with three-state booleans (<code>true</code> / <code>false</code> / <code>nil</code>).</li>
+</ul>
+
+<div class="code" data-label="text · table design sketch"><pre>users
+  id            bigint (or uuid)   PK
+  email         string             null: false, unique
+  first_name    string             null: false
+  last_name     string             null: false
+  admin         boolean            null: false, default: false
+  created_at    datetime           null: false
+  updated_at    datetime           null: false
+
+books
+  id            bigint (or uuid)   PK
+  title         string             null: false
+  summary       text
+  price         decimal(10, 2)     null: false, default: 0.0
+  published_on  date
+  available     boolean            null: false, default: true
+  created_at    datetime           null: false
+  updated_at    datetime           null: false</pre></div>
+
+<div class="rs">Use <code>null: false</code> on every required column and always give booleans a <code>default</code>. Model validations can be bypassed; database constraints cannot.</div>
+
+<h2 class="h-ref">Rails column types cheat sheet</h2>
+<p>Rails translates these abstract types into the right native column type for SQLite or PostgreSQL:</p>
+<div class="tablewrap"><table><thead><tr><th>Rails type</th><th>use for</th><th>notes</th></tr></thead><tbody>
+<tr><td><code>string</code></td><td>Short text (names, emails, titles)</td><td><code>VARCHAR(255)</code> on most DBs; in Postgres, <code>text</code> has the same performance with no arbitrary length cap.</td></tr>
+<tr><td><code>text</code></td><td>Longer text (bios, descriptions, URLs)</td><td>Unlimited length. Many Postgres teams use <code>text</code> for all text columns.</td></tr>
+<tr><td><code>integer</code></td><td>Whole numbers (counts, ages)</td><td>32-bit signed (up to ~2.1 billion).</td></tr>
+<tr><td><code>bigint</code></td><td>Very large whole numbers, default IDs</td><td>64-bit signed. Default primary key type in Rails.</td></tr>
+<tr><td><code>decimal</code></td><td>Exact numbers — especially <b>money</b></td><td>Always pass <code>precision:</code> and <code>scale:</code> (e.g. <code>precision: 10, scale: 2</code>). Never use <code>float</code> for money.</td></tr>
+<tr><td><code>boolean</code></td><td>True / false flags</td><td>Pair with <code>default: false, null: false</code>.</td></tr>
+<tr><td><code>date</code></td><td>Calendar dates without time (birthdays, publish dates)</td><td><code>YYYY-MM-DD</code>.</td></tr>
+<tr><td><code>datetime</code></td><td>Timestamps with date and time</td><td>Stored in UTC by Rails (<code>created_at</code>, <code>updated_at</code>, <code>deleted_at</code>).</td></tr>
+<tr><td><code>json</code> / <code>jsonb</code></td><td>Flexible structured data (settings, metadata)</td><td>Prefer <code>jsonb</code> on PostgreSQL — it is binary, indexable, and faster to query.</td></tr>
+<tr><td><code>uuid</code></td><td>Universally unique IDs</td><td>Native on PostgreSQL; ideal for public API IDs so clients cannot guess sequential numbers (see <a href="r014-boot-conventions.html">Boot-time conventions</a>).</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try">Practice: pick the right column type</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+ {"id":"str","label":"string / text"},
+ {"id":"dec","label":"decimal"},
+ {"id":"bool","label":"boolean"},
+ {"id":"dt","label":"date / datetime"}
+],
+"items":[
+ {"t":"Book price ($19.99)","a":"dec","why":"Money needs exact base-10 math — decimal(10, 2), never float."},
+ {"t":"User's email address","a":"str","why":"Short text: string (or text in Postgres)."},
+ {"t":"Whether an account is active","a":"bool","why":"A true/false flag: boolean with default and null: false."},
+ {"t":"User's date of birth","a":"dt","why":"A calendar date without a time of day: date."},
+ {"t":"When a record was soft-deleted","a":"dt","why":"A point in time stored in UTC: datetime."}
+]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You want a model for a <code>ShoppingCart</code>. What should the file name and database table name be?</p><div class="opts"><button type="button"><code>shopping_carts.rb</code> and <code>shopping_cart</code></button><button type="button"><code>ShoppingCart.rb</code> and <code>ShoppingCarts</code></button><button type="button"><code>shopping_cart.rb</code> and <code>shopping_carts</code></button><button type="button"><code>shoppingcart.rb</code> and <code>shoppingcarts</code></button></div><p class="explain">Model files are singular <code>snake_case</code> (<code>shopping_cart.rb</code>) and tables are plural <code>snake_case</code> (<code>shopping_carts</code>).</p></div>
+<div class="quiz" data-a="0"><p>Why should you store prices as <code>decimal</code> instead of <code>float</code>?</p><div class="opts"><button type="button">Floats have binary rounding errors (e.g. <code>0.1 + 0.2 != 0.3</code>)</button><button type="button">Rails does not support <code>float</code> columns</button><button type="button"><code>decimal</code> uses less disk space than <code>float</code></button><button type="button">PostgreSQL rejects <code>float</code> in API-only apps</button></div><p class="explain"><code>decimal</code> stores exact base-10 digits (with <code>precision</code> and <code>scale</code>), avoiding penny rounding bugs.</p></div>
+<div class="quiz" data-a="1"><p>Which two columns does <code>t.timestamps</code> add to a table?</p><div class="opts"><button type="button"><code>id</code> and <code>created_at</code></button><button type="button"><code>created_at</code> and <code>updated_at</code></button><button type="button"><code>inserted_at</code> and <code>deleted_at</code></button><button type="button"><code>created_on</code> and <code>updated_on</code></button></div><p class="explain"><code>t.timestamps</code> creates <code>created_at</code> and <code>updated_at</code> as non-null <code>datetime</code> columns managed automatically by ActiveRecord.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r042-table-design"> Mark lesson r042 as read</label><div class="pager"><a href="r041-activerecord.html">◀ r041 What ActiveRecord is</a><a href="r043-code-first-migration.html">r043 Code-first migration ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

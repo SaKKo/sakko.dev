@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other errors worth rescuing · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Your own AppError classes cover business rules, but Rails, Active Record, and gems like JWT or AASM raise their own exceptions. Map each one to its natural…">
+<meta name="keywords" content="recordnotfound, recordinvalid, parametermissing, routing, error, 404, 400, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r101-rails-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r101-rails-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r101-rails-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Other errors worth rescuing · Rails Guide | SaKKo">
+<meta property="og:description" content="Your own AppError classes cover business rules, but Rails, Active Record, and gems like JWT or AASM raise their own exceptions. Map each one to its natural…">
+<meta property="og:url" content="https://www.sakko.dev/r101-rails-errors.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Other errors worth rescuing · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Other errors worth rescuing · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Your own AppError classes cover business rules, but Rails, Active Record, and gems like JWT or AASM raise their own exceptions. Map each one to its natural…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Other errors worth rescuing","name":"Other errors worth rescuing · Rails Guide | SaKKo","description":"Your own AppError classes cover business rules, but Rails, Active Record, and gems like JWT or AASM raise their own exceptions. Map each one to its natural…","url":"https://www.sakko.dev/r101-rails-errors.html","mainEntityOfPage":"https://www.sakko.dev/r101-rails-errors.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Other errors worth rescuing","item":"https://www.sakko.dev/r101-rails-errors.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r101-rails-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r101-rails-errors — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r101-rails-errors.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 12 · error handling:</span>
+<a href="r097-rescue.html" title="rescue: handling an error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="Raising errors">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="Custom error classes">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="Catching errors in the controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" aria-current="page" title="Other errors worth rescuing">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r101-rails-errors</b></p>
+<h1>Other errors worth rescuing</h1>
+<p class="lede">Your own <code>AppError</code> classes cover business rules, but Rails, Active Record, and gems like JWT or AASM raise their own exceptions. Map each one to its natural HTTP status — and never leak internal details in production.</p>
+<div class="tldr">Rescue the specific exceptions Rails raises (<code>RecordNotFound</code> → 404, <code>RecordInvalid</code> → 422, <code>ParameterMissing</code> → 400, <code>RecordNotUnique</code> → 409) and keep unexpected 500s generic so stack traces and SQL never reach the client.</div>
+
+<h2 class="h-ref">Rails and gem exceptions to rescue</h2>
+<p>Here are the exceptions you will meet in almost every Rails API, grouped by the HTTP status code that fits them best:</p>
+
+<div class="tablewrap"><table><thead><tr><th>status</th><th>symbol</th><th>exception class</th><th>when it happens</th></tr></thead><tbody>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>AppError</code></td><td>Your own bad-request / business-rule error</td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>ActionController::ParameterMissing</code></td><td><code>params.require(:user)</code> or <code>params.expect(user: …)</code> missing</td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>ActionController::UnpermittedParameters</code></td><td>Extra keys sent when <code>action_on_unpermitted_parameters = :raise</code></td></tr>
+<tr><td><code>400</code></td><td><code>:bad_request</code></td><td><code>AASM::InvalidTransition</code></td><td>Invalid state-machine event (see <a href="r088-aasm-states-events.html">AASM</a>)</td></tr>
+<tr><td><code>401</code></td><td><code>:unauthorized</code></td><td><code>AppAuthenticationError</code>, <code>JWT::DecodeError</code>, <code>JWT::ExpiredSignature</code></td><td>Missing, expired, or tampered auth token (see <a href="r102-auth-options.html">Auth options</a>)</td></tr>
+<tr><td><code>403</code></td><td><code>:forbidden</code></td><td><code>AppPermissionDenied</code></td><td>Logged in, but not allowed to perform this action</td></tr>
+<tr><td><code>404</code></td><td><code>:not_found</code></td><td><code>ActiveRecord::RecordNotFound</code></td><td><code>Model.find(id)</code> found no matching row</td></tr>
+<tr><td><code>409</code></td><td><code>:conflict</code></td><td><code>ActiveRecord::RecordNotUnique</code></td><td>Database unique index rejected a duplicate insert</td></tr>
+<tr><td><code>422</code></td><td><code>:unprocessable_content</code></td><td><code>ActiveRecord::RecordInvalid</code></td><td><code>save!</code> / <code>update!</code> / <code>create!</code> failed model validations</td></tr>
+</tbody></table></div>
+
+<div class="note">Two small notes on status codes:
+<ul>
+  <li><strong>422 vs 400 for <code>RecordInvalid</code>:</strong> Rails 8 and REST conventions prefer <code>422 :unprocessable_content</code> (formerly <code>:unprocessable_entity</code>) for validation errors; some teams (and the book) return <code>400 :bad_request</code>. Pick one and stay consistent across your API.</li>
+  <li><strong>403 vs 405:</strong> <code>403 Forbidden</code> means "you do not have permission". <code>405 Method Not Allowed</code> is only for using the wrong HTTP verb (e.g. <code>DELETE</code> on a read-only URL).</li>
+</ul></div>
+
+<h2 class="h-how">Putting it together in ApplicationController</h2>
+<p>Because <code>JWT::ExpiredSignature</code>, <code>JWT::ImmatureSignature</code>, <code>JWT::InvalidIssuerError</code>, <code>JWT::InvalidIatError</code>, and <code>JWT::VerificationError</code> all inherit from <code>JWT::DecodeError</code>, one <code>rescue_from JWT::DecodeError</code> catches all of them:</p>
+
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from StandardError, with: :handle_internal_error              <span class="c"># fallback (top = lowest priority)</span>
+  rescue_from AppError, with: :handle_bad_request
+  rescue_from ActionController::ParameterMissing, with: :handle_bad_request
+  rescue_from ActionController::UnpermittedParameters, with: :handle_bad_request
+  rescue_from AppAuthenticationError, with: :handle_unauthorized
+  rescue_from JWT::DecodeError, with: :handle_unauthorized
+  rescue_from AppPermissionDenied, with: :handle_forbidden
+  rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
+  rescue_from ActiveRecord::RecordNotUnique, with: :handle_conflict
+  rescue_from ActiveRecord::RecordInvalid, with: :handle_record_invalid
+
+  private
+
+  def handle_internal_error(error)
+    Rails.logger.error("#{error.class}: #{error.message}\n#{error.backtrace&amp;.first(10)&amp;.join("\n")}")
+    render json: { success: false, error: "Internal server error" }, status: :internal_server_error
+  end
+
+  def handle_bad_request(error)    = render json: { success: false, error: error.message }, status: :bad_request
+  def handle_unauthorized(_error)  = render json: { success: false, error: "Unauthorized" }, status: :unauthorized
+  def handle_forbidden(_error)     = render json: { success: false, error: "Forbidden" }, status: :forbidden
+  def handle_not_found(_error)     = render json: { success: false, error: "Record not found" }, status: :not_found
+  def handle_conflict(_error)      = render json: { success: false, error: "Record already exists" }, status: :conflict
+
+  def handle_record_invalid(error)
+    render json: {
+      success: false,
+      error: "Validation failed",
+      details: error.record.errors.messages
+    }, status: :unprocessable_content
+  end
+end</pre></div>
+
+<h2 class="h-danger">Don't leak internals</h2>
+<p>Notice what <code>handle_internal_error</code>, <code>handle_not_found</code>, and <code>handle_conflict</code> above do <em>not</em> return: they do not echo <code>error.message</code> straight to the client.</p>
+
+<div class="warn">Raw exception messages can expose table names, SQL queries, column names, file paths, or secret tokens. Log the full error and backtrace on the server (<code>Rails.logger.error</code> or your error tracker), and send a short, generic message to the caller. See <a href="19-misconfiguration-and-errors.html">Misconfiguration and error leaks</a> for why attackers love verbose 500s.</div>
+
+<h2 class="h-try">Practice: match the exception to its status</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+  {"id":"400","label":"400 Bad Request"},
+  {"id":"401","label":"401 Unauthorized"},
+  {"id":"404","label":"404 Not Found"},
+  {"id":"409","label":"409 Conflict"},
+  {"id":"422","label":"422 Unprocessable"}
+],"items":[
+  {"t":"ActiveRecord::RecordNotFound","a":"404","why":"The requested ID does not exist (or is not visible to this caller)."},
+  {"t":"ActiveRecord::RecordInvalid","a":"422","why":"The JSON was valid, but model validations failed."},
+  {"t":"ActionController::ParameterMissing","a":"400","why":"A required top-level key was missing from the request."},
+  {"t":"ActiveRecord::RecordNotUnique","a":"409","why":"A unique database constraint rejected a duplicate record."},
+  {"t":"JWT::ExpiredSignature","a":"401","why":"The authentication token has expired; the client must re-authenticate."}
+]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Which HTTP status best matches <code>ActiveRecord::RecordNotUnique</code>?</p><div class="opts"><button type="button"><code>401 Unauthorized</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>409 Conflict</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain"><code>409 Conflict</code> signals that the request conflicts with existing state — such as inserting a duplicate email into a unique index.</p></div>
+
+<div class="quiz" data-a="0"><p>Why should <code>handle_internal_error</code> return <code>"Internal server error"</code> instead of <code>error.message</code>?</p><div class="opts"><button type="button">Raw messages can leak SQL, schema names, or internal file paths to attackers</button><button type="button">JSON cannot encode <code>error.message</code></button><button type="button"><code>StandardError</code> has no <code>message</code> method</button></div><p class="explain">Log the real message and backtrace internally for debugging, and keep the external response generic.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r101-rails-errors"> Mark lesson r101 as read</label><div class="pager"><a href="r100-rescue-from.html">◀ r100 Catching errors in the controller</a><a href="r102-auth-options.html">r102 Choosing an authentication approach ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

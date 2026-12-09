@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuring the Rails cache store · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rails hides the caching backend behind one interface: Rails.cache. You pick which store backs it in each environment file — Solid Cache or Redis in…">
+<meta name="keywords" content="cache, store, redis_cache_store, solid_cache, memory_store, dev, caching, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r118-configure-cache.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r118-configure-cache.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r118-configure-cache.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Configuring the Rails cache store · Rails Guide | SaKKo">
+<meta property="og:description" content="Rails hides the caching backend behind one interface: Rails.cache. You pick which store backs it in each environment file — Solid Cache or Redis in…">
+<meta property="og:url" content="https://www.sakko.dev/r118-configure-cache.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Configuring the Rails cache store · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Configuring the Rails cache store · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rails hides the caching backend behind one interface: Rails.cache. You pick which store backs it in each environment file — Solid Cache or Redis in…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Configuring the Rails cache store","name":"Configuring the Rails cache store · Rails Guide | SaKKo","description":"Rails hides the caching backend behind one interface: Rails.cache. You pick which store backs it in each environment file — Solid Cache or Redis in…","url":"https://www.sakko.dev/r118-configure-cache.html","mainEntityOfPage":"https://www.sakko.dev/r118-configure-cache.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Configuring the Rails cache store","item":"https://www.sakko.dev/r118-configure-cache.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r118-configure-cache">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r118-configure-cache — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r118-configure-cache.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 15 · caching:</span>
+<a href="r117-redis-install.html" title="Installing Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" aria-current="page" title="Configuring the Rails cache store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="Simple caching with keys">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="Caching models and queries">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP caching: ETag and Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r118-configure-cache</b></p>
+<h1>Configuring the Rails cache store</h1>
+<p class="lede">Rails hides the caching backend behind one interface: <code>Rails.cache</code>. You pick which store backs it in each environment file — Solid Cache or Redis in production, a toggleable memory store in development, and a no-op store in tests.</p>
+<div class="tldr">Configure <code>config.cache_store</code> per environment in <code>config/environments/*.rb</code>. Toggle development caching with <code>bin/rails dev:cache</code>, keep <code>:null_store</code> in test, and use <code>:solid_cache_store</code> (Rails 8 default) or <code>:redis_cache_store</code> in production.</div>
+
+<h2 class="h-how">One config per environment</h2>
+<p>Each environment in <code>config/environments/</code> has different needs. A cache that persists across runs is great in production, annoying when you are editing code in development, and dangerous in tests where one test could leak cached data into the next.</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Environment</th><th>Typical <code>config.cache_store</code></th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><code>development.rb</code></td><td><code>:null_store</code> (or <code>:memory_store</code> when toggled on)</td><td>Caching is off by default so code changes show up immediately.</td></tr>
+    <tr><td><code>test.rb</code></td><td><code>:null_store</code></td><td>Tests stay isolated and never read stale values from an earlier test.</td></tr>
+    <tr><td><code>production.rb</code></td><td><code>:solid_cache_store</code> or <code>:redis_cache_store</code></td><td>Shared across all Puma workers and web servers, survives restarts.</td></tr>
+  </tbody>
+</table></div>
+
+<p>Two built-in stores are worth knowing by name:</p>
+<ul>
+  <li><code>:memory_store</code> — keeps cached values inside the Ruby process's RAM. Fast and zero-setup, but everything disappears when the process restarts, and multiple Puma workers do not share it.</li>
+  <li><code>:null_store</code> — does nothing on <code>write</code> and always returns <code>nil</code> on <code>read</code>. Your code still runs through <code>Rails.cache</code>, just with caching disabled.</li>
+</ul>
+
+<h2 class="h-how">Toggling caching in development</h2>
+<p>By default, a new Rails app checks for the marker file <code>tmp/caching-dev.txt</code> in <code>config/environments/development.rb</code>. When that file is absent, Rails uses <code>:null_store</code>. Run <code>bin/rails dev:cache</code> to flip it on or off:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails dev:cache", "o": "Development mode is now being cached.", "n": "Creates <code>tmp/caching-dev.txt</code> and restarts the server so <code>:memory_store</code> is active."},
+  {"c": "bin/rails dev:cache", "o": "Development mode is no longer being cached.", "n": "Deletes <code>tmp/caching-dev.txt</code> and switches back to <code>:null_store</code>."}
+]</script></div>
+
+<h2 class="h-how">Configuring Redis as your cache store</h2>
+<p>If you installed Redis in <a href="r117-redis-install.html">r117</a> and want Rails to use it, add the <code>redis</code> gem to your <code>Gemfile</code> and run <code>bundle install</code>:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "redis", "~&gt; 5.0"</pre></div>
+
+<div class="note">The book added both <code>gem "redis"</code> and <code>gem "hiredis"</code>. With <code>redis</code> 5.x (which uses <code>redis-client</code> under the hood), you do not need the old <code>hiredis</code> gem.</div>
+
+<p>Next, set <code>config.cache_store</code> in <code>config/environments/production.rb</code> (or <code>development.rb</code> when testing Redis locally). Read the URL from an environment variable so you never hardcode production hosts or passwords:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.cache_store = :redis_cache_store, {
+  url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"),
+  namespace: "myapp_cache",
+  connect_timeout: 1,
+  read_timeout: 0.2,
+  write_timeout: 0.2,
+  reconnect_attempts: 1,
+  error_handler: -&gt;(method:, returning:, exception:) {
+    Rails.logger.error("Redis cache error (#{method}): #{exception.message}")
+  }
+}</pre></div>
+
+<p>Notice the timeouts and <code>error_handler</code>: if Redis is briefly unreachable, Rails logs the error and treats the call as a cache miss instead of crashing the HTTP request. You can also override the URL for one command:</p>
+
+<div class="code" data-label="bash"><pre>REDIS_URL="redis://10.0.0.5:6379/0" bin/rails server</pre></div>
+
+<div class="warn">If you configure <code>:redis_cache_store</code> in <code>development.rb</code>, make sure you remove or comment out the default <code>if Rails.root.join("tmp/caching-dev.txt").exist?</code> block below it — otherwise that block overwrites your <code>config.cache_store</code> with <code>:null_store</code>!</div>
+
+<h2 class="h-style">Rails 8 default: Solid Cache</h2>
+<p>A freshly generated Rails 8 app already has Solid Cache wired up in <code>config/environments/production.rb</code>:</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.cache_store = :solid_cache_store</pre></div>
+
+<p>Its settings (database connection, max cache size, retention) live in <code>config/cache.yml</code>. Because your application code only ever talks to <code>Rails.cache</code>, everything in <a href="r119-simple-cache-key.html">r119</a> and <a href="r120-caching-models.html">r120</a> works identically on Solid Cache, Redis, or Memory Store.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You added <code>config.cache_store = :redis_cache_store</code> at the top of <code>development.rb</code>, but <code>Rails.cache.write</code> still does nothing. What is the most likely reason?</p><div class="opts"><button type="button">Redis requires HTTPS in development</button><button type="button">The default <code>caching-dev.txt</code> block lower in the file overwrote it with <code>:null_store</code></button><button type="button"><code>Rails.cache</code> only works in production</button></div><p class="explain">Rails' generated <code>development.rb</code> sets <code>config.cache_store = :null_store</code> when <code>tmp/caching-dev.txt</code> does not exist, overriding any earlier assignment.</p></div>
+
+<div class="quiz" data-a="2"><p>Why should <code>config/environments/test.rb</code> use <code>:null_store</code> by default?</p><div class="opts"><button type="button">It is faster than Redis</button><button type="button">Minitest does not support <code>Rails.cache</code></button><button type="button">So cached values from one test cannot leak into and break another test</button></div><p class="explain">With <code>:null_store</code>, every test starts clean. For a specific test that verifies caching behaviour, you can temporarily swap the store inside that test.</p></div>
+
+<div class="quiz" data-a="0"><p>What does <code>error_handler</code> on <code>:redis_cache_store</code> do?</p><div class="opts"><button type="button">Logs Redis connection errors and lets the app fall back to a cache miss instead of crashing</button><button type="button">Automatically restarts the Redis server</button><button type="button">Retries the Redis command forever until it succeeds</button></div><p class="explain">Remember the rule from r117: your app should keep working even when the cache is down. <code>error_handler</code> catches Redis errors so requests degrade gracefully.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r118-configure-cache"> Mark lesson r118 as read</label><div class="pager"><a href="r117-redis-install.html">◀ r117 Installing Redis</a><a href="r119-simple-cache-key.html">r119 Simple caching with keys ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

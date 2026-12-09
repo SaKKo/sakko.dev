@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing Ruby, Rails and Nginx on the server · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Your server is hardened and has a deploy user. Next, install the runtime stack your Rails API needs: Ruby (matching your project), PostgreSQL, and Nginx…">
+<meta name="keywords" content="install, ruby, server, nginx, passenger, postgresql, bundler, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r149-install-rails-nginx.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r149-install-rails-nginx.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r149-install-rails-nginx.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Installing Ruby, Rails and Nginx on the server · Rails Guide | SaKKo">
+<meta property="og:description" content="Your server is hardened and has a deploy user. Next, install the runtime stack your Rails API needs: Ruby (matching your project), PostgreSQL, and Nginx…">
+<meta property="og:url" content="https://www.sakko.dev/r149-install-rails-nginx.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Installing Ruby, Rails and Nginx on the server · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Installing Ruby, Rails and Nginx on the server · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Your server is hardened and has a deploy user. Next, install the runtime stack your Rails API needs: Ruby (matching your project), PostgreSQL, and Nginx…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Installing Ruby, Rails and Nginx on the server","name":"Installing Ruby, Rails and Nginx on the server · Rails Guide | SaKKo","description":"Your server is hardened and has a deploy user. Next, install the runtime stack your Rails API needs: Ruby (matching your project), PostgreSQL, and Nginx…","url":"https://www.sakko.dev/r149-install-rails-nginx.html","mainEntityOfPage":"https://www.sakko.dev/r149-install-rails-nginx.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Installing Ruby, Rails and Nginx on the server","item":"https://www.sakko.dev/r149-install-rails-nginx.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r149-install-rails-nginx">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r149-install-rails-nginx — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r149-install-rails-nginx.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" aria-current="page" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r149-install-rails-nginx</b></p>
+<h1>Installing Ruby, Rails and Nginx on the server</h1>
+<p class="lede">Your server is hardened and has a <code>deploy</code> user. Next, install the runtime stack your Rails API needs: Ruby (matching your project), PostgreSQL, and Nginx with Phusion Passenger.</p>
+<div class="tldr">Install the exact Ruby version in your project's <code>.ruby-version</code> with <code>mise</code>, install PostgreSQL (<code>postgresql</code> + <code>libpq-dev</code>), then install Nginx and Passenger from the official Phusion APT repository.</div>
+
+<h2 class="h-how">How Nginx, Passenger, and Rails fit together</h2>
+<p>In development you run <code>bin/rails server</code> (Puma). On a classic Ubuntu VM, <b>Nginx</b> sits in front on ports 80/443, and <b>Passenger</b> plugs directly into Nginx to spawn and manage your Rails processes automatically.</p>
+<div class="anim" data-actors="Client|Nginx|Passenger|Rails Workers" data-title="How a request flows through Nginx + Passenger"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /users", "c": "Every HTTP request hits Nginx first on port 80 (or 443 with TLS)."},
+  {"f": 1, "t": 2, "l": "hand off", "c": "Nginx serves static files directly and forwards dynamic requests to the Passenger module."},
+  {"f": 2, "t": 3, "l": "route to idle worker", "c": "Passenger picks an available Rails process (or boots one on demand) and restarts crashed ones."},
+  {"f": 3, "t": 0, "l": "200 JSON", "k": "k", "c": "The Rails API renders JSON, which flows back through Passenger and Nginx to the client."}
+]</script></div>
+
+<h2 class="h-style">1. Install Ruby (and match your project version)</h2>
+<p>Your server's Ruby version <b>must match</b> the version in your repo's <code>.ruby-version</code> and <code>Gemfile</code> — otherwise <code>bundle install</code> refuses to run. Log in as <code>deploy</code> and install <code>mise</code> (see <a href="r002-install-ruby.html">r002</a> for background), then install Ruby 4:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "curl https://mise.run | sh", "o": "mise: installed successfully to /home/deploy/.local/bin/mise", "n": "Installs <code>mise</code> inside <code>/home/deploy</code> (no root needed)."},
+  {"c": "echo 'eval \"$(~/.local/bin/mise activate bash)\"' >> ~/.bashrc && source ~/.bashrc", "o": "", "n": "Loads <code>mise</code> on every login shell."},
+  {"c": "mise use -g ruby@4.0", "o": "mise ruby@4.0.0 ✓ installed", "n": "Installs Ruby 4.0 globally for <code>deploy</code>. Pin the exact patch version if your <code>.ruby-version</code> requires it."},
+  {"c": "ruby -v && which ruby", "o": "ruby 4.0.0 (2025-12-25 revision ...) [x86_64-linux]\n/home/deploy/.local/share/mise/shims/ruby", "n": "Note the full Ruby path — you will need it for <code>passenger_ruby</code> in <a href=\"r151-nginx-passenger.html\">r151</a>."}
+]</script></div>
+<div class="note">The book installed Ruby 3.0.0 with RVM (<code>\curl -sSL https://get.rvm.io | bash -s stable</code>). RVM still works, but <code>mise</code> is faster, lighter, and reads <code>.ruby-version</code> automatically.</div>
+
+<h2 class="h-how">2. Install PostgreSQL</h2>
+<p>Rails 8 API apps use PostgreSQL in production. Install the database server plus <code>libpq-dev</code> (the C header library required to compile the <code>pg</code> gem), then create a database role for <code>deploy</code>:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo apt update && sudo apt install -y postgresql libpq-dev", "o": "Setting up postgresql (16+257build1) ...\nSetting up libpq-dev (16.4-0ubuntu0.24.04.1) ...", "n": "Installs PostgreSQL and the headers needed by the <code>pg</code> gem."},
+  {"c": "sudo -u postgres createuser -s deploy", "o": "", "n": "Creates a PostgreSQL role named <code>deploy</code> so your app can create and migrate its production database."}
+]</script></div>
+
+<h2 class="h-how">3. Install Nginx and Passenger</h2>
+<p>Ubuntu's default APT repo ships an older Passenger package. Add Phusion's official APT repository so you get a current <code>libnginx-mod-http-passenger</code> build alongside Nginx:</p>
+<div class="code" data-label="bash · install Phusion Passenger + Nginx on Ubuntu 24.04"><pre>sudo apt install -y dirmngr gnupg apt-transport-https ca-certificates curl
+
+<span class="c"># Add Phusion's signing key (modern signed-by keyring, replacing deprecated apt-key)</span>
+curl -fsSL https://oss-binaries.phusionpassenger.com/auto-software-signing-gpg-key.txt \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/phusion.gpg
+
+<span class="c"># Add the Passenger APT source for Ubuntu 24.04 (noble)</span>
+echo "deb [signed-by=/etc/apt/keyrings/phusion.gpg] https://oss-binaries.phusionpassenger.com/apt/passenger noble main" \
+  | sudo tee /etc/apt/sources.list.d/passenger.list
+
+sudo apt update
+sudo apt install -y nginx libnginx-mod-http-passenger</pre></div>
+<div class="note">The book used <code>apt-key adv</code> with <code>bionic</code> (Ubuntu 18.04) and <code>nginx-extras</code>. On Ubuntu 24.04, <code>apt-key</code> is deprecated — use <code>/etc/apt/keyrings/</code> and the <code>noble</code> suite instead.</div>
+
+<p>Verify that Nginx is running and Passenger is loaded. Visit <code>http://&lt;your-server-ip&gt;</code> in a browser (or run <code>curl</code>) — you should see the default <b>Welcome to nginx!</b> page:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo /usr/bin/passenger-config validate-install --auto", "o": " * Checking whether this Passenger install is in PATH... ✓\n * Checking whether there are no other Passenger installations... ✓\nEverything looks good. :-)", "n": "Confirms Passenger is wired into Nginx cleanly."},
+  {"c": "curl -s http://127.0.0.1 | grep -o 'Welcome to nginx!'", "o": "Welcome to nginx!", "n": "Nginx is listening on port 80 and ready for your Rails config."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why do we install <code>libpq-dev</code> alongside <code>postgresql</code> on the server?</p>
+  <div class="opts">
+    <button type="button">Nginx refuses to start without it</button>
+    <button type="button">Bundler needs the PostgreSQL C headers to compile the native <code>pg</code> gem</button>
+    <button type="button">Passenger uses it to store HTTP session cookies</button>
+  </div>
+  <p class="explain">The <code>pg</code> Ruby gem compiles a C extension against <code>libpq</code>. Without <code>libpq-dev</code>, <code>bundle install</code> fails when building <code>pg</code>.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>What happens if your server has Ruby 3.2 installed, but your repo's <code>.ruby-version</code> and <code>Gemfile</code> specify Ruby 4.0?</p>
+  <div class="opts">
+    <button type="button"><code>bundle install</code> fails immediately with a Ruby version mismatch error</button>
+    <button type="button">Rails silently downgrades itself to match Ruby 3.2</button>
+    <button type="button">Nginx automatically downloads Ruby 4.0 on the first request</button>
+  </div>
+  <p class="explain">Bundler checks the required Ruby version in <code>Gemfile</code> / <code>Gemfile.lock</code> and aborts if the active Ruby does not match.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r149-install-rails-nginx"> Mark lesson r149 as read</label><div class="pager"><a href="r148-deploy-user.html">◀ r148 A deploy user</a><a href="r150-deploying-code.html">r150 Deploying the code ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

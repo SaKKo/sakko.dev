@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health checks and observability · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When your API goes down at 3 a.m., you need load balancers to detect it automatically and logs that tell you what broke in seconds. Health checks,…">
+<meta name="keywords" content="health, check, up, readiness, liveness, logging, tagged, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r158-health-checks.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r158-health-checks.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r158-health-checks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Health checks and observability · Rails Guide | SaKKo">
+<meta property="og:description" content="When your API goes down at 3 a.m., you need load balancers to detect it automatically and logs that tell you what broke in seconds. Health checks,…">
+<meta property="og:url" content="https://www.sakko.dev/r158-health-checks.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Health checks and observability · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Health checks and observability · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When your API goes down at 3 a.m., you need load balancers to detect it automatically and logs that tell you what broke in seconds. Health checks,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Health checks and observability","name":"Health checks and observability · Rails Guide | SaKKo","description":"When your API goes down at 3 a.m., you need load balancers to detect it automatically and logs that tell you what broke in seconds. Health checks,…","url":"https://www.sakko.dev/r158-health-checks.html","mainEntityOfPage":"https://www.sakko.dev/r158-health-checks.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Health checks and observability","item":"https://www.sakko.dev/r158-health-checks.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r158-health-checks">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r158-health-checks — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r158-health-checks.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 22 · production-grade APIs:</span>
+<a href="r155-api-versioning.html" title="API versioning">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="Documenting the API">r156·api-docs</a>
+<a href="r157-throttling.html" title="Throttling and abuse protection">r157·throttling</a>
+<a href="r158-health-checks.html" aria-current="page" title="Health checks and observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="Launch checklist">r159·launch-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r158-health-checks</b></p>
+<h1>Health checks and observability</h1>
+<p class="lede">When your API goes down at 3 a.m., you need load balancers to detect it automatically and logs that tell you what broke in seconds. Health checks, structured logs, request IDs, and error tracking give you that visibility.</p>
+<div class="tldr">Keep Rails 8's built-in <code>/up</code> for liveness, add a DB-checking <code>/ready</code> endpoint for readiness, emit one-line JSON logs with <code>lograge</code> and <code>request_id</code>, and send unhandled exceptions to an error tracker.</div>
+
+<h2 class="h-how">Rails 8 /up and adding /ready</h2>
+<p>Every Rails 8 app includes a built-in health endpoint in <code>config/routes.rb</code> (first seen in <a href="r006-first-run.html">Run it and see it respond</a>):</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>get "up" =&gt; "rails/health#show", as: :rails_health_check
+get "ready" =&gt; "health#ready"</pre></div>
+<p><code>/up</code> is a <b>liveness</b> check: it returns <code>200 OK</code> as long as the Rails process booted without crashing. Load balancers and <a href="r154-kamal.html">Kamal</a> hit it during deploys to know when a container is alive. Crucially, <code>/up</code> does <b>not</b> touch the database.</p>
+<p>When you want to verify that the app can actually serve traffic &mdash; including its database connection &mdash; add a <b>readiness</b> endpoint (<code>/ready</code>):</p>
+<div class="code" data-label="ruby · app/controllers/health_controller.rb"><pre>class HealthController &lt; ActionController::API
+  def ready
+    ActiveRecord::Base.connection.execute("SELECT 1")
+    render json: { status: "ok" }, status: :ok
+  rescue StandardError
+    render json: { status: "unavailable" }, status: :service_unavailable
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/store_api" data-prompt="~/store_api %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nX-Request-Id: 9c4e2f1a-7b8d-4e3a-9f12-3a4b5c6d7e8f\n\n&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body style=\"background-color: green\"&gt;&lt;/body&gt;&lt;/html&gt;", "n": "Built-in Rails 8 liveness check: fast, zero DB queries."},
+  {"c": "curl -i http://localhost:3000/ready", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\nX-Request-Id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d\n\n{\"status\":\"ok\"}", "n": "Custom readiness check: returns 200 when PostgreSQL responds, 503 if the DB is unreachable."}
+]</script></div>
+<div class="note">Do not leak internal error messages or stack traces from <code>/ready</code> &mdash; return a generic <code>{"status":"unavailable"}</code> and log the real exception on the server.</div>
+
+<h2 class="h-style">Structured JSON logging with Lograge</h2>
+<p>Rails' default development log prints 5&ndash;10 lines per request. Under concurrent production traffic, lines from different requests interleave and become painful to search. <b>Lograge</b> collapses each request into a single structured JSON line that log aggregators (Datadog, Loki, CloudWatch, Papertrail) can filter and chart.</p>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.lograge.enabled = true
+config.lograge.formatter = Lograge::Formatters::Json.new
+config.lograge.custom_options = lambda do |event|
+  {
+    request_id: event.payload[:request_id],
+    user_id: event.payload[:user_id],
+    host: event.payload[:host]
+  }.compact
+end</pre></div>
+<p>Each request now produces one searchable line:</p>
+<div class="code" data-label="json · log/production.log"><pre>{"method":"GET","path":"/api/v1/orders","format":"json","controller":"Api::V1::OrdersController","action":"index","status":200,"duration":18.42,"db":4.11,"request_id":"9c4e2f1a-7b8d-4e3a-9f12-3a4b5c6d7e8f","user_id":"usr_42"}</pre></div>
+
+<h2 class="h-how">Request IDs</h2>
+<p>Rails automatically assigns every incoming request a unique UUID via <code>ActionDispatch::RequestId</code> (or reuses the <code>X-Request-Id</code> header from your reverse proxy) and echoes it back in the response header. In <code>config/environments/production.rb</code>, Rails 8 tags every log line with it by default:</p>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.log_tags = [:request_id]</pre></div>
+<p>When a user reports "my checkout failed", ask for the <code>X-Request-Id</code> header (or include <code>request_id</code> in your JSON error body) so you can grep every log line and background job triggered by that exact request.</p>
+
+<h2 class="h-fix">Error tracking and safe logs</h2>
+<p>Log files tell you what happened after you go looking; an <b>error tracker</b> (Sentry, Honeybadger, Bugsnag, AppSignal) alerts you the moment an unhandled exception occurs, groups duplicates, and attaches the stack trace, request ID, and user context.</p>
+<p>Rails also provides a vendor-neutral <code>Rails.error.report(error)</code> interface, so you can report handled exceptions without coupling your code to one provider. Whatever you log or report, never record passwords, tokens, or credit card numbers &mdash; check <code>config/initializers/filter_parameter_logging.rb</code> and read <a href="21-logging-and-incident-response.html">Logging and incident response</a> in the security track for what to log and what to scrub.</p>
+<div class="rs">Every production API needs three basics: a health check (<code>/up</code> + <code>/ready</code>), structured logs with <code>request_id</code>, and an error tracker wired to Slack or email.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What is the difference between Rails 8's built-in <code>/up</code> and a custom <code>/ready</code> endpoint?</p><div class="opts"><button type="button"><code>/up</code> requires authentication while <code>/ready</code> is public</button><button type="button"><code>/up</code> checks that the Rails app booted (liveness), while <code>/ready</code> also verifies dependencies like the database</button><button type="button"><code>/up</code> only works in development</button></div><p class="explain">Rails' <code>rails/health#show</code> intentionally avoids database queries so a brief DB blip doesn't cause orchestrators to kill and restart healthy containers; <code>/ready</code> checks whether the app can serve traffic.</p></div>
+
+<div class="quiz" data-a="0"><p>Why do production APIs use Lograge with JSON output instead of Rails' default multi-line logs?</p><div class="opts"><button type="button">One JSON line per request prevents interleaved log lines and makes fields easy to filter and aggregate</button><button type="button">Rails refuses to boot in production without Lograge</button><button type="button">JSON logs automatically encrypt user passwords</button></div><p class="explain">Structured one-line JSON logs let log tools query by <code>status</code>, <code>duration</code>, or <code>request_id</code> without fragile regexes.</p></div>
+
+<div class="quiz" data-a="2"><p>How does <code>X-Request-Id</code> help when debugging a production error?</p><div class="opts"><button type="button">It speeds up PostgreSQL queries</button><button type="button">It bypasses Rack::Attack rate limits</button><button type="button">It ties together all log lines and error reports for one specific HTTP request</button></div><p class="explain">Tagging logs and error reports with the request's UUID lets you trace one failing call end to end.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r158-health-checks"> Mark lesson r158 as read</label><div class="pager"><a href="r157-throttling.html">◀ r157 Throttling and abuse protection</a><a href="r159-launch-checklist.html">r159 Launch checklist ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

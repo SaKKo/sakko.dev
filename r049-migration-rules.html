@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration rules we follow · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Migrations touch live production databases where a careless change can lock tables or break running servers. This checklist covers the rules we follow on…">
+<meta name="keywords" content="migration, rules, safe, strong_migrations, reversible, data, migration, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r049-migration-rules.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r049-migration-rules.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r049-migration-rules.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Migration rules we follow · Rails Guide | SaKKo">
+<meta property="og:description" content="Migrations touch live production databases where a careless change can lock tables or break running servers. This checklist covers the rules we follow on…">
+<meta property="og:url" content="https://www.sakko.dev/r049-migration-rules.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Migration rules we follow · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migration rules we follow · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Migrations touch live production databases where a careless change can lock tables or break running servers. This checklist covers the rules we follow on…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Migration rules we follow","name":"Migration rules we follow · Rails Guide | SaKKo","description":"Migrations touch live production databases where a careless change can lock tables or break running servers. This checklist covers the rules we follow on…","url":"https://www.sakko.dev/r049-migration-rules.html","mainEntityOfPage":"https://www.sakko.dev/r049-migration-rules.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Migration rules we follow","item":"https://www.sakko.dev/r049-migration-rules.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r049-migration-rules">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r049-migration-rules — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r049-migration-rules.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" aria-current="page" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r049-migration-rules</b></p>
+<h1>Migration rules we follow</h1>
+<p class="lede">Migrations touch live production databases where a careless change can lock tables or break running servers. This checklist covers the rules we follow on every migration.</p>
+<div class="tldr">Never edit a shipped migration, keep schema changes separate from data backfills, test rollbacks with <code>db:migrate:redo</code>, and let <code>strong_migrations</code> catch dangerous operations early.</div>
+
+<h2 class="h-fix">Rules we follow</h2>
+<ul>
+  <li><b>Never edit a shipped migration.</b> Once a migration is merged and run on other machines or production, Rails records its timestamp in <code>schema_migrations</code> and will never run that file again. Always write a new migration to fix or adjust it.</li>
+  <li><b>Commit <code>db/schema.rb</code> with the migration.</b> Reviewers read the schema diff, not just the migration file, to see the final state of the tables.</li>
+  <li><b>One change per migration</b>, named for what it does. Small migrations are easier to review, deploy, and roll back.</li>
+  <li><b>Run <code>bin/rails db:migrate:redo</code></b> before pushing, to prove rollback works (see <a href="r045-migrate-rollback.html">Migrate, roll back and reset</a>).</li>
+  <li><b>Index foreign keys and anything you filter on</b> (<code>status</code>, <code>deleted_at</code>), and use <code>algorithm: :concurrently</code> on large tables (see <a href="r048-soft-delete-indexes.html">Partial indexes for soft delete</a>).</li>
+  <li>After migrating, if your project uses the <code>annotaterb</code> gem, commit the refreshed <code>== Schema Information</code> comments at the top of each model too.</li>
+</ul>
+
+<h2 class="h-danger">Separate data from schema migrations</h2>
+<p>A migration should change the <i>structure</i> of the database (tables, columns, indexes), not backfill millions of rows of application data. Mixing data changes into schema migrations causes three common failures:</p>
+<ul>
+  <li><b>App models drift over time.</b> If a migration calls <code>User.where(...).update_all(...)</code> and someone later renames a column, adds a validation, or deletes the <code>User</code> class, old migrations break.</li>
+  <li><b>Long locks and slow deploys.</b> Updating a huge table inside a migration transaction holds locks and blocks the deployment from finishing.</li>
+  <li><b>Broken rollbacks.</b> Data changes rarely reverse cleanly.</li>
+</ul>
+<div class="rs">Put data backfills in a Rake task, a one-off script, or a background job that updates rows in batches. If a tiny migration truly must touch data, define a minimal local class inside the migration instead of referencing <code>app/models/</code>.</div>
+<div class="code" data-label="ruby · db/migrate/20261106090000_backfill_default_status.rb"><pre>class BackfillDefaultStatus &lt; ActiveRecord::Migration[8.1]
+  class Role &lt; ApplicationRecord; end   <span class="c"># isolated from app/models/role.rb</span>
+
+  def up
+    Role.where(status: nil).in_batches(of: 1000).update_all(status: "active")
+  end
+
+  def down
+    <span class="c"># no-op: data backfill is not reversed</span>
+  end
+end</pre></div>
+
+<h2 class="h-style">Catch unsafe migrations with strong_migrations</h2>
+<p>Even experienced teams forget which PostgreSQL operations take a table lock or break zero-downtime deploys. The <a href="https://github.com/ankane/strong_migrations"><code>strong_migrations</code></a> gem hooks into <code>db:migrate</code> and blocks unsafe operations in development before they ever reach production:</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "strong_migrations"</pre></div>
+<p>It catches issues like adding an index without <code>algorithm: :concurrently</code>, removing a column while running app servers might still select it, or changing a column type in a way that rewrites the whole table. For each warning, it prints the exact safe multi-step alternative.</p>
+<div class="note">When you intentionally run a flagged operation on a brand-new or tiny table, wrap it in <code>safety_assured { ... }</code> so reviewers can see you checked it.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>A column name in last month's migration has a typo. That migration is already on production. What do you do?</p><div class="opts"><button type="button">Fix the typo in the old migration file</button><button type="button">Write a new migration with <code>rename_column</code></button><button type="button">Edit <code>db/schema.rb</code> directly</button><button type="button">Run <code>bin/rails db:reset</code></button></div><p class="explain">Production will never re-run the old file, and <code>schema.rb</code> is generated. A new migration is the only change that reaches every database.</p></div>
+<div class="quiz" data-a="1"><p>Why does <code>remove_column :users, :legacy_code</code> fail on rollback?</p><div class="opts"><button type="button">Rollback is not allowed on <code>users</code></button><button type="button">Rails doesn't know which type to re-create the column with</button><button type="button">Columns can never be removed</button><button type="button">It needs <code>disable_ddl_transaction!</code></button></div><p class="explain">Pass the type (<code>remove_column :users, :legacy_code, :text</code>) so Rails knows how to reverse it — see <a href="r044-changing-schema.html">Changing the structure later</a>.</p></div>
+<div class="quiz" data-a="2"><p>Why should you avoid referencing <code>app/models/user.rb</code> inside a migration?</p><div class="opts"><button type="button">ActiveRecord models cannot connect to PostgreSQL during migrations</button><button type="button">It prevents <code>db/schema.rb</code> from updating</button><button type="button">Future changes to the model can break old migrations</button><button type="button"><code>strong_migrations</code> forbids all Ruby code in migrations</button></div><p class="explain">Models evolve with the app. A validation, callback, or renamed method added months later can cause an old migration to crash.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r049-migration-rules"> Mark lesson r049 as read</label><div class="pager"><a href="r048-soft-delete-indexes.html">◀ r048 Partial indexes for soft delete</a><a href="r050-console-data.html">r050 Writing data in the Rails console ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

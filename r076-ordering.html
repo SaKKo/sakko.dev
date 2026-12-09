@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordering and limiting · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Relational databases do not guarantee row order unless you ask for one. Use order, limit, and offset to return predictable, bounded results from your API.">
+<meta name="keywords" content="order, asc, desc, limit, offset, reorder, reverse_order, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r076-ordering.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r076-ordering.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r076-ordering.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Ordering and limiting · Rails Guide | SaKKo">
+<meta property="og:description" content="Relational databases do not guarantee row order unless you ask for one. Use order, limit, and offset to return predictable, bounded results from your API.">
+<meta property="og:url" content="https://www.sakko.dev/r076-ordering.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ordering and limiting · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ordering and limiting · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Relational databases do not guarantee row order unless you ask for one. Use order, limit, and offset to return predictable, bounded results from your API.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Ordering and limiting","name":"Ordering and limiting · Rails Guide | SaKKo","description":"Relational databases do not guarantee row order unless you ask for one. Use order, limit, and offset to return predictable, bounded results from your API.","url":"https://www.sakko.dev/r076-ordering.html","mainEntityOfPage":"https://www.sakko.dev/r076-ordering.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Ordering and limiting","item":"https://www.sakko.dev/r076-ordering.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r076-ordering">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r076-ordering — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r076-ordering.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" aria-current="page" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r076-ordering</b></p>
+<h1>Ordering and limiting</h1>
+<p class="lede">Relational databases do not guarantee row order unless you ask for one. Use <code>order</code>, <code>limit</code>, and <code>offset</code> to return predictable, bounded results from your API.</p>
+<div class="tldr">Always specify an explicit <code>order</code> (with a unique tie-breaker like <code>id</code> for pagination), cap results with <code>limit</code>, and never pass raw user input into <code>order</code>.</div>
+
+<h2 class="h-how">Ordering rows: asc, desc and multiple columns</h2>
+<p>Without an <code>ORDER BY</code> clause, PostgreSQL returns rows in whatever physical order they sit on disk—which changes every time a row is updated. Pass column symbols or hashes to <code>order</code> to sort explicitly:</p>
+
+<div class="code" data-label="ruby · ordering"><pre><span class="c"># Default direction is ascending (:asc)</span>
+Book.order(:name)
+Book.order(name: :asc)
+
+<span class="c"># Descending</span>
+Book.order(created_at: :desc)
+
+<span class="c"># Multiple columns (sorted left to right)</span>
+Book.order(status: :asc, created_at: :desc)
+
+<span class="c"># Chaining after where</span>
+Book.where.not(name: nil).order(name: :desc)
+
+<span class="c"># Replace or flip an existing order</span>
+Book.order(:name).reorder(created_at: :desc)
+Book.order(:name).reverse_order</pre></div>
+
+<div class="note">The book showed <code>default_scope -&gt; { order(id: :asc) }</code> as one way to set a default order. In practice, avoid putting <code>order</code> in <code>default_scope</code>—it breaks <code>GROUP BY</code> queries and makes <code>reorder</code> necessary everywhere. Define a named scope like <code>scope :ordered, -&gt; { order(id: :asc) }</code> instead (see <a href="r075-scopes.html">Scopes</a>).</div>
+
+<h2 class="h-how">Limiting, offsetting and stable pagination</h2>
+<p>Never return an unbounded table from an API endpoint. Use <code>limit</code> and <code>offset</code> to slice a page of rows (for full pagination patterns like Pagy and cursor pagination, see <a href="r080-pagination.html">Pagination</a>).</p>
+
+<div class="code" data-label="ruby · limit, offset and stable ordering"><pre><span class="c"># Page 2 with 20 items per page</span>
+Book.order(created_at: :desc, id: :desc).limit(20).offset(20)</pre></div>
+
+<p>Notice the second sort column: <code>id: :desc</code>. If two rows have the exact same <code>created_at</code> timestamp, PostgreSQL can return them in either order between page 1 and page 2—causing a row to appear twice or disappear. Adding a unique tie-breaker column (<code>id</code>) guarantees <b>stable ordering</b>.</p>
+
+<h2 class="h-how">Handling NULL values (NULLS LAST)</h2>
+<p>In PostgreSQL, <code>NULL</code> sorts <em>first</em> when you order <code>DESC</code>. If you sort articles by <code>published_at DESC</code>, unpublished drafts (<code>published_at IS NULL</code>) jump to the top. Use <code>Arel.sql</code> with a constant string to push nulls to the bottom:</p>
+
+<div class="code" data-label="ruby · NULLS LAST in PostgreSQL"><pre>Article.order(Arel.sql("published_at DESC NULLS LAST, id DESC"))</pre></div>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "Book.where.not(name: nil).order(created_at: :desc, id: :desc).limit(5).offset(5)", "o": "  Book Load (0.5ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NOT NULL ORDER BY \"books\".\"created_at\" DESC, \"books\".\"id\" DESC LIMIT $1 OFFSET $2  [[\"LIMIT\", 5], [\"OFFSET\", 5]]\n=> [#<Book id: 42, ...>, ...]", "n": "Adding <code>id: :desc</code> breaks ties when two books share the same <code>created_at</code>."},
+  {"c": "Book.order(:name).reorder(id: :desc).limit(2)", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" DESC LIMIT $1  [[\"LIMIT\", 2]]\n=> [#<Book id: 50, ...>, #<Book id: 49, ...>]", "n": "<code>reorder</code> replaces the previous <code>ORDER BY</code> instead of appending to it."}
+]</script></div>
+
+<h2 class="h-danger">Never pass user input directly to order</h2>
+<p>Unlike <code>where</code> values, SQL column names and directions (<code>ASC</code>/<code>DESC</code>) cannot be sent as bound parameters. Passing <code>params[:sort]</code> directly into <code>order</code> opens a SQL injection hole (see <a href="02-sql-injection.html">Security Lesson 02: SQL Injection</a>).</p>
+
+<div class="code" data-label="ruby · allowlisting sort params"><pre><span class="bad">Book.order(params[:sort])                         # SQL INJECTION — NEVER DO THIS</span>
+
+<span class="c"># Good: allowlist both column and direction</span>
+ALLOWED_SORTS = %w[name created_at price].freeze
+ALLOWED_DIRS  = %w[asc desc].freeze
+
+col = ALLOWED_SORTS.include?(params[:sort]) ? params[:sort] : "created_at"
+dir = ALLOWED_DIRS.include?(params[:dir])   ? params[:dir]  : "desc"
+
+<span class="ok">Book.order(col =&gt; dir, id: :desc)</span></pre></div>
+
+<div class="warn">Always validate both the column name and the sort direction against a strict allowlist before passing them to <code>order</code>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why should you add <code>id: :desc</code> as a second sort column when paginating by <code>created_at: :desc</code>?</p>
+  <div class="opts">
+    <button type="button">Rails requires two columns in every <code>order</code> call</button>
+    <button type="button">It breaks ties deterministically so rows with the same timestamp do not duplicate or vanish across pages</button>
+    <button type="button">PostgreSQL cannot use <code>OFFSET</code> without sorting by <code>id</code></button>
+  </div>
+  <p class="explain">Without a unique tie-breaker, rows with identical <code>created_at</code> values have undefined relative order and can shift between pages.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>What does <code>Book.order(:name).reorder(:created_at)</code> do?</p>
+  <div class="opts">
+    <button type="button">Orders by <code>name</code>, then <code>created_at</code></button>
+    <button type="button">Raises an error because an order is already set</button>
+    <button type="button">Replaces <code>ORDER BY name</code> with <code>ORDER BY created_at</code></button>
+  </div>
+  <p class="explain"><code>reorder</code> discards any previous <code>order</code> clauses on the relation and replaces them with the new one.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>A client sends <code>?sort=price&amp;dir=asc</code>. How should you apply it safely?</p>
+  <div class="opts">
+    <button type="button">Check both values against a hardcoded allowlist of columns and directions, with safe defaults</button>
+    <button type="button">Pass <code>Book.order("#{params[:sort]} #{params[:dir]}")</code></button>
+    <button type="button">Pass <code>Book.order("? ?", params[:sort], params[:dir])</code></button>
+  </div>
+  <p class="explain">SQL placeholders only work for values, not column names or keywords like <code>ASC</code>/<code>DESC</code>. An allowlist guarantees only safe columns and directions reach SQL.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r076-ordering"> Mark lesson r076 as read</label><div class="pager"><a href="r075-scopes.html">◀ r075 Scopes</a><a href="r077-readonly-select.html">r077 Selecting fields and read-only records ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

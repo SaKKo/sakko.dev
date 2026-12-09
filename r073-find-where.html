@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find, find_by and where · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Most of your API endpoints start by fetching rows from the database. ActiveRecord gives you chainable Ruby methods—find, find_by, and where—so you rarely…">
+<meta name="keywords" content="find, find_by, where, not, or, first, last, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r073-find-where.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r073-find-where.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r073-find-where.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="find, find_by and where · Rails Guide | SaKKo">
+<meta property="og:description" content="Most of your API endpoints start by fetching rows from the database. ActiveRecord gives you chainable Ruby methods—find, find_by, and where—so you rarely…">
+<meta property="og:url" content="https://www.sakko.dev/r073-find-where.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="find, find_by and where · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="find, find_by and where · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Most of your API endpoints start by fetching rows from the database. ActiveRecord gives you chainable Ruby methods—find, find_by, and where—so you rarely…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"find, find_by and where","name":"find, find_by and where · Rails Guide | SaKKo","description":"Most of your API endpoints start by fetching rows from the database. ActiveRecord gives you chainable Ruby methods—find, find_by, and where—so you rarely…","url":"https://www.sakko.dev/r073-find-where.html","mainEntityOfPage":"https://www.sakko.dev/r073-find-where.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"find, find_by and where","item":"https://www.sakko.dev/r073-find-where.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r073-find-where">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r073-find-where — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r073-find-where.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" aria-current="page" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r073-find-where</b></p>
+<h1>find, find_by and where</h1>
+<p class="lede">Most of your API endpoints start by fetching rows from the database. ActiveRecord gives you chainable Ruby methods—<code>find</code>, <code>find_by</code>, and <code>where</code>—so you rarely need to write raw SQL by hand.</p>
+<div class="tldr">Use <code>find</code> or <code>find_by!</code> when a missing row should return 404, <code>find_by</code> when <code>nil</code> is fine, and <code>where</code> to build lazy, chainable queries. Never interpolate user input into a SQL string.</div>
+
+<h2 class="h-how">Fetching one record: find vs find_by</h2>
+<p>When you want a single row, you have two main tools: <code>find</code> looks up by primary key (<code>id</code>), while <code>find_by</code> looks up by any column you pass as a hash. Both add <code>LIMIT 1</code> to the SQL query.</p>
+
+<div class="code" data-label="ruby · single-record lookups"><pre><span class="c"># By primary key — raises ActiveRecord::RecordNotFound if missing</span>
+user = User.find(1)
+
+<span class="c"># By any column — returns nil if missing</span>
+user = User.find_by(first_name: "sakko")
+user = User.find_by(email: "sakko@example.com", active: true)
+
+<span class="c"># Bang version — raises ActiveRecord::RecordNotFound if missing</span>
+user = User.find_by!(email: "missing@example.com")</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>method</th><th>lookup by</th><th>when not found</th><th>typical use</th></tr></thead>
+  <tbody>
+    <tr><td><code>find(id)</code></td><td>primary key</td><td>raises <code>RecordNotFound</code></td><td><code>GET /users/:id</code> (Rails rescues as 404)</td></tr>
+    <tr><td><code>find_by(col: val)</code></td><td>any columns</td><td>returns <code>nil</code></td><td>optional check, e.g. login lookup</td></tr>
+    <tr><td><code>find_by!(col: val)</code></td><td>any columns</td><td>raises <code>RecordNotFound</code></td><td>lookup by slug or token that must exist</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">The book showed dynamic finders like <code>User.find_by_first_name("sakko")</code>. They still work in Rails 8, but modern Rails code prefers <code>User.find_by(first_name: "sakko")</code>—it is easier to grep, supports multiple columns, and avoids <code>method_missing</code> overhead.</div>
+
+<h2 class="h-how">Filtering many records: where, not, IN and or</h2>
+<p>Unlike <code>find</code>, <code>where</code> returns an <code>ActiveRecord::Relation</code>—a lazy query object that does not hit the database until you iterate over it, call <code>to_a</code>, or ask for a result like <code>first</code> or <code>count</code>. Because it is lazy, you can chain as many conditions as you want and Rails combines them into one SQL statement.</p>
+
+<div class="code" data-label="ruby · chaining where, where.not, arrays and or"><pre><span class="c"># Hash conditions (ANDed together)</span>
+users = User.where(first_name: "sakko")
+
+<span class="c"># Negation with where.not</span>
+users = User.where.not(title: nil).where(first_name: "sakko")
+
+<span class="c"># Build a query step by step — still one SQL query at the end</span>
+scope = User.where.not(title: nil)
+scope = scope.where(first_name: "sakko") if params[:first_name].present?
+
+<span class="c"># Pass an array to generate SQL IN (...) or NOT IN (...)</span>
+User.where(first_name: ["sakko", "jibby"])
+User.where.not(title: ["mr", "ms"])
+
+<span class="c"># Combine two relations with SQL OR</span>
+User.where(role: "admin").or(User.where(active: true))</pre></div>
+
+<p>You can also pick specific records or check counts without loading every row into Ruby:</p>
+<ul>
+  <li><code>first</code> / <code>last</code> — returns the first or last row ordered by primary key (pass a number like <code>first(3)</code> for an array of 3).</li>
+  <li><code>take</code> — returns one row with <code>LIMIT 1</code> and <em>no</em> <code>ORDER BY</code>, which is faster when order does not matter.</li>
+  <li><code>exists?</code> — runs <code>SELECT 1 AS one ... LIMIT 1</code> and returns <code>true</code> or <code>false</code>. Prefer <code>User.where(email: e).exists?</code> over <code>User.where(email: e).count &gt; 0</code> when you only need a yes/no answer.</li>
+  <li><code>count</code> — runs <code>SELECT COUNT(*)</code> in the database (covered in depth in <a href="r079-calculations.html">Counting and calculating</a>).</li>
+</ul>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "User.find_by(first_name: \"sakko\")", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"first_name\" = $1 LIMIT $2  [[\"first_name\", \"sakko\"], [\"LIMIT\", 1]]\n=> #<User id: 1, first_name: \"sakko\", title: \"mr\">"},
+  {"c": "User.where(first_name: [\"sakko\", \"jibby\"]).where.not(title: nil).to_a", "o": "  User Load (0.5ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"first_name\" IN ($1, $2) AND \"users\".\"title\" IS NOT NULL  [[\"first_name\", \"sakko\"], [\"first_name\", \"jibby\"]]\n=> [#<User id: 1, first_name: \"sakko\", title: \"mr\">]", "n": "Chained <code>where</code> and <code>where.not</code> merge into a single <code>SELECT</code>."},
+  {"c": "User.where(role: \"admin\").exists?", "o": "  User Exists? (0.3ms)  SELECT 1 AS one FROM \"users\" WHERE \"users\".\"role\" = $1 LIMIT $2  [[\"role\", \"admin\"], [\"LIMIT\", 1]]\n=> true", "n": "<code>exists?</code> stops at the first matching row without instantiating any Ruby objects."}
+]</script></div>
+
+<h2 class="h-danger">Never interpolate user input into SQL</h2>
+<p>Sometimes a hash is not expressive enough—for example, a <code>&lt;</code> or <code>ILIKE</code> comparison. Pass a <b>placeholder</b> (<code>?</code> or <code>:name</code>) as separate arguments so ActiveRecord sends the value as a bound parameter. Never use <code>#{}</code> string interpolation inside <code>where</code>.</p>
+
+<div class="code" data-label="ruby · safe placeholders vs SQL injection"><pre><span class="bad">User.where("email = '#{params[:email]}'")             # SQL INJECTION — NEVER DO THIS</span>
+<span class="ok">User.where(email: params[:email])                     # safe: hash syntax</span>
+<span class="ok">User.where("created_at &lt; ?", 1.day.ago)               # safe: ? placeholder</span>
+<span class="ok">User.where("email ILIKE :q", q: "%#{params[:q]}%")    # safe: named placeholder</span></pre></div>
+
+<div class="warn">Interpolating <code>params</code> directly into a SQL string lets an attacker rewrite your query and dump or modify the database. See <a href="02-sql-injection.html">Security Lesson 02: SQL Injection</a> for how attackers exploit this and how parameterized queries stop it.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>What happens when <code>User.find_by(email: "nobody@example.com")</code> finds no matching row?</p>
+  <div class="opts">
+    <button type="button">It raises <code>ActiveRecord::RecordNotFound</code></button>
+    <button type="button">It returns an empty array <code>[]</code></button>
+    <button type="button">It returns <code>nil</code></button>
+    <button type="button">It returns a new unsaved <code>User</code></button>
+  </div>
+  <p class="explain"><code>find_by</code> returns <code>nil</code> when no row matches. Use <code>find_by!</code> (with a bang) or <code>find</code> if you want <code>ActiveRecord::RecordNotFound</code>.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>You only need to know whether at least one active admin exists. Which query does the least work?</p>
+  <div class="opts">
+    <button type="button"><code>User.where(role: "admin", active: true).exists?</code></button>
+    <button type="button"><code>User.where(role: "admin", active: true).to_a.any?</code></button>
+    <button type="button"><code>User.where(role: "admin", active: true).count &gt; 0</code></button>
+  </div>
+  <p class="explain"><code>exists?</code> runs <code>SELECT 1 ... LIMIT 1</code> and stops at the first match without counting every row or loading Ruby objects.</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>Which <code>where</code> call is safe against SQL injection when <code>params[:q]</code> comes from the client?</p>
+  <div class="opts">
+    <button type="button"><code>User.where("first_name = '#{params[:q]}'")</code></button>
+    <button type="button"><code>User.where("first_name = ?", params[:q])</code></button>
+    <button type="button"><code>User.where("first_name = #{params[:q]}")</code></button>
+  </div>
+  <p class="explain">Passing <code>?</code> with a separate argument binds the parameter safely. String interpolation (<code>#{}</code>) embeds raw user input into the SQL statement.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r073-find-where"> Mark lesson r073 as read</label><div class="pager"><a href="r072-validation-errors-api.html">◀ r072 Returning validation errors from an API</a><a href="r074-date-queries.html">r074 Querying by date and range ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

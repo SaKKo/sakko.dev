@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joins, includes and the N+1 problem · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Most real API endpoints need data from more than one table. Knowing when to use joins versus includes is the difference between a 5 ms response and an N+1…">
+<meta name="keywords" content="joins, includes, preload, eager_load, n+1, bullet, left_joins, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r078-joins-includes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r078-joins-includes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r078-joins-includes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Joins, includes and the N+1 problem · Rails Guide | SaKKo">
+<meta property="og:description" content="Most real API endpoints need data from more than one table. Knowing when to use joins versus includes is the difference between a 5 ms response and an N+1…">
+<meta property="og:url" content="https://www.sakko.dev/r078-joins-includes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Joins, includes and the N+1 problem · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Joins, includes and the N+1 problem · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Most real API endpoints need data from more than one table. Knowing when to use joins versus includes is the difference between a 5 ms response and an N+1…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Joins, includes and the N+1 problem","name":"Joins, includes and the N+1 problem · Rails Guide | SaKKo","description":"Most real API endpoints need data from more than one table. Knowing when to use joins versus includes is the difference between a 5 ms response and an N+1…","url":"https://www.sakko.dev/r078-joins-includes.html","mainEntityOfPage":"https://www.sakko.dev/r078-joins-includes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Joins, includes and the N+1 problem","item":"https://www.sakko.dev/r078-joins-includes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r078-joins-includes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r078-joins-includes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r078-joins-includes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" aria-current="page" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r078-joins-includes</b></p>
+<h1>Joins, includes and the N+1 problem</h1>
+<p class="lede">Most real API endpoints need data from more than one table. Knowing when to use <code>joins</code> versus <code>includes</code> is the difference between a 5 ms response and an N+1 query storm that brings your database down.</p>
+<div class="tldr">Use <code>joins</code> when you only need to <b>filter or sort</b> by another table. Use <code>includes</code> when you need to <b>read</b> the associated records in Ruby — that fixes the N+1 problem by loading them up front in 2–3 queries instead of hundreds.</div>
+
+<h2 class="h-how">Querying across tables with joins</h2>
+<p>In the previous lessons we queried one table at a time. Suppose your app has three tables: <code>users</code>, <code>books</code>, and a join table <code>user_books</code> recording which user favourited which book.</p>
+<p>You want every user who favourited a book in the last 30 days. Without a join, you run two separate queries and pass the IDs between them in Ruby:</p>
+<div class="code" data-label="ruby · two queries without joins"><pre>date_range = 30.days.ago..Time.current
+user_ids   = UserBook.where(created_at: date_range).pluck(:user_id)
+users      = User.where(id: user_ids)</pre></div>
+<p>With <code>joins</code>, the database connects the tables in a single SQL <code>INNER JOIN</code>:</p>
+<div class="code" data-label="ruby · one query with joins"><pre>date_range = 30.days.ago..Time.current
+users = User.joins(:user_books)
+            .where(user_books: { created_at: date_range })
+            .distinct</pre></div>
+<p>Notice two details: the argument to <code>joins</code> is the <b>association name</b> (<code>:user_books</code>), while the key inside <code>where</code> is the <b>table name</b> (<code>user_books:</code>). Adding <code>.distinct</code> prevents a user who favourited three books from appearing three times.</p>
+<p>An <code>INNER JOIN</code> drops rows that have no match. If you want <em>all</em> users — including those who have never favourited a book — use <code>left_joins</code> (SQL <code>LEFT OUTER JOIN</code>):</p>
+<div class="code" data-label="ruby · finding users with no favourites"><pre>User.left_joins(:user_books).where(user_books: { id: nil })</pre></div>
+<div class="note">The book used <code>DateTime.now</code> for the range end. In modern Rails, always use <code>Time.current</code> so the timestamp respects your app's time zone.</div>
+
+<h2 class="h-danger">The N+1 query problem</h2>
+<p>Slow APIs usually come from heavy computation, huge result sets, complex SQL — or, most commonly of all, an <b>N+1 query</b>. It happens when you fetch a list of <b>N</b> records (1 query), then loop over them and touch an association on each one (<b>N</b> more queries).</p>
+<p>Suppose you want the emails of every user who favourited a book with a missing name:</p>
+<div class="code" data-label="ruby · N+1 bug"><pre>books = Book.where(name: nil)           <span class="c"># 1 query: loads N books</span>
+
+user_emails = books.flat_map do |book|
+  <span class="bad">book.users.map(&amp;:email)</span>               <span class="c"># N queries: one SELECT per book!</span>
+end</pre></div>
+<p>If 100 books match, ActiveRecord hits the database <b>101 times</b> — even if the same user appears on every book. Watch what that looks like in the Rails log, and how <code>includes</code> collapses it:</p>
+<div class="term" data-title="rails console — N+1 vs includes" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "books = Book.where(name: nil); books.each { |b| b.users.map(&:email) }", "o": "  Book Load (0.4ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NULL\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 1]]\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 2]]\n  User Load (0.3ms)  SELECT \"users\".* FROM \"users\" INNER JOIN \"user_books\" ON \"users\".\"id\" = \"user_books\".\"user_id\" WHERE \"user_books\".\"book_id\" = $1  [[\"book_id\", 3]]\n  ... (repeated 97 more times!)", "n": "<b>N+1:</b> 1 query for <code>books</code> plus 1 query per book. Latency grows linearly with the number of rows."},
+ {"p": "irb(main):002>", "c": "books = Book.includes(:users).where(name: nil); books.each { |b| b.users.map(&:email) }", "o": "  Book Load (0.4ms)  SELECT \"books\".* FROM \"books\" WHERE \"books\".\"name\" IS NULL\n  UserBook Load (0.4ms)  SELECT \"user_books\".* FROM \"user_books\" WHERE \"user_books\".\"book_id\" IN ($1, $2, $3, ...)\n  User Load (0.5ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" IN ($1, $2, $3, ...)", "n": "<b>Eager loaded:</b> 3 queries total, no matter whether there are 10 books or 1,000. Inside the loop, <code>book.users</code> reads from memory."}
+]</script></div>
+<p>Because <code>Book</code> has <code>has_many :users, through: :user_books</code>, <code>Book.includes(:users)</code> runs one query per table (<code>books</code>, <code>user_books</code>, <code>users</code>) using <code>WHERE ... IN (...)</code> and wires the objects together in memory.</p>
+
+<h2 class="h-ref">joins vs includes vs preload vs eager_load</h2>
+<p>Rails gives you four methods for working with associations. Pick the one that matches what you are doing:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>SQL strategy</th><th>loads association into memory?</th><th>use when…</th></tr></thead><tbody><tr><td><code>joins</code></td><td>1 query (<code>INNER JOIN</code>)</td><td>No</td><td>Filtering or sorting by an associated table; you do not read the child records</td></tr><tr><td><code>includes</code></td><td>Smart default: separate <code>IN</code> queries (or <code>LEFT OUTER JOIN</code> if filtered)</td><td>Yes</td><td>You will read the associated records in Ruby (e.g. serializing JSON)</td></tr><tr><td><code>preload</code></td><td>Always separate <code>WHERE id IN (...)</code> queries</td><td>Yes</td><td>You want guaranteed separate queries (cannot filter on the association in <code>where</code>)</td></tr><tr><td><code>eager_load</code></td><td>Always 1 query (<code>LEFT OUTER JOIN</code>)</td><td>Yes</td><td>You need to both filter/sort on the association <em>and</em> load it in one query</td></tr></tbody></table></div>
+<div class="warn"><code>joins</code> does <b>not</b> eager-load! Calling <code>Book.joins(:users)</code> and then reading <code>book.users</code> in a loop still triggers an N+1 query.</div>
+
+<h2 class="h-fix">Catching N+1 bugs automatically</h2>
+<p>N+1 queries are easy to miss in development when your local database only has 3 rows. Use two safety nets so they fail loudly before reaching production:</p>
+<h3>1. Rails built-in strict_loading</h3>
+<p>Rails can raise <code>ActiveRecord::StrictLoadingViolationError</code> whenever code tries to lazy-load an association that was not eager-loaded:</p>
+<div class="code" data-label="ruby · strict_loading per query, model, or app"><pre><span class="c"># Per query</span>
+books = Book.strict_loading.where(name: nil)
+books.first.users <span class="c"># =&gt; raises ActiveRecord::StrictLoadingViolationError</span>
+
+<span class="c"># Per association</span>
+class Book &lt; ApplicationRecord
+  has_many :users, through: :user_books, strict_loading: true
+end
+
+<span class="c"># App-wide in config/environments/development.rb (log instead of crash)</span>
+config.active_record.strict_loading_by_default = true
+config.active_record.action_on_strict_loading_violation = :log</pre></div>
+<h3>2. The Bullet gem</h3>
+<p>Add the <code>bullet</code> gem to your <code>:development, :test</code> group in <code>Gemfile</code>. Bullet watches every request and warns you about both <b>N+1 queries</b> and <b>unused eager loading</b> (calling <code>includes</code> on an association you never actually read).</p>
+<div class="rs">In every controller <code>index</code> action that renders nested associations, add <code>includes(...)</code> and enable <code>strict_loading</code> or Bullet in tests so an N+1 cannot slip in later.</div>
+<p>Next up: letting the database count and summarize rows for you in <a href="r079-calculations.html">Counting and calculating</a> (and see <a href="r077-readonly-select.html">Selecting fields and read-only records</a> if you only need a few columns).</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Your <code>GET /books</code> endpoint returns each book along with its author's name. You only call <code>Book.joins(:author)</code>. What happens when you serialize 50 books?</p><div class="opts"><button type="button">1 query runs because <code>joins</code> already fetched the authors</button><button type="button">51 queries run — <code>joins</code> filters in SQL but does not load the associated objects into memory</button><button type="button">Rails raises <code>ActiveRecord::AssociationNotFoundError</code></button></div><p class="explain"><code>joins</code> only adds an <code>INNER JOIN</code> to the SQL; it does not populate <code>book.author</code> in memory. Use <code>includes(:author)</code> to eager-load.</p></div>
+<div class="quiz" data-a="2"><p>Which query finds all users who have <b>never</b> favourited a book?</p><div class="opts"><button type="button"><code>User.joins(:user_books).where(user_books: { id: nil })</code></button><button type="button"><code>User.includes(:user_books).where(id: nil)</code></button><button type="button"><code>User.left_joins(:user_books).where(user_books: { id: nil })</code></button></div><p class="explain"><code>joins</code> uses an <code>INNER JOIN</code>, which immediately excludes users with no matching <code>user_books</code> row. <code>left_joins</code> keeps them with <code>NULL</code> columns so <code>where(user_books: { id: nil })</code> matches them.</p></div>
+<div class="quiz" data-a="0"><p>What does <code>Book.strict_loading</code> do when your code accidentally lazy-loads an association inside a loop?</p><div class="opts"><button type="button">Raises <code>ActiveRecord::StrictLoadingViolationError</code> (or logs it if configured)</button><button type="button">Automatically rewrites the query to use <code>includes</code></button><button type="button">Returns an empty array instead of querying the database</button></div><p class="explain"><code>strict_loading</code> fails fast on lazy-loaded associations so you catch N+1 queries during development and testing.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r078-joins-includes"> Mark lesson r078 as read</label><div class="pager"><a href="r077-readonly-select.html">◀ r077 Selecting fields and read-only records</a><a href="r079-calculations.html">r079 Counting and calculating ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

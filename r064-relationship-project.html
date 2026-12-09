@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 3: books and authors · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Real applications rarely live in a single table. In this part we start project3 and design related tables using primary keys, foreign keys, and an…">
+<meta name="keywords" content="relationships, project3, database, design, foreign, key, one, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r064-relationship-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r064-relationship-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r064-relationship-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Project 3: books and authors · Rails Guide | SaKKo">
+<meta property="og:description" content="Real applications rarely live in a single table. In this part we start project3 and design related tables using primary keys, foreign keys, and an…">
+<meta property="og:url" content="https://www.sakko.dev/r064-relationship-project.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Project 3: books and authors · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Project 3: books and authors · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Real applications rarely live in a single table. In this part we start project3 and design related tables using primary keys, foreign keys, and an…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Project 3: books and authors","name":"Project 3: books and authors · Rails Guide | SaKKo","description":"Real applications rarely live in a single table. In this part we start project3 and design related tables using primary keys, foreign keys, and an…","url":"https://www.sakko.dev/r064-relationship-project.html","mainEntityOfPage":"https://www.sakko.dev/r064-relationship-project.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Project 3: books and authors","item":"https://www.sakko.dev/r064-relationship-project.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r064-relationship-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r064-relationship-project — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r064-relationship-project.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 7 · relationships:</span>
+<a href="r064-relationship-project.html" aria-current="page" title="Project 3: books and authors">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to and has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="APIs over related records">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one and has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Associations we use in production">r068·associations-practice</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r064-relationship-project</b></p>
+<h1>Project 3: books and authors</h1>
+<p class="lede">Real applications rarely live in a single table. In this part we start <code>project3</code> and design related tables using primary keys, foreign keys, and an entity-relationship diagram (ERD).</p>
+<div class="tldr">A <b>foreign key</b> is a column on the child table (like <code>author_id</code> on <code>books</code>) that stores the parent row's <code>id</code>. Always design the tables and their links before running your first generator.</div>
+
+<h2 class="h-how">Start from requirements</h2>
+<p>Before writing a single line of Rails code, write down what the database must remember. For <code>project3</code>, start with a simple one-to-many domain: authors and their books.</p>
+<ul>
+  <li>Store <b>authors</b> (name, bio) and <b>books</b> (title, pages, published year).</li>
+  <li>Every book is written by <b>one author</b>.</li>
+  <li>One author can write <b>many books</b> (zero, one, or dozens).</li>
+  <li>When we fetch an author, we want to list their books; when we fetch a book, we want to know who wrote it.</li>
+</ul>
+<div class="note">The book's <code>project3</code> jumps straight into a three-table many-to-many setup (<code>User</code>, <code>Book</code>, and a <code>UserBook</code> join table for favorites). Here we start with one-to-many (<code>Author</code> &rarr; <code>Book</code>) so the fundamentals are crystal clear, then build the many-to-many join table in <a href="r067-has-many-through.html">has_one and has_many :through</a>.</div>
+
+<h2 class="h-how">The ERD: tables and how they relate</h2>
+<p>An <b>Entity-Relationship Diagram (ERD)</b> sketches each table, its columns, and the lines connecting them. The crow's-foot symbol (<code>&lt;</code>) sits on the "many" side:</p>
+<pre class="plain">+---------------------+          +-------------------------+
+|       authors       |          |          books          |
++---------------------+          +-------------------------+
+| PK  id              | 1      * | PK  id                  |
+|     name            |---------&lt;| FK  author_id           |
+|     bio             |          |     title               |
+|     created_at      |          |     pages               |
+|     updated_at      |          |     created_at          |
++---------------------+          |     updated_at          |
+                                 +-------------------------+</pre>
+
+<div class="tablewrap">
+  <table>
+    <thead>
+      <tr><th>table</th><th>model</th><th>role</th><th>key columns</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>authors</code></td><td><code>Author</code></td><td>Parent ("one" side)</td><td><code>id</code> (PK), <code>name</code>, <code>bio</code></td></tr>
+      <tr><td><code>books</code></td><td><code>Book</code></td><td>Child ("many" side)</td><td><code>id</code> (PK), <code>author_id</code> (FK &rarr; <code>authors.id</code>), <code>title</code>, <code>pages</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="h-how">What a foreign key actually is</h2>
+<p>A <b>primary key (PK)</b> uniquely identifies a row in its own table — in Rails, that is the <code>id</code> column. A <b>foreign key (FK)</b> is a column in another table that points to that primary key.</p>
+<p>Notice which table holds the foreign key: <b>the "many" side always holds the <code>_id</code> column</b>. Putting <code>book_id</code> on <code>authors</code> would only let an author have one book. Putting <code>author_id</code> on <code>books</code> lets as many book rows as you want point to the same author.</p>
+<ul>
+  <li><b>Naming convention:</b> Rails expects <code>&lt;singular_parent&gt;_id</code> — so <code>author_id</code> points to <code>authors.id</code>.</li>
+  <li><b>Database constraint:</b> A real SQL foreign key constraint prevents orphan rows. The database refuses to insert a book with <code>author_id = 999</code> if no author with <code>id = 999</code> exists.</li>
+  <li><b>Index:</b> Every foreign key column should be indexed so lookups like "all books for author 42" stay fast.</li>
+</ul>
+
+<div class="warn"><b>Creation order matters.</b> Always create the parent table (<code>authors</code>) <i>before</i> the child table (<code>books</code>). If the <code>books</code> migration tries to add a foreign key referencing <code>authors</code> before <code>authors</code> exists, <code>bin/rails db:migrate</code> will fail.</div>
+
+<h2 class="h-style">Create project3</h2>
+<p>Create a fresh Rails 8 API project with PostgreSQL so you have a clean workspace for the next three lessons (see <a href="r005-new-project.html">rails new</a> if you need a refresher).</p>
+<div class="term" data-title="zsh — ~" data-prompt="~ %"><script type="application/json">[
+ {"c": "rails new project3 --api --database=postgresql", "o": "      create  \n      create  README.md\n      create  Gemfile\n      ...\n         run  bundle install"},
+ {"c": "cd project3 && bin/rails db:create", "p": "~ %", "o": "Created database 'project3_development'\nCreated database 'project3_test'", "n": "Next lesson we generate <code>Author</code> first, then <code>Book</code> with <code>author:references</code>."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>In a one-to-many relationship where one <code>Author</code> has many <code>Book</code>s, which table holds the foreign key column?</p>
+  <div class="opts">
+    <button type="button"><code>authors</code> holds <code>book_id</code></button>
+    <button type="button">Both tables hold each other's <code>_id</code></button>
+    <button type="button"><code>books</code> holds <code>author_id</code></button>
+    <button type="button">Neither; Rails stores links in memory</button>
+  </div>
+  <p class="explain">The "many" side (<code>books</code>) always holds the foreign key (<code>author_id</code>) pointing to the parent's primary key (<code>authors.id</code>).</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Why must you generate and migrate <code>authors</code> before <code>books</code> when <code>books</code> has a foreign key to <code>authors</code>?</p>
+  <div class="opts">
+    <button type="button">The database cannot create a foreign key constraint to a table that does not exist yet</button>
+    <button type="button">Rails requires models to be generated in alphabetical order</button>
+    <button type="button">PostgreSQL only allows one table per migration</button>
+    <button type="button"><code>author_id</code> is automatically named after the first table</button>
+  </div>
+  <p class="explain">A foreign key constraint references the target table at migration time. If <code>authors</code> hasn't been created yet, the <code>books</code> migration fails.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r064-relationship-project"> Mark lesson r064 as read</label><div class="pager"><a href="r063-reading-routes.html">◀ r063 Reading rails routes and named helpers</a><a href="r065-defining-relationships.html">r065 belongs_to and has_many ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

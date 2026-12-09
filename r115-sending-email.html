@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sending an email · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Building a mailer does not send anything on its own. You pass parameters with .with, choose between deliver_now and deliver_later, and make sure a slow or…">
+<meta name="keywords" content="deliver_now, deliver_later, mailer, params, with, welcome, email, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r115-sending-email.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r115-sending-email.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r115-sending-email.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Sending an email · Rails Guide | SaKKo">
+<meta property="og:description" content="Building a mailer does not send anything on its own. You pass parameters with .with, choose between deliver_now and deliver_later, and make sure a slow or…">
+<meta property="og:url" content="https://www.sakko.dev/r115-sending-email.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sending an email · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sending an email · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Building a mailer does not send anything on its own. You pass parameters with .with, choose between deliver_now and deliver_later, and make sure a slow or…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sending an email","name":"Sending an email · Rails Guide | SaKKo","description":"Building a mailer does not send anything on its own. You pass parameters with .with, choose between deliver_now and deliver_later, and make sure a slow or…","url":"https://www.sakko.dev/r115-sending-email.html","mainEntityOfPage":"https://www.sakko.dev/r115-sending-email.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sending an email","item":"https://www.sakko.dev/r115-sending-email.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r115-sending-email">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r115-sending-email — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r115-sending-email.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 14 · sending email:</span>
+<a href="r113-email-providers.html" title="Email providers and SMTP">r113·email-providers</a>
+<a href="r114-actionmailer-basics.html" title="Action Mailer basics">r114·actionmailer-basics</a>
+<a href="r115-sending-email.html" aria-current="page" title="Sending an email">r115·sending-email</a>
+<a href="r116-mailer-previews-tests.html" title="Mailer previews and tests">r116·mailer-previews</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r115-sending-email</b></p>
+<h1>Sending an email</h1>
+<p class="lede">Building a mailer does not send anything on its own. You pass parameters with <code>.with</code>, choose between <code>deliver_now</code> and <code>deliver_later</code>, and make sure a slow or down email provider never breaks user sign-up.</p>
+<div class="tldr">Call <code>UserMailer.with(user_id: user.id).welcome_email.deliver_later</code> in app code so the HTTP request returns immediately. Use <code>deliver_now</code> only for quick console checks, and rely on Active Job retries when the email provider is down.</div>
+
+<h2 class="h-how">Parameterized mailers and testing in the console</h2>
+<p>Rails mailers include <code>ActionMailer::Parameterized</code>, which lets you pass named arguments via <code>.with(...)</code>. Inside the mailer action, read them from <code>params</code> — just like a controller.</p>
+<p>The fastest way to verify a new mailer is from <code>bin/rails console</code> using <code>deliver_now</code>:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"p": "myapp(dev)>", "c": "UserMailer.with(user_id: 1).welcome_email.deliver_now", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n  Rendered layout layouts/mailer.html.erb (Duration: 1.2ms | GC: 0.0ms)\n  Rendered layout layouts/mailer.text.erb (Duration: 0.4ms | GC: 0.0ms)\nUserMailer#welcome_email: processed outbound mail in 18.4ms\nDelivered mail 6937a1c2b4_1234@myapp.mail (42.1ms)\nDate: Wed, 09 Dec 2026 10:12:04 +0700\nFrom: no-reply@example.com\nTo: alice@example.com\nSubject: Welcome to MyApp\nContent-Type: multipart/alternative;\n boundary=\"--==_mimepart_6937a1c2\"\n\n----==_mimepart_6937a1c2\nContent-Type: text/plain; charset=UTF-8\n\nHi, Alice\n...\n----==_mimepart_6937a1c2\nContent-Type: text/html; charset=UTF-8\n\n&lt;!DOCTYPE html&gt;...", "n": "Notice both <code>text/plain</code> and <code>text/html</code> parts in the log. If Mailpit is running, the email appears immediately at <code>http://localhost:8025</code>."}
+]</script></div>
+<div class="note">If your <code>User</code> table does not have an <code>email</code> column yet (as in the book's project), add one with <code>bin/rails g migration AddEmailToUsers email:string</code> and <code>bin/rails db:migrate</code>, then use <code>mail(to: @user.email, ...)</code> in <code>UserMailer</code>.</div>
+
+<h2 class="h-how">Welcome email on sign-up</h2>
+<p>In the book, a small helper method on <code>User</code> wraps the mailer call so callers don't have to remember the mailer class name:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  def send_welcome_email
+    UserMailer.with(user_id: id).welcome_email.deliver_later
+  end
+end</pre></div>
+<p>Trigger it from your sign-up controller (see <a href="r055-users-create.html">POST /users</a>) or registration service (see <a href="r096-services.html">Service objects and jobs</a>) right after the user is saved:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def create
+  @user = User.new(user_params)
+  @user.save!
+  @user.send_welcome_email
+  render json: @user.as_json, status: :created
+end</pre></div>
+<div class="anim" data-actors="Client|Controller|Solid Queue|SMTP Provider" data-title="Why deliver_later keeps sign-up fast"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "POST /users", "c": "User submits the sign-up form."},
+  {"n": 1, "l": "User.save!", "k": "k", "c": "Database row is committed first."},
+  {"f": 1, "t": 2, "l": "enqueue MailDeliveryJob", "k": "k", "c": "<code>deliver_later</code> writes a tiny job row in a few milliseconds."},
+  {"f": 1, "t": 0, "l": "201 Created (40ms)", "k": "k", "c": "The client gets an instant response — no waiting on SMTP."},
+  {"f": 2, "t": 3, "l": "SMTP send", "c": "A background worker picks up the job and talks to Mailgun/SES/Postmark."},
+  {"f": 3, "t": 2, "l": "250 OK", "k": "k", "c": "Email delivered. If the provider is down, the worker retries automatically."}
+]</script></div>
+
+<h2 class="h-fix">deliver_now vs deliver_later</h2>
+<p>Every mailer action returns an <code>ActionMailer::MessageDelivery</code> object with two delivery methods:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>method</th><th>what happens</th><th>when to use</th></tr></thead>
+  <tbody>
+    <tr><td><code>deliver_now</code></td><td>Renders and sends synchronously inside the current request or console session.</td><td>One-off console tests or scripts where no queue worker is running.</td></tr>
+    <tr><td><code>deliver_later</code></td><td>Enqueues an <code>ActionMailer::MailDeliveryJob</code> via <a href="r122-activejob-basics.html">Active Job</a> (backed by Solid Queue in Rails 8).</td><td>Always in controllers, services, and production code.</td></tr>
+  </tbody>
+</table></div>
+<div class="note">Passing <code>user_id: id</code> (an integer or UUID) or <code>user: self</code> (which Active Job serializes via GlobalID) both work with <code>deliver_later</code>. Passing an ID makes it obvious that the worker will reload a fresh record from the database. We cover background mailers in depth in <a href="r124-jobs-with-mailer.html">Mailers in the background</a>.</div>
+
+<h2 class="h-danger">Error handling when the provider is down</h2>
+<p>Email providers occasionally time out or return temporary <code>4xx</code>/<code>5xx</code> SMTP errors. How you send the email decides whether that outage breaks your API:</p>
+<ul>
+  <li><b>With <code>deliver_now</code></b> inside a controller, a <code>Net::SMTPServerBusy</code> or <code>Net::OpenTimeout</code> exception crashes the HTTP request with a <code>500</code> — even though the user's account was already created.</li>
+  <li><b>With <code>deliver_later</code></b>, the sign-up request still returns <code>201 Created</code>, and the background job can retry with exponential backoff (see <a href="r125-job-retries.html">Retries, errors and idempotency</a>).</li>
+</ul>
+<p>Keep <code>config.action_mailer.raise_delivery_errors = true</code> in production so failed deliveries are never silently swallowed; your job backend logs and retries them instead. If you ever must call <code>deliver_now</code> in a request, rescue and log the SMTP error so you don't break the main flow:</p>
+<div class="code" data-label="ruby · defensive rescue if you cannot use deliver_later"><pre>begin
+  UserMailer.with(user_id: @user.id).welcome_email.deliver_now
+rescue Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout =&gt; e
+  Rails.logger.error("Welcome email failed for user #{@user.id}: #{e.class} #{e.message}")
+end</pre></div>
+<div class="rs">Default to <code>deliver_later</code> everywhere in application code. Treat <code>deliver_now</code> as a debugging tool.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why should a sign-up endpoint call <code>deliver_later</code> instead of <code>deliver_now</code>?</p><div class="opts"><button type="button"><code>deliver_now</code> does not render HTML templates</button><button type="button"><code>deliver_later</code> skips SMTP authentication</button><button type="button"><code>deliver_later</code> returns the HTTP response immediately and lets a background worker handle slow networks or provider outages</button><button type="button"><code>deliver_now</code> only works in the test environment</button></div><p class="explain">Network calls to an SMTP server can take seconds or fail completely. Enqueuing with <code>deliver_later</code> keeps the API fast and resilient.</p></div>
+<div class="quiz" data-a="0"><p>Inside <code>UserMailer#welcome_email</code>, how do you read the value passed via <code>UserMailer.with(user_id: 42).welcome_email</code>?</p><div class="opts"><button type="button"><code>params[:user_id]</code></button><button type="button"><code>arguments[:user_id]</code></button><button type="button"><code>@user_id</code> automatically</button></div><p class="explain"><code>ActionMailer::Parameterized</code> exposes everything passed to <code>.with(...)</code> through the <code>params</code> hash.</p></div>
+<div class="quiz" data-a="1"><p>Why should <code>config.action_mailer.raise_delivery_errors</code> be <code>true</code> in production?</p><div class="opts"><button type="button">So users see the raw SMTP stack trace</button><button type="button">So failed deliveries raise an error that Active Job can log and retry instead of silently dropping mail</button><button type="button">Because Rails refuses to boot otherwise</button></div><p class="explain">If <code>raise_delivery_errors</code> is <code>false</code>, SMTP failures are ignored and your background job thinks the email succeeded.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r115-sending-email"> Mark lesson r115 as read</label><div class="pager"><a href="r114-actionmailer-basics.html">◀ r114 Action Mailer basics</a><a href="r116-mailer-previews-tests.html">r116 Mailer previews and tests ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

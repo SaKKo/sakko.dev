@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing the scaffolded API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="With the Book scaffold generated and migrated, start bin/rails s and walk through all five endpoints using curl. Seeing every request and status code in one…">
+<meta name="keywords" content="scaffold, test, curl, postman, endpoints, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r060-scaffold-test.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r060-scaffold-test.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r060-scaffold-test.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Testing the scaffolded API · Rails Guide | SaKKo">
+<meta property="og:description" content="With the Book scaffold generated and migrated, start bin/rails s and walk through all five endpoints using curl. Seeing every request and status code in one…">
+<meta property="og:url" content="https://www.sakko.dev/r060-scaffold-test.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Testing the scaffolded API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing the scaffolded API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="With the Book scaffold generated and migrated, start bin/rails s and walk through all five endpoints using curl. Seeing every request and status code in one…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Testing the scaffolded API","name":"Testing the scaffolded API · Rails Guide | SaKKo","description":"With the Book scaffold generated and migrated, start bin/rails s and walk through all five endpoints using curl. Seeing every request and status code in one…","url":"https://www.sakko.dev/r060-scaffold-test.html","mainEntityOfPage":"https://www.sakko.dev/r060-scaffold-test.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Testing the scaffolded API","item":"https://www.sakko.dev/r060-scaffold-test.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r060-scaffold-test">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r060-scaffold-test — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r060-scaffold-test.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" aria-current="page" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r060-scaffold-test</b></p>
+<h1>Testing the scaffolded API</h1>
+<p class="lede">With the <code>Book</code> scaffold generated and migrated, start <code>bin/rails s</code> and walk through all five endpoints using <code>curl</code>. Seeing every request and status code in one place also makes it clear what the scaffold still leaves up to you.</p>
+
+<div class="tldr">A fresh API scaffold handles all five happy-path CRUD calls (<code>201</code>, <code>200</code>, <code>204</code>) and filters unpermitted params — but it ships with <b>no validations</b>, <b>no custom 404/400 JSON</b>, and <b>no authentication</b>.</div>
+
+<h2 class="h-try">Calling all five endpoints with curl</h2>
+<p>Step through the full lifecycle of book <code>id: 1</code> — create, list, show, partial update, and delete:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -i -X POST http://localhost:3000/books -H 'Content-Type: application/json' -d '{\"book\":{\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"author\":\"sakko\"}}'",
+    "o": "HTTP/1.1 201 Created\nLocation: http://localhost:3000/books/1\nContent-Type: application/json; charset=utf-8\n\n{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}",
+    "n": "<b>Create:</b> status is <code>201 Created</code> (not 200), <code>Location</code> points to the new resource, and <code>author</code> was stripped by <code>book_params</code>."
+  },
+  {
+    "c": "curl -s http://localhost:3000/books",
+    "o": "[{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}]",
+    "n": "<b>Index:</b> status <code>200 OK</code> with a JSON array."
+  },
+  {
+    "c": "curl -s http://localhost:3000/books/1",
+    "o": "{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:41:50.891Z\"}",
+    "n": "<b>Show:</b> status <code>200 OK</code> with a single JSON object."
+  },
+  {
+    "c": "curl -s -X PATCH http://localhost:3000/books/1 -H 'Content-Type: application/json' -d '{\"book\":{\"description\":\"learn programming with sakko\"}}'",
+    "o": "{\"id\":1,\"name\":\"soon to be programmer\",\"description\":\"learn programming with sakko\",\"pages\":256,\"created_at\":\"2026-06-07T07:41:50.891Z\",\"updated_at\":\"2026-06-07T07:42:07.641Z\"}",
+    "n": "<b>Update:</b> only <code>description</code> changed — <code>name</code> and <code>pages</code> stayed intact thanks to <code>book_params</code>."
+  },
+  {
+    "c": "curl -i -X DELETE http://localhost:3000/books/1",
+    "o": "HTTP/1.1 204 No Content\nX-Request-Id: 4a1b9c2e-...\n",
+    "n": "<b>Destroy:</b> status <code>204 No Content</code> with an empty body."
+  }
+]</script></div>
+
+<div class="note">In the book, the author edits <code>books#destroy</code> to add <code>render json: { success: true }</code> so it returns <code>200 OK</code> with JSON instead of <code>204</code>. As covered in <a href="r058-users-destroy.html">DELETE /users/:id</a>, both patterns are fine as long as your whole API is consistent.</div>
+
+<h2 class="h-ref">Expected status codes at a glance</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>action</th><th>request</th><th>success status</th><th>body</th></tr></thead>
+  <tbody>
+    <tr><td><code>index</code></td><td><code>GET /books</code></td><td><code>200 OK</code></td><td>JSON array <code>[...]</code></td></tr>
+    <tr><td><code>create</code></td><td><code>POST /books</code></td><td><code>201 Created</code></td><td>Created JSON object + <code>Location</code> header</td></tr>
+    <tr><td><code>show</code></td><td><code>GET /books/:id</code></td><td><code>200 OK</code></td><td>Single JSON object <code>{...}</code></td></tr>
+    <tr><td><code>update</code></td><td><code>PATCH /books/:id</code></td><td><code>200 OK</code></td><td>Updated JSON object <code>{...}</code></td></tr>
+    <tr><td><code>destroy</code></td><td><code>DELETE /books/:id</code></td><td><code>204 No Content</code></td><td>Empty</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-danger">What the scaffold does NOT handle for you</h2>
+<p>A scaffold gets you a working prototype in 10 seconds, not a production API. Try sending bad data right now and you will spot three gaps:</p>
+
+<ol>
+  <li><b>No validations yet (so <code>422</code> never fires):</b> <code>BooksController</code> already has <code>render json: @book.errors, status: :unprocessable_content</code>, but <code>app/models/book.rb</code> is empty. If you <code>POST /books</code> with <code>{"book": {"name": "", "pages": -10}}</code>, Rails happily saves it and returns <code>201 Created</code>. The <code>422</code> branch only triggers once you add validations in <a href="r069-validation-basics.html">Validations: why and how</a> and <a href="r072-validation-errors-api.html">Returning validation errors from an API</a>.</li>
+  <li><b>Raw error responses for 404 and 400:</b> Requesting <code>GET /books/999</code> or forgetting the <code>"book"</code> wrapper key in <code>POST /books</code> raises <code>ActiveRecord::RecordNotFound</code> (404) or <code>ActionController::ParameterMissing</code> (400). You still need <code>rescue_from</code> in <code>ApplicationController</code> to return a clean JSON error shape (see <a href="r100-rescue-from.html">Catching errors in the controller</a>).</li>
+  <li><b>No authentication or permissions:</b> Anyone on the network can create, edit, or delete every book until you add auth.</li>
+</ol>
+
+<div class="rs">Treat <code>rails g scaffold</code> as a starting point, never the finished feature. Immediately add model validations, trim unused routes with <code>only:</code>, and write automated tests (see <a href="r136-integration-tests.html">Integration tests for endpoints</a>).</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1">
+  <p>What HTTP status code does the scaffolded <code>POST /books</code> return when a book is created?</p>
+  <div class="opts">
+    <button type="button"><code>200 OK</code></button>
+    <button type="button"><code>201 Created</code></button>
+    <button type="button"><code>204 No Content</code></button>
+  </div>
+  <p class="explain"><code>render json: @book, status: :created, location: @book</code> sends <code>201 Created</code> along with a <code>Location</code> header.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why does sending <code>{"book": {"name": ""}}</code> to a freshly scaffolded <code>POST /books</code> return <code>201 Created</code> instead of <code>422</code>?</p>
+  <div class="opts">
+    <button type="button">Because <code>curl</code> disables Rails validations</button>
+    <button type="button">Because the scaffold controller forgot to check <code>if @book.save</code></button>
+    <button type="button">Because the generated <code>Book</code> model has no validations yet, so <code>@book.save</code> succeeds</button>
+  </div>
+  <p class="explain">The controller already checks <code>if @book.save</code>, but without <code>validates :name, presence: true</code> in <code>app/models/book.rb</code>, an empty name is considered valid.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>When you send <code>PATCH /books/1</code> with <code>{"book": {"description": "new"}}</code>, what happens to <code>name</code> and <code>pages</code>?</p>
+  <div class="opts">
+    <button type="button">They keep their existing values because <code>book_params</code> only includes keys that were sent</button>
+    <button type="button">They are overwritten with <code>null</code></button>
+    <button type="button">The request fails with <code>400 Bad Request</code></button>
+  </div>
+  <p class="explain"><code>book_params</code> returns only <code>{"description" =&gt; "new"}</code>, so <code>@book.update(book_params)</code> updates only <code>description</code>.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r060-scaffold-test"> Mark lesson r060 as read</label><div class="pager"><a href="r059-scaffold.html">◀ r059 rails g scaffold</a><a href="r061-resourceful-routing.html">r061 Resourceful routing ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

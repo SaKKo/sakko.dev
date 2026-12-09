@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploying with Kamal · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Kamal is Rails 8&#x27;s default deployment tool. Instead of installing Ruby, Nginx, and Passenger on a server by hand, Kamal builds your Dockerfile, pushes it to…">
+<meta name="keywords" content="kamal, deploy.yml, setup, traefik, kamal-proxy, docker, registry, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r154-kamal.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r154-kamal.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r154-kamal.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Deploying with Kamal · Rails Guide | SaKKo">
+<meta property="og:description" content="Kamal is Rails 8&#x27;s default deployment tool. Instead of installing Ruby, Nginx, and Passenger on a server by hand, Kamal builds your Dockerfile, pushes it to…">
+<meta property="og:url" content="https://www.sakko.dev/r154-kamal.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploying with Kamal · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploying with Kamal · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Kamal is Rails 8&#x27;s default deployment tool. Instead of installing Ruby, Nginx, and Passenger on a server by hand, Kamal builds your Dockerfile, pushes it to…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Deploying with Kamal","name":"Deploying with Kamal · Rails Guide | SaKKo","description":"Kamal is Rails 8's default deployment tool. Instead of installing Ruby, Nginx, and Passenger on a server by hand, Kamal builds your Dockerfile, pushes it to…","url":"https://www.sakko.dev/r154-kamal.html","mainEntityOfPage":"https://www.sakko.dev/r154-kamal.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Deploying with Kamal","item":"https://www.sakko.dev/r154-kamal.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r154-kamal">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r154-kamal — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r154-kamal.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" aria-current="page" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r154-kamal</b></p>
+<h1>Deploying with Kamal</h1>
+<p class="lede"><strong>Kamal</strong> is Rails 8's default deployment tool. Instead of installing Ruby, Nginx, and Passenger on a server by hand, Kamal builds your <a href="r153-docker.html">Dockerfile</a>, pushes it to a container registry, and deploys it to any Linux server over SSH with zero downtime.</p>
+
+<div class="tldr">Configure your app, servers, proxy SSL, and database accessory in <code>config/deploy.yml</code>, keep passwords in <code>.kamal/secrets</code> (never commit it), run <code>kamal setup</code> once, and ship updates with <code>kamal deploy</code>.</div>
+
+<h2 class="h-how">How a zero-downtime Kamal deploy works</h2>
+<p>Kamal 2 runs a lightweight reverse proxy called <strong>kamal-proxy</strong> on ports 80 and 443 of your server. When you deploy a new version, it starts the new container alongside the old one, waits until <code>GET /up</code> returns <code>200 OK</code>, and then swaps traffic over without dropping a single request:</p>
+
+<div class="anim" data-actors="Your Laptop|Registry|kamal-proxy|App Container" data-title="kamal deploy — zero-downtime cutover"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "docker build + push", "c": "Kamal builds your <code>Dockerfile</code> and pushes the tagged image to Docker Hub, GHCR, or another registry."},
+  {"f": 0, "t": 3, "l": "start new container", "c": "Over SSH, Kamal pulls the new image and starts a new container alongside the old one."},
+  {"f": 2, "t": 3, "l": "GET /up", "c": "<code>kamal-proxy</code> probes the Rails 8 health endpoint until the new container boots."},
+  {"f": 3, "t": 2, "l": "200 OK", "k": "k", "c": "Health check passes — the app is ready for traffic."},
+  {"n": 2, "l": "switch traffic to new container", "k": "k", "c": "<code>kamal-proxy</code> routes live traffic to the new container and drains/stops the old one."}
+]</script></div>
+
+<h2 class="h-style">config/deploy.yml and .kamal/secrets</h2>
+<p>Rails 8 generates <code>config/deploy.yml</code> and <code>.kamal/secrets</code> for you. Here is a complete example for a Rails API with automatic Let's Encrypt SSL and a PostgreSQL accessory:</p>
+
+<div class="code" data-label="yaml · config/deploy.yml"><pre>service: my_api
+image: youruser/my_api
+
+servers:
+  web:
+    - 203.0.113.10
+
+<span class="c"># kamal-proxy terminates TLS with automatic Let's Encrypt certificates</span>
+proxy:
+  ssl: true
+  host: api.example.com
+
+<span class="c"># Where Kamal pushes and pulls your Docker images</span>
+registry:
+  username: youruser
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+<span class="c"># Environment variables injected into the Rails container</span>
+env:
+  clear:
+    DB_HOST: my_api-db
+  secret:
+    - RAILS_MASTER_KEY
+    - POSTGRES_PASSWORD
+
+<span class="c"># Companion containers managed separately from app deploys</span>
+accessories:
+  db:
+    image: postgres:16
+    host: 203.0.113.10
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: my_api
+        POSTGRES_DB: my_api_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data</pre></div>
+
+<p>Every secret name listed under <code>password:</code> or <code>secret:</code> is loaded from <code>.kamal/secrets</code> on your machine at deploy time. You can read values from environment variables, files, or a password manager:</p>
+
+<div class="code" data-label="bash · .kamal/secrets"><pre>KAMAL_REGISTRY_PASSWORD=$KAMAL_REGISTRY_PASSWORD
+RAILS_MASTER_KEY=$(cat config/master.key)
+POSTGRES_PASSWORD=$POSTGRES_PASSWORD</pre></div>
+
+<div class="warn">Add <code>.kamal/secrets</code> to <code>.gitignore</code> if you put literal values in it, and never commit real passwords or <code>config/master.key</code> to git. Binding PostgreSQL to <code>127.0.0.1:5432:5432</code> keeps the database off the public internet while containers on the Docker network still reach it at <code>my_api-db</code>.</div>
+
+<h2 class="h-how">Essential Kamal commands</h2>
+<p>On a fresh Ubuntu server with SSH access, you only need four commands for day-to-day operations:</p>
+
+<div class="term" data-title="zsh — ~/my_api" data-prompt="~/my_api %"><script type="application/json">[
+  {"c": "kamal setup", "o": "Installing Docker on 203.0.113.10...\nBooting accessory db...\nBuilding and pushing youruser/my_api:8f2a1c...\nStarting kamal-proxy with SSL for api.example.com...\nContainer healthy on /up. Switching traffic.", "n": "Run once on a new server: installs Docker, boots accessories (PostgreSQL), and runs the first deploy."},
+  {"c": "kamal deploy", "o": "Building youruser/my_api:9c4d2e...\nPushing to registry...\nStarting new container...\nGET /up -&gt; 200 OK\nTraffic switched. Stopped old container.", "n": "Every subsequent release: zero-downtime build, push, health check, and cutover."},
+  {"c": "kamal app logs -f", "o": "203.0.113.10 Started GET \"/api/v1/users\" for 198.51.100.4\n203.0.113.10 Completed 200 OK in 12ms (ActiveRecord: 2.1ms)", "n": "Streams live Rails logs from your running container. Use <code>-n 100</code> for the last 100 lines."},
+  {"c": "kamal app containers -q", "o": "9c4d2e\n8f2a1c", "n": "Lists recent container versions still cached on the server."},
+  {"c": "kamal rollback 8f2a1c", "o": "Rolling back to youruser/my_api:8f2a1c...\nGET /up -&gt; 200 OK\nTraffic switched back to 8f2a1c.", "n": "Instantly switches traffic back to a previous known-good image without rebuilding."}
+]</script></div>
+
+<div class="note"><code>proxy: ssl: true</code> in <code>kamal-proxy</code> provisions and renews Let's Encrypt certificates automatically on single-server setups as long as your domain's DNS points to the server and port 443 is open. Remember to keep <code>config.assume_ssl = true</code> and <code>config.force_ssl = true</code> in <code>config/environments/production.rb</code> (see <a href="r152-ssl-config.html">SSL with Let's Encrypt</a>).</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What is the difference between <code>kamal setup</code> and <code>kamal deploy</code>?</p><div class="opts"><button type="button"><code>kamal setup</code> only edits <code>config/deploy.yml</code> locally</button><button type="button"><code>kamal setup</code> bootstraps a fresh server (Docker + accessories) and does the first deploy; <code>kamal deploy</code> ships subsequent app releases</button><button type="button"><code>kamal deploy</code> restarts PostgreSQL on every release while <code>kamal setup</code> does not</button></div><p class="explain">Run <code>kamal setup</code> once to prepare the server and boot accessories like PostgreSQL. Use <code>kamal deploy</code> for everyday app updates so accessories stay untouched.</p></div>
+
+<div class="quiz" data-a="0"><p>How does <code>kamal-proxy</code> know a newly deployed Rails container is ready to receive traffic?</p><div class="opts"><button type="button">It probes <code>GET /up</code> and waits for a <code>200 OK</code> response before switching traffic</button><button type="button">It waits a fixed 60 seconds and then kills the old container</button><button type="button">It reads <code>tmp/restart.txt</code> inside the container</button></div><p class="explain">Kamal uses Rails 8's built-in <code>/up</code> health check endpoint. If the new container fails to return <code>200 OK</code>, traffic stays on the old container.</p></div>
+
+<div class="quiz" data-a="2"><p>Where do secret values like <code>RAILS_MASTER_KEY</code> and <code>KAMAL_REGISTRY_PASSWORD</code> live in a Kamal project?</p><div class="opts"><button type="button">Directly under <code>env: clear:</code> in <code>config/deploy.yml</code></button><button type="button">Hardcoded in the <code>Dockerfile</code></button><button type="button">Referenced by name under <code>secret:</code> in <code>config/deploy.yml</code> and supplied by <code>.kamal/secrets</code></button></div><p class="explain"><code>config/deploy.yml</code> is committed to git and only lists secret names; <code>.kamal/secrets</code> supplies the actual values at deploy time.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r154-kamal"> Mark lesson r154 as read</label><div class="pager"><a href="r153-docker.html">◀ r153 Dockerfile for Rails</a><a href="r155-api-versioning.html">r155 API versioning ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

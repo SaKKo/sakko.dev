@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One request, start to finish · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every API call you make to Rails follows the same path: in through Rack, matched by the router, checked by a controller, validated by a model, saved to the…">
+<meta name="keywords" content="request, lifecycle, rack, router, controller, model, middleware, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r012-request-lifecycle.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r012-request-lifecycle.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r012-request-lifecycle.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="One request, start to finish · Rails Guide | SaKKo">
+<meta property="og:description" content="Every API call you make to Rails follows the same path: in through Rack, matched by the router, checked by a controller, validated by a model, saved to the…">
+<meta property="og:url" content="https://www.sakko.dev/r012-request-lifecycle.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One request, start to finish · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One request, start to finish · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every API call you make to Rails follows the same path: in through Rack, matched by the router, checked by a controller, validated by a model, saved to the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"One request, start to finish","name":"One request, start to finish · Rails Guide | SaKKo","description":"Every API call you make to Rails follows the same path: in through Rack, matched by the router, checked by a controller, validated by a model, saved to the…","url":"https://www.sakko.dev/r012-request-lifecycle.html","mainEntityOfPage":"https://www.sakko.dev/r012-request-lifecycle.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"One request, start to finish","item":"https://www.sakko.dev/r012-request-lifecycle.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r012-request-lifecycle">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r012-request-lifecycle — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r012-request-lifecycle.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" aria-current="page" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r012-request-lifecycle</b></p>
+<h1>One request, start to finish</h1>
+<p class="lede">Every API call you make to Rails follows the same path: in through Rack, matched by the router, checked by a controller, validated by a model, saved to the database, and rendered back as JSON. Knowing this path makes every later lesson click into place.</p>
+
+<div class="tldr">A Rails API request moves through six layers in order: <b>Client → Rack → Router → Controller → Model → Database</b>, and then back out as JSON. If anything raises an error along the way, <code>rescue_from</code> catches it and still returns JSON.</div>
+
+<h2 class="h-how">Watch one request flow</h2>
+<p>Step through the animation below to see what happens when an admin creates a new role for a client application. Every lesson in this track zooms in on one box in this picture.</p>
+
+<div class="anim" data-actors="Client|Rack|Router|Controller|Model|PostgreSQL" data-title="request lifecycle"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /api/v1/admin/client_applications/42/roles", "c": "The client sends JSON. Rack middleware parses it, logs it and handles CORS."}, {"f": 1, "t": 2, "l": "match → api/v1/admin/roles#create", "c": "The router matches verb + path to <code>controller#action</code>."}, {"n": 3, "l": "before_action: auth, permissions, set_client_application", "k": "k", "c": "Controller callbacks run first: who are you, are you allowed, which parent record."}, {"f": 3, "t": 4, "l": "Role.new(role_params).save!", "c": "The controller hands whitelisted params to the model."}, {"n": 4, "l": "validations + callbacks", "k": "k", "c": "The model validates and runs its callbacks."}, {"f": 4, "t": 5, "l": "INSERT INTO roles … COMMIT", "c": "Active Record writes inside a transaction."}, {"f": 3, "t": 0, "l": "201 { role: role.as_admin_json }", "c": "The controller renders the model's JSON shape. Errors raised anywhere become JSON via <code>rescue_from</code>."}]</script></div>
+
+<h2 class="h-how">Each stage, in plain English</h2>
+
+<h3>1. Client and Rack middleware</h3>
+<p>A client (a browser, mobile app, or <code>curl</code>) sends an HTTP request with a verb, a path, headers, and an optional JSON body. Before Rails touches it, the request passes through <b>Rack</b> — a thin Ruby interface between the web server (Puma) and your app. Rack middleware logs the request, parses the JSON body into <code>params</code>, and checks <a href="r037-cors.html">CORS</a> headers.</p>
+
+<h3>2. Router</h3>
+<p>The router reads <code>config/routes.rb</code> from top to bottom and matches the HTTP verb and URL path to one <code>controller#action</code> pair (for example, <code>POST /api/v1/admin/client_applications/42/roles</code> maps to <code>api/v1/admin/roles#create</code>). Dynamic segments like <code>42</code> are captured into <code>params</code>. You will learn routing in <a href="r035-routes-basics.html">How routes map to controllers</a> and <a href="r061-resourceful-routing.html">Resourceful routing</a>.</p>
+
+<h3>3. Controller and before_action</h3>
+<p>Rails instantiates the controller and runs its <a href="r092-controller-filters.html"><code>before_action</code></a> filters first: checking who the caller is, verifying permissions, and loading parent records. If a filter fails, it halts the request right away with <code>401</code> or <code>403</code>. Otherwise, the action runs, filters the incoming input with <a href="r039-params.html">strong parameters</a>, and hands the clean hash to the model.</p>
+
+<h3>4. Model and Database</h3>
+<p>The model (<a href="r081-application-record.html"><code>ApplicationRecord</code></a>) owns your data rules. When you call <code>save!</code>, Active Record runs <a href="r069-validation-basics.html">validations</a> and <a href="r084-callbacks-intro.html">model callbacks</a>. If everything is valid, it opens a database transaction, sends the SQL <code>INSERT</code> or <code>UPDATE</code> to PostgreSQL, and commits.</p>
+
+<h3>5. JSON response (or error)</h3>
+<p>Back in the controller, <a href="r040-render-json.html"><code>render json:</code></a> turns the model's <a href="r082-json-shapes.html">JSON shape</a> into a response body with an HTTP status code like <code>201 Created</code>. If anything raises an exception — a missing record, a validation failure, or a permission error — <a href="r100-rescue-from.html"><code>rescue_from</code></a> in the base controller catches it and returns a structured JSON error instead of an HTML crash page.</p>
+
+<h2 class="h-ref">What it looks like in the server log</h2>
+<p>When you run <code>bin/rails server</code>, Rails prints every stage of the request in order. Reading this log is the fastest way to debug an API.</p>
+
+<div class="code" data-label="text · log/development.log"><pre>Started POST "/api/v1/admin/client_applications/42/roles" for 127.0.0.1
+Processing by Api::V1::Admin::RolesController#create as JSON
+  Parameters: {"role" =&gt; {"name" =&gt; "Editor"}, "client_application_id" =&gt; "42"}
+  ClientApplication Load (0.4ms)  SELECT "client_applications".* FROM "client_applications" WHERE "client_applications"."id" = $1 LIMIT $2
+  TRANSACTION (0.2ms)  BEGIN
+  Role Create (0.8ms)  INSERT INTO "roles" ("name", "client_application_id", "created_at", "updated_at") VALUES ($1, $2, $3, $4) RETURNING "id"
+  TRANSACTION (0.5ms)  COMMIT
+Completed 201 Created in 14ms (Views: 0.4ms | ActiveRecord: 1.9ms)</pre></div>
+
+<div class="note">Notice the timing breakdown on the last line: <code>Completed 201 Created in 14ms</code>. Even in API-only mode, Rails calls the JSON serialization time "Views".</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="2"><p>Which layer matches an HTTP verb and URL path to a <code>controller#action</code>?</p><div class="opts"><button type="button">Active Record</button><button type="button"><code>before_action</code></button><button type="button">The Router (<code>config/routes.rb</code>)</button><button type="button">Puma</button></div><p class="explain">The router reads <code>config/routes.rb</code> to map the HTTP verb and path to a specific controller and action.</p></div>
+
+<div class="quiz" data-a="0"><p>A user tries to create a record without being logged in. Where does the request normally stop?</p><div class="opts"><button type="button">In a controller <code>before_action</code> filter, before the action or model runs</button><button type="button">Inside PostgreSQL when the <code>INSERT</code> fails</button><button type="button">After the model saves the record, right before <code>render json:</code></button></div><p class="explain">Authentication and permission checks run in controller <code>before_action</code> callbacks, halting the request early before any business logic or database writes happen.</p></div>
+
+<div class="quiz" data-a="1"><p>What happens if a model validation fails inside <code>save!</code> during a request?</p><div class="opts"><button type="button">PostgreSQL commits an empty row and returns <code>200 OK</code></button><button type="button">An exception is raised and <code>rescue_from</code> turns it into a JSON error response</button><button type="button">Rack restarts the Puma server</button></div><p class="explain"><code>save!</code> raises <code>ActiveRecord::RecordInvalid</code>, no SQL write is committed, and the base controller's <code>rescue_from</code> renders a clean JSON error (typically <code>422 Unprocessable Content</code>).</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r012-request-lifecycle"> Mark lesson r012 as read</label><div class="pager"><a href="r011-api-only-mode.html">◀ r011 API-only mode</a><a href="r013-project-tour.html">r013 Tour of a production project ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

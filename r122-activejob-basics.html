@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Job basics · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An API request should finish in milliseconds, not sit around waiting for an email server or a slow third-party webhook. Active Job lets you hand slow work…">
+<meta name="keywords" content="activejob, job, perform_later, perform_now, queue, generate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r122-activejob-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r122-activejob-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r122-activejob-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Active Job basics · Rails Guide | SaKKo">
+<meta property="og:description" content="An API request should finish in milliseconds, not sit around waiting for an email server or a slow third-party webhook. Active Job lets you hand slow work…">
+<meta property="og:url" content="https://www.sakko.dev/r122-activejob-basics.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Active Job basics · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Active Job basics · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An API request should finish in milliseconds, not sit around waiting for an email server or a slow third-party webhook. Active Job lets you hand slow work…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Active Job basics","name":"Active Job basics · Rails Guide | SaKKo","description":"An API request should finish in milliseconds, not sit around waiting for an email server or a slow third-party webhook. Active Job lets you hand slow work…","url":"https://www.sakko.dev/r122-activejob-basics.html","mainEntityOfPage":"https://www.sakko.dev/r122-activejob-basics.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Active Job basics","item":"https://www.sakko.dev/r122-activejob-basics.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r122-activejob-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r122-activejob-basics — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r122-activejob-basics.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 16 · background jobs:</span>
+<a href="r122-activejob-basics.html" aria-current="page" title="Active Job basics">r122·activejob-basics</a>
+<a href="r123-queue-backends.html" title="Queue backends">r123·queue-backends</a>
+<a href="r124-jobs-with-mailer.html" title="Mailers in the background">r124·jobs-mailer</a>
+<a href="r125-job-retries.html" title="Retries, errors and idempotency">r125·job-retries</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r122-activejob-basics</b></p>
+<h1>Active Job basics</h1>
+<p class="lede">An API request should finish in milliseconds, not sit around waiting for an email server or a slow third-party webhook. <b>Active Job</b> lets you hand slow work to a background queue so your controller can reply right away.</p>
+<div class="tldr">Generate a job with <code>bin/rails g job Name</code>, put the work inside <code>perform</code>, and enqueue it with <code>perform_later</code>. Pass simple values or Active Record models (which Rails serializes via <b>GlobalID</b>) — never huge objects or unsaved records.</div>
+
+<h2 class="h-how">Why background jobs exist</h2>
+<p>Think of a background job like asking an assistant to call a friend and say you cannot make dinner. You hand off the task and get back to what you were doing. You do not stand there holding the phone until your friend picks up.</p>
+<p>In a Rails API, every second a controller spends waiting on an external HTTP call, an SMTP server, or a PDF generator is a second that Puma thread cannot serve another user. Move slow, network-bound, or retryable work into a job, and keep the request path fast.</p>
+
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"req","label":"Keep in the request"},{"id":"job","label":"Move to a background job"}],
+ "items":[
+  {"t":"Validating params and saving a new Order row","a":"req","why":"Fast database write whose result (201 or 422) the client needs immediately."},
+  {"t":"Sending a welcome email over SMTP","a":"job","why":"Network call to an external mail server — slow and can fail temporarily."},
+  {"t":"Calling a customer's webhook URL","a":"job","why":"You do not control how fast or reliable the remote server is."},
+  {"t":"Generating a 20-page PDF invoice","a":"job","why":"CPU-heavy work that would block a Puma thread for seconds."},
+  {"t":"Checking if the user's JWT token is valid","a":"req","why":"Authentication must happen before you decide whether to allow the request."}
+ ]}</script></div>
+
+<h2 class="h-how">Generating and writing a job</h2>
+<p>Active Job is Rails' built-in interface for background jobs. Every job class inherits from <code>ApplicationJob</code> and lives in <code>app/jobs/</code>. Generate one with <code>bin/rails g job</code>:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="~/project6 %"><script type="application/json">[
+ {"c": "bin/rails g job Notify", "o": "      invoke  test_unit\n      create    test/jobs/notify_job_test.rb\n      create  app/jobs/notify_job.rb", "n": "Creates the job class and a matching Minitest file."}
+]</script></div>
+
+<p>Open <code>app/jobs/notify_job.rb</code>. A job has two main parts: <code>queue_as</code> (which queue it joins) and <code>perform</code> (the code the background worker runs):</p>
+
+<div class="code" data-label="ruby · app/jobs/notify_job.rb"><pre>class NotifyJob &lt; ApplicationJob
+  queue_as :default
+
+  def perform(message)
+    Rails.logger.info "[NotifyJob] #{message}"
+  end
+end</pre></div>
+
+<div class="note">The book's example used <code>def perform(*args)</code> and <code>puts "#{args.first}"</code> so you could watch the worker terminal print. In real apps, name your parameters explicitly (<code>def perform(message)</code>) and use <code>Rails.logger.info</code> so output lands in your structured logs.</div>
+
+<h2 class="h-how">Enqueueing: perform_later, perform_now, and set(wait:)</h2>
+<p>You almost never call <code>NotifyJob.new.perform</code> directly. Instead, you call class methods that go through Active Job's queue and callbacks:</p>
+
+<div class="tablewrap"><table><thead><tr><th>call</th><th>what happens</th></tr></thead><tbody>
+<tr><td><code>NotifyJob.perform_later("hello")</code></td><td>Pushes the job onto the queue and returns immediately. A worker picks it up as soon as one is free.</td></tr>
+<tr><td><code>NotifyJob.perform_now("hello")</code></td><td>Runs <code>perform</code> right now in the current process (skips the queue). Useful in console debugging or one-off rake tasks.</td></tr>
+<tr><td><code>NotifyJob.set(wait: 10.seconds).perform_later("hello")</code></td><td>Schedules the job to run 10 seconds from now.</td></tr>
+<tr><td><code>NotifyJob.set(wait_until: 1.day.from_now).perform_later("hello")</code></td><td>Schedules the job for a specific timestamp (e.g. tomorrow, or <code>Date.tomorrow.noon</code>).</td></tr>
+<tr><td><code>NotifyJob.set(queue: :low).perform_later("hello")</code></td><td>Overrides <code>queue_as</code> for this single enqueue.</td></tr>
+</tbody></table></div>
+
+<p>Try enqueueing from <code>bin/rails console</code>. Notice that <code>perform_later</code> returns immediately with a job object — the actual work runs in the background worker process, not in your console:</p>
+
+<div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"c": "NotifyJob.perform_later(\"hello, world\")", "o": "Enqueued NotifyJob (Job ID: ebbe78d9-7ba2-4418-997c-7086284e16f0) to SolidQueue(default) with arguments: \"hello, world\"\n=> #&lt;NotifyJob:0x00007f @arguments=[\"hello, world\"], @job_id=\"ebbe78d9-7ba2-4418-997c-7086284e16f0\", @queue_name=\"default\"&gt;", "n": "Returned immediately; the worker process logs <code>[NotifyJob] hello, world</code>."},
+ {"c": "NotifyJob.set(wait: 10.seconds).perform_later(\"10 seconds later\")", "o": "Enqueued NotifyJob (Job ID: 22d770be-ca0d-4653-b0e2-aca81d20c22e) to SolidQueue(default) at 2026-12-09 03:34:23 UTC with arguments: \"10 seconds later\"\n=> #&lt;NotifyJob:0x00007f @scheduled_at=2026-12-09 03:34:23 UTC ...&gt;", "n": "The worker holds the job until the scheduled time arrives."},
+ {"c": "NotifyJob.set(wait_until: 1.day.from_now).perform_later(\"tomorrow\")", "o": "Enqueued NotifyJob (Job ID: 91a4c210-1b2e-4f08-9e11-3c9a0d7f2a11) to SolidQueue(default) at 2026-12-10 03:34:30 UTC with arguments: \"tomorrow\""}
+]</script></div>
+
+<h2 class="h-danger">Arguments: GlobalID, not whole objects</h2>
+<p>Because a job is stored in a database or Redis and picked up later by a different process, every argument must be serialized to JSON. Active Job accepts:</p>
+<ul>
+<li>Basic types: strings, integers, floats, booleans, <code>nil</code>, symbols, arrays, and hashes.</li>
+<li><code>Date</code>, <code>Time</code>, <code>DateTime</code>, and <code>BigDecimal</code>.</li>
+<li><b>Active Record models</b> — via <b>GlobalID</b>.</li>
+</ul>
+<p>When you pass a saved model like <code>SendInvoiceJob.perform_later(invoice)</code>, Rails does <em>not</em> dump the entire Ruby object into the queue. It stores a tiny string like <code>gid://my-app/Invoice/42</code>. When the worker runs the job, Rails calls <code>Invoice.find(42)</code> so your job always sees the freshest row from the database.</p>
+
+<div class="code" data-label="ruby · app/jobs/send_invoice_job.rb"><pre>class SendInvoiceJob &lt; ApplicationJob
+  queue_as :default
+
+  <span class="ok">def perform(invoice)</span>
+    <span class="c"># Active Job reloaded `invoice` via GlobalID before calling perform</span>
+    InvoiceMailer.with(invoice: invoice).receipt.deliver_now
+  end
+end
+
+<span class="c"># Good: passes a saved record (serialized as "gid://app/Invoice/42")</span>
+<span class="ok">SendInvoiceJob.perform_later(@invoice)</span>
+
+<span class="c"># Bad: unsaved record has no ID, and an IO/file object cannot be serialized</span>
+<span class="bad">SendInvoiceJob.perform_later(Invoice.new(total: 100), File.open("a.pdf"))</span></pre></div>
+
+<div class="warn"><b>Never pass raw secrets or huge payloads as job arguments.</b> Arguments sit in your queue table or Redis in plain text and often show up in logs and job dashboards. Pass the record (or its <code>id</code>) and load what you need inside <code>perform</code>.</div>
+
+<p>Next up: <a href="r123-queue-backends.html">Queue backends</a> explains what actually stores and runs these jobs in Rails 8 (Solid Queue, Sidekiq, and dev/test adapters).</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What does <code>NotifyJob.perform_later(@user)</code> actually store in the queue for <code>@user</code>?</p><div class="opts"><button type="button">A full Marshal dump of the Ruby User object</button><button type="button">All of the user's database columns as JSON</button><button type="button">A GlobalID string (e.g. <code>gid://app/User/42</code>) that Rails reloads when the job runs</button></div><p class="explain">Active Job serializes Active Record models using GlobalID, then fetches a fresh copy from the database when the worker executes <code>perform</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>How do you schedule <code>DigestJob</code> to run 30 minutes from now?</p><div class="opts"><button type="button"><code>DigestJob.set(wait: 30.minutes).perform_later</code></button><button type="button"><code>DigestJob.perform_later(wait: 30.minutes)</code></button><button type="button"><code>DigestJob.perform_now(delay: 30.minutes)</code></button></div><p class="explain">Active Job uses <code>.set(wait: ...)</code> or <code>.set(wait_until: ...)</code> chained before <code>.perform_later</code>. Passing <code>wait:</code> directly to <code>perform_later</code> treats it as a job argument.</p></div>
+
+<div class="quiz" data-a="1"><p>Which task should stay in the HTTP request instead of moving to a background job?</p><div class="opts"><button type="button">Calling a third-party webhook URL</button><button type="button">Validating the request body and saving the order</button><button type="button">Generating a large CSV export</button></div><p class="explain">The client needs to know immediately whether its request was valid (201 vs 422). Slow or external work belongs in a job.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r122-activejob-basics"> Mark lesson r122 as read</label><div class="pager"><a href="r121-http-caching.html">◀ r121 HTTP caching: ETag and Last-Modified</a><a href="r123-queue-backends.html">r123 Queue backends ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

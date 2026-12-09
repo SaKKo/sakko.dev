@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom error classes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A generic RuntimeError tells you something failed, but not what kind of failure it was. Custom error classes let models and services signal domain failures…">
+<meta name="keywords" content="custom, error, class, standarderror, status, code, domain, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r099-custom-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r099-custom-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r099-custom-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Custom error classes · Rails Guide | SaKKo">
+<meta property="og:description" content="A generic RuntimeError tells you something failed, but not what kind of failure it was. Custom error classes let models and services signal domain failures…">
+<meta property="og:url" content="https://www.sakko.dev/r099-custom-errors.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Custom error classes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Custom error classes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A generic RuntimeError tells you something failed, but not what kind of failure it was. Custom error classes let models and services signal domain failures…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Custom error classes","name":"Custom error classes · Rails Guide | SaKKo","description":"A generic RuntimeError tells you something failed, but not what kind of failure it was. Custom error classes let models and services signal domain failures…","url":"https://www.sakko.dev/r099-custom-errors.html","mainEntityOfPage":"https://www.sakko.dev/r099-custom-errors.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Custom error classes","item":"https://www.sakko.dev/r099-custom-errors.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r099-custom-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r099-custom-errors — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r099-custom-errors.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 12 · error handling:</span>
+<a href="r097-rescue.html" title="rescue: handling an error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="Raising errors">r098·raising-errors</a>
+<a href="r099-custom-errors.html" aria-current="page" title="Custom error classes">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="Catching errors in the controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Other errors worth rescuing">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r099-custom-errors</b></p>
+<h1>Custom error classes</h1>
+<p class="lede">A generic <code>RuntimeError</code> tells you something failed, but not <em>what kind</em> of failure it was. Custom error classes let models and services signal domain failures with clear names that your controller maps straight to HTTP status codes.</p>
+<div class="tldr">Subclass <code>StandardError</code> (e.g. <code>class AppError &lt; StandardError; end</code>) for each error category your API needs — 400, 401, 403 — and raise them from models or services.</div>
+
+<h2 class="h-how">Defining a custom error class</h2>
+<p>In Ruby, a custom exception can be a single line. Subclass <code>StandardError</code> — never <code>Exception</code> — so it plays nicely with normal <code>rescue</code> blocks:</p>
+
+<div class="code" data-label="ruby · config/initializers/app_error.rb"><pre><span class="c"># frozen_string_literal: true</span>
+
+class AppError &lt; StandardError
+end</pre></div>
+
+<p>Files in <code>config/initializers/</code> run once when Rails boots. Whenever you edit an initializer, restart the server so Rails reloads it. Now you can raise your own class instead of a generic <code>RuntimeError</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/public_controller.rb"><pre>class PublicController &lt; ApplicationController
+  def home
+    raise AppError, "hello, error"          <span class="c"># same as raise AppError.new("hello, error")</span>
+    render json: { success: true, content: "home" }
+  end
+end</pre></div>
+
+<div class="note">The book names this class <code>STBError</code> (for the <em>SoonToBe</em> series) in <code>config/initializers/stb_error.rb</code>. The prefix is up to your project — in this guide we use <code>App</code>.</div>
+
+<p>At this point, calling <code>GET /public/home</code> still returns HTTP <code>500</code>, because nothing rescues <code>AppError</code> yet — but the error type is now <code>AppError</code> instead of <code>RuntimeError</code>. In the next lesson (<a href="r100-rescue-from.html">Catching errors in the controller</a>), we will catch it and return <code>400</code> JSON.</p>
+
+<h2 class="h-style">Our error classes</h2>
+<p>Most APIs only need a small, fixed set of custom error classes — one per HTTP failure category. As introduced in <a href="r014-boot-conventions.html">Boot-time conventions</a>, we define them inside <code>Rails.configuration.to_prepare</code>:</p>
+
+<div class="code" data-label="ruby · config/initializers/app_error.rb"><pre><span class="c"># frozen_string_literal: true</span>
+
+Rails.configuration.to_prepare do
+  class AppError &lt; StandardError; end                <span class="c"># 400 bad request</span>
+  class AppAuthenticationError &lt; StandardError; end  <span class="c"># 401 not logged in</span>
+  class AppPermissionDenied &lt; StandardError; end     <span class="c"># 403 logged in, not allowed</span>
+  class AppSoftDeleteError &lt; StandardError; end      <span class="c"># misuse of soft delete</span>
+end</pre></div>
+
+<p><code>to_prepare</code> re-runs the block after code reloads in development, so the classes never go stale when you edit controllers or models. Models and services <code>raise</code> these; one place in the base controller turns each class into an HTTP status.</p>
+
+<div class="demo"><header><b>when to raise which class</b><span>click a class</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "AppError", "dir": false, "d": "<strong>400 Bad Request.</strong> Business-rule violation or bad client input that isn't a model validation (for example, trying to refund an order twice)."},
+  {"k": "AppAuthenticationError", "dir": false, "d": "<strong>401 Unauthorized.</strong> Missing, expired, or invalid credentials — the caller is not logged in."},
+  {"k": "AppPermissionDenied", "dir": false, "d": "<strong>403 Forbidden.</strong> The caller <em>is</em> logged in, but their role does not allow this action."},
+  {"k": "AppSoftDeleteError", "dir": false, "d": "<strong>400 / 500 internal misuse.</strong> Raised when code calls a hard-delete method on a soft-deletable record."}
+]</script></div></div></div>
+
+<h2 class="h-how">Carrying extra data</h2>
+<p>Sometimes a message string is not enough — the client might also need a machine-readable error <code>code</code> or field-level <code>details</code>. Override <code>initialize</code> and call <code>super(message)</code>:</p>
+
+<div class="code" data-label="ruby · error with extra fields"><pre>class AppError &lt; StandardError
+  attr_reader :code, :details
+
+  def initialize(message = "Bad request", code: nil, details: nil)
+    @code = code
+    @details = details
+    super(message)
+  end
+end
+
+<span class="c"># Raising it from a service:</span>
+raise AppError.new("Insufficient balance", code: "INSUFFICIENT_FUNDS", details: { needed: 500 })</pre></div>
+
+<h2 class="h-style">Naming and organisation</h2>
+<ul>
+  <li><strong>End class names with <code>Error</code></strong> (or <code>Denied</code> / <code>NotFound</code> when the meaning is crystal clear) so readers recognise them as exceptions on sight.</li>
+  <li><strong>Keep the list short.</strong> A handful of well-known classes beats fifty one-off exceptions nobody remembers.</li>
+  <li><strong>Where to put them:</strong> small sets live cleanly in <code>config/initializers/app_error.rb</code>; if you prefer autoloading without server restarts, put each class in <code>app/errors/app_error.rb</code> (any folder under <code>app/</code> is autoloaded by Zeitwerk).</li>
+</ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which class should your custom error classes inherit from?</p><div class="opts"><button type="button"><code>Exception</code></button><button type="button"><code>StandardError</code></button><button type="button"><code>Object</code></button><button type="button"><code>ApplicationRecord</code></button></div><p class="explain">Subclassing <code>StandardError</code> ensures normal <code>rescue</code> blocks and Rails error-handling tools treat your class as an application error, not a fatal system signal.</p></div>
+
+<div class="quiz" data-a="2"><p>A logged-in user tries to delete another team's invoice. Which error class fits best?</p><div class="opts"><button type="button"><code>AppAuthenticationError</code> (401)</button><button type="button"><code>AppError</code> (400)</button><button type="button"><code>AppPermissionDenied</code> (403)</button></div><p class="explain">401 means "who are you?"; 403 means "I know who you are, and you are not allowed to do this."</p></div>
+
+<div class="quiz" data-a="0"><p>Why wrap initializer-defined error classes in <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">So they reload cleanly alongside your controllers and models in development</button><button type="button">Because Ruby forbids defining classes at the top level</button><button type="button">To make them return 400 automatically without <code>rescue_from</code></button></div><p class="explain">In development, Rails reloads classes under <code>app/</code> on every change; <code>to_prepare</code> keeps your initializer-defined error classes in sync.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r099-custom-errors"> Mark lesson r099 as read</label><div class="pager"><a href="r098-raising-errors.html">◀ r098 Raising errors</a><a href="r100-rescue-from.html">r100 Catching errors in the controller ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

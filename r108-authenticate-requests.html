@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authenticating requests with the token · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Once a client has a JWT from sign in, it sends that token on every protected request. Your API needs one gatekeeper in ApplicationController that checks the…">
+<meta name="keywords" content="authorization, bearer, header, current_user, before_action, authenticate, request, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r108-authenticate-requests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r108-authenticate-requests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r108-authenticate-requests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Authenticating requests with the token · Rails Guide | SaKKo">
+<meta property="og:description" content="Once a client has a JWT from sign in, it sends that token on every protected request. Your API needs one gatekeeper in ApplicationController that checks the…">
+<meta property="og:url" content="https://www.sakko.dev/r108-authenticate-requests.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Authenticating requests with the token · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Authenticating requests with the token · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Once a client has a JWT from sign in, it sends that token on every protected request. Your API needs one gatekeeper in ApplicationController that checks the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Authenticating requests with the token","name":"Authenticating requests with the token · Rails Guide | SaKKo","description":"Once a client has a JWT from sign in, it sends that token on every protected request. Your API needs one gatekeeper in ApplicationController that checks the…","url":"https://www.sakko.dev/r108-authenticate-requests.html","mainEntityOfPage":"https://www.sakko.dev/r108-authenticate-requests.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Authenticating requests with the token","item":"https://www.sakko.dev/r108-authenticate-requests.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r108-authenticate-requests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r108-authenticate-requests — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r108-authenticate-requests.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" aria-current="page" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r108-authenticate-requests</b></p>
+<h1>Authenticating requests with the token</h1>
+<p class="lede">Once a client has a JWT from sign in, it sends that token on every protected request. Your API needs one gatekeeper in <code>ApplicationController</code> that checks the token and sets <code>current_user</code> before any action runs.</p>
+<div class="tldr">Put <code>before_action :authenticate!</code> in <code>ApplicationController</code> so every endpoint is protected by default. Read the <code>Authorization: Bearer &lt;token&gt;</code> header, decode it with <code>TokenService</code>, and opt out public endpoints with <code>skip_before_action</code>.</div>
+
+<h2 class="h-how">How the client sends the token</h2>
+<p>HTTP has a standard header for credentials: <code>Authorization</code>. For JWTs, the scheme is <code>Bearer</code> followed by a single space and the token:</p>
+<div class="code" data-label="text · HTTP request header"><pre>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTczOTAwMDAwMH0.abc123</pre></div>
+<p>Always pass tokens in the <code>Authorization</code> header — never in the URL query string (<code>?token=...</code>). Query strings end up in server access logs, proxy logs, and browser history.</p>
+
+<h2 class="h-how">The gatekeeper in ApplicationController</h2>
+<p>Because every controller inherits from <code>ApplicationController</code> (see <a href="r090-controller-hierarchy.html">controller hierarchy</a>), putting <code>before_action :authenticate!</code> there protects your entire API automatically:</p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  before_action :authenticate!
+
+  private
+
+  attr_reader :current_user
+
+  def authenticate!
+    token = bearer_token
+    return render_unauthorized if token.blank?
+
+    payload = TokenService.decode(token)
+    @current_user = User.find_by(id: payload["sub"])
+    render_unauthorized if @current_user.nil?
+  rescue JWT::DecodeError
+    render_unauthorized
+  end
+
+  def bearer_token
+    header = request.authorization.to_s
+    scheme, token = header.split(" ", 2)
+    token if scheme == "Bearer" &amp;&amp; token.present?
+  end
+
+  def render_unauthorized
+    render json: { error: "Unauthorized" }, status: :unauthorized
+  end
+end</pre></div>
+<p>Walk through what happens on each request:</p>
+<ol>
+  <li><code>request.authorization</code> reads the <code>Authorization</code> header. We split it into two parts and verify the scheme is <code>"Bearer"</code>.</li>
+  <li><code>TokenService.decode(token)</code> verifies the signature and expiry (<code>exp</code>). If anything is wrong, it raises a <code>JWT::DecodeError</code> (which we will refine with <code>rescue_from</code> in <a href="r111-jwt-errors.html">catching JWT errors</a>).</li>
+  <li><code>User.find_by(id: payload["sub"])</code> loads the user from the database and stores it in <code>@current_user</code>, exposed via <code>attr_reader :current_user</code>.</li>
+  <li>If any step fails, <code>render_unauthorized</code> renders <code>401 Unauthorized</code> and halts the filter chain — the controller action never runs.</li>
+</ol>
+<div class="note">The book named this method <code>set_current_user_from_jwt</code>, read <code>request.headers["Authorization"]</code>, and raised a custom <code>STBAuthenticationError</code>. Calling it <code>authenticate!</code> as a default <code>before_action</code> is cleaner because you cannot accidentally forget to call it on a new endpoint.</div>
+
+<h2 class="h-how">Trace a request through the gatekeeper</h2>
+<div class="anim" data-actors="Client|ApplicationController|TokenService|Database" data-title="Authenticated request flow"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "GET /me + Bearer <jwt>", "c": "Client sends the JWT in the <code>Authorization</code> header."},
+ {"f": 1, "t": 2, "l": "decode(token)", "c": "<code>before_action :authenticate!</code> extracts the token and asks <code>TokenService</code> to verify it."},
+ {"f": 2, "t": 1, "l": "{\"sub\" => 1, \"exp\" => ...}", "k": "k", "c": "Signature and expiry are valid. Payload is returned."},
+ {"f": 1, "t": 3, "l": "SELECT * FROM users WHERE id = 1", "c": "Load <code>@current_user</code> from the database."},
+ {"f": 3, "t": 1, "l": "User(id: 1)", "k": "k", "c": "User exists; <code>current_user</code> is now available to the action."},
+ {"f": 1, "t": 0, "l": "200 OK { user: ... }", "k": "k", "c": "The controller action runs and returns JSON."},
+ {"f": 0, "t": 1, "l": "GET /me (no header)", "k": "a", "c": "Now try without a token."},
+ {"f": 1, "t": 0, "l": "401 Unauthorized", "k": "a", "c": "<code>authenticate!</code> halts immediately — the action never runs."}
+]</script></div>
+
+<h2 class="h-style">Default-closed: skip_before_action for public endpoints</h2>
+<p>When <code>before_action :authenticate!</code> lives in <code>ApplicationController</code>, every new controller you add is <b>private by default</b>. You explicitly open only the few actions that must be public — such as sign up and sign in:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  def create
+    <span class="c"># sign up: no token required</span>
+  end
+end</pre></div>
+<div class="rs">Always default to closed (<code>before_action :authenticate!</code> in <code>ApplicationController</code>) and opt out with <code>skip_before_action ..., only: [...]</code>. If you opt in per controller instead, one forgotten <code>before_action</code> exposes an endpoint to the world. See <a href="r093-auth-chain.html">authentication chains</a>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Where should the client send its JWT on API requests?</p><div class="opts"><button type="button">In the URL query string (<code>?jwt=...</code>)</button><button type="button">In the <code>Authorization: Bearer &lt;token&gt;</code> HTTP header</button><button type="button">In the JSON request body on every GET request</button></div><p class="explain">The <code>Authorization: Bearer</code> header is the standard place for tokens. Query strings leak into server and proxy logs.</p></div>
+<div class="quiz" data-a="0"><p>Why is it safer to put <code>before_action :authenticate!</code> in <code>ApplicationController</code> and use <code>skip_before_action</code> on public routes?</p><div class="opts"><button type="button">New endpoints are protected by default, so forgetting a filter cannot expose them</button><button type="button">Rails requires all <code>before_action</code> calls to be in <code>ApplicationController</code></button><button type="button">It makes JWT decoding twice as fast</button></div><p class="explain">Default-closed means you have to make a deliberate choice to make an action public, instead of remembering to lock down every new controller.</p></div>
+<div class="quiz" data-a="2"><p>What happens when <code>render_unauthorized</code> runs inside a <code>before_action</code>?</p><div class="opts"><button type="button">The controller action still runs, then the response is overwritten</button><button type="button">Rails raises a <code>DoubleRenderError</code></button><button type="button">Rails halts the filter chain and sends the 401 response without running the action</button></div><p class="explain">Rendering or redirecting inside a <code>before_action</code> immediately halts the callback chain so the action is never executed.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r108-authenticate-requests"> Mark lesson r108 as read</label><div class="pager"><a href="r107-sign-in-api.html">◀ r107 Sign in API</a><a href="r109-profile-api.html">r109 Profile API ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APIs over related records · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="With models connected, we can expose related records over HTTP: nested routes for creating children under a parent, JSON responses that include related…">
+<meta name="keywords" content="nested, resources, include, as_json, only, except, relationship, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r066-relationship-apis.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r066-relationship-apis.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r066-relationship-apis.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="APIs over related records · Rails Guide | SaKKo">
+<meta property="og:description" content="With models connected, we can expose related records over HTTP: nested routes for creating children under a parent, JSON responses that include related…">
+<meta property="og:url" content="https://www.sakko.dev/r066-relationship-apis.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="APIs over related records · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="APIs over related records · Rails Guide | SaKKo">
+<meta name="twitter:description" content="With models connected, we can expose related records over HTTP: nested routes for creating children under a parent, JSON responses that include related…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"APIs over related records","name":"APIs over related records · Rails Guide | SaKKo","description":"With models connected, we can expose related records over HTTP: nested routes for creating children under a parent, JSON responses that include related…","url":"https://www.sakko.dev/r066-relationship-apis.html","mainEntityOfPage":"https://www.sakko.dev/r066-relationship-apis.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"APIs over related records","item":"https://www.sakko.dev/r066-relationship-apis.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r066-relationship-apis">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r066-relationship-apis — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r066-relationship-apis.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 7 · relationships:</span>
+<a href="r064-relationship-project.html" title="Project 3: books and authors">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" title="belongs_to and has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" aria-current="page" title="APIs over related records">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one and has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Associations we use in production">r068·associations-practice</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r066-relationship-apis</b></p>
+<h1>APIs over related records</h1>
+<p class="lede">With models connected, we can expose related records over HTTP: nested routes for creating children under a parent, JSON responses that include related data, and avoiding the N+1 query trap.</p>
+<div class="tldr">Nest child creation under the parent (<code>POST /authors/:author_id/books</code>), build children through the association (<code>@author.books.new</code>), and always eager-load with <code>includes</code> when rendering nested records.</div>
+
+<h2 class="h-how">Nested routes: /authors/:author_id/books</h2>
+<p>When a book belongs to an author, listing or creating that author's books reads naturally as a nested route (see <a href="r062-member-routes.html">member, collection and nested routes</a>). Keep only the actions you actually need with <code>only:</code>.</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  resources :authors do
+    resources :books, only: [:index, :create]
+  end
+
+  resources :books, only: [:show, :update, :destroy]
+end</pre></div>
+<p>This gives you <code>GET /authors/:author_id/books</code> and <code>POST /authors/:author_id/books</code>, while keeping single-book routes flat (<code>GET /books/:id</code>) instead of deeply nested.</p>
+
+<h2 class="h-how">Creating children via the parent</h2>
+<p>In <code>BooksController</code>, load the parent author from <code>params[:author_id]</code> and build the book through <code>@author.books</code>. That way the client never has to pass <code>author_id</code> in the JSON body — and cannot spoof another author's ID.</p>
+<div class="code" data-label="ruby · app/controllers/books_controller.rb"><pre>class BooksController &lt; ApplicationController
+  before_action :set_author, only: [:index, :create]
+
+  def index
+    render json: @author.books
+  end
+
+  def create
+    book = @author.books.new(book_params)
+
+    if book.save
+      render json: book, status: :created
+    else
+      render json: { errors: book.errors }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_author
+    @author = Author.find(params[:author_id])
+  end
+
+  def book_params
+    params.expect(book: [:title, :pages])
+  end
+end</pre></div>
+<div class="note">Rails 8 introduced <code>params.expect(book: [:title, :pages])</code> as a stricter replacement for <code>params.require(:book).permit(:title, :pages)</code>, and renamed <code>:unprocessable_entity</code> to <code>:unprocessable_content</code> (both still work).</div>
+
+<h2 class="h-how">Including related records in JSON</h2>
+<p>The quickest way to include an association in a response is the <code>include:</code> option on <code>render json:</code>:</p>
+<div class="code" data-label="ruby · app/controllers/authors_controller.rb"><pre>def show
+  author = Author.includes(:books).find(params[:id])
+  render json: author, include: :books
+end</pre></div>
+<p>You can also pass <code>only:</code> or <code>except:</code> to trim fields, or — as the book does and as we do in production — define a dedicated method on the model like <code>as_detail_json</code> so every endpoint controls its exact JSON shape (covered in <a href="r082-json-shapes.html">JSON shapes and serializers</a>):</p>
+<div class="code" data-label="ruby · app/models/author.rb"><pre>def as_detail_json
+  {
+    id:,
+    name:,
+    bio:,
+    books: books.map { |b| { id: b.id, title: b.title, pages: b.pages } }
+  }
+end</pre></div>
+
+<h2 class="h-danger">Watch out for the N+1 query problem</h2>
+<p>Whenever an API renders a list of parents <i>with</i> their children — for example, <code>GET /authors</code> including each author's books — ActiveRecord will run 1 query for the authors and then <b>N extra queries</b> (one per author) to load each author's books.</p>
+<div class="term" data-title="Rails server log — before and after includes(:books)" data-prompt="log"><script type="application/json">[
+ {"c": "# BAD: Author.all -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 1\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 2\n  Book Load (0.4ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" = 3", "n": "1 query for authors + N queries for books. With 50 authors, that is 51 database round-trips."},
+ {"c": "# GOOD: Author.includes(:books) -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.6ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" IN (1, 2, 3)", "n": "<code>includes(:books)</code> fetches all books in one batched <code>IN (...)</code> query — always 2 queries total."}
+]</script></div>
+<p>We dive deeper into <code>includes</code>, <code>preload</code>, <code>eager_load</code>, and catching N+1 automatically in <a href="r078-joins-includes.html">Joins, includes and the N+1 problem</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why is <code>@author.books.new(book_params)</code> better than <code>Book.new(book_params)</code> on <code>POST /authors/:author_id/books</code>?</p>
+  <div class="opts">
+    <button type="button">It skips validations so saves are faster</button>
+    <button type="button">It sets <code>author_id</code> from the URL's <code>@author</code> so the client cannot forge another author's ID</button>
+    <button type="button">It automatically renders the author in the JSON response</button>
+    <button type="button"><code>Book.new</code> does not work on nested routes</button>
+  </div>
+  <p class="explain">Building through <code>@author.books</code> binds the new book to the loaded parent and removes <code>author_id</code> from permitted params.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Your <code>GET /authors</code> endpoint returns 30 authors and includes each author's books. Without <code>includes(:books)</code>, how many SQL queries does it run?</p>
+  <div class="opts">
+    <button type="button">1</button>
+    <button type="button">2</button>
+    <button type="button">31 (1 for authors + 30 for books)</button>
+    <button type="button">60</button>
+  </div>
+  <p class="explain">That is the classic N+1 problem: 1 query for the 30 authors plus 1 query per author for their books. Adding <code>Author.includes(:books)</code> drops it to 2 queries.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r066-relationship-apis"> Mark lesson r066 as read</label><div class="pager"><a href="r065-defining-relationships.html">◀ r065 belongs_to and has_many</a><a href="r067-has-many-through.html">r067 has_one and has_many :through ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

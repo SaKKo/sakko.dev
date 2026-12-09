@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partial indexes for soft delete · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When your app uses soft deletes (deleted_at), a plain unique index blocks re-creating a deleted record. A partial unique index solves that — and on large…">
+<meta name="keywords" content="soft, delete, deleted_at, partial, index, where, concurrently, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Partial indexes for soft delete · Rails Guide | SaKKo">
+<meta property="og:description" content="When your app uses soft deletes (deleted_at), a plain unique index blocks re-creating a deleted record. A partial unique index solves that — and on large…">
+<meta property="og:url" content="https://www.sakko.dev/r048-soft-delete-indexes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Partial indexes for soft delete · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Partial indexes for soft delete · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When your app uses soft deletes (deleted_at), a plain unique index blocks re-creating a deleted record. A partial unique index solves that — and on large…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Partial indexes for soft delete","name":"Partial indexes for soft delete · Rails Guide | SaKKo","description":"When your app uses soft deletes (deleted_at), a plain unique index blocks re-creating a deleted record. A partial unique index solves that — and on large…","url":"https://www.sakko.dev/r048-soft-delete-indexes.html","mainEntityOfPage":"https://www.sakko.dev/r048-soft-delete-indexes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Partial indexes for soft delete","item":"https://www.sakko.dev/r048-soft-delete-indexes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r048-soft-delete-indexes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r048-soft-delete-indexes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r048-soft-delete-indexes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" aria-current="page" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r048-soft-delete-indexes</b></p>
+<h1>Partial indexes for soft delete</h1>
+<p class="lede">When your app uses soft deletes (<code>deleted_at</code>), a plain unique index blocks re-creating a deleted record. A partial unique index solves that — and on large production tables, you must build it without locking writes.</p>
+<div class="tldr">For soft-deleted tables, add <code>where: "deleted_at IS NULL"</code> to unique indexes, name long indexes explicitly, and use <code>algorithm: :concurrently</code> with <code>disable_ddl_transaction!</code> on big tables.</div>
+
+<h2 class="h-danger">Indexes for soft delete</h2>
+<p>In many production APIs we never really delete rows; we set a <code>deleted_at</code> timestamp so we keep an audit trail. As you saw in the playground in <a href="r047-indexes.html">Indexes and unique constraints</a>, a plain unique index on <code>name</code> still includes soft-deleted rows and blocks re-creating a role with the same name.</p>
+<p>A <b>partial unique index</b> only covers live rows by adding a PostgreSQL <code>WHERE</code> clause:</p>
+<div class="code" data-label="ruby · db/migrate/20261103110000_add_active_name_index_to_roles.rb"><pre>class AddActiveNameIndexToRoles &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_index :roles, [:client_application_id, :name],
+              unique: true,
+              where: "deleted_at IS NULL",
+              name: "index_roles_on_ca_id_name_where_active"
+  end
+end</pre></div>
+<div class="note">Name long indexes yourself; PostgreSQL limits identifiers to 63 characters and Rails's auto-generated name can be too long when you combine several columns and a condition.</div>
+<p>Because the index only tracks rows where <code>deleted_at IS NULL</code>, it is also smaller and faster to search than a full-table index when most historical rows are deleted. Remember to mirror the same condition in your model validation (<code>conditions: -&gt; { not_deleted }</code>).</p>
+
+<h2 class="h-how">Big tables</h2>
+<p>By default, PostgreSQL takes a lock that blocks all <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> statements while it builds an index. On a small table that finishes in milliseconds; on a large production table with millions of rows, it can stall your API for minutes.</p>
+<p>Pass <code>algorithm: :concurrently</code> so PostgreSQL builds the index in the background without blocking writes. Because PostgreSQL cannot run <code>CREATE INDEX CONCURRENTLY</code> inside a transaction, you must also call <code>disable_ddl_transaction!</code> at the top of the migration:</p>
+<div class="code" data-label="ruby · db/migrate/20261105090000_add_index_to_user_roles_status.rb"><pre>class AddIndexToUserRolesStatus &lt; ActiveRecord::Migration[8.1]
+  disable_ddl_transaction!          <span class="c"># CONCURRENTLY can't run inside a transaction</span>
+
+  def change
+    add_index :user_roles, :status, algorithm: :concurrently
+  end
+end</pre></div>
+<div class="warn">If a concurrent unique index build fails (for example, because duplicate rows already exist), PostgreSQL leaves behind an <code>INVALID</code> index. Drop it before fixing the data and retrying — and keep concurrent index migrations to one index per file.</div>
+<p>We collect the rest of our production migration habits in <a href="r049-migration-rules.html">Migration rules we follow</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>A role named <code>"admin"</code> was soft-deleted (<code>deleted_at</code> is set). Creating a new <code>"admin"</code> role fails with <code>RecordNotUnique</code>. What is missing from the unique index?</p><div class="opts"><button type="button"><code>algorithm: :concurrently</code></button><button type="button"><code>where: "deleted_at IS NULL"</code></button><button type="button"><code>null: false</code></button><button type="button"><code>disable_ddl_transaction!</code></button></div><p class="explain">Without <code>where: "deleted_at IS NULL"</code>, the unique index includes soft-deleted rows and blocks reusing the name.</p></div>
+<div class="quiz" data-a="2"><p>Why do we add <code>disable_ddl_transaction!</code> when using <code>algorithm: :concurrently</code>?</p><div class="opts"><button type="button">To make the index build faster on SQLite</button><button type="button">To skip updating <code>db/schema.rb</code></button><button type="button">Because PostgreSQL cannot run <code>CREATE INDEX CONCURRENTLY</code> inside a transaction</button><button type="button">So the migration cannot be rolled back</button></div><p class="explain">Rails wraps each migration in a transaction by default, and PostgreSQL rejects <code>CREATE INDEX CONCURRENTLY</code> inside a transaction block.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r048-soft-delete-indexes"> Mark lesson r048 as read</label><div class="pager"><a href="r047-indexes.html">◀ r047 Indexes and unique constraints</a><a href="r049-migration-rules.html">r049 Migration rules we follow ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

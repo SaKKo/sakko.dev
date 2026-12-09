@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every authenticated app needs a &quot;who am I?&quot; endpoint so the client can fetch and update the signed-in user&#x27;s profile. The golden rule is simple: derive the…">
+<meta name="keywords" content="profile, me, current_user, show, update, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r109-profile-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r109-profile-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r109-profile-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Profile API · Rails Guide | SaKKo">
+<meta property="og:description" content="Every authenticated app needs a &quot;who am I?&quot; endpoint so the client can fetch and update the signed-in user&#x27;s profile. The golden rule is simple: derive the…">
+<meta property="og:url" content="https://www.sakko.dev/r109-profile-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Profile API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Profile API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every authenticated app needs a &quot;who am I?&quot; endpoint so the client can fetch and update the signed-in user&#x27;s profile. The golden rule is simple: derive the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Profile API","name":"Profile API · Rails Guide | SaKKo","description":"Every authenticated app needs a \"who am I?\" endpoint so the client can fetch and update the signed-in user's profile. The golden rule is simple: derive the…","url":"https://www.sakko.dev/r109-profile-api.html","mainEntityOfPage":"https://www.sakko.dev/r109-profile-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Profile API","item":"https://www.sakko.dev/r109-profile-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r109-profile-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r109-profile-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r109-profile-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" aria-current="page" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r109-profile-api</b></p>
+<h1>Profile API</h1>
+<p class="lede">Every authenticated app needs a "who am I?" endpoint so the client can fetch and update the signed-in user's profile. The golden rule is simple: derive the user from the verified token, never from an ID in the request.</p>
+<div class="tldr">Expose <code>GET /me</code> and <code>PATCH /me</code> backed by <code>current_user</code> from the JWT. Never accept a <code>user_id</code> from the URL or body for "my profile", and whitelist only safe editable columns with <code>params.expect</code>.</div>
+
+<h2 class="h-how">Routes and ProfilesController</h2>
+<p>In <a href="r107-sign-in-api.html">sign in</a> we routed <code>GET /me</code> and <code>PATCH /me</code> to <code>ProfilesController</code>. Because <code>ApplicationController</code> already runs <code>before_action :authenticate!</code> (from <a href="r108-authenticate-requests.html">the previous lesson</a>), <code>current_user</code> is guaranteed to be set before either action runs:</p>
+<div class="code" data-label="ruby · app/controllers/profiles_controller.rb"><pre>class ProfilesController &lt; ApplicationController
+  def show
+    render json: { user: profile_json(current_user) }
+  end
+
+  def update
+    if current_user.update(profile_params)
+      render json: { user: profile_json(current_user) }
+    else
+      render json: { errors: current_user.errors.full_messages }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def profile_params
+    params.expect(user: [:first_name, :last_name])
+  end
+
+  def profile_json(user)
+    {
+      id: user.id,
+      email: user.email,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      created_at: user.created_at
+    }
+  end
+end</pre></div>
+<p>Notice two things:</p>
+<ul>
+  <li><b>Explicit JSON shape</b> — <code>profile_json</code> picks the exact fields to expose. Never dump raw <code>current_user.as_json</code> without an allowlist, or you risk leaking internal columns like <code>password_digest</code> or tokens.</li>
+  <li><b>Tight strong parameters</b> — <code>profile_params</code> only permits <code>:first_name</code> and <code>:last_name</code>. Sensitive fields like <code>:role</code>, <code>:admin</code>, or <code>:email</code> (which needs re-verification) are excluded.</li>
+</ul>
+<div class="note">The book put <code>def me</code> inside <code>SessionsController</code> at <code>GET /users/me</code> and rendered <code>@current_user.as_json</code> (which even leaked <code>auth_token</code> in the screenshot!). Splitting profile endpoints into <code>ProfilesController</code> with an explicit JSON helper is cleaner and safer.</div>
+
+<h2 class="h-danger">Never trust a client-supplied ID for "me"</h2>
+<p>A classic beginner mistake is writing <code>PATCH /users/:id</code> and doing:</p>
+<div class="code" data-label="ruby · vulnerable to IDOR"><pre>def update
+  <span class="bad">user = User.find(params[:id])</span>
+  user.update!(profile_params)
+  render json: { user: profile_json(user) }
+end</pre></div>
+<p>Any signed-in user can change <code>/users/42</code> to <code>/users/1</code> and overwrite someone else's account. That vulnerability is called <b>IDOR</b> (Insecure Direct Object Reference, also known as Broken Object Level Authorization).</p>
+<p>Using <code>GET /me</code> and <code>PATCH /me</code> with <code>current_user</code> eliminates the bug by design: there is no <code>params[:id]</code> at all. The server reads the user's identity from the signed JWT, which the client cannot forge.</p>
+<div class="warn">Read <a href="08-user-management.html">User Management</a> and <a href="09-mass-assignment-and-authorization.html">Mass Assignment &amp; Authorization</a> in the security track for deeper coverage of IDOR and privilege escalation via unpermitted fields.</div>
+
+<h2 class="h-how">Try GET /me and PATCH /me</h2>
+<p>Pass the JWT you got from <code>POST /sessions</code> in the <code>Authorization</code> header:</p>
+<div class="term" data-title="zsh — profile endpoints with curl" data-prompt="%"><script type="application/json">[
+ {"c": "TOKEN='eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTczOTAwMDAwMH0.abc123'", "o": "", "n": "Save your JWT in a shell variable so the commands stay readable."},
+ {"c": "curl -s http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\"", "o": "{\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"first_name\":\"Sakko\",\"last_name\":\"Sama\",\"created_at\":\"2026-01-10T08:59:37.130Z\"}}", "n": "<code>GET /me</code> returns the signed-in user's profile."},
+ {"c": "curl -s -X PATCH http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\" -H 'Content-Type: application/json' -d '{\"user\":{\"first_name\":\"Tanasak\"}}'", "o": "{\"user\":{\"id\":1,\"email\":\"sakko@example.com\",\"first_name\":\"Tanasak\",\"last_name\":\"Sama\",\"created_at\":\"2026-01-10T08:59:37.130Z\"}}", "n": "<code>PATCH /me</code> updates only the permitted fields on <code>current_user</code>."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why is <code>PATCH /me</code> using <code>current_user</code> safer than <code>PATCH /users/:id</code> using <code>User.find(params[:id])</code>?</p><div class="opts"><button type="button"><code>PATCH /me</code> is shorter to type in curl</button><button type="button">Rails does not support <code>PATCH</code> on <code>/users/:id</code></button><button type="button">The user ID comes from the signed JWT instead of client input, preventing IDOR</button></div><p class="explain">When the server derives the user from the verified token, a client cannot tamper with an ID to read or edit another user's profile.</p></div>
+<div class="quiz" data-a="1"><p>A client sends <code>{"user": {"first_name": "Ada", "admin": true}}</code> to <code>PATCH /me</code>. What stops them from becoming an admin?</p><div class="opts"><button type="button">The JWT signature</button><button type="button">Strong parameters (<code>params.expect(user: [:first_name, :last_name])</code>) ignoring <code>:admin</code></button><button type="button">The <code>before_action :authenticate!</code> filter</button></div><p class="explain">Authentication only proves who the user is. Strong parameters prevent mass assignment of sensitive columns like <code>admin</code> or <code>role</code>.</p></div>
+<div class="quiz" data-a="0"><p>Why should <code>GET /me</code> use an explicit helper like <code>profile_json(current_user)</code> instead of raw <code>current_user.as_json</code>?</p><div class="opts"><button type="button">To guarantee secret or internal columns added later are never accidentally leaked</button><button type="button">Because <code>as_json</code> does not work in Rails 8 API mode</button><button type="button">Because <code>as_json</code> cannot include timestamps</button></div><p class="explain">An allowlist of response fields protects you even when a future migration adds a sensitive column to the <code>users</code> table.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r109-profile-api"> Mark lesson r109 as read</label><div class="pager"><a href="r108-authenticate-requests.html">◀ r108 Authenticating requests with the token</a><a href="r110-sign-out-api.html">r110 Sign out and revoking tokens ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

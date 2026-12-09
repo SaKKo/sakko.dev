@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods and return values · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every controller action, model helper and service call in Rails is a Ruby method. Understanding how Ruby passes arguments and returns values lets you read…">
+<meta name="keywords" content="def, method, argument, keyword, default, return, implicit, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r025-methods.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r025-methods.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r025-methods.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Methods and return values · Rails Guide | SaKKo">
+<meta property="og:description" content="Every controller action, model helper and service call in Rails is a Ruby method. Understanding how Ruby passes arguments and returns values lets you read…">
+<meta property="og:url" content="https://www.sakko.dev/r025-methods.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Methods and return values · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Methods and return values · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every controller action, model helper and service call in Rails is a Ruby method. Understanding how Ruby passes arguments and returns values lets you read…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Methods and return values","name":"Methods and return values · Rails Guide | SaKKo","description":"Every controller action, model helper and service call in Rails is a Ruby method. Understanding how Ruby passes arguments and returns values lets you read…","url":"https://www.sakko.dev/r025-methods.html","mainEntityOfPage":"https://www.sakko.dev/r025-methods.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Methods and return values","item":"https://www.sakko.dev/r025-methods.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r025-methods">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r025-methods — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r025-methods.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" aria-current="page" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r025-methods</b></p>
+<h1>Methods and return values</h1>
+<p class="lede">Every controller action, model helper and service call in Rails is a Ruby method. Understanding how Ruby passes arguments and returns values lets you read any Rails codebase without guessing.</p>
+<div class="tldr">A Ruby method starts with <code>def</code>, ends with <code>end</code>, and automatically returns its last expression. Use explicit <code>return</code> only for early guard clauses, prefer keyword arguments when a method takes more than two inputs, and name boolean methods with <code>?</code> and dangerous ones with <code>!</code>.</div>
+
+<h2 class="h-how">Defining methods and return values</h2>
+<p>Define a method with <code>def</code> and <code>end</code>. Ruby uses <b>snake_case</b> for method names. Whatever the last line evaluates to is the return value — you do not need to write <code>return</code>.</p>
+
+<div class="code" data-label="ruby · implicit vs explicit return"><pre><span class="c"># Explicit return — works, but noisy for a one-liner</span>
+def happy?
+  return true
+end
+
+<span class="c"># Implicit return — idiomatic Ruby</span>
+def happy?
+  true
+end</pre></div>
+
+<p>Both versions return <code>true</code>. In Ruby, you omit <code>return</code> at the end of a method and reserve explicit <code>return</code> for <b>guard clauses</b> — bailing out early when a precondition is not met.</p>
+
+<div class="code" data-label="ruby · early return guard clause"><pre>def send_welcome_email(user)
+  return if user.nil?              <span class="c"># guard clause: stop early, returns nil</span>
+  return if user.email.empty?
+
+  "Sent welcome email to #{user.email}"
+end</pre></div>
+
+<div class="note">Why does implicit return matter? Many Rails APIs (like caching blocks and controller helpers) capture the value of the last expression in a method or block. Putting an accidental <code>return</code> inside a block exits the <i>enclosing method</i>, not just the block — a common surprise we will unpack in <a href="r026-blocks.html">Blocks, procs and yield</a>.</div>
+
+<h2 class="h-how">Positional, default and keyword arguments</h2>
+<p>Methods can accept positional arguments, give them default values, or require named <b>keyword arguments</b>.</p>
+
+<div class="code" data-label="ruby · argument styles"><pre><span class="c"># 1. Positional with a default value</span>
+def greet(name, greeting = "Hello")
+  "#{greeting}, #{name}!"
+end
+
+greet("Ada")            <span class="c"># =&gt; "Hello, Ada!"</span>
+greet("Ada", "Hi")      <span class="c"># =&gt; "Hi, Ada!"</span>
+
+<span class="c"># 2. Keyword arguments (optional with default, or required with no default)</span>
+def create_token(user_id:, expires_in: 3600)
+  { user_id: user_id, expires_in: expires_in }
+end
+
+create_token(user_id: 42)                    <span class="c"># =&gt; {user_id: 42, expires_in: 3600}</span>
+create_token(user_id: 42, expires_in: 600)   <span class="c"># =&gt; {user_id: 42, expires_in: 600}</span>
+<span class="bad">create_token(expires_in: 600)                # ArgumentError: missing keyword: :user_id</span></pre></div>
+
+<p>Keyword arguments are everywhere in Rails (<code>render json: @user, status: :created</code>, <code>validates :email, presence: true</code>). They make call sites self-documenting and let you pass options in any order.</p>
+
+<div class="rs">Use positional arguments for 1–2 obvious inputs. Switch to keyword arguments as soon as a method has a boolean flag or 3+ parameters, so callers never have to remember argument order.</div>
+
+<h2 class="h-how">Splat (<code>*</code>) and double splat (<code>**</code>)</h2>
+<p>When a method needs to accept a variable number of arguments, prefix a parameter with <code>*</code> to collect extra positional arguments into an Array, or <code>**</code> to collect extra keyword arguments into a Hash.</p>
+
+<div class="code" data-label="ruby · *args and **kwargs"><pre>def log(level, *messages, **meta)
+  { level: level, messages: messages, meta: meta }
+end
+
+log(:info, "booted", "listening on 3000", env: "production", port: 3000)
+<span class="c"># =&gt; {level: :info, messages: ["booted", "listening on 3000"], meta: {env: "production", port: 3000}}</span></pre></div>
+
+<p>You can also use <code>*</code> and <code>**</code> when <i>calling</i> a method to unpack an Array or Hash into arguments — handy when forwarding options to another method.</p>
+
+<div class="term" data-title="irb — testing methods" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "def price_with_tax(amount, rate: 0.07); (amount * (1 + rate)).round(2); end", "o": "=> :price_with_tax"},
+  {"p": "irb(main):002>", "c": "price_with_tax(100)", "o": "=> 107.0"},
+  {"p": "irb(main):003>", "c": "price_with_tax(100, rate: 0.10)", "o": "=> 110.0"},
+  {"p": "irb(main):004>", "c": "opts = { rate: 0.05 }; price_with_tax(200, **opts)", "o": "=> 210.0", "n": "Double splat <code>**opts</code> unpacks the hash into keyword arguments."}
+]</script></div>
+
+<h2 class="h-style">Naming conventions: <code>?</code> and <code>!</code></h2>
+<p>Ruby allows <code>?</code> and <code>!</code> at the end of a method name. They are part of the name itself, not special syntax — they signal intent to the reader:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>suffix</th><th>meaning</th><th>examples in Ruby &amp; Rails</th></tr></thead>
+  <tbody>
+    <tr><td><code>?</code></td><td><b>Predicate</b>: returns <code>true</code> or <code>false</code></td><td><code>empty?</code>, <code>nil?</code>, <code>valid?</code>, <code>admin?</code></td></tr>
+    <tr><td><code>!</code></td><td><b>Bang</b>: mutates in place <i>or</i> raises an exception on failure</td><td><code>upcase!</code>, <code>save!</code>, <code>find_by!</code>, <code>create!</code></td></tr>
+    <tr><td><code>=</code></td><td><b>Setter</b>: assigns a value (covered in <a href="r027-classes-objects.html">Classes and objects</a>)</td><td><code>user.email = "a@b.com"</code></td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">In Rails, <code>user.save</code> returns <code>false</code> when validation fails, while <code>user.save!</code> raises <code>ActiveRecord::RecordInvalid</code>. Never assume a <code>!</code> method always mutates — check whether it mutates, raises, or both.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What does this method return when called as <code>double(5)</code>?<br><code>def double(n); n * 2; "done"; end</code></p><div class="opts"><button type="button"><code>10</code></button><button type="button"><code>nil</code></button><button type="button"><code>"done"</code></button><button type="button">A syntax error</button></div><p class="explain">Ruby returns the value of the last evaluated expression. Here <code>n * 2</code> is computed and discarded, and <code>"done"</code> is returned.</p></div>
+
+<div class="quiz" data-a="0"><p>Which signature requires the caller to pass a keyword argument named <code>role</code> with no default?</p><div class="opts"><button type="button"><code>def invite(email, role:)</code></button><button type="button"><code>def invite(email, role: :member)</code></button><button type="button"><code>def invite(email, role = :member)</code></button><button type="button"><code>def invite(email, **role)</code></button></div><p class="explain">A trailing colon with no value after it (<code>role:</code>) marks a required keyword argument. Omitting it raises <code>ArgumentError</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>In Rails, what is the difference between <code>user.save</code> and <code>user.save!</code> when a validation fails?</p><div class="opts"><button type="button"><code>save!</code> skips validations</button><button type="button"><code>save</code> returns <code>false</code>; <code>save!</code> raises an exception</button><button type="button"><code>save!</code> mutates the user; <code>save</code> does not</button></div><p class="explain">In ActiveRecord, bang persistence methods (<code>save!</code>, <code>create!</code>, <code>update!</code>) raise <code>ActiveRecord::RecordInvalid</code> instead of silently returning <code>false</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r025-methods"> Mark lesson r025 as read</label><div class="pager"><a href="r024-map-select.html">◀ r024 map, select and friends</a><a href="r026-blocks.html">r026 Blocks, procs and yield ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

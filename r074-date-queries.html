@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Querying by date and range · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Reports, dashboards, and expiry checks all filter records by date or time. Ruby ranges and ActiveSupport time helpers let you express date windows cleanly…">
+<meta name="keywords" content="date, range, between, created_at, beginning_of_day, time, zone, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r074-date-queries.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r074-date-queries.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r074-date-queries.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Querying by date and range · Rails Guide | SaKKo">
+<meta property="og:description" content="Reports, dashboards, and expiry checks all filter records by date or time. Ruby ranges and ActiveSupport time helpers let you express date windows cleanly…">
+<meta property="og:url" content="https://www.sakko.dev/r074-date-queries.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Querying by date and range · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Querying by date and range · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Reports, dashboards, and expiry checks all filter records by date or time. Ruby ranges and ActiveSupport time helpers let you express date windows cleanly…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Querying by date and range","name":"Querying by date and range · Rails Guide | SaKKo","description":"Reports, dashboards, and expiry checks all filter records by date or time. Ruby ranges and ActiveSupport time helpers let you express date windows cleanly…","url":"https://www.sakko.dev/r074-date-queries.html","mainEntityOfPage":"https://www.sakko.dev/r074-date-queries.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Querying by date and range","item":"https://www.sakko.dev/r074-date-queries.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r074-date-queries">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r074-date-queries — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r074-date-queries.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" aria-current="page" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r074-date-queries</b></p>
+<h1>Querying by date and range</h1>
+<p class="lede">Reports, dashboards, and expiry checks all filter records by date or time. Ruby ranges and ActiveSupport time helpers let you express date windows cleanly without hand-writing SQL.</p>
+<div class="tldr">Pass Ruby ranges like <code>1.week.ago..</code> or <code>Date.current.all_day</code> straight into <code>where(created_at: ...)</code>, and always use <code>Time.current</code> instead of <code>Time.now</code> so Rails respects your app's time zone.</div>
+
+<h2 class="h-how">Time zones: Time.current vs Time.now</h2>
+<p>Rails stores timestamps in the database in <b>UTC</b> and converts them to your application's configured <code>Time.zone</code> when you read them in Ruby. Ruby's built-in <code>Time.now</code> and <code>DateTime.now</code> ignore <code>Time.zone</code> and use the server's OS clock instead.</p>
+
+<div class="code" data-label="ruby · time-zone-aware helpers"><pre><span class="c"># Good: uses Rails Time.zone (returns ActiveSupport::TimeWithZone)</span>
+Time.current
+Date.current
+Time.zone.parse("2026-06-11 05:22:11")
+
+<span class="c"># Avoid: uses the server's local OS timezone</span>
+<span class="bad">Time.now</span>
+<span class="bad">Date.today</span></pre></div>
+
+<div class="note">The book used <code>DateTime.current</code> and <code>DateTime.now</code>. In modern Ruby and Rails, <code>Time.current</code> (which returns an <code>ActiveSupport::TimeWithZone</code>) is faster and recommended over <code>DateTime</code>, which Ruby's own docs consider legacy.</div>
+
+<h2 class="h-how">Date math and day/month boundaries</h2>
+<p>ActiveSupport extends integers and time objects with readable helpers for relative dates and calendar boundaries:</p>
+
+<div class="code" data-label="ruby · relative times and boundaries"><pre>yesterday = 1.day.ago
+tomorrow  = 1.day.from_now
+month_ago = 1.month.ago
+
+<span class="c"># Calendar boundaries (all respect Time.zone)</span>
+Time.current.beginning_of_day     <span class="c"># 00:00:00</span>
+Time.current.end_of_day           <span class="c"># 23:59:59.999999</span>
+Time.current.all_day              <span class="c"># beginning_of_day..end_of_day</span>
+Time.current.beginning_of_month
+Time.current.end_of_month
+
+<span class="c"># Arithmetic</span>
+today = Time.current
+next_year   = today + 1.year
+next_week   = today + 7.days
+last_2_weeks = today - 2.weeks</pre></div>
+
+<h2 class="h-how">Range conditions in where</h2>
+<p>Pass a Ruby <code>Range</code> directly to <code>where</code> (or <code>where.not</code>). Rails translates inclusive (<code>..</code>), exclusive (<code>...</code>), endless (<code>a..</code>), and beginless (<code>..b</code>) ranges into the exact SQL operators you need.</p>
+
+<div class="code" data-label="ruby · range queries"><pre><span class="c"># Closed range -> SQL BETWEEN</span>
+User.where(created_at: 1.year.ago..Time.current)
+
+<span class="c"># Everything created today (in Time.zone)</span>
+User.where(created_at: Time.current.all_day)
+
+<span class="c"># Endless range -> SQL >= (created in the last 7 days)</span>
+User.where(created_at: 1.week.ago..)
+
+<span class="c"># Beginless range -> SQL &lt; (exclusive ... means strictly before)</span>
+User.where(created_at: ...Time.current.beginning_of_day)
+
+<span class="c"># Outside a range with where.not</span>
+User.where.not(created_at: 30.days.ago..)</pre></div>
+
+<div class="note">The book used <code>User.where("created_at &lt; ?", today)</code> for open-ended comparisons. That still works and is SQL-injection safe, but Ruby's endless (<code>1.week.ago..</code>) and beginless (<code>...Time.current</code>) ranges let you write the same query with pure hash syntax.</div>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "User.where(created_at: 1.week.ago..).count", "o": "  User Count (0.4ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"created_at\" >= $1  [[\"created_at\", \"2026-12-02 02:58:00\"]]\n=> 14", "n": "Endless range <code>1.week.ago..</code> becomes <code>&gt;=</code>, converted to UTC for PostgreSQL."},
+  {"c": "User.where(created_at: Time.current.all_day).count", "o": "  User Count (0.5ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"created_at\" BETWEEN $1 AND $2  [[\"created_at\", \"2026-12-08 17:00:00\"], [\"created_at\", \"2026-12-09 16:59:59.999999\"]]\n=> 3", "n": "<code>all_day</code> generates a full-day <code>BETWEEN</code> in UTC matching your app's local midnight-to-midnight."}
+]</script></div>
+
+<div class="warn">Do not write <code>WHERE DATE(created_at) = '2026-12-09'</code> in SQL. Wrapping an indexed column in a function like <code>DATE()</code> prevents PostgreSQL from using the index on <code>created_at</code>. Use <code>created_at: date.all_day</code> instead.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why should you use <code>Time.current</code> instead of <code>Time.now</code> in a Rails app?</p>
+  <div class="opts">
+    <button type="button"><code>Time.now</code> was removed in Ruby 4</button>
+    <button type="button"><code>Time.current</code> respects Rails' configured <code>Time.zone</code>, whereas <code>Time.now</code> uses the server's OS timezone</button>
+    <button type="button"><code>Time.now</code> cannot be used inside a Ruby range</button>
+  </div>
+  <p class="explain">Servers usually run in UTC while your app may serve users in another time zone. <code>Time.current</code> always uses <code>Time.zone</code>.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>What SQL condition does <code>User.where(created_at: 7.days.ago..)</code> generate?</p>
+  <div class="opts">
+    <button type="button"><code>created_at &gt;= $1</code></button>
+    <button type="button"><code>created_at &lt;= $1</code></button>
+    <button type="button"><code>created_at BETWEEN $1 AND $2</code></button>
+  </div>
+  <p class="explain">An endless range (<code>start..</code>) has no upper bound, so ActiveRecord translates it to <code>&gt;=</code>.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Which query finds all orders created today while still allowing PostgreSQL to use an index on <code>created_at</code>?</p>
+  <div class="opts">
+    <button type="button"><code>Order.where("DATE(created_at) = ?", Date.current)</code></button>
+    <button type="button"><code>Order.where(created_at: Date.current)</code></button>
+    <button type="button"><code>Order.where(created_at: Time.current.all_day)</code></button>
+  </div>
+  <p class="explain"><code>all_day</code> produces a <code>BETWEEN</code> range on the raw <code>created_at</code> column, so the database index is used.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r074-date-queries"> Mark lesson r074 as read</label><div class="pager"><a href="r073-find-where.html">◀ r073 find, find_by and where</a><a href="r075-scopes.html">r075 Scopes ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

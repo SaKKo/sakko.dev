@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first static API endpoint · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An API endpoint is just a URL that answers with data. In this lesson you build the smallest one possible: GET /static/home returns a fixed piece of JSON.…">
+<meta name="keywords" content="route, controller, action, render, json, get, root, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r034-static-endpoint.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r034-static-endpoint.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r034-static-endpoint.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Your first static API endpoint · Rails Guide | SaKKo">
+<meta property="og:description" content="An API endpoint is just a URL that answers with data. In this lesson you build the smallest one possible: GET /static/home returns a fixed piece of JSON.…">
+<meta property="og:url" content="https://www.sakko.dev/r034-static-endpoint.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your first static API endpoint · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your first static API endpoint · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An API endpoint is just a URL that answers with data. In this lesson you build the smallest one possible: GET /static/home returns a fixed piece of JSON.…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Your first static API endpoint","name":"Your first static API endpoint · Rails Guide | SaKKo","description":"An API endpoint is just a URL that answers with data. In this lesson you build the smallest one possible: GET /static/home returns a fixed piece of JSON.…","url":"https://www.sakko.dev/r034-static-endpoint.html","mainEntityOfPage":"https://www.sakko.dev/r034-static-endpoint.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Your first static API endpoint","item":"https://www.sakko.dev/r034-static-endpoint.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r034-static-endpoint">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r034-static-endpoint — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r034-static-endpoint.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" aria-current="page" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r034-static-endpoint</b></p>
+<h1>Your first static API endpoint</h1>
+<p class="lede">An API endpoint is just a URL that answers with data. In this lesson you build the smallest one possible: <code>GET /static/home</code> returns a fixed piece of JSON. You will see the whole path a request takes: route, then controller, then action.</p>
+<div class="tldr">A route says <code>get 'static/home', to: 'static#home'</code>. That means "when <code>GET /static/home</code> arrives, run the <code>home</code> method of <code>StaticController</code>". The action ends with <code>render json: {...}</code>.</div>
+
+<h2 class="h-how">What is a static API?</h2>
+<p>A <b>static API</b> returns the same answer every time. It does not read or change the database. That makes it perfect for a first try: only routing and controllers are involved, nothing else can go wrong.</p>
+<p>We will use the <code>project1</code> app from <a href="r005-new-project.html">the new project lesson</a>. Our goal is a URL <code>/static/home</code> on <code>localhost:3000</code>.</p>
+
+<h2 class="h-how">Route, then controller#action</h2>
+<p>When a client sends <code>GET http://localhost:3000/static/home</code>, Rails does three things:</p>
+<div class="anim" data-actors="Client|config/routes.rb|StaticController" data-title="GET /static/home"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "GET /static/home", "c": "The client sends the verb <code>GET</code> and the path <code>/static/home</code>."},
+ {"n": 1, "l": "static#home", "c": "The router looks for a matching line in <code>config/routes.rb</code>. It finds <code>get 'static/home', to: 'static#home'</code>."},
+ {"f": 1, "t": 2, "l": "run home action", "c": "<code>static#home</code> is written <code>controller#action</code>. It means: class <code>StaticController</code> (in <code>app/controllers/static_controller.rb</code>), method <code>home</code>."},
+ {"f": 2, "t": 0, "l": "200 {\"message\": ...}", "k": "k", "c": "The action renders JSON and Rails sends it back as the response."}
+]</script></div>
+<p>The part before <code>#</code> is the controller name <b>without</b> the word <code>Controller</code>, in snake_case. <code>static</code> becomes <code>StaticController</code>. The part after <code>#</code> is the method name. More about the request path is in <a href="r012-request-lifecycle.html">the request lifecycle lesson</a>.</p>
+
+<h2 class="h-how">Step 1: add the route</h2>
+<p>Open <code>config/routes.rb</code>. A new Rails 8 app already has a health check route. Add one line under it:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+
+  get "static/home", to: "static#home"
+end</pre></div>
+<div class="note">The book (Rails 6.1) showed <code>root to: "application#health"</code> in this file. Rails 8 generates a <code>get "up"</code> health route instead, and the lines are written with double quotes. Single or double quotes both work in Ruby. We will look at routes in detail in <a href="r035-routes-basics.html">How routes map to controllers</a>.</div>
+<p>Naming tip: pick the controller and action names so they describe the path. The path <code>static/home</code> maps to <code>static#home</code>; a reader can guess where the code lives.</p>
+
+<h2 class="h-how">Step 2: run the server and see the errors</h2>
+<p>Start the server. Then call the URL <em>before</em> writing any controller. The errors teach you how Rails thinks.</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Listening on http://127.0.0.1:3000\n* Listening on http://[::1]:3000\nUse Ctrl-C to stop", "n": "<code>rails s</code> is the short form. Leave this terminal open and use a second one for the next commands."},
+ {"p": "~/project1 %", "c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 500 Internal Server Error\ncontent-type: text/html; charset=utf-8\n\n... uninitialized constant StaticController ...", "n": "The route matched, but Rails cannot find the class <code>StaticController</code>. We have not created it yet. (In development you also see the error page in a browser.)"}
+]</script></div>
+<p>The route exists but the controller does not. That is exactly what the book's "Routing Error: uninitialized constant StaticController" screen tells you. Fix it in the next step.</p>
+
+<h2 class="h-how">Step 3: create the controller</h2>
+<p>A controller is a Ruby class that groups actions. Create <code>app/controllers/static_controller.rb</code>. The class name must match the file name: <code>StaticController</code> lives in <code>static_controller.rb</code>.</p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+end</pre></div>
+<p>Call the URL again. The error changes: Rails now says <b>"The action 'home' could not be found for StaticController"</b> (an <code>AbstractController::ActionNotFound</code> error, and a 404 for real clients). The class exists, but it has no method named <code>home</code>.</p>
+<div class="note">You can also let Rails write the file: <code>bin/rails generate controller static home --skip-routes</code> creates the controller (with an empty <code>home</code> action), a test, and a helper. We used <code>--skip-routes</code> because we wrote the route by hand. The full generator is explained in <a href="r053-generate-controller.html">Generating a controller</a>. Typing the file yourself the first time shows you there is no magic.</div>
+
+<h2 class="h-how">Step 4: write the action</h2>
+<p>An <b>action</b> is a public method in a controller. Its job is to produce the response. For an API we use <code>render json:</code> and pass a Ruby hash. Rails converts it to JSON.</p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+  def home
+    render json: { message: "Hello from project1", version: 1 }
+  end
+end</pre></div>
+<p>You do not need to restart the server. In development Rails reloads changed code on the next request. Now try again:</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 200 OK\ncontent-type: application/json; charset=utf-8\nx-request-id: 4f1c0e5a-6a07-4b8e-9c61-3c2f0d1b7a11\n\n{\"message\":\"Hello from project1\",\"version\":1}", "n": "Status <code>200 OK</code> and <code>content-type: application/json</code>. Rails turned the hash into JSON for us."},
+ {"c": "bin/rails routes -g static", "o": "     Prefix Verb URI Pattern            Controller#Action\n static_home GET  /static/home(.:format) static#home", "n": "<code>rails routes -g</code> searches the route list. Handy to confirm Rails sees your route."}
+]</script></div>
+<p>The JSON text is what the client will parse. You can also open the URL in a browser; it shows the same JSON. Other verbs (<code>POST</code>, <code>PUT</code>, ...) cannot be tried in a browser address bar, which is why we use <code>curl</code>. See <a href="r036-curl.html">curl for APIs</a> for more, and <a href="r040-render-json.html">render json</a> for the details of rendering.</p>
+
+<h2 class="h-danger">Common mistakes</h2>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>No route matches [GET] "/static/home"</code></td><td>Typo in <code>routes.rb</code>, or wrong verb</td><td>Check the path and use <code>bin/rails routes -g static</code></td></tr>
+<tr><td><code>uninitialized constant StaticController</code></td><td>Controller file missing, or the class name does not match the file name</td><td>Create <code>app/controllers/static_controller.rb</code></td></tr>
+<tr><td><code>The action 'home' could not be found</code></td><td>No method named <code>home</code>, or it is <code>private</code></td><td>Add a public <code>def home</code></td></tr>
+<tr><td>Old response after editing</td><td>Editing a file outside <code>app/</code> or <code>config/routes.rb</code> (for example <code>config/application.rb</code>)</td><td>Restart the server</td></tr>
+</tbody></table></div>
+<div class="warn">A static endpoint is public: anyone who can reach the server can call it. Never put secrets (keys, internal addresses) in the JSON, even for a "test" endpoint. See <a href="02-sql-injection.html">the security track</a> for why public input and output need care.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What does <code>to: "static#home"</code> mean?</p><div class="opts"><button type="button">Run <code>home.rb</code> in the folder <code>static</code></button><button type="button">Call the <code>home</code> method of <code>StaticController</code></button><button type="button">Redirect the user to the <code>/static</code> page</button></div><p class="explain">The text before <code>#</code> is the controller (snake_case, without "Controller"), and the text after is the action method.</p></div>
+<div class="quiz" data-a="2"><p>You added the route but no controller yet. What error do you get when you call the URL?</p><div class="opts"><button type="button">The action 'home' could not be found</button><button type="button">404 Not Found because the route is missing</button><button type="button"><code>uninitialized constant StaticController</code></button><button type="button">Nothing, it returns an empty JSON</button></div><p class="explain">The route matches, so Rails tries to load <code>StaticController</code>. The class does not exist, so Ruby reports an uninitialized constant. "Action not found" comes later, once the class exists but <code>home</code> does not.</p></div>
+<div class="quiz" data-a="0"><p>Which line makes the action answer with JSON?</p><div class="opts"><button type="button"><code>render json: { message: "hi" }</code></button><button type="button"><code>return { message: "hi" }</code></button><button type="button"><code>puts({ message: "hi" })</code></button></div><p class="explain"><code>render json:</code> converts the hash to JSON and sets the content type. A plain <code>return</code> or <code>puts</code> does not produce an HTTP response body.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r034-static-endpoint"> Mark lesson r034 as read</label><div class="pager"><a href="r033-commands-more.html">◀ r033 More Rails commands</a><a href="r035-routes-basics.html">r035 How routes map to controllers ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

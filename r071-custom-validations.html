@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom validations · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Built-in validators cover 80% of your rules. For the remaining 20% — cross-field checks, domain-specific rules, or validations that only run in certain…">
+<meta name="keywords" content="validate, custom, validator, conditional, if, unless, on, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r071-custom-validations.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r071-custom-validations.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r071-custom-validations.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Custom validations · Rails Guide | SaKKo">
+<meta property="og:description" content="Built-in validators cover 80% of your rules. For the remaining 20% — cross-field checks, domain-specific rules, or validations that only run in certain…">
+<meta property="og:url" content="https://www.sakko.dev/r071-custom-validations.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Custom validations · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Custom validations · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Built-in validators cover 80% of your rules. For the remaining 20% — cross-field checks, domain-specific rules, or validations that only run in certain…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Custom validations","name":"Custom validations · Rails Guide | SaKKo","description":"Built-in validators cover 80% of your rules. For the remaining 20% — cross-field checks, domain-specific rules, or validations that only run in certain…","url":"https://www.sakko.dev/r071-custom-validations.html","mainEntityOfPage":"https://www.sakko.dev/r071-custom-validations.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Custom validations","item":"https://www.sakko.dev/r071-custom-validations.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r071-custom-validations">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r071-custom-validations — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r071-custom-validations.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 8 · validations:</span>
+<a href="r069-validation-basics.html" title="Validations: why and how">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length and numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" aria-current="page" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="Returning validation errors from an API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r071-custom-validations</b></p>
+<h1>Custom validations</h1>
+<p class="lede">Built-in validators cover 80% of your rules. For the remaining 20% — cross-field checks, domain-specific rules, or validations that only run in certain states — Rails lets you write custom validation methods, reusable validator classes, and conditional rules.</p>
+<div class="tldr">Use singular <code>validate :method_name</code> for one-off model rules and call <code>errors.add(:attr, "message")</code> when invalid. Extract shared rules into an <code>ActiveModel::EachValidator</code>, and scope any validation with <code>if:</code>, <code>unless:</code>, or <code>on:</code>.</div>
+
+<h2 class="h-how">Custom validation methods with validate</h2>
+<p>Notice the singular name: <code>validate</code> (not <code>validates</code>). Pass it the symbol name of a private method on your model. Inside that method, check whatever you need and call <code>errors.add</code> if something is wrong:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validate :check_full_name_length, on: [:create, :update]
+
+  private
+
+  def check_full_name_length
+    if "#{first_name}#{last_name}".length &lt; 20
+      errors.add(:full_name, "is too short")
+    end
+  end
+end</pre></div>
+<p>If your rule checks a relationship between two fields or against another model, a custom method keeps it readable. Here is a real example from a production <code>Role</code> model: every permission name assigned to a role must belong to that role's <code>client_application</code>:</p>
+<div class="code" data-label="ruby · app/models/role.rb"><pre>class Role &lt; ApplicationRecord
+  belongs_to :client_application
+
+  validates :name, presence: true, uniqueness: { scope: :client_application_id }
+  validates :status, presence: true, inclusion: { in: %w[active inactive] }
+  validates :username, presence: true, uniqueness: {
+                         case_sensitive: false,
+                         conditions: -&gt; { not_deleted },        <span class="c"># ignore soft-deleted rows</span>
+                         message: "is already in use by an active account"
+                       }
+  validate :validate_permissions_inclusion                      <span class="c"># custom method</span>
+
+  private
+
+  def validate_permissions_inclusion
+    return if permissions.blank?
+    return unless client_application
+
+    invalid = Array(permissions) - client_application.permissions.pluck(:name)
+    errors.add(:permissions, "contains invalid permissions: #{invalid.join(", ")}") if invalid.any?
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"p": "myapp(dev)>", "c": "role = app.roles.new(name: \"intruder\", permissions: [\"reports:view\", \"admin:destroy\"])", "o": "=> #<Role id: nil, name: \"intruder\", ...>"},
+ {"p": "myapp(dev)>", "c": "role.valid?", "o": "=> false"},
+ {"p": "myapp(dev)>", "c": "role.errors.as_json", "o": "=> {:permissions=>[\"contains invalid permissions: admin:destroy\"]}"},
+ {"p": "myapp(dev)>", "c": "role.save!", "o": "ActiveRecord::RecordInvalid: Validation failed: Permissions contains invalid permissions: admin:destroy", "n": "In a controller this exception is caught by <code>rescue_from ActiveRecord::RecordInvalid</code> and returned as a 422 JSON error."}
+]</script></div>
+<div class="warn">Validations are not a security boundary by themselves: <code>update_columns</code>, <code>insert_all</code>, and raw SQL skip them. Back important rules with database constraints (<code>null: false</code>, <a href="r047-indexes.html">unique indexes</a>, <a href="r048-soft-delete-indexes.html">partial indexes for soft delete</a>, and foreign keys).</div>
+
+<h2 class="h-style">Reusable validators with EachValidator</h2>
+<p>When you need the same custom rule on several models — say, validating that a webhook or avatar URL uses <code>https://</code> — extract an <code>ActiveModel::EachValidator</code> into <code>app/validators/</code> (Rails autoloads any folder under <code>app/</code>):</p>
+<div class="code" data-label="ruby · app/validators/https_url_validator.rb"><pre>class HttpsUrlValidator &lt; ActiveModel::EachValidator
+  def validate_each(record, attribute, value)
+    return if value.blank?
+
+    uri = URI.parse(value)
+    unless uri.is_a?(URI::HTTPS) &amp;&amp; uri.host.present?
+      record.errors.add(attribute, options[:message] || "must be a valid https URL")
+    end
+  rescue URI::InvalidURIError
+    record.errors.add(attribute, options[:message] || "is not a valid URL")
+  end
+end</pre></div>
+<p>Rails maps the class name <code>HttpsUrlValidator</code> to the option <code>https_url: true</code> on any model:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre>class ClientApplication &lt; ApplicationRecord
+  validates :webhook_url, https_url: true
+end</pre></div>
+
+<h2 class="h-how">Conditional validations and contexts</h2>
+<p>Not every rule applies all the time. Rails gives you two tools to control when a validation runs:</p>
+<ul>
+  <li><b><code>if:</code> and <code>unless:</code></b> — pass a method name or a lambda. The validation runs only when the condition holds.</li>
+  <li><b><code>on:</code></b> — restrict a validation to <code>:create</code>, <code>:update</code>, or a custom context name like <code>:publish</code>.</li>
+</ul>
+<div class="code" data-label="ruby · app/models/article.rb"><pre>class Article &lt; ApplicationRecord
+  validates :slug, presence: true, on: :create
+  validates :edit_reason, presence: true, on: :update
+
+  validates :published_at, presence: true, if: :published?
+  validates :discount_code, presence: true, unless: -&gt; { total_cents == 0 }
+
+  <span class="c"># Custom context: only runs when you explicitly pass context: :publish</span>
+  validates :summary, length: { minimum: 50 }, on: :publish
+end</pre></div>
+<p>To trigger a custom context, pass it to <code>valid?</code> or <code>save</code>:</p>
+<div class="code" data-label="ruby"><pre>article.valid?(:publish)
+article.save!(context: :publish)</pre></div>
+<div class="rs">Keep validations side-effect free: a validation should only inspect attributes and add errors. Never send emails, call external APIs, or mutate other records inside a validator.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You write <code>validates :check_full_name_length</code> in your model and Rails raises an error about an unknown validator. Why?</p><div class="opts"><button type="button">Custom methods must be public, not private</button><button type="button">Custom validation methods use singular <code>validate</code>, not plural <code>validates</code></button><button type="button">Custom methods must end with <code>?</code></button><button type="button">You must pass <code>custom: true</code></button></div><p class="explain"><code>validates</code> (plural) takes attribute names and validator options; <code>validate</code> (singular) registers a custom method name.</p></div>
+
+<div class="quiz" data-a="2"><p>You create <code>app/validators/phone_number_validator.rb</code> inheriting from <code>ActiveModel::EachValidator</code>. How do you use it in a model?</p><div class="opts"><button type="button"><code>validate :phone_number</code></button><button type="button"><code>validates_with :phone_number</code></button><button type="button"><code>validates :mobile, phone_number: true</code></button><button type="button"><code>include PhoneNumberValidator</code></button></div><p class="explain">Rails strips <code>Validator</code> from the class name and converts it to snake_case, so <code>PhoneNumberValidator</code> becomes <code>phone_number: true</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>A model has <code>validates :summary, presence: true, on: :publish</code>. When does this validation run?</p><div class="opts"><button type="button">Only when you explicitly call <code>valid?(:publish)</code> or <code>save(context: :publish)</code></button><button type="button">On every <code>create</code> and <code>update</code></button><button type="button">Whenever <code>status</code> changes to <code>"publish"</code></button><button type="button">Only in production</button></div><p class="explain">Custom <code>on:</code> contexts never run automatically on normal saves; you opt into them with <code>context: :publish</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r071-custom-validations"> Mark lesson r071 as read</label><div class="pager"><a href="r070-inclusion-length.html">◀ r070 Inclusion, length and numericality</a><a href="r072-validation-errors-api.html">r072 Returning validation errors from an API ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

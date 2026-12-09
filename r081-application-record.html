@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ApplicationRecord and the shape of a model · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every model in a Rails app inherits from ApplicationRecord. Understanding what lives in that shared parent class — and how an individual model file is…">
+<meta name="keywords" content="applicationrecord, base, class, model, structure, concern, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r081-application-record.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r081-application-record.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r081-application-record.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="ApplicationRecord and the shape of a model · Rails Guide | SaKKo">
+<meta property="og:description" content="Every model in a Rails app inherits from ApplicationRecord. Understanding what lives in that shared parent class — and how an individual model file is…">
+<meta property="og:url" content="https://www.sakko.dev/r081-application-record.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ApplicationRecord and the shape of a model · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ApplicationRecord and the shape of a model · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every model in a Rails app inherits from ApplicationRecord. Understanding what lives in that shared parent class — and how an individual model file is…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"ApplicationRecord and the shape of a model","name":"ApplicationRecord and the shape of a model · Rails Guide | SaKKo","description":"Every model in a Rails app inherits from ApplicationRecord. Understanding what lives in that shared parent class — and how an individual model file is…","url":"https://www.sakko.dev/r081-application-record.html","mainEntityOfPage":"https://www.sakko.dev/r081-application-record.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"ApplicationRecord and the shape of a model","item":"https://www.sakko.dev/r081-application-record.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r081-application-record">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r081-application-record — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r081-application-record.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" aria-current="page" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r081-application-record</b></p>
+<h1>ApplicationRecord and the shape of a model</h1>
+<p class="lede">Every model in a Rails app inherits from <code>ApplicationRecord</code>. Understanding what lives in that shared parent class — and how an individual model file is organized — lets you read any model in seconds.</p>
+<div class="tldr">Put cross-cutting safety nets (soft delete, audit trail, secret redaction) once in <code>ApplicationRecord</code>. Keep each model file in a consistent top-to-bottom order: schema, associations, callbacks, validations, public methods, JSON shapes, private helpers.</div>
+
+<h2 class="h-style">ApplicationRecord: the parent of every model</h2>
+<p>Rails generates <code>ApplicationRecord</code> so you have one place to put behaviour that every model shares. It is an <b>abstract</b> class: it has no database table of its own, and every model (<code>User</code>, <code>Role</code>, <code>ClientApplication</code>) inherits from it instead of directly from <code>ActiveRecord::Base</code>.</p>
+<p>In a production API, <code>ApplicationRecord</code> does a lot of quiet protective work:</p>
+<div class="code" data-label="ruby · app/models/application_record.rb"><pre>class ApplicationRecord &lt; ActiveRecord::Base
+  include SoftDeletable          <span class="c"># deleted_at, default_scope, soft_delete!, restore</span>
+  primary_abstract_class         <span class="c"># no table; the app's main DB connection</span>
+
+  has_paper_trail skip: [:authentication_token, :otp_secret]   <span class="c"># audit history</span>
+
+  <span class="c"># Ransack search: only columns that don't look like secrets</span>
+  def self.ransackable_attributes(auth_object = nil)
+    column_names - column_names.select { |x| ["passw", "token", "encryp"].any? { |f| x.include?(f) } } + _ransackers.keys
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    reflect_on_all_associations.map { |a| a.name.to_s }
+  end
+
+  <span class="c"># Last line of defence: never serialize secret-looking columns</span>
+  def as_json(options = {})
+    except = attributes.keys.select { |key| ["_ip", "sign_in", "_token", "password", "remember", "otp", "locked_at"].any? { |y| key.include?(y) } }
+    super(options).except(*except)
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>line</th><th>every model gets…</th></tr></thead><tbody>
+<tr><td><code>primary_abstract_class</code></td><td>marks this as the abstract base class for the app's primary database connection (no table of its own)</td></tr>
+<tr><td><code>include SoftDeletable</code></td><td>soft delete instead of real delete, and hidden deleted rows by default (see <a href="r075-scopes.html">scopes</a>)</td></tr>
+<tr><td><code>has_paper_trail</code></td><td>a <code>versions</code> history of every change (who and what), minus secret columns</td></tr>
+<tr><td><code>ransackable_*</code></td><td>safe search filters: a client can't filter by <code>password_digest</code> to guess it</td></tr>
+<tr><td><code>as_json</code></td><td>token / password / OTP columns stripped from any accidental default JSON</td></tr>
+</tbody></table></div>
+
+<div class="rs">Add cross-cutting behaviour to <code>ApplicationRecord</code> (or a concern it includes), never by copy-pasting into each model. Model-specific behaviour stays in the model.</div>
+
+<h2 class="h-style">The shape of one of our models</h2>
+<p>Every model is laid out in the same top-to-bottom order, so you always know where to look when you open a file:</p>
+<div class="code" data-label="ruby · app/models/client_application.rb"><pre><span class="c"># == Schema Information          &lt;- 1. generated by annotaterb, never hand-edit</span>
+<span class="c">#  id          :uuid  not null, primary key</span>
+<span class="c">#  name        :text  not null</span>
+<span class="c">#  app_key     :text  not null</span>
+<span class="c">#  ...</span>
+class ClientApplication &lt; ApplicationRecord
+  has_many :roles                                <span class="c"># 2. associations</span>
+  has_many :permissions
+
+  before_validation :generate_credentials, on: :create   <span class="c"># 3. callbacks</span>
+
+  validates :name, :app_key, :api_secret, presence: true <span class="c"># 4. validations</span>
+  validates :app_key, uniqueness: true
+
+  def notify_webhook(event_name, payload = {})   <span class="c"># 5. public behaviour</span>
+    return if webhook_url.blank?
+    ClientApplicationWebhookJob.perform_later(id, event_name, payload)
+  end
+
+  def as_admin_json                              <span class="c"># 6. JSON shapes per audience</span>
+    { id:, allowed_hosts:, app_key:, name:, created_at:, updated_at:, webhook_url: }
+  end
+
+  def as_admin_show_json                         <span class="c">#    the secret only on "show"</span>
+    as_admin_json.merge(api_secret:)
+  end
+
+  private                                        <span class="c"># 7. private helpers + soft-delete hooks</span>
+
+  def generate_credentials
+    self.app_key ||= loop do
+      token = SecureRandom.hex(16)
+      break token unless self.class.exists?(app_key: token)
+    end
+    self.api_secret ||= SecureRandom.hex(32)
+  end
+
+  def cascade_soft_delete
+    roles.not_deleted.find_each(&amp;:soft_delete!)
+  end
+
+  def cascade_restore
+    nil <span class="c"># nothing to cascade</span>
+  end
+end</pre></div>
+
+<div class="demo"><header><b>model anatomy</b><span>click a section to see why it lives there</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "1. Schema comment", "dir": false, "d": "Generated automatically by <code>annotaterb</code> after migrations. Lets you see every column and type without opening <code>db/schema.rb</code>."},
+ {"k": "2. Associations", "dir": false, "d": "<code>belongs_to</code> and <code>has_many</code> at the top show how this table connects to the rest of the database."},
+ {"k": "3. Callbacks", "dir": false, "d": "Lifecycle hooks like <code>before_validation</code> sit right above validations so you can see what values get populated before checks run (see <a href=\"r084-callbacks-intro.html\">model callbacks</a>)."},
+ {"k": "4. Validations", "dir": false, "d": "The rules that keep bad data out of the table."},
+ {"k": "5. Public methods", "dir": false, "d": "Domain behaviour callers use — both <a href=\"r083-class-vs-instance.html\">class and instance methods</a>."},
+ {"k": "6. JSON shapes", "dir": false, "d": "Explicit audience-specific serializers like <code>as_admin_json</code> (see <a href=\"r082-json-shapes.html\">JSON shapes</a>)."},
+ {"k": "7. Private helpers", "dir": false, "d": "Callback implementations and internal helpers stay below <code>private</code> so the public interface stays small."}
+]</script></div></div></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why does <code>ApplicationRecord</code> call <code>primary_abstract_class</code>?</p><div class="opts"><button type="button">To make all models read-only</button><button type="button">To create an <code>application_records</code> table</button><button type="button">To tell Active Record it has no table of its own and serves as the base class for the primary DB</button><button type="button">To disable validations on child models</button></div><p class="explain"><code>ApplicationRecord</code> is an abstract parent class for sharing behaviour across models; it does not map to a database table.</p></div>
+
+<div class="quiz" data-a="0"><p>You want every model in the app to strip <code>_token</code> columns if someone accidentally calls <code>as_json</code>. Where should that live?</p><div class="opts"><button type="button">In <code>ApplicationRecord</code> (or a concern it includes)</button><button type="button">Copied into every model file</button><button type="button">In <code>db/schema.rb</code></button><button type="button">In <code>config/routes.rb</code></button></div><p class="explain">Cross-cutting safety nets belong once in <code>ApplicationRecord</code> so every current and future model inherits them automatically.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r081-application-record"> Mark lesson r081 as read</label><div class="pager"><a href="r080-pagination.html">◀ r080 Pagination</a><a href="r082-json-shapes.html">r082 JSON shapes and serializers ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

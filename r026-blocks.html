@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks, procs and yield · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Blocks are chunks of code you pass to a method — like an anonymous callback. Almost every Rails DSL, from routes to migrations, is built on blocks.">
+<meta name="keywords" content="block, yield, proc, lambda, do, end, closure, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r026-blocks.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r026-blocks.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r026-blocks.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Blocks, procs and yield · Rails Guide | SaKKo">
+<meta property="og:description" content="Blocks are chunks of code you pass to a method — like an anonymous callback. Almost every Rails DSL, from routes to migrations, is built on blocks.">
+<meta property="og:url" content="https://www.sakko.dev/r026-blocks.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Blocks, procs and yield · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blocks, procs and yield · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Blocks are chunks of code you pass to a method — like an anonymous callback. Almost every Rails DSL, from routes to migrations, is built on blocks.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Blocks, procs and yield","name":"Blocks, procs and yield · Rails Guide | SaKKo","description":"Blocks are chunks of code you pass to a method — like an anonymous callback. Almost every Rails DSL, from routes to migrations, is built on blocks.","url":"https://www.sakko.dev/r026-blocks.html","mainEntityOfPage":"https://www.sakko.dev/r026-blocks.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Blocks, procs and yield","item":"https://www.sakko.dev/r026-blocks.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r026-blocks">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r026-blocks — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r026-blocks.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" aria-current="page" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r026-blocks</b></p>
+<h1>Blocks, procs and yield</h1>
+<p class="lede">Blocks are chunks of code you pass to a method — like an anonymous callback. Almost every Rails DSL, from routes to migrations, is built on blocks.</p>
+<div class="tldr">Pass a block with <code>{ ... }</code> for one-liners or <code>do ... end</code> for multi-line code. Inside a method, call the block with <code>yield</code> (guarded by <code>block_given?</code>) or capture it as an object with <code>&amp;block</code>.</div>
+
+<h2 class="h-how">Blocks: <code>{ }</code> vs <code>do ... end</code></h2>
+<p>You already used blocks with <code>each</code> and <code>map</code> in <a href="r024-map-select.html">map, select and friends</a>. Ruby has two ways to write a block: curly braces <code>{ ... }</code> and <code>do ... end</code>. Both use implicit return — the last expression inside the block is its return value.</p>
+
+<div class="code" data-label="ruby · brace blocks and chaining"><pre>books = ["ruby", "python", "javascript"]
+
+<span class="c"># One-line block with { }</span>
+books.each { |book| print book }
+<span class="c"># rubypythonjavascript</span>
+
+caps = books.map { |book| book.upcase }
+<span class="c"># =&gt; ["RUBY", "PYTHON", "JAVASCRIPT"]</span>
+
+<span class="c"># Chaining: each .map returns a new Array, so you can call .map again</span>
+revs = books.map { |book| book.upcase }.map { |book| book.reverse }
+<span class="c"># =&gt; ["YBUR", "NOHTYP", "TPIRCSAVAJ"]</span></pre></div>
+
+<p>Use <code>do ... end</code> when a block spans multiple lines:</p>
+
+<div class="code" data-label="ruby · multi-line do..end"><pre>books.map do |book|
+  title = book.capitalize
+  "Learn #{title}"
+end</pre></div>
+
+<div class="rs">Convention: <code>{ ... }</code> for single-line blocks (especially when you care about the return value), <code>do ... end</code> for multi-line blocks. Note that <code>{ }</code> also binds more tightly than <code>do ... end</code> when you omit parentheses around method arguments.</div>
+
+<h2 class="h-how">Writing a method that <code>yield</code>s</h2>
+<p>Any Ruby method can accept a block — you do not even have to list it in the parameter list. Call <code>yield</code> inside the method to run the caller's block, and pass arguments to <code>yield</code> to fill the block's <code>|...|</code> parameters.</p>
+
+<div class="code" data-label="ruby · yield and block_given?"><pre>def measure(label)
+  return "no block given" unless block_given?
+
+  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  result = yield
+  elapsed = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - start) * 1000).round(2)
+  puts "#{label}: #{elapsed}ms"
+  result
+end
+
+measure("uppercase") { "rails".upcase }
+<span class="c"># prints: uppercase: 0.01ms</span>
+<span class="c"># =&gt; "RAILS"</span></pre></div>
+
+<p>Calling <code>yield</code> when no block was passed raises <code>LocalJumpError</code>, so check <code>block_given?</code> whenever the block is optional.</p>
+
+<h2 class="h-how">Capturing a block with <code>&amp;block</code>, Procs and lambdas</h2>
+<p>A block is not a standalone object — you cannot store it in a variable or pass it to two different methods unless you turn it into a <code>Proc</code>. Adding <code>&amp;block</code> as the last parameter converts the passed block into a <code>Proc</code> object that you invoke with <code>.call</code>.</p>
+
+<div class="code" data-label="ruby · &amp;block, Proc and lambda"><pre>def run_twice(&amp;block)
+  block.call
+  block.call
+end
+
+run_twice { puts "ping" }
+
+<span class="c"># Standalone callable objects: lambda (-&gt;) vs Proc.new</span>
+double = -&gt;(n) { n * 2 }       <span class="c"># stabby lambda (preferred in Rails)</span>
+double.call(21)                <span class="c"># =&gt; 42</span>
+
+lax = Proc.new { |a, b| [a, b] }
+lax.call(1)                    <span class="c"># =&gt; [1, nil]  (Proc ignores wrong arity)</span>
+<span class="bad">double.call(1, 2)              # ArgumentError (lambda checks argument count)</span></pre></div>
+
+<p>Two key differences between a <b>lambda</b> (<code>-&gt; { ... }</code>) and a <b>Proc</b>:</p>
+<ul>
+  <li><b>Argument count</b>: a lambda enforces the exact number of arguments like a method; a Proc fills missing ones with <code>nil</code> and drops extras.</li>
+  <li><b><code>return</code></b>: <code>return</code> inside a lambda returns from the lambda itself; <code>return</code> inside a Proc (or plain block) returns from the <i>enclosing method</i>.</li>
+</ul>
+
+<div class="term" data-title="irb — blocks and lambdas" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "def with_user; yield \"Ada\" if block_given?; end", "o": "=> :with_user"},
+  {"p": "irb(main):002>", "c": "with_user { |name| \"Hello, #{name}\" }", "o": "=> \"Hello, Ada\""},
+  {"p": "irb(main):003>", "c": "with_user", "o": "=> nil", "n": "Guarded by <code>block_given?</code>, so calling without a block returns <code>nil</code> instead of raising."},
+  {"p": "irb(main):004>", "c": "active = ->(u) { u[:active] }; active.call({ active: true })", "o": "=> true"}
+]</script></div>
+
+<h2 class="h-style">How Rails uses blocks everywhere</h2>
+<p>Once you recognize blocks, Rails configuration files stop looking like magic and start reading like plain Ruby:</p>
+
+<div class="code" data-label="ruby · blocks in Rails"><pre><span class="c"># 1. config/routes.rb — passes a block to draw</span>
+Rails.application.routes.draw do
+  get "/up", to: "rails/health#show"
+  resources :users
+end
+
+<span class="c"># 2. db/migrate/... — yields a table builder `t`</span>
+create_table :users do |t|
+  t.string :email, null: false
+  t.timestamps
+end
+
+<span class="c"># 3. app/models/user.rb — stabby lambda for a scope</span>
+scope :active, -&gt; { where(active: true) }</pre></div>
+
+<p>You will write blocks like these in <a href="r035-routes-basics.html">How routes map to controllers</a> and <a href="r046-create-table-details.html">create_table in detail</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What happens if a method calls <code>yield</code> without checking <code>block_given?</code>, and the caller does not pass a block?</p><div class="opts"><button type="button"><code>yield</code> returns <code>nil</code></button><button type="button">Ruby raises <code>LocalJumpError</code></button><button type="button">The method is skipped</button><button type="button">Ruby raises <code>ArgumentError</code></button></div><p class="explain"><code>yield</code> requires a block; without one, Ruby raises <code>LocalJumpError: no block given (yield)</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>How does a lambda (<code>-&gt;(x) { ... }</code>) differ from <code>Proc.new { |x| ... }</code>?</p><div class="opts"><button type="button">A lambda checks argument count strictly and <code>return</code> only exits the lambda</button><button type="button">A lambda cannot take arguments</button><button type="button">A Proc can only be used inside Rails models</button><button type="button">They behave identically</button></div><p class="explain">Lambdas behave like anonymous methods: strict arity and local <code>return</code>. That is why Rails scopes use stabby lambdas (<code>-&gt; { ... }</code>).</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r026-blocks"> Mark lesson r026 as read</label><div class="pager"><a href="r025-methods.html">◀ r025 Methods and return values</a><a href="r027-classes-objects.html">r027 Classes and objects ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

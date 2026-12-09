@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DELETE /users/:id (destroy) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="The last of the five CRUD actions removes a record. Writing destroy takes three lines, but deciding what to return to the client — and whether the row…">
+<meta name="keywords" content="destroy, delete, head, no_content, 204, soft, delete, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r058-users-destroy.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r058-users-destroy.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r058-users-destroy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta property="og:description" content="The last of the five CRUD actions removes a record. Writing destroy takes three lines, but deciding what to return to the client — and whether the row…">
+<meta property="og:url" content="https://www.sakko.dev/r058-users-destroy.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DELETE /users/:id (destroy) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="The last of the five CRUD actions removes a record. Writing destroy takes three lines, but deciding what to return to the client — and whether the row…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"DELETE /users/:id (destroy)","name":"DELETE /users/:id (destroy) · Rails Guide | SaKKo","description":"The last of the five CRUD actions removes a record. Writing destroy takes three lines, but deciding what to return to the client — and whether the row…","url":"https://www.sakko.dev/r058-users-destroy.html","mainEntityOfPage":"https://www.sakko.dev/r058-users-destroy.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"DELETE /users/:id (destroy)","item":"https://www.sakko.dev/r058-users-destroy.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r058-users-destroy">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r058-users-destroy — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r058-users-destroy.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" aria-current="page" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r058-users-destroy</b></p>
+<h1>DELETE /users/:id (destroy)</h1>
+<p class="lede">The last of the five CRUD actions removes a record. Writing <code>destroy</code> takes three lines, but deciding <i>what</i> to return to the client — and whether the row should really vanish from the database — matters a lot in production.</p>
+
+<div class="tldr"><code>users#destroy</code> finds the record, calls <code>user.destroy!</code>, and returns <code>head :no_content</code> (HTTP <code>204</code> with an empty body). In production apps, think twice before hard-deleting rows that other tables reference.</div>
+
+<h2 class="h-how">Writing users#destroy</h2>
+<p>Just like <a href="r056-users-show.html">show</a> and <a href="r057-users-update.html">update</a>, <code>destroy</code> loads the record by <code>params[:id]</code> and removes it:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def destroy
+  user = User.find(params[:id])
+  user.destroy!
+  head :no_content
+end</pre></div>
+
+<p><code>head :no_content</code> sends an HTTP <code>204 No Content</code> status with no response body. (In fact, if you omit <code>render</code> and <code>head</code> in a Rails API controller, Rails sends <code>204 No Content</code> automatically — writing <code>head :no_content</code> just makes your intent explicit.)</p>
+
+<div class="note">The book returns <code>render json: { success: true }</code> (HTTP <code>200 OK</code>) instead of <code>204</code> because the author prefers always getting a JSON body back. Both are valid — just pick one convention for your whole API and stick to it.</div>
+
+<h2 class="h-try">Calling DELETE /users/1</h2>
+<p>Once you delete user <code>1</code>, any later <code>show</code> or <code>update</code> for <code>/users/1</code> fails with <code>404 Not Found</code>, and <code>GET /users</code> no longer lists them:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -i -X DELETE http://localhost:3000/users/1",
+    "o": "HTTP/1.1 204 No Content\nX-Request-Id: 8c2f4a19-...\n",
+    "n": "Status <code>204 No Content</code> and an empty body — the delete succeeded."
+  },
+  {
+    "c": "curl -i http://localhost:3000/users/1",
+    "o": "HTTP/1.1 404 Not Found\nContent-Type: application/json; charset=utf-8\n\n{\"status\":404,\"error\":\"Not Found\",...}",
+    "n": "The row is gone from PostgreSQL, so <code>User.find(1)</code> now raises <code>ActiveRecord::RecordNotFound</code>."
+  }
+]</script></div>
+
+<div class="warn"><b>Client-side gotcha:</b> If your API returns <code>204 No Content</code>, frontend code that blindly runs <code>await response.json()</code> will throw a <code>SyntaxError</code> because the body is empty. Clients should check <code>response.status === 204</code> before parsing JSON.</div>
+
+<h2 class="h-style">Hard delete vs soft delete</h2>
+<p><code>user.destroy!</code> runs <code>DELETE FROM "users" WHERE "users"."id" = 1</code>. That is a <b>hard delete</b>: the row is permanently gone from the table.</p>
+
+<p>In real applications (especially anything with orders, invoices, or audit trails), hard-deleting a user can break historical reports or violate compliance rules. Instead, many teams use <b>soft delete</b>: add a <code>deleted_at</code> timestamp column, set it to <code>Time.current</code> instead of deleting the row, and filter out rows where <code>deleted_at IS NOT NULL</code> by default. See <a href="r048-soft-delete-indexes.html">Partial indexes for soft delete</a> and <a href="r081-application-record.html">ApplicationRecord</a> for how we build this in production.</p>
+
+<h2 class="h-danger">Watch out for dependent records</h2>
+<p>What if a <code>User</code> has <code>has_many :orders</code>? If you delete the user, those orders still point to a <code>user_id</code> that no longer exists — and if your database has a foreign key constraint, PostgreSQL will raise an error and block the delete.</p>
+
+<p>Always use <code>destroy</code> (or <code>destroy!</code>), not <code>delete</code>, in controllers:</p>
+<ul>
+  <li><code>user.destroy!</code> runs model callbacks and obeys <code>dependent:</code> options on associations (such as <code>dependent: :destroy</code>, <code>dependent: :nullify</code>, or <code>dependent: :restrict_with_error</code>).</li>
+  <li><code>user.delete</code> sends a raw SQL <code>DELETE</code> straight to the database, skipping callbacks and leaving child records orphaned.</li>
+</ul>
+
+<p>We cover association cleanup rules in detail in <a href="r068-associations-in-practice.html">Associations we use in production</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1">
+  <p>What HTTP status code and body does <code>head :no_content</code> send?</p>
+  <div class="opts">
+    <button type="button"><code>200 OK</code> with <code>{"success": true}</code></button>
+    <button type="button"><code>204 No Content</code> with an empty body</button>
+    <button type="button"><code>404 Not Found</code> with an empty body</button>
+  </div>
+  <p class="explain"><code>head :no_content</code> sends status <code>204</code> with headers only and no response body.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why should a controller call <code>user.destroy!</code> instead of <code>user.delete</code>?</p>
+  <div class="opts">
+    <button type="button"><code>delete</code> does not exist on ActiveRecord models</button>
+    <button type="button"><code>destroy!</code> is faster because it skips SQL</button>
+    <button type="button"><code>destroy!</code> runs callbacks and association <code>dependent:</code> rules, whereas <code>delete</code> bypasses them</button>
+  </div>
+  <p class="explain"><code>delete</code> executes a raw SQL <code>DELETE</code> and skips callbacks and <code>dependent:</code> rules, which can leave orphaned child records or fail foreign-key checks.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>What is a soft delete?</p>
+  <div class="opts">
+    <button type="button">Marking a row as deleted (e.g. setting <code>deleted_at</code>) while keeping it in the database</button>
+    <button type="button">Deleting a row only from Rails' memory without touching PostgreSQL</button>
+    <button type="button">Returning <code>204</code> without actually running <code>destroy</code></button>
+  </div>
+  <p class="explain">Soft delete keeps the row in the table with a <code>deleted_at</code> timestamp so audit logs and foreign keys stay intact, while hiding it from normal queries.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r058-users-destroy"> Mark lesson r058 as read</label><div class="pager"><a href="r057-users-update.html">◀ r057 PUT/PATCH /users/:id (update)</a><a href="r059-scaffold.html">r059 rails g scaffold ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

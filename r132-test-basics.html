@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Rails test · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Tests are Ruby code that checks your app automatically, so you catch bugs before users do. Rails ships with Minitest built in and generates a matching test…">
+<meta name="keywords" content="minitest, rails, test, assert, assert_equal, test, directory, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r132-test-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r132-test-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r132-test-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Your first Rails test · Rails Guide | SaKKo">
+<meta property="og:description" content="Tests are Ruby code that checks your app automatically, so you catch bugs before users do. Rails ships with Minitest built in and generates a matching test…">
+<meta property="og:url" content="https://www.sakko.dev/r132-test-basics.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Your first Rails test · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your first Rails test · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Tests are Ruby code that checks your app automatically, so you catch bugs before users do. Rails ships with Minitest built in and generates a matching test…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Your first Rails test","name":"Your first Rails test · Rails Guide | SaKKo","description":"Tests are Ruby code that checks your app automatically, so you catch bugs before users do. Rails ships with Minitest built in and generates a matching test…","url":"https://www.sakko.dev/r132-test-basics.html","mainEntityOfPage":"https://www.sakko.dev/r132-test-basics.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Your first Rails test","item":"https://www.sakko.dev/r132-test-basics.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r132-test-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r132-test-basics — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r132-test-basics.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" aria-current="page" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r132-test-basics</b></p>
+<h1>Your first Rails test</h1>
+<p class="lede">Tests are Ruby code that checks your app automatically, so you catch bugs before users do. Rails ships with Minitest built in and generates a matching test file for every model and controller you create.</p>
+<div class="tldr">Put tests under <code>test/</code>, subclass <code>ActiveSupport::TestCase</code>, check expectations with <code>assert_*</code>, and run them with <code>bin/rails test</code> (or pass a <code>file:line</code> to run just one).</div>
+
+<h2 class="h-how">Why write tests</h2>
+<p>The bigger an API grows, the easier it is to break an old endpoint while adding a new one. Clicking through Postman or running <code>curl</code> by hand works for one route, not fifty. Automated tests give you three things:</p>
+<ul>
+  <li><b>Confidence</b> — prove that validations, edge cases, and endpoints actually behave the way you think.</li>
+  <li><b>Safer deploys</b> — run the whole suite in seconds before shipping.</li>
+  <li><b>Team safety</b> — when several people edit the same codebase, tests catch accidental regressions immediately.</li>
+</ul>
+
+<h2 class="h-style">Where tests live</h2>
+<p>Rails mirrors your <code>app/</code> folder inside <code>test/</code>. Every generator — such as <code>rails g model</code> or <code>rails g controller</code> — creates a stub test file and a fixture file for you.</p>
+<div class="code" data-label="text · test/ layout"><pre>test/
+├── test_helper.rb        <span class="c"># boots Rails in test env, loads fixtures, configures parallel workers</span>
+├── fixtures/*.yml        <span class="c"># sample database rows loaded before each test</span>
+├── models/               <span class="c"># unit tests for models (ActiveSupport::TestCase)</span>
+│   └── user_test.rb
+├── controllers/          <span class="c"># integration tests for endpoints (ActionDispatch::IntegrationTest)</span>
+├── services/             <span class="c"># unit tests for service objects</span>
+└── support/              <span class="c"># shared test helpers and base classes</span></pre></div>
+
+<p>The file <code>test/test_helper.rb</code> is required at the top of every test. It sets <code>RAILS_ENV=test</code>, loads your app, and turns on fixtures and parallel execution:</p>
+<div class="code" data-label="ruby · test/test_helper.rb"><pre>ENV["RAILS_ENV"] ||= "test"
+require_relative "../config/environment"
+require "rails/test_help"
+
+module ActiveSupport
+  class TestCase
+    <span class="c"># Run tests in parallel with specified workers</span>
+    parallelize(workers: :number_of_processors)
+
+    <span class="c"># Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.</span>
+    fixtures :all
+  end
+end</pre></div>
+
+<h2 class="h-how">Your first test run</h2>
+<p>Suppose you generate a <code>User</code> model with <code>first_name</code>, <code>last_name</code>, and <code>email</code>. Rails creates <code>test/models/user_test.rb</code> for you. Because the test environment has its own separate database (configured in <code>config/database.yml</code>), make sure migrations have run before your first test run.</p>
+
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails g model User first_name:text last_name:text email:text:index", "o": "      invoke  active_record\n      create    db/migrate/20260115100000_create_users.rb\n      create    app/models/user.rb\n      invoke    test_unit\n      create      test/models/user_test.rb\n      create      test/fixtures/users.yml", "n": "The model generator creates both the model and its matching <code>test/models/user_test.rb</code>."},
+  {"c": "bin/rails test", "o": "Migrations are pending. To resolve this issue, run:\n\n        bin/rails db:migrate RAILS_ENV=test\n\nYou have 1 pending migration:\n\n20260115100000_create_users.rb", "n": "Development and test use separate databases, so pending migrations block the test run."},
+  {"c": "bin/rails db:migrate RAILS_ENV=test", "o": "== 20260115100000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0042s\n== 20260115100000 CreateUsers: migrated (0.0043s) =============================", "n": "Apply the migration to the test database."},
+  {"c": "bin/rails test", "o": "Run options: --seed 9179\n\n# Running:\n\n\n\nFinished in 0.256461s, 0.0000 runs/s, 0.0000 assertions/s.\n0 runs, 0 assertions, 0 failures, 0 errors, 0 skips", "n": "All zeros — the generated file only has a commented-out example test."}
+]</script></div>
+
+<div class="note"><b>Rails 8 note:</b> In Rails 8, running <code>bin/rails db:migrate</code> in development automatically updates <code>db/schema.rb</code>, and <code>bin/rails test</code> calls <code>ActiveRecord::Migration.maintain_test_schema!</code> to load it into the test database. If you have not migrated development yet, you will still see the pending migration message above.</div>
+
+<h2 class="h-how">ActiveSupport::TestCase and assertions</h2>
+<p>Every model or unit test subclasses <code>ActiveSupport::TestCase</code> and defines cases with <code>test "description" do ... end</code>. Inside each test, you make one or more <b>assertions</b> — statements that must be true for the test to pass.</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+end</pre></div>
+
+<p>Minitest ships with a small set of assertions that cover almost everything you need:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>assertion</th><th>passes when</th></tr></thead>
+  <tbody>
+    <tr><td><code>assert expr, msg</code></td><td><code>expr</code> is truthy (anything except <code>false</code> or <code>nil</code>)</td></tr>
+    <tr><td><code>assert_not expr, msg</code></td><td><code>expr</code> is falsy (<code>false</code> or <code>nil</code>) — clearer than <code>assert !expr</code></td></tr>
+    <tr><td><code>assert_equal expected, actual</code></td><td><code>expected == actual</code> (put expected first so failure diffs read right)</td></tr>
+    <tr><td><code>assert_nil expr</code></td><td><code>expr</code> is <code>nil</code></td></tr>
+    <tr><td><code>assert_includes collection, item</code></td><td><code>collection.include?(item)</code></td></tr>
+    <tr><td><code>assert_raises(ErrorClass) { ... }</code></td><td>the block raises <code>ErrorClass</code></td></tr>
+    <tr><td><code>assert_difference "User.count", 1 do ... end</code></td><td>the expression changes by <code>1</code> across the block (use <code>assert_no_difference</code> for <code>0</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">Running one file, one line, and reading failures</h2>
+<p>Running <code>bin/rails test</code> executes every test in <code>test/</code>. While working on a single model, pass a file path, a <code>file:line</code>, or a <code>-n</code> name filter to get feedback in under a second:</p>
+
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails test test/models/user_test.rb", "o": "Run options: --seed 50151\n\n# Running:\n\nF\n\nFailure:\nUserTest#test_email_must_not_be_blank [test/models/user_test.rb:6]:\nuser.email must not be blank\n\nbin/rails test test/models/user_test.rb:4\n\nFinished in 0.233497s, 4.2827 runs/s, 4.2827 assertions/s.\n1 runs, 1 assertions, 1 failures, 0 errors, 0 skips", "n": "<code>F</code> marks a failure. Minitest prints the exact failing line (<code>:6</code>) and the command to re-run just that test (<code>:4</code>)."},
+  {"c": "bin/rails test test/models/user_test.rb:4", "o": "Run options: --seed 18422\n\n# Running:\n\n.\n\nFinished in 0.203308s, 4.9186 runs/s, 4.9186 assertions/s.\n1 runs, 1 assertions, 0 failures, 0 errors, 0 skips", "n": "After adding <code>validates :email, presence: true</code>, a dot (<code>.</code>) means the test passed."}
+]</script></div>
+
+<p>When reading Minitest output, four symbols tell you what happened to each test:</p>
+<ul>
+  <li><code>.</code> — passed.</li>
+  <li><code>F</code> — <b>Failure</b>: an assertion returned false (your code did not match expectations).</li>
+  <li><code>E</code> — <b>Error</b>: an unhandled exception was raised (syntax error, <code>NoMethodError</code>, missing column).</li>
+  <li><code>S</code> — <b>Skip</b>: the test called <code>skip</code> and was not run.</li>
+</ul>
+<p>Notice the <code>--seed</code> number at the top: Minitest runs tests in a random order every time to catch hidden dependencies between tests. If a test only fails in a specific order, re-run with <code>bin/rails test --seed 50151</code> to reproduce it.</p>
+
+<p>Next up: use this loop to build a feature test-first in <a href="r133-tdd.html">Test-driven development</a>, or jump ahead to <a href="r138-parallel-tests.html">Running tests and parallelizing</a> for CI and parallel workers.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>What is the difference between <code>F</code> and <code>E</code> in Minitest output?</p>
+  <div class="opts">
+    <button type="button"><code>F</code> is a fast test; <code>E</code> is a slow test</button>
+    <button type="button"><code>F</code> is a fixture error; <code>E</code> is an endpoint error</button>
+    <button type="button"><code>F</code> means an assertion failed; <code>E</code> means an unhandled exception was raised</button>
+    <button type="button">They mean the same thing</button>
+  </div>
+  <p class="explain">A Failure (<code>F</code>) happens when an <code>assert_*</code> check returns false. An Error (<code>E</code>) happens when Ruby raises an exception the test did not expect.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>How do you run only the single test defined at line 18 of <code>test/models/user_test.rb</code>?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails test test/models/user_test.rb:18</code></button>
+    <button type="button"><code>bin/rails test --line 18 test/models/user_test.rb</code></button>
+    <button type="button"><code>bin/rails test user_test#18</code></button>
+    <button type="button">You can only run a whole file at a time</button>
+  </div>
+  <p class="explain">Appending <code>:LINE</code> to the file path runs only the test at that line — Minitest even prints that exact command whenever a test fails.</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>Why does <code>assert_equal expected, actual</code> put the expected value first?</p>
+  <div class="opts">
+    <button type="button">Ruby raises a syntax error if you swap them</button>
+    <button type="button">Minitest prints "Expected X, actual Y" in failure messages</button>
+    <button type="button">It only evaluates the first argument</button>
+  </div>
+  <p class="explain">Swapping the arguments still compares them with <code>==</code>, but the failure message will be backwards ("Expected actual, actual expected"), which is confusing when debugging.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r132-test-basics"> Mark lesson r132 as read</label><div class="pager"><a href="r131-storage-config.html">◀ r131 Storage services and config</a><a href="r133-tdd.html">r133 Test-driven development ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

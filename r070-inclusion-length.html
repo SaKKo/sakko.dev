@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inclusion, length and numericality · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Beyond checking that a field is present, Rails ships with built-in validators for allowed lists, string length, numbers, regex formats, and uniqueness.">
+<meta name="keywords" content="validates, inclusion, length, numericality, format, uniqueness, exclusion, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r070-inclusion-length.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r070-inclusion-length.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r070-inclusion-length.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Inclusion, length and numericality · Rails Guide | SaKKo">
+<meta property="og:description" content="Beyond checking that a field is present, Rails ships with built-in validators for allowed lists, string length, numbers, regex formats, and uniqueness.">
+<meta property="og:url" content="https://www.sakko.dev/r070-inclusion-length.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Inclusion, length and numericality · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inclusion, length and numericality · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Beyond checking that a field is present, Rails ships with built-in validators for allowed lists, string length, numbers, regex formats, and uniqueness.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Inclusion, length and numericality","name":"Inclusion, length and numericality · Rails Guide | SaKKo","description":"Beyond checking that a field is present, Rails ships with built-in validators for allowed lists, string length, numbers, regex formats, and uniqueness.","url":"https://www.sakko.dev/r070-inclusion-length.html","mainEntityOfPage":"https://www.sakko.dev/r070-inclusion-length.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Inclusion, length and numericality","item":"https://www.sakko.dev/r070-inclusion-length.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r070-inclusion-length">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r070-inclusion-length — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r070-inclusion-length.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 8 · validations:</span>
+<a href="r069-validation-basics.html" title="Validations: why and how">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" aria-current="page" title="Inclusion, length and numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="Returning validation errors from an API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r070-inclusion-length</b></p>
+<h1>Inclusion, length and numericality</h1>
+<p class="lede">Beyond checking that a field is present, Rails ships with built-in validators for allowed lists, string length, numbers, regex formats, and uniqueness.</p>
+<div class="tldr">Use Rails's built-in validators (<code>inclusion</code>, <code>exclusion</code>, <code>length</code>, <code>numericality</code>, <code>format</code>, <code>uniqueness</code>) instead of hand-rolling checks. Always anchor regexes with <code>\A...\z</code> and always pair <code>uniqueness</code> with a database unique index.</div>
+
+<h2 class="h-how">Inclusion and exclusion</h2>
+<p><code>inclusion</code> restricts a column to a fixed list of allowed values. Suppose we add a <code>title</code> column to <code>users</code>:</p>
+<div class="code" data-label="bash"><pre>bin/rails g migration AddTitleToUsers title:string
+bin/rails db:migrate</pre></div>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :first_name, presence: true
+  validates :title, inclusion: { in: %w[mr ms mrs], message: "is not a valid title" }
+end</pre></div>
+<p>Remember to permit <code>:title</code> in your controller's strong parameters (<code>params.expect(user: [:email, :first_name, :last_name, :title])</code>) so clients can send it.</p>
+<p>There is one immediate catch: <code>inclusion</code> is case-sensitive. If a client sends <code>"title": "Mr"</code>, validation fails because <code>"Mr"</code> is not in <code>%w[mr ms mrs]</code>. Normalise the value before validation:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  normalizes :title, with: -&gt;(t) { t.strip.downcase }
+
+  validates :title, inclusion: { in: %w[mr ms mrs], message: "is not a valid title" }
+end</pre></div>
+<div class="note">The book solved this with <code>before_validation :downcase_title</code> and <code>self.title = self.title&amp;.downcase</code>. That still works, but Rails 7.1+ and Rails 8 give you <code>normalizes</code>, which automatically cleans the value on assignment and even in <code>User.find_by(title: "Mr")</code> queries.</div>
+<p><code>exclusion</code> is the exact mirror of <code>inclusion</code> — it rejects a list of forbidden values:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :username, exclusion: { in: %w[admin root api support], message: "%{value} is reserved" }</pre></div>
+
+<h2 class="h-how">Length and numericality</h2>
+<p><code>length</code> checks how many characters a string (or elements an array) has. You can set a minimum, a maximum, a range, or an exact count:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :description, length: { maximum: 500 }
+validates :name,        length: { minimum: 2 }
+validates :password,    length: { in: 8..16 }
+validates :national_id, length: { is: 13 }</pre></div>
+<p><code>numericality</code> ensures a value is a number and optionally checks its type and bounds:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>validates :points,             numericality: true
+validates :best_friends_count, numericality: { only_integer: true }
+validates :price_cents,        numericality: { only_integer: true, greater_than: 0 }
+validates :discount_percent,   numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }</pre></div>
+<p>By default, <code>numericality</code> rejects <code>nil</code>. If a numeric column is optional, pass <code>allow_nil: true</code>.</p>
+
+<h2 class="h-danger">Format with regular expressions</h2>
+<p><code>format</code> checks a string against a regular expression using <code>with:</code> (must match) or <code>without:</code> (must not match):</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre><span class="ok">validates :username, format: { with: /\A[a-z0-9_]+\z/, message: "only lowercase letters, numbers, and underscores" }</span>
+<span class="bad">validates :username, format: { with: /^[a-z0-9_]+$/ }  # BUG: ^ and $ match newlines in Ruby!</span></pre></div>
+<div class="warn">In Ruby, <code>^</code> and <code>$</code> match the start and end of <b>each line</b>, not the whole string. A malicious value like <code>"alice\n&lt;script&gt;"</code> passes <code>/^[a-z]+$/</code>! Always use <code>\A</code> and <code>\z</code> for whole-string validation. See <a href="08-user-management.html">User management</a> in the security track for how this bug gets exploited.</div>
+
+<h2 class="h-danger">Uniqueness (and why you need a unique index)</h2>
+<p><code>uniqueness</code> checks that no other row in the table already has the same value:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>validates :email, uniqueness: { case_sensitive: false }
+validates :name,  uniqueness: { scope: :organization_id }</pre></div>
+<p>ActiveRecord checks uniqueness by running a <code>SELECT 1 ... LIMIT 1</code> query before the <code>INSERT</code>. If two requests arrive at the exact same millisecond with the same email, both <code>SELECT</code> queries see nothing and both <code>INSERT</code>s succeed — creating duplicate rows.</p>
+<div class="rs">Never rely on <code>validates :email, uniqueness: true</code> alone. Always add a matching database unique index (<code>add_index :users, :email, unique: true</code>) as covered in <a href="r047-indexes.html">Indexes and unique constraints</a>.</div>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"p": "myapp(dev)>", "c": "u = User.new(first_name: \"Ada\", title: \"Dr\", points: \"abc\")", "o": "=> #<User id: nil, first_name: \"Ada\", title: \"dr\", points: 0>"},
+ {"p": "myapp(dev)>", "c": "u.valid?; u.errors.as_json", "o": "=> {:title=>[\"is not a valid title\"], :points=>[\"is not a number\"]}", "n": "Notice <code>\"Dr\"</code> was normalised to <code>\"dr\"</code>, then rejected by <code>inclusion</code>. <code>\"abc\"</code> failed <code>numericality</code>."},
+ {"p": "myapp(dev)>", "c": "u.title = \"Ms\"; u.points = 10; u.valid?", "o": "=> true", "n": "<code>normalizes</code> turned <code>\"Ms\"</code> into <code>\"ms\"</code>, so <code>inclusion</code> passes."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why is <code>/^[a-z0-9_]+$/</code> dangerous in a Rails <code>format</code> validation?</p><div class="opts"><button type="button">Ruby does not support <code>^</code> and <code>$</code> in regular expressions</button><button type="button">It is much slower than <code>\A</code> and <code>\z</code></button><button type="button"><code>^</code> and <code>$</code> match line boundaries, so a string containing a newline can sneak past</button><button type="button">It only matches uppercase letters</button></div><p class="explain">Always anchor Ruby regexes with <code>\A</code> (start of string) and <code>\z</code> (end of string) so embedded newlines cannot bypass the check.</p></div>
+
+<div class="quiz" data-a="1"><p>You add <code>validates :email, uniqueness: true</code> to <code>User</code>. Why can duplicate emails still end up in PostgreSQL?</p><div class="opts"><button type="button">Rails only runs <code>uniqueness</code> in development mode</button><button type="button">Two concurrent requests can both pass the <code>SELECT</code> check before either <code>INSERT</code> commits</button><button type="button"><code>uniqueness</code> only checks the first 100 rows</button><button type="button">PostgreSQL ignores Rails validations</button></div><p class="explain">A race condition between <code>SELECT</code> and <code>INSERT</code> lets duplicates slip through unless the database itself enforces a unique index.</p></div>
+
+<div class="quiz" data-a="0"><p>Which option makes <code>validates :age, numericality: { greater_than: 0 }</code> accept <code>nil</code> when age is optional?</p><div class="opts"><button type="button"><code>allow_nil: true</code></button><button type="button"><code>optional: true</code></button><button type="button"><code>nullable: true</code></button><button type="button"><code>presence: false</code></button></div><p class="explain">Built-in validators accept <code>allow_nil: true</code> (and <code>allow_blank: true</code>) to skip the check when no value is provided.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r070-inclusion-length"> Mark lesson r070 as read</label><div class="pager"><a href="r069-validation-basics.html">◀ r069 Validations: why and how</a><a href="r071-custom-validations.html">r071 Custom validations ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

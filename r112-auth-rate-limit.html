@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate limiting sign-in · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Without a speed limit on sign-in, an attacker can try thousands of passwords per minute until one works. Rails 8 ships with a built-in rate_limit macro to…">
+<meta name="keywords" content="rate_limit, rack, attack, throttle, brute, force, lockout, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r112-auth-rate-limit.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r112-auth-rate-limit.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r112-auth-rate-limit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Rate limiting sign-in · Rails Guide | SaKKo">
+<meta property="og:description" content="Without a speed limit on sign-in, an attacker can try thousands of passwords per minute until one works. Rails 8 ships with a built-in rate_limit macro to…">
+<meta property="og:url" content="https://www.sakko.dev/r112-auth-rate-limit.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rate limiting sign-in · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rate limiting sign-in · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Without a speed limit on sign-in, an attacker can try thousands of passwords per minute until one works. Rails 8 ships with a built-in rate_limit macro to…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Rate limiting sign-in","name":"Rate limiting sign-in · Rails Guide | SaKKo","description":"Without a speed limit on sign-in, an attacker can try thousands of passwords per minute until one works. Rails 8 ships with a built-in rate_limit macro to…","url":"https://www.sakko.dev/r112-auth-rate-limit.html","mainEntityOfPage":"https://www.sakko.dev/r112-auth-rate-limit.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Rate limiting sign-in","item":"https://www.sakko.dev/r112-auth-rate-limit.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r112-auth-rate-limit">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r112-auth-rate-limit — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r112-auth-rate-limit.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" aria-current="page" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r112-auth-rate-limit</b></p>
+<h1>Rate limiting sign-in</h1>
+<p class="lede">Without a speed limit on sign-in, an attacker can try thousands of passwords per minute until one works. Rails 8 ships with a built-in <code>rate_limit</code> macro to stop brute-force attacks in one line.</p>
+<div class="tldr">Add <code>rate_limit to: 10, within: 3.minutes, only: :create</code> to your sign-in controller, return <code>429 Too Many Requests</code> with a <code>Retry-After</code> header, and throttle by <b>both</b> IP address and normalized email.</div>
+
+<h2 class="h-danger">Why sign-in needs a rate limit</h2>
+<p>Your <a href="r107-sign-in-api.html">sign-in endpoint</a> checks a password on every request. Even with <code>bcrypt</code> (<a href="r103-user-model.html">r103</a>) slowing down each guess, a script sending parallel requests can still test common passwords against one account (<b>brute force</b>) or try one leaked password across thousands of accounts (<b>credential stuffing</b>).</p>
+<p>A <b>rate limit</b> counts how many requests a caller makes inside a time window (for example, 10 tries in 3 minutes). Once the counter passes the cap, the server refuses further requests until the window resets. For the broader security picture — including account lockouts and safe error messages — see <a href="08-user-management.html">Security lesson 08: User management</a>.</p>
+
+<div class="anim" data-actors="Client|SessionsController|Cache Store" data-title="Rate limiting POST /sessions"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "POST /sessions (try #1..10)", "c": "Normal sign-in attempts hit <code>SessionsController#create</code>."},
+ {"f": 1, "t": 2, "l": "increment counter", "c": "Rails increments a key in the cache store for this IP or email."},
+ {"f": 2, "t": 1, "l": "count = 10 (&lt;= limit)", "k": "k", "c": "Still within the window limit, so the action runs normally."},
+ {"f": 0, "t": 1, "l": "POST /sessions (try #11)", "k": "a", "c": "The 11th request arrives before the 3-minute window expires."},
+ {"f": 1, "t": 2, "l": "increment counter", "c": "Rails checks the cache store before running <code>create</code>."},
+ {"f": 2, "t": 1, "l": "count = 11 (&gt; limit)", "k": "a", "c": "Limit exceeded — the password check never even runs."},
+ {"f": 1, "t": 0, "l": "429 + Retry-After: 180", "k": "a", "c": "The server rejects the request immediately with HTTP <code>429 Too Many Requests</code>."}
+]</script></div>
+
+<h2 class="h-how">Rails 8 built-in <code>rate_limit</code></h2>
+<p>In Rails 8, every controller inherits <code>rate_limit</code> from <code>ActionController::RateLimiting</code>. You declare it at the top of your controller just like a <code>before_action</code>:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -&gt; {
+    response.set_header("Retry-After", 3.minutes.to_i.to_s)
+    render json: { error: "Too many sign-in attempts. Try again later." },
+           status: :too_many_requests
+  }
+
+  def create
+    user = User.authenticate_by(email: params[:email], password: params[:password])
+    <span class="c"># ... issue JWT or return 401</span>
+  end
+end</pre></div>
+<p>Here is what each option does:</p>
+<div class="tablewrap"><table><thead><tr><th>option</th><th>what it controls</th></tr></thead><tbody>
+<tr><td><code>to:</code></td><td>Maximum requests allowed inside the window (an integer, symbol, or lambda).</td></tr>
+<tr><td><code>within:</code></td><td>Length of the window, e.g. <code>3.minutes</code> or <code>1.hour</code>.</td></tr>
+<tr><td><code>only: :create</code></td><td>Restricts the limit to the sign-in action so sign-out or other actions are untouched.</td></tr>
+<tr><td><code>by:</code></td><td>Lambda returning the bucket key. Defaults to <code>-&gt; { request.remote_ip }</code>.</td></tr>
+<tr><td><code>with:</code></td><td>Lambda run when the limit is hit. Defaults to returning an empty <code>429</code>.</td></tr>
+<tr><td><code>name:</code></td><td>Unique string label required when you stack more than one <code>rate_limit</code> on the same controller.</td></tr>
+<tr><td><code>store:</code></td><td>Optional <code>ActiveSupport::Cache</code> store. Defaults to <code>Rails.cache</code>.</td></tr>
+</tbody></table></div>
+
+<h2 class="h-fix">429 Too Many Requests and <code>Retry-After</code></h2>
+<p>HTTP status <code>429 Too Many Requests</code> tells API clients they are being throttled — not that the server crashed (<code>500</code>) or that their password was wrong (<code>401</code>). Always pair it with the <code>Retry-After</code> header (in seconds) so well-behaved clients know when to try again, and keep the JSON error shape consistent with the rest of your API (<a href="r111-jwt-errors.html">r111</a>).</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "for i in {1..11}; do curl -s -o /dev/null -w \"#%{i} -> %{http_code}\\n\" -X POST http://localhost:3000/sessions -d 'email=alice@example.com&password=wrong'; done", "o": "#1 -> 401\n#2 -> 401\n...\n#10 -> 401\n#11 -> 429", "n": "The first 10 bad guesses return <code>401 Unauthorized</code>; the 11th is blocked with <code>429</code>."},
+ {"c": "curl -i -X POST http://localhost:3000/sessions -d 'email=alice@example.com&password=wrong'", "o": "HTTP/1.1 429 Too Many Requests\nContent-Type: application/json; charset=utf-8\nRetry-After: 180\n\n{\"error\":\"Too many sign-in attempts. Try again later.\"}", "n": "The <code>Retry-After</code> header tells the client to wait 180 seconds before retrying."}
+]</script></div>
+
+<div class="warn"><b>Check your cache store.</b> Rails <code>rate_limit</code> stores counters in <code>Rails.cache</code>. In development, caching is off by default (<code>NullStore</code>), so the limit will not trigger until you run <code>bin/rails dev:cache</code>. In production, use a shared store like <b>Solid Cache</b> or <b>Redis</b> so all Puma workers share the same counters.</div>
+
+<h2 class="h-style">Stacking per-IP and per-email limits</h2>
+<p>Limiting only by IP has a blind spot: an attacker with a botnet of 1,000 IPs can still hammer one victim's email address. Limiting only by email has the opposite blind spot: one IP can try a single password against 10,000 different emails. Stack <b>both</b> rules using <code>by:</code> and distinct <code>name:</code> values:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  <span class="c"># 1. Stop one IP from spraying passwords across many accounts</span>
+  rate_limit to: 20, within: 3.minutes, only: :create,
+             name: "sessions_per_ip",
+             by: -&gt; { request.remote_ip },
+             with: -&gt; { render_rate_limited(3.minutes) }
+
+  <span class="c"># 2. Stop many IPs from brute-forcing one email address</span>
+  rate_limit to: 5, within: 3.minutes, only: :create,
+             name: "sessions_per_email",
+             by: -&gt; { params[:email].to_s.strip.downcase.presence || request.remote_ip },
+             with: -&gt; { render_rate_limited(3.minutes) }
+
+  private
+
+  def render_rate_limited(window)
+    response.set_header("Retry-After", window.to_i.to_s)
+    render json: { error: "Too many sign-in attempts. Try again later." },
+           status: :too_many_requests
+  end
+end</pre></div>
+<div class="rs">Always normalize the email key with <code>.to_s.strip.downcase</code>. Otherwise an attacker can bypass the per-email bucket by sending <code>Alice@example.com</code>, <code>ALICE@example.com</code>, and <code>" alice@example.com "</code>.</div>
+<div class="note"><b>Proxy caveat:</b> If your app sits behind Nginx, Cloudflare, or a load balancer, configure trusted proxies so <code>request.remote_ip</code> returns the real client IP instead of the proxy's IP. Otherwise every user shares one IP bucket.</div>
+
+<h2 class="h-ref">Alternative: <code>Rack::Attack</code></h2>
+<p>Before Rails 8 added <code>rate_limit</code>, most Rails teams used the <code>rack-attack</code> gem. It still shines when you want to block abusive traffic <b>at the Rack middleware layer</b> — before Rails routing, parameter parsing, or controllers even run.</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>class Rack::Attack
+  <span class="c"># Limit POST /sessions to 20 requests per 3 minutes per IP</span>
+  throttle("sessions/ip", limit: 20, period: 3.minutes) do |req|
+    req.ip if req.path == "/sessions" &amp;&amp; req.post?
+  end
+
+  <span class="c"># Limit POST /sessions to 5 requests per 3 minutes per normalized email</span>
+  throttle("sessions/email", limit: 5, period: 3.minutes) do |req|
+    if req.path == "/sessions" &amp;&amp; req.post?
+      req.params["email"].to_s.strip.downcase.presence
+    end
+  end
+
+  self.throttled_responder = lambda do |req|
+    match_data = req.env["rack.attack.match_data"]
+    retry_after = match_data[:period] - (match_data[:epoch_time] % match_data[:period])
+    [
+      429,
+      { "Content-Type" =&gt; "application/json", "Retry-After" =&gt; retry_after.to_s },
+      [{ error: "Too many sign-in attempts. Try again later." }.to_json]
+    ]
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>feature</th><th>Rails 8 <code>rate_limit</code></th><th><code>Rack::Attack</code></th></tr></thead><tbody>
+<tr><td>Extra gem?</td><td>No — built into Rails 8</td><td>Yes (<code>gem "rack-attack"</code>)</td></tr>
+<tr><td>Where it runs</td><td>Inside the controller</td><td>Rack middleware (before routing)</td></tr>
+<tr><td>Access to controller state</td><td>Yes (<code>params</code>, <code>current_user</code>)</td><td>Only raw <code>Rack::Request</code></td></tr>
+<tr><td>Best for</td><td>Per-action rules like sign-in, password reset, OTP</td><td>Global IP blocklists, DDoS / scraper defense, cross-app rules</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You add two <code>rate_limit</code> declarations to <code>SessionsController</code> (one by IP, one by email). What option must you give each one so their cache counters do not collide?</p><div class="opts"><button type="button"><code>scope:</code></button><button type="button"><code>key:</code></button><button type="button"><code>name:</code></button><button type="button"><code>bucket:</code></button></div><p class="explain">Rails 8 requires a unique <code>name:</code> on each <code>rate_limit</code> when a controller has more than one, because <code>name</code> is part of the cache key.</p></div>
+
+<div class="quiz" data-a="0"><p>Why should a sign-in endpoint throttle by <b>both</b> IP address and normalized email?</p><div class="opts"><button type="button">Per-IP stops password spraying across many accounts; per-email stops distributed brute force against one account.</button><button type="button">Per-IP is for HTTP/1.1 and per-email is for HTTP/2.</button><button type="button">Rails 8 raises an error if you only pass one <code>rate_limit</code>.</button></div><p class="explain">Each rule covers the other's blind spot: one attacker IP hitting many emails is caught by the IP limit, while many botnet IPs targeting one email are caught by the email limit.</p></div>
+
+<div class="quiz" data-a="1"><p>Your <code>rate_limit</code> works in production, but in local development you can send 50 requests in a row without ever getting a <code>429</code>. What is the most likely cause?</p><div class="opts"><button type="button"><code>rate_limit</code> is disabled for <code>POST</code> requests in development.</button><button type="button">Development uses <code>NullStore</code> for <code>Rails.cache</code> until you enable caching with <code>bin/rails dev:cache</code>.</button><button type="button"><code>curl</code> does not send a <code>Retry-After</code> header.</button></div><p class="explain"><code>rate_limit</code> counts requests in <code>Rails.cache</code>. With <code>NullStore</code>, nothing is stored, so the counter never grows.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r112-auth-rate-limit"> Mark lesson r112 as read</label><div class="pager"><a href="r111-jwt-errors.html">◀ r111 Catching JWT and API errors</a><a href="r113-email-providers.html">r113 Email providers and SMTP ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

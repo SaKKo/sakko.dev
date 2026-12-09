@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run it and see it respond · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="You have a brand-new Rails project on disk. Now let&#x27;s boot the web server, send it a real HTTP request, read the log output it prints, and learn how to fix…">
+<meta name="keywords" content="rails, server, puma, port, 3000, up, health, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r006-first-run.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r006-first-run.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r006-first-run.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Run it and see it respond · Rails Guide | SaKKo">
+<meta property="og:description" content="You have a brand-new Rails project on disk. Now let&#x27;s boot the web server, send it a real HTTP request, read the log output it prints, and learn how to fix…">
+<meta property="og:url" content="https://www.sakko.dev/r006-first-run.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Run it and see it respond · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Run it and see it respond · Rails Guide | SaKKo">
+<meta name="twitter:description" content="You have a brand-new Rails project on disk. Now let&#x27;s boot the web server, send it a real HTTP request, read the log output it prints, and learn how to fix…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Run it and see it respond","name":"Run it and see it respond · Rails Guide | SaKKo","description":"You have a brand-new Rails project on disk. Now let's boot the web server, send it a real HTTP request, read the log output it prints, and learn how to fix…","url":"https://www.sakko.dev/r006-first-run.html","mainEntityOfPage":"https://www.sakko.dev/r006-first-run.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Run it and see it respond","item":"https://www.sakko.dev/r006-first-run.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r006-first-run">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r006-first-run — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r006-first-run.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 1 · get set up:</span>
+<a href="r001-why-rails.html" title="Why Rails for APIs">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="Install Ruby with a version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="Install Rails and Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor and API clients">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="Create a project with rails new">r005·rails-new</a>
+<a href="r006-first-run.html" aria-current="page" title="Run it and see it respond">r006·first-run</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r006-first-run</b></p>
+<h1>Run it and see it respond</h1>
+<p class="lede">You have a brand-new Rails project on disk. Now let's boot the web server, send it a real HTTP request, read the log output it prints, and learn how to fix the three errors that trip up almost every beginner.</p>
+
+<div class="tldr">Run <code>bin/rails server</code> (or <code>bin/rails s</code>) to start <b>Puma</b> on port 3000, test it with <code>curl -i http://localhost:3000/up</code>, and stop it with <code>Ctrl+C</code>.</div>
+
+<h2 class="h-how">Start the server with Puma</h2>
+<p>A Rails app is just Ruby files until a <b>web server</b> listens on a network port and hands incoming HTTP requests to it. Rails bundles <b>Puma</b> as its default web server. Inside the project folder you created in <a href="r005-new-project.html">Create a project with rails new</a>, start it with <code>bin/rails server</code> (or the shorthand <code>bin/rails s</code>).</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+  {"p": "~ %", "c": "cd project1", "o": ""},
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n=> Run `bin/rails server --help` for more startup options\nPuma starting in single mode...\n* Puma version: 6.6.0 (\"Return to Forever\")\n* Ruby version: ruby 4.0.0\n*  Min threads: 3\n*  Max threads: 3\n*  Environment: development\n*          PID: 48210\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Puma is now running and waiting for requests on <code>http://127.0.0.1:3000</code>. Leave this terminal open."},
+  {"p": "", "c": "^C", "o": "- Gracefully stopping, waiting for requests to finish\n=== puma shutdown: 2026-04-01 10:18:04 +0700 ===\n- Goodbye!\nExiting", "n": "Press <code>Ctrl+C</code> in the server terminal whenever you want to stop Puma cleanly."}
+]</script></div>
+
+<p>Notice we ran <code>bin/rails</code> instead of bare <code>rails</code>. The script inside <code>bin/</code> (called a <b>binstub</b>) guarantees you run the exact Rails version locked in this project's <code>Gemfile.lock</code>, even if you have several Rails versions installed on your machine. We cover the rest of the <code>bin/rails</code> commands in <a href="r032-commands-daily.html">Daily Rails commands</a>.</p>
+
+<h3>Changing the port and bind address</h3>
+<p>By default, Puma listens on port <code>3000</code> and IP <code>127.0.0.1</code> (<code>localhost</code> — reachable only from your own computer). Two flags let you change that:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>flag</th><th>example</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>-p</code> (port)</td><td><code>bin/rails s -p 4000</code></td><td>Listens on port 4000 instead of 3000. Handy when you run two Rails apps at once.</td></tr>
+    <tr><td><code>-b</code> (binding)</td><td><code>bin/rails s -b 0.0.0.0</code></td><td>Listens on every network interface, not just <code>127.0.0.1</code>. Needed inside Docker or when testing from a phone on the same Wi-Fi.</td></tr>
+    <tr><td>both together</td><td><code>bin/rails s -p 4000 -b 0.0.0.0</code></td><td>Listens on port 4000 on all interfaces.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn">Avoid <code>-b 0.0.0.0</code> on public or coffee-shop Wi-Fi: anyone on the same network can reach your development server. Stick to the default <code>127.0.0.1</code> unless you specifically need external access.</div>
+
+<h2 class="h-how">Hit /up and read the logs</h2>
+<p>Rails 8 generates a built-in <b>health check endpoint</b> at <code>/up</code> in every new project. Open <code>config/routes.rb</code> and you will see it already wired up:</p>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="c"># Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.</span>
+  <span class="c"># Can be used by load balancers and uptime monitors to verify that the app is live.</span>
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+end</pre></div>
+
+<p>When a load balancer, Docker container, or uptime monitor requests <code>GET /up</code>, Rails responds with <code>200 OK</code> if the app booted cleanly, or <code>500 Internal Server Error</code> if something is broken. Because it exists from minute one, it is also the fastest way to verify your server works.</p>
+
+<p>With Puma still running in your first terminal, open a <b>second terminal</b> and hit <code>/up</code> with <code>curl</code> (we go deeper into <code>curl</code> in <a href="r036-curl.html">Calling the API with curl</a>):</p>
+
+<div class="term" data-title="zsh — terminal 2" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\ncontent-type: text/html; charset=utf-8\ncache-control: no-cache\nx-request-id: 9f4c1b2a-7e3d-4c88-a10f-3e2d1c4b5a6f\nx-runtime: 0.002145\ncontent-length: 62\n\n<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "<code>-i</code> prints the HTTP response headers above the body. <code>HTTP/1.1 200 OK</code> confirms Rails is alive."}
+]</script></div>
+
+<p>Now switch back to your first terminal. Every request prints a short block of log lines to the terminal (and appends the same lines to <code>log/development.log</code>):</p>
+
+<div class="code" data-label="text · Puma server log"><pre>Started GET "/up" for 127.0.0.1 at 2026-04-01 10:15:22 +0700
+Processing by Rails::HealthController#show as */*
+  Rendering html template
+  Rendered html template (Duration: 0.1ms | GC: 0.0ms)
+Completed 200 OK in 2ms (Views: 0.4ms | ActiveRecord: 0.0ms (0 queries, 0 cached) | GC: 0.0ms)</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>log line</th><th>what it tells you</th></tr></thead>
+  <tbody>
+    <tr><td><code>Started GET "/up" for 127.0.0.1 …</code></td><td>The HTTP verb, path, client IP, and timestamp.</td></tr>
+    <tr><td><code>Processing by Rails::HealthController#show</code></td><td>Which controller class and action method handled the request.</td></tr>
+    <tr><td><code>Completed 200 OK in 2ms …</code></td><td>The HTTP status code returned, total time, and time spent in views, SQL queries (<code>ActiveRecord</code>), and Ruby garbage collection (<code>GC</code>).</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><b>Book note:</b> In Rails 6, the book opened <code>http://localhost:3000</code> in a browser to see the "Yay! You're on Rails!" welcome page, then added a quick <code>hello_world</code> route to see JSON. Rails 8 still has the welcome page in development, and adds <code>/up</code> out of the box so you can test with <code>curl</code> immediately.</div>
+
+<h3>Optional: a 5-line JSON "hello, world"</h3>
+<p>If you want to see your own JSON response right away (just like the end of Chapter 2 in the book), add a <code>root</code> route and an action on <code>ApplicationController</code>:</p>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+  root to: "application#hello_world"
+end</pre></div>
+
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  def hello_world
+    render json: { text: "hello, world" }
+  end
+end</pre></div>
+
+<p>You do not even need to restart Puma — in development mode, Rails reloads your code on the next request. Run <code>curl http://localhost:3000</code> and you will get <code>{"text":"hello, world"}</code>. We will build proper controllers and routes in <a href="r034-static-endpoint.html">Your first static API endpoint</a>.</p>
+
+<h2 class="h-danger">Common startup errors</h2>
+<p>When <code>bin/rails server</code> refuses to start or a request returns <code>500</code>, it is almost always one of these four issues:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>error you see</th><th>what happened</th><th>how to fix it</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>Address already in use - bind(2) for "127.0.0.1" port 3000 (Errno::EADDRINUSE)</code></td>
+      <td>Another process (often an older Puma in another terminal tab) is already using port 3000.</td>
+      <td>Press <code>Ctrl+C</code> in the other terminal, or pick a different port with <code>bin/rails s -p 3001</code>. To find what is holding port 3000 on macOS/Linux, run <code>lsof -i :3000</code>.</td>
+    </tr>
+    <tr>
+      <td><code>ActiveRecord::NoDatabaseError</code><br>(e.g. <code>database "project1_development" does not exist</code>)</td>
+      <td>PostgreSQL is running, but the project's database has not been created yet. (SQLite creates its file automatically, so this mainly happens with PostgreSQL.)</td>
+      <td>Run <code>bin/rails db:create</code> (or <code>bin/rails db:prepare</code>, which creates the database and runs migrations in one step).</td>
+    </tr>
+    <tr>
+      <td><code>ActiveRecord::PendingMigrationError</code></td>
+      <td>There are migration files in <code>db/migrate/</code> that have not been applied to your database yet.</td>
+      <td>Run <code>bin/rails db:migrate</code>, then retry the request. See <a href="r043-code-first-migration.html">Code-first migration</a> for how migrations work.</td>
+    </tr>
+    <tr>
+      <td><code>PG::ConnectionBad</code> (<code>connection to server on socket … failed</code>)</td>
+      <td>The PostgreSQL service itself is not running.</td>
+      <td>Start it: <code>brew services start postgresql</code> on macOS, or <code>sudo service postgresql start</code> on Ubuntu/WSL.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>Now that your app boots and responds, let's look inside the folder Rails generated in <a href="r007-root-folder.html">The root folder</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1">
+  <p>You already have one Rails app running on port 3000 and want to start a second one on port 4000. Which command do you run?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails s -b 4000</code></button>
+    <button type="button"><code>bin/rails s -p 4000</code></button>
+    <button type="button"><code>bin/rails new -p 4000</code></button>
+  </div>
+  <p class="explain"><code>-p</code> sets the port. <code>-b</code> sets the bind IP address (such as <code>0.0.0.0</code>), and <code>rails new</code> creates a new project rather than starting the server.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>What is the built-in <code>/up</code> route in Rails 8 for?</p>
+  <div class="opts">
+    <button type="button">Uploading files to Active Storage</button>
+    <button type="button">Upgrading the Rails version automatically</button>
+    <button type="button">A health check that returns 200 OK if the app boots without exceptions</button>
+  </div>
+  <p class="explain"><code>get "up" =&gt; "rails/health#show"</code> is Rails 8's built-in health check for load balancers, Docker, and uptime monitors — and a quick way to confirm your server is responding.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>You hit your API on a fresh PostgreSQL project and get <code>ActiveRecord::NoDatabaseError</code>. What should you run?</p>
+  <div class="opts">
+    <button type="button"><code>bin/rails db:create</code> (or <code>bin/rails db:prepare</code>)</button>
+    <button type="button"><code>bin/rails s -p 5432</code></button>
+    <button type="button"><code>gem install pg</code></button>
+  </div>
+  <p class="explain"><code>NoDatabaseError</code> means PostgreSQL is reachable, but the app's database hasn't been created yet. <code>bin/rails db:create</code> (or <code>bin/rails db:prepare</code>) creates it.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r006-first-run"> Mark lesson r006 as read</label><div class="pager"><a href="r005-new-project.html">◀ r005 Create a project with rails new</a><a href="r007-root-folder.html">r007 The root folder ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

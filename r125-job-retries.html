@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retries, errors and idempotency · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Background jobs run unsupervised at 3 AM. Networks blip, third-party APIs return 503, and records get deleted before a job starts. Good jobs expect failure,…">
+<meta name="keywords" content="retry_on, discard_on, idempotent, job, failure, backoff, dead, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r125-job-retries.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r125-job-retries.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r125-job-retries.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Retries, errors and idempotency · Rails Guide | SaKKo">
+<meta property="og:description" content="Background jobs run unsupervised at 3 AM. Networks blip, third-party APIs return 503, and records get deleted before a job starts. Good jobs expect failure,…">
+<meta property="og:url" content="https://www.sakko.dev/r125-job-retries.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Retries, errors and idempotency · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Retries, errors and idempotency · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Background jobs run unsupervised at 3 AM. Networks blip, third-party APIs return 503, and records get deleted before a job starts. Good jobs expect failure,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Retries, errors and idempotency","name":"Retries, errors and idempotency · Rails Guide | SaKKo","description":"Background jobs run unsupervised at 3 AM. Networks blip, third-party APIs return 503, and records get deleted before a job starts. Good jobs expect failure,…","url":"https://www.sakko.dev/r125-job-retries.html","mainEntityOfPage":"https://www.sakko.dev/r125-job-retries.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Retries, errors and idempotency","item":"https://www.sakko.dev/r125-job-retries.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r125-job-retries">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r125-job-retries — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r125-job-retries.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 16 · background jobs:</span>
+<a href="r122-activejob-basics.html" title="Active Job basics">r122·activejob-basics</a>
+<a href="r123-queue-backends.html" title="Queue backends">r123·queue-backends</a>
+<a href="r124-jobs-with-mailer.html" title="Mailers in the background">r124·jobs-mailer</a>
+<a href="r125-job-retries.html" aria-current="page" title="Retries, errors and idempotency">r125·job-retries</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r125-job-retries</b></p>
+<h1>Retries, errors and idempotency</h1>
+<p class="lede">Background jobs run unsupervised at 3 AM. Networks blip, third-party APIs return 503, and records get deleted before a job starts. Good jobs expect failure, retry politely, and stay safe even if they run twice.</p>
+<div class="tldr">Use <code>retry_on</code> with <code>wait: :polynomially_longer</code> for temporary errors, <code>discard_on</code> for permanent ones, make every job <b>idempotent</b>, and always lock your job monitoring UI behind admin authentication.</div>
+
+<h2 class="h-fix">Retrying temporary errors with retry_on</h2>
+<p>When a remote API times out or returns a <code>503 Service Unavailable</code>, retrying a few seconds later usually succeeds. Declare <code>retry_on</code> on your job class so Active Job catches the error and re-enqueues the job automatically:</p>
+
+<div class="code" data-label="ruby · app/jobs/webhook_delivery_job.rb"><pre>class WebhookDeliveryJob &lt; ApplicationJob
+  queue_as :default
+
+  <span class="c"># Back off: ~3s, ~18s, ~83s, ~258s, ~627s (+ random jitter)</span>
+  <span class="ok">retry_on Net::OpenTimeout, Net::ReadTimeout, wait: :polynomially_longer, attempts: 5</span>
+
+  <span class="c"># Permanent error: the record is gone, retrying will never help</span>
+  <span class="ok">discard_on ActiveJob::DeserializationError</span>
+
+  def perform(webhook_event)
+    WebhookClient.post(webhook_event.url, webhook_event.payload)
+  end
+end</pre></div>
+
+<p>Why <code>wait: :polynomially_longer</code>? It spaces retries out (<code>executions**4 + 2</code> seconds plus random jitter) instead of hammering a struggling server every second. If all 5 attempts fail, the exception bubbles up to your queue backend and the job moves to the failed/dead queue.</p>
+
+<h2 class="h-fix">Dropping permanent errors with discard_on</h2>
+<p>Some errors will <em>never</em> succeed no matter how many times you retry: a user deleted their account before the welcome job ran (<code>ActiveJob::DeserializationError</code>), or a remote API returned <code>400 Bad Request</code>. Use <code>discard_on</code> so those jobs stop clogging your queue:</p>
+
+<div class="code" data-label="ruby · app/jobs/application_job.rb"><pre>class ApplicationJob &lt; ActiveJob::Base
+  <span class="c"># Automatically retry jobs that encountered a deadlock</span>
+  retry_on ActiveRecord::Deadlocked
+
+  <span class="c"># Most jobs are safe to ignore if the underlying records are no longer available</span>
+  discard_on ActiveJob::DeserializationError do |job, error|
+    Rails.logger.warn "Discarded #{job.class} (#{job.job_id}): #{error.message}"
+  end
+end</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>error type</th><th>example</th><th>strategy</th></tr></thead><tbody>
+<tr><td>Temporary / transient</td><td>Network timeout, 503, DB deadlock</td><td><code>retry_on ..., wait: :polynomially_longer, attempts: 5</code></td></tr>
+<tr><td>Permanent / unrecoverable</td><td>Record deleted (<code>DeserializationError</code>), invalid API payload</td><td><code>discard_on ...</code> (log it if useful)</td></tr>
+<tr><td>Bug in your code</td><td><code>NoMethodError</code>, <code>NameError</code></td><td>Let it fail, report to your error tracker, fix the bug, then retry from the dashboard</td></tr>
+</tbody></table></div>
+
+<h2 class="h-danger">Making jobs idempotent</h2>
+<p><b>Idempotent</b> means running the same job twice produces the same result as running it once. Why does a job ever run twice? Because workers can crash <em>after</em> sending an email or charging a card, but <em>before</em> telling the queue "done." The queue assumes it failed and runs it again.</p>
+
+<div class="code" data-label="ruby · app/jobs/send_receipt_job.rb"><pre>class SendReceiptJob &lt; ApplicationJob
+  def perform(order)
+    <span class="ok">return if order.receipt_sent_at.present?</span>
+
+    OrderMailer.with(order: order).receipt.deliver_now
+    order.update!(receipt_sent_at: Time.current)
+  end
+end</pre></div>
+
+<div class="rs">Design every job as if it will run at least twice:
+<ul>
+<li><b>Guard with state</b>: check a timestamp or status column (<code>return if order.receipt_sent_at.present?</code>) before doing side effects.</li>
+<li><b>Use unique database constraints</b>: let PostgreSQL reject duplicate rows instead of relying on <code>if !exists?</code>.</li>
+<li><b>Pass idempotency keys</b> to payment gateways (like Stripe) so a retried charge never bills the customer twice.</li>
+</ul></div>
+
+<h2 class="h-how">Logging failures and monitoring</h2>
+<p>When a job exhausts its retries, you want two things: an alert in your error tracker, and a dashboard where you can inspect the failure and retry it after deploying a fix.</p>
+<ul>
+<li><b>Error reporting</b>: Rails' error reporter (<code>Rails.error.report</code>) and gems like Sentry or Honeybadger hook into Active Job automatically. You can also log inside a <code>retry_on</code> / <code>discard_on</code> block.</li>
+<li><b>Solid Queue dashboard</b>: add <code>gem "mission_control-jobs"</code> and mount <code>MissionControl::Jobs::Engine</code> in <code>config/routes.rb</code> to inspect queues, scheduled jobs, and failed executions.</li>
+<li><b>Sidekiq dashboard</b>: mount <code>Sidekiq::Web</code> in <code>config/routes.rb</code> to see queues, retries, and the Dead set.</li>
+</ul>
+
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="c"># Only mount job dashboards behind admin authentication</span>
+  constraints AdminConstraint.new do
+    mount MissionControl::Jobs::Engine, at: "/admin/jobs"
+  end
+end</pre></div>
+
+<div class="warn"><b>Never leave a job dashboard open to the public.</b> Job UIs expose serialized arguments (emails, order details, IDs) and let anyone retry, delete, or clear queues. Protect them with admin authentication or HTTP Basic Auth — see <a href="19-misconfiguration-and-errors.html">Security Misconfiguration</a> for why exposed admin panels are a classic breach vector.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why is <code>wait: :polynomially_longer</code> preferred over a fixed 1-second retry for external API timeouts?</p><div class="opts"><button type="button">It skips retries on 503 errors</button><button type="button">It runs retries in parallel</button><button type="button">It backs off with increasing delays and jitter so you do not flood a recovering service</button></div><p class="explain">Polynomial backoff spreads retries out over time with jitter, giving the remote service room to recover.</p></div>
+
+<div class="quiz" data-a="0"><p>A user deletes their account before a scheduled job runs, raising <code>ActiveJob::DeserializationError</code>. What should the job do?</p><div class="opts"><button type="button">Discard it with <code>discard_on ActiveJob::DeserializationError</code></button><button type="button">Retry it 10 times with <code>retry_on</code></button><button type="button">Switch the queue adapter to <code>:inline</code></button></div><p class="explain">A deleted record will never reappear, so retrying wastes worker time. Discarding is the right response.</p></div>
+
+<div class="quiz" data-a="1"><p>What makes a background job <em>idempotent</em>?</p><div class="opts"><button type="button">It finishes in under 100 milliseconds</button><button type="button">Running it more than once produces the same outcome without duplicate side effects</button><button type="button">It never raises an exception</button></div><p class="explain">Queues provide at-least-once delivery. An idempotent job checks state or uses unique keys so a retry does not double-charge or double-send.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r125-job-retries"> Mark lesson r125 as read</label><div class="pager"><a href="r124-jobs-with-mailer.html">◀ r124 Mailers in the background</a><a href="r126-activestorage-setup.html">r126 Active Storage setup ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

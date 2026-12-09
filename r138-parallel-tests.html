@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running tests and parallelizing · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Run a single test file, one test by line number, or the whole suite across multiple CPU cores — and run the same command automatically on every pull request…">
+<meta name="keywords" content="parallelize, workers, rails, test, line, ci, github, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r138-parallel-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r138-parallel-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r138-parallel-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Running tests and parallelizing · Rails Guide | SaKKo">
+<meta property="og:description" content="Run a single test file, one test by line number, or the whole suite across multiple CPU cores — and run the same command automatically on every pull request…">
+<meta property="og:url" content="https://www.sakko.dev/r138-parallel-tests.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Running tests and parallelizing · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Running tests and parallelizing · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Run a single test file, one test by line number, or the whole suite across multiple CPU cores — and run the same command automatically on every pull request…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Running tests and parallelizing","name":"Running tests and parallelizing · Rails Guide | SaKKo","description":"Run a single test file, one test by line number, or the whole suite across multiple CPU cores — and run the same command automatically on every pull request…","url":"https://www.sakko.dev/r138-parallel-tests.html","mainEntityOfPage":"https://www.sakko.dev/r138-parallel-tests.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Running tests and parallelizing","item":"https://www.sakko.dev/r138-parallel-tests.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r138-parallel-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r138-parallel-tests — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r138-parallel-tests.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" aria-current="page" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r138-parallel-tests</b></p>
+<h1>Running tests and parallelizing</h1>
+<p class="lede">Run a single test file, one test by line number, or the whole suite across multiple CPU cores — and run the same command automatically on every pull request in CI.</p>
+<div class="tldr">Use <code>bin/rails test path:line</code> or <code>-n "/pattern/"</code> while developing; keep every test self-contained because Rails runs tests in parallel and in random order.</div>
+
+<h2 class="h-how">Running and filtering tests</h2>
+<p><code>bin/rails test</code> runs the entire test suite (models, controllers, services, and integration tests). While you are working on one feature, narrow it down to a file, a name pattern, or a single line number:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+ {"c": "bin/rails test test/controllers/api/v1/admin/roles_controller_test.rb", "o": "Running 12 tests in a single process (parallelization threshold is 50)\nRun options: --seed 52011\n\n# Running:\n\n............\n\nFinished in 0.912s, 13.16 runs/s, 57.02 assertions/s.\n12 runs, 52 assertions, 0 failures, 0 errors, 0 skips", "n": "Each dot (<code>.</code>) is a passing test. Notice <code>--seed 52011</code>: Rails shuffles test order every run."},
+ {"c": "bin/rails test test/controllers/api/v1/admin/roles_controller_test.rb -n \"/404/\"", "o": "Run options: -n /404/ --seed 1209\n\n# Running:\n\n...\n\n3 runs, 11 assertions, 0 failures, 0 errors, 0 skips", "n": "<code>-n</code> filters by test name. Naming tests with verb, action, and outcome makes this fast to use."},
+ {"c": "bin/rails test test/models/role_test.rb:24", "o": "# Running:\n\nF\n\nFailure:\nRoleTest#test_is_invalid_when_permissions_contain_strings_not_in_client_application.permissions [test/models/role_test.rb:29]:\nExpected [\"contains invalid permissions: admin:destroy, users:delete\"] to include \"contains invalid permissions: admin:destroy\".\n\nbin/rails test test/models/role_test.rb:24\n\n1 runs, 2 assertions, 1 failures, 0 errors, 0 skips", "n": "A failure prints the <code>file:line</code> and the exact command to re-run just that test."}
+]</script></div>
+<p>If a test only fails occasionally, re-run with the printed seed (<code>bin/rails test --seed 52011</code>) to reproduce the exact order.</p>
+<div class="note">The book's terminal output showed <code>Running via Spring preloader</code>. Rails 8 removed Spring from new apps by default — <code>bin/rails test</code> boots directly with Bootsnap instead.</div>
+
+<h2 class="h-how">Parallel testing and test isolation</h2>
+<p>New Rails apps enable parallel testing out of the box in <code>test/test_helper.rb</code>:</p>
+<div class="code" data-label="ruby · test/test_helper.rb"><pre>module ActiveSupport
+  class TestCase
+    <span class="c"># Run tests in parallel with specified workers</span>
+    parallelize(workers: :number_of_processors)
+
+    <span class="c"># Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.</span>
+    fixtures :all
+  end
+end</pre></div>
+<p>Once your run has at least 50 tests (the default <code>threshold: 50</code>), Rails forks one worker process per CPU core and gives each worker its own test database (<code>myapp_test-0</code>, <code>myapp_test-1</code>, and so on).</p>
+<p>Because tests run in <b>parallel</b> and in <b>random order</b>:</p>
+<ul>
+  <li>You can never assume Test A finishes before Test B.</li>
+  <li>Changes to <code>@user = users(:one)</code> inside one test never carry over to another test — each test runs in its own rolled-back database transaction.</li>
+  <li>Every test case must be completely self-contained and depend only on <code>setup</code> and <a href="r134-fixtures.html">fixtures</a>.</li>
+</ul>
+<div class="note">Need to debug with <code>debugger</code> or check a single-process run? Disable parallel workers for one command with <code>PARALLEL_WORKERS=1 bin/rails test</code>.</div>
+
+<h2 class="h-style">Running tests in CI (Rails 8)</h2>
+<p>Rails 8 generates a ready-to-use GitHub Actions workflow at <code>.github/workflows/ci.yml</code>. On every pull request and push to <code>main</code>, it runs security scans, linting, and your test suite:</p>
+<div class="code" data-label="yaml · .github/workflows/ci.yml"><pre>name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Run tests
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare test</pre></div>
+<p><code>bin/rails db:test:prepare</code> loads <code>db/schema.rb</code> into the test database before <code>test</code> runs. If you use PostgreSQL, add a <code>services: postgres:</code> block to the <code>test</code> job and pass <code>DATABASE_URL</code> in <code>env:</code>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>A test failed during a full suite run, and the output showed <code>Run options: --seed 48210</code>. How do you reproduce that exact run order?</p><div class="opts"><button type="button"><code>bin/rails test --seed 48210</code></button><button type="button"><code>bin/rails test -n 48210</code></button><button type="button"><code>PARALLEL_WORKERS=48210 bin/rails test</code></button><button type="button">You can't; random order is never repeatable</button></div><p class="explain">Passing the same <code>--seed</code> replays the exact random test order so you can debug order-dependent failures.</p></div>
+<div class="quiz" data-a="2"><p>Why should a test case never rely on a record created by an earlier test case?</p><div class="opts"><button type="button">Fixtures delete all records after every assertion</button><button type="button">Minitest only runs one test per file</button><button type="button">Rails runs tests in parallel and in random order inside rolled-back transactions</button><button type="button">Active Record caches queries across workers</button></div><p class="explain">Every test must be self-contained and rely only on <code>setup</code> and fixtures.</p></div>
+<div class="quiz" data-a="1"><p>How do you run only tests whose names contain <code>404</code> in a single file?</p><div class="opts"><button type="button"><code>bin/rails test test/controllers/roles_controller_test.rb:404</code></button><button type="button"><code>bin/rails test test/controllers/roles_controller_test.rb -n "/404/"</code></button><button type="button"><code>bin/rails test --filter 404</code></button></div><p class="explain"><code>-n "/pattern/"</code> filters by test name; <code>:404</code> would run the test on line 404.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r138-parallel-tests"> Mark lesson r138 as read</label><div class="pager"><a href="r137-test-helpers.html">◀ r137 Test helpers and signing in</a><a href="r139-test-checklist.html">r139 What to test for every endpoint ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

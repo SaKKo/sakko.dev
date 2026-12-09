@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member, collection and nested routes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Standard CRUD covers most endpoints, but real APIs also have state transitions (activate, cancel), collection actions (export), parent–child paths (a user&#x27;s…">
+<meta name="keywords" content="member, collection, nested, shallow, routes, post, activate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r062-member-routes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r062-member-routes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r062-member-routes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Member, collection and nested routes · Rails Guide | SaKKo">
+<meta property="og:description" content="Standard CRUD covers most endpoints, but real APIs also have state transitions (activate, cancel), collection actions (export), parent–child paths (a user&#x27;s…">
+<meta property="og:url" content="https://www.sakko.dev/r062-member-routes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Member, collection and nested routes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Member, collection and nested routes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Standard CRUD covers most endpoints, but real APIs also have state transitions (activate, cancel), collection actions (export), parent–child paths (a user&#x27;s…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Member, collection and nested routes","name":"Member, collection and nested routes · Rails Guide | SaKKo","description":"Standard CRUD covers most endpoints, but real APIs also have state transitions (activate, cancel), collection actions (export), parent–child paths (a user's…","url":"https://www.sakko.dev/r062-member-routes.html","mainEntityOfPage":"https://www.sakko.dev/r062-member-routes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Member, collection and nested routes","item":"https://www.sakko.dev/r062-member-routes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r062-member-routes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r062-member-routes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r062-member-routes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" aria-current="page" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r062-member-routes</b></p>
+<h1>Member, collection and nested routes</h1>
+<p class="lede">Standard CRUD covers most endpoints, but real APIs also have state transitions (activate, cancel), collection actions (export), parent–child paths (a user's roles), and a few endpoints that are not resources at all (login). Rails handles all four cleanly inside <code>config/routes.rb</code>.</p>
+<div class="tldr">Use <code>member</code> for actions on one record (<code>/users/:id/toggle_admin</code>), <code>collection</code> for actions on the whole set (<code>/users/export</code>), nested <code>resources</code> (at most one level deep, or with <code>shallow: true</code>) for ownership, and explicit verb routes for non-resource endpoints like login.</div>
+
+<h2 class="h-how">Member and collection routes</h2>
+<p>When a resource needs an extra action beyond the five REST actions, decide whether it acts on <b>one specific record</b> (needs an <code>:id</code>) or on <b>the whole collection</b> (no <code>:id</code>):</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :users, only: %i[ index show ] do
+  member do
+    post :toggle_admin                       <span class="c"># POST /users/:id/toggle_admin → acts on one</span>
+  end
+  collection do
+    get :export                              <span class="c"># GET  /users/export           → acts on the set</span>
+  end
+end</pre></div>
+<p>For a single extra route, Rails also accepts the shorthand <code>post :toggle_admin, on: :member</code> or <code>get :export, on: :collection</code>.</p>
+
+<h2 class="h-style">State changes as member routes</h2>
+<p>A common trap is updating status by sending <code>PATCH /user_roles/:id</code> with <code>{ "status": "active" }</code>. That pushes state-machine rules into the client and blurs what actually happened.</p>
+<p>Instead, expose each state transition (for example, an AASM event on the model) as a <code>POST</code> member route whose controller action calls the bang event:</p>
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/user_roles_controller.rb"><pre><span class="c"># POST /api/v1/admin/users/:user_id/user_roles/:id/activate</span>
+def activate
+  @user_role.activate!                                   <span class="c"># AASM::InvalidTransition → 400</span>
+  render json: { user_role: @user_role.as_admin_json }   <span class="c"># includes actionables: ["inactivate"]</span>
+end</pre></div>
+<p>That beats <code>PATCH status=active</code>: the transition rules stay in the model, each event gets its own permission, and audit logs record <i>what</i> happened (activated vs inactivated) instead of a generic update.</p>
+<div class="warn">Never use <code>GET</code> for a state change like <code>GET /users/:id/activate</code>. Browsers, proxies, and link prefetchers repeat <code>GET</code> requests freely.</div>
+
+<h2 class="h-how">Nested resources and <code>shallow: true</code></h2>
+<p>When one resource belongs to another, nesting puts ownership right in the URL:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :client_applications, only: %i[ index show create update ] do
+  resources :roles, only: %i[ index show create update ]
+end</pre></div>
+<p>That generates paths like <code>GET /client_applications/:client_application_id/roles</code> and <code>PATCH /client_applications/:client_application_id/roles/:id</code>. You will build a nested API over related records in <a href="r066-relationship-apis.html">APIs over related records</a>.</p>
+<div class="rs">Nest at most one level deep. Paths like <code>/orgs/:org_id/projects/:project_id/tasks/:task_id/comments/:id</code> are painful to call, test, and maintain.</div>
+
+<h3>Keeping child URLs short with <code>shallow: true</code></h3>
+<p>To list or create a role, you need the parent's <code>:client_application_id</code>. Once the role exists, its own <code>:id</code> is already unique, so repeating the parent ID on <code>show</code>, <code>update</code>, and <code>destroy</code> is often unnecessary. Adding <code>shallow: true</code> keeps only <code>index</code> and <code>create</code> nested:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :client_applications, only: %i[ index show create update ] do
+  resources :roles, only: %i[ index show create update ], shallow: true
+end</pre></div>
+<div class="tablewrap"><table><thead><tr><th>action</th><th>nested (default)</th><th>with <code>shallow: true</code></th></tr></thead><tbody>
+<tr><td><code>index</code></td><td><code>GET /client_applications/:client_application_id/roles</code></td><td><code>GET /client_applications/:client_application_id/roles</code></td></tr>
+<tr><td><code>create</code></td><td><code>POST /client_applications/:client_application_id/roles</code></td><td><code>POST /client_applications/:client_application_id/roles</code></td></tr>
+<tr><td><code>show</code></td><td><code>GET /client_applications/:client_application_id/roles/:id</code></td><td><code>GET /roles/:id</code></td></tr>
+<tr><td><code>update</code></td><td><code>PATCH /client_applications/:client_application_id/roles/:id</code></td><td><code>PATCH /roles/:id</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-how">Non-resource routes</h2>
+<p>Some endpoints are actions rather than things — logging in, checking who you are, verifying a token, or enrolling in 2FA. Don't force them into <code>resources</code>; write them with <code>verb "path", to: "controller#action"</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>namespace :admin do
+  post   "sessions",    to: "sessions#create"    <span class="c"># login       → api_v1_admin_sessions</span>
+  get    "sessions/me", to: "sessions#me"        <span class="c"># who am I    → api_v1_admin_sessions_me</span>
+  delete "sessions",    to: "sessions#destroy"   <span class="c"># logout</span>
+end</pre></div>
+<p>Rails still derives the named route helper automatically from the namespace and path.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Admins need to disable a client application without deleting it. Which route fits our style?</p><div class="opts"><button type="button">GET /client_applications/:id/disable</button><button type="button">POST /disableClientApplication?id=:id</button><button type="button">POST /client_applications/:id/inactivate (member)</button><button type="button">DELETE /client_applications/:id</button></div><p class="explain">A state change that isn't CRUD: expose the state transition as a <code>POST</code> member route.</p></div>
+<div class="quiz" data-a="0"><p>You want <code>GET /users/export</code> to download a CSV of all users. Where does it go inside <code>resources :users</code>?</p><div class="opts"><button type="button"><code>collection do get :export end</code></button><button type="button"><code>member do get :export end</code></button><button type="button"><code>shallow: true</code></button><button type="button"><code>resource :export</code></button></div><p class="explain">It acts on the whole set of users with no <code>:id</code>, so it is a <code>collection</code> route.</p></div>
+<div class="quiz" data-a="1"><p>With <code>resources :authors { resources :books, shallow: true }</code>, what is the path for <code>books#show</code>?</p><div class="opts"><button type="button"><code>GET /authors/:author_id/books/:id</code></button><button type="button"><code>GET /books/:id</code></button><button type="button"><code>GET /authors/:id/books</code></button><button type="button"><code>GET /books</code></button></div><p class="explain"><code>shallow: true</code> keeps <code>index</code> and <code>create</code> nested under the parent, while <code>show</code>, <code>update</code>, and <code>destroy</code> use the short top-level path.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r062-member-routes"> Mark lesson r062 as read</label><div class="pager"><a href="r061-resourceful-routing.html">◀ r061 Resourceful routing</a><a href="r063-reading-routes.html">r063 Reading rails routes and named helpers ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

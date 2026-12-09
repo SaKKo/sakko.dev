@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How routes map to controllers · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every HTTP request that enters your Rails app passes through config/routes.rb first. The router matches the HTTP verb and URL path, then hands the request…">
+<meta name="keywords" content="routes.rb, get, post, to, controller, action, root, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r035-routes-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r035-routes-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r035-routes-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="How routes map to controllers · Rails Guide | SaKKo">
+<meta property="og:description" content="Every HTTP request that enters your Rails app passes through config/routes.rb first. The router matches the HTTP verb and URL path, then hands the request…">
+<meta property="og:url" content="https://www.sakko.dev/r035-routes-basics.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How routes map to controllers · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How routes map to controllers · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every HTTP request that enters your Rails app passes through config/routes.rb first. The router matches the HTTP verb and URL path, then hands the request…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"How routes map to controllers","name":"How routes map to controllers · Rails Guide | SaKKo","description":"Every HTTP request that enters your Rails app passes through config/routes.rb first. The router matches the HTTP verb and URL path, then hands the request…","url":"https://www.sakko.dev/r035-routes-basics.html","mainEntityOfPage":"https://www.sakko.dev/r035-routes-basics.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"How routes map to controllers","item":"https://www.sakko.dev/r035-routes-basics.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r035-routes-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r035-routes-basics — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r035-routes-basics.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" aria-current="page" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r035-routes-basics</b></p>
+<h1>How routes map to controllers</h1>
+<p class="lede">Every HTTP request that enters your Rails app passes through <code>config/routes.rb</code> first. The router matches the HTTP verb and URL path, then hands the request to a controller and action.</p>
+<div class="tldr">In <code>config/routes.rb</code>, each line maps an HTTP verb and path to <code>controller#action</code> (for example, <code>get "static/home", to: "static#home"</code>). Run <code>bin/rails routes -g keyword</code> to verify what Rails actually registered.</div>
+
+<h2 class="h-how">How config/routes.rb works</h2>
+<p>When a request arrives—say <code>GET /static/home</code>—Rails reads <code>config/routes.rb</code> from top to bottom and stops at the <strong>first</strong> rule that matches both the HTTP verb and the path. If nothing matches, Rails returns <code>404 Not Found</code>.</p>
+
+<div class="anim" data-actors="Client|Router (routes.rb)|StaticController" data-title="routing GET /static/home"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /static/home", "c": "The client sends an HTTP verb (<code>GET</code>) and a path (<code>/static/home</code>)."},
+  {"n": 1, "l": "matches: get 'static/home', to: 'static#home'", "k": "k", "c": "Rails scans <code>config/routes.rb</code> top-to-bottom and finds a matching rule."},
+  {"f": 1, "t": 2, "l": "StaticController#home", "c": "The router instantiates <code>StaticController</code> and calls its <code>home</code> method."},
+  {"f": 2, "t": 0, "l": "200 OK {\"text\":\"hello, world\"}", "k": "k", "c": "The action renders JSON back to the client."}
+]</script></div>
+
+<h2 class="h-how">Verbs, to:, and root</h2>
+<p>Rails provides a DSL method for every standard HTTP verb: <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code>, and <code>delete</code>. Each takes a path and a <code>to: "controller#action"</code> target.</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="c"># Built-in Rails 8 health check</span>
+  get "up" => "rails/health#show", as: :rails_health_check
+
+  <span class="c"># The root URL: GET /</span>
+  root "static#home"
+
+  <span class="c"># Explicit verb + path → controller#action</span>
+  get    "static/home",  to: "static#home"
+  post   "static/echo",  to: "static#echo"
+  put    "static/item",  to: "static#replace"
+  patch  "static/item",  to: "static#update"
+  delete "static/item",  to: "static#destroy"
+end</pre></div>
+<p><code>root "static#home"</code> is a shortcut for <code>get "/", to: "static#home"</code>—it handles requests to the bare domain with no path. Notice also that Rails lets you write <code>get "static/home", to: "static#home"</code> or the shorthand <code>get "static/home"</code> when the path and <code>controller#action</code> have the exact same name.</p>
+<div class="note">Once you start building full CRUD APIs, you won't write five separate lines for every model—Rails has <code>resources :users</code> to generate them in one line. We cover that in <a href="r052-rest-principles.html">REST in one page</a> and <a href="r063-reading-routes.html">Reading rails routes</a>.</div>
+
+<h2 class="h-style">Path vs. controller naming</h2>
+<p>Your URL path does <em>not</em> have to match your controller name, though keeping them aligned makes the codebase much easier to navigate. What <strong>must</strong> match strictly is the controller target string and the Ruby file/class name:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>in <code>to:</code></th><th>file path</th><th>class &amp; method</th></tr></thead>
+  <tbody>
+    <tr><td><code>"static#home"</code></td><td><code>app/controllers/static_controller.rb</code></td><td><code>class StaticController</code> → <code>def home</code></td></tr>
+    <tr><td><code>"health_checks#ping"</code></td><td><code>app/controllers/health_checks_controller.rb</code></td><td><code>class HealthChecksController</code> → <code>def ping</code></td></tr>
+    <tr><td><code>"api/v1/users#index"</code></td><td><code>app/controllers/api/v1/users_controller.rb</code></td><td><code>class Api::V1::UsersController</code> → <code>def index</code></td></tr>
+  </tbody>
+</table></div>
+<p>File names are always <code>snake_case</code> ending in <code>_controller.rb</code>; class names are always <code>CamelCase</code> ending in <code>Controller</code>. A single typo in either one causes Rails to raise <code>NameError</code> or <code>ActionController::RoutingError</code>. See <a href="r034-static-endpoint.html">Your first static API endpoint</a> for a live walkthrough of those exact errors.</p>
+
+<h2 class="h-how">Inspecting routes with rails routes -g</h2>
+<p>Whenever a request returns <code>404</code> or hits the wrong action, ask Rails what routes it actually loaded. Pass <code>-g</code> to grep for any substring (verb, path, or controller):</p>
+<div class="term" data-title="zsh — ~/project1"><script type="application/json">[
+  {"c": "bin/rails routes -g static", "o": "     Prefix Verb   URI Pattern             Controller#Action\n       root GET    /                       static#home\nstatic_home GET    /static/home(.:format)  static#home\nstatic_echo POST   /static/echo(.:format)  static#echo\nstatic_item PUT    /static/item(.:format)  static#replace\n            PATCH  /static/item(.:format)  static#update\n            DELETE /static/item(.:format)  static#destroy", "n": "Each row shows the helper prefix, the HTTP verb, the URL pattern, and the <code>controller#action</code> it dispatches to."},
+  {"c": "bin/rails routes -g POST", "o": "     Prefix Verb URI Pattern            Controller#Action\nstatic_echo POST /static/echo(.:format) static#echo", "n": "You can also grep by HTTP verb or controller name (<code>-c static</code>)."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>A route says <code>get "about", to: "pages#company_info"</code>. Which file and method must exist?</p>
+  <div class="opts">
+    <button type="button"><code>app/controllers/about_controller.rb</code> with <code>def pages</code></button>
+    <button type="button"><code>app/controllers/page_controller.rb</code> with <code>def company_info</code></button>
+    <button type="button"><code>app/controllers/pages_controller.rb</code> with <code>def company_info</code></button>
+    <button type="button"><code>app/controllers/company_info_controller.rb</code> with <code>def about</code></button>
+  </div>
+  <p class="explain">The URL path (<code>/about</code>) is decoupled from the target. <code>"pages#company_info"</code> maps to <code>PagesController#company_info</code> in <code>app/controllers/pages_controller.rb</code>.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Two routes in <code>config/routes.rb</code> both match <code>GET /items/new</code>. Which one wins?</p>
+  <div class="opts">
+    <button type="button">The one defined higher up in <code>config/routes.rb</code></button>
+    <button type="button">The one defined lower down in <code>config/routes.rb</code></button>
+    <button type="button">Rails refuses to boot and raises a duplicate route error</button>
+  </div>
+  <p class="explain">Rails matches routes from top to bottom and stops at the first match.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r035-routes-basics"> Mark lesson r035 as read</label><div class="pager"><a href="r034-static-endpoint.html">◀ r034 Your first static API endpoint</a><a href="r036-curl.html">r036 Calling the API with curl ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

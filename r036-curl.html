@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calling the API with curl · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="curl is the fastest way to test a Rails API from your terminal—no clicking through menus, easy to copy into bug reports, and scriptable.">
+<meta name="keywords" content="curl, -X, -H, -d, -i, -v, json, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r036-curl.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r036-curl.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r036-curl.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Calling the API with curl · Rails Guide | SaKKo">
+<meta property="og:description" content="curl is the fastest way to test a Rails API from your terminal—no clicking through menus, easy to copy into bug reports, and scriptable.">
+<meta property="og:url" content="https://www.sakko.dev/r036-curl.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calling the API with curl · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calling the API with curl · Rails Guide | SaKKo">
+<meta name="twitter:description" content="curl is the fastest way to test a Rails API from your terminal—no clicking through menus, easy to copy into bug reports, and scriptable.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Calling the API with curl","name":"Calling the API with curl · Rails Guide | SaKKo","description":"curl is the fastest way to test a Rails API from your terminal—no clicking through menus, easy to copy into bug reports, and scriptable.","url":"https://www.sakko.dev/r036-curl.html","mainEntityOfPage":"https://www.sakko.dev/r036-curl.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Calling the API with curl","item":"https://www.sakko.dev/r036-curl.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r036-curl">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r036-curl — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r036-curl.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" aria-current="page" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r036-curl</b></p>
+<h1>Calling the API with curl</h1>
+<p class="lede"><code>curl</code> is the fastest way to test a Rails API from your terminal—no clicking through menus, easy to copy into bug reports, and scriptable.</p>
+<div class="tldr">Start with <code>curl -i http://localhost:3000/path</code> to see both status/headers and body. For sending JSON in modern curl, use <code>curl --json '{"key":"value"}'</code> and pipe the output to <code>jq</code>.</div>
+
+<h2 class="h-how">Your first GET request</h2>
+<p>With your Rails server running (<code>bin/rails s</code>), pass any URL to <code>curl</code>. By default it sends a <code>GET</code> request and prints only the response body.</p>
+<div class="term" data-title="zsh — ~/project1"><script type="application/json">[
+  {"c": "curl http://localhost:3000/static/home", "o": "{\"text\":\"hello, world\"}", "n": "Plain <code>curl</code> prints the raw response body—no status code, no headers, and no trailing newline."},
+  {"c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 200 OK\nx-frame-options: SAMEORIGIN\ncontent-type: application/json; charset=utf-8\ncache-control: max-age=0, private, must-revalidate\ncontent-length: 23\n\n{\"text\":\"hello, world\"}", "n": "<code>-i</code> (include) prints the HTTP status line and response headers above the body."},
+  {"c": "curl -v http://localhost:3000/static/home", "o": "* Host localhost:3000 was resolved.\n* Connected to localhost (127.0.0.1) port 3000\n> GET /static/home HTTP/1.1\n> Host: localhost:3000\n> User-Agent: curl/8.7.1\n> Accept: */*\n>\n< HTTP/1.1 200 OK\n< content-type: application/json; charset=utf-8\n< content-length: 23\n<\n{\"text\":\"hello, world\"}", "n": "<code>-v</code> (verbose) shows the full conversation: <code>&gt;</code> lines are what you sent, <code>&lt;</code> lines are what Rails sent back."}
+]</script></div>
+
+<h2 class="h-how">Sending headers and JSON bodies</h2>
+<p>When you send a <code>POST</code>, <code>PUT</code>, or <code>PATCH</code> request with JSON, Rails needs the <code>Content-Type: application/json</code> header so it knows to parse the body into <code>params</code> (we build these endpoints in <a href="r038-http-verbs.html">POST, PUT, PATCH and DELETE</a>).</p>
+<div class="term" data-title="zsh — ~/project1"><script type="application/json">[
+  {"c": "curl -i -X POST http://localhost:3000/users \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Alice\",\"email\":\"alice@example.com\"}'", "o": "HTTP/1.1 201 Created\ncontent-type: application/json; charset=utf-8\n\n{\"id\":1,\"name\":\"Alice\",\"email\":\"alice@example.com\"}", "n": "The classic way: <code>-X POST</code> sets the verb, <code>-H</code> adds a header, and <code>-d</code> sets the request body."},
+  {"c": "curl -i --json '{\"name\":\"Bob\",\"email\":\"bob@example.com\"}' http://localhost:3000/users", "o": "HTTP/1.1 201 Created\ncontent-type: application/json; charset=utf-8\n\n{\"id\":2,\"name\":\"Bob\",\"email\":\"bob@example.com\"}", "n": "Modern curl (7.82+, standard on macOS and Linux) has <code>--json</code>: it automatically sets <code>POST</code>, <code>Content-Type: application/json</code>, and <code>Accept: application/json</code> in one flag."}
+]</script></div>
+<p>To send a JSON body with <code>PATCH</code> or <code>PUT</code> using <code>--json</code>, add <code>-X PATCH</code> alongside it: <code>curl -X PATCH --json '{"name":"Bobby"}' http://localhost:3000/users/2</code>.</p>
+
+<h2 class="h-how">Status codes and pretty JSON with jq</h2>
+<p>Raw JSON on one line is hard to read once responses grow. Pipe <code>curl -s</code> (silent, hides the progress meter) into <code>jq</code> to format and colorize it, or use <code>-w</code> to print just the HTTP status code.</p>
+<div class="term" data-title="zsh — ~/project1"><script type="application/json">[
+  {"c": "curl -s http://localhost:3000/static/home | jq", "o": "{\n  \"text\": \"hello, world\"\n}", "n": "<code>-s</code> silences curl's progress output so <code>jq</code> receives clean JSON."},
+  {"c": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:3000/up", "o": "200", "n": "<code>-o /dev/null</code> discards the body and <code>-w \"%{http_code}\\n\"</code> prints only the status code—handy in shell scripts and health checks."}
+]</script></div>
+
+<h2 class="h-ref">Useful curl flags</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>flag</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>-i</code></td><td>Include response status line and headers in the output</td></tr>
+    <tr><td><code>-v</code></td><td>Verbose: show connection details, request headers (<code>&gt;</code>), and response headers (<code>&lt;</code>)</td></tr>
+    <tr><td><code>-X VERB</code></td><td>Override the HTTP method (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>)</td></tr>
+    <tr><td><code>-H "Key: Val"</code></td><td>Add a request header (can be repeated, e.g. <code>Authorization: Bearer ...</code>)</td></tr>
+    <tr><td><code>-d '...'</code></td><td>Send a request body (defaults the method to <code>POST</code>)</td></tr>
+    <tr><td><code>--json '...'</code></td><td>Shorthand for JSON body + <code>Content-Type</code> + <code>Accept</code> headers</td></tr>
+    <tr><td><code>-s</code></td><td>Silent mode (hides progress bar when piping to <code>jq</code>)</td></tr>
+    <tr><td><code>-w "%{http_code}\n"</code></td><td>Write out metadata such as the final HTTP status code</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note"><strong>curl vs. Postman:</strong> The book also shows testing <code>GET http://localhost:3000/static/home</code> in Postman, where you pick the verb from a dropdown, paste the URL, click <em>Send</em>, and read the <code>200 OK</code> badge and pretty-printed JSON tab. GUI clients like Postman, Bruno, or Hoppscotch are great for saving collections of requests; <code>curl</code> is unbeatable for quick checks, terminal workflows, and sharing an exact reproducible command.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>You want to see both the HTTP headers your request sent and the headers Rails returned, to debug a missing <code>Authorization</code> header. Which flag do you add?</p>
+  <div class="opts">
+    <button type="button"><code>-s</code></button>
+    <button type="button"><code>-v</code></button>
+    <button type="button"><code>-i</code></button>
+    <button type="button"><code>-w</code></button>
+  </div>
+  <p class="explain"><code>-i</code> only shows response headers. <code>-v</code> (verbose) shows both the outgoing request headers (<code>&gt;</code>) and the incoming response headers (<code>&lt;</code>).</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>What does <code>curl --json '{"name":"Alice"}' http://localhost:3000/users</code> set automatically?</p>
+  <div class="opts">
+    <button type="button">Only the request body; you still need <code>-H "Content-Type: application/json"</code></button>
+    <button type="button">A <code>GET</code> request with query parameters</button>
+    <button type="button"><code>POST</code>, <code>Content-Type: application/json</code>, and <code>Accept: application/json</code></button>
+  </div>
+  <p class="explain"><code>--json</code> is a modern curl shortcut that sets the body, uses <code>POST</code> (unless overridden with <code>-X</code>), and sends both JSON <code>Content-Type</code> and <code>Accept</code> headers.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r036-curl"> Mark lesson r036 as read</label><div class="pager"><a href="r035-routes-basics.html">◀ r035 How routes map to controllers</a><a href="r037-cors.html">r037 CORS and Hoppscotch ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

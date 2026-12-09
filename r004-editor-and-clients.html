@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor and API clients · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Before generating your first Rails project, pick a comfortable code editor and an API client. Because this track has no HTML frontend, your API client is…">
+<meta name="keywords" content="vscode, ruby, lsp, rubocop, postman, hoppscotch, bruno, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r004-editor-and-clients.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r004-editor-and-clients.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r004-editor-and-clients.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Editor and API clients · Rails Guide | SaKKo">
+<meta property="og:description" content="Before generating your first Rails project, pick a comfortable code editor and an API client. Because this track has no HTML frontend, your API client is…">
+<meta property="og:url" content="https://www.sakko.dev/r004-editor-and-clients.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Editor and API clients · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Editor and API clients · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Before generating your first Rails project, pick a comfortable code editor and an API client. Because this track has no HTML frontend, your API client is…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Editor and API clients","name":"Editor and API clients · Rails Guide | SaKKo","description":"Before generating your first Rails project, pick a comfortable code editor and an API client. Because this track has no HTML frontend, your API client is…","url":"https://www.sakko.dev/r004-editor-and-clients.html","mainEntityOfPage":"https://www.sakko.dev/r004-editor-and-clients.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Editor and API clients","item":"https://www.sakko.dev/r004-editor-and-clients.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r004-editor-and-clients">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r004-editor-and-clients — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r004-editor-and-clients.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 1 · get set up:</span>
+<a href="r001-why-rails.html" title="Why Rails for APIs">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="Install Ruby with a version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="Install Rails and Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" aria-current="page" title="Editor and API clients">r004·editor-api-clients</a>
+<a href="r005-new-project.html" title="Create a project with rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="Run it and see it respond">r006·first-run</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r004-editor-and-clients</b></p>
+<h1>Editor and API clients</h1>
+<p class="lede">Before generating your first Rails project, pick a comfortable code editor and an API client. Because this track has no HTML frontend, your API client is how you will see and test everything you build.</p>
+<div class="tldr">Use <b>VS Code + Ruby LSP</b> (or Zed / RubyMine) to write code, and keep <b>curl</b> plus one GUI client (<b>Postman</b>, <b>Hoppscotch</b>, or <b>Bruno</b>) ready to test your endpoints.</div>
+
+<h2 class="h-style">Choosing a code editor</h2>
+<p>Any editor that highlights Ruby syntax works, but a language server (go-to-definition, hover docs, auto-formatting) makes Rails much easier to navigate.</p>
+<div class="note">The original book used <b>Atom.io</b> (with packages like <code>rails-snippets</code>, <code>ruby-block</code>, <code>rufo-autoformat</code>, and <code>indent-guide-improved</code>). GitHub discontinued Atom in December 2022. Today, use one of the modern editors below.</div>
+<div class="tablewrap"><table>
+  <thead><tr><th>editor</th><th>why pick it</th></tr></thead>
+  <tbody>
+    <tr><td><b>VS Code</b></td><td>Free, cross-platform, huge ecosystem. The best default choice for most beginners.</td></tr>
+    <tr><td><b>Zed</b></td><td>Very fast, lightweight native editor with built-in Ruby LSP support.</td></tr>
+    <tr><td><b>RubyMine</b></td><td>Full JetBrains IDE built specifically for Ruby on Rails (paid, with free student/open-source licenses).</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Recommended VS Code extensions &amp; formatting</h3>
+<ul>
+  <li><b>Ruby LSP</b> (by Shopify) — the official modern language server for Ruby: autocomplete, go-to-definition, inline errors, and formatting.</li>
+  <li><b>Ruby LSP Rails</b> — adds Rails-aware navigation (jump from a route or model association straight to the file).</li>
+  <li><b>RuboCop</b> (or <b>rufo</b>) — automatic code formatting and style checks. Rails 8 even ships with <code>rubocop-rails-omakase</code> in new projects so formatting works out of the box.</li>
+  <li><b>Endwise</b> — automatically inserts <code>end</code> when you start a Ruby <code>def</code>, <code>class</code>, or <code>do</code> block.</li>
+</ul>
+<div class="rs">Turn on <b>Format on Save</b> in your editor with RuboCop or <code>rufo</code>. Consistent indentation makes Ruby's <code>end</code> blocks effortless to read.</div>
+
+<h2 class="h-how">API clients: how we test endpoints</h2>
+<p>A web browser only sends simple <code>GET</code> requests easily. To test <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, custom headers, and JSON request bodies, you need an <b>API client</b>:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>tool</th><th>type</th><th>when to use it</th></tr></thead>
+  <tbody>
+    <tr><td><b>curl</b></td><td>Terminal CLI</td><td>Already installed on Mac/Linux/WSL. Copy-pasteable, scriptable, and fastest for quick checks.</td></tr>
+    <tr><td><b>Postman</b></td><td>Desktop app (free)</td><td>Great all-round GUI for saving collections of requests, headers, and auth tokens. Recommended as your main GUI client.</td></tr>
+    <tr><td><b>Hoppscotch</b></td><td>Web app (<code>hoppscotch.io</code>)</td><td>Zero install — runs right in your browser. Because it runs in a browser origin, it also lets us see <b>CORS</b> (Cross-Origin Resource Sharing) in action later in the track!</td></tr>
+    <tr><td><b>Bruno</b></td><td>Desktop app (open-source)</td><td>Fast, offline, local-first alternative to Postman — stores collections as plain files in your repo with no cloud account required.</td></tr>
+  </tbody>
+</table></div>
+<div class="note">If Hoppscotch is ever unreachable or blocked by a browser setting, switch to <b>Postman</b> or <b>Bruno</b> for the same request.</div>
+
+<h2 class="h-ref">Quick <code>curl</code> cheat sheet</h2>
+<p>You will see <code>curl</code> commands throughout this track. Here are the four flags you will use 99% of the time:</p>
+<ul>
+  <li><code>-i</code> — include the HTTP response status line and headers (so you can see <code>200 OK</code>, <code>201 Created</code>, <code>422 Unprocessable Content</code>).</li>
+  <li><code>-X METHOD</code> — set the HTTP verb (<code>POST</code>, <code>PATCH</code>, <code>DELETE</code>; <code>GET</code> is the default).</li>
+  <li><code>-H "Header: value"</code> — add a request header (such as <code>Content-Type: application/json</code> or <code>Authorization: Bearer ...</code>).</li>
+  <li><code>-d '{...}'</code> — send a request body.</li>
+</ul>
+<div class="term" data-title="zsh — essential curl patterns" data-prompt="~ %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/users", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n[{\"id\":1,\"name\":\"Ada\"}]", "n": "<b>GET</b> with <code>-i</code> shows status code, headers, and JSON body."},
+  {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"name\":\"Grace\"}'", "o": "HTTP/1.1 201 Created\nContent-Type: application/json; charset=utf-8\n\n{\"id\":2,\"name\":\"Grace\"}", "n": "<b>POST</b> JSON by combining <code>-X POST</code>, <code>-H</code>, and <code>-d</code>."},
+  {"c": "curl -i -X DELETE http://localhost:3000/users/2", "o": "HTTP/1.1 204 No Content", "n": "<b>DELETE</b> removes a resource and typically returns <code>204 No Content</code>."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why do we sometimes test our API with Hoppscotch (a browser-based client) in addition to Postman or curl?</p>
+  <div class="opts">
+    <button type="button">Hoppscotch is the only tool that supports JSON</button>
+    <button type="button">Because it runs in a browser, it triggers CORS checks so we can see how Cross-Origin Resource Sharing works</button>
+    <button type="button">curl cannot send POST requests</button>
+  </div>
+  <p class="explain">Desktop apps like Postman and CLI tools like curl ignore browser CORS rules; a web-based client like Hoppscotch runs in the browser and exposes CORS behaviour.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Which <code>curl</code> flag prints the HTTP status code and response headers along with the body?</p>
+  <div class="opts">
+    <button type="button"><code>-i</code></button>
+    <button type="button"><code>-d</code></button>
+    <button type="button"><code>-X</code></button>
+  </div>
+  <p class="explain"><code>-i</code> includes the response headers and status line; <code>-d</code> sends a request body and <code>-X</code> sets the HTTP method.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>What is the recommended modern replacement for Atom.io (used in the original book)?</p>
+  <div class="opts">
+    <button type="button">Microsoft Word</button>
+    <button type="button">Atom 2.0</button>
+    <button type="button">VS Code with the Ruby LSP extension (or Zed / RubyMine)</button>
+  </div>
+  <p class="explain">Atom was discontinued in 2022. VS Code + Ruby LSP gives you modern autocomplete, navigation, and formatting for Ruby 4 and Rails 8.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r004-editor-and-clients"> Mark lesson r004 as read</label><div class="pager"><a href="r003-install-rails.html">◀ r003 Install Rails and Node</a><a href="r005-new-project.html">r005 Create a project with rails new ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

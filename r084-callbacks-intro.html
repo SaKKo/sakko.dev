@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model callbacks: the order · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Callbacks are methods Active Record calls for you at fixed moments in a record&#x27;s life: before it&#x27;s validated, after it&#x27;s saved, after the transaction…">
+<meta name="keywords" content="callbacks, before_validation, after_save, after_commit, order, before_save, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r084-callbacks-intro.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r084-callbacks-intro.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r084-callbacks-intro.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Model callbacks: the order · Rails Guide | SaKKo">
+<meta property="og:description" content="Callbacks are methods Active Record calls for you at fixed moments in a record&#x27;s life: before it&#x27;s validated, after it&#x27;s saved, after the transaction…">
+<meta property="og:url" content="https://www.sakko.dev/r084-callbacks-intro.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Model callbacks: the order · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model callbacks: the order · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Callbacks are methods Active Record calls for you at fixed moments in a record&#x27;s life: before it&#x27;s validated, after it&#x27;s saved, after the transaction…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Model callbacks: the order","name":"Model callbacks: the order · Rails Guide | SaKKo","description":"Callbacks are methods Active Record calls for you at fixed moments in a record's life: before it's validated, after it's saved, after the transaction…","url":"https://www.sakko.dev/r084-callbacks-intro.html","mainEntityOfPage":"https://www.sakko.dev/r084-callbacks-intro.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Model callbacks: the order","item":"https://www.sakko.dev/r084-callbacks-intro.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r084-callbacks-intro">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r084-callbacks-intro — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r084-callbacks-intro.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" aria-current="page" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r084-callbacks-intro</b></p>
+<h1>Model callbacks: the order</h1>
+<p class="lede">Callbacks are methods Active Record calls for you at fixed moments in a record's life: before it's validated, after it's saved, after the transaction commits. Knowing the exact order is the difference between a neat default value and a production bug.</p>
+<div class="tldr">Active Record runs callbacks in a strict order around validation, the SQL write, and the database <code>COMMIT</code>. Put values that validations need in <code>before_validation</code>, and external side effects in <code>after_commit</code>.</div>
+
+<h2 class="h-how">Registering a callback</h2>
+<p>You register a callback at the top of a model with a macro like <code>before_validation</code>, <code>before_save</code>, or <code>after_commit</code>. Pass a method name (the usual style) or a lambda:</p>
+<div class="code" data-label="ruby"><pre>class User &lt; ApplicationRecord
+  before_validation :generate_auth_token, on: [:create]   <span class="c"># method name + options</span>
+  after_soft_delete :cascade_soft_delete                  <span class="c"># custom callback (next lesson)</span>
+end
+
+class Role &lt; ApplicationRecord
+  after_commit :broadcast_webhook_event
+  before_save :strip_name, if: :name_changed?                         <span class="c"># conditional</span>
+  after_create_commit -&gt; { Rails.logger.info("role #{id} created") }  <span class="c"># a lambda works too</span>
+end</pre></div>
+<p>Common options:</p>
+<ul>
+<li><code>on:</code> — restrict to <code>:create</code>, <code>:update</code>, or a custom validation context.</li>
+<li><code>if:</code> / <code>unless:</code> — a method name or lambda that decides whether the callback runs.</li>
+<li><code>prepend: true</code> — run this callback <i>before</i> callbacks of the same type declared earlier.</li>
+</ul>
+
+<h2 class="h-ref">Every callback, in order</h2>
+<p>When you create, update, or destroy a record, Active Record wraps the whole sequence in a database transaction and fires these hooks in exact order:</p>
+<div class="tablewrap"><table><thead><tr><th>create</th><th>update</th><th>destroy</th></tr></thead><tbody><tr><td><code>before_validation</code></td><td><code>before_validation</code></td><td><code>before_destroy</code></td></tr><tr><td><code>after_validation</code></td><td><code>after_validation</code></td><td><code>around_destroy</code></td></tr><tr><td><code>before_save</code></td><td><code>before_save</code></td><td><code><span class='k'>DELETE</span></code></td></tr><tr><td><code>around_save</code></td><td><code>around_save</code></td><td><code>after_destroy</code></td></tr><tr><td><code>before_create</code></td><td><code>before_update</code></td><td><code>after_commit / after_rollback</code></td></tr><tr><td><code>around_create</code></td><td><code>around_update</code></td><td></td></tr><tr><td><code><span class='k'>INSERT</span></code></td><td><code><span class='k'>UPDATE</span></code></td><td></td></tr><tr><td><code>after_create</code></td><td><code>after_update</code></td><td></td></tr><tr><td><code>after_save</code></td><td><code>after_save</code></td><td></td></tr><tr><td><code>after_commit / after_rollback</code></td><td><code>after_commit / after_rollback</code></td><td></td></tr></tbody></table></div>
+<p>Plus: <code>after_initialize</code> (every <code>new</code> and every record loaded), <code>after_find</code> (every record loaded, before <code>after_initialize</code>), <code>after_touch</code>. Commit shortcuts: <code>after_create_commit</code>, <code>after_update_commit</code>, <code>after_destroy_commit</code>, <code>after_save_commit</code>.</p>
+
+<div class="demo"><header><b>explorer: which callbacks fire?</b><span>pick an operation and a scenario</span></header><div class="body"><div class="cbx"><script type="application/json">{"ops": [{"id": "create", "label": "Role.new(…).save", "hint": ""}, {"id": "update", "label": "role.update(…)", "hint": ""}, {"id": "destroy", "label": "role.destroy", "hint": ""}, {"id": "soft", "label": "role.soft_delete!", "hint": "Our custom operation from <code>SoftDeletable<\/code>."}, {"id": "columns", "label": "role.update_columns(…)", "hint": ""}, {"id": "touch", "label": "role.touch", "hint": ""}], "scen": [{"id": "ok", "label": "happy path"}, {"id": "invalid", "label": "validation fails"}, {"id": "abort", "label": "before_* throws :abort"}, {"id": "raise", "label": "after_save raises"}], "seq": {"create|ok": {"steps": [{"h": "after_initialize", "x": "<code>Role.new(...)<\/code>"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save"}, {"h": "around_save", "x": "code before <code>yield<\/code>"}, {"h": "before_create"}, {"h": "around_create", "x": "code before <code>yield<\/code>"}, {"h": "INSERT INTO \"roles\" …", "k": "db"}, {"h": "around_create", "x": "code after <code>yield<\/code>"}, {"h": "after_create"}, {"h": "around_save", "x": "code after <code>yield<\/code>"}, {"h": "after_save"}, {"h": "COMMIT", "k": "tx"}, {"h": "after_commit", "x": "also <code>after_create_commit<\/code> / <code>after_save_commit<\/code>"}], "ret": "save → true · save! → true"}, "create|invalid": {"steps": [{"h": "after_initialize", "x": "<code>Role.new(...)<\/code>"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "k": "halt", "x": "errors added → stop"}, {"h": "after_validation"}, {"h": "ROLLBACK: nothing written", "k": "tx"}], "ret": "save → false · save! → raises RecordInvalid (our API: 400)", "bad": true}, "create|abort": {"steps": [{"h": "after_initialize", "x": "<code>Role.new(...)<\/code>"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save", "k": "halt", "x": "<code>throw :abort<\/code>"}, {"h": "ROLLBACK", "k": "tx"}], "ret": "save → false · save! → raises RecordNotSaved", "bad": true}, "create|raise": {"steps": [{"h": "after_initialize", "x": "<code>Role.new(...)<\/code>"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save"}, {"h": "around_save", "x": "code before <code>yield<\/code>"}, {"h": "before_create"}, {"h": "around_create", "x": "code before <code>yield<\/code>"}, {"h": "INSERT INTO \"roles\" …", "k": "db"}, {"h": "around_create", "x": "code after <code>yield<\/code>"}, {"h": "after_create"}, {"h": "around_save", "x": "code after <code>yield<\/code>"}, {"h": "after_save", "k": "halt", "x": "raises an exception"}, {"h": "ROLLBACK: the row is undone", "k": "tx"}, {"h": "after_rollback"}], "ret": "exception propagates to the caller", "bad": true}, "update|ok": {"steps": [{"h": "after_find", "x": "<code>Role.find(id)<\/code>"}, {"h": "after_initialize"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save"}, {"h": "around_save", "x": "code before <code>yield<\/code>"}, {"h": "before_update"}, {"h": "around_update", "x": "code before <code>yield<\/code>"}, {"h": "UPDATE \"roles\" SET …", "k": "db"}, {"h": "around_update", "x": "code after <code>yield<\/code>"}, {"h": "after_update"}, {"h": "around_save", "x": "code after <code>yield<\/code>"}, {"h": "after_save"}, {"h": "COMMIT", "k": "tx"}, {"h": "after_commit", "x": "also <code>after_update_commit<\/code> / <code>after_save_commit<\/code>"}], "ret": "save → true · save! → true"}, "update|invalid": {"steps": [{"h": "after_find", "x": "<code>Role.find(id)<\/code>"}, {"h": "after_initialize"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "k": "halt", "x": "errors added → stop"}, {"h": "after_validation"}, {"h": "ROLLBACK: nothing written", "k": "tx"}], "ret": "save → false · save! → raises RecordInvalid (our API: 400)", "bad": true}, "update|abort": {"steps": [{"h": "after_find", "x": "<code>Role.find(id)<\/code>"}, {"h": "after_initialize"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save", "k": "halt", "x": "<code>throw :abort<\/code>"}, {"h": "ROLLBACK", "k": "tx"}], "ret": "save → false · save! → raises RecordNotSaved", "bad": true}, "update|raise": {"steps": [{"h": "after_find", "x": "<code>Role.find(id)<\/code>"}, {"h": "after_initialize"}, {"h": "transaction opens", "k": "tx"}, {"h": "before_validation"}, {"h": "validate", "x": "runs validators and <code>validate :method<\/code>s"}, {"h": "after_validation"}, {"h": "before_save"}, {"h": "around_save", "x": "code before <code>yield<\/code>"}, {"h": "before_update"}, {"h": "around_update", "x": "code before <code>yield<\/code>"}, {"h": "UPDATE \"roles\" SET …", "k": "db"}, {"h": "around_update", "x": "code after <code>yield<\/code>"}, {"h": "after_update"}, {"h": "around_save", "x": "code after <code>yield<\/code>"}, {"h": "after_save", "k": "halt", "x": "raises an exception"}, {"h": "ROLLBACK: the row is undone", "k": "tx"}, {"h": "after_rollback"}], "ret": "exception propagates to the caller", "bad": true}, "destroy|ok": {"steps": [{"h": "transaction opens", "k": "tx"}, {"h": "before_destroy"}, {"h": "around_destroy", "x": "before <code>yield<\/code>"}, {"h": "DELETE FROM \"roles\" …", "k": "db"}, {"h": "around_destroy", "x": "after <code>yield<\/code>"}, {"h": "after_destroy"}, {"h": "COMMIT", "k": "tx"}, {"h": "after_commit", "x": "also <code>after_destroy_commit<\/code>"}], "ret": "destroy → self (in our app only via hard_destroy!)"}, "destroy|abort": {"steps": [{"h": "transaction opens", "k": "tx"}, {"h": "before_destroy", "k": "halt", "x": "<code>throw :abort<\/code>"}, {"h": "ROLLBACK", "k": "tx"}], "ret": "destroy → false · destroy! → raises RecordNotDestroyed (our API: 400)", "bad": true}, "soft|ok": {"steps": [{"h": "before_soft_delete", "x": "custom, from <code>define_model_callbacks<\/code>"}, {"h": "UPDATE … SET deleted_at (update_columns: no validations, no save callbacks)", "k": "db"}, {"h": "after_soft_delete", "x": "ours: <code>cascade_soft_delete<\/code>"}, {"h": "after_commit", "k": "skip", "x": "<b>does not fire<\/b>: update_columns skips it"}], "ret": "soft_delete! → true"}, "columns|ok": {"steps": [{"h": "UPDATE … SET … (no callbacks, no validations, no updated_at unless you pass it)", "k": "db"}], "ret": "update_columns → true"}, "touch|ok": {"steps": [{"h": "UPDATE … SET updated_at", "k": "db"}, {"h": "after_touch"}, {"h": "after_commit"}], "ret": "touch → true"}}, "ex": {"after_initialize": "ours: <code>SoftDeletable<\/code> checks the table has <code>deleted_at<\/code> (dev/test only)", "before_validation": "ours: <code>ClientApplication#generate_credentials<\/code>, <code>User#initialize_authentication_token<\/code> (both <code>on: :create<\/code>)", "after_commit": "ours: <code>Role#broadcast_webhook_event<\/code> enqueues the webhook job", "after_rollback": "transaction failed; clean up anything you started"}, "l_op": "operation", "l_sc": "scenario"}</script></div></div></div>
+<p>Things to notice: the database write sits in the <i>middle</i>; <code>after_save</code> runs <i>before</i> the commit; a failure anywhere before <code>COMMIT</code> undoes everything; and <code>soft_delete!</code> / <code>update_columns</code> skip almost all of it.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p><code>before_create :set_code</code> sets a value that <code>validates :code, presence: true</code> checks. Saving fails with "Code can't be blank". Why?</p><div class="opts"><button type="button"><code>before_create</code> runs after validation</button><button type="button"><code>before_create</code> never runs on <code>save</code></button><button type="button"><code>presence</code> doesn't work on strings</button><button type="button">It needs <code>throw :abort</code></button></div><p class="explain">Validation runs before <code>before_save</code> and <code>before_create</code>. Move it to <code>before_validation :set_code, on: :create</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>An exception is raised inside <code>after_save</code> during a <code>create</code>. What happens to the row that was just inserted?</p><div class="opts"><button type="button">It stays in the database because <code>INSERT</code> already ran</button><button type="button">The transaction rolls back and the row is undone</button><button type="button"><code>after_commit</code> still runs</button></div><p class="explain"><code>after_save</code> runs inside the database transaction, before <code>COMMIT</code>. Any exception before commit triggers a <code>ROLLBACK</code> and fires <code>after_rollback</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r084-callbacks-intro"> Mark lesson r084 as read</label><div class="pager"><a href="r083-class-vs-instance.html">◀ r083 Class methods vs instance methods</a><a href="r085-callbacks-practice.html">r085 Callbacks in practice ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

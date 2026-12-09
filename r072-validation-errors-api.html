@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returning validation errors from an API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When a client sends invalid data, your API should respond with one predictable JSON shape and HTTP 422. Pick that shape once, wire it in…">
+<meta name="keywords" content="422, unprocessable, entity, errors, json, messages, rails, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r072-validation-errors-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r072-validation-errors-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r072-validation-errors-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Returning validation errors from an API · Rails Guide | SaKKo">
+<meta property="og:description" content="When a client sends invalid data, your API should respond with one predictable JSON shape and HTTP 422. Pick that shape once, wire it in…">
+<meta property="og:url" content="https://www.sakko.dev/r072-validation-errors-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Returning validation errors from an API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Returning validation errors from an API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When a client sends invalid data, your API should respond with one predictable JSON shape and HTTP 422. Pick that shape once, wire it in…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Returning validation errors from an API","name":"Returning validation errors from an API · Rails Guide | SaKKo","description":"When a client sends invalid data, your API should respond with one predictable JSON shape and HTTP 422. Pick that shape once, wire it in…","url":"https://www.sakko.dev/r072-validation-errors-api.html","mainEntityOfPage":"https://www.sakko.dev/r072-validation-errors-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Returning validation errors from an API","item":"https://www.sakko.dev/r072-validation-errors-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r072-validation-errors-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r072-validation-errors-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r072-validation-errors-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 8 · validations:</span>
+<a href="r069-validation-basics.html" title="Validations: why and how">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length and numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" aria-current="page" title="Returning validation errors from an API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r072-validation-errors-api</b></p>
+<h1>Returning validation errors from an API</h1>
+<p class="lede">When a client sends invalid data, your API should respond with one predictable JSON shape and HTTP 422. Pick that shape once, wire it in <code>ApplicationController</code>, and every endpoint stays consistent.</p>
+<div class="tldr">Return HTTP <code>422</code> with <code>status: :unprocessable_content</code> (Rails 8's name for <code>:unprocessable_entity</code>) and a consistent JSON body like <code>{ errors: record.errors }</code>. Use <code>errors.details</code> for machine-readable error codes and I18n YAML files to customise messages cleanly.</div>
+
+<h2 class="h-style">Pick one error shape and stick to it</h2>
+<p>Frontend apps and mobile clients parse your error responses in one shared HTTP wrapper. If one endpoint returns <code>{ error: "bad" }</code> and another returns <code>["First name can't be blank"]</code>, every client has to write fragile branching code.</p>
+<p>Rails's <code>record.errors</code> object gives you three useful representations:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>output</th><th>best for</th></tr></thead><tbody>
+<tr><td><code>user.errors</code> (or <code>.as_json</code>)</td><td><code>{ "email": ["can't be blank", "is invalid"] }</code></td><td>highlighting specific form fields in a UI</td></tr>
+<tr><td><code>user.errors.full_messages</code></td><td><code>["Email can't be blank", "Email is invalid"]</code></td><td>a simple banner or toast list</td></tr>
+<tr><td><code>user.errors.details</code></td><td><code>{ "email": [{ "error": "blank" }, { "error": "invalid" }] }</code></td><td>machine-readable error codes for client-side translation</td></tr>
+</tbody></table></div>
+<p>For most JSON APIs, returning <code>{ errors: user.errors }</code> (keyed by field name) is the sweet spot: clients can map each key straight to a form input, and still join all values if they only want a summary.</p>
+
+<h2 class="h-how">HTTP 422: :unprocessable_content in Rails 8</h2>
+<p>HTTP <code>422</code> means the request was valid JSON and the server understood it, but the data broke business or validation rules (as opposed to <code>400 Bad Request</code> for malformed syntax). See <a href="r040-render-json.html">Rendering JSON and status codes</a> for the full list.</p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
+
+  private
+
+  def render_unprocessable(err)
+    render json: {
+      error: "Validation failed",
+      errors: err.record.errors,
+      details: err.record.errors.details
+    }, status: :unprocessable_content
+  end
+end</pre></div>
+<div class="note"><b>Rails 8 change:</b> Rack 3.1+ (shipped with Rails 8) renamed <code>:unprocessable_entity</code> to <code>:unprocessable_content</code> to match RFC 9110. The old symbol still returns <code>422</code> for now, but it logs a deprecation warning. Use <code>:unprocessable_content</code> in new controllers and tests.</div>
+<p>With that single <a href="r100-rescue-from.html"><code>rescue_from</code></a> handler in place, every controller can call <code>user.save!</code> or <code>user.update!</code> and automatically produce the same 422 response:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"user\":{\"email\":\"\",\"password\":\"123\"}}'", "o": "HTTP/1.1 422 Unprocessable Content\ncontent-type: application/json; charset=utf-8\n\n{\n  \"error\": \"Validation failed\",\n  \"errors\": {\n    \"email\": [\"can't be blank\"],\n    \"password\": [\"is too short (minimum is 8 characters)\"]\n  },\n  \"details\": {\n    \"email\": [{\"error\": \"blank\"}],\n    \"password\": [{\"error\": \"too_short\", \"count\": 8}]\n  }\n}", "n": "One consistent 422 response with both human-readable <code>errors</code> and machine-readable <code>details</code>."}
+]</script></div>
+
+<h2 class="h-how">Customising messages with I18n</h2>
+<p>You can pass <code>message: "..."</code> directly to any validator, but hardcoding English strings in every model gets messy once your app grows or needs multiple languages. Rails looks up validation messages through <code>I18n</code> in <code>config/locales/en.yml</code>:</p>
+<div class="code" data-label="yaml · config/locales/en.yml"><pre>en:
+  activerecord:
+    errors:
+      models:
+        user:
+          attributes:
+            email:
+              blank: "is required to create an account"
+              taken: "is already registered"
+            password:
+              too_short: "must be at least %{count} characters"</pre></div>
+<p>Rails checks the most specific key first (<code>models.user.attributes.email.blank</code>), then falls back to the model level, and finally to Rails's built-in defaults. Notice that <code>errors.details</code> still reports <code>{ "error": "blank" }</code> regardless of language, so your client code never breaks when copywriters change a message.</p>
+<div class="rs">Never expose raw SQL or database exception messages (like <code>PG::UniqueViolation</code>) to API clients — they leak table and column names. Keep validation errors in the model and rescue database errors into a clean 422 or 409 response.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Which status symbol should you pass to <code>render json: ...</code> for a validation error in Rails 8?</p><div class="opts"><button type="button"><code>:validation_failed</code></button><button type="button"><code>:unprocessable_entity</code></button><button type="button"><code>:unprocessable_content</code></button><button type="button"><code>:internal_server_error</code></button></div><p class="explain">Rack 3.1+ in Rails 8 renamed <code>:unprocessable_entity</code> to <code>:unprocessable_content</code> (HTTP 422) and deprecated the old symbol.</p></div>
+
+<div class="quiz" data-a="1"><p>A mobile app translates error messages on the device and needs stable error codes like <code>"too_short"</code> with <code>count: 8</code>. Which method on <code>user.errors</code> gives you that?</p><div class="opts"><button type="button"><code>user.errors.full_messages</code></button><button type="button"><code>user.errors.details</code></button><button type="button"><code>user.errors.as_json</code></button><button type="button"><code>user.errors.to_s</code></button></div><p class="explain"><code>errors.details</code> returns structured hashes with the error type symbol and any interpolation values like <code>count</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Where does Rails look first when resolving an I18n message for a blank <code>email</code> on <code>User</code>?</p><div class="opts"><button type="button"><code>activerecord.errors.models.user.attributes.email.blank</code></button><button type="button"><code>errors.messages.blank</code></button><button type="button"><code>user.email.errors.blank</code></button><button type="button"><code>rails.validations.user.email</code></button></div><p class="explain">Rails walks from the most specific key (<code>activerecord.errors.models.&lt;model&gt;.attributes.&lt;attr&gt;.&lt;type&gt;</code>) up to the generic default.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r072-validation-errors-api"> Mark lesson r072 as read</label><div class="pager"><a href="r071-custom-validations.html">◀ r071 Custom validations</a><a href="r073-find-where.html">r073 find, find_by and where ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

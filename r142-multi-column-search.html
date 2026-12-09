@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching several columns · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Users rarely want separate search boxes for title, author, and description — they expect one box that searches everywhere. You can do that with Ransack…">
+<meta name="keywords" content="ransack, or, multiple, columns, name_or_email_cont, pg_search, tsvector, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r142-multi-column-search.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r142-multi-column-search.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r142-multi-column-search.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Searching several columns · Rails Guide | SaKKo">
+<meta property="og:description" content="Users rarely want separate search boxes for title, author, and description — they expect one box that searches everywhere. You can do that with Ransack…">
+<meta property="og:url" content="https://www.sakko.dev/r142-multi-column-search.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Searching several columns · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Searching several columns · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Users rarely want separate search boxes for title, author, and description — they expect one box that searches everywhere. You can do that with Ransack…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Searching several columns","name":"Searching several columns · Rails Guide | SaKKo","description":"Users rarely want separate search boxes for title, author, and description — they expect one box that searches everywhere. You can do that with Ransack…","url":"https://www.sakko.dev/r142-multi-column-search.html","mainEntityOfPage":"https://www.sakko.dev/r142-multi-column-search.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Searching several columns","item":"https://www.sakko.dev/r142-multi-column-search.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r142-multi-column-search">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r142-multi-column-search — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r142-multi-column-search.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 19 · searching:</span>
+<a href="r140-seed-data.html" title="Seeding the database">r140·seed-data</a>
+<a href="r141-ransack.html" title="SQL search with Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" aria-current="page" title="Searching several columns">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" title="Elasticsearch and Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r142-multi-column-search</b></p>
+<h1>Searching several columns</h1>
+<p class="lede">Users rarely want separate search boxes for title, author, and description — they expect one box that searches everywhere. You can do that with Ransack combinators, hand-written <code>ILIKE</code> queries, or PostgreSQL's built-in full-text search.</p>
+<div class="tldr">Use Ransack's <code>name_or_author_cont</code> for quick multi-column filtering. If you write <code>ILIKE</code> by hand, always escape user input with <code>sanitize_sql_like</code>. Once <code>%term%</code> scans get slow, switch to PostgreSQL <code>tsvector</code> or <code>pg_search</code> with a GIN index.</div>
+
+<h2 class="h-how">Multi-column search in Ransack</h2>
+<p>Ransack lets you join column names with <code>_or_</code> or <code>_and_</code> before the predicate. Because <code>.result</code> returns an <code>ActiveRecord::Relation</code>, you can keep chaining <code>.where</code>, <code>.where.not</code>, and <code>.order</code> right onto it:</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "books = Book.ransack(name_or_author_cont: \"the\").result", "o": "=> #&lt;ActiveRecord::Relation [...]&gt;", "n": "Matches books where <code>name</code> <b>or</b> <code>author</code> contains \"the\"."},
+ {"p": "irb(main):002>", "c": "books.count", "o": "=> 4377"},
+ {"p": "irb(main):003>", "c": "Book.ransack(name_and_author_cont: \"the\").result.count", "o": "=> 128", "n": "<code>_and_</code> requires <b>both</b> columns to contain \"the\"."},
+ {"p": "irb(main):004>", "c": "ordered = books.order(name: :desc).limit(10)", "o": "=> #&lt;ActiveRecord::Relation [...]&gt;", "n": "Chain any standard ActiveRecord method onto <code>.result</code>."}
+]</script></div>
+
+<h2 class="h-fix">The manual ILIKE approach (and escaping)</h2>
+<p>If you only have one search box and do not want to add Ransack, a model scope with PostgreSQL's case-insensitive <code>ILIKE</code> is only a few lines. Two rules keep it safe:</p>
+<ol>
+  <li><b>Always bind parameters</b> (<code>:q</code>) — never interpolate user input into SQL (see <a href="02-sql-injection.html">SQL Injection</a>).</li>
+  <li><b>Escape wildcard characters</b> with <code>sanitize_sql_like</code> — otherwise a user typing <code>%</code> matches every row in the table.</li>
+</ol>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  scope :search, -&gt;(term) {
+    return all if term.blank?
+
+    pattern = "%#{sanitize_sql_like(term)}%"
+    where("name ILIKE :q OR author ILIKE :q", q: pattern)
+  }
+end</pre></div>
+
+<div class="warn"><b>Why <code>%term%</code> gets slow:</b> a normal B-tree index only helps when the prefix is known (<code>'The%'</code>). A leading wildcard (<code>'%and%'</code>) forces PostgreSQL to scan every row in the table. On 10,000 rows that takes a few milliseconds; on millions of rows it can peg your database CPU.</div>
+
+<h2 class="h-how">PostgreSQL full-text search and pg_search</h2>
+<p>Before reaching for an external search server, check what PostgreSQL already ships with:</p>
+<ul>
+  <li><b><code>tsvector</code> + <code>plainto_tsquery</code></b> — splits text into stemmed words (so "running" matches "run"), ranks results by relevance, and uses a <b>GIN index</b> so queries stay fast even on large tables.</li>
+  <li><b>Trigrams (<code>pg_trgm</code>)</b> — breaks strings into 3-character chunks so a GIN index can speed up <code>ILIKE '%term%'</code> and tolerate small typos.</li>
+</ul>
+
+<p>The <code>pg_search</code> gem wraps both features in a clean Rails DSL:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  include PgSearch::Model
+
+  pg_search_scope :search_catalog,
+    against: { name: "A", author: "B", description: "C" },
+    using: {
+      tsearch: { prefix: true, dictionary: "english" },
+      trigram: { threshold: 0.3 }
+    }
+end</pre></div>
+
+<p>Now <code>Book.search_catalog("shaw")</code> searches all three columns, weights title matches above description matches, and handles partial prefixes and minor typos — all inside PostgreSQL with no extra service to run.</p>
+
+<h2 class="h-try">Which SQL search fits?</h2>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"r","label":"Ransack"},{"id":"i","label":"Manual ILIKE"},{"id":"p","label":"PostgreSQL tsvector / pg_search"}],
+ "items":[
+  {"t":"Admin table with 12 filterable columns and sort headers","a":"r","why":"Ransack shines when users combine many column filters and sorts."},
+  {"t":"Tiny internal app with one search box over 500 rows","a":"i","why":"A 5-line scope with sanitize_sql_like avoids adding a gem."},
+  {"t":"Ranked full-text search across title and body on 500,000 rows","a":"p","why":"GIN-indexed tsvector stays fast and ranks results by relevance."}
+ ]}</script></div>
+
+<p>When even PostgreSQL full-text search is not enough — for heavy faceting, custom language analyzers, or offloading search traffic from your main database — move to a dedicated search engine in <a href="r143-elasticsearch.html">Elasticsearch and Searchkick</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why should you wrap user input in <code>sanitize_sql_like(term)</code> before building a <code>"%#{...}%"</code> pattern?</p><div class="opts"><button type="button">It prevents SQL injection when you forget to use bind parameters.</button><button type="button">It escapes <code>%</code> and <code>_</code> so user input is matched literally instead of acting as SQL wildcards.</button><button type="button">It converts the string to lowercase for <code>ILIKE</code>.</button></div><p class="explain">Bind parameters prevent SQL injection; <code>sanitize_sql_like</code> escapes <code>LIKE</code> wildcards (<code>%</code>, <code>_</code>, <code>\</code>) so a search for <code>100%</code> does not match everything starting with <code>100</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>Why does <code>WHERE name ILIKE '%and%'</code> slow down on large tables even if <code>name</code> has a standard B-tree index?</p><div class="opts"><button type="button">PostgreSQL ignores indexes whenever <code>OR</code> is used.</button><button type="button"><code>ILIKE</code> is only supported on SQLite.</button><button type="button">A leading <code>%</code> wildcard prevents a B-tree index from narrowing the scan, forcing a full table scan.</button></div><p class="explain">B-tree indexes are sorted from the start of the string. With a leading <code>%</code>, the database has to inspect every row unless you use a trigram or full-text GIN index.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r142-multi-column-search"> Mark lesson r142 as read</label><div class="pager"><a href="r141-ransack.html">◀ r141 SQL search with Ransack</a><a href="r143-elasticsearch.html">r143 Elasticsearch and Searchkick ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

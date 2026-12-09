@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An Array is an ordered list of values — API records, tags, error messages, or book titles. Ruby arrays are zero-indexed, dynamic, and packed with clean…">
+<meta name="keywords" content="array, push, pop, shift, unshift, first, last, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r019-arrays.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r019-arrays.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r019-arrays.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Arrays · Rails Guide | SaKKo">
+<meta property="og:description" content="An Array is an ordered list of values — API records, tags, error messages, or book titles. Ruby arrays are zero-indexed, dynamic, and packed with clean…">
+<meta property="og:url" content="https://www.sakko.dev/r019-arrays.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arrays · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrays · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An Array is an ordered list of values — API records, tags, error messages, or book titles. Ruby arrays are zero-indexed, dynamic, and packed with clean…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Arrays","name":"Arrays · Rails Guide | SaKKo","description":"An Array is an ordered list of values — API records, tags, error messages, or book titles. Ruby arrays are zero-indexed, dynamic, and packed with clean…","url":"https://www.sakko.dev/r019-arrays.html","mainEntityOfPage":"https://www.sakko.dev/r019-arrays.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Arrays","item":"https://www.sakko.dev/r019-arrays.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r019-arrays">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r019-arrays — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r019-arrays.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" aria-current="page" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r019-arrays</b></p>
+<h1>Arrays</h1>
+<p class="lede">An <code>Array</code> is an ordered list of values — API records, tags, error messages, or book titles. Ruby arrays are zero-indexed, dynamic, and packed with clean helper methods.</p>
+<div class="tldr">Create arrays with <code>[...]</code> or <code>%w[...]</code> for word lists. Index from the front (<code>a[0]</code>) or back (<code>a[-1]</code>), append with <code>&lt;&lt;</code>, and clean up collections with <code>sort</code>, <code>uniq</code>, <code>compact</code>, <code>flatten</code>, and <code>join</code>.</div>
+
+<h2 class="h-how">Creating and indexing arrays</h2>
+<p>Wrap values in square brackets <code>[]</code>. For an array of simple strings without spaces, <code>%w[...]</code> saves you from typing quotes and commas. Indexes start at <code>0</code>, and negative indexes count from the end:</p>
+
+<div class="code" data-label="ruby · arrays.rb"><pre>books = ["ruby", "python", "javascript", "golang"]
+# Shorthand for the exact same array of strings:
+books = %w[ruby python javascript golang]
+
+books[0]          # =&gt; "ruby"
+books[-1]         # =&gt; "golang"  (last element)
+books[10]         # =&gt; nil       (out of bounds returns nil, not an error)
+
+books.first       # =&gt; "ruby"
+books.first(2)    # =&gt; ["ruby", "python"]
+books.last        # =&gt; "golang"
+books.size        # =&gt; 4  (length and count also work)
+
+# Slicing with ranges or [start, length]
+books[1..2]       # =&gt; ["python", "javascript"]
+books[1, 2]       # =&gt; ["python", "javascript"]</pre></div>
+
+<h2 class="h-how">Adding, removing, and combining elements</h2>
+<p>Arrays grow and shrink in place. You can push to the end with <code>&lt;&lt;</code> or <code>push</code>, remove from the end with <code>pop</code>, or work at the front with <code>unshift</code> and <code>shift</code>. You can also combine arrays with <code>+</code> and subtract elements with <code>-</code> (both return a new array):</p>
+
+<div class="term" data-title="irb — Modifying and combining arrays" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "books = %w[ruby python javascript golang]", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\"]", "n": "Start with four book names."},
+ {"c": "books.push(\"java\")", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\", \"java\"]", "n": "<code>push</code> appends to the end."},
+ {"c": "books << \"c++\"", "o": "=> [\"ruby\", \"python\", \"javascript\", \"golang\", \"java\", \"c++\"]", "n": "<code>&lt;&lt;</code> (shovel) is the idiomatic way to append one item."},
+ {"c": "books.pop", "o": "=> \"c++\"", "n": "<code>pop</code> removes and returns the last item."},
+ {"c": "books.unshift(\"rust\"); books.shift", "o": "=> \"rust\"", "n": "<code>unshift</code> adds at index 0; <code>shift</code> removes from index 0."},
+ {"c": "books.insert(1, \"elixir\"); books.delete(\"java\")", "o": "=> \"java\"", "n": "<code>insert(index, val)</code> inserts at a position; <code>delete(val)</code> removes matching values."},
+ {"c": "a1 = %w[ruby python] + %w[dart swift]", "o": "=> [\"ruby\", \"python\", \"dart\", \"swift\"]", "n": "<code>+</code> concatenates two arrays into a new array."},
+ {"c": "a1 - %w[python dart]", "o": "=> [\"ruby\", \"swift\"]", "n": "<code>-</code> returns a new array with matching elements removed."}
+]</script></div>
+
+<h2 class="h-ref">Everyday helper methods</h2>
+<p>Most array cleanup in Rails APIs is a one-liner. None of the methods below mutate the original array (add <code>!</code> like <code>uniq!</code> if you want in-place mutation):</p>
+
+<div class="code" data-label="ruby · helpers.rb"><pre>books = %w[ruby python javascript golang]
+books.include?("javascript")  # =&gt; true
+books.include?("java")        # =&gt; false
+
+[3, 1, 2].sort                # =&gt; [1, 2, 3]
+[1, 2, 2, 3, 1].uniq          # =&gt; [1, 2, 3]
+["a", nil, "b", nil].compact  # =&gt; ["a", "b"]       (removes nils)
+[[1, 2], [3, [4]]].flatten    # =&gt; [1, 2, 3, 4]     (flattens nested arrays)
+%w[ruby rails api].join(", ") # =&gt; "ruby, rails, api"</pre></div>
+
+<h2 class="h-how">Destructuring (parallel assignment)</h2>
+<p>You can unpack an array directly into variables, and use the splat operator <code>*</code> to capture the rest:</p>
+
+<div class="code" data-label="ruby · destructuring.rb"><pre>first_book, second_book = %w[ruby python javascript]
+# first_book  =&gt; "ruby"
+# second_book =&gt; "python"
+
+head, *tail = %w[ruby python javascript golang]
+# head =&gt; "ruby"
+# tail =&gt; ["python", "javascript", "golang"]</pre></div>
+
+<p>When you need to transform or filter every element of an array, you will use <code>map</code> and <code>select</code> (covered in <a href="r024-map-select.html">map, select and friends</a>). Next up: key-value pairs in <a href="r020-hashes.html">Hashes</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1"><p>Given <code>books = %w[ruby python javascript golang]</code>, what does <code>books[-1]</code> return?</p>
+<div class="opts">
+<button type="button"><code>"ruby"</code></button>
+<button type="button"><code>"golang"</code></button>
+<button type="button"><code>nil</code></button>
+<button type="button">Raises <code>IndexError</code></button>
+</div>
+<p class="explain">Negative indexes count backwards from the end of the array, so <code>-1</code> is always the last element (<code>"golang"</code>).</p></div>
+
+<div class="quiz" data-a="2"><p>Which method removes all <code>nil</code> values from an array without mutating the original?</p>
+<div class="opts">
+<button type="button"><code>uniq</code></button>
+<button type="button"><code>flatten</code></button>
+<button type="button"><code>compact</code></button>
+<button type="button"><code>shift</code></button>
+</div>
+<p class="explain"><code>compact</code> returns a new array with all <code>nil</code> elements removed. <code>uniq</code> removes duplicates, and <code>flatten</code> un-nests sub-arrays.</p></div>
+
+<div class="quiz" data-a="0"><p>What does <code>head, *tail = [10, 20, 30, 40]</code> assign to <code>tail</code>?</p>
+<div class="opts">
+<button type="button"><code>[20, 30, 40]</code></button>
+<button type="button"><code>20</code></button>
+<button type="button"><code>40</code></button>
+</div>
+<p class="explain">The splat operator <code>*</code> collects all remaining elements into an array, so <code>head</code> is <code>10</code> and <code>tail</code> is <code>[20, 30, 40]</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r019-arrays"> Mark lesson r019 as read</label><div class="pager"><a href="r018-symbols-nil.html">◀ r018 Symbols and nil</a><a href="r020-hashes.html">r020 Hashes ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

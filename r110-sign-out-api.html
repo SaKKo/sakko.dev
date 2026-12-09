@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign out and revoking tokens · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="With cookie sessions, signing out deletes the session on the server. With stateless JWTs, the server never stored the token in the first place — so how do…">
+<meta name="keywords" content="sign, out, logout, revoke, denylist, jti, refresh, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r110-sign-out-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r110-sign-out-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r110-sign-out-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Sign out and revoking tokens · Rails Guide | SaKKo">
+<meta property="og:description" content="With cookie sessions, signing out deletes the session on the server. With stateless JWTs, the server never stored the token in the first place — so how do…">
+<meta property="og:url" content="https://www.sakko.dev/r110-sign-out-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sign out and revoking tokens · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sign out and revoking tokens · Rails Guide | SaKKo">
+<meta name="twitter:description" content="With cookie sessions, signing out deletes the session on the server. With stateless JWTs, the server never stored the token in the first place — so how do…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Sign out and revoking tokens","name":"Sign out and revoking tokens · Rails Guide | SaKKo","description":"With cookie sessions, signing out deletes the session on the server. With stateless JWTs, the server never stored the token in the first place — so how do…","url":"https://www.sakko.dev/r110-sign-out-api.html","mainEntityOfPage":"https://www.sakko.dev/r110-sign-out-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Sign out and revoking tokens","item":"https://www.sakko.dev/r110-sign-out-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r110-sign-out-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r110-sign-out-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r110-sign-out-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" aria-current="page" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r110-sign-out-api</b></p>
+<h1>Sign out and revoking tokens</h1>
+<p class="lede">With cookie sessions, signing out deletes the session on the server. With stateless JWTs, the server never stored the token in the first place — so how do you make a signed token stop working before it expires?</p>
+<div class="tldr">A stateless JWT stays valid until <code>exp</code> unless the server tracks revocations. Implement a <b>denylist</b> keyed by each token's unique <code>jti</code> claim: <code>DELETE /sessions</code> records the <code>jti</code>, and <code>authenticate!</code> rejects any token on the list.</div>
+
+<h2 class="h-danger">The stateless JWT sign-out problem</h2>
+<p>Suppose a user signs in and gets a JWT valid for 24 hours. Ten minutes later, they click "Sign out" on a shared computer. If the frontend simply deletes the token from memory, the token string itself is still cryptographically valid for the next 23 hours and 50 minutes. Anyone who copied it can keep calling <code>GET /me</code>.</p>
+<p>There are four common ways to handle sign out with JWTs:</p>
+<div class="tablewrap"><table><thead><tr><th>approach</th><th>how it works</th><th>trade-off</th></tr></thead><tbody><tr><td><b>Client discards token</b></td><td>Frontend deletes the JWT; no server endpoint</td><td>Zero server state, but stolen tokens work until <code>exp</code></td></tr><tr><td><b>Short-lived access + refresh token</b></td><td>Access JWT expires in 5–15 min; refresh token is stored in DB and revoked on sign out</td><td>Best for large scale; slightly more moving parts</td></tr><tr><td><b>Denylist with <code>jti</code></b></td><td>Store revoked token IDs (in a DB table or <code>Rails.cache</code>) until their <code>exp</code> passes</td><td>Revokes a single device immediately; small, self-expiring table</td></tr><tr><td><b><code>token_version</code> on <code>users</code></b></td><td>Embed <code>ver</code> in JWT; incrementing <code>users.token_version</code> invalidates old tokens</td><td>Simple column, but signs out <i>all</i> devices at once</td></tr></tbody></table></div>
+<div class="note">The book solved sign out by storing a random <code>auth_token</code> column on <code>users</code>, embedding it in the JWT, and rotating it in <code>DELETE /users/sign_out</code> (<code>@current_user.generate_auth_token(true)</code>). That works just like <code>token_version</code> — it revokes every device at once. Below we build a <code>jti</code> denylist so signing out on your phone doesn't kick you off your laptop.</div>
+
+<h2 class="h-how">Implementing a jti denylist</h2>
+<p>Every JWT from our <a href="r105-jwt-service.html">TokenService</a> includes a unique <code>jti</code> (JWT ID, e.g. <code>SecureRandom.uuid</code>) and an <code>exp</code> timestamp. Create a small table to hold revoked token IDs:</p>
+<div class="code" data-label="ruby · db/migrate/20260101000000_create_revoked_tokens.rb"><pre>class CreateRevokedTokens &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :revoked_tokens do |t|
+      t.string   :jti, null: false
+      t.datetime :exp, null: false
+      t.timestamps
+    end
+
+    add_index :revoked_tokens, :jti, unique: true
+    add_index :revoked_tokens, :exp
+  end
+end</pre></div>
+<p>Wrap the lookup and insertion in a tiny model:</p>
+<div class="code" data-label="ruby · app/models/revoked_token.rb"><pre>class RevokedToken &lt; ApplicationRecord
+  def self.revoked?(jti)
+    exists?(jti: jti)
+  end
+
+  def self.revoke!(payload)
+    find_or_create_by!(jti: payload["jti"]) do |record|
+      record.exp = Time.at(payload["exp"])
+    end
+  end
+end</pre></div>
+<p>Now wire up <code>DELETE /sessions</code> in <code>SessionsController#destroy</code> and check the denylist in <code>ApplicationController#authenticate!</code>:</p>
+<div class="code" data-label="ruby · app/controllers/sessions_controller.rb"><pre>class SessionsController &lt; ApplicationController
+  skip_before_action :authenticate!, only: [:create]
+
+  <span class="c"># POST /sessions (from r107) ...</span>
+
+  def destroy
+    RevokedToken.revoke!(@jwt_payload)
+    head :no_content
+  end
+end</pre></div>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>def authenticate!
+  token = bearer_token
+  return render_unauthorized if token.blank?
+
+  @jwt_payload = TokenService.decode(token)
+  return render_unauthorized if RevokedToken.revoked?(@jwt_payload["jti"])
+
+  @current_user = User.find_by(id: @jwt_payload["sub"])
+  render_unauthorized if @current_user.nil?
+rescue JWT::DecodeError
+  render_unauthorized
+end</pre></div>
+<div class="rs">Schedule a daily background job to delete expired rows (<code>RevokedToken.where(exp: ...Time.current).delete_all</code>) so the table stays tiny. Alternatively, store revoked <code>jti</code> keys in <code>Rails.cache</code> with <code>expires_in:</code> set to the token's remaining lifetime — Redis or Solid Cache will evict them automatically.</div>
+
+<h2 class="h-how">Verify sign out with curl</h2>
+<p>Sign out with <code>DELETE /sessions</code>, then replay the exact same token against <code>GET /me</code>:</p>
+<div class="term" data-title="zsh — revoke a token and replay it" data-prompt="%"><script type="application/json">[
+ {"c": "curl -i -X DELETE http://localhost:3000/sessions -H \"Authorization: Bearer $TOKEN\"", "o": "HTTP/1.1 204 No Content\n", "n": "<code>DELETE /sessions</code> adds the token's <code>jti</code> to <code>revoked_tokens</code> and returns <code>204 No Content</code>."},
+ {"c": "curl -i http://localhost:3000/me -H \"Authorization: Bearer $TOKEN\"", "o": "HTTP/1.1 401 Unauthorized\nContent-Type: application/json; charset=utf-8\n\n{\"error\":\"Unauthorized\"}", "n": "Replaying the revoked token now fails immediately with <code>401 Unauthorized</code>."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why isn't deleting the JWT on the frontend enough for a secure sign out?</p><div class="opts"><button type="button">Because browsers cannot delete strings from memory</button><button type="button">Because a copied or stolen JWT remains valid on the server until its <code>exp</code> timestamp</button><button type="button">Because Rails caches the token in cookies</button></div><p class="explain">Stateless JWTs are self-contained. Unless the server checks a denylist or token version, any copy of the token still passes signature verification until it expires.</p></div>
+<div class="quiz" data-a="0"><p>What is the main difference between a <code>jti</code> denylist and a <code>token_version</code> column on <code>users</code>?</p><div class="opts"><button type="button">A <code>jti</code> denylist revokes one specific token (one device), while bumping <code>token_version</code> revokes all of that user's tokens at once</button><button type="button">A <code>jti</code> denylist does not require any database or cache lookup</button><button type="button"><code>token_version</code> only works with Devise</button></div><p class="explain">Each login gets a unique <code>jti</code>, so denylisting it logs out only that session. Incrementing <code>token_version</code> invalidates every active token for the user (useful for "Sign out everywhere" or password resets).</p></div>
+<div class="quiz" data-a="2"><p>Why do we store <code>exp</code> in the <code>revoked_tokens</code> table?</p><div class="opts"><button type="button">To extend the user's session when they sign back in</button><button type="button">Because PostgreSQL requires a datetime column on every table</button><button type="button">So a cleanup job can safely delete rows once the token would have expired anyway</button></div><p class="explain">Once a token's <code>exp</code> is in the past, <code>JWT.decode</code> rejects it automatically, so you no longer need to keep its <code>jti</code> in the denylist.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r110-sign-out-api"> Mark lesson r110 as read</label><div class="pager"><a href="r109-profile-api.html">◀ r109 Profile API</a><a href="r111-jwt-errors.html">r111 Catching JWT and API errors ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

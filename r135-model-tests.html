@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing models · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Model tests check your data rules directly against ActiveRecord — no HTTP, no router, no controller. They are the fastest place to verify validations,…">
+<meta name="keywords" content="model, test, validation, scope, callback, assert_not, valid, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r135-model-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r135-model-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r135-model-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Testing models · Rails Guide | SaKKo">
+<meta property="og:description" content="Model tests check your data rules directly against ActiveRecord — no HTTP, no router, no controller. They are the fastest place to verify validations,…">
+<meta property="og:url" content="https://www.sakko.dev/r135-model-tests.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Testing models · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing models · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Model tests check your data rules directly against ActiveRecord — no HTTP, no router, no controller. They are the fastest place to verify validations,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Testing models","name":"Testing models · Rails Guide | SaKKo","description":"Model tests check your data rules directly against ActiveRecord — no HTTP, no router, no controller. They are the fastest place to verify validations,…","url":"https://www.sakko.dev/r135-model-tests.html","mainEntityOfPage":"https://www.sakko.dev/r135-model-tests.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Testing models","item":"https://www.sakko.dev/r135-model-tests.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r135-model-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r135-model-tests — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r135-model-tests.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" aria-current="page" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r135-model-tests</b></p>
+<h1>Testing models</h1>
+<p class="lede">Model tests check your data rules directly against ActiveRecord — no HTTP, no router, no controller. They are the fastest place to verify validations, scopes, callbacks, and custom methods.</p>
+<div class="tldr">Subclass <code>ActiveSupport::TestCase</code> in <code>test/models/*_test.rb</code>, load starting rows from fixtures in <code>setup</code>, and assert on <code>valid?</code>, <code>errors</code>, query results, and saved state.</div>
+
+<h2 class="h-how">A model test</h2>
+<p>Here is a real model test for a <code>Role</code> that belongs to a <code>ClientApplication</code>. A role's <code>permissions</code> array may only contain permission names registered on its parent application:</p>
+
+<div class="code" data-label="ruby · test/models/role_test.rb"><pre>require "test_helper"
+
+class RoleTest &lt; ActiveSupport::TestCase
+  def setup
+    @client_app = client_applications(:one)
+    @client_app.permissions.create!(name: "reports:view")
+  end
+
+  test "is invalid when permissions contain strings not in client_application.permissions" do
+    role = @client_app.roles.new(name: "intruder", permissions: ["reports:view", "admin:destroy"])
+
+    assert_not role.valid?
+    assert_includes role.errors[:permissions], "contains invalid permissions: admin:destroy"
+  end
+end</pre></div>
+
+<p>Notice two good habits in this test:</p>
+<ul>
+  <li><b>Check both <code>valid?</code> and the specific error</b> — <code>assert_not role.valid?</code> alone could pass for the wrong reason (for example, a missing <code>name</code>). Asserting on <code>role.errors[:permissions]</code> proves the exact validation you care about fired.</li>
+  <li><b>Use <code>new</code> instead of <code>save</code> when testing validations</b> — calling <code>role.valid?</code> runs validations without hitting the database when you only need to check validity.</li>
+</ul>
+
+<h2 class="h-how">Testing scopes and queries</h2>
+<p>Scopes are just class methods that return an <code>ActiveRecord::Relation</code>. Test them by asserting which fixture records are included and which are excluded:</p>
+
+<div class="code" data-label="ruby · test/models/role_test.rb"><pre>test "active scope returns only active roles" do
+  active_role   = @client_app.roles.create!(name: "Editor", status: "active")
+  inactive_role = @client_app.roles.create!(name: "Archived", status: "inactive")
+
+  result = Role.active
+
+  assert_includes result, active_role
+  assert_not_includes result, inactive_role
+end</pre></div>
+
+<p>Asserting both inclusion <i>and</i> exclusion catches a scope that accidentally returns <code>Role.all</code>.</p>
+
+<h2 class="h-how">Testing callbacks and normalizations</h2>
+<p>Callbacks (like <code>before_validation</code> or <code>before_create</code>) and <code>normalizes</code> rules mutate data on save. Test them by saving the record, calling <code>reload</code>, and checking the persisted value:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>test "normalizes email to lowercase and strips spaces on save" do
+  user = User.create!(first_name: "SaKKo", email: "  SAKKO@Example.COM  ")
+
+  assert_equal "sakko@example.com", user.reload.email
+end</pre></div>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails test test/models/role_test.rb", "o": "Run options: --seed 44102\n\n# Running:\n\n..\n\nFinished in 0.142105s, 14.0741 runs/s, 28.1482 assertions/s.\n2 runs, 4 assertions, 0 failures, 0 errors, 0 skips", "n": "Model tests skip the HTTP stack and run in milliseconds."}
+]</script></div>
+
+<h2 class="h-style">What belongs in a model test</h2>
+<ul>
+  <li><b>Validations</b> — required fields, format rules, uniqueness, and custom validators (both valid and invalid cases).</li>
+  <li><b>Scopes</b> — boundary conditions, soft-deleted records, ordering.</li>
+  <li><b>Callbacks &amp; normalizations</b> — defaults set on create, normalized fields, side effects.</li>
+  <li><b>Instance methods</b> — computed values (like <code>full_name</code>) and state transitions.</li>
+</ul>
+<p>Save HTTP status codes, authentication headers, and JSON shapes for <a href="r136-integration-tests.html">Integration tests for endpoints</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why should a validation test check <code>role.errors[:permissions]</code> in addition to <code>assert_not role.valid?</code>?</p>
+  <div class="opts">
+    <button type="button"><code>role.valid?</code> does not populate <code>errors</code> unless you read it</button>
+    <button type="button">To prove the record failed for the specific validation under test, not an unrelated missing field</button>
+    <button type="button">Minitest requires at least two assertions per test</button>
+  </div>
+  <p class="explain">If another required field is accidentally blank, <code>assert_not role.valid?</code> would still pass even if your custom validation was broken.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>When testing a scope like <code>Role.active</code>, why assert both <code>assert_includes</code> and <code>assert_not_includes</code>?</p>
+  <div class="opts">
+    <button type="button">To prove the scope keeps matching rows AND filters out non-matching rows</button>
+    <button type="button">Because <code>assert_includes</code> only checks the first row</button>
+    <button type="button">To force ActiveRecord to run the SQL query twice</button>
+  </div>
+  <p class="explain">Without <code>assert_not_includes</code>, a broken scope that simply returned <code>Role.all</code> would still pass.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r135-model-tests"> Mark lesson r135 as read</label><div class="pager"><a href="r134-fixtures.html">◀ r134 Fixtures</a><a href="r136-integration-tests.html">r136 Integration tests for endpoints ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What ActiveRecord is · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Most web frameworks make you write raw SQL to talk to your database. Rails gives you ActiveRecord — an Object-Relational Mapper (ORM) that turns database…">
+<meta name="keywords" content="activerecord, orm, model, table, row, postgresql, sqlite, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r041-activerecord.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r041-activerecord.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r041-activerecord.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="What ActiveRecord is · Rails Guide | SaKKo">
+<meta property="og:description" content="Most web frameworks make you write raw SQL to talk to your database. Rails gives you ActiveRecord — an Object-Relational Mapper (ORM) that turns database…">
+<meta property="og:url" content="https://www.sakko.dev/r041-activerecord.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What ActiveRecord is · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What ActiveRecord is · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Most web frameworks make you write raw SQL to talk to your database. Rails gives you ActiveRecord — an Object-Relational Mapper (ORM) that turns database…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"What ActiveRecord is","name":"What ActiveRecord is · Rails Guide | SaKKo","description":"Most web frameworks make you write raw SQL to talk to your database. Rails gives you ActiveRecord — an Object-Relational Mapper (ORM) that turns database…","url":"https://www.sakko.dev/r041-activerecord.html","mainEntityOfPage":"https://www.sakko.dev/r041-activerecord.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"What ActiveRecord is","item":"https://www.sakko.dev/r041-activerecord.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r041-activerecord">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r041-activerecord — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r041-activerecord.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" aria-current="page" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r041-activerecord</b></p>
+<h1>What ActiveRecord is</h1>
+<p class="lede">Most web frameworks make you write raw SQL to talk to your database. Rails gives you ActiveRecord — an Object-Relational Mapper (ORM) that turns database tables into Ruby classes and rows into Ruby objects.</p>
+<div class="tldr">ActiveRecord maps each database table to a Ruby model class (<code>User</code> ↔ <code>users</code>) and each row to an object. Every model inherits from <code>ApplicationRecord</code>, and <code>config/database.yml</code> decides which database engine Rails talks to.</div>
+
+<h2 class="h-how">What an ORM does</h2>
+<p>An <b>ORM</b> (Object-Relational Mapping) sits between your Ruby code and your relational database. Instead of hand-writing <code>SELECT</code>, <code>INSERT</code>, and <code>UPDATE</code> statements everywhere, you call Ruby methods on a model class and ActiveRecord generates the SQL for you.</p>
+<div class="tablewrap"><table><thead><tr><th>in your database</th><th>in Ruby (ActiveRecord)</th></tr></thead><tbody>
+<tr><td>table <code>users</code></td><td>class <code>User</code></td></tr>
+<tr><td>one row in <code>users</code></td><td>one instance of <code>User</code> (<code>user = User.find(1)</code>)</td></tr>
+<tr><td>column <code>first_name</code></td><td>method <code>user.first_name</code> (and setter <code>user.first_name=</code>)</td></tr>
+</tbody></table></div>
+
+<div class="anim" data-actors="Controller|User (Model)|ActiveRecord|Database" data-title="how one ActiveRecord call becomes SQL"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "User.find(1)", "c": "Your controller asks the <code>User</code> model for record 1 — no SQL written."},
+ {"f": 1, "t": 2, "l": "build query", "c": "<code>User</code> inherits from <code>ApplicationRecord</code> &lt; <code>ActiveRecord::Base</code>, which knows the table is <code>users</code>."},
+ {"f": 2, "t": 3, "l": "SELECT * FROM users WHERE id = $1 LIMIT 1", "c": "ActiveRecord translates the call into parameterized SQL for your database adapter."},
+ {"f": 3, "t": 2, "l": "1 row returned", "k": "k", "c": "The database returns the raw row columns."},
+ {"f": 2, "t": 0, "l": "#<User id: 1, first_name: \"Ada\">", "k": "k", "c": "ActiveRecord wraps the row in a Ruby <code>User</code> object with methods for every column."}
+]</script></div>
+
+<div class="note">ActiveRecord uses parameterized queries by default, which protects you from SQL injection when you pass values safely (see <a href="02-sql-injection.html">SQL injection</a>).</div>
+
+<h2 class="h-style">ActiveRecord::Base and ApplicationRecord</h2>
+<p>Rails ships with the superclass <code>ActiveRecord::Base</code>. When you run <code>rails new</code>, Rails also generates an empty subclass called <code>ApplicationRecord</code> in <code>app/models/application_record.rb</code>.</p>
+<p>Every model you create should inherit from <code>ApplicationRecord</code>, never directly from <code>ActiveRecord::Base</code>. That way, if you later want every model in your app to share a rule — like soft delete, audit logging, or secret redaction — you add it once in <code>ApplicationRecord</code> and every model gets it.</p>
+
+<pre class="plain">          ┌────────────────────┐
+          │ ActiveRecord::Base │   (built into Rails)
+          └─────────▲──────────┘
+                    │
+          ┌─────────┴──────────┐
+          │ ApplicationRecord  │   app/models/application_record.rb
+          └─────────▲──────────┘
+        ┌───────────┼───────────┐
+        │           │           │
+   ┌────┴───┐  ┌────┴───┐  ┌────┴───┐
+   │  User  │  │  Book  │  │  Role  │   your models
+   └────────┘  └────────┘  └────────┘</pre>
+
+<div class="code" data-label="ruby · app/models/application_record.rb"><pre>class ApplicationRecord &lt; ActiveRecord::Base
+  primary_abstract_class
+end</pre></div>
+<p><code>primary_abstract_class</code> tells Rails that <code>ApplicationRecord</code> has no table of its own — it is only a shared parent for your real models.</p>
+
+<h2 class="h-how">Configuring the database: database.yml and db:create</h2>
+<p>ActiveRecord speaks to SQLite, PostgreSQL, and MySQL/MariaDB through adapters configured in <code>config/database.yml</code> (see <a href="r008-config-folder.html">The config folder</a>). Each Rails environment — <code>development</code>, <code>test</code>, and <code>production</code> — gets its own database so experiments and tests never touch live data.</p>
+
+<div class="code" data-label="yaml · config/database.yml (PostgreSQL)"><pre>default: &amp;default
+  adapter: postgresql
+  encoding: unicode
+  pool: &lt;%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %&gt;
+
+development:
+  &lt;&lt;: *default
+  database: project1_development
+
+test:
+  &lt;&lt;: *default
+  database: project1_test
+
+production:
+  &lt;&lt;: *default
+  database: project1_production
+  username: project1
+  password: &lt;%= ENV["PROJECT1_DATABASE_PASSWORD"] %&gt;</pre></div>
+
+<p>Before you can create tables, the database itself must exist. Run <code>bin/rails db:create</code> once on a new machine:</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails db:create", "o": "Created database 'project1_development'\nCreated database 'project1_test'", "n": "Creates both the development and test databases defined in <code>config/database.yml</code>. Running it again is harmless."}
+]</script></div>
+
+<h2 class="h-ref">SQLite vs PostgreSQL (and Rails 8)</h2>
+<p>You pick your database adapter when you run <code>rails new --database=...</code> (see <a href="r005-new-project.html">Create a project with rails new</a>). Both SQLite and PostgreSQL are first-class in Rails 8:</p>
+<div class="tablewrap"><table><thead><tr><th>database</th><th>best for</th><th>trade-offs</th></tr></thead><tbody>
+<tr><td><b>SQLite</b> (default in <code>rails new</code>)</td><td>Learning, prototypes, single-server apps</td><td>Zero setup — just a file in <code>storage/</code>. No native <code>uuid</code>, <code>jsonb</code>, or array columns, and single-writer concurrency.</td></tr>
+<tr><td><b>PostgreSQL</b></td><td>Production APIs, multi-server apps, rich data</td><td>Requires running a Postgres server, but gives you <code>uuid</code>, <code>jsonb</code>, partial indexes, concurrent index builds, and strong concurrency.</td></tr>
+</tbody></table></div>
+
+<div class="note"><b>Rails 8 and SQLite in production:</b> Older Rails guides warned never to use SQLite in production. Rails 8 changed that by tuning SQLite (WAL mode, busy timeouts) and shipping the <b>Solid stack</b> — Solid Queue, Solid Cache, and Solid Cable — so a single-server app can run jobs, caching, and WebSockets on SQLite without Redis. For our API track, we still default to <b>PostgreSQL</b> because production APIs benefit from Postgres types (<code>uuid</code>, <code>jsonb</code>, arrays) and partial unique indexes.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>By ActiveRecord convention, if your model class is <code>User</code>, what database table does Rails look for?</p><div class="opts"><button type="button"><code>User</code></button><button type="button"><code>user</code></button><button type="button"><code>users</code></button><button type="button"><code>tbl_users</code></button></div><p class="explain">Model class names are singular PascalCase (<code>User</code>); table names are plural snake_case (<code>users</code>).</p></div>
+<div class="quiz" data-a="0"><p>Why should your models inherit from <code>ApplicationRecord</code> instead of <code>ActiveRecord::Base</code> directly?</p><div class="opts"><button type="button">So shared behaviour added to <code>ApplicationRecord</code> applies to every model</button><button type="button">Because <code>ActiveRecord::Base</code> was removed in Rails 8</button><button type="button">So Rails creates an <code>application_records</code> table automatically</button><button type="button">Because SQLite requires it</button></div><p class="explain"><code>ApplicationRecord</code> is an abstract parent class (no table of its own) that gives you one place to put app-wide model behaviour.</p></div>
+<div class="quiz" data-a="1"><p>Which file tells ActiveRecord whether your app uses SQLite or PostgreSQL?</p><div class="opts"><button type="button"><code>db/schema.rb</code></button><button type="button"><code>config/database.yml</code></button><button type="button"><code>app/models/application_record.rb</code></button><button type="button"><code>config/routes.rb</code></button></div><p class="explain"><code>config/database.yml</code> defines the adapter, database name, and connection settings for each environment.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r041-activerecord"> Mark lesson r041 as read</label><div class="pager"><a href="r040-render-json.html">◀ r040 Rendering JSON and status codes</a><a href="r042-table-design.html">r042 Designing tables and models ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload image API · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Once Active Storage is installed, your API needs an endpoint that accepts an uploaded file, attaches it to a record, and returns a URL the client can load.">
+<meta name="keywords" content="upload, image, api, attach, params, url_for, rails_blob_url, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r127-upload-image-api.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r127-upload-image-api.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r127-upload-image-api.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Upload image API · Rails Guide | SaKKo">
+<meta property="og:description" content="Once Active Storage is installed, your API needs an endpoint that accepts an uploaded file, attaches it to a record, and returns a URL the client can load.">
+<meta property="og:url" content="https://www.sakko.dev/r127-upload-image-api.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Upload image API · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Upload image API · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Once Active Storage is installed, your API needs an endpoint that accepts an uploaded file, attaches it to a record, and returns a URL the client can load.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Upload image API","name":"Upload image API · Rails Guide | SaKKo","description":"Once Active Storage is installed, your API needs an endpoint that accepts an uploaded file, attaches it to a record, and returns a URL the client can load.","url":"https://www.sakko.dev/r127-upload-image-api.html","mainEntityOfPage":"https://www.sakko.dev/r127-upload-image-api.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Upload image API","item":"https://www.sakko.dev/r127-upload-image-api.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r127-upload-image-api">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r127-upload-image-api — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r127-upload-image-api.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 17 · file uploads:</span>
+<a href="r126-activestorage-setup.html" title="Active Storage setup">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" aria-current="page" title="Upload image API">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="Resizing images with variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="Validating uploaded files">r130·file-validation</a>
+<a href="r131-storage-config.html" title="Storage services and config">r131·storage-config</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r127-upload-image-api</b></p>
+<h1>Upload image API</h1>
+<p class="lede">Once Active Storage is installed, your API needs an endpoint that accepts an uploaded file, attaches it to a record, and returns a URL the client can load.</p>
+<div class="tldr">Permit the attachment in strong parameters (or call <code>attach</code>), configure <code>default_url_options</code> so Rails knows its host, and return <code>rails_blob_url(record.avatar)</code> in your JSON response.</div>
+
+<h2 class="h-how">Set default_url_options first</h2>
+<p>When your API returns a full URL like <code>http://localhost:3000/rails/active_storage/blobs/redirect/...</code>, Rails needs to know the host name of your backend. Set <code>default_url_options</code> in each environment file:</p>
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>Rails.application.configure do
+  # ...
+  Rails.application.routes.default_url_options = { host: "localhost", port: 3000 }
+end</pre></div>
+<p>In <code>config/environments/production.rb</code>, point it at your real domain with HTTPS (<code>{ host: "api.example.com", protocol: "https" }</code>). Without this, calling <code>rails_blob_url</code> raises <code>ArgumentError: Missing host to link to!</code>.</p>
+
+<h2 class="h-how">Accept the upload in the controller</h2>
+<p>There are two common patterns: accepting the file as part of a normal <code>create</code>/<code>update</code> action, or giving it a dedicated endpoint.</p>
+<p>In a standard REST controller, add <code>:avatar</code> (or <code>:cover</code>, as in the book's <code>BooksController</code>) to <a href="r039-params.html">strong parameters</a>. Rails automatically attaches the uploaded file when you pass it to <code>create</code> or <code>update</code>:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  before_action :set_user, only: %i[show update]
+
+  def show
+    render json: user_json(@user)
+  end
+
+  def update
+    if @user.update(user_params)
+      render json: user_json(@user), status: :ok
+    else
+      render json: { errors: @user.errors.full_messages }, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  def user_params
+    params.expect(user: %i[name avatar])
+  end
+
+  def user_json(user)
+    {
+      id: user.id,
+      name: user.name,
+      avatar_url: user.avatar.attached? ? rails_blob_url(user.avatar) : nil
+    }
+  end
+end</pre></div>
+
+<div class="note">Rails 8 introduced <code>params.expect(user: %i[name avatar])</code> and the <code>:unprocessable_content</code> status symbol. The book (Rails 6.1) used <code>params.require(:user).permit(:name, :avatar)</code> and <code>:unprocessable_entity</code> — both still work, though <code>params.expect</code> is stricter and preferred in new code.</div>
+
+<p>If your endpoint only updates the avatar (for example <code>PATCH /profile/avatar</code> with a top-level <code>params[:avatar]</code>), you can attach it directly:</p>
+<div class="code" data-label="ruby · app/controllers/avatars_controller.rb"><pre>def update
+  current_user.avatar.attach(params.require(:avatar))
+  render json: { avatar_url: rails_blob_url(current_user.avatar) }, status: :ok
+end</pre></div>
+
+<h2 class="h-style">rails_blob_url vs rails_blob_path</h2>
+<p>Both helpers generate a link to the attachment, and both are available automatically inside controllers:</p>
+<div class="tablewrap"><table><thead><tr><th>helper</th><th>returns</th><th>when to use</th></tr></thead><tbody>
+<tr><td><code>rails_blob_url(user.avatar)</code></td><td>Full URL: <code>http://localhost:3000/rails/active_storage/blobs/redirect/.../avatar.png</code></td><td>Preferred for APIs — mobile apps and separate frontends can load it directly without guessing your backend host.</td></tr>
+<tr><td><code>rails_blob_path(user.avatar, only_path: true)</code></td><td>Relative path: <code>/rails/active_storage/blobs/redirect/.../avatar.png</code></td><td>Only when the client already knows the backend origin and prepends it itself.</td></tr>
+</tbody></table></div>
+
+<div class="rs">Build URLs in the controller or a serializer, not inside the model. If you do generate URLs in a model method (like the book's <code>as_api_json</code>), you must add <code>include Rails.application.routes.url_helpers</code> to the model because models do not know about routes by default.</div>
+
+<h2 class="h-how">How a client uploads and loads the file</h2>
+<div class="anim" data-actors="Client|Controller|Active Storage|Storage Service" data-title="upload and fetch lifecycle"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "PATCH /users/1 (multipart)", "c": "Client sends the image as <code>multipart/form-data</code> (next lesson)."},
+ {"f": 1, "t": 2, "l": "@user.update(user_params)", "c": "Active Storage saves blob metadata in the DB and streams the bytes to the storage service."},
+ {"f": 2, "t": 3, "l": "write bytes", "k": "k", "c": "Bytes are written to local <code>storage/</code> in dev or S3/GCS in production."},
+ {"f": 1, "t": 0, "l": "200 { avatar_url: ... }", "k": "k", "c": "Controller returns JSON containing <code>rails_blob_url(@user.avatar)</code>."},
+ {"f": 0, "t": 2, "l": "GET /rails/active_storage/blobs/redirect/...", "c": "Client opens the URL. Active Storage verifies the signed ID and redirects (302) to the file."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>You call <code>rails_blob_url(@user.avatar)</code> in a serializer and Rails raises <code>Missing host to link to!</code>. What is missing?</p><div class="opts"><button type="button"><code>Rails.application.routes.default_url_options</code> is not configured for that environment</button><button type="button">You forgot to run <code>bin/rails active_storage:install</code></button><button type="button">The user does not have an avatar attached</button></div><p class="explain"><code>*_url</code> helpers need a host name to build a full URL. Set <code>Rails.application.routes.default_url_options = { host: ... }</code> in your environment config.</p></div>
+
+<div class="quiz" data-a="2"><p>What happens if you call <code>rails_blob_url(@user.avatar)</code> when <code>@user.avatar.attached?</code> is <code>false</code>?</p><div class="opts"><button type="button">It returns <code>nil</code></button><button type="button">It returns a placeholder image URL</button><button type="button">It raises an error — always check <code>attached?</code> first</button></div><p class="explain">Passing an unattached proxy to <code>rails_blob_url</code> fails when building the route. Guard it with <code>user.avatar.attached? ? rails_blob_url(user.avatar) : nil</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r127-upload-image-api"> Mark lesson r127 as read</label><div class="pager"><a href="r126-activestorage-setup.html">◀ r126 Active Storage setup</a><a href="r128-multipart.html">r128 multipart/form-data ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

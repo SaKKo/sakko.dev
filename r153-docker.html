@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dockerfile for Rails · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A Docker container packages your Ruby version, system libraries, gems, and Rails app into one portable image that runs the same way on your laptop and on…">
+<meta name="keywords" content="docker, dockerfile, build, run, compose, thruster, multi-stage, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r153-docker.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r153-docker.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r153-docker.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Dockerfile for Rails · Rails Guide | SaKKo">
+<meta property="og:description" content="A Docker container packages your Ruby version, system libraries, gems, and Rails app into one portable image that runs the same way on your laptop and on…">
+<meta property="og:url" content="https://www.sakko.dev/r153-docker.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dockerfile for Rails · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dockerfile for Rails · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A Docker container packages your Ruby version, system libraries, gems, and Rails app into one portable image that runs the same way on your laptop and on…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Dockerfile for Rails","name":"Dockerfile for Rails · Rails Guide | SaKKo","description":"A Docker container packages your Ruby version, system libraries, gems, and Rails app into one portable image that runs the same way on your laptop and on…","url":"https://www.sakko.dev/r153-docker.html","mainEntityOfPage":"https://www.sakko.dev/r153-docker.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Dockerfile for Rails","item":"https://www.sakko.dev/r153-docker.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r153-docker">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r153-docker — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r153-docker.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" aria-current="page" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r153-docker</b></p>
+<h1>Dockerfile for Rails</h1>
+<p class="lede">A <strong>Docker container</strong> packages your Ruby version, system libraries, gems, and Rails app into one portable image that runs the same way on your laptop and on any Linux server. Rails 8 generates a production-ready <code>Dockerfile</code> for you automatically.</p>
+
+<div class="tldr">Rails 8's generated <code>Dockerfile</code> uses a multi-stage build, <code>libjemalloc2</code> for lower memory usage, a non-root <code>rails</code> user, <code>bin/docker-entrypoint</code> for migrations, and <strong>Thruster</strong> in front of Puma. Pass <code>RAILS_MASTER_KEY</code> at runtime — never bake it into the image.</div>
+
+<h2 class="h-how">Walking through the Rails 8 Dockerfile</h2>
+<p>When you run <code>rails new --api</code> in Rails 8, you get a production <code>Dockerfile</code> in the project root. It is split into three stages so your final image stays small and secure:</p>
+
+<div class="code" data-label="dockerfile · Dockerfile"><pre><span class="c"># Stage 1: Base image shared by build and runtime</span>
+ARG RUBY_VERSION=4.0.0
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
+
+WORKDIR /rails
+
+<span class="c"># Runtime OS packages: curl, jemalloc (cuts Ruby memory fragmentation), PostgreSQL client</span>
+RUN apt-get update -qq &amp;&amp; \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 &amp;&amp; \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+ENV RAILS_ENV="production" \
+    BUNDLE_DEPLOYMENT="1" \
+    BUNDLE_PATH="/usr/local/bundle" \
+    BUNDLE_WITHOUT="development:test"
+
+<span class="c"># Stage 2: Build stage with compilers to install native gems</span>
+FROM base AS build
+
+RUN apt-get update -qq &amp;&amp; \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev pkg-config &amp;&amp; \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+COPY Gemfile Gemfile.lock ./
+RUN bundle install &amp;&amp; \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache
+
+COPY . .
+RUN bundle exec bootsnap precompile app/ lib/
+
+<span class="c"># Stage 3: Lean final runtime image (no gcc, no git, no build headers)</span>
+FROM base
+
+COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+COPY --from=build /rails /rails
+
+<span class="c"># Run as a non-root user for security</span>
+RUN groupadd --system --gid 1000 rails &amp;&amp; \
+    useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash &amp;&amp; \
+    chown -R rails:rails db log storage tmp
+USER 1000:1000
+
+ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
+EXPOSE 80
+CMD ["./bin/thrust", "./bin/rails", "server"]</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>piece</th><th>why it is there</th></tr></thead>
+  <tbody>
+    <tr><td><b>Multi-stage build</b></td><td><code>build-essential</code> and <code>libpq-dev</code> are only in the <code>build</code> stage, so the final image is much smaller and has fewer attack surfaces.</td></tr>
+    <tr><td><code>libjemalloc2</code></td><td>Replaces glibc's default memory allocator so long-running Puma processes use noticeably less RAM.</td></tr>
+    <tr><td><code>USER 1000:1000</code></td><td>Runs Rails as a non-root <code>rails</code> user instead of <code>root</code>, limiting blast radius if a process is compromised.</td></tr>
+    <tr><td><code>bin/docker-entrypoint</code></td><td>Runs before the server starts: when starting the web server, it runs <code>bin/rails db:prepare</code> so pending migrations apply automatically.</td></tr>
+    <tr><td><code>./bin/thrust</code></td><td><strong>Thruster</strong> is a lightweight HTTP/2 proxy bundled with Rails 8 that sits in front of Puma on port 80, handling compression and buffering without needing Nginx inside the container.</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">The book wrote a single-stage <code>Dockerfile</code> starting from <code>ruby:3.0.0-buster</code> plus a hand-written <code>entrypoint.sh</code> that deleted <code>tmp/pids/server.pid</code> and ran <code>rails server -b 0.0.0.0 -p 4000</code>. In Rails 8 you no longer write either file from scratch — Rails generates the multi-stage <code>Dockerfile</code> and <code>bin/docker-entrypoint</code> for you.</div>
+
+<h2 class="h-how">Building and running the image</h2>
+<p>Build the image locally and pass your <a href="r144-credentials.html">Rails master key</a> and database URL as environment variables at runtime:</p>
+
+<div class="term" data-title="zsh — ~/my_api" data-prompt="~/my_api %"><script type="application/json">[
+  {"c": "docker build -t my_api .", "o": "[+] Building 24.3s (16/16) FINISHED\n =&gt; exporting to image\n =&gt; naming to docker.io/library/my_api:latest", "n": "Builds all stages and tags the final image as <code>my_api</code>."},
+  {"c": "docker run -d -p 3000:80 -e RAILS_MASTER_KEY=$(cat config/master.key) -e DATABASE_URL=postgres://postgres:secret@host.docker.internal:5432/my_api_production --name my_api my_api", "o": "9f3c2a1b8e7d...", "n": "Maps host port 3000 to container port 80 (Thruster) and injects secrets via <code>-e</code>."},
+  {"c": "curl -i http://localhost:3000/up", "o": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8", "n": "The container is healthy and serving requests."}
+]</script></div>
+
+<div class="warn">Never put <code>config/master.key</code> inside the Docker image. Make sure <code>config/master.key</code> is listed in <code>.dockerignore</code> (Rails 8 adds it for you) and always inject <code>RAILS_MASTER_KEY</code> via environment variables.</div>
+
+<h2 class="h-style">Running Rails + PostgreSQL with Docker Compose</h2>
+<p>To test your production image together with a PostgreSQL database on your machine, add a <code>compose.yml</code> file:</p>
+
+<div class="code" data-label="yaml · compose.yml"><pre>services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: my_api_production
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    ports:
+      - "3000:80"
+    environment:
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      DATABASE_URL: postgres://postgres:secret@db:5432/my_api_production
+      RAILS_ASSUME_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:</pre></div>
+
+<p>Start both containers with <code>RAILS_MASTER_KEY=$(cat config/master.key) docker compose up --build</code>. Docker Compose creates a private network where the Rails container reaches PostgreSQL at the hostname <code>db</code>. Next, <a href="r154-kamal.html">Deploying with Kamal</a> takes this exact <code>Dockerfile</code> and ships it to a production server.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why does the Rails 8 <code>Dockerfile</code> use a multi-stage build?</p><div class="opts"><button type="button">To compile native gems in a build stage and leave compilers out of the smaller final runtime image</button><button type="button">Because Docker requires one stage per Ruby gem</button><button type="button">To run PostgreSQL and Rails inside the same container</button></div><p class="explain">Build tools like <code>gcc</code> and <code>libpq-dev</code> are only needed during <code>bundle install</code>. Copying only the compiled gems and app code into the final stage keeps the image lean and reduces attack surface.</p></div>
+
+<div class="quiz" data-a="2"><p>How should <code>RAILS_MASTER_KEY</code> be supplied to a Rails Docker container?</p><div class="opts"><button type="button">Copied into the image with <code>COPY config/master.key .</code></button><button type="button">Hardcoded in an <code>ENV</code> line inside the <code>Dockerfile</code></button><button type="button">Passed as an environment variable at container runtime, with <code>config/master.key</code> in <code>.dockerignore</code></button></div><p class="explain">Anyone who can pull an image can inspect its layers and <code>ENV</code> values. Secrets must stay out of the image and be injected at runtime.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r153-docker"> Mark lesson r153 as read</label><div class="pager"><a href="r152-ssl-config.html">◀ r152 SSL with Let&#x27;s Encrypt</a><a href="r154-kamal.html">r154 Deploying with Kamal ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

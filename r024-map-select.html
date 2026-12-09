@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>map, select and friends · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="each runs code for side effects, like printing. When you want to transform, filter, or summarize a collection into a new value, Ruby&#x27;s Enumerable methods —…">
+<meta name="keywords" content="map, select, reject, find, reduce, sum, group_by, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r024-map-select.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r024-map-select.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r024-map-select.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="map, select and friends · Rails Guide | SaKKo">
+<meta property="og:description" content="each runs code for side effects, like printing. When you want to transform, filter, or summarize a collection into a new value, Ruby&#x27;s Enumerable methods —…">
+<meta property="og:url" content="https://www.sakko.dev/r024-map-select.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="map, select and friends · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="map, select and friends · Rails Guide | SaKKo">
+<meta name="twitter:description" content="each runs code for side effects, like printing. When you want to transform, filter, or summarize a collection into a new value, Ruby&#x27;s Enumerable methods —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"map, select and friends","name":"map, select and friends · Rails Guide | SaKKo","description":"each runs code for side effects, like printing. When you want to transform, filter, or summarize a collection into a new value, Ruby's Enumerable methods —…","url":"https://www.sakko.dev/r024-map-select.html","mainEntityOfPage":"https://www.sakko.dev/r024-map-select.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"map, select and friends","item":"https://www.sakko.dev/r024-map-select.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r024-map-select">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r024-map-select — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r024-map-select.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" aria-current="page" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r024-map-select</b></p>
+<h1>map, select and friends</h1>
+<p class="lede"><code>each</code> runs code for side effects, like printing. When you want to <em>transform</em>, <em>filter</em>, or <em>summarize</em> a collection into a new value, Ruby's <code>Enumerable</code> methods — <code>map</code>, <code>select</code>, <code>find</code>, <code>reduce</code>, and friends — do it in one readable line.</p>
+<div class="tldr">Use <code>map</code> to transform every item, <code>select</code>/<code>reject</code> to filter, <code>find</code> for the first match, and <code>sum</code>/<code>tally</code>/<code>group_by</code>/<code>reduce</code> to summarize. Chain them together instead of writing nested loops.</div>
+
+<h2 class="h-how">map: transform every element</h2>
+<p><code>map</code> (also aliased as <code>collect</code>) visits every item in an array and collects the <strong>last expression</strong> of the block into a brand-new array, leaving the original untouched:</p>
+<div class="code" data-label="ruby"><pre>books = ["ruby", "python", "javascript"]
+caps = books.map do |book|
+  book.upcase
+end
+
+books   <span class="c"># =&gt; ["ruby", "python", "javascript"]  (unchanged)</span>
+caps    <span class="c"># =&gt; ["RUBY", "PYTHON", "JAVASCRIPT"]</span></pre></div>
+<p>Notice there is no <code>return</code> inside the block. In Ruby, the last line of a block (and of a <a href="r025-methods.html">method</a>) is its <strong>implicit return value</strong>.</p>
+<p>When the block just calls one method with no arguments on each item, Ruby has a famous shorthand: <code>&amp;:method_name</code>:</p>
+<div class="code" data-label="ruby"><pre>books.map { |book| book.upcase }   <span class="c"># full block</span>
+books.map(&amp;:upcase)                <span class="c"># identical, shorter</span>
+
+users.map(&amp;:name)                  <span class="c"># you will see this everywhere in Rails</span></pre></div>
+
+<h2 class="h-how">Filtering and searching: select, reject, find, any?</h2>
+<p>Instead of creating an empty array and pushing inside an <code>each</code> loop, pick the method whose name states your intent:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>method</th><th>returns</th><th>example</th></tr></thead>
+<tbody>
+<tr><td><code>select</code> / <code>filter</code></td><td>new array of items where block is truthy</td><td><code>nums.select(&amp;:even?)</code></td></tr>
+<tr><td><code>reject</code></td><td>opposite of <code>select</code></td><td><code>nums.reject(&amp;:zero?)</code></td></tr>
+<tr><td><code>find</code></td><td>the <strong>first</strong> matching item (or <code>nil</code>)</td><td><code>users.find { |u| u[:id] == 42 }</code></td></tr>
+<tr><td><code>any?</code> / <code>all?</code> / <code>none?</code></td><td><code>true</code> or <code>false</code></td><td><code>scores.all? { |s| s &gt;= 50 }</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-how">Summarizing and grouping</h2>
+<p>Ruby gives you high-level methods for the most common aggregations, plus <code>reduce</code> (aliased as <code>inject</code>) and <code>each_with_object</code> when you need a custom accumulator:</p>
+<div class="code" data-label="ruby"><pre>prices = [10, 25, 15]
+prices.sum                                       <span class="c"># =&gt; 50</span>
+prices.reduce(0) { |total, p| total + p }        <span class="c"># =&gt; 50 (general form)</span>
+
+<span class="c"># Count occurrences of each value</span>
+["ok", "err", "ok", "ok"].tally                  <span class="c"># =&gt; {"ok" =&gt; 3, "err" =&gt; 1}</span>
+
+<span class="c"># Sort or group by a derived key</span>
+users.sort_by { |u| u[:age] }
+users.group_by { |u| u[:role] }                  <span class="c"># =&gt; {"admin" =&gt; [...], "member" =&gt; [...]}</span>
+
+<span class="c"># Build a hash in one pass</span>
+names = ["ada", "lin"]
+names.each_with_object({}) { |n, h| h[n] = n.length }
+<span class="c"># =&gt; {"ada" =&gt; 3, "lin" =&gt; 3}</span></pre></div>
+
+<h2 class="h-style">Chaining pipelines</h2>
+<p>Because each method returns a new collection, you can chain them into a clean top-to-bottom pipeline:</p>
+<div class="code" data-label="ruby"><pre>active_emails = users
+  .select { |u| u[:active] }
+  .sort_by { |u| u[:name] }
+  .map { |u| u[:email].downcase }</pre></div>
+
+<h2 class="h-try">Practice: pick the right method</h2>
+<div class="sorter"><script type="application/json">{"buckets":[
+ {"id":"map","label":"map"},
+ {"id":"select","label":"select"},
+ {"id":"find","label":"find"},
+ {"id":"tally","label":"tally"}
+],
+"items":[
+ {"t":"Turn an array of User objects into an array of their email strings","a":"map","why":"Same number of items, each transformed into a new value."},
+ {"t":"Keep only orders whose total is over $100","a":"select","why":"Filters a collection down to all matching items."},
+ {"t":"Get the first admin user in the list","a":"find","why":"Stops at the first match and returns a single item (or nil)."},
+ {"t":"Count how many times each HTTP status code appeared in a log","a":"tally","why":"Returns a hash mapping each distinct value to its count."}
+]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What is <code>[1, 2, 3].map { |n| n * 10 }</code>?</p><div class="opts"><button type="button">[1, 2, 3]</button><button type="button">60</button><button type="button">[10, 20, 30]</button><button type="button">nil</button></div><p class="explain"><code>map</code> returns a new array containing the block's result for each element.</p></div>
+
+<div class="quiz" data-a="0"><p>Which expression is equivalent to <code>words.map { |w| w.strip }</code>?</p><div class="opts"><button type="button">words.map(&amp;:strip)</button><button type="button">words.map(:strip)</button><button type="button">words.select(&amp;:strip)</button><button type="button">words.each(&amp;:strip)</button></div><p class="explain"><code>&amp;:strip</code> converts the symbol <code>:strip</code> into a block that calls <code>.strip</code> on each element.</p></div>
+
+<div class="quiz" data-a="1"><p>What does <code>[2, 4, 6].find { |n| n &gt; 2 }</code> return?</p><div class="opts"><button type="button">[4, 6]</button><button type="button">4</button><button type="button">true</button><button type="button">2</button></div><p class="explain"><code>find</code> returns only the first matching element (<code>4</code>), not an array. Use <code>select</code> when you want all matches.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r024-map-select"> Mark lesson r024 as read</label><div class="pager"><a href="r023-loops.html">◀ r023 Loops</a><a href="r025-methods.html">r025 Methods and return values ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

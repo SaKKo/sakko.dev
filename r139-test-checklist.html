@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to test for every endpoint · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A happy-path test only proves the endpoint works when everything goes right. Reuse this checklist on every controller action so auth, scoping, and error…">
+<meta name="keywords" content="checklist, endpoint, test, 401, 403, 404, 422, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r139-test-checklist.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r139-test-checklist.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r139-test-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="What to test for every endpoint · Rails Guide | SaKKo">
+<meta property="og:description" content="A happy-path test only proves the endpoint works when everything goes right. Reuse this checklist on every controller action so auth, scoping, and error…">
+<meta property="og:url" content="https://www.sakko.dev/r139-test-checklist.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What to test for every endpoint · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What to test for every endpoint · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A happy-path test only proves the endpoint works when everything goes right. Reuse this checklist on every controller action so auth, scoping, and error…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"What to test for every endpoint","name":"What to test for every endpoint · Rails Guide | SaKKo","description":"A happy-path test only proves the endpoint works when everything goes right. Reuse this checklist on every controller action so auth, scoping, and error…","url":"https://www.sakko.dev/r139-test-checklist.html","mainEntityOfPage":"https://www.sakko.dev/r139-test-checklist.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"What to test for every endpoint","item":"https://www.sakko.dev/r139-test-checklist.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r139-test-checklist">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r139-test-checklist — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r139-test-checklist.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" aria-current="page" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r139-test-checklist</b></p>
+<h1>What to test for every endpoint</h1>
+<p class="lede">A happy-path test only proves the endpoint works when everything goes right. Reuse this checklist on every controller action so auth, scoping, and error handling are always covered.</p>
+<div class="tldr">For every API endpoint, test six cases: happy path, validation failure (400), missing wrapper key (400), unknown or cross-tenant id (404), unauthenticated (401) and forbidden (403), and invalid state transitions (400).</div>
+
+<h2 class="h-fix">What to test for every endpoint</h2>
+<p>When you add or change an endpoint, walk down this list in your <a href="r136-integration-tests.html">integration test</a>:</p>
+<ul>
+  <li><b>Happy path</b>: expected status (<code>:ok</code>, <code>:created</code>), JSON equals <code>as_*_json.as_json</code>, and the database actually changed (<code>assert_difference</code> or <code>record.reload</code>).</li>
+  <li><b>Validation failure</b> → <code>400</code> (or <code>422</code>) with error <code>details</code>, plus <code>assert_no_difference</code> to prove nothing was saved.</li>
+  <li><b>Missing wrapper key</b> → <code>400</code> <code>ActionController::ParameterMissing</code> (for example, sending <code>{ name: "x" }</code> instead of <code>{ role: { name: "x" } }</code>).</li>
+  <li><b>Unknown id → 404; id from another parent → 404</b> (<a href="09-mass-assignment-and-authorization.html">IDOR</a>). Always test that passing a valid id belonging to a different parent or tenant returns <code>404</code>, not <code>200</code>.</li>
+  <li><b>Not signed in → 401; signed in without the permission → 403</b>. Use your <a href="r137-test-helpers.html">test helpers</a> so both authentication and authorization are exercised.</li>
+  <li><b>Invalid state transition</b> → <code>400</code> <code>AASM::InvalidTransition</code> (for example, activating a record that is already active).</li>
+</ul>
+
+<div class="tablewrap"><table><thead><tr><th>case</th><th>status</th><th>key assertion</th></tr></thead><tbody>
+  <tr><td>Happy path (create / update)</td><td><code>201</code> / <code>200</code></td><td><code>assert_difference</code> / <code>record.reload</code> + <code>as_*_json.as_json</code></td></tr>
+  <tr><td>Validation failure</td><td><code>400</code></td><td><code>assert_no_difference</code> + error <code>details</code> in JSON</td></tr>
+  <tr><td>Missing wrapper key</td><td><code>400</code></td><td><code>response.parsed_body["type"] == "ActionController::ParameterMissing"</code></td></tr>
+  <tr><td>Unknown or cross-tenant id</td><td><code>404</code></td><td><code>assert_response :not_found</code> (never leak another parent's row)</td></tr>
+  <tr><td>Not signed in / no permission</td><td><code>401</code> / <code>403</code></td><td><code>assert_response :unauthorized</code> / <code>:forbidden</code></td></tr>
+  <tr><td>Invalid state transition</td><td><code>400</code></td><td><code>response.parsed_body["type"] == "AASM::InvalidTransition"</code></td></tr>
+</tbody></table></div>
+
+<div class="rs">Compare JSON responses against the model's own serializer (<code>record.as_admin_json.as_json</code>) instead of hand-typing every key. When you add a field to the serializer, tests stay accurate without brittle copy-paste updates.</div>
+
+<h2 class="h-try">Practice: match the scenario to the status</h2>
+<p>Sort each endpoint test scenario into the HTTP status your API should return:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"ok","label":"200 / 201 OK"},{"id":"bad","label":"400 Bad Request"},{"id":"auth","label":"401 / 403 Auth"},{"id":"nf","label":"404 Not Found"}],
+ "items":[
+   {"t":"Valid POST with all required fields and permissions","a":"ok","why":"Happy path: creates the row and returns 201 Created."},
+   {"t":"POST body is missing the top-level role wrapper key","a":"bad","why":"params.require(:role) raises ParameterMissing → 400."},
+   {"t":"GET /client_applications/:a/roles/:id where :id belongs to app B","a":"nf","why":"Cross-tenant scoping (IDOR): must return 404, never 200."},
+   {"t":"Request sent with no cookie or JWT header","a":"auth","why":"Unauthenticated request → 401 Unauthorized."},
+   {"t":"Signed-in user lacks the required permission","a":"auth","why":"Authenticated but not allowed → 403 Forbidden."},
+   {"t":"Calling activate on a role that is already active","a":"bad","why":"Invalid state transition (AASM::InvalidTransition) → 400."}
+ ]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why do our controller tests call <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> rather than <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p><div class="opts"><button type="button">Strings don't work in integration tests</button><button type="button">Helpers fail loudly if the route changes or a segment is missing</button><button type="button">Helpers are faster</button><button type="button">Strings skip the router</button></div><p class="explain">A typo in a string is a silent 404; a helper raises <code>NoMethodError</code> or <code>UrlGenerationError</code>.</p></div>
+<div class="quiz" data-a="2"><p>User A requests a role id that exists in the database, but belongs to Client Application B. What should the endpoint return?</p><div class="opts"><button type="button"><code>200 OK</code> with an empty JSON object</button><button type="button"><code>400 Bad Request</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">Scoping queries through the parent (<code>@client_application.roles.find(params[:id])</code>) returns 404 for another parent's id, preventing IDOR leaks.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r139-test-checklist"> Mark lesson r139 as read</label><div class="pager"><a href="r138-parallel-tests.html">◀ r138 Running tests and parallelizing</a><a href="r140-seed-data.html">r140 Seeding the database ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

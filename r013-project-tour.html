@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour of a production project · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A fresh rails new --api gives you the empty skeleton. A real production API adds a few predictable folders so every developer knows where to put a new…">
+<meta name="keywords" content="folders, tour, api, v1, admin, client, public, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r013-project-tour.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r013-project-tour.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r013-project-tour.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Tour of a production project · Rails Guide | SaKKo">
+<meta property="og:description" content="A fresh rails new --api gives you the empty skeleton. A real production API adds a few predictable folders so every developer knows where to put a new…">
+<meta property="og:url" content="https://www.sakko.dev/r013-project-tour.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tour of a production project · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tour of a production project · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A fresh rails new --api gives you the empty skeleton. A real production API adds a few predictable folders so every developer knows where to put a new…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Tour of a production project","name":"Tour of a production project · Rails Guide | SaKKo","description":"A fresh rails new --api gives you the empty skeleton. A real production API adds a few predictable folders so every developer knows where to put a new…","url":"https://www.sakko.dev/r013-project-tour.html","mainEntityOfPage":"https://www.sakko.dev/r013-project-tour.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Tour of a production project","item":"https://www.sakko.dev/r013-project-tour.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r013-project-tour">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r013-project-tour — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r013-project-tour.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" aria-current="page" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r013-project-tour</b></p>
+<h1>Tour of a production project</h1>
+<p class="lede">A fresh <code>rails new --api</code> gives you the empty skeleton. A real production API adds a few predictable folders so every developer knows where to put a new controller, service, or background job without guessing.</p>
+
+<div class="tldr">Keep controllers split by audience under <code>app/controllers/api/v1/</code> (<code>admin</code>, <code>client</code>, <code>public</code>), put database-backed rules in <code>app/models/</code>, external integrations in <code>app/services/</code>, and slow or retryable work in <code>app/jobs/</code>.</div>
+
+<h2 class="h-style">Tour of our project</h2>
+<p>Click any folder or file below to see what belongs in it — and what does not.</p>
+
+<div class="demo"><header><b>project tour</b><span>click a path</span></header><div class="body"><div class="pick"><script type="application/json">[{"k": "app/controllers/", "dir": true, "d": "All controllers. Only <code>ApplicationController</code> and <code>application_controller.rb</code> live at the top. Everything that serves the API lives under <code>api/</code>."}, {"k": "app/controllers/api/v1/admin/", "dir": true, "d": "Endpoints for our admin web app. Every controller here inherits <code>Api::V1::Admin::AppController</code>, which checks the login cookie and permissions before any action runs."}, {"k": "app/controllers/api/v1/client/", "dir": true, "d": "Endpoints called server-to-server by other applications. Authenticated with <code>X-App-Key</code> + a signed <code>X-App-Secret</code> JWT."}, {"k": "app/controllers/api/v1/public/", "dir": true, "d": "Endpoints that need no login (for example 2FA enrolment). Still inherit the shared error handling."}, {"k": "app/models/", "dir": true, "d": "One class per table, all inheriting <code>ApplicationRecord</code>. Business rules, validations, callbacks, and the JSON shape of each record (<code>as_admin_json</code>)."}, {"k": "app/models/concerns/", "dir": true, "d": "Shared model behaviour as modules, like <code>SoftDeletable</code>. Include them in <code>ApplicationRecord</code> or in one model."}, {"k": "app/services/", "dir": true, "d": "Plain Ruby classes that talk to the outside world or wrap an algorithm: <code>DirectoryService</code>, <code>TokenService</code>. No database table."}, {"k": "app/jobs/", "dir": true, "d": "Background work with retries, like sending webhooks (<code>ClientApplicationWebhookJob</code>). Anything slow or that can fail on the network."}, {"k": "config/routes.rb", "dir": false, "d": "Maps HTTP verb + path to controller#action. Namespaced as <code>api/v1/admin</code>, <code>api/v1/client</code>, <code>api/v1/public</code>."}, {"k": "config/initializers/", "dir": true, "d": "Code that runs at boot: UUID generator settings, our error classes, small core extensions like <code>String#to_bool</code>, CORS, Rack::Attack."}, {"k": "db/migrate/", "dir": true, "d": "Timestamped files that change the schema, one step at a time."}, {"k": "db/schema.rb", "dir": false, "d": "Generated snapshot of the current schema. Committed, never edited by hand."}, {"k": "test/", "dir": true, "d": "Minitest: <code>models/</code>, <code>controllers/</code> (integration tests), <code>services/</code>, <code>fixtures/</code> and <code>support/</code> helpers."}]</script></div></div></div>
+
+<h2 class="h-style">Why split controllers by audience?</h2>
+<p>Most APIs serve more than one kind of caller. Instead of mixing admin checks, server-to-server keys, and public endpoints in the same controller, we group them into three namespaces under <code>app/controllers/api/v1/</code>:</p>
+
+<div class="code" data-label="text · app/controllers/"><pre>app/controllers/
+├── application_controller.rb       # inherits ActionController::API
+└── api/
+    ├── app_controller.rb           # shared error handling (rescue_from)
+    └── v1/
+        ├── admin/                  # human admins (login cookie + permissions)
+        ├── client/                 # other backends (API key + signed JWT)
+        └── public/                 # no login required (health, 2FA enrol)</pre></div>
+
+<p>Because each folder has its own base controller, every new endpoint you add inside <code>admin/</code> automatically gets admin authentication and permission checks — you cannot forget to add them. We dig into this hierarchy in <a href="r090-controller-hierarchy.html">Controller hierarchy</a>.</p>
+
+<div class="rs">Every folder directly under <code>app/</code> is autoloaded by Rails (Zeitwerk). That is why <code>app/services/token_service.rb</code> defining <code>TokenService</code> works with zero extra configuration — see <a href="r009-app-folder.html">The app folder</a> and <a href="r096-services.html">Services</a>.</div>
+
+<h2 class="h-ref">Quick rule: where does a new class go?</h2>
+<div class="tablewrap"><table><thead><tr><th>what the class does</th><th>folder</th><th>more in</th></tr></thead><tbody><tr><td>Represents a database table and its rules</td><td><code>app/models/</code></td><td><a href="r081-application-record.html">ApplicationRecord</a></td></tr><tr><td>Shared module included by several models</td><td><code>app/models/concerns/</code></td><td><a href="r029-modules.html">Modules and mixins</a></td></tr><tr><td>Handles HTTP requests and renders JSON</td><td><code>app/controllers/api/v1/…</code></td><td><a href="r090-controller-hierarchy.html">Controller hierarchy</a></td></tr><tr><td>Calls an external API or wraps an algorithm (no table)</td><td><code>app/services/</code></td><td><a href="r095-layers.html">Where code belongs</a></td></tr><tr><td>Runs asynchronously with retries (webhooks, email)</td><td><code>app/jobs/</code></td><td><a href="r122-activejob-basics.html">Active Job basics</a></td></tr><tr><td>Configures the app once at boot</td><td><code>config/initializers/</code></td><td><a href="r014-boot-conventions.html">Boot-time conventions</a></td></tr></tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="2"><p>A new integration needs a class that talks to the company directory. Where does it go?</p><div class="opts"><button type="button"><code>app/models/</code></button><button type="button"><code>app/controllers/concerns/</code></button><button type="button"><code>app/services/</code></button><button type="button"><code>config/initializers/</code></button></div><p class="explain">It talks to an external system and has no database table: that is a service in <code>app/services/</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>You need to send a webhook to a partner server after a role is created, and retry if their server is down. Where does that class live?</p><div class="opts"><button type="button"><code>app/jobs/</code></button><button type="button"><code>db/migrate/</code></button><button type="button"><code>app/controllers/api/v1/public/</code></button><button type="button"><code>app/models/concerns/</code></button></div><p class="explain">Slow network calls that need retries belong in a background job under <code>app/jobs/</code>, so the HTTP request can return immediately.</p></div>
+
+<div class="quiz" data-a="1"><p>Should you ever edit <code>db/schema.rb</code> by hand to add a column?</p><div class="opts"><button type="button">Yes, it is faster than writing a migration</button><button type="button">No, always add a migration in <code>db/migrate/</code> and let Rails regenerate <code>db/schema.rb</code></button><button type="button">Only in production</button></div><p class="explain"><code>db/schema.rb</code> is a generated snapshot of the database. Every schema change goes through a migration in <code>db/migrate/</code> (see <a href="r043-code-first-migration.html">Code-first migration</a>).</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r013-project-tour"> Mark lesson r013 as read</label><div class="pager"><a href="r012-request-lifecycle.html">◀ r012 One request, start to finish</a><a href="r014-boot-conventions.html">r014 Boot-time conventions ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

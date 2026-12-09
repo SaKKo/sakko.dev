@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class methods vs instance methods · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every method on a model is either a class method (called on User) or an instance method (called on a specific user). Picking the right one keeps your code…">
+<meta name="keywords" content="class, method, instance, method, self, extend, self., ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r083-class-vs-instance.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r083-class-vs-instance.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r083-class-vs-instance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Class methods vs instance methods · Rails Guide | SaKKo">
+<meta property="og:description" content="Every method on a model is either a class method (called on User) or an instance method (called on a specific user). Picking the right one keeps your code…">
+<meta property="og:url" content="https://www.sakko.dev/r083-class-vs-instance.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Class methods vs instance methods · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Class methods vs instance methods · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every method on a model is either a class method (called on User) or an instance method (called on a specific user). Picking the right one keeps your code…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Class methods vs instance methods","name":"Class methods vs instance methods · Rails Guide | SaKKo","description":"Every method on a model is either a class method (called on User) or an instance method (called on a specific user). Picking the right one keeps your code…","url":"https://www.sakko.dev/r083-class-vs-instance.html","mainEntityOfPage":"https://www.sakko.dev/r083-class-vs-instance.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Class methods vs instance methods","item":"https://www.sakko.dev/r083-class-vs-instance.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r083-class-vs-instance">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r083-class-vs-instance — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r083-class-vs-instance.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" aria-current="page" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r083-class-vs-instance</b></p>
+<h1>Class methods vs instance methods</h1>
+<p class="lede">Every method on a model is either a <b>class method</b> (called on <code>User</code>) or an <b>instance method</b> (called on a specific <code>user</code>). Picking the right one keeps your code natural to read and easy to test.</p>
+<div class="tldr">Use a <b>class method</b> (<code>def self.…</code>) when you don't have a record yet — finding, creating, syncing, or querying a collection. Use an <b>instance method</b> (<code>def …</code>) when the action belongs to one specific record.</div>
+
+<h2 class="h-how">Class methods vs instance methods</h2>
+<p>In Ruby, prefixing a method name with <code>self.</code> defines it on the class itself (<code>User.authenticate_and_sync!</code>). Without <code>self.</code>, it is an instance method called on a single loaded row (<code>user.toggle_admin!</code>).</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  <span class="c"># class method: no record yet; find, create or sync one</span>
+  def self.authenticate_and_sync!(username, password)
+    entry = DirectoryService.authenticate!(username, password)    <span class="c"># service does the I/O</span>
+    sync_from_directory!(entry)
+  end
+
+  def self.sync_from_directory!(entry)
+    user = find_or_initialize_by(username: entry[:username].downcase)
+    user.assign_attributes(email: entry[:email], display_name: entry[:display_name])
+    user.save!
+    user
+  end
+
+  <span class="c"># instance method: acts on this record</span>
+  def toggle_admin!
+    update!(is_admin: !is_admin?)
+  end
+end</pre></div>
+
+<p>Notice how inside <code>self.authenticate_and_sync!</code>, calling <code>sync_from_directory!(entry)</code> works without writing <code>User.</code> — because <code>self</code> is already the <code>User</code> class. Inside <code>toggle_admin!</code>, <code>self</code> is the individual user record, so <code>update!</code> and <code>is_admin?</code> operate on that one row.</p>
+
+<div class="rs">A trailing <code>!</code> means "raises on failure" (<code>save!</code>, <code>sync_from_directory!</code>) or "changes state" (<code>toggle_admin!</code>, <code>soft_delete!</code>). Methods ending in <code>?</code> return booleans (<code>is_admin?</code>, <code>active?</code>).</div>
+
+<h2 class="h-style">Quick practice: class or instance?</h2>
+<p>Sort each method into where it belongs:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"cls","label":"Class method (User.foo)"},{"id":"inst","label":"Instance method (user.foo)"}],
+"items":[
+  {"t":"Find or create a user from an OAuth payload","a":"cls","why":"You don't have a User record yet — the method finds or builds one."},
+  {"t":"Return this user's full name (first + last)","a":"inst","why":"Reads attributes of one specific user record."},
+  {"t":"Import a CSV of 500 products into the database","a":"cls","why":"Operates on the table / collection as a whole, not a single row."},
+  {"t":"Mark an invoice as paid and record paid_at","a":"inst","why":"Mutates the state of one specific invoice record."},
+  {"t":"Check whether a user has a given permission","a":"inst","why":"Asks a question about one specific user (e.g. user.can?(:edit))."}
+]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>You need a method <code>find_by_api_key(raw_key)</code> that hashes <code>raw_key</code> and looks up the matching <code>ClientApplication</code>. Should it be a class method or an instance method?</p><div class="opts"><button type="button">Class method (<code>def self.find_by_api_key</code>)</button><button type="button">Instance method (<code>def find_by_api_key</code>)</button><button type="button">A private instance method</button></div><p class="explain">You don't have a <code>ClientApplication</code> instance yet — you're looking one up from the table, so it belongs on the class.</p></div>
+
+<div class="quiz" data-a="2"><p>What does a trailing <code>!</code> on a model method like <code>sync_from_directory!</code> signal to callers?</p><div class="opts"><button type="button">It runs in a background job</button><button type="button">It skips all database validations</button><button type="button">It raises an exception on failure or mutates state</button><button type="button">It returns a boolean</button></div><p class="explain">In Ruby and Rails, <code>!</code> signals a "dangerous" or state-changing method (like <code>save!</code> raising on invalid data, or <code>toggle_admin!</code> updating the record).</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r083-class-vs-instance"> Mark lesson r083 as read</label><div class="pager"><a href="r082-json-shapes.html">◀ r082 JSON shapes and serializers</a><a href="r084-callbacks-intro.html">r084 Model callbacks: the order ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

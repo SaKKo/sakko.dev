@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes and objects · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Everything in Ruby is an object — even nil (NilClass) and true (TrueClass). Classes are the blueprints you write to bundle data and behaviour together, and…">
+<meta name="keywords" content="class, object, initialize, instance, variable, attr_accessor, attr_reader, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r027-classes-objects.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r027-classes-objects.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r027-classes-objects.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Classes and objects · Rails Guide | SaKKo">
+<meta property="og:description" content="Everything in Ruby is an object — even nil (NilClass) and true (TrueClass). Classes are the blueprints you write to bundle data and behaviour together, and…">
+<meta property="og:url" content="https://www.sakko.dev/r027-classes-objects.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Classes and objects · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Classes and objects · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Everything in Ruby is an object — even nil (NilClass) and true (TrueClass). Classes are the blueprints you write to bundle data and behaviour together, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Classes and objects","name":"Classes and objects · Rails Guide | SaKKo","description":"Everything in Ruby is an object — even nil (NilClass) and true (TrueClass). Classes are the blueprints you write to bundle data and behaviour together, and…","url":"https://www.sakko.dev/r027-classes-objects.html","mainEntityOfPage":"https://www.sakko.dev/r027-classes-objects.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Classes and objects","item":"https://www.sakko.dev/r027-classes-objects.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r027-classes-objects">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r027-classes-objects — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r027-classes-objects.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" aria-current="page" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r027-classes-objects</b></p>
+<h1>Classes and objects</h1>
+<p class="lede">Everything in Ruby is an object — even <code>nil</code> (<code>NilClass</code>) and <code>true</code> (<code>TrueClass</code>). Classes are the blueprints you write to bundle data and behaviour together, and every Rails model and controller is a Ruby class.</p>
+<div class="tldr">Define a blueprint with <code>class Name ... end</code>, set up each object in <code>initialize</code> using <code>@instance_variables</code>, expose attributes with <code>attr_reader</code>/<code>attr_accessor</code>, and use <code>def self.foo</code> for class-level methods.</div>
+
+<h2 class="h-how"><code>class</code>, <code>new</code> and <code>initialize</code></h2>
+<p>Class names use <b>PascalCase</b> (<code>Book</code>, <code>User</code>, <code>ClientApplication</code>). Calling <code>Book.new(...)</code> allocates a fresh object and automatically runs its <code>initialize</code> method — Ruby's constructor.</p>
+
+<div class="code" data-label="ruby · Book class"><pre>class Book
+  def self.blank_book           <span class="c"># class method: called on Book itself</span>
+    new("blank")
+  end
+
+  def initialize(name = "noname")
+    @name = name                <span class="c"># instance variable: private to this object</span>
+  end
+
+  def description               <span class="c"># instance method: called on a Book object</span>
+    "Book: #{@name}"
+  end
+end
+
+b0 = Book.blank_book
+b1 = Book.new
+b2 = Book.new("ruby")
+
+b0.description  <span class="c"># =&gt; "Book: blank"</span>
+b1.description  <span class="c"># =&gt; "Book: noname"</span>
+b2.description  <span class="c"># =&gt; "Book: ruby"</span></pre></div>
+
+<div class="note">The book's <code>Book</code> example put <code>@id = nil</code> and <code>@@book_count = 0</code> at the top of the class body. Two modern Ruby tips: (1) <code>@vars</code> written directly inside <code>class</code> belong to the <i>class object</i>, not to instances — always set instance variables inside <code>initialize</code>; (2) avoid <code>@@class_variables</code> because they are shared across all subclasses in surprising ways.</div>
+
+<h2 class="h-how">Instance variables and <code>attr_*</code></h2>
+<p>An instance variable like <code>@name</code> is private to its object — outside code cannot read or write <code>b2.@name</code>. To expose it, you write getter/setter methods, or let Ruby generate them for you with three macros:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>macro</th><th>generates</th><th>use when…</th></tr></thead>
+  <tbody>
+    <tr><td><code>attr_reader :email</code></td><td><code>def email; @email; end</code></td><td>callers may read the value, not change it</td></tr>
+    <tr><td><code>attr_writer :email</code></td><td><code>def email=(v); @email = v; end</code></td><td>rare; write-only</td></tr>
+    <tr><td><code>attr_accessor :email</code></td><td>both getter and setter</td><td>callers may read and update the value</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-how">Instance vs class methods, <code>to_s</code>, and <code>private</code></h2>
+<p>An <b>instance method</b> (<code>def full_name</code>) runs on one specific object. A <b>class method</b> (<code>def self.find_by_email</code>) runs on the class itself — useful when you do not have an instance yet.</p>
+<p>Inside a class, <code>to_s</code> controls how an object turns into a String (for <code>puts</code> and <code>#{}</code> interpolation). Anything below the <code>private</code> keyword can only be called from inside the class's own methods — not from outside.</p>
+
+<div class="code" data-label="ruby · a tiny User class"><pre>class User
+  attr_reader :email
+  attr_accessor :name
+
+  def self.from_hash(attrs)
+    new(name: attrs[:name], email: attrs[:email])
+  end
+
+  def initialize(name:, email:)
+    @name = name
+    @email = normalize_email(email)
+  end
+
+  def to_s
+    "#{@name} &lt;#{@email}&gt;"
+  end
+
+  private
+
+  def normalize_email(raw)
+    raw.strip.downcase
+  end
+end</pre></div>
+
+<div class="term" data-title="irb — trying User" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "u = User.from_hash(name: \"Ada\", email: \"  ADA@Example.COM \")", "o": "=> #<User:0x0000... @name=\"Ada\", @email=\"ada@example.com\">"},
+  {"p": "irb(main):002>", "c": "puts u", "o": "Ada <ada@example.com>\n=> nil", "n": "<code>puts</code> automatically calls <code>u.to_s</code>."},
+  {"p": "irb(main):003>", "c": "u.name = \"Ada Lovelace\"; u.name", "o": "=> \"Ada Lovelace\""},
+  {"p": "irb(main):004>", "c": "u.normalize_email(\"TEST\")", "o": "NoMethodError: private method 'normalize_email' called for an instance of User", "n": "Private helpers stay hidden from callers outside the class."}
+]</script></div>
+
+<p>Later, in <a href="r041-activerecord.html">What ActiveRecord is</a>, this plain <code>User</code> class will inherit from <code>ApplicationRecord</code> and map straight to a <code>users</code> database table — with getters and setters generated automatically for every column.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Which method runs automatically when you call <code>User.new(name: "Ada", email: "a@b.com")</code>?</p><div class="opts"><button type="button"><code>constructor</code></button><button type="button"><code>self.new</code> only, nothing else</button><button type="button"><code>initialize</code></button><button type="button"><code>to_s</code></button></div><p class="explain"><code>Class#new</code> allocates the object and immediately calls <code>initialize</code> with the same arguments.</p></div>
+
+<div class="quiz" data-a="0"><p>You want callers to read <code>user.email</code> but not reassign <code>user.email = ...</code>. Which macro should you use?</p><div class="opts"><button type="button"><code>attr_reader :email</code></button><button type="button"><code>attr_writer :email</code></button><button type="button"><code>attr_accessor :email</code></button><button type="button"><code>private :email</code></button></div><p class="explain"><code>attr_reader</code> defines only the getter method, keeping the attribute read-only from outside.</p></div>
+
+<div class="quiz" data-a="1"><p>How do you define a class method (called as <code>User.from_hash(...)</code>)?</p><div class="opts"><button type="button"><code>def User::from_hash</code></button><button type="button"><code>def self.from_hash</code></button><button type="button"><code>static def from_hash</code></button></div><p class="explain">Inside a <code>class</code> body, <code>self</code> refers to the class itself, so <code>def self.method_name</code> defines a class method.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r027-classes-objects"> Mark lesson r027 as read</label><div class="pager"><a href="r026-blocks.html">◀ r026 Blocks, procs and yield</a><a href="r028-inheritance.html">r028 Subclasses and inheritance ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

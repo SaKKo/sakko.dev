@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON shapes and serializers · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every API endpoint turns Ruby objects into JSON. How you choose which fields go out — and which stay private — is both an API design decision and a security…">
+<meta name="keywords" content="as_json, serializer, jbuilder, alba, blueprinter, json, shape, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r082-json-shapes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r082-json-shapes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r082-json-shapes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="JSON shapes and serializers · Rails Guide | SaKKo">
+<meta property="og:description" content="Every API endpoint turns Ruby objects into JSON. How you choose which fields go out — and which stay private — is both an API design decision and a security…">
+<meta property="og:url" content="https://www.sakko.dev/r082-json-shapes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JSON shapes and serializers · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JSON shapes and serializers · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every API endpoint turns Ruby objects into JSON. How you choose which fields go out — and which stay private — is both an API design decision and a security…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"JSON shapes and serializers","name":"JSON shapes and serializers · Rails Guide | SaKKo","description":"Every API endpoint turns Ruby objects into JSON. How you choose which fields go out — and which stay private — is both an API design decision and a security…","url":"https://www.sakko.dev/r082-json-shapes.html","mainEntityOfPage":"https://www.sakko.dev/r082-json-shapes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"JSON shapes and serializers","item":"https://www.sakko.dev/r082-json-shapes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r082-json-shapes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r082-json-shapes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r082-json-shapes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" aria-current="page" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r082-json-shapes</b></p>
+<h1>JSON shapes and serializers</h1>
+<p class="lede">Every API endpoint turns Ruby objects into JSON. How you choose which fields go out — and which stay private — is both an API design decision and a security boundary.</p>
+<div class="tldr">Never pass a raw Active Record model straight to <code>render json:</code>. Always use an explicit allowlist of fields — either <code>as_*_json</code> methods on the model or a dedicated serializer like Alba or Blueprinter.</div>
+
+<h2 class="h-danger">Never render a raw model</h2>
+<p>When you write <code>render json: @user</code>, Rails calls <code>@user.as_json</code>, which dumps <b>every column</b> on the table. That looks convenient on day one and becomes a data leak on day ten:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre><span class="bad">render json: @user                    # leaks password_digest, otp_secret, future columns!</span>
+<span class="ok">render json: @user.as_admin_json      # explicit allowlist: safe by default</span></pre></div>
+<div class="warn">Even if a table has no secrets today, a future migration might add <code>salary</code>, <code>api_secret</code>, or <code>reset_token</code>. If your endpoints render raw models, that new column is exposed in production the moment the migration runs.</div>
+<p>Overriding <code>as_json</code> in <a href="r081-application-record.html"><code>ApplicationRecord</code></a> to strip secret-looking columns is a great last line of defence, but your primary defence is always an <b>explicit allowlist</b>.</p>
+
+<h2 class="h-style">JSON shapes live in the model</h2>
+<p>For small-to-medium APIs, the simplest zero-dependency pattern is putting explicit, audience-specific methods directly on the model:</p>
+<div class="code" data-label="ruby · app/models/role.rb"><pre>def as_admin_json(with_client_application: false, with_permissions: true)
+  json = { id:, name:, created_at:, updated_at:, client_application_id:, description:, status:, deleted_at: }
+  json[:permissions] = permissions if with_permissions
+  json[:client_application] = client_application.as_admin_json if with_client_application
+  json
+end
+
+def as_client_json(with_client_application: false, with_permissions: true)
+  <span class="c"># same idea, for server-to-server clients (fewer internal fields)</span>
+  json = { id:, name:, description:, status: }
+  json[:permissions] = permissions if with_permissions
+  json
+end</pre></div>
+<ul>
+<li><b>Explicit fields</b>: new columns are private until you deliberately add them. Sensitive fields like <code>api_secret</code> appear only in <code>as_admin_show_json</code>, never in a list.</li>
+<li><b>One method per audience</b>: <code>as_admin_json</code>, <code>as_client_json</code>, <code>as_admin_profile_json</code>.</li>
+<li><b><code>with_*:</code> flags</b> for nested data, so a list endpoint doesn't load associations it doesn't show (preventing N+1 queries).</li>
+<li><code>{ id:, name: }</code> is modern Ruby hash shorthand for <code>{ id: id, name: name }</code> (see <a href="r031-modern-ruby.html">modern Ruby</a>).</li>
+</ul>
+
+<h2 class="h-ref">Alternatives: Jbuilder, Alba and Blueprinter</h2>
+<p>When a model grows too many JSON shapes, or you want presentation logic completely out of your models, reach for a dedicated serializer. Here are the three most common options in Rails 8:</p>
+
+<h3>Jbuilder (view templates for JSON)</h3>
+<p>Rails ships with <code>jbuilder</code> in the default <code>Gemfile</code> (commented out in API-only apps). You write <code>.json.jbuilder</code> files under <code>app/views/</code>:</p>
+<div class="code" data-label="ruby · app/views/roles/show.json.jbuilder"><pre>json.extract! @role, :id, :name, :description, :status
+json.permissions @role.permissions</pre></div>
+
+<h3>Blueprinter (fast, view-based serializer classes)</h3>
+<p>Blueprinter puts each JSON shape in a plain Ruby class under <code>app/blueprints/</code>, with named <code>view</code> blocks for different endpoints:</p>
+<div class="code" data-label="ruby · app/blueprints/role_blueprint.rb"><pre>class RoleBlueprint &lt; Blueprinter::Base
+  identifier :id
+  fields :name, :description, :status
+
+  view :admin do
+    fields :created_at, :updated_at, :deleted_at
+    association :client_application, blueprint: ClientApplicationBlueprint
+  end
+end
+
+<span class="c"># in the controller:</span>
+render json: RoleBlueprint.render(@role, view: :admin)</pre></div>
+
+<h3>Alba (modern, very fast serializer classes)</h3>
+<p>Alba is a lightweight, fast serializer with a clean DSL and native support for Rails and Oj:</p>
+<div class="code" data-label="ruby · app/serializers/role_resource.rb"><pre>class RoleResource
+  include Alba::Resource
+
+  attributes :id, :name, :description, :status
+  one :client_application, resource: ClientApplicationResource
+end
+
+<span class="c"># in the controller:</span>
+render json: RoleResource.new(@role).serialize</pre></div>
+
+<div class="tablewrap"><table><thead><tr><th>approach</th><th>pros</th><th>trade-offs</th></tr></thead><tbody>
+<tr><td><code>as_*_json</code> on model</td><td>Zero gems, plain Ruby hashes, trivial to test and debug</td><td>Models get crowded if you have many audiences or API versions</td></tr>
+<tr><td>Jbuilder</td><td>Familiar Rails view conventions, built-in caching</td><td>Slower than Ruby serializer classes; scatters templates in <code>app/views</code></td></tr>
+<tr><td>Blueprinter / Alba</td><td>Very fast, clean separation from models, easy to version</td><td>Extra gem and extra layer of classes to maintain</td></tr>
+</tbody></table></div>
+
+<div class="note">You may also see <b>ActiveModel::Serializers</b> (AMS) in older tutorials. It is largely unmaintained for modern Rails — prefer <code>as_*_json</code>, Alba, or Blueprinter for new Rails 8 apps.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You add a <code>salary</code> column to <code>users</code>. Which endpoints now expose it when using explicit <code>as_*_json</code> methods?</p><div class="opts"><button type="button">All of them, automatically</button><button type="button">None, until you add it to an <code>as_*_json</code> method</button><button type="button">Only admin endpoints</button><button type="button">Only if it's not encrypted</button></div><p class="explain">Explicit allowlists keep new columns private by default until you deliberately expose them.</p></div>
+
+<div class="quiz" data-a="2"><p>Why do our <code>as_admin_json</code> methods take optional flags like <code>with_client_application: false</code>?</p><div class="opts"><button type="button">Because Ruby doesn't support nested hashes by default</button><button type="button">To make the JSON invalid unless the flag is passed</button><button type="button">So list endpoints don't load or serialize nested associations they don't need</button><button type="button">Because PostgreSQL cannot join tables</button></div><p class="explain">Skipping unused associations keeps list responses small and avoids accidental N+1 database queries.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r082-json-shapes"> Mark lesson r082 as read</label><div class="pager"><a href="r081-application-record.html">◀ r081 ApplicationRecord and the shape of a model</a><a href="r083-class-vs-instance.html">r083 Class methods vs instance methods ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

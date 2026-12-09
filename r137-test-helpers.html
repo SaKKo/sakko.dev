@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test helpers and signing in · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Real API endpoints require custom headers, cookies, or signed tokens. Small test helpers keep every integration test readable while still exercising your…">
+<meta name="keywords" content="test, helper, sign, in, stub, integration, test, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r137-test-helpers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r137-test-helpers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r137-test-helpers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Test helpers and signing in · Rails Guide | SaKKo">
+<meta property="og:description" content="Real API endpoints require custom headers, cookies, or signed tokens. Small test helpers keep every integration test readable while still exercising your…">
+<meta property="og:url" content="https://www.sakko.dev/r137-test-helpers.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Test helpers and signing in · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test helpers and signing in · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Real API endpoints require custom headers, cookies, or signed tokens. Small test helpers keep every integration test readable while still exercising your…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Test helpers and signing in","name":"Test helpers and signing in · Rails Guide | SaKKo","description":"Real API endpoints require custom headers, cookies, or signed tokens. Small test helpers keep every integration test readable while still exercising your…","url":"https://www.sakko.dev/r137-test-helpers.html","mainEntityOfPage":"https://www.sakko.dev/r137-test-helpers.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Test helpers and signing in","item":"https://www.sakko.dev/r137-test-helpers.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r137-test-helpers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r137-test-helpers — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r137-test-helpers.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" aria-current="page" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r137-test-helpers</b></p>
+<h1>Test helpers and signing in</h1>
+<p class="lede">Real API endpoints require custom headers, cookies, or signed tokens. Small test helpers keep every <a href="r136-integration-tests.html">integration test</a> readable while still exercising your real authentication and permission checks.</p>
+<div class="tldr">Put shared request defaults in a base class like <code>AdminIntegrationTest</code>, and stub only the token/cookie lookup so <code>set_current_user</code> and <code>check_permissions</code> still run for real.</div>
+
+<h2 class="h-style">AdminIntegrationTest</h2>
+<p>Admin write endpoints require an <code>X-Requested-With</code> header as a <a href="07-csrf.html">CSRF</a> check. Repeating that header in every test is noisy, so we subclass <code>ActionDispatch::IntegrationTest</code> in <code>test/support/admin_integration_test.rb</code> and require it from <code>test/test_helper.rb</code>.</p>
+<div class="code" data-label="ruby · test/support/admin_integration_test.rb"><pre>class AdminIntegrationTest &lt; ActionDispatch::IntegrationTest
+  DEFAULT_CUSTOM_HEADER = "XMLHttpRequest"
+
+  <span class="c"># every write request gets X-Requested-With automatically...</span>
+  [:post, :put, :patch, :delete].each do |method_name|
+    define_method(method_name) do |url, **args|
+      args[:headers] ||= {}
+      unless args.delete(:skip_custom_header)          <span class="c"># ...unless a test opts out</span>
+        args[:headers]["X-Requested-With"] ||= DEFAULT_CUSTOM_HEADER
+      end
+      super(url, **args)
+    end
+  end
+end
+
+<span class="c"># negative test:</span>
+post api_v1_admin_client_applications_url, params: { ... }, skip_custom_header: true
+assert_response :forbidden</pre></div>
+<p>Every admin controller test inherits from <code>AdminIntegrationTest</code> instead of <code>ActionDispatch::IntegrationTest</code>. Normal write tests stay clean, and a negative test can still verify the guard by passing <code>skip_custom_header: true</code>.</p>
+
+<h2 class="h-how">Signing in without the real login backend</h2>
+<p>Most admin tests are not testing the login endpoint itself — they just need a signed-in admin user. Rather than calling an external identity provider or hitting <code>POST /sessions</code> in every test, we use a helper that stubs the cookie and JWT lookup.</p>
+<div class="code" data-label="ruby · test/support/admin_integration_test.rb"><pre>def sign_in_as_admin(user)
+  Api::AppController.define_method(:fetch_cookies) { |_type| "mock_jwt_token" }   <span class="c"># any cookie</span>
+  User.stub :find_by_jwt, user do                                                 <span class="c"># resolves to this user</span>
+    user.stub :is_admin?, true do
+      user.stub :jwt, "refreshed_mock_jwt_token" do
+        yield
+      end
+    end
+  end
+ensure
+  Api::AppController.remove_method(:fetch_cookies) if Api::AppController.instance_methods(false).include?(:fetch_cookies)
+end</pre></div>
+<p>Minitest's <code>stub</code> replaces a method only inside the block and restores the original method as soon as the block exits. Because we stub at the boundary (<code>fetch_cookies</code> and <code>User.find_by_jwt</code>), the controller's real <code>set_current_user</code> and <code>check_permissions</code> <a href="r093-auth-chain.html">before_action chain</a> still runs on every request.</p>
+
+<div class="anim" data-actors="Test|AdminIntegrationTest|AppController|User" data-title="What runs inside sign_in_as_admin(@admin_user)"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "post roles_url", "c": "Your test sends a write request inside the <code>sign_in_as_admin</code> block."},
+ {"n": 1, "l": "+ X-Requested-With", "k": "k", "c": "<code>AdminIntegrationTest</code> injects the custom header unless <code>skip_custom_header: true</code> was passed."},
+ {"f": 1, "t": 2, "l": "POST /api/v1/admin/.../roles", "c": "The request enters the real router and controller filter chain."},
+ {"f": 2, "t": 3, "l": "User.find_by_jwt(token)", "c": "<code>set_current_user</code> reads the stubbed cookie and calls <code>User.find_by_jwt</code>."},
+ {"f": 3, "t": 2, "l": "returns @admin_user", "k": "k", "c": "Minitest's <code>stub</code> returns the fixture user without hitting an external login service."},
+ {"n": 2, "l": "check_permissions runs for real", "k": "k", "c": "Real authorization logic still executes, so missing-permission tests catch real bugs."},
+ {"f": 2, "t": 0, "l": "201 Created", "k": "k", "c": "The test receives the real HTTP status and JSON response."}
+]</script></div>
+
+<div class="warn">Always clean up any temporary method definition in an <code>ensure</code> block (like <code>remove_method(:fetch_cookies)</code> above). Otherwise a failing test could leak the mock into the next test in the same worker.</div>
+
+<h2 class="h-style">Client API tests</h2>
+<p>Machine-to-machine client endpoints do not use admin cookies. Instead, they authenticate with an app key and a <a href="r104-jwt-explained.html">signed JWT</a> in request headers. Build those headers once in <code>setup</code> and omit them in your unauthenticated test:</p>
+<div class="code" data-label="ruby · test/controllers/api/v1/client/roles_controller_test.rb"><pre>setup do
+  @client_application = client_applications(:one)
+  @headers = {
+    "X-App-Key" =&gt; @client_application.app_key,
+    "X-App-Secret" =&gt; JWT.encode({ sub: @client_application.app_key }, @client_application.api_secret, "HS256"),
+  }
+end
+
+test "GET #index returns unauthorized when authentication headers are missing" do
+  get api_v1_client_roles_url
+  assert_response :unauthorized
+end</pre></div>
+<p>For authenticated requests, pass <code>headers: @headers</code> to <code>get</code> or <code>post</code>. Because the token is signed with the fixture's real <code>api_secret</code>, the controller's <a href="r108-authenticate-requests.html">token verification</a> runs end-to-end without any stubbing at all.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>How do you test that a POST without <code>X-Requested-With</code> is rejected, using <code>AdminIntegrationTest</code>?</p><div class="opts"><button type="button">Pass <code>headers: {}</code></button><button type="button">Pass <code>skip_custom_header: true</code></button><button type="button">Use <code>get</code> instead</button><button type="button">It can't be tested</button></div><p class="explain">The overridden <code>post</code> adds the header unless you opt out with <code>skip_custom_header: true</code>.</p></div>
+<div class="quiz" data-a="2"><p>Why does <code>sign_in_as_admin</code> stub <code>User.find_by_jwt</code> instead of skipping <code>before_action :set_current_user</code>?</p><div class="opts"><button type="button">Minitest cannot skip controller callbacks</button><button type="button">Stubbing <code>User</code> is faster than skipping a callback</button><button type="button">The real <code>set_current_user</code> and <code>check_permissions</code> filters still run, so permission logic is tested for real</button><button type="button"><code>skip_before_action</code> only works in development</button></div><p class="explain">Stubbing only the external token/cookie lookup keeps the controller's real authentication and permission checks in the test path.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r137-test-helpers"> Mark lesson r137 as read</label><div class="pager"><a href="r136-integration-tests.html">◀ r136 Integration tests for endpoints</a><a href="r138-parallel-tests.html">r138 Running tests and parallelizing ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

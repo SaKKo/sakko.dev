@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halting, skipping and rules of thumb · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Callbacks can stop a save or destroy mid-flight, and a whole family of Active Record methods quietly bypasses them. Knowing both — plus when not to reach…">
+<meta name="keywords" content="throw, abort, skip, callbacks, update_columns, update_all, rules, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r086-callbacks-halting.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r086-callbacks-halting.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r086-callbacks-halting.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Halting, skipping and rules of thumb · Rails Guide | SaKKo">
+<meta property="og:description" content="Callbacks can stop a save or destroy mid-flight, and a whole family of Active Record methods quietly bypasses them. Knowing both — plus when not to reach…">
+<meta property="og:url" content="https://www.sakko.dev/r086-callbacks-halting.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Halting, skipping and rules of thumb · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Halting, skipping and rules of thumb · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Callbacks can stop a save or destroy mid-flight, and a whole family of Active Record methods quietly bypasses them. Knowing both — plus when not to reach…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Halting, skipping and rules of thumb","name":"Halting, skipping and rules of thumb · Rails Guide | SaKKo","description":"Callbacks can stop a save or destroy mid-flight, and a whole family of Active Record methods quietly bypasses them. Knowing both — plus when not to reach…","url":"https://www.sakko.dev/r086-callbacks-halting.html","mainEntityOfPage":"https://www.sakko.dev/r086-callbacks-halting.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Halting, skipping and rules of thumb","item":"https://www.sakko.dev/r086-callbacks-halting.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r086-callbacks-halting">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r086-callbacks-halting — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r086-callbacks-halting.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" aria-current="page" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r086-callbacks-halting</b></p>
+<h1>Halting, skipping and rules of thumb</h1>
+<p class="lede">Callbacks can stop a save or destroy mid-flight, and a whole family of Active Record methods quietly bypasses them. Knowing both — plus when <em>not</em> to reach for a callback — keeps your models predictable.</p>
+<div class="tldr">Halt a <code>before_*</code> callback with <code>throw :abort</code> (not <code>return false</code>). Remember that bulk and direct-SQL methods like <code>update_columns</code> and <code>delete_all</code> skip callbacks and validations completely. Keep callbacks focused on the record itself.</div>
+
+<h2 class="h-danger">Halting a callback chain</h2>
+<p>Sometimes a <code>before_*</code> callback decides the operation must not proceed — for example, blocking the deletion of the last admin user. In Rails, returning <code>false</code> does <b>not</b> stop a callback chain. You must explicitly call <code>throw :abort</code>.</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  before_destroy :ensure_not_last_admin
+
+  private
+
+  def ensure_not_last_admin
+    return unless is_admin? &amp;&amp; User.where(is_admin: true).count == 1
+
+    errors.add(:base, "Cannot remove the last admin")
+    throw :abort                     <span class="c"># stops the chain; destroy returns false / destroy! raises</span>
+  end
+end</pre></div>
+<p>When a <code>before_*</code> callback throws <code>:abort</code>, Active Record rolls back the surrounding transaction and stops running later callbacks. Non-bang methods (<code>save</code>, <code>destroy</code>) return <code>false</code>; bang methods (<code>save!</code>, <code>destroy!</code>) raise <code>ActiveRecord::RecordNotSaved</code> or <code>ActiveRecord::RecordNotDestroyed</code>.</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"p": "myapp(dev)>", "c": "admin = User.find_by!(is_admin: true)", "o": "=> #<User id: \"0193...\", username: \"alice\", is_admin: true>"},
+  {"p": "myapp(dev)>", "c": "admin.destroy", "o": "  TRANSACTION (0.2ms)  BEGIN\n  User Count (0.4ms)  SELECT COUNT(*) FROM \"users\" WHERE \"users\".\"is_admin\" = $1\n  TRANSACTION (0.2ms)  ROLLBACK\n=> false"},
+  {"p": "myapp(dev)>", "c": "admin.errors.full_messages", "o": "=> [\"Cannot remove the last admin\"]", "n": "Always add an error to <code>errors</code> before <code>throw :abort</code> so the caller knows why it failed."},
+  {"p": "myapp(dev)>", "c": "admin.destroy!", "o": "ActiveRecord::RecordNotDestroyed: Failed to destroy User with id=0193...", "n": "Bang methods raise an exception instead of returning <code>false</code>."}
+]</script></div>
+<div class="note">Only <code>before_*</code> and <code>around_*</code> callbacks can halt the chain with <code>throw :abort</code>. Once the SQL statement has run, <code>after_*</code> callbacks cannot abort it (they can only raise an exception to roll back the transaction — see <a href="r084-callbacks-intro.html">Model callbacks: the order</a>).</div>
+
+<h2 class="h-danger">Methods that skip callbacks</h2>
+<p>These Active Record methods go straight to SQL and <b>skip callbacks and validations</b> entirely. Use them on purpose, never by accident:</p>
+<div class="tablewrap"><table><thead><tr><th>category</th><th>methods that skip callbacks</th></tr></thead><tbody>
+<tr><td>Single-row updates</td><td><code>update_column</code> · <code>update_columns</code> · <code>increment!</code> · <code>decrement!</code> · <code>toggle!</code></td></tr>
+<tr><td>Bulk updates</td><td><code>update_all</code> · <code>touch_all</code> · <code>update_counters</code></td></tr>
+<tr><td>Bulk inserts</td><td><code>insert</code> · <code>insert!</code> · <code>insert_all</code> · <code>insert_all!</code> · <code>upsert</code> · <code>upsert_all</code></td></tr>
+<tr><td>Direct deletes</td><td><code>delete</code> · <code>delete_all</code> · <code>delete_by</code></td></tr>
+</tbody></table></div>
+<div class="warn">Because <code>update_columns</code> skips <code>before_save</code>, <code>after_save</code>, and <code>after_commit</code>, any audit trail, webhook, or cache invalidation wired to those callbacks will <b>not</b> fire. As we saw in <a href="r085-callbacks-practice.html">Callbacks in practice</a>, if you build a custom operation on top of <code>update_columns</code>, wrap it in <code>define_model_callbacks</code>.</div>
+
+<h2 class="h-fix">Rules of thumb</h2>
+<p>Callbacks are convenient, which makes them easy to overuse. A model with ten tangled callbacks becomes hard to test and surprising to save in the console or in a seed script. Follow four rules:</p>
+<ul>
+  <li><b>Keep callbacks about this record.</b> Defaults, generated keys, normalized values, and cascading soft deletes belong in callbacks.</li>
+  <li><b>Push external side effects to <code>after_commit</code>.</b> Anything that leaves the process — HTTP calls, emails, webhooks — goes in <code>after_commit</code>, and usually just enqueues a background job.</li>
+  <li><b>Never call slow services inside a transaction.</b> Calling an external API in <code>before_save</code> or <code>after_save</code> holds the database connection and row locks open while you wait on the network.</li>
+  <li><b>Don't use callbacks for request-specific logic.</b> If a callback needs to know <em>who</em> triggered the change or <em>which endpoint</em> was called, it belongs in a controller or a service object instead (see <a href="r095-layers.html">Controllers, models or services?</a>).</li>
+</ul>
+<div class="rs">When in doubt, ask: "Should this also happen when I run <code>User.create!</code> in a migration, seed script, or Rails console?" If the answer is <b>no</b>, do not put it in a model callback — put it in a service.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>How do you stop a <code>before_destroy</code> callback so the record is not deleted?</p><div class="opts"><button type="button">Return <code>false</code> from the method</button><button type="button">Call <code>throw :abort</code></button><button type="button">Call <code>skip_callback</code></button><button type="button">Set <code>self.destroyed = false</code></button></div><p class="explain">Returning <code>false</code> does not halt the chain in Rails. Use <code>throw :abort</code> (and add a message to <code>errors</code> first).</p></div>
+<div class="quiz" data-a="2"><p>You run <code>User.where(inactive: true).update_all(status: "archived")</code>. Which callbacks fire?</p><div class="opts"><button type="button"><code>before_save</code> and <code>after_save</code></button><button type="button">Only <code>after_commit</code></button><button type="button">None — <code>update_all</code> skips callbacks and validations</button><button type="button"><code>before_update</code> only</button></div><p class="explain"><code>update_all</code> issues a single SQL <code>UPDATE</code> directly and bypasses all Active Record validations and callbacks.</p></div>
+<div class="quiz" data-a="0"><p>You want to send a Slack alert only when an admin suspends a user via the admin API, not during automated tests or seeds. Where should that code live?</p><div class="opts"><button type="button">In a service object called by the admin controller</button><button type="button">In a <code>before_save</code> callback on <code>User</code></button><button type="button">In an <code>after_update</code> callback on <code>User</code></button><button type="button">In <code>ApplicationRecord</code></button></div><p class="explain">Request-specific and actor-specific side effects do not belong in model callbacks. Put them in a service called by that endpoint.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r086-callbacks-halting"> Mark lesson r086 as read</label><div class="pager"><a href="r085-callbacks-practice.html">◀ r085 Callbacks in practice</a><a href="r087-enums.html">r087 Enums ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

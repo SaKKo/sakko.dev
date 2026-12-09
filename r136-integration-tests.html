@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration tests for endpoints · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Model tests check data rules in isolation, but an API also has routes, middleware, filters, authentication, and JSON serialization. Integration tests fire…">
+<meta name="keywords" content="integration, test, post, get, headers, json, assert_response, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r136-integration-tests.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r136-integration-tests.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r136-integration-tests.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Integration tests for endpoints · Rails Guide | SaKKo">
+<meta property="og:description" content="Model tests check data rules in isolation, but an API also has routes, middleware, filters, authentication, and JSON serialization. Integration tests fire…">
+<meta property="og:url" content="https://www.sakko.dev/r136-integration-tests.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Integration tests for endpoints · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Integration tests for endpoints · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Model tests check data rules in isolation, but an API also has routes, middleware, filters, authentication, and JSON serialization. Integration tests fire…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Integration tests for endpoints","name":"Integration tests for endpoints · Rails Guide | SaKKo","description":"Model tests check data rules in isolation, but an API also has routes, middleware, filters, authentication, and JSON serialization. Integration tests fire…","url":"https://www.sakko.dev/r136-integration-tests.html","mainEntityOfPage":"https://www.sakko.dev/r136-integration-tests.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Integration tests for endpoints","item":"https://www.sakko.dev/r136-integration-tests.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r136-integration-tests">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r136-integration-tests — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r136-integration-tests.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" aria-current="page" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r136-integration-tests</b></p>
+<h1>Integration tests for endpoints</h1>
+<p class="lede">Model tests check data rules in isolation, but an API also has routes, middleware, filters, authentication, and JSON serialization. Integration tests fire real HTTP requests through the full Rails stack and check the status code and JSON body.</p>
+<div class="tldr">Subclass <code>ActionDispatch::IntegrationTest</code> (or a shared base class), call endpoints with named <code>*_url</code> route helpers, and assert on <code>assert_response</code>, <code>response.parsed_body</code>, and database changes.</div>
+
+<h2 class="h-how">An integration test</h2>
+<p>In Rails, controller/endpoint tests live under <code>test/controllers/</code> and inherit from <code>ActionDispatch::IntegrationTest</code>. Here is an integration test for creating a role under a client application (the <code>AdminIntegrationTest</code> base class and <code>sign_in_as_admin</code> helper are covered in <a href="r137-test-helpers.html">Test helpers and signing in</a>):</p>
+
+<div class="code" data-label="ruby · test/controllers/api/v1/admin/roles_controller_test.rb"><pre>require "test_helper"
+
+class Api::V1::Admin::RolesControllerTest &lt; AdminIntegrationTest
+  setup do
+    @admin_user = users(:one)
+    @client_application = client_applications(:one)
+    @role_one = roles(:one)
+  end
+
+  <span class="c"># ============================================================================</span>
+  <span class="c"># POST #create</span>
+  <span class="c"># ============================================================================</span>
+
+  test "POST #create creates a role and sets client_application_id from the URL" do
+    sign_in_as_admin(@admin_user) do
+      assert_difference -&gt; { @client_application.roles.count }, 1 do
+        post api_v1_admin_client_application_roles_url(client_application_id: @client_application.id),
+             params: { role: { name: "Content Manager", permissions: [] } },
+             as: :json
+      end
+
+      assert_response :created
+      json_response = response.parsed_body
+      created_role = Role.find(json_response["role"]["id"])
+      assert_equal @client_application.id, created_role.client_application_id
+      assert_equal created_role.as_admin_json.as_json, json_response["role"]
+    end
+  end
+
+  test "POST #create returns 400 when the role key is missing" do
+    sign_in_as_admin(@admin_user) do
+      post api_v1_admin_client_application_roles_url(client_application_id: @client_application.id),
+           params: { name: "Direct Param" },
+           as: :json
+
+      assert_response :bad_request
+      assert_equal "ActionController::ParameterMissing", response.parsed_body["type"]
+    end
+  end
+end</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>piece</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>post …_url(…), params:, headers:, as: :json</code></td><td>sends a real request through routing, middleware, filters, and the action (<code>as: :json</code> sets <code>Content-Type</code> and <code>Accept</code> to <code>application/json</code> and encodes <code>params</code> as JSON)</td></tr>
+    <tr><td><code>assert_response :created</code></td><td>checks the HTTP status (<code>:ok</code>, <code>:created</code>, <code>:no_content</code>, <code>:not_found</code>, <code>:bad_request</code>…)</td></tr>
+    <tr><td><code>response.parsed_body</code></td><td>parses the JSON response into a Ruby Hash with string keys (shorthand for <code>JSON.parse(response.body)</code>)</td></tr>
+    <tr><td><code>assert_difference -&gt; { … }, 1 do</code></td><td>proves a row was (or wasn't, with <code>assert_no_difference</code>) created</td></tr>
+    <tr><td><code>record.reload</code></td><td>re-read after an update to check what was saved</td></tr>
+    <tr><td><code>x.as_admin_json.as_json</code></td><td>compare with the model's own serializer, so tests don't hard-code every field</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-style">Named paths inside tests</h2>
+<p>Integration tests include the route helpers, so use them instead of typing URL strings. Pick any route below to get the helper call and a test line, with required ids filled from the path:</p>
+
+<div class="demo"><header><b>route → helper → test</b><span>click a row</span></header><div class="body"><div class="rfind"><script type="application/json">{"rows": [{"name": "health", "verb": "GET", "path": "/health(.:format)", "ca": "application#health"}, {"name": "api_v1_admin_sessions", "verb": "POST", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#create", "params": "{ user: { username: \"alice\", password: \"secret\", otp: \"123456\" } }", "expect": "created"}, {"name": "api_v1_admin_sessions_me", "verb": "GET", "path": "/api/v1/admin/sessions/me(.:format)", "ca": "api/v1/admin/sessions#me"}, {"name": "api_v1_admin_sessions", "verb": "DELETE", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#destroy", "hide": true}, {"name": "toggle_admin_api_v1_admin_user", "verb": "POST", "path": "/api/v1/admin/users/:id/toggle_admin(.:format)", "ca": "api/v1/admin/users#toggle_admin"}, {"name": "activate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/activate(.:format)", "ca": "api/v1/admin/user_roles#activate"}, {"name": "inactivate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/inactivate(.:format)", "ca": "api/v1/admin/user_roles#inactivate"}, {"name": "api_v1_admin_user_user_roles", "verb": "GET", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#index"}, {"name": "api_v1_admin_user_user_roles", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#create", "params": "{ user_role: { role_id: @role.id } }", "expect": "created"}, {"name": "api_v1_admin_users", "verb": "GET", "path": "/api/v1/admin/users(.:format)", "ca": "api/v1/admin/users#index"}, {"name": "api_v1_admin_user", "verb": "GET", "path": "/api/v1/admin/users/:id(.:format)", "ca": "api/v1/admin/users#show"}, {"name": "api_v1_admin_client_application_roles", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#index"}, {"name": "api_v1_admin_client_application_roles", "verb": "POST", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#create", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application_role", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#show"}, {"name": "api_v1_admin_client_application_role", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_role", "verb": "PUT", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_permissions", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/permissions(.:format)", "ca": "api/v1/admin/permissions#index"}, {"name": "api_v1_admin_client_applications", "verb": "GET", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#index"}, {"name": "api_v1_admin_client_applications", "verb": "POST", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#create", "params": "{ client_application: { name: \"HR Portal\", allowed_hosts: [\"hr.example.com\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application", "verb": "GET", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#show"}, {"name": "api_v1_admin_client_application", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_admin_client_application", "verb": "PUT", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_client_auth_login", "verb": "POST", "path": "/api/v1/client/auth/login(.:format)", "ca": "api/v1/client/auth#login", "params": "{ username: \"alice\", password: \"secret\", otp: \"123456\" }"}, {"name": "api_v1_client_auth_verify", "verb": "GET", "path": "/api/v1/client/auth/verify(.:format)", "ca": "api/v1/client/auth#verify"}, {"name": "api_v1_client_roles", "verb": "GET", "path": "/api/v1/client/roles(.:format)", "ca": "api/v1/client/roles#index"}, {"name": "api_v1_client_permissions", "verb": "GET", "path": "/api/v1/client/permissions(.:format)", "ca": "api/v1/client/permissions#index"}, {"name": "api_v1_public_two_factors_enroll", "verb": "POST", "path": "/api/v1/public/two_factors/enroll(.:format)", "ca": "api/v1/public/two_factors#enroll"}, {"name": "api_v1_public_two_factors_confirm", "verb": "POST", "path": "/api/v1/public/two_factors/confirm(.:format)", "ca": "api/v1/public/two_factors#confirm"}, {"name": "api_v1_public_two_factors_disable", "verb": "POST", "path": "/api/v1/public/two_factors/disable(.:format)", "ca": "api/v1/public/two_factors#disable"}], "l_click": "click a route row above", "helper": "named helpers", "test": "in an integration test"}</script></div></div></div>
+
+<ul>
+  <li><b>Rename-safe</b>: change a path in <code>routes.rb</code> and every test follows. Remove a route and tests fail loudly with <code>NoMethodError</code> instead of quietly hitting 404.</li>
+  <li><b>Self-documenting</b>: required segments are keyword arguments, so <code>client_application_id:</code> in the call shows the nesting.</li>
+  <li><b>Use <code>_url</code></b> in tests (our convention); <code>_path</code> works too. Query params go in the helper (<code>api_v1_admin_users_url(page: 2)</code>) or in <code>params:</code> for GET.</li>
+</ul>
+
+<p>Next: extract authentication and headers into shared base classes in <a href="r137-test-helpers.html">Test helpers and signing in</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why do our controller tests call <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> rather than <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p>
+  <div class="opts">
+    <button type="button">Strings don't work in integration tests</button>
+    <button type="button">Helpers fail loudly if the route changes or a segment is missing</button>
+    <button type="button">Helpers are faster</button>
+    <button type="button">Strings skip the router</button>
+  </div>
+  <p class="explain">A typo in a string is a silent 404; a helper raises <code>NoMethodError</code> or <code>UrlGenerationError</code>.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>What does <code>as: :json</code> do on a <code>post</code> call in a Rails integration test?</p>
+  <div class="opts">
+    <button type="button">Validates the response against a JSON Schema</button>
+    <button type="button">Skips controller filters</button>
+    <button type="button">Encodes <code>params</code> as a JSON body and sets JSON <code>Content-Type</code> and <code>Accept</code> headers</button>
+  </div>
+  <p class="explain">Without <code>as: :json</code>, Rails sends form-encoded params, which can hide JSON-parsing differences (like types for booleans or empty arrays).</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r136-integration-tests"> Mark lesson r136 as read</label><div class="pager"><a href="r135-model-tests.html">◀ r135 Testing models</a><a href="r137-test-helpers.html">r137 Test helpers and signing in ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

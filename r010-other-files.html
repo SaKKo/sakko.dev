@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Other files you will meet · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rails 8 generates several production, security, and CI files that did not exist in older versions. You do not need to edit them on day one, but knowing what…">
+<meta name="keywords" content="gitignore, ruby-version, dockerfile, rubocop, github, ci, readme, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r010-other-files.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r010-other-files.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r010-other-files.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Other files you will meet · Rails Guide | SaKKo">
+<meta property="og:description" content="Rails 8 generates several production, security, and CI files that did not exist in older versions. You do not need to edit them on day one, but knowing what…">
+<meta property="og:url" content="https://www.sakko.dev/r010-other-files.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Other files you will meet · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Other files you will meet · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rails 8 generates several production, security, and CI files that did not exist in older versions. You do not need to edit them on day one, but knowing what…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Other files you will meet","name":"Other files you will meet · Rails Guide | SaKKo","description":"Rails 8 generates several production, security, and CI files that did not exist in older versions. You do not need to edit them on day one, but knowing what…","url":"https://www.sakko.dev/r010-other-files.html","mainEntityOfPage":"https://www.sakko.dev/r010-other-files.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Other files you will meet","item":"https://www.sakko.dev/r010-other-files.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r010-other-files">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r010-other-files — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r010-other-files.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" aria-current="page" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r010-other-files</b></p>
+<h1>Other files you will meet</h1>
+<p class="lede">Rails 8 generates several production, security, and CI files that did not exist in older versions. You do not need to edit them on day one, but knowing what each one does keeps your repository clean.</p>
+<div class="tldr">Rails 8 ships production-ready out of the box with Docker, Kamal, GitHub Actions CI, RuboCop, and Brakeman. Commit configuration and lockfiles; ignore secrets, logs, and temp files.</div>
+
+<h2 class="h-style">New files Rails 8 generates</h2>
+<p>If you compare a fresh Rails 8 project with older tutorials, you will notice a handful of extra files and hidden folders in the root. They give you deployment, linting, and security scanning from day one.</p>
+
+<div class="tablewrap"><table><thead><tr><th>path</th><th>what it is for</th></tr></thead><tbody>
+<tr><td><code>Dockerfile</code></td><td>Instructions to package your Rails app into a production Docker container image (see <a href="r153-docker.html">Docker</a>).</td></tr>
+<tr><td><code>.dockerignore</code></td><td>Lists files (like <code>.git</code>, <code>log/</code>, <code>tmp/</code>, <code>config/master.key</code>) that Docker must skip when building the image.</td></tr>
+<tr><td><code>.kamal/</code> &amp; <code>config/deploy.yml</code></td><td>Configuration and hooks for <strong>Kamal</strong>, Rails 8's built-in zero-downtime deployment tool (see <a href="r154-kamal.html">Kamal</a>).</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td>A ready-made GitHub Actions workflow that runs security scans, style checks, and your test suite on every push and pull request.</td></tr>
+<tr><td><code>.rubocop.yml</code></td><td>Configures <strong>RuboCop</strong> (using <code>rubocop-rails-omakase</code>) to enforce consistent Ruby formatting across the team.</td></tr>
+<tr><td><code>.gitignore</code> &amp; <code>.gitattributes</code></td><td>Tell Git which generated or secret files to exclude, and how to handle line endings and diffs.</td></tr>
+</tbody></table></div>
+
+<div class="note">The book's chapter 3 ended by saying: "You won't need to touch the remaining files at first—once you have the basics, you'll know when you need them." That is still true for <code>Dockerfile</code>, <code>.kamal/</code>, and <code>ci.yml</code>: leave them in place until you are ready to deploy.</div>
+
+<h2 class="h-how">Handy scripts in bin/</h2>
+<p>Rails 8 puts executable helper scripts in <code>bin/</code>. Always prefer <code>bin/rails</code> over plain <code>rails</code> so you run the exact version locked in your <code>Gemfile.lock</code>.</p>
+<ul>
+<li><code>bin/setup</code> — one-command onboarding script: installs gems, prepares the database, clears old logs, and starts the app.</li>
+<li><code>bin/dev</code> — starts your development processes (Puma, plus any background workers defined in <code>Procfile.dev</code>).</li>
+<li><code>bin/rubocop</code> — checks your Ruby code for style issues and can auto-fix most of them with <code>-A</code>.</li>
+<li><code>bin/brakeman</code> — static security analyzer that scans your Rails code for SQL injection, mass assignment, and other vulnerabilities (see <a href="02-sql-injection.html">SQL Injection</a>).</li>
+</ul>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rubocop", "o": "Inspecting 28 files\n............................\n\n28 files inspected, no offenses detected", "n": "Runs the RuboCop style linter using your project's <code>.rubocop.yml</code>."},
+ {"c": "bin/brakeman --no-pager", "o": "== Brakeman Report ==\nApplication Path: /Users/dev/project1\nRails Version: 8.0.1\nSecurity Warnings: 0", "n": "Scans your code for common Rails security flaws without even booting the app."}
+]</script></div>
+
+<h2 class="h-fix">What to commit vs. what to ignore</h2>
+<p>Rails generates a sensible <code>.gitignore</code> for you, but it is worth knowing the rule behind it: commit anything needed to reproduce the app; ignore anything generated at runtime or secret.</p>
+
+<div class="tablewrap"><table><thead><tr><th>commit to Git</th><th>keep in .gitignore</th></tr></thead><tbody>
+<tr><td><code>Gemfile</code> and <code>Gemfile.lock</code></td><td><code>config/master.key</code> and <code>.env</code> files</td></tr>
+<tr><td><code>db/migrate/</code> and <code>db/schema.rb</code></td><td><code>log/*.log</code> and <code>tmp/</code></td></tr>
+<tr><td><code>config/credentials.yml.enc</code></td><td><code>storage/*</code> (local uploads / SQLite DBs)</td></tr>
+<tr><td><code>Dockerfile</code>, <code>.rubocop.yml</code>, <code>.github/</code></td><td>Editor folders (<code>.vscode/</code>, <code>.idea/</code>)</td></tr>
+</tbody></table></div>
+
+<div class="warn">Never remove <code>config/master.key</code> or <code>.env</code> from <code>.gitignore</code>. Once a secret is pushed to a Git remote, assume it is compromised and rotate it immediately.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which script in <code>bin/</code> scans your Rails codebase for common security vulnerabilities like SQL injection?</p><div class="opts"><button type="button"><code>bin/rubocop</code></button><button type="button"><code>bin/brakeman</code></button><button type="button"><code>bin/setup</code></button><button type="button"><code>bin/dev</code></button></div><p class="explain">Brakeman is a static analysis security scanner bundled with Rails 8. RuboCop checks code style.</p></div>
+
+<div class="quiz" data-a="0"><p>Which of these files is generated by Rails 8 to run tests, RuboCop, and Brakeman automatically on GitHub?</p><div class="opts"><button type="button"><code>.github/workflows/ci.yml</code></button><button type="button"><code>.dockerignore</code></button><button type="button"><code>.kamal/secrets</code></button></div><p class="explain"><code>.github/workflows/ci.yml</code> defines the GitHub Actions continuous integration pipeline.</p></div>
+
+<div class="quiz" data-a="2"><p>Which of the following should be <b>ignored</b> by Git?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>db/schema.rb</code></button><button type="button"><code>log/development.log</code></button><button type="button"><code>.rubocop.yml</code></button></div><p class="explain">Log files are generated at runtime on each machine and grow quickly—they belong in <code>.gitignore</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r010-other-files"> Mark lesson r010 as read</label><div class="pager"><a href="r009-app-folder.html">◀ r009 The app folder</a><a href="r011-api-only-mode.html">r011 API-only mode ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

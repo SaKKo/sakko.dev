@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening built-in classes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="In Ruby, built-in classes like String and Integer are never sealed. You can reopen them to add methods — which is how Rails makes code like 5.days.ago work…">
+<meta name="keywords" content="monkey, patch, reopen, string, core, extension, refinement, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r030-open-classes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r030-open-classes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r030-open-classes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Opening built-in classes · Rails Guide | SaKKo">
+<meta property="og:description" content="In Ruby, built-in classes like String and Integer are never sealed. You can reopen them to add methods — which is how Rails makes code like 5.days.ago work…">
+<meta property="og:url" content="https://www.sakko.dev/r030-open-classes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Opening built-in classes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Opening built-in classes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="In Ruby, built-in classes like String and Integer are never sealed. You can reopen them to add methods — which is how Rails makes code like 5.days.ago work…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Opening built-in classes","name":"Opening built-in classes · Rails Guide | SaKKo","description":"In Ruby, built-in classes like String and Integer are never sealed. You can reopen them to add methods — which is how Rails makes code like 5.days.ago work…","url":"https://www.sakko.dev/r030-open-classes.html","mainEntityOfPage":"https://www.sakko.dev/r030-open-classes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Opening built-in classes","item":"https://www.sakko.dev/r030-open-classes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r030-open-classes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r030-open-classes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r030-open-classes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" aria-current="page" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r030-open-classes</b></p>
+<h1>Opening built-in classes</h1>
+<p class="lede">In Ruby, built-in classes like <code>String</code> and <code>Integer</code> are never sealed. You can reopen them to add methods — which is how Rails makes code like <code>5.days.ago</code> work — and you need to know when to use that power and when to avoid it.</p>
+
+<div class="tldr">Reopening a class (also called <b>monkey patching</b>) adds or changes methods globally for every object of that class. Rails relies on it heavily in ActiveSupport, but in your own app you should prefer plain modules, refinements, or tightly organised files under <code>lib/core_ext/</code>.</div>
+
+<h2 class="h-how">Reopening a built-in class</h2>
+<p>In <a href="r028-inheritance.html">subclasses and inheritance</a>, you created a new class to add behaviour. Sometimes you only want one tiny helper on a class Ruby already ships, like <code>String</code>, and creating a whole subclass feels heavy.</p>
+<p>In Ruby, writing <code>class String</code> a second time does <b>not</b> erase the existing <code>String</code> class. It opens it and adds your method to every string in the program. Here is the book's example:</p>
+
+<div class="code" data-label="ruby · palindrome.rb"><pre>class String
+  def palindrome?        <span class="c"># a word that reads the same forwards and backwards</span>
+    self == self.reverse
+  end
+end
+
+"hello".palindrome?      <span class="c"># =&gt; false</span>
+"lol".palindrome?        <span class="c"># =&gt; true</span>
+"kayak".palindrome?      <span class="c"># =&gt; true</span></pre></div>
+
+<div class="note"><b>Naming convention:</b> methods that return a boolean (<code>true</code> or <code>false</code>) end with a question mark <code>?</code>. Ruby's own <code>"hello".nil?</code> and <code>"".empty?</code> follow the same rule, so <code>palindrome?</code> immediately tells the reader what it returns.</div>
+
+<h2 class="h-how">How Rails uses this: ActiveSupport core extensions</h2>
+<p>If you have ever wondered how <code>5.days.ago</code> or <code>"".blank?</code> works in Rails when plain Ruby does not have those methods, the answer is open classes. Rails ships a library called <b>ActiveSupport</b> that reopens Ruby's core classes (<code>Object</code>, <code>String</code>, <code>Integer</code>, <code>Hash</code>, <code>Array</code>) to add convenient helpers.</p>
+
+<div class="term" data-title="bin/rails console — ActiveSupport core extensions" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "5.days.ago", "o": "=> 2026-12-04 09:30:00.123456 +0700", "n": "ActiveSupport adds <code>days</code> to <code>Integer</code> and <code>ago</code> to <code>ActiveSupport::Duration</code>."},
+ {"p": "irb(main):002>", "c": "\"   \".blank?", "o": "=> true", "n": "<code>blank?</code> is added to <code>Object</code> (and overridden on <code>String</code>): whitespace-only strings count as blank."},
+ {"p": "irb(main):003>", "c": "\"user\".pluralize", "o": "=> \"users\"", "n": "<code>String#pluralize</code> is how Rails turns model name <code>User</code> into table name <code>users</code>."},
+ {"p": "irb(main):004>", "c": "{ id: 1, email: \"a@b.com\", password: \"secret\" }.except(:password)", "o": "=> {:id=>1, :email=>\"a@b.com\"}", "n": "ActiveSupport's <code>Hash#except</code> was so useful that Ruby itself eventually adopted it into core."}
+]</script></div>
+
+<h2 class="h-danger">The risks of monkey patching</h2>
+<p>Reopening a class is called <b>monkey patching</b> because you are changing a class from the outside while the program is running. It is convenient, but it changes behaviour <b>globally</b> across your entire app and every gem you load:</p>
+<ul>
+  <li><b>Name collisions:</b> if you define <code>String#squish</code> and Rails already defines <code>String#squish</code>, one silently overwrites the other.</li>
+  <li><b>Upgrade surprises:</b> a method name that is free in Ruby 4.0 might be added to Ruby 4.1 or Rails 8.1, breaking your app on upgrade.</li>
+  <li><b>Hard-to-trace bugs:</b> a teammate reading <code>"kayak".palindrome?</code> in a controller has to search the whole codebase to figure out where <code>palindrome?</code> came from.</li>
+</ul>
+
+<div class="warn">Never overwrite an existing core method (like changing how <code>String#==</code> or <code>Array#map</code> works). Gems and Rails internals depend on Ruby's built-in methods behaving exactly as documented.</div>
+
+<h2 class="h-fix">Safer alternative: Refinements</h2>
+<p>When you want a helper method on a built-in class without changing it globally, Ruby gives you <b>refinements</b>. A refinement wraps your patch inside a <a href="r029-modules.html">module</a> using <code>refine</code>, and it only takes effect in files or classes that explicitly opt in with <code>using</code>.</p>
+
+<div class="code" data-label="ruby · app/lib/string_palindromes.rb"><pre>module StringPalindromes
+  refine String do
+    def palindrome?
+      self == reverse
+    end
+  end
+end
+
+class WordChecker
+  using StringPalindromes
+
+  def self.check(word)
+    word.palindrome?     <span class="c"># works here</span>
+  end
+end
+
+WordChecker.check("kayak")  <span class="c"># =&gt; true</span>
+"kayak".palindrome?         <span class="c"># NoMethodError outside WordChecker</span></pre></div>
+
+<p>Outside <code>WordChecker</code>, <code>String</code> is completely untouched. No gem can collide with it, and any reader can see the <code>using StringPalindromes</code> line right at the top of the class.</p>
+
+<h2 class="h-style">Where to put core extensions in a Rails app</h2>
+<p>Most of the time, you do not need to open a built-in class at all — a plain helper module or service class is clearer. If your team genuinely agrees that a method belongs on a core class, keep it predictable:</p>
+<ol>
+  <li>Put one file per patched class under <code>lib/core_ext/</code>, such as <code>lib/core_ext/string.rb</code>.</li>
+  <li>Load those files explicitly from an initializer in <code>config/initializers/</code> (see <a href="r008-config-folder.html">the config folder</a>).</li>
+</ol>
+
+<div class="code" data-label="ruby · config/initializers/core_ext.rb"><pre>Dir[Rails.root.join("lib/core_ext/*.rb")].sort.each { |file| require file }</pre></div>
+
+<div class="rs">Reach for a plain method or module first, a <b>refinement</b> second, and a global monkey patch in <code>lib/core_ext/</code> last. When you do monkey patch, keep it small, well-tested, and never override a method Ruby or Rails already defines.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1">
+  <p>What happens when you write <code>class String; def palindrome?; self == reverse; end; end</code> in Ruby?</p>
+  <div class="opts">
+    <button type="button">Ruby raises an error because <code>String</code> is already defined.</button>
+    <button type="button">Ruby reopens <code>String</code> and adds <code>palindrome?</code> to every string in the process.</button>
+    <button type="button">Ruby replaces <code>String</code> with a brand-new class that only has <code>palindrome?</code>.</button>
+    <button type="button">Ruby creates a subclass of <code>String</code> with the same name.</button>
+  </div>
+  <p class="explain">Ruby classes are open: reopening <code>String</code> adds your new method to the existing class globally without erasing its built-in methods.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why does a Ruby <b>refinement</b> reduce the risk of monkey patching?</p>
+  <div class="opts">
+    <button type="button">It runs faster than a normal method call.</button>
+    <button type="button">It automatically prevents you from naming a method with <code>?</code>.</button>
+    <button type="button">It only activates in files or classes that explicitly call <code>using</code>, leaving the rest of the app untouched.</button>
+    <button type="button">It only works in development mode and is removed in production.</button>
+  </div>
+  <p class="explain">Refinements are lexically scoped: only code that opts in with <code>using</code> sees the added method, so gems and unrelated files cannot be affected.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>If your team decides to add a small global extension to <code>String</code> in a Rails app, where should it live?</p>
+  <div class="opts">
+    <button type="button">In <code>lib/core_ext/string.rb</code>, required from <code>config/initializers/</code>.</button>
+    <button type="button">Inside <code>app/controllers/application_controller.rb</code>.</button>
+    <button type="button">At the bottom of <code>config/routes.rb</code>.</button>
+    <button type="button">Directly inside the installed Ruby gem folder.</button>
+  </div>
+  <p class="explain">Keeping core extensions in <code>lib/core_ext/</code> and loading them from <code>config/initializers/</code> makes them easy to find and audit.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r030-open-classes"> Mark lesson r030 as read</label><div class="pager"><a href="r029-modules.html">◀ r029 Modules and mixins</a><a href="r031-modern-ruby.html">r031 Modern Ruby you will see in Rails 8 ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subclasses and inheritance · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Inheritance lets a new class build on an existing one instead of starting from scratch. In Rails, every model and controller you write is a subclass of a…">
+<meta name="keywords" content="inheritance, subclass, super, override, ancestors, superclass, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r028-inheritance.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r028-inheritance.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r028-inheritance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Subclasses and inheritance · Rails Guide | SaKKo">
+<meta property="og:description" content="Inheritance lets a new class build on an existing one instead of starting from scratch. In Rails, every model and controller you write is a subclass of a…">
+<meta property="og:url" content="https://www.sakko.dev/r028-inheritance.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Subclasses and inheritance · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Subclasses and inheritance · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Inheritance lets a new class build on an existing one instead of starting from scratch. In Rails, every model and controller you write is a subclass of a…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Subclasses and inheritance","name":"Subclasses and inheritance · Rails Guide | SaKKo","description":"Inheritance lets a new class build on an existing one instead of starting from scratch. In Rails, every model and controller you write is a subclass of a…","url":"https://www.sakko.dev/r028-inheritance.html","mainEntityOfPage":"https://www.sakko.dev/r028-inheritance.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Subclasses and inheritance","item":"https://www.sakko.dev/r028-inheritance.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r028-inheritance">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r028-inheritance — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r028-inheritance.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" aria-current="page" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r028-inheritance</b></p>
+<h1>Subclasses and inheritance</h1>
+<p class="lede">Inheritance lets a new class build on an existing one instead of starting from scratch. In Rails, every model and controller you write is a subclass of a framework base class.</p>
+<div class="tldr">Use <code>class Child &lt; Parent</code> to inherit methods. Override a parent method by defining it again in the child, call <code>super</code> to run the parent's version, and inspect the lookup chain with <code>.ancestors</code>.</div>
+
+<h2 class="h-how">Subclassing with <code>&lt;</code> and <code>super</code></h2>
+<p>Building on the <code>Book</code> class from <a href="r027-classes-objects.html">Classes and objects</a>, a <code>Magazine</code> is a kind of <code>Book</code> that also has a <code>@price</code>. Write <code>&lt; Book</code> to inherit everything <code>Book</code> defines.</p>
+
+<div class="code" data-label="ruby · Magazine &lt; Book"><pre>class Book
+  attr_reader :name
+
+  def initialize(name = "noname")
+    @name = name
+  end
+
+  def description
+    "Book: #{@name}"
+  end
+end
+
+class Magazine &lt; Book
+  attr_reader :price
+
+  def initialize(name, price)
+    super(name)                  <span class="c"># calls Book#initialize(name)</span>
+    @price = price
+  end
+
+  def description                <span class="c"># overrides Book#description</span>
+    "#{super} ($#{@price})"      <span class="c"># calls Book#description with no args</span>
+  end
+end</pre></div>
+
+<p>Notice two ways <code>super</code> works:</p>
+<ul>
+  <li><code>super(name)</code> — passes <i>only</i> the arguments you list. Needed here because <code>Magazine#initialize</code> takes 2 arguments while <code>Book#initialize</code> takes 1.</li>
+  <li><code>super</code> (no parentheses) — forwards <b>all</b> arguments that the current method received. Inside <code>description</code>, that is zero arguments.</li>
+  <li><code>super()</code> (empty parentheses) — explicitly forwards <b>zero</b> arguments even if the current method received some.</li>
+</ul>
+
+<div class="warn">Calling <code>Magazine.new</code> with no arguments raises <code>ArgumentError: wrong number of arguments (given 0, expected 2)</code> because <code>Magazine#initialize</code> replaced <code>Book#initialize</code>'s default value.</div>
+
+<h2 class="h-how">The <code>ancestors</code> chain and <code>is_a?</code></h2>
+<p>When you call a method on an object, Ruby walks up the class's <b>ancestors</b> chain from left to right and runs the first matching definition it finds. You can check whether an object belongs to a class (or any of its superclasses) with <code>is_a?</code>.</p>
+
+<div class="term" data-title="irb — ancestors and is_a?" data-prompt="irb(main):001>"><script type="application/json">[
+  {"c": "m = Magazine.new(\"Hacker News\", 20)", "o": "=> #<Magazine:0x0000... @name=\"Hacker News\", @price=20>"},
+  {"p": "irb(main):002>", "c": "m.description", "o": "=> \"Book: Hacker News ($20)\""},
+  {"p": "irb(main):003>", "c": "Magazine.ancestors", "o": "=> [Magazine, Book, Object, Kernel, BasicObject]", "n": "Ruby searches <code>Magazine</code>, then <code>Book</code>, then <code>Object</code>, <code>Kernel</code>, and <code>BasicObject</code>."},
+  {"p": "irb(main):004>", "c": "m.is_a?(Magazine)", "o": "=> true"},
+  {"p": "irb(main):005>", "c": "m.is_a?(Book)", "o": "=> true", "n": "A <code>Magazine</code> is also a <code>Book</code> (and an <code>Object</code>)."}
+]</script></div>
+
+<h2 class="h-style">How Rails uses inheritance</h2>
+<p>Ruby supports <b>single inheritance</b> — a class can have only one direct superclass. Rails puts a thin application-level base class between your code and the framework:</p>
+
+<div class="code" data-label="ruby · Rails base classes"><pre><span class="c"># app/models/application_record.rb</span>
+class ApplicationRecord &lt; ActiveRecord::Base
+  primary_abstract_class
+end
+
+class User &lt; ApplicationRecord
+end
+
+<span class="c"># app/controllers/application_controller.rb (in an --api app)</span>
+class ApplicationController &lt; ActionController::API
+end
+
+class UsersController &lt; ApplicationController
+end</pre></div>
+
+<p>Because every model inherits from <code>ApplicationRecord</code> and every controller inherits from <code>ApplicationController</code> (see <a href="r011-api-only-mode.html">API-only mode</a>), you have one place to add shared behaviour like authentication or error handling. When you need to share behaviour across unrelated classes without a deep inheritance tree, Ruby gives you <a href="r029-modules.html">Modules and mixins</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Inside <code>def greet(name, loud)</code>, the parent class defines <code>def greet()</code> (zero arguments). How should the child call the parent's <code>greet</code>?</p><div class="opts"><button type="button"><code>super</code></button><button type="button"><code>super()</code></button><button type="button"><code>parent.greet</code></button><button type="button"><code>super(name, loud)</code></button></div><p class="explain">Bare <code>super</code> forwards all arguments (<code>name, loud</code>), which would raise <code>ArgumentError</code>. Use <code>super()</code> with empty parentheses to pass zero arguments.</p></div>
+
+<div class="quiz" data-a="2"><p>If <code>class UsersController &lt; ApplicationController</code> and <code>class ApplicationController &lt; ActionController::API</code>, what does <code>UsersController.new.is_a?(ActionController::API)</code> return?</p><div class="opts"><button type="button"><code>false</code></button><button type="button"><code>nil</code></button><button type="button"><code>true</code></button><button type="button">Raises <code>TypeError</code></button></div><p class="explain"><code>is_a?</code> checks the entire <code>ancestors</code> chain, not just the immediate class.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r028-inheritance"> Mark lesson r028 as read</label><div class="pager"><a href="r027-classes-objects.html">◀ r027 Classes and objects</a><a href="r029-modules.html">r029 Modules and mixins ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

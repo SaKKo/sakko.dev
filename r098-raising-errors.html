@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raising errors · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Rescuing errors is only half the story. In a Rails API, your models and services actively raise exceptions when something violates a rule — so the…">
+<meta name="keywords" content="raise, exception, message, bang, fail, ensure, hierarchy, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r098-raising-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r098-raising-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r098-raising-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Raising errors · Rails Guide | SaKKo">
+<meta property="og:description" content="Rescuing errors is only half the story. In a Rails API, your models and services actively raise exceptions when something violates a rule — so the…">
+<meta property="og:url" content="https://www.sakko.dev/r098-raising-errors.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Raising errors · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Raising errors · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Rescuing errors is only half the story. In a Rails API, your models and services actively raise exceptions when something violates a rule — so the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Raising errors","name":"Raising errors · Rails Guide | SaKKo","description":"Rescuing errors is only half the story. In a Rails API, your models and services actively raise exceptions when something violates a rule — so the…","url":"https://www.sakko.dev/r098-raising-errors.html","mainEntityOfPage":"https://www.sakko.dev/r098-raising-errors.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Raising errors","item":"https://www.sakko.dev/r098-raising-errors.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r098-raising-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r098-raising-errors — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r098-raising-errors.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 12 · error handling:</span>
+<a href="r097-rescue.html" title="rescue: handling an error">r097·rescue</a>
+<a href="r098-raising-errors.html" aria-current="page" title="Raising errors">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="Custom error classes">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="Catching errors in the controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Other errors worth rescuing">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r098-raising-errors</b></p>
+<h1>Raising errors</h1>
+<p class="lede">Rescuing errors is only half the story. In a Rails API, your models and services actively <code>raise</code> exceptions when something violates a rule — so the controller can turn that failure into a clean JSON error.</p>
+<div class="tldr">Call <code>raise SomeError, "message"</code> to abort the current work and hand control to the nearest <code>rescue</code> or <code>rescue_from</code>. Prefer bang methods like <code>save!</code> and <code>find</code> so failures never pass silently.</div>
+
+<h2 class="h-how">Three ways to call raise</h2>
+<p><code>raise</code> (and its alias <code>fail</code>) stops execution immediately and builds an exception object:</p>
+
+<div class="code" data-label="ruby · calling raise"><pre>raise "hello, error"                       <span class="c"># raises RuntimeError with that message</span>
+raise ArgumentError, "limit must be &gt; 0"   <span class="c"># raises ArgumentError with that message</span>
+raise ArgumentError.new("limit must be &gt; 0") <span class="c"># identical to the line above</span>
+raise                                      <span class="c"># inside a rescue block: re-raises the current error</span></pre></div>
+
+<p>When you pass only a string, Ruby wraps it in <code>RuntimeError</code> (a subclass of <code>StandardError</code>). In a Rails controller, an unhandled exception returns HTTP <code>500 Internal Server Error</code>.</p>
+
+<div class="term" data-title="zsh — ~/project4" data-prompt="~/project4 %"><script type="application/json">[
+  {"c": "bin/rails g controller Public home about", "o": "      create  app/controllers/public_controller.rb\n       route  get \"public/home\"\n       route  get \"public/about\"\n      invoke  test_unit\n      create  test/controllers/public_controller_test.rb", "n": "Generate a small controller with two actions to experiment with."},
+  {"c": "curl -i http://localhost:3000/public/home", "o": "HTTP/1.1 500 Internal Server Error\nContent-Type: application/json; charset=utf-8\n\n{\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"#<RuntimeError: hello, error>\",...}", "n": "With <code>raise \"hello, error\"</code> inside <code>def home</code>, Rails returns 500 and (in development) the exception class and backtrace."}
+]</script></div>
+
+<div class="code" data-label="ruby · app/controllers/public_controller.rb"><pre>class PublicController &lt; ApplicationController
+  def home
+    raise "hello, error"
+    render json: { success: true, content: "home" }  <span class="c"># never reached</span>
+  end
+
+  def about
+    render json: { success: true, content: "about" }
+  end
+end</pre></div>
+
+<h2 class="h-how">When to raise, and bang methods</h2>
+<p>Raise an exception when a method cannot fulfil its contract — not for normal branching. Checking whether a user is an admin is an <code>if</code>; trying to charge a cancelled subscription is an exception.</p>
+<p>Active Record follows this convention with <strong>bang methods</strong> (ending in <code>!</code>):</p>
+
+<div class="tablewrap"><table><thead><tr><th>non-bang (returns false / nil)</th><th>bang (raises an exception)</th><th>exception raised</th></tr></thead><tbody>
+<tr><td><code>user.save</code></td><td><code>user.save!</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>user.update(attrs)</code></td><td><code>user.update!(attrs)</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>User.create(attrs)</code></td><td><code>User.create!(attrs)</code></td><td><code>ActiveRecord::RecordInvalid</code></td></tr>
+<tr><td><code>User.find_by(id: id)</code></td><td><code>User.find(id)</code></td><td><code>ActiveRecord::RecordNotFound</code></td></tr>
+<tr><td><code>user.destroy</code></td><td><code>user.destroy!</code></td><td><code>ActiveRecord::RecordNotDestroyed</code></td></tr>
+</tbody></table></div>
+
+<div class="rs">In API controllers, prefer <code>save!</code>, <code>update!</code>, and <code>find</code> (see <a href="r091-controller-anatomy.html">Anatomy of a resource controller</a>). You skip repetitive <code>if @user.save … else … end</code> blocks, and one <code>rescue_from</code> formats every error identically.</div>
+
+<h2 class="h-ref">Ruby's exception hierarchy</h2>
+<p>Every exception in Ruby is a subclass of <code>Exception</code>, but your application code should only live under <code>StandardError</code>:</p>
+
+<pre class="plain">Exception
+├── NoMemoryError, ScriptError (SyntaxError, LoadError)
+├── SignalException (Interrupt — Ctrl+C)
+├── SystemExit
+└── StandardError                         &lt;-- rescue and subclass HERE
+    ├── RuntimeError                      (default for raise "msg")
+    ├── ArgumentError
+    ├── TypeError
+    ├── ZeroDivisionError
+    ├── NameError ──▶ NoMethodError
+    ├── IOError   ──▶ EOFError
+    ├── ActiveRecord::ActiveRecordError
+    │   ├── ActiveRecord::RecordNotFound
+    │   └── ActiveRecord::RecordInvalid
+    └── Your custom classes (AppError, …)</pre>
+
+<p>Because a bare <code>rescue</code> only catches <code>StandardError</code> and its subclasses, keeping your own errors under <code>StandardError</code> guarantees they behave properly with every Ruby and Rails tool.</p>
+
+<h2 class="h-how">Using ensure for cleanup</h2>
+<p>When a method raises halfway through, any lines after <code>raise</code> are skipped. If the method opened a file, acquired a lock, or changed a global setting, put the cleanup in <code>ensure</code> so it runs even when an error is raised:</p>
+
+<div class="code" data-label="ruby · cleanup with ensure"><pre>def export_csv(path)
+  file = File.open(path, "w")
+  raise ArgumentError, "nothing to export" if @rows.empty?
+  @rows.each { |row| file.puts(row.join(",")) }
+ensure
+  file&amp;.close
+end</pre></div>
+
+<p>In <a href="r099-custom-errors.html">Custom error classes</a>, we replace generic <code>RuntimeError</code> with named classes that carry HTTP status meaning.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What exception class does <code>raise "something broke"</code> raise?</p><div class="opts"><button type="button"><code>StandardError</code></button><button type="button"><code>RuntimeError</code></button><button type="button"><code>ArgumentError</code></button><button type="button"><code>Exception</code></button></div><p class="explain">Passing a bare string to <code>raise</code> defaults to <code>RuntimeError</code>, which is a direct subclass of <code>StandardError</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>What is the difference between <code>@user.save</code> and <code>@user.save!</code> when a validation fails?</p><div class="opts"><button type="button"><code>save!</code> skips validations</button><button type="button"><code>save</code> raises and <code>save!</code> returns <code>false</code></button><button type="button"><code>save</code> returns <code>false</code> and <code>save!</code> raises <code>ActiveRecord::RecordInvalid</code></button></div><p class="explain">Bang methods in Active Record raise on failure so a controller's <code>rescue_from</code> can catch them automatically.</p></div>
+
+<div class="quiz" data-a="0"><p>If <code>raise</code> is called inside a method that has an <code>ensure</code> block, what happens?</p><div class="opts"><button type="button">The <code>ensure</code> block runs, then the exception continues bubbling up</button><button type="button">The <code>ensure</code> block is skipped</button><button type="button">The <code>ensure</code> block swallows the exception</button></div><p class="explain"><code>ensure</code> always runs before the method exits, and it does not swallow the exception — the caller still receives it.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r098-raising-errors"> Mark lesson r098 as read</label><div class="pager"><a href="r097-rescue.html">◀ r097 rescue: handling an error</a><a href="r099-custom-errors.html">r099 Custom error classes ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

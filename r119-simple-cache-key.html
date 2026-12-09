@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple caching with keys · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every Rails cache store — Solid Cache, Redis, or Memory Store — speaks the same tiny API: read, write, delete, and fetch. Master those four methods and you…">
+<meta name="keywords" content="rails.cache, fetch, write, read, expires_in, delete, key, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r119-simple-cache-key.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r119-simple-cache-key.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r119-simple-cache-key.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Simple caching with keys · Rails Guide | SaKKo">
+<meta property="og:description" content="Every Rails cache store — Solid Cache, Redis, or Memory Store — speaks the same tiny API: read, write, delete, and fetch. Master those four methods and you…">
+<meta property="og:url" content="https://www.sakko.dev/r119-simple-cache-key.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simple caching with keys · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simple caching with keys · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every Rails cache store — Solid Cache, Redis, or Memory Store — speaks the same tiny API: read, write, delete, and fetch. Master those four methods and you…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Simple caching with keys","name":"Simple caching with keys · Rails Guide | SaKKo","description":"Every Rails cache store — Solid Cache, Redis, or Memory Store — speaks the same tiny API: read, write, delete, and fetch. Master those four methods and you…","url":"https://www.sakko.dev/r119-simple-cache-key.html","mainEntityOfPage":"https://www.sakko.dev/r119-simple-cache-key.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Simple caching with keys","item":"https://www.sakko.dev/r119-simple-cache-key.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r119-simple-cache-key">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r119-simple-cache-key — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r119-simple-cache-key.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 15 · caching:</span>
+<a href="r117-redis-install.html" title="Installing Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="Configuring the Rails cache store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" aria-current="page" title="Simple caching with keys">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="Caching models and queries">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP caching: ETag and Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r119-simple-cache-key</b></p>
+<h1>Simple caching with keys</h1>
+<p class="lede">Every Rails cache store — Solid Cache, Redis, or Memory Store — speaks the same tiny API: <code>read</code>, <code>write</code>, <code>delete</code>, and <code>fetch</code>. Master those four methods and you can cache anything in Ruby.</p>
+<div class="tldr">Prefer <code>Rails.cache.fetch(key, expires_in: ...) { ... }</code> over separate <code>read</code>/<code>write</code> calls. Give keys a clear namespace and version, set <code>expires_in</code> (and <code>race_condition_ttl</code> on hot keys), and never cache secrets or per-user data under a shared key.</div>
+
+<h2 class="h-how">read, write, delete, and fetch</h2>
+<p>Open <code>bin/rails console</code> (with caching enabled from <a href="r118-configure-cache.html">r118</a>) and try the four basic operations:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil", "n": "Cache miss: nothing stored under <code>\"abc\"</code> yet."},
+  {"p": "myapp(dev)>", "c": "Rails.cache.write(\"abc\", \"hello, world\")", "o": "=> true"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> \"hello, world\""},
+  {"p": "myapp(dev)>", "c": "Rails.cache.delete(\"abc\")", "o": "=> true"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil"},
+  {"p": "myapp(dev)>", "c": "Rails.cache.fetch(\"greeting\", expires_in: 5.minutes) { \"computed once\" }", "o": "=> \"computed once\"", "n": "<code>fetch</code> reads the key; on a miss, it runs the block, writes the result, and returns it."}
+]</script></div>
+
+<p>In real code, you will use <code>Rails.cache.fetch</code> 95% of the time because it handles the read-miss-compute-write cycle in one call:</p>
+
+<div class="code" data-label="ruby · app/services/exchange_rate_service.rb"><pre>def self.usd_to_thb
+  Rails.cache.fetch("exchange_rates/v1/USD_THB", expires_in: 15.minutes, race_condition_ttl: 10.seconds) do
+    RateApiClient.fetch_rate("USD", "THB")
+  end
+end</pre></div>
+
+<div class="warn">Never write <code>return</code> inside a <code>Rails.cache.fetch</code> block! An explicit <code>return</code> exits the enclosing method immediately, skipping the cache write. Always rely on Ruby's implicit return (the last expression in the block).</div>
+
+<h2 class="h-how">Expiration and race_condition_ttl</h2>
+<p><code>expires_in</code> sets how long a cached entry stays valid — you can pass any ActiveSupport duration like <code>30.seconds</code>, <code>5.minutes</code>, <code>1.hour</code>, or <code>1.week</code>.</p>
+<p>Now imagine a popular key that expires at 12:00:00 while 50 requests arrive in the same second. Without protection, all 50 requests miss the cache and hammer your database or external API at once — a <b>cache stampede</b> (or thundering herd).</p>
+<p>Adding <code>race_condition_ttl: 10.seconds</code> solves this cleanly: the first process that sees the expired key briefly extends its TTL by 10 seconds while it recomputes the fresh value. The other 49 requests get the slightly stale value immediately instead of piling up.</p>
+
+<h2 class="h-style">Naming your cache keys</h2>
+<p>Good keys prevent accidental collisions and make debugging easy:</p>
+<ul>
+  <li><b>Namespace by domain:</b> <code>"exchange_rates/v1/USD_THB"</code> instead of <code>"rate"</code>.</li>
+  <li><b>Include a version:</b> if you change the shape of the cached hash, bump <code>v1</code> to <code>v2</code> so old entries are ignored automatically on deploy.</li>
+  <li><b>Include every parameter that changes the output:</b> currency, locale, page number, or <code>user.id</code> if the data is per-user.</li>
+</ul>
+<p>Rails also accepts an array of parts and joins them for you: <code>Rails.cache.fetch(["exchange_rates", "v1", from, to])</code>.</p>
+
+<h2 class="h-danger">What to cache — and what never to</h2>
+<p>Not everything belongs in a cache. Sort these items to test your instincts:</p>
+
+<div class="sorter"><script type="application/json">{
+  "buckets": [
+    {"id": "yes", "label": "Good to cache"},
+    {"id": "no", "label": "Do NOT cache"}
+  ],
+  "items": [
+    {"t": "Daily exchange rates from an external API", "a": "yes", "why": "Slow external I/O that changes infrequently — ideal for a 15-minute TTL."},
+    {"t": "A user's password or API secret token", "a": "no", "why": "Secrets do not belong in a shared cache store; keep them hashed/encrypted in the database."},
+    {"t": "Live account balance before a bank transfer", "a": "no", "why": "Stale financial state causes double-spending or overdrafts. Always read from the primary database."},
+    {"t": "A country/currency reference list for dropdowns", "a": "yes", "why": "Read on almost every request and almost never changes."},
+    {"t": "Private user profile under the key \"profile\"", "a": "no", "why": "A shared key without user.id would leak Alice's profile to Bob!"},
+    {"t": "An expensive dashboard summary updated every 5 minutes", "a": "yes", "why": "Aggregations over large tables are a classic win when a 5-minute delay is acceptable."}
+  ]
+}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What happens if you put <code>return value</code> inside a <code>Rails.cache.fetch</code> block?</p><div class="opts"><button type="button">Rails caches <code>value</code> faster</button><button type="button">Rails raises a <code>SyntaxError</code></button><button type="button">Ruby exits the enclosing method before <code>fetch</code> can write <code>value</code> to the cache</button></div><p class="explain">In Ruby, <code>return</code> inside a block returns from the enclosing method, bypassing the rest of <code>fetch</code> — so the result is never cached.</p></div>
+
+<div class="quiz" data-a="0"><p>What problem does <code>race_condition_ttl: 10.seconds</code> prevent?</p><div class="opts"><button type="button">A cache stampede where many concurrent requests recompute the same expired key at once</button><button type="button">Redis running out of disk space</button><button type="button">Two different keys having the same name</button></div><p class="explain"><code>race_condition_ttl</code> lets one worker refresh the expired key while other concurrent requests continue receiving the slightly stale value for up to 10 seconds.</p></div>
+
+<div class="quiz" data-a="1"><p>You change the fields returned inside a cached hash for <code>"stats/v1/daily"</code>. What is the cleanest way to avoid serving the old shape after deploy?</p><div class="opts"><button type="button">Flush the entire Redis server on every deploy</button><button type="button">Bump the key version to <code>"stats/v2/daily"</code></button><button type="button">Remove <code>expires_in</code></button></div><p class="explain">Bumping the version in the key lets new code read and write <code>v2</code> immediately while old <code>v1</code> entries expire naturally.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r119-simple-cache-key"> Mark lesson r119 as read</label><div class="pager"><a href="r118-configure-cache.html">◀ r118 Configuring the Rails cache store</a><a href="r120-caching-models.html">r120 Caching models and queries ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create a project with rails new · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every Rails app starts with one command: rails new. Choosing the right flags up front — especially --api and --database — saves you hours of manual…">
+<meta name="keywords" content="rails, new, api, database, postgresql, sqlite, skip, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r005-new-project.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r005-new-project.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r005-new-project.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Create a project with rails new · Rails Guide | SaKKo">
+<meta property="og:description" content="Every Rails app starts with one command: rails new. Choosing the right flags up front — especially --api and --database — saves you hours of manual…">
+<meta property="og:url" content="https://www.sakko.dev/r005-new-project.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Create a project with rails new · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Create a project with rails new · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every Rails app starts with one command: rails new. Choosing the right flags up front — especially --api and --database — saves you hours of manual…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Create a project with rails new","name":"Create a project with rails new · Rails Guide | SaKKo","description":"Every Rails app starts with one command: rails new. Choosing the right flags up front — especially --api and --database — saves you hours of manual…","url":"https://www.sakko.dev/r005-new-project.html","mainEntityOfPage":"https://www.sakko.dev/r005-new-project.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Create a project with rails new","item":"https://www.sakko.dev/r005-new-project.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r005-new-project">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r005-new-project — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r005-new-project.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 1 · get set up:</span>
+<a href="r001-why-rails.html" title="Why Rails for APIs">r001·why-rails</a>
+<a href="r002-install-ruby.html" title="Install Ruby with a version manager">r002·install-ruby</a>
+<a href="r003-install-rails.html" title="Install Rails and Node">r003·install-rails</a>
+<a href="r004-editor-and-clients.html" title="Editor and API clients">r004·editor-api-clients</a>
+<a href="r005-new-project.html" aria-current="page" title="Create a project with rails new">r005·rails-new</a>
+<a href="r006-first-run.html" title="Run it and see it respond">r006·first-run</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r005-new-project</b></p>
+<h1>Create a project with rails new</h1>
+<p class="lede">Every Rails app starts with one command: <code>rails new</code>. Choosing the right flags up front — especially <code>--api</code> and <code>--database</code> — saves you hours of manual reconfiguration later.</p>
+<div class="tldr">Check <code>ruby --version</code> and <code>rails --version</code> first, then generate your project with <code>rails new project1 --api --database=sqlite3</code> (or <code>--database=postgresql</code> for production-like work).</div>
+
+<h2 class="h-how">Check your versions and explore the CLI</h2>
+<p>When you run <code>rails new</code>, Rails generates a project template matching the exact Rails version currently installed. Before creating a new project, check both Ruby and Rails:</p>
+<div class="code" data-label="bash · verify Ruby and Rails versions"><pre>ruby --version
+rails --version
+<span class="c"># If Rails is outdated, update it with:</span>
+gem install rails</pre></div>
+<p>You can also ask the Rails CLI what it can do at any time with <code>rails --help</code> (top-level usage) and <code>rails new --help</code> (every generator flag). The output of <code>rails new --help</code> is long — focus on two flags first:</p>
+<div class="code" data-label="text · key flags from rails new --help"><pre>Usage:
+  rails new APP_PATH [options]
+
+Options:
+  -d, [--database=DATABASE]  # Preconfigure for selected database
+                             # (options: mysql/trilogy/postgresql/sqlite3/mariadb-mysql/mariadb-trilogy)
+                             # Default: sqlite3
+      [--api], [--no-api]    # Preconfigure smaller stack for API only apps</pre></div>
+
+<h2 class="h-style">The two flags that matter: <code>--api</code> and <code>--database</code></h2>
+<p><b><code>--api</code></b> tells Rails to build a leaner application designed purely for JSON APIs: it skips HTML view helpers, browser session/cookie middleware, and frontend asset pipelines, and makes <code>ApplicationController</code> inherit from <code>ActionController::API</code> instead of <code>ActionController::Base</code>. (We inspect the exact differences in <a href="r011-api-only-mode.html">API-only mode</a>.)</p>
+<p><b><code>--database=…</code></b> preconfigures the right database adapter gem in <code>Gemfile</code> and writes the matching <code>config/database.yml</code>:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>flag</th><th>database</th><th>when to pick it</th></tr></thead>
+  <tbody>
+    <tr><td><code>--database=sqlite3</code></td><td>SQLite (default)</td><td>Zero setup — stores the database in a local file. Great for learning and quick prototypes like <code>project1</code>.</td></tr>
+    <tr><td><code>--database=postgresql</code></td><td>PostgreSQL</td><td>The standard production database for Rails APIs (UUIDs, JSONB, full-text search, strict types).</td></tr>
+    <tr><td><code>--database=mysql</code></td><td>MySQL</td><td>Use if your team or hosting environment specifically runs MySQL.</td></tr>
+  </tbody>
+</table></div>
+<div class="warn"><b>Pick the right database at <code>rails new</code> time.</b> Switching from SQLite to PostgreSQL later means swapping gems, rewriting <code>config/database.yml</code>, and fixing SQL dialect differences in migrations. Setting <code>--database</code> up front lets Rails wire everything cleanly in one shot.</div>
+
+<h2 class="h-how">Generate <code>project1</code></h2>
+<p>Following the book's naming (<code>project1</code>, <code>project2</code>, and so on as we build new practice apps), let's create <code>project1</code> in API-only mode with SQLite:</p>
+<div class="term" data-title="zsh — rails new project1" data-prompt="~ %"><script type="application/json">[
+  {"c": "rails new project1 --api --database=sqlite3", "o": "      create  \n      create  README.md\n      create  Rakefile\n      create  .ruby-version\n      create  config.ru\n      create  .gitignore\n      create  .gitattributes\n      create  Gemfile\n         run  git init -b main from \".\"\n      create  app\n      create  app/controllers/application_controller.rb\n      create  app/models/application_record.rb\n      create  bin/rails\n      create  config/database.yml\n      create  config/routes.rb\n      create  db\n      create  test\n         run  bundle install\nFetching gem metadata from https://rubygems.org/..........\nResolving dependencies...\nBundle complete! 16 Gemfile dependencies, 82 gems now installed.", "n": "Rails creates the entire folder skeleton, initializes Git, and automatically runs <code>bundle install</code> to download all required gems."},
+  {"c": "cd project1 && ls", "o": "Dockerfile  Gemfile.lock  Rakefile  bin     db   log     storage  tmp\nGemfile     README.md     app       config  lib  public  test     vendor", "n": "Step inside <code>project1</code> — you now have a complete, runnable Rails 8 API app."}
+]</script></div>
+
+<p>Notice the final step in the output: <code>run bundle install</code>. <b>Bundler</b> reads your new <code>Gemfile</code>, resolves compatible versions of every gem, installs them, and records the exact versions in <code>Gemfile.lock</code> so everyone on your team runs the exact same dependencies.</p>
+<p>Want a PostgreSQL app instead (for example, <code>project2</code>)? Just swap the flag: <code>rails new project2 --api --database=postgresql</code> (make sure PostgreSQL is installed and running on your machine first).</p>
+<p>Next up: <a href="r006-first-run.html">start the server and see it respond</a>, and then we will tour every file in <a href="r007-root-folder.html">the root folder</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What does the <code>--api</code> flag do when you run <code>rails new</code>?</p>
+  <div class="opts">
+    <button type="button">It automatically deploys your app to the cloud</button>
+    <button type="button">It configures a leaner Rails stack for JSON APIs, skipping HTML views and browser-only middleware</button>
+    <button type="button">It disables the database completely</button>
+  </div>
+  <p class="explain"><code>--api</code> strips out frontend/HTML layers and inherits from <code>ActionController::API</code> while keeping ActiveRecord, routing, jobs, and everything else an API needs.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Why is it important to pass the right <code>--database</code> flag when running <code>rails new</code>?</p>
+  <div class="opts">
+    <button type="button">Rails refuses to start if you omit <code>--database</code></button>
+    <button type="button">Because SQLite cannot store JSON</button>
+    <button type="button">Rails preconfigures the database gem and <code>config/database.yml</code>; changing databases later requires manual edits</button>
+  </div>
+  <p class="explain">Passing <code>--database=postgresql</code> (or <code>sqlite3</code> / <code>mysql</code>) sets up both <code>Gemfile</code> and <code>config/database.yml</code> automatically.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>What does <code>bundle install</code> do at the end of <code>rails new</code>?</p>
+  <div class="opts">
+    <button type="button">Installs all gems listed in <code>Gemfile</code> and locks their exact versions in <code>Gemfile.lock</code></button>
+    <button type="button">Starts the Puma web server on port 3000</button>
+    <button type="button">Creates your first database table</button>
+  </div>
+  <p class="explain">Bundler resolves and installs the project's gem dependencies and writes <code>Gemfile.lock</code>.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r005-new-project"> Mark lesson r005 as read</label><div class="pager"><a href="r004-editor-and-clients.html">◀ r004 Editor and API clients</a><a href="r006-first-run.html">r006 Run it and see it respond ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

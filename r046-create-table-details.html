@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>create_table in detail · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A production create_table block does more than list column names — it sets primary key types, foreign keys, defaults, nullability, timestamps, and…">
+<meta name="keywords" content="create_table, references, foreign_key, uuid, timestamps, default, null, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r046-create-table-details.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r046-create-table-details.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r046-create-table-details.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="create_table in detail · Rails Guide | SaKKo">
+<meta property="og:description" content="A production create_table block does more than list column names — it sets primary key types, foreign keys, defaults, nullability, timestamps, and…">
+<meta property="og:url" content="https://www.sakko.dev/r046-create-table-details.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="create_table in detail · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="create_table in detail · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A production create_table block does more than list column names — it sets primary key types, foreign keys, defaults, nullability, timestamps, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"create_table in detail","name":"create_table in detail · Rails Guide | SaKKo","description":"A production create_table block does more than list column names — it sets primary key types, foreign keys, defaults, nullability, timestamps, and…","url":"https://www.sakko.dev/r046-create-table-details.html","mainEntityOfPage":"https://www.sakko.dev/r046-create-table-details.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"create_table in detail","item":"https://www.sakko.dev/r046-create-table-details.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r046-create-table-details">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r046-create-table-details — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r046-create-table-details.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" aria-current="page" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r046-create-table-details</b></p>
+<h1>create_table in detail</h1>
+<p class="lede">A production <code>create_table</code> block does more than list column names — it sets primary key types, foreign keys, defaults, nullability, timestamps, and database-level check constraints so bad data cannot slip in.</p>
+<div class="tldr">Use <code>create_table</code> to enforce data integrity at the database layer: <code>id: :uuid</code>, <code>t.references ... foreign_key: true</code>, <code>null: false</code>, sensible <code>default:</code> values, <code>t.timestamps</code>, and <code>t.check_constraint</code>.</div>
+
+<h2 class="h-style">A production create_table migration</h2>
+<p>Here is what a real table migration looks like in our PostgreSQL API codebase:</p>
+
+<div class="code" data-label="ruby · db/migrate/20261101090100_create_roles.rb"><pre>class CreateRoles &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :roles, id: :uuid do |t|           <span class="c"># uuidv7() default from our initializer</span>
+      t.references :client_application, null: false, foreign_key: true, type: :uuid
+      t.text :name, null: false
+      t.text :description, default: ""
+      t.text :permissions, array: true, default: [], null: false
+      t.text :status, default: "active", null: false
+      t.datetime :deleted_at                         <span class="c"># required by SoftDeletable</span>
+
+      t.timestamps                                   <span class="c"># created_at, updated_at</span>
+
+      t.check_constraint "status IN ('active', 'inactive')", name: "roles_status_check"
+    end
+    add_index :roles, :status
+    add_index :roles, :deleted_at
+  end
+end</pre></div>
+
+<div class="rs">Every table gets: <code>id: :uuid</code>, <code>deleted_at</code> with an index, and <code>t.timestamps</code>. Required columns get <code>null: false</code>; booleans, arrays and status columns get a <code>default</code>. The database should reject bad data even if a model validation is skipped.</div>
+
+<h2 class="h-how">Line-by-line breakdown</h2>
+<div class="demo"><header><b>create_table tour</b><span>click an option to see what it does</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "id: :uuid", "dir": false, "d": "Uses a UUID primary key instead of an auto-incrementing <code>bigint</code>. Paired with our boot-time generator config (see <a href=\"r014-boot-conventions.html\">Boot-time conventions</a>), Postgres generates time-ordered <code>uuidv7()</code> IDs by default."},
+ {"k": "t.references :client_application, null: false, foreign_key: true, type: :uuid", "dir": false, "d": "Adds a <code>client_application_id</code> column, creates an index on it, and adds a database foreign key pointing to <code>client_applications.id</code>. <b>Important:</b> pass <code>type: :uuid</code> whenever the parent table uses UUID primary keys, or Postgres rejects the mismatched types."},
+ {"k": "null: false & default:", "dir": false, "d": "<code>null: false</code> forbids <code>NULL</code> at the database level. <code>default:</code> fills in a value when none is given (e.g. <code>default: \"active\"</code> or <code>default: []</code> for Postgres arrays)."},
+ {"k": "t.timestamps", "dir": false, "d": "Adds <code>created_at</code> and <code>updated_at</code> as non-null <code>datetime</code> columns. ActiveRecord populates and updates them automatically."},
+ {"k": "t.check_constraint", "dir": false, "d": "Adds a SQL <code>CHECK</code> constraint enforced on every insert and update — even raw SQL or <code>update_all</code> that bypasses model validations."}
+]</script></div></div></div>
+
+<h2 class="h-how">References and foreign keys</h2>
+<p><code>t.references :client_application, null: false, foreign_key: true, type: :uuid</code> does three things in one line:</p>
+<ol>
+<li>Creates the <code>client_application_id</code> column (matching the parent's <code>uuid</code> type).</li>
+<li>Creates a database index on <code>client_application_id</code> so lookups like <code>client_application.roles</code> stay fast (see <a href="r047-indexes.html">Indexes and unique constraints</a>).</li>
+<li>Adds a <b>foreign key constraint</b> so the database refuses to insert a role pointing to a non-existent <code>client_application_id</code>, and refuses to drop or delete a parent row that still has children.</li>
+</ol>
+
+<div class="note">Without <code>foreign_key: true</code>, <code>t.references</code> only creates the column and index — the database will happily accept orphan IDs. Always add <code>foreign_key: true</code> unless you have a specific reason not to.</div>
+
+<h2 class="h-fix">Check constraints</h2>
+<p>Model validations protect normal Rails writes, but <code>update_all</code>, <code>insert_all</code>, or direct SQL skip them. A <b>check constraint</b> puts the rule inside the database itself:</p>
+<div class="code" data-label="ruby · inside create_table or standalone"><pre><span class="c"># inside create_table</span>
+t.check_constraint "price &gt;= 0", name: "books_price_non_negative"
+t.check_constraint "status IN ('active', 'inactive')", name: "roles_status_check"
+
+<span class="c"># or added to an existing table later</span>
+add_check_constraint :books, "price &gt;= 0", name: "books_price_non_negative"</pre></div>
+<p>Always pass an explicit <code>name:</code> so error messages and rollbacks are clear and deterministic.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>When <code>client_applications</code> uses <code>id: :uuid</code>, what happens if you write <code>t.references :client_application, foreign_key: true</code> without <code>type: :uuid</code>?</p><div class="opts"><button type="button">Rails automatically converts <code>client_applications.id</code> to <code>bigint</code></button><button type="button">Nothing — foreign keys ignore column types</button><button type="button">The migration fails because <code>bigint</code> cannot reference a <code>uuid</code> primary key</button><button type="button">It skips creating the index</button></div><p class="explain">Unless configured globally via generator defaults, <code>t.references</code> defaults to <code>bigint</code>; the foreign key column type must match the referenced primary key type (<code>type: :uuid</code>).</p></div>
+<div class="quiz" data-a="0"><p>What does <code>foreign_key: true</code> on <code>t.references</code> guarantee?</p><div class="opts"><button type="button">The database rejects rows whose foreign key does not match a real parent row</button><button type="button">The column is automatically unique</button><button type="button">Rails deletes the parent when a child is deleted</button><button type="button">The column is encrypted at rest</button></div><p class="explain">A foreign key constraint enforces referential integrity in the database itself, preventing orphan records.</p></div>
+<div class="quiz" data-a="1"><p>Why add a <code>t.check_constraint</code> when you already have a model validation?</p><div class="opts"><button type="button">Model validations do not work in Rails 8</button><button type="button">Check constraints still run even when model validations are bypassed (e.g. <code>update_all</code> or raw SQL)</button><button type="button">Check constraints make <code>SELECT</code> queries faster like an index</button><button type="button">Check constraints automatically generate API error JSON</button></div><p class="explain">Database constraints are the final safety net — nothing can write invalid data past them.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r046-create-table-details"> Mark lesson r046 as read</label><div class="pager"><a href="r045-migrate-rollback.html">◀ r045 Migrate, roll back and reset</a><a href="r047-indexes.html">r047 Indexes and unique constraints ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

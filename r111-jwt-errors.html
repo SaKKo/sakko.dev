@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catching JWT and API errors · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When a client sends a missing, tampered, expired, or revoked token, your API must never crash with a 500 or leak internal stack traces. One central…">
+<meta name="keywords" content="jwt, error, expired, decode, error, 401, unauthorized, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r111-jwt-errors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r111-jwt-errors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r111-jwt-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Catching JWT and API errors · Rails Guide | SaKKo">
+<meta property="og:description" content="When a client sends a missing, tampered, expired, or revoked token, your API must never crash with a 500 or leak internal stack traces. One central…">
+<meta property="og:url" content="https://www.sakko.dev/r111-jwt-errors.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Catching JWT and API errors · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Catching JWT and API errors · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When a client sends a missing, tampered, expired, or revoked token, your API must never crash with a 500 or leak internal stack traces. One central…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Catching JWT and API errors","name":"Catching JWT and API errors · Rails Guide | SaKKo","description":"When a client sends a missing, tampered, expired, or revoked token, your API must never crash with a 500 or leak internal stack traces. One central…","url":"https://www.sakko.dev/r111-jwt-errors.html","mainEntityOfPage":"https://www.sakko.dev/r111-jwt-errors.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Catching JWT and API errors","item":"https://www.sakko.dev/r111-jwt-errors.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r111-jwt-errors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r111-jwt-errors — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r111-jwt-errors.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" aria-current="page" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r111-jwt-errors</b></p>
+<h1>Catching JWT and API errors</h1>
+<p class="lede">When a client sends a missing, tampered, expired, or revoked token, your API must never crash with a <code>500</code> or leak internal stack traces. One central <code>rescue_from</code> block turns every auth failure into the same clean <code>401</code> JSON while logging the real reason on the server.</p>
+<div class="tldr">Rescue <code>AuthenticationError</code> and <code>JWT::DecodeError</code> in <code>ApplicationController</code> with a single <code>401 Unauthorized</code> handler. Log the exact exception class and message server-side, and return one generic JSON error to the client.</div>
+
+<h2 class="h-how">The exceptions the jwt gem raises</h2>
+<p>If you call <code>JWT.decode</code> without rescuing its exceptions, a tampered or expired token crashes the request with a <code>500 Internal Server Error</code> (or a red debug page in development). The <code>jwt</code> gem defines a small hierarchy of error classes, all inheriting from <code>JWT::DecodeError</code>:</p>
+<div class="tablewrap"><table><thead><tr><th>exception</th><th>when it happens</th></tr></thead><tbody><tr><td><code>JWT::DecodeError</code></td><td>Base class; also raised for malformed/non-JWT strings or wrong number of segments</td></tr><tr><td><code>JWT::VerificationError</code></td><td>Signature does not match (tampered payload or wrong secret)</td></tr><tr><td><code>JWT::ExpiredSignature</code></td><td>The <code>exp</code> claim is in the past</td></tr><tr><td><code>JWT::ImmatureSignature</code></td><td>The <code>nbf</code> (not before) claim is in the future</td></tr><tr><td><code>JWT::InvalidIssuerError</code></td><td>The <code>iss</code> claim does not match what you expected</td></tr><tr><td><code>JWT::InvalidIatError</code></td><td>The <code>iat</code> (issued at) claim is invalid</td></tr></tbody></table></div>
+<p>Because every one of those subclasses inherits from <code>JWT::DecodeError</code>, rescuing <code>JWT::DecodeError</code> catches all of them in a single line.</p>
+
+<h2 class="h-how">One rescue_from handler in ApplicationController</h2>
+<p>Define a tiny <code>AuthenticationError</code> for our own checks (missing header, wrong scheme, revoked <code>jti</code>, deleted user), raise it inside <code>authenticate!</code>, and catch both it and <code>JWT::DecodeError</code> with <code>rescue_from</code> (see <a href="r100-rescue-from.html">rescue_from</a>):</p>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  class AuthenticationError &lt; StandardError; end
+
+  rescue_from AuthenticationError, JWT::DecodeError, with: :render_unauthorized
+
+  before_action :authenticate!
+
+  private
+
+  attr_reader :current_user
+
+  def authenticate!
+    token = bearer_token
+    raise AuthenticationError, "missing bearer token" if token.blank?
+
+    @jwt_payload = TokenService.decode(token)
+    raise AuthenticationError, "revoked token" if RevokedToken.revoked?(@jwt_payload["jti"])
+
+    @current_user = User.find_by(id: @jwt_payload["sub"])
+    raise AuthenticationError, "user not found" if @current_user.nil?
+  end
+
+  def bearer_token
+    scheme, token = request.authorization.to_s.split(" ", 2)
+    token if scheme == "Bearer" &amp;&amp; token.present?
+  end
+
+  def render_unauthorized(error)
+    Rails.logger.warn("[Auth] #{error.class}: #{error.message}")
+    render json: { error: "Unauthorized" }, status: :unauthorized
+  end
+end</pre></div>
+<p>Look how clean <code>authenticate!</code> becomes: every failure path simply raises with a clear reason for your logs, and <code>render_unauthorized</code> handles the HTTP response in one place.</p>
+
+<h2 class="h-danger">Log the reason, don't send it to the client</h2>
+<div class="note">The book rescued each <code>JWT::*</code> class individually and rendered <code>{ success: false, error: err }</code>, which sent messages like <code>"Signature verification failed"</code> directly to the client.</div>
+<p>Sending raw exception messages to the caller is convenient in development, but in production it gives attackers free feedback — they can tell whether a token was malformed, had a bad signature, was revoked, or pointed to a deleted user (see <a href="19-misconfiguration-and-errors.html">Misconfiguration &amp; Errors</a>).</p>
+<p>Instead, keep the split strict:</p>
+<ul>
+  <li><b>Client receives</b>: one uniform shape — <code>401 Unauthorized</code> with <code>{"error": "Unauthorized"}</code>.</li>
+  <li><b>Server logs</b>: <code>[Auth] JWT::ExpiredSignature: Signature has expired</code> (never log the raw token string itself!).</li>
+</ul>
+<div class="rs">Never log the raw JWT or <code>Authorization</code> header. If your logs are leaked or shared with a support team, a logged token is a live credential until it expires.</div>
+
+<h2 class="h-try">Practice: client response vs server log</h2>
+<p>Sort each detail into whether it belongs in the <b>HTTP response</b> sent to the client or only in the <b>server log</b>:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"client","label":"HTTP 401 response"},{"id":"log","label":"Server log only"}],
+ "items":[
+  {"t":"Generic message: {\"error\": \"Unauthorized\"}","a":"client","why":"Safe, uniform shape for every auth failure."},
+  {"t":"Exception class: JWT::VerificationError","a":"log","why":"Helps you debug tampered tokens without coaching attackers."},
+  {"t":"Reason: \"revoked token\"","a":"log","why":"Useful for incident investigation; the client only needs 401."},
+  {"t":"HTTP status 401 Unauthorized","a":"client","why":"Tells the client to re-authenticate or refresh its token."}
+ ]}</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why does <code>rescue_from JWT::DecodeError</code> also catch <code>JWT::ExpiredSignature</code> and <code>JWT::VerificationError</code>?</p><div class="opts"><button type="button">Because they are subclasses of <code>JWT::DecodeError</code></button><button type="button">Because <code>rescue_from</code> catches all Ruby exceptions by default</button><button type="button">Because Rails converts all JWT errors into <code>JWT::DecodeError</code></button></div><p class="explain"><code>JWT::DecodeError</code> is the base class for the gem's decoding and verification errors, so rescuing it catches all of its subclasses.</p></div>
+<div class="quiz" data-a="2"><p>What should <code>render_unauthorized(error)</code> send back to the client when a token's signature is invalid?</p><div class="opts"><button type="button"><code>500 Internal Server Error</code> with the stack trace</button><button type="button"><code>401 Unauthorized</code> with <code>{"error": "Signature verification failed"}</code></button><button type="button"><code>401 Unauthorized</code> with a generic message like <code>{"error": "Unauthorized"}</code>, logging the real reason server-side</button></div><p class="explain">Return one uniform 401 shape to the client and log the specific reason on the server so you can debug without leaking auth internals.</p></div>
+<div class="quiz" data-a="1"><p>Which of these should you NEVER write to <code>Rails.logger</code> when an auth check fails?</p><div class="opts"><button type="button">The exception class name (<code>error.class</code>)</button><button type="button">The raw <code>Authorization</code> header / JWT string</button><button type="button">The request path</button></div><p class="explain">A raw JWT is a live bearer credential. Logging it exposes active sessions to anyone who can read your logs.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r111-jwt-errors"> Mark lesson r111 as read</label><div class="pager"><a href="r110-sign-out-api.html">◀ r110 Sign out and revoking tokens</a><a href="r112-auth-rate-limit.html">r112 Rate limiting sign-in ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

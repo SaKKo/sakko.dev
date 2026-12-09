@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching models and queries · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every ActiveRecord model already knows how to build its own cache key — including its updated_at timestamp. When the record changes, the key changes…">
+<meta name="keywords" content="cache_key_with_version, touch, invalidate, model, cache, updated_at, stale, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r120-caching-models.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r120-caching-models.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r120-caching-models.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Caching models and queries · Rails Guide | SaKKo">
+<meta property="og:description" content="Every ActiveRecord model already knows how to build its own cache key — including its updated_at timestamp. When the record changes, the key changes…">
+<meta property="og:url" content="https://www.sakko.dev/r120-caching-models.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Caching models and queries · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Caching models and queries · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every ActiveRecord model already knows how to build its own cache key — including its updated_at timestamp. When the record changes, the key changes…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Caching models and queries","name":"Caching models and queries · Rails Guide | SaKKo","description":"Every ActiveRecord model already knows how to build its own cache key — including its updated_at timestamp. When the record changes, the key changes…","url":"https://www.sakko.dev/r120-caching-models.html","mainEntityOfPage":"https://www.sakko.dev/r120-caching-models.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Caching models and queries","item":"https://www.sakko.dev/r120-caching-models.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r120-caching-models">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r120-caching-models — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r120-caching-models.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 15 · caching:</span>
+<a href="r117-redis-install.html" title="Installing Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="Configuring the Rails cache store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="Simple caching with keys">r119·cache-keys</a>
+<a href="r120-caching-models.html" aria-current="page" title="Caching models and queries">r120·caching-models</a>
+<a href="r121-http-caching.html" title="HTTP caching: ETag and Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r120-caching-models</b></p>
+<h1>Caching models and queries</h1>
+<p class="lede">Every ActiveRecord model already knows how to build its own cache key — including its <code>updated_at</code> timestamp. When the record changes, the key changes automatically, so you rarely have to delete cache entries by hand.</p>
+<div class="tldr">Use <code>cache_key_with_version</code> to cache model JSON, add <code>touch: true</code> on <code>belongs_to</code> so child changes bust the parent's cache, never cache a lazy <code>ActiveRecord::Relation</code> directly, and use <code>counter_cache: true</code> to eliminate <code>COUNT(*)</code> queries.</div>
+
+<h2 class="h-how">cache_key vs cache_key_with_version</h2>
+<p>Rails gives every ActiveRecord instance two helper methods out of the box. Create a <code>Blog</code> model (<code>bin/rails g scaffold Blog title:text content:text</code>) and inspect them in the console:</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
+  {"c": "b = Blog.create!(title: \"hello, world\", content: \"some long content\")", "o": "=> #<Blog id: 1, title: \"hello, world\", ...>"},
+  {"c": "b.cache_key", "o": "=> \"blogs/1\"", "n": "Model name + primary key. Does <b>not</b> change when the row is updated."},
+  {"c": "b.cache_key_with_version", "o": "=> \"blogs/1-20261209032423123456\"", "n": "Appends <code>updated_at</code>. Updating the blog automatically produces a brand-new key."}
+]</script></div>
+
+<p>Now suppose <code>Blog#slow_as_json</code> takes 5 seconds to build (for example, it aggregates stats or formats heavy content). Wrap it in <code>Rails.cache.fetch</code> using <code>cache_key_with_version</code>:</p>
+
+<div class="code" data-label="ruby · app/models/blog.rb"><pre>class Blog &lt; ApplicationRecord
+  def slow_as_json
+    Rails.cache.fetch("#{cache_key_with_version}/slow_as_json", expires_in: 5.minutes) do
+      json_to_cache = as_json
+      sleep 5 <span class="c"># simulates expensive work</span>
+      json_to_cache <span class="c"># implicit return — never write `return` here!</span>
+    end
+  end
+end</pre></div>
+
+<p>The first call to <code>b.slow_as_json</code> takes 5 seconds; the second call returns in under a millisecond. If someone edits the blog title, <code>updated_at</code> changes, <code>cache_key_with_version</code> changes, and the next call automatically computes fresh JSON — no manual <code>Rails.cache.delete</code> needed. Adding <code>expires_in: 5.minutes</code> also caps how long old entries sit in the cache.</p>
+
+<h2 class="h-how">Invalidating parents with touch: true</h2>
+<p>What if <code>Blog#slow_as_json</code> includes its comments? Updating a <code>Comment</code> changes <code>comments.updated_at</code>, <b>not</b> <code>blogs.updated_at</code> — so the blog's cached JSON would stay stale!</p>
+<p>Fix that with <code>touch: true</code> on the child's <code>belongs_to</code>:</p>
+
+<div class="code" data-label="ruby · app/models/comment.rb"><pre>class Comment &lt; ApplicationRecord
+  belongs_to :blog, touch: true
+end</pre></div>
+
+<p>Now, whenever a comment is created, updated, or destroyed, Rails automatically updates <code>blog.updated_at</code>, which rotates <code>blog.cache_key_with_version</code> and invalidates the blog's cache.</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Invalidation strategy</th><th>How it works</th><th>When to use</th></tr></thead>
+  <tbody>
+    <tr><td><b>Key-based (preferred)</b></td><td>Include <code>cache_key_with_version</code> in the key</td><td>Any ActiveRecord model or parent+child tree with <code>touch: true</code></td></tr>
+    <tr><td><b>Time-based (TTL)</b></td><td><code>expires_in: 5.minutes</code></td><td>External APIs, dashboards, or reports where slight staleness is fine</td></tr>
+    <tr><td><b>Explicit delete</b></td><td><code>Rails.cache.delete(key)</code></td><td>Custom keys not tied to a single model's <code>updated_at</code></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-danger">Caching expensive queries: watch out for Relation</h2>
+<p>A common beginner bug is caching an <code>ActiveRecord::Relation</code> without realizing it is <b>lazy</b> (it holds the SQL query, not the rows):</p>
+
+<div class="code" data-label="ruby · bad vs good"><pre><span class="bad"># BAD: caches a lazy Relation; the SQL may still run or fail to marshal cleanly</span>
+Rails.cache.fetch("blogs/featured", expires_in: 10.minutes) do
+  Blog.where(featured: true).order(created_at: :desc).limit(10)
+end
+
+<span class="ok"># GOOD: materialize into plain hashes/JSON (or .to_a / .pluck) inside the block</span>
+Rails.cache.fetch("blogs/featured/v1", expires_in: 10.minutes) do
+  Blog.where(featured: true).order(created_at: :desc).limit(10).map(&amp;:as_public_json)
+end</pre></div>
+
+<div class="rs">Cache plain data (hashes, arrays, strings, numbers) — not live ActiveRecord objects. Plain JSON-ready hashes are smaller, faster to serialize, and won't break if you rename a model column later.</div>
+
+<h2 class="h-fix">Counter caches: skip COUNT(*) altogether</h2>
+<p>If your API lists 50 blogs and includes <code>comments_count</code> on each one, calling <code>blog.comments.count</code> runs 50 separate <code>SELECT COUNT(*)</code> queries (an N+1 query). A <b>counter cache</b> stores the count right on the parent row:</p>
+
+<div class="code" data-label="ruby · migration + model"><pre><span class="c"># 1. Migration: add an integer column with default 0, not null</span>
+add_column :blogs, :comments_count, :integer, default: 0, null: false
+
+<span class="c"># 2. Child model: tell Rails to keep the column in sync</span>
+class Comment &lt; ApplicationRecord
+  belongs_to :blog, counter_cache: true, touch: true
+end</pre></div>
+
+<p>Now <code>blog.comments.size</code> reads <code>blog.comments_count</code> directly with zero extra SQL queries. For existing rows, backfill once with <code>Blog.find_each { |b| Blog.reset_counters(b.id, :comments) }</code>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Why is <code>cache_key_with_version</code> usually better than <code>cache_key</code> for caching model JSON?</p><div class="opts"><button type="button">It is shorter and uses less memory</button><button type="button">It includes <code>updated_at</code>, so updating the record automatically invalidates the cache</button><button type="button">It encrypts the cached JSON</button></div><p class="explain"><code>cache_key</code> is just <code>"blogs/1"</code> and never changes on update. <code>cache_key_with_version</code> appends <code>updated_at</code>, so edits automatically produce a new key.</p></div>
+
+<div class="quiz" data-a="2"><p><code>Blog</code> caches its JSON including its <code>comments</code>. A user posts a new comment, but the blog's cached JSON still shows the old list. What is missing?</p><div class="opts"><button type="button"><code>expires_in: 1.year</code></button><button type="button"><code>Rails.cache.clear</code></button><button type="button"><code>touch: true</code> on <code>Comment</code>'s <code>belongs_to :blog</code></button></div><p class="explain"><code>touch: true</code> bumps <code>blog.updated_at</code> whenever a comment is created, updated, or destroyed, rotating <code>blog.cache_key_with_version</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Why should you call <code>.map(&amp;:as_public_json)</code> or <code>.to_a</code> inside a <code>Rails.cache.fetch</code> block instead of returning a bare <code>Blog.where(...)</code>?</p><div class="opts"><button type="button"><code>Blog.where(...)</code> returns a lazy <code>ActiveRecord::Relation</code> rather than materialized data</button><button type="button"><code>Rails.cache.fetch</code> only accepts strings</button><button type="button"><code>where</code> cannot be used inside a block</button></div><p class="explain">Always materialize the query into plain hashes/arrays (or <code>.to_a</code>) inside the block so you cache the actual result, not an unevaluated query object.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r120-caching-models"> Mark lesson r120 as read</label><div class="pager"><a href="r119-simple-cache-key.html">◀ r119 Simple caching with keys</a><a href="r121-http-caching.html">r121 HTTP caching: ETag and Last-Modified ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

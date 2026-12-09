@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The User model with has_secure_password · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every authentication system starts with a User model that stores emails cleanly and hashes passwords safely. Rails gives you has_secure_password and…">
+<meta name="keywords" content="has_secure_password, bcrypt, password_digest, email, normalizes, authenticate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r103-user-model.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r103-user-model.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r103-user-model.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="The User model with has_secure_password · Rails Guide | SaKKo">
+<meta property="og:description" content="Every authentication system starts with a User model that stores emails cleanly and hashes passwords safely. Rails gives you has_secure_password and…">
+<meta property="og:url" content="https://www.sakko.dev/r103-user-model.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The User model with has_secure_password · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The User model with has_secure_password · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every authentication system starts with a User model that stores emails cleanly and hashes passwords safely. Rails gives you has_secure_password and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"The User model with has_secure_password","name":"The User model with has_secure_password · Rails Guide | SaKKo","description":"Every authentication system starts with a User model that stores emails cleanly and hashes passwords safely. Rails gives you has_secure_password and…","url":"https://www.sakko.dev/r103-user-model.html","mainEntityOfPage":"https://www.sakko.dev/r103-user-model.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"The User model with has_secure_password","item":"https://www.sakko.dev/r103-user-model.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r103-user-model">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r103-user-model — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r103-user-model.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" aria-current="page" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r103-user-model</b></p>
+<h1>The User model with has_secure_password</h1>
+<p class="lede">Every authentication system starts with a <code>User</code> model that stores emails cleanly and hashes passwords safely. Rails gives you <code>has_secure_password</code> and <code>normalizes</code> out of the box — no auth gem required.</p>
+<div class="tldr">Store a <code>password_digest</code> column (never <code>password</code>), add <code>has_secure_password</code> with the <code>bcrypt</code> gem, and use <code>normalizes :email</code> so <code>Alice@Example.com</code> and <code>alice@example.com</code> are always the same account.</div>
+
+<h2 class="h-how">Adding bcrypt and generating the users table</h2>
+<p>Rails's <code>has_secure_password</code> uses <b>bcrypt</b>, a slow, salted hashing algorithm designed for passwords. (Why hashing and salting matter is covered in <a href="05-authentication.html">Security lesson 05: Authentication</a>.) Uncomment <code>gem "bcrypt"</code> in your <code>Gemfile</code>, run <code>bundle install</code>, and generate the <code>User</code> model.</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "bcrypt", "~&gt; 3.1.7"</pre></div>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bundle install", "o": "Fetching bcrypt 3.1.20\nInstalling bcrypt 3.1.20 with native extensions\nBundle complete!"},
+ {"c": "bin/rails g model User email:string:uniq password_digest:string first_name:string last_name:string", "o": "      invoke  active_record\n      create    db/migrate/20260410091200_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "Adding <code>:uniq</code> on <code>email</code> automatically generates <code>add_index :users, :email, unique: true</code>."}
+]</script></div>
+<p>Tighten the generated migration before running it: <code>email</code> and <code>password_digest</code> must never be <code>NULL</code> in the database.</p>
+<div class="code" data-label="ruby · db/migrate/20260410091200_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :users do |t|
+      t.string :email, null: false
+      t.string :password_digest, null: false
+      t.string :first_name
+      t.string :last_name
+
+      t.timestamps
+    end
+
+    add_index :users, :email, unique: true
+  end
+end</pre></div>
+<p>Run <code>bin/rails db:migrate</code> to create the table.</p>
+<div class="note">The book used <code>rails g devise User</code> (which created an <code>encrypted_password</code> column plus a dozen Devise columns) and a second migration <code>AddProfileToUser</code> for <code>first_name</code>, <code>last_name</code>, and <code>auth_token</code>. With <code>has_secure_password</code>, the required column name is <code>password_digest</code>.</div>
+
+<h2 class="h-style">Writing the User model</h2>
+<p>Open <code>app/models/user.rb</code> and add <code>has_secure_password</code>, email normalization, and validations:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  has_secure_password
+
+  normalizes :email, with: -&gt;(e) { e.strip.downcase }
+
+  validates :email,
+            presence: true,
+            uniqueness: { case_sensitive: false },
+            format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: 8 }, if: -&gt; { new_record? || password.present? }
+end</pre></div>
+<p>Three lines here do a lot of work:</p>
+<ul>
+  <li><code>has_secure_password</code> adds virtual attributes <code>password</code> and <code>password_confirmation</code>, hashes the password into <code>password_digest</code> on save, validates that a password is present on create, and gives you <code>user.authenticate(plain_password)</code> and <code>User.authenticate_by(email:, password:)</code>.</li>
+  <li><code>normalizes :email</code> (introduced in Rails 7.1 and standard in Rails 8) strips whitespace and lowercases the email <b>both</b> when saving and when querying with <code>User.find_by(email: " Alice@Example.com ")</code>.</li>
+  <li>The <code>if:</code> condition on the password length validation lets a user update their <code>first_name</code> later without having to re-send their password.</li>
+</ul>
+<div class="warn">Never rely on <code>validates :email, uniqueness: true</code> alone — two concurrent sign-up requests can both pass the Ruby check. Always pair it with the database unique index we added in the migration (see <a href="r047-indexes.html">Indexes and unique constraints</a>).</div>
+
+<h2 class="h-how">Testing in the Rails console</h2>
+<p>Open <code>bin/rails console</code> to see <code>has_secure_password</code>, <code>normalizes</code>, and <code>authenticate</code> in action:</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"c": "u = User.create!(email: \"  Alice@Example.COM \", password: \"secret123\", password_confirmation: \"secret123\", first_name: \"Alice\")", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Create (0.7ms)  INSERT INTO \"users\" (\"email\", \"password_digest\", \"first_name\", ...) VALUES ($1, $2, $3, ...)\n  TRANSACTION (0.4ms)  COMMIT\n=> #<User id: 1, email: \"alice@example.com\", password_digest: \"[FILTERED]\", first_name: \"Alice\", ...>", "n": "Notice two things: <code>email</code> was stripped and lowercased, and <code>password_digest</code> is a bcrypt hash (filtered in inspect output)."},
+ {"c": "u.authenticate(\"wrong\")", "o": "=> false"},
+ {"c": "u.authenticate(\"secret123\")", "o": "=> #<User id: 1, email: \"alice@example.com\", ...>", "n": "<code>authenticate</code> returns the <code>User</code> object on match and <code>false</code> on mismatch."},
+ {"c": "User.authenticate_by(email: \"ALICE@example.com\", password: \"secret123\")", "o": "=> #<User id: 1, email: \"alice@example.com\", ...>", "n": "<code>authenticate_by</code> normalizes the email and runs a dummy bcrypt check even when the email does not exist, preventing timing-based account enumeration."}
+]</script></div>
+<p>That last method — <code>User.authenticate_by</code> — is a Rails 7.1+/8 security win. If an attacker tries random emails, a naive <code>find_by</code> returns in 1ms for missing users and 200ms for real users (because bcrypt is intentionally slow). <code>authenticate_by</code> takes roughly the same time either way. Read more about account enumeration in <a href="05-authentication.html">Security lesson 05</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What database column name does Rails's <code>has_secure_password</code> expect by default?</p><div class="opts"><button type="button"><code>encrypted_password</code></button><button type="button"><code>password_digest</code></button><button type="button"><code>password_hash</code></button></div><p class="explain"><code>has_secure_password</code> stores the bcrypt hash in <code>password_digest</code>. (<code>encrypted_password</code> is Devise's column name.)</p></div>
+
+<div class="quiz" data-a="2"><p>Why is <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> better than a <code>before_validation</code> callback?</p><div class="opts"><button type="button">It encrypts the email in the database</button><button type="button">It skips database indexes</button><button type="button">It normalizes the value on both writes and queries like <code>User.find_by(email: ...)</code></button></div><p class="explain"><code>normalizes</code> applies the transformation automatically when assigning attributes and when querying by that column, so lookups never miss due to casing or stray spaces.</p></div>
+
+<div class="quiz" data-a="0"><p>What does <code>user.authenticate("secret123")</code> return when the password is correct?</p><div class="opts"><button type="button">The <code>user</code> object itself</button><button type="button">The boolean <code>true</code></button><button type="button">A JWT string</button></div><p class="explain"><code>authenticate</code> returns the <code>User</code> instance (which is truthy in Ruby) on success, and <code>false</code> on failure.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r103-user-model"> Mark lesson r103 as read</label><div class="pager"><a href="r102-auth-options.html">◀ r102 Choosing an authentication approach</a><a href="r104-jwt-explained.html">r104 JWT explained ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

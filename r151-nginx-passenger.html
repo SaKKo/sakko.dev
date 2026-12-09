@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nginx and Passenger config · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Your Rails code is on the server and Nginx is running, but Nginx does not know your app exists yet. One server block connects a domain to Passenger and…">
+<meta name="keywords" content="nginx, passenger, config, server, block, passenger_ruby, restart, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r151-nginx-passenger.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r151-nginx-passenger.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r151-nginx-passenger.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Nginx and Passenger config · Rails Guide | SaKKo">
+<meta property="og:description" content="Your Rails code is on the server and Nginx is running, but Nginx does not know your app exists yet. One server block connects a domain to Passenger and…">
+<meta property="og:url" content="https://www.sakko.dev/r151-nginx-passenger.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nginx and Passenger config · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nginx and Passenger config · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Your Rails code is on the server and Nginx is running, but Nginx does not know your app exists yet. One server block connects a domain to Passenger and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Nginx and Passenger config","name":"Nginx and Passenger config · Rails Guide | SaKKo","description":"Your Rails code is on the server and Nginx is running, but Nginx does not know your app exists yet. One server block connects a domain to Passenger and…","url":"https://www.sakko.dev/r151-nginx-passenger.html","mainEntityOfPage":"https://www.sakko.dev/r151-nginx-passenger.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Nginx and Passenger config","item":"https://www.sakko.dev/r151-nginx-passenger.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r151-nginx-passenger">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r151-nginx-passenger — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r151-nginx-passenger.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" aria-current="page" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r151-nginx-passenger</b></p>
+<h1>Nginx and Passenger config</h1>
+<p class="lede">Your Rails code is on the server and Nginx is running, but Nginx does not know your app exists yet. One server block connects a domain to Passenger and points it at your app's <code>public/</code> folder.</p>
+<div class="tldr">Add a site config in <code>/etc/nginx/sites-available/</code> with <code>passenger_enabled on</code>, <code>passenger_app_env production</code>, <code>passenger_ruby</code>, and <code>root .../public</code>; symlink it into <code>sites-enabled/</code>; reload Nginx; and restart Rails on future deploys with <code>touch tmp/restart.txt</code>.</div>
+
+<h2 class="h-how">Writing the Nginx + Passenger server block</h2>
+<p>Nginx keeps all site configs in <code>/etc/nginx/sites-available/</code> and only loads the ones symlinked into <code>/etc/nginx/sites-enabled/</code>. That makes enabling or disabling a site a single symlink command.</p>
+<p>First, find the exact Ruby binary path for your <code>deploy</code> user (for <code>mise</code>, use the real binary path from <code>mise which ruby</code>, not just a shell alias). Then create your site config:</p>
+<div class="code" data-label="nginx · /etc/nginx/sites-available/api.example.com.conf"><pre>server {
+    listen 80;
+    server_name api.example.com;
+
+    <span class="c"># Passenger MUST point to the Rails app's public/ directory</span>
+    root /home/deploy/apps/my-api/public;
+
+    <span class="c"># Turn on Passenger and tell it which Ruby + Rails env to boot</span>
+    passenger_enabled on;
+    passenger_app_env production;
+    passenger_ruby /home/deploy/.local/share/mise/installs/ruby/4.0.0/bin/ruby;
+}</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>directive</th><th>what it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>listen 80</code></td><td>Accepts plain HTTP traffic on port 80 (we add HTTPS/443 in <a href="r152-ssl-config.html">r152</a>).</td></tr>
+    <tr><td><code>server_name</code></td><td>Matches incoming requests for this domain. Replace with your real domain (or <code>_</code> while testing by IP).</td></tr>
+    <tr><td><code>root .../public</code></td><td>Passenger discovers your Rails app from the parent of <code>public/</code> and lets Nginx serve static files directly.</td></tr>
+    <tr><td><code>passenger_enabled on</code></td><td>Hands dynamic requests to Passenger instead of looking for static HTML files.</td></tr>
+    <tr><td><code>passenger_app_env production</code></td><td>Sets <code>RAILS_ENV=production</code> for all spawned workers.</td></tr>
+    <tr><td><code>passenger_ruby</code></td><td>Exact Ruby executable matching your app's <code>.ruby-version</code> and installed gems.</td></tr>
+  </tbody>
+</table></div>
+<div class="note">The book wrote <code>rails_env production;</code> and an RVM wrapper path (<code>~/.rvm/gems/ruby-3.0.0@app/wrappers/ruby</code>). <code>passenger_app_env</code> is the modern directive name (<code>rails_env</code> is a legacy alias), and with <code>mise</code> you point directly to <code>mise which ruby</code>.</div>
+
+<h2 class="h-fix">Enable the site, test, and reload</h2>
+<p>Symlink the file into <code>sites-enabled</code>, remove the default welcome site if it conflicts, validate syntax with <code>nginx -t</code>, and reload Nginx:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo ln -s /etc/nginx/sites-available/api.example.com.conf /etc/nginx/sites-enabled/", "o": "", "n": "Enables the site by symlinking from <code>sites-available</code> to <code>sites-enabled</code>."},
+  {"c": "sudo nginx -t && sudo systemctl reload nginx", "o": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful", "n": "Always run <code>nginx -t</code> before reloading so a typo never takes down a live server."}
+]</script></div>
+
+<p>Point your domain's DNS <b>A record</b> to your server's public IP (<code>api.example.com → 203.0.113.10</code>). If you do not have a domain yet, you can temporarily test by adding <code>203.0.113.10 api.example.com</code> to your <b>local machine's</b> <code>/etc/hosts</code> (macOS/Linux) or <code>C:\Windows\System32\drivers\etc\hosts</code> (Windows) — remember to remove that line when you are done.</p>
+<div class="term" data-title="local terminal" data-prompt="local %"><script type="application/json">[
+  {"c": "curl -s http://api.example.com/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "Rails 8 ships a built-in <code>/up</code> healthcheck endpoint that returns 200 when the app boots cleanly."},
+  {"c": "curl -s http://api.example.com/users", "o": "[]", "n": "Your Rails API is now live behind Nginx + Passenger."}
+]</script></div>
+
+<h2 class="h-style">Restarting your app and reading logs</h2>
+<p>When you deploy new Ruby code (as in <a href="r150-deploying-code.html">r150</a>), you do <b>not</b> need to restart Nginx. Passenger watches a special file inside your app:</p>
+<div class="code" data-label="bash · restart Rails without restarting Nginx"><pre>touch /home/deploy/apps/my-api/tmp/restart.txt</pre></div>
+<p>Updating the timestamp on <code>tmp/restart.txt</code> tells Passenger to spin up fresh Rails workers with your new code on the next request, with zero Nginx downtime.</p>
+
+<p>When something returns a <code>500</code> or <code>502</code>, check these two log files first:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>log file</th><th>what you will find there</th></tr></thead>
+  <tbody>
+    <tr><td><code>/var/log/nginx/error.log</code></td><td>Nginx config errors, Passenger startup crashes, missing gems, wrong <code>passenger_ruby</code> path.</td></tr>
+    <tr><td><code>/home/deploy/apps/my-api/log/production.log</code></td><td>Rails request logs, SQL queries, and Ruby exceptions from your controllers/models.</td></tr>
+  </tbody>
+</table></div>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.0.1 application in production...", "n": "Follow live Nginx and Passenger errors while reproducing a bug."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>Why must <code>root</code> in the Nginx server block end in <code>/public</code> instead of the Rails project root?</p>
+  <div class="opts">
+    <button type="button">Because Nginx needs read access to <code>config/master.key</code></button>
+    <button type="button">Because Rails stores its controllers inside <code>public/</code></button>
+    <button type="button">Because Passenger expects <code>root</code> to be <code>public/</code> so Nginx can serve static assets safely without exposing app source code</button>
+  </div>
+  <p class="explain">Pointing <code>root</code> at the project root would risk exposing source files and configs. Passenger automatically looks one directory up from <code>public/</code> to find <code>config.ru</code>.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>After pulling new code onto the server, what is the lightest way to make Passenger reload your Rails app?</p>
+  <div class="opts">
+    <button type="button">Run <code>touch tmp/restart.txt</code> inside the app directory</button>
+    <button type="button">Reboot the Ubuntu server</button>
+    <button type="button">Delete and recreate the symlink in <code>sites-enabled</code></button>
+  </div>
+  <p class="explain">Passenger checks the modification time of <code>tmp/restart.txt</code> and gracefully restarts your Rails workers without restarting Nginx.</p>
+</div>
+<div class="quiz" data-a="1">
+  <p>Your Rails app fails to boot under Passenger and <code>log/production.log</code> is empty. Where should you look next?</p>
+  <div class="opts">
+    <button type="button"><code>/etc/hosts</code></button>
+    <button type="button"><code>/var/log/nginx/error.log</code></button>
+    <button type="button"><code>~/.ssh/authorized_keys</code></button>
+  </div>
+  <p class="explain">If Rails crashes before it can initialize its own logger (e.g. wrong <code>passenger_ruby</code> or missing gem), Passenger writes the error to Nginx's error log.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r151-nginx-passenger"> Mark lesson r151 as read</label><div class="pager"><a href="r150-deploying-code.html">◀ r150 Deploying the code</a><a href="r152-ssl-config.html">r152 SSL with Let&#x27;s Encrypt ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticsearch and Searchkick · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When search traffic starts slowing down your main database — or you need typo tolerance, synonyms, and instant relevance ranking — a dedicated search engine…">
+<meta name="keywords" content="elasticsearch, searchkick, opensearch, reindex, fuzzy, typesense, meilisearch, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r143-elasticsearch.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r143-elasticsearch.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r143-elasticsearch.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Elasticsearch and Searchkick · Rails Guide | SaKKo">
+<meta property="og:description" content="When search traffic starts slowing down your main database — or you need typo tolerance, synonyms, and instant relevance ranking — a dedicated search engine…">
+<meta property="og:url" content="https://www.sakko.dev/r143-elasticsearch.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Elasticsearch and Searchkick · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Elasticsearch and Searchkick · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When search traffic starts slowing down your main database — or you need typo tolerance, synonyms, and instant relevance ranking — a dedicated search engine…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Elasticsearch and Searchkick","name":"Elasticsearch and Searchkick · Rails Guide | SaKKo","description":"When search traffic starts slowing down your main database — or you need typo tolerance, synonyms, and instant relevance ranking — a dedicated search engine…","url":"https://www.sakko.dev/r143-elasticsearch.html","mainEntityOfPage":"https://www.sakko.dev/r143-elasticsearch.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Elasticsearch and Searchkick","item":"https://www.sakko.dev/r143-elasticsearch.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r143-elasticsearch">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r143-elasticsearch — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r143-elasticsearch.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 19 · searching:</span>
+<a href="r140-seed-data.html" title="Seeding the database">r140·seed-data</a>
+<a href="r141-ransack.html" title="SQL search with Ransack">r141·sql-search</a>
+<a href="r142-multi-column-search.html" title="Searching several columns">r142·multi-column-search</a>
+<a href="r143-elasticsearch.html" aria-current="page" title="Elasticsearch and Searchkick">r143·elasticsearch</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r143-elasticsearch</b></p>
+<h1>Elasticsearch and Searchkick</h1>
+<p class="lede">When search traffic starts slowing down your main database — or you need typo tolerance, synonyms, and instant relevance ranking — a dedicated search engine like Elasticsearch takes the load off PostgreSQL. In Rails, the <code>searchkick</code> gem makes it feel like ActiveRecord.</p>
+<div class="tldr">Treat Elasticsearch as a <b>secondary search index</b>, never your primary database. Add <code>searchkick</code> to your model, define <code>search_data</code>, run <code>Model.reindex</code>, and keep updates in sync with background jobs.</div>
+
+<h2 class="h-how">Running Elasticsearch and adding Searchkick</h2>
+<p>Elasticsearch is a separate server that listens on port <code>9200</code> by default. Locally, the quickest way to run it is with Docker (or Homebrew on macOS / <code>apt</code> on Ubuntu as shown in the book). Then add <code>searchkick</code> to your <code>Gemfile</code> and run <code>bundle install</code>:</p>
+
+<div class="code" data-label="ruby · Gemfile"><pre>gem "searchkick"</pre></div>
+
+<p>Next, opt your model in with <code>searchkick</code> and tell it which fields to index via <code>search_data</code>:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  searchkick text_middle: [:name, :author]
+
+  def search_data
+    {
+      name: name,
+      author: author
+    }
+  end
+end</pre></div>
+
+<p>Notice the <code>text_middle</code> option. Searchkick distinguishes between <b>word</b> matching (splits on spaces) and <b>text</b> matching (treats the whole string as one piece). For example, searching <code>"een app"</code> matches <code>"green apple"</code> with <code>text_middle</code>, but not with <code>word_middle</code>.</p>
+
+<h2 class="h-how">Reindexing and searching</h2>
+<p>Your database never syncs to Elasticsearch automatically behind Rails's back. After adding <code>searchkick</code> — and <b>every time you change <code>search_data</code> or Searchkick options</b> — you must run <code>Book.reindex</code> so Rails copies records into Elasticsearch in batches of 1,000:</p>
+
+<div class="term" data-title="zsh — ~/project10" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "Book.reindex", "o": "  Book Load (5.4ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT 1000\n  Book Import (412.1ms)  {\"count\":1000}\n  ...\n=> true", "n": "Loads 10,000 books in batches of 1,000 and imports them into Elasticsearch."},
+ {"p": "irb(main):002>", "c": "Book.search(\"and\").total_count", "o": "  Book Search (8.2ms)  books_development/_search {\"query\":...}\n=> 535", "n": "Counts differ from SQL <code>LIKE</code> because Elasticsearch tokenizes, stems, and ranks."},
+ {"p": "irb(main):003>", "c": "Book.search(\"xnd\", misspellings: { edit_distance: 2 }).first.name", "o": "=> \"Arms and the Man\"", "n": "Finds matches even when the user misspells the query."}
+]</script></div>
+
+<p>Searchkick also supports pagination and excluding noisy terms out of the box:</p>
+
+<div class="code" data-label="ruby · common Searchkick queries"><pre><span class="c"># Pagination: 10 results per page, starting at offset 50</span>
+Book.search("and", limit: 10, offset: 50)
+
+<span class="c"># Typo tolerance (fuzzy matching)</span>
+Book.search("xnd", misspellings: { edit_distance: 2 })
+
+<span class="c"># Exclude specific phrases (handy for noisy words or transliterations)</span>
+Book.search("and", exclude: ["sea sand"])</pre></div>
+
+<h2 class="h-fix">Keeping the index in sync</h2>
+<p>By default, Searchkick hooks into ActiveRecord <code>after_commit</code> callbacks so creating, updating, or destroying a <code>Book</code> updates Elasticsearch automatically. In production, two things matter:</p>
+<ul>
+  <li><b>Reindex asynchronously</b> — set <code>searchkick callbacks: :async</code> so an HTTP call to Elasticsearch never slows down or breaks a user's <code>POST</code> request. Updates run in Active Job instead.</li>
+  <li><b>Bulk SQL bypasses callbacks</b> — methods like <code>update_all</code> or <code>insert_all</code> (from <a href="r140-seed-data.html">Seeding the database</a>) do not fire callbacks. Call <code>Book.reindex</code> (or reindex the affected IDs) afterward.</li>
+</ul>
+
+<div class="warn">Running <code>Model.reindex</code> on a huge production table puts heavy read load on PostgreSQL and write load on Elasticsearch. Use Searchkick's async reindexing or run it during off-peak hours.</div>
+
+<h2 class="h-ref">Cost and modern alternatives</h2>
+<p>Elasticsearch is fast, but it is not free: it is a JVM service that needs gigabytes of RAM, its own backups/monitoring, and careful upgrades. Before adopting it, make sure <a href="r142-multi-column-search.html">PostgreSQL full-text search</a> really isn't enough. If you do need a dedicated engine, you have several choices:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>engine</th><th>strengths</th><th>trade-off</th></tr></thead>
+  <tbody>
+    <tr><td><b>Elasticsearch</b></td><td>Mature ecosystem, rich aggregations, Searchkick support</td><td>Heavy RAM footprint; license changes pushed many teams to forks</td></tr>
+    <tr><td><b>OpenSearch</b></td><td>Open-source fork of Elasticsearch; drop-in with Searchkick</td><td>Same operational weight as Elasticsearch</td></tr>
+    <tr><td><b>Meilisearch</b></td><td>Rust binary, tiny RAM footprint, instant typo-tolerant search</td><td>Less suited for complex analytics/aggregations</td></tr>
+    <tr><td><b>Typesense</b></td><td>C++ binary, fast, simple API, great for autocomplete</td><td>Keeps the index in RAM, so cost scales with dataset size</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note">The book's page 178 text had a small typo saying <code>localhost:6200</code> — Elasticsearch's default port is <code>9200</code> (as the same page noted a few lines earlier). In production, set <code>ELASTICSEARCH_URL</code> in your environment or credentials.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You add a new field to <code>search_data</code> in <code>Book</code>, but searching for it returns nothing. What did you forget?</p><div class="opts"><button type="button">Running <code>bin/rails db:migrate</code>.</button><button type="button">Running <code>Book.reindex</code> so Elasticsearch rebuilds the index with the new field.</button><button type="button">Adding <code>ransackable_attributes</code> to <code>Book</code>.</button></div><p class="explain">Changing <code>search_data</code> or <code>searchkick</code> options only takes effect in Elasticsearch after you run <code>Book.reindex</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Why is <code>searchkick callbacks: :async</code> recommended in production?</p><div class="opts"><button type="button">It pushes index updates to a background job so slow or unreachable search servers do not block API writes.</button><button type="button">It makes <code>Book.search</code> return results faster.</button><button type="button">It automatically indexes rows created by <code>insert_all</code>.</button></div><p class="explain">With <code>callbacks: :async</code>, ActiveRecord saves finish immediately and a background job syncs the record to Elasticsearch.</p></div>
+
+<div class="quiz" data-a="2"><p>Should you store your only copy of user records in Elasticsearch?</p><div class="opts"><button type="button">Yes — it is faster than PostgreSQL for reads and writes.</button><button type="button">Yes, as long as you enable <code>text_middle</code>.</button><button type="button">No — keep PostgreSQL as your source of truth and treat Elasticsearch as a rebuildable search index.</button></div><p class="explain">Elasticsearch is built for search, not transactional durability. You should always be able to rebuild its index from your main database.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r143-elasticsearch"> Mark lesson r143 as read</label><div class="pager"><a href="r142-multi-column-search.html">◀ r142 Searching several columns</a><a href="r144-credentials.html">r144 Rails credentials ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

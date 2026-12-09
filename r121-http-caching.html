@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP caching: ETag and Last-Modified · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Server-side caching saves database work, but HTTP caching goes one step further: it lets the client (browser, mobile app, or CDN) skip downloading the…">
+<meta name="keywords" content="etag, last-modified, stale?, fresh_when, 304, cache-control, conditional, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r121-http-caching.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r121-http-caching.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r121-http-caching.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="HTTP caching: ETag and Last-Modified · Rails Guide | SaKKo">
+<meta property="og:description" content="Server-side caching saves database work, but HTTP caching goes one step further: it lets the client (browser, mobile app, or CDN) skip downloading the…">
+<meta property="og:url" content="https://www.sakko.dev/r121-http-caching.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HTTP caching: ETag and Last-Modified · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTTP caching: ETag and Last-Modified · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Server-side caching saves database work, but HTTP caching goes one step further: it lets the client (browser, mobile app, or CDN) skip downloading the…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"HTTP caching: ETag and Last-Modified","name":"HTTP caching: ETag and Last-Modified · Rails Guide | SaKKo","description":"Server-side caching saves database work, but HTTP caching goes one step further: it lets the client (browser, mobile app, or CDN) skip downloading the…","url":"https://www.sakko.dev/r121-http-caching.html","mainEntityOfPage":"https://www.sakko.dev/r121-http-caching.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"HTTP caching: ETag and Last-Modified","item":"https://www.sakko.dev/r121-http-caching.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r121-http-caching">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r121-http-caching — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r121-http-caching.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 15 · caching:</span>
+<a href="r117-redis-install.html" title="Installing Redis">r117·install-redis</a>
+<a href="r118-configure-cache.html" title="Configuring the Rails cache store">r118·configure-cache</a>
+<a href="r119-simple-cache-key.html" title="Simple caching with keys">r119·cache-keys</a>
+<a href="r120-caching-models.html" title="Caching models and queries">r120·caching-models</a>
+<a href="r121-http-caching.html" aria-current="page" title="HTTP caching: ETag and Last-Modified">r121·http-caching</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r121-http-caching</b></p>
+<h1>HTTP caching: ETag and Last-Modified</h1>
+<p class="lede">Server-side caching saves database work, but HTTP caching goes one step further: it lets the client (browser, mobile app, or CDN) skip downloading the response body altogether when nothing has changed.</p>
+<div class="tldr">Use <code>stale?(@record)</code> or <code>fresh_when(@record)</code> in controllers to send <code>ETag</code> and <code>Last-Modified</code> headers and reply with <code>304 Not Modified</code> on unchanged requests. Keep <code>Cache-Control</code> <b>private</b> (never <code>public: true</code>) for authenticated or user-specific responses.</div>
+
+<h2 class="h-how">Conditional GET: ETag, Last-Modified, and 304</h2>
+<p>HTTP has two built-in ways for a server to stamp a response with a version:</p>
+<ul>
+  <li><b><code>ETag</code></b> — a short fingerprint (hash) of the resource, like <code>W/"a1b2c3..."</code>.</li>
+  <li><b><code>Last-Modified</code></b> — the timestamp of the last change (e.g. <code>@blog.updated_at</code>).</li>
+</ul>
+<p>On the next request, the client sends those stamps back in <code>If-None-Match</code> and <code>If-Modified-Since</code>. If nothing changed, Rails replies with <code>304 Not Modified</code> and an empty body — skipping JSON serialization and saving bandwidth.</p>
+
+<div class="anim" data-actors="Client|Rails Controller|PostgreSQL" data-title="Conditional GET flow (200 then 304)"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /blogs/1", "c": "First request: client has nothing cached yet."},
+  {"f": 1, "t": 2, "l": "SELECT * FROM blogs WHERE id = 1", "c": "Controller loads <code>@blog</code>."},
+  {"f": 2, "t": 1, "l": "Blog (updated_at: 10:00)", "c": "Database returns the row."},
+  {"f": 1, "t": 0, "l": "200 OK + ETag + Last-Modified + JSON", "k": "k", "c": "Rails sends the full JSON along with <code>ETag</code> and <code>Last-Modified</code> headers."},
+  {"f": 0, "t": 1, "l": "GET /blogs/1 (If-None-Match: ETag)", "c": "Second request: client asks if its cached copy is still fresh."},
+  {"f": 1, "t": 2, "l": "SELECT * FROM blogs WHERE id = 1", "c": "Controller loads <code>@blog</code> and calls <code>stale?(@blog)</code>."},
+  {"n": 1, "l": "ETag matches → fresh!", "k": "k", "c": "No JSON serialization needed."},
+  {"f": 1, "t": 0, "l": "304 Not Modified (empty body)", "k": "k", "c": "Client reuses its local copy immediately."}
+]</script></div>
+
+<h2 class="h-how">stale? and fresh_when in Rails controllers</h2>
+<p>In an API controller, use <code>stale?</code> when you want to skip building and rendering the JSON on a fresh request:</p>
+
+<div class="code" data-label="ruby · app/controllers/blogs_controller.rb"><pre>class BlogsController &lt; ApplicationController
+  def show
+    @blog = Blog.find(params[:id])
+
+    if stale?(@blog)
+      render json: @blog.as_public_json
+    end
+  end
+end</pre></div>
+
+<p><code>stale?(@blog)</code> automatically sets <code>ETag</code> (from <code>@blog.cache_key_with_version</code>) and <code>Last-Modified</code> (from <code>@blog.updated_at</code>). If the client's headers match, <code>stale?</code> returns <code>false</code> and sends <code>304 Not Modified</code> for you.</p>
+<p>If your controller uses default rendering (no custom block needed), <code>fresh_when(@blog)</code> is a one-line shorthand that does the same check. You can also pass a collection (<code>stale?(@blogs)</code>) or explicit options (<code>stale?(etag: @blog, last_modified: @blog.updated_at)</code>).</p>
+
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "curl -i http://localhost:3000/blogs/1", "o": "HTTP/1.1 200 OK\nETag: W/\"f3c8a91e4b2d0c7e9a1f\"\nLast-Modified: Wed, 09 Dec 2026 03:24:23 GMT\nCache-Control: max-age=0, private, must-revalidate\n\n{\"id\":1,\"title\":\"hello, world\"}", "n": "First request returns <code>200 OK</code> with <code>ETag</code> and <code>Last-Modified</code>."},
+  {"c": "curl -i -H 'If-None-Match: W/\"f3c8a91e4b2d0c7e9a1f\"' http://localhost:3000/blogs/1", "o": "HTTP/1.1 304 Not Modified\nETag: W/\"f3c8a91e4b2d0c7e9a1f\"\nCache-Control: max-age=0, private, must-revalidate", "n": "Second request gets <code>304 Not Modified</code> and zero bytes of body."}
+]</script></div>
+
+<h2 class="h-danger">Cache-Control: public vs private</h2>
+<p>Notice the <code>Cache-Control</code> header in the output above. It tells browsers and intermediate proxies (like Cloudflare, CloudFront, or Nginx) <b>who</b> is allowed to store the response and for <b>how long</b>:</p>
+
+<div class="code" data-label="ruby · public endpoint (no login)"><pre>def show
+  @article = Article.published.find(params[:id])
+  expires_in 5.minutes, public: true
+
+  if stale?(@article, public: true)
+    render json: @article.as_public_json
+  end
+end</pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Directive</th><th>Who may cache it?</th><th>Use for</th></tr></thead>
+  <tbody>
+    <tr><td><code>private</code> (Rails default)</td><td>Only the user's own browser / app</td><td>Logged-in endpoints (<code>/me</code>, orders, invoices)</td></tr>
+    <tr><td><code>public</code></td><td>Browsers <b>and</b> shared CDNs / proxies</td><td>Truly public, identical-for-everyone data (docs, public catalog)</td></tr>
+    <tr><td><code>no-store</code></td><td>Nobody — never write to disk or cache</td><td>Tokens, secrets, password resets, sensitive financial data</td></tr>
+  </tbody>
+</table></div>
+
+<div class="warn"><b>Never set <code>public: true</code> on authenticated or user-specific responses!</b> A CDN or shared proxy will cache Alice's response and serve it to Bob. If an endpoint reads <code>current_user</code> or requires an <code>Authorization</code> header, keep it <code>private</code> (or use <code>response.headers["Cache-Control"] = "no-store"</code> for sensitive data).</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>When a client sends a matching <code>If-None-Match</code> header to an action using <code>if stale?(@blog)</code>, what does Rails return?</p><div class="opts"><button type="button"><code>200 OK</code> with the full JSON</button><button type="button"><code>304 Not Modified</code> with an empty body</button><button type="button"><code>404 Not Found</code></button></div><p class="explain"><code>stale?</code> sees that the ETag matches, skips the block, and returns <code>304 Not Modified</code> so the client reuses its cached copy.</p></div>
+
+<div class="quiz" data-a="2"><p>You add <code>expires_in 5.minutes, public: true</code> to <code>GET /api/me/profile</code> (which requires a bearer token). What is the security risk?</p><div class="opts"><button type="button">The endpoint will return 401 Unauthorized</button><button type="button"><code>ETag</code> will stop working</button><button type="button">A CDN or shared proxy can cache one user's private profile and serve it to other users</button></div><p class="explain"><code>public: true</code> permits shared caches (CDNs, reverse proxies) to store and reuse the response across different users. Never use it on authenticated endpoints.</p></div>
+
+<div class="quiz" data-a="0"><p>Which HTTP header does the client send back to validate a previously received <code>ETag</code>?</p><div class="opts"><button type="button"><code>If-None-Match</code></button><button type="button"><code>Cache-Control</code></button><button type="button"><code>Last-Modified</code></button></div><p class="explain">The server sends <code>ETag</code>; the client sends it back in <code>If-None-Match</code>. (For <code>Last-Modified</code>, the client sends <code>If-Modified-Since</code>.)</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r121-http-caching"> Mark lesson r121 as read</label><div class="pager"><a href="r120-caching-models.html">◀ r120 Caching models and queries</a><a href="r122-activejob-basics.html">r122 Active Job basics ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

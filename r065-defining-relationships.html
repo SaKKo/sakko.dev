@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>belongs_to and has_many · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Once your tables are linked by a foreign key, two lines of Ruby — belongs_to and has_many — give you methods to navigate, create, and clean up related…">
+<meta name="keywords" content="belongs_to, has_many, foreign, key, references, association, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r065-defining-relationships.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r065-defining-relationships.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r065-defining-relationships.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="belongs_to and has_many · Rails Guide | SaKKo">
+<meta property="og:description" content="Once your tables are linked by a foreign key, two lines of Ruby — belongs_to and has_many — give you methods to navigate, create, and clean up related…">
+<meta property="og:url" content="https://www.sakko.dev/r065-defining-relationships.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="belongs_to and has_many · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="belongs_to and has_many · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Once your tables are linked by a foreign key, two lines of Ruby — belongs_to and has_many — give you methods to navigate, create, and clean up related…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"belongs_to and has_many","name":"belongs_to and has_many · Rails Guide | SaKKo","description":"Once your tables are linked by a foreign key, two lines of Ruby — belongs_to and has_many — give you methods to navigate, create, and clean up related…","url":"https://www.sakko.dev/r065-defining-relationships.html","mainEntityOfPage":"https://www.sakko.dev/r065-defining-relationships.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"belongs_to and has_many","item":"https://www.sakko.dev/r065-defining-relationships.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r065-defining-relationships">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r065-defining-relationships — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r065-defining-relationships.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 7 · relationships:</span>
+<a href="r064-relationship-project.html" title="Project 3: books and authors">r064·relationship-project</a>
+<a href="r065-defining-relationships.html" aria-current="page" title="belongs_to and has_many">r065·defining-relationships</a>
+<a href="r066-relationship-apis.html" title="APIs over related records">r066·relationship-apis</a>
+<a href="r067-has-many-through.html" title="has_one and has_many :through">r067·has-many-through</a>
+<a href="r068-associations-in-practice.html" title="Associations we use in production">r068·associations-practice</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r065-defining-relationships</b></p>
+<h1>belongs_to and has_many</h1>
+<p class="lede">Once your tables are linked by a foreign key, two lines of Ruby — <code>belongs_to</code> and <code>has_many</code> — give you methods to navigate, create, and clean up related records.</p>
+<div class="tldr">Use <code>author:references</code> in the migration (adds <code>author_id</code>, an index, and a foreign key), <code>belongs_to :author</code> (singular) on <code>Book</code>, and <code>has_many :books</code> (plural) on <code>Author</code>.</div>
+
+<h2 class="h-how">Generate the tables with references</h2>
+<p>In <code>project3</code>, generate <code>Author</code> first, then <code>Book</code> with <code>author:references</code>. The <code>references</code> type tells Rails to add an <code>author_id</code> column, an index on it, and a database-level foreign key constraint (see <a href="r046-create-table-details.html">create_table in detail</a>).</p>
+<div class="term" data-title="zsh — ~/project3" data-prompt="~/project3 %"><script type="application/json">[
+ {"c": "bin/rails g model Author name:string bio:text", "o": "      invoke  active_record\n      create    db/migrate/20261209020001_create_authors.rb\n      create    app/models/author.rb"},
+ {"c": "bin/rails g model Book title:string pages:integer author:references", "o": "      invoke  active_record\n      create    db/migrate/20261209020002_create_books.rb\n      create    app/models/book.rb", "n": "<code>author:references</code> automatically adds <code>belongs_to :author</code> inside <code>app/models/book.rb</code>."},
+ {"c": "bin/rails db:migrate", "o": "== 20261209020001 CreateAuthors: migrating ====================================\n-- create_table(:authors)\n   -> 0.0041s\n== 20261209020002 CreateBooks: migrating ======================================\n-- create_table(:books)\n   -> 0.0053s"}
+]</script></div>
+
+<p>Open the generated <code>books</code> migration to see what <code>author:references</code> wrote:</p>
+<div class="code" data-label="ruby · db/migrate/20261209020002_create_books.rb"><pre>class CreateBooks &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :books do |t|
+      t.string :title
+      t.integer :pages
+      t.references :author, null: false, foreign_key: true
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<h2 class="h-how">Declare belongs_to and has_many in the models</h2>
+<p>The generator added <code>belongs_to :author</code> to <code>Book</code>, but you must add the matching <code>has_many :books</code> to <code>Author</code> yourself.</p>
+<div class="code" data-label="ruby · app/models/author.rb"><pre>class Author &lt; ApplicationRecord
+  has_many :books, dependent: :destroy
+end</pre></div>
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  belongs_to :author
+end</pre></div>
+<div class="warn"><b>Singular vs plural is strict.</b> <code>belongs_to</code> is always <b>singular</b> (<code>:author</code>) because a book has one <code>author_id</code>. <code>has_many</code> is always <b>plural</b> (<code>:books</code>). Spelling either one wrong causes <code>NameError</code> or missing-association errors at runtime.</div>
+
+<h2 class="h-how">Use the association in the console</h2>
+<p>Open <code>bin/rails c</code> to see the methods ActiveRecord generated for both models:</p>
+<div class="term" data-title="zsh — ~/project3" data-prompt="project3(dev)>"><script type="application/json">[
+ {"c": "author = Author.create!(name: \"Sandi Metz\", bio: \"Author of POODR\")", "o": "  Author Create (0.8ms)  INSERT INTO \"authors\" ...\n=> #<Author id: 1, name: \"Sandi Metz\", ...>"},
+ {"c": "book = author.books.create!(title: \"POODR\", pages: 272)", "o": "  Book Create (0.7ms)  INSERT INTO \"books\" (\"title\", \"pages\", \"author_id\", ...) VALUES ('POODR', 272, 1, ...)\n=> #<Book id: 1, title: \"POODR\", pages: 272, author_id: 1, ...>", "n": "<code>author.books.create!</code> sets <code>author_id</code> automatically."},
+ {"c": "author.books.count", "o": "  Book Count (0.4ms)  SELECT COUNT(*) FROM \"books\" WHERE \"books\".\"author_id\" = $1  [[\"author_id\", 1]]\n=> 1"},
+ {"c": "book.author.name", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\" WHERE \"authors\".\"id\" = $1 LIMIT $2\n=> \"Sandi Metz\""},
+ {"c": "Book.new(title: \"Orphan\").valid?", "o": "=> false", "n": "<code>belongs_to</code> validates that <code>author</code> exists by default."}
+]</script></div>
+
+<h2 class="h-fix">dependent: and optional: true</h2>
+<p>Two options come up on almost every association you write:</p>
+<ul>
+  <li><b><code>dependent:</code> on <code>has_many</code></b> — decides what happens to child rows when you destroy the parent. Without it, PostgreSQL raises <code>ActiveRecord::InvalidForeignKey</code> when you try to delete an author who still has books.
+    <ul>
+      <li><code>dependent: :destroy</code> — calls <code>destroy</code> on each child (runs child callbacks).</li>
+      <li><code>dependent: :delete_all</code> — deletes all children in one SQL <code>DELETE</code> (faster, skips callbacks).</li>
+      <li><code>dependent: :nullify</code> — sets <code>author_id = NULL</code> (only if the column allows nulls).</li>
+      <li><code>dependent: :restrict_with_error</code> — refuses to delete the parent if any children exist, adding a validation error.</li>
+    </ul>
+  </li>
+  <li><b><code>optional: true</code> on <code>belongs_to</code></b> — since Rails 5, every <code>belongs_to</code> requires the parent to exist. If a foreign key is genuinely optional (for example, an unassigned ticket), add <code>belongs_to :assignee, optional: true</code> <i>and</i> allow nulls in the migration (<code>null: true</code>).</li>
+</ul>
+
+<div class="rs">Always specify an explicit <code>dependent:</code> strategy on every <code>has_many</code>. Leaving it out is a bug waiting to happen the first time someone deletes a parent record.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What does <code>rails g model Book title:string author:references</code> add to the migration?</p>
+  <div class="opts">
+    <button type="button">Only an integer <code>author_id</code> column</button>
+    <button type="button">An <code>author_id</code> column, an index on it, and a foreign key constraint</button>
+    <button type="button">A <code>has_many :books</code> line in <code>Author</code></button>
+    <button type="button">A separate join table called <code>authors_books</code></button>
+  </div>
+  <p class="explain"><code>t.references :author, null: false, foreign_key: true</code> creates the column, indexes it, and adds the database foreign key constraint.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>You try to save <code>Book.create(title: "No Author")</code> without an <code>author</code>. What happens by default in Rails 8?</p>
+  <div class="opts">
+    <button type="button">Validation fails with <code>Author must exist</code></button>
+    <button type="button">It saves with <code>author_id: nil</code></button>
+    <button type="button">Rails creates a blank <code>Author</code> automatically</button>
+    <button type="button">It raises <code>NameError</code></button>
+  </div>
+  <p class="explain"><code>belongs_to</code> requires the associated record to exist by default. Pass <code>optional: true</code> only when a missing parent is valid.</p>
+</div>
+<div class="quiz" data-a="2">
+  <p>Which <code>dependent:</code> option blocks deleting an <code>Author</code> if they still have books?</p>
+  <div class="opts">
+    <button type="button"><code>dependent: :destroy</code></button>
+    <button type="button"><code>dependent: :delete_all</code></button>
+    <button type="button"><code>dependent: :restrict_with_error</code></button>
+    <button type="button"><code>dependent: :nullify</code></button>
+  </div>
+  <p class="explain"><code>:restrict_with_error</code> prevents deletion and adds an error to the parent record when child records exist.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r065-defining-relationships"> Mark lesson r065 as read</label><div class="pager"><a href="r064-relationship-project.html">◀ r064 Project 3: books and authors</a><a href="r066-relationship-apis.html">r066 APIs over related records ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

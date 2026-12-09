@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Storage setup · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Active Storage is Rails&#x27; built-in system for attaching uploaded files to ActiveRecord models. It stores file metadata in your database and the raw bytes on…">
+<meta name="keywords" content="active, storage, install, has_one_attached, has_many_attached, blob, attachments, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r126-activestorage-setup.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r126-activestorage-setup.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r126-activestorage-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Active Storage setup · Rails Guide | SaKKo">
+<meta property="og:description" content="Active Storage is Rails&#x27; built-in system for attaching uploaded files to ActiveRecord models. It stores file metadata in your database and the raw bytes on…">
+<meta property="og:url" content="https://www.sakko.dev/r126-activestorage-setup.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Active Storage setup · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Active Storage setup · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Active Storage is Rails&#x27; built-in system for attaching uploaded files to ActiveRecord models. It stores file metadata in your database and the raw bytes on…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Active Storage setup","name":"Active Storage setup · Rails Guide | SaKKo","description":"Active Storage is Rails' built-in system for attaching uploaded files to ActiveRecord models. It stores file metadata in your database and the raw bytes on…","url":"https://www.sakko.dev/r126-activestorage-setup.html","mainEntityOfPage":"https://www.sakko.dev/r126-activestorage-setup.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Active Storage setup","item":"https://www.sakko.dev/r126-activestorage-setup.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r126-activestorage-setup">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r126-activestorage-setup — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r126-activestorage-setup.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 17 · file uploads:</span>
+<a href="r126-activestorage-setup.html" aria-current="page" title="Active Storage setup">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="Upload image API">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="Resizing images with variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="Validating uploaded files">r130·file-validation</a>
+<a href="r131-storage-config.html" title="Storage services and config">r131·storage-config</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r126-activestorage-setup</b></p>
+<h1>Active Storage setup</h1>
+<p class="lede">Active Storage is Rails' built-in system for attaching uploaded files to ActiveRecord models. It stores file metadata in your database and the raw bytes on local disk or cloud storage like S3.</p>
+<div class="tldr">Run <code>bin/rails active_storage:install</code> and <code>bin/rails db:migrate</code> to create the three storage tables, then add <code>has_one_attached :avatar</code> (or <code>has_many_attached</code>) to any model.</div>
+
+<h2 class="h-how">Install Active Storage</h2>
+<p>Rails ships with Active Storage already included, even in <a href="r011-api-only-mode.html">API-only mode</a> (unless you created the app with <code>--skip-active-storage</code>). However, Rails does not create the storage tables until you ask for them.</p>
+<p>Run the installer to copy the migration into <code>db/migrate/</code>, then migrate your database:</p>
+
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "bin/rails active_storage:install", "o": "Copied migration 20260401091500_create_active_storage_tables.active_storage.rb from active_storage", "n": "Copies the built-in migration into your <code>db/migrate/</code> folder."},
+ {"c": "bin/rails db:migrate", "o": "== 20260401091500 CreateActiveStorageTables: migrating ========================\n-- create_table(:active_storage_blobs)\n   -> 0.0024s\n-- create_table(:active_storage_attachments)\n   -> 0.0023s\n-- create_table(:active_storage_variant_records)\n   -> 0.0017s\n== 20260401091500 CreateActiveStorageTables: migrated (0.0065s) ===============", "n": "Creates the three tables Active Storage uses to track every uploaded file."}
+]</script></div>
+
+<h2 class="h-ref">The three tables it creates</h2>
+<p>You never write SQL against these tables yourself, but knowing what each one holds makes debugging uploads much easier:</p>
+<div class="tablewrap"><table><thead><tr><th>table</th><th>what it stores</th></tr></thead><tbody>
+<tr><td><code>active_storage_blobs</code></td><td>Metadata for one uploaded file: <code>key</code> (random storage name), <code>filename</code>, <code>content_type</code>, <code>byte_size</code>, <code>checksum</code>, and <code>service_name</code>. The actual file bytes live on disk or in cloud storage, never in the database.</td></tr>
+<tr><td><code>active_storage_attachments</code></td><td>A polymorphic join table linking a blob to any model row (<code>record_type</code>, <code>record_id</code>, <code>name</code> such as <code>"avatar"</code>). This is why you do not need to add an <code>avatar</code> column to <code>users</code>.</td></tr>
+<tr><td><code>active_storage_variant_records</code></td><td>Tracks resized image variants (thumbnails, medium crops) so Rails does not reprocess the same image twice. Covered in <a href="r129-image-variants.html">Resizing images with variants</a>.</td></tr>
+</tbody></table></div>
+
+<div class="note">If your app uses UUID primary keys, make sure <code>config/initializers/generators.rb</code> sets <code>g.orm :active_record, primary_key_type: :uuid</code> <em>before</em> running <code>active_storage:install</code> so the generated migration uses UUIDs for <code>record_id</code>.</div>
+
+<h2 class="h-how">Attach files to a model</h2>
+<p>Declare attachments on any model with <code>has_one_attached</code> (for a single file like a user's avatar or a book's cover) or <code>has_many_attached</code> (for a gallery of photos):</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  has_one_attached :avatar
+  has_many_attached :documents
+end</pre></div>
+<p>No extra migration is required on <code>users</code>. The attachment lives in <code>active_storage_attachments</code> with <code>record_type: "User"</code> and <code>name: "avatar"</code>.</p>
+
+<h2 class="h-how">Test it in the Rails console</h2>
+<p>Before building an API endpoint, verify that Active Storage works by attaching a local file in <code>bin/rails console</code>:</p>
+<div class="term" data-title="rails console — ~/project7" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "irb(main):001>", "c": "user = User.first", "o": "=> #&lt;User id: 1, name: \"Alice\"&gt;"},
+ {"p": "irb(main):002>", "c": "user.avatar.attach(io: File.open(\"test.png\"), filename: \"test.png\", content_type: \"image/png\")", "o": "=> #&lt;ActiveStorage::Attached::One ...&gt;", "n": "Saves the file to <code>storage/</code> (local disk in development) and inserts rows into <code>active_storage_blobs</code> and <code>active_storage_attachments</code>."},
+ {"p": "irb(main):003>", "c": "user.avatar.attached?", "o": "=> true"},
+ {"p": "irb(main):004>", "c": "user.avatar.filename.to_s", "o": "=> \"test.png\""},
+ {"p": "irb(main):005>", "c": "user.avatar.purge", "o": "=> nil", "n": "Deletes the attachment row, the blob row, and the file on disk. Use <code>purge_later</code> in web requests to delete via a background job."}
+]</script></div>
+
+<h2 class="h-style">API-only mode notes</h2>
+<p>In an API-only Rails app, there are no HTML views or <code>image_tag</code> helpers. Keep three things in mind:</p>
+<ul>
+  <li><b>Routes are mounted automatically</b> — Active Storage exposes <code>/rails/active_storage/blobs/redirect/...</code> and <code>/rails/active_storage/disk/...</code> out of the box.</li>
+  <li><b>You return URLs in JSON</b> — clients fetch the image from a URL your API returns, which means Rails must know its own host name via <code>default_url_options</code> (covered next in <a href="r127-upload-image-api.html">Upload image API</a>).</li>
+  <li><b>Local disk is the default in development</b> — files are stored under <code>storage/</code> (which should stay in <code>.gitignore</code>). Switching to S3 or GCS in production is a config change in <a href="r131-storage-config.html">Storage services and config</a>.</li>
+</ul>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>After adding <code>has_one_attached :avatar</code> to <code>User</code>, what migration do you need on the <code>users</code> table?</p><div class="opts"><button type="button">Add an <code>avatar:binary</code> column to <code>users</code></button><button type="button">None — Active Storage links the file through <code>active_storage_attachments</code></button><button type="button">Add an <code>avatar_url:string</code> column to <code>users</code></button></div><p class="explain"><code>active_storage_attachments</code> is a polymorphic join table pointing to any model and record ID, so your model's table stays untouched.</p></div>
+
+<div class="quiz" data-a="2"><p>Where are the actual bytes of an uploaded file stored?</p><div class="opts"><button type="button">Inside the <code>active_storage_blobs</code> database table</button><button type="button">Inside <code>public/uploads/</code></button><button type="button">In the configured storage service (local <code>storage/</code> disk in dev, or S3/GCS in production)</button></div><p class="explain"><code>active_storage_blobs</code> only stores metadata (filename, content type, byte size, checksum, key). The file bytes live in the storage service configured in <code>config/storage.yml</code>.</p></div>
+
+<div class="quiz" data-a="0"><p>Why should you prefer <code>user.avatar.purge_later</code> over <code>user.avatar.purge</code> inside a controller action?</p><div class="opts"><button type="button"><code>purge_later</code> deletes the file in a background job so the HTTP request does not wait on disk or S3 I/O</button><button type="button"><code>purge</code> only deletes the database row and leaves the file behind</button><button type="button"><code>purge</code> does not work in API-only mode</button></div><p class="explain">Both remove the database rows and the stored file, but <code>purge_later</code> enqueues an Active Job so your API responds immediately.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r126-activestorage-setup"> Mark lesson r126 as read</label><div class="pager"><a href="r125-job-retries.html">◀ r125 Retries, errors and idempotency</a><a href="r127-upload-image-api.html">r127 Upload image API ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

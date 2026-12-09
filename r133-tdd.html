@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-driven development · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Test-driven development (TDD) flips the usual order: you write a failing test first, write the smallest amount of code to make it pass, and then clean up.…">
+<meta name="keywords" content="tdd, red, green, refactor, test, first, workflow, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r133-tdd.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r133-tdd.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r133-tdd.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Test-driven development · Rails Guide | SaKKo">
+<meta property="og:description" content="Test-driven development (TDD) flips the usual order: you write a failing test first, write the smallest amount of code to make it pass, and then clean up.…">
+<meta property="og:url" content="https://www.sakko.dev/r133-tdd.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Test-driven development · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test-driven development · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Test-driven development (TDD) flips the usual order: you write a failing test first, write the smallest amount of code to make it pass, and then clean up.…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Test-driven development","name":"Test-driven development · Rails Guide | SaKKo","description":"Test-driven development (TDD) flips the usual order: you write a failing test first, write the smallest amount of code to make it pass, and then clean up.…","url":"https://www.sakko.dev/r133-tdd.html","mainEntityOfPage":"https://www.sakko.dev/r133-tdd.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Test-driven development","item":"https://www.sakko.dev/r133-tdd.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r133-tdd">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r133-tdd — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r133-tdd.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 18 · testing:</span>
+<a href="r132-test-basics.html" title="Your first Rails test">r132·test-basics</a>
+<a href="r133-tdd.html" aria-current="page" title="Test-driven development">r133·tdd</a>
+<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
+<a href="r135-model-tests.html" title="Testing models">r135·model-tests</a>
+<a href="r136-integration-tests.html" title="Integration tests for endpoints">r136·integration-tests</a>
+<a href="r137-test-helpers.html" title="Test helpers and signing in">r137·test-helpers</a>
+<a href="r138-parallel-tests.html" title="Running tests and parallelizing">r138·parallel-tests</a>
+<a href="r139-test-checklist.html" title="What to test for every endpoint">r139·test-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r133-tdd</b></p>
+<h1>Test-driven development</h1>
+<p class="lede">Test-driven development (TDD) flips the usual order: you write a failing test first, write the smallest amount of code to make it pass, and then clean up. That loop keeps your code focused on the actual requirements.</p>
+<div class="tldr">Follow <b>Red → Green → Refactor</b>: write a failing test (Red), implement just enough to pass it (Green), then clean up the code while keeping the tests green.</div>
+
+<h2 class="h-how">The Red → Green → Refactor cycle</h2>
+<p>TDD works especially well for clear data rules like validations and formatting. Instead of guessing what your model should do and checking it manually in the console, you turn each requirement into a small test first:</p>
+<ol>
+  <li><b>Red</b> — write a test for one requirement and run <code>bin/rails test</code>. Watch it fail so you know the test actually checks something.</li>
+  <li><b>Green</b> — write the minimal code in your model to make that test pass.</li>
+  <li><b>Refactor</b> — improve the code or tests without changing behaviour, re-running <code>bin/rails test</code> to confirm everything stays green.</li>
+</ol>
+
+<h2 class="h-how">Cycle 1: email must not be blank</h2>
+<p>We are building a <code>User</code> model with three email rules:</p>
+<ol>
+  <li>A user must have an <code>email</code>.</li>
+  <li>The <code>email</code> must match a valid format (contain <code>@</code> and a domain with a dot).</li>
+  <li>The <code>email</code> must be saved in lowercase so queries stay consistent.</li>
+</ol>
+
+<p>Start with rule 1. Write the test before touching <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+end</pre></div>
+
+<p>Run the test. It fails (<b>Red</b>) because <code>User</code> has no validation yet, so <code>user.save</code> returns <code>true</code>. Now add the validation in <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :email, presence: true
+end</pre></div>
+
+<p>Run <code>bin/rails test</code> again — one dot (<code>.</code>), <b>Green</b>.</p>
+
+<h2 class="h-how">Cycle 2: email format and lowercase</h2>
+<p>Next, write tests for rules 2 and 3 before editing the model. Four tests check valid and invalid email formats, and one test checks that uppercase letters are saved as lowercase after a database <code>reload</code>:</p>
+
+<div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
+
+class UserTest &lt; ActiveSupport::TestCase
+  test "email must not be blank" do
+    user = User.new
+    assert_not user.save, "user.email must not be blank"
+  end
+
+  test "sakkosama@gmail.com should save" do
+    user = User.new(email: "sakkosama@gmail.com")
+    assert user.save, "user.email is valid but cannot save"
+  end
+
+  test "sakkosama@gmailcom should not save" do
+    user = User.new(email: "sakkosama@gmailcom")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "sakkosamagmail.com should not save" do
+    user = User.new(email: "sakkosamagmail.com")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "sakkosamagmailcom should not save" do
+    user = User.new(email: "sakkosamagmailcom")
+    assert_not user.save, "user.email is invalid but was saved: #{user.email}"
+  end
+
+  test "email should be converted to lowercase before saved" do
+    user = User.new(email: "SAKKOsama@gmail.com")
+    assert user.save, "user.email is valid but cannot save"
+    user.reload
+    assert_equal "sakkosama@gmail.com", user.email
+  end
+end</pre></div>
+
+<p>Run the suite and watch what fails:</p>
+<div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
+  {"c": "bin/rails test test/models/user_test.rb", "o": "# Running:\n\nF\n\nFailure:\nUserTest#test_sakkosamagmail.com_should_not_save [test/models/user_test.rb:20]:\nuser.email is invalid but was saved: sakkosamagmail.com\n\n.F\n\nFailure:\nUserTest#test_sakkosama@gmailcom_should_not_save [test/models/user_test.rb:15]:\nuser.email is invalid but was saved: sakkosama@gmailcom\n\n.F\n\nFailure:\nUserTest#test_sakkosamagmailcom_should_not_save [test/models/user_test.rb:25]:\nuser.email is invalid but was saved: sakkosamagmailcom\n\nF\n\nFailure:\nUserTest#test_email_should_be_converted_to_lowercase_before_saved [test/models/user_test.rb:32]:\nExpected: \"sakkosama@gmail.com\"\n  Actual: \"SAKKOsama@gmail.com\"\n\nFinished in 0.284944s, 29.2763 runs/s, 34.1557 assertions/s.\n6 runs, 7 assertions, 4 failures, 0 errors, 0 skips", "n": "4 failures out of 6 tests: the blank-email test and the valid-email test already pass."},
+  {"c": "bin/rails test test/models/user_test.rb", "o": "# Running:\n\n......\n\nFinished in 0.208491s, 28.7782 runs/s, 33.5746 assertions/s.\n6 runs, 7 assertions, 0 failures, 0 errors, 0 skips", "n": "After adding the format regex and lowercase normalization in <code>User</code>, all 6 tests pass."}
+]</script></div>
+
+<p>Notice why only 4 of the 6 tests failed at first: the blank-email test already passed from Cycle 1, and <code>sakkosama@gmail.com</code> passed because any non-blank string was accepted. As you add stricter rules, that valid-email test protects you from accidentally rejecting good addresses.</p>
+
+<p>Now implement the format validation, case-insensitive uniqueness, and lowercase conversion in <code>app/models/user.rb</code>:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :email,
+    presence: true,
+    format: { with: /\A.+@[^@]+\.[^@]{2,}\z/, message: "Email invalid" },
+    uniqueness: { case_sensitive: false }
+
+  before_validation :convert_lowercase_email, on: [:create, :update]
+
+  private
+
+  def convert_lowercase_email
+    self.email = email.downcase if email.present?
+  end
+end</pre></div>
+
+<div class="note"><b>Modern Rails 8 refactor:</b> The book used a <code>before_validation</code> callback to downcase the email (and <code>$</code> in the regex; in Ruby regexes, always prefer <code>\A</code> and <code>\z</code> so multiline strings cannot sneak past). In Rails 7.1 and Rails 8, you can replace the callback with a single line: <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code>. It runs on assignment <i>and</i> on queries like <code>User.find_by(email: "SAKKO@GMAIL.COM")</code>.</div>
+
+<h2 class="h-style">Keep test cases small</h2>
+<p>Notice that we wrote one small test per invalid email case instead of stuffing all four into one big test. Small tests have two advantages: when one fails, the test name immediately tells you <i>which</i> case broke, and a failure on the first assertion does not hide whether the other three still pass.</p>
+<p>Next, learn how <a href="r134-fixtures.html">Fixtures</a> give every test clean, reusable starting rows so adding a new validation does not break unrelated tests.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why do you run a new test and watch it fail (Red) before writing the implementation?</p>
+  <div class="opts">
+    <button type="button">Because Rails will not load the model until a test fails</button>
+    <button type="button">To prove the test actually catches the missing behaviour and is not passing by accident</button>
+    <button type="button">To warm up the test database</button>
+  </div>
+  <p class="explain">If a test passes before you write the feature, it is either testing the wrong thing or the assertion is too weak.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why did the lowercase test call <code>user.reload</code> before asserting <code>user.email</code>?</p>
+  <div class="opts">
+    <button type="button"><code>user.email</code> is nil until you call <code>reload</code></button>
+    <button type="button">Minitest requires <code>reload</code> after every <code>save</code></button>
+    <button type="button">To confirm the lowercased value was actually written to the database, not just changed in memory</button>
+  </div>
+  <p class="explain"><code>reload</code> fetches the row back from the database, proving the persisted value is lowercase.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>In Rails 8, what is the cleanest replacement for a <code>before_validation</code> callback that downcases an email?</p>
+  <div class="opts">
+    <button type="button"><code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code></button>
+    <button type="button"><code>after_save :downcase_email</code></button>
+    <button type="button"><code>validates :email, lowercase: true</code></button>
+  </div>
+  <p class="explain"><code>normalizes</code> is built into ActiveRecord in Rails 7.1+/8 and normalizes values both when writing records and when querying with <code>find_by</code>.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r133-tdd"> Mark lesson r133 as read</label><div class="pager"><a href="r132-test-basics.html">◀ r132 Your first Rails test</a><a href="r134-fixtures.html">r134 Fixtures ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

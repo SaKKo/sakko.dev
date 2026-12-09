@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service objects and jobs · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Once you keep controllers thin and models focused on data, two questions come up immediately: where do external APIs and shared algorithms go, and what…">
+<meta name="keywords" content="service, object, plain, ruby, call, result, job, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r096-services.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r096-services.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r096-services.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Service objects and jobs · Rails Guide | SaKKo">
+<meta property="og:description" content="Once you keep controllers thin and models focused on data, two questions come up immediately: where do external APIs and shared algorithms go, and what…">
+<meta property="og:url" content="https://www.sakko.dev/r096-services.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Service objects and jobs · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Service objects and jobs · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Once you keep controllers thin and models focused on data, two questions come up immediately: where do external APIs and shared algorithms go, and what…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Service objects and jobs","name":"Service objects and jobs · Rails Guide | SaKKo","description":"Once you keep controllers thin and models focused on data, two questions come up immediately: where do external APIs and shared algorithms go, and what…","url":"https://www.sakko.dev/r096-services.html","mainEntityOfPage":"https://www.sakko.dev/r096-services.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Service objects and jobs","item":"https://www.sakko.dev/r096-services.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r096-services">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r096-services — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r096-services.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 11 · controllers and services:</span>
+<a href="r090-controller-hierarchy.html" title="The controller class hierarchy">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="Anatomy of a resource controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller callbacks (filters)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="Authentication and permission chains">r093·auth-chain</a>
+<a href="r094-around-after.html" title="around_action and after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controllers, models or services?">r095·controller-model-service</a>
+<a href="r096-services.html" aria-current="page" title="Service objects and jobs">r096·service-objects</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r096-services</b></p>
+<h1>Service objects and jobs</h1>
+<p class="lede">Once you keep controllers thin and models focused on data, two questions come up immediately: where do external APIs and shared algorithms go, and what happens to slow side effects? The answer is services and background jobs.</p>
+<div class="tldr">Wrap external systems and stateless algorithms in plain Ruby <code>…Service</code> classes under <code>app/services/</code> with <code>self.</code> methods, and push slow or retryable side effects into Active Job.</div>
+
+<h2 class="h-how">Why services?</h2>
+<p>In the <a href="r095-layers.html">previous lesson</a>, we moved directory authentication out of the controller and into <code>DirectoryService</code>. Because Rails autoloads every folder under <a href="r009-app-folder.html"><code>app/</code></a>, dropping a file into <code>app/services/</code> makes the class available everywhere with zero extra setup. Putting external calls and stateless logic in a service gives you five concrete benefits:</p>
+<ul>
+  <li><b>One door to the outside world.</b> Connection settings, timeouts, credentials and error translation for the directory live in <code>DirectoryService</code> only. When the directory changes, one file changes.</li>
+  <li><b>Errors in our language.</b> Network errors from a client gem or <code>JWT::DecodeError</code> become <a href="r099-custom-errors.html"><code>AppError</code></a>, which the API already knows how to render via <a href="r100-rescue-from.html"><code>rescue_from</code></a>.</li>
+  <li><b>Easy to fake in tests.</b> <code>DirectoryService.stub :authenticate!, entry do … end</code>: model and controller tests run without the real directory.</li>
+  <li><b>Reusable.</b> The same service method runs from a controller, a job, <code>bin/rails runner</code> or the console.</li>
+  <li><b>Models stay about data.</b> Loading a model never opens a socket.</li>
+</ul>
+
+<h2 class="h-style">Our service style</h2>
+<p>A service is just a plain Ruby class—no special base class, no gem required. Here is a real example that signs and verifies JWTs (we build a full JWT flow in <a href="r105-jwt-service.html">Part 13</a>):</p>
+<div class="code" data-label="ruby · app/services/token_service.rb"><pre>class TokenService
+  HMAC_SECRET = Rails.application.credentials.dig(:token_service_jwt_secret)   <span class="c"># config read once</span>
+
+  def self.encode(hmac_secret, payload, exp = 8.hours.from_now)                <span class="c"># class methods,</span>
+    raise AppError.new("HMAC secret is missing") if hmac_secret.blank?         <span class="c"># no instance state</span>
+    data = payload.deep_dup
+    data[:exp] = exp.to_i
+    data[:iat] = Time.current.to_i
+    JWT.encode(data, hmac_secret, "HS256")
+  end
+
+  def self.decode(hmac_secret, token)
+    raise AppError.new("HMAC secret is missing") if hmac_secret.blank?
+    JWT.decode(token, hmac_secret, true, { algorithm: "HS256" }).first.with_indifferent_access   <span class="c"># pin the algorithm</span>
+  rescue JWT::DecodeError =&gt; e
+    raise AppError.new("Invalid token: #{e.message}")                          <span class="c"># translate errors</span>
+  end
+end
+
+<span class="c"># the model offers a friendly method that uses its own secret</span>
+class ClientApplication &lt; ApplicationRecord
+  def encode_payload(payload) = TokenService.encode(api_secret, payload)
+  def decode_payload(token)   = TokenService.decode(api_secret, token)
+end</pre></div>
+<div class="rs">Services are classes with <code>self.</code> methods and a <code>…Service</code> name, one per external system or algorithm. No <code>UserService</code> grab-bags: logic about a user's own data is a <code>User</code> method.</div>
+
+<h2 class="h-how">Jobs for side effects</h2>
+<p>Sending a webhook, delivering an email, or syncing a directory table can take seconds—or fail completely when the remote server is down. None of that belongs inside an HTTP request. Move it into an <a href="r122-activejob-basics.html">Active Job</a> class under <code>app/jobs/</code>:</p>
+<div class="code" data-label="ruby · app/jobs/client_application_webhook_job.rb"><pre>class ClientApplicationWebhookJob &lt; ApplicationJob
+  queue_as :webhooks
+  retry_on StandardError, wait: :polynomially_longer, attempts: 5   <span class="c"># network fails; try again</span>
+
+  def perform(client_application_id, event_name, payload)           <span class="c"># pass ids, not objects</span>
+    client_app = ClientApplication.find_by(id: client_application_id)
+    return if client_app.nil? || client_app.webhook_url.blank?
+    token = JWT.encode({ iss: client_app.app_key, aud: client_app.webhook_url, exp: 10.minutes.from_now.to_i, event: event_name, data: payload },
+                       client_app.api_secret, "HS256")
+    Faraday.post(client_app.webhook_url) { |req| req.headers["Authorization"] = "Bearer #{token}"; req.body = { token:, event: event_name }.to_json }
+  end
+end</pre></div>
+<p>The model’s <code>after_commit</code> only calls <code>notify_webhook</code>, which calls <code>perform_later</code>. The API responds immediately; slow or failing receivers never slow down or break our endpoint. We cover queues, workers, and <a href="r125-job-retries.html">retry strategies</a> in Part 16.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>Why should <code>ClientApplicationWebhookJob#perform</code> accept <code>client_application_id</code> instead of the whole <code>ClientApplication</code> object?</p>
+  <div class="opts">
+    <button type="button">Active Job cannot serialize integers</button>
+    <button type="button">Passing an object skips <code>retry_on</code></button>
+    <button type="button">The record may change or be deleted before the job runs, so loading fresh by ID is safer and keeps the queue payload small</button>
+  </div>
+  <p class="explain">By the time a background worker picks up the job, the row might have been updated or deleted. Passing the ID and calling <code>find_by</code> ensures the job sees current data and exits cleanly if the record is gone.</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>Which of these belongs in a service class rather than a model?</p>
+  <div class="opts">
+    <button type="button">Validating that a user's email is unique</button>
+    <button type="button">Authenticating credentials against an external LDAP / company directory</button>
+    <button type="button">Formatting a user's full name from <code>first_name</code> and <code>last_name</code></button>
+  </div>
+  <p class="explain">External systems belong in a service so connection settings, timeouts, and gem-specific errors stay in one place. Validations and derived fields on a record belong in the model.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r096-services"> Mark lesson r096 as read</label><div class="pager"><a href="r095-layers.html">◀ r095 Controllers, models or services?</a><a href="r097-rescue.html">r097 rescue: handling an error ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

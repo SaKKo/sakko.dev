@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enums · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Many columns only ever hold one of a few fixed values — an order&#x27;s status, a user&#x27;s role, a post&#x27;s visibility. Rails enum maps those values to clean Ruby…">
+<meta name="keywords" content="enum, status, scope, predicate, integer, string, validate, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r087-enums.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r087-enums.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r087-enums.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Enums · Rails Guide | SaKKo">
+<meta property="og:description" content="Many columns only ever hold one of a few fixed values — an order&#x27;s status, a user&#x27;s role, a post&#x27;s visibility. Rails enum maps those values to clean Ruby…">
+<meta property="og:url" content="https://www.sakko.dev/r087-enums.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Enums · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Enums · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Many columns only ever hold one of a few fixed values — an order&#x27;s status, a user&#x27;s role, a post&#x27;s visibility. Rails enum maps those values to clean Ruby…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Enums","name":"Enums · Rails Guide | SaKKo","description":"Many columns only ever hold one of a few fixed values — an order's status, a user's role, a post's visibility. Rails enum maps those values to clean Ruby…","url":"https://www.sakko.dev/r087-enums.html","mainEntityOfPage":"https://www.sakko.dev/r087-enums.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Enums","item":"https://www.sakko.dev/r087-enums.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r087-enums">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r087-enums — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r087-enums.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" aria-current="page" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r087-enums</b></p>
+<h1>Enums</h1>
+<p class="lede">Many columns only ever hold one of a few fixed values — an order's <code>status</code>, a user's <code>role</code>, a post's <code>visibility</code>. Rails <code>enum</code> maps those values to clean Ruby predicates, scopes, and update helpers in one line.</p>
+<div class="tldr">Declare fixed-set columns with <code>enum :status, { ... }, validate: true</code>. Prefer string columns with a database check constraint for readability, and upgrade to a state machine (AASM) as soon as the <em>order</em> of transitions matters.</div>
+
+<h2 class="h-how">Declaring an enum in Rails 8</h2>
+<p>An <b>enum</b> (short for enumeration) declares the allowed values for one column and generates helper methods for every value. In Rails 8, pass the attribute name as the first positional argument and the mapping as a hash:</p>
+<div class="code" data-label="ruby · app/models/article.rb"><pre>class Article &lt; ApplicationRecord
+  enum :status, {
+    draft: "draft",
+    published: "published",
+    archived: "archived",
+  }, default: :draft, validate: true
+end</pre></div>
+<div class="note">Older Rails 6/7 code wrote <code>enum status: { draft: 0, published: 1 }</code> with keyword arguments. That legacy syntax was removed in Rails 8 — always use <code>enum :status, { ... }</code>.</div>
+<p>One <code>enum</code> declaration gives you four families of methods automatically:</p>
+<div class="tablewrap"><table><thead><tr><th>what you get</th><th>example</th><th>what it does</th></tr></thead><tbody>
+<tr><td>Predicates</td><td><code>article.draft?</code>, <code>article.published?</code></td><td>Returns <code>true</code> / <code>false</code> for the current value</td></tr>
+<tr><td>Bang setters</td><td><code>article.published!</code></td><td>Updates the column and saves the record (runs validations &amp; callbacks)</td></tr>
+<tr><td>Scopes</td><td><code>Article.published</code>, <code>Article.not_archived</code></td><td>Queries rows matching (or excluding) that value</td></tr>
+<tr><td>Mapping hash</td><td><code>Article.statuses</code></td><td>Returns <code>{"draft"=&gt;"draft", "published"=&gt;"published", ...}</code></td></tr>
+</tbody></table></div>
+<p>If two enums on the same model share a value name (for example, <code>status</code> and <code>billing_status</code> both having <code>pending</code>), pass <code>prefix: true</code> or <code>suffix: true</code> to avoid method collisions: <code>enum :billing_status, { ... }, prefix: :billing</code> generates <code>billing_pending?</code> and <code>Article.billing_pending</code>.</p>
+
+<h2 class="h-fix">Always add <code>validate: true</code> for APIs</h2>
+<p>Without <code>validate: true</code>, assigning an unknown value like <code>article.status = "bogus"</code> immediately raises <code>ArgumentError</code> before validations ever run. In a JSON API, that turns a normal bad-input 422/400 response into an unhandled 500 error.</p>
+<p>With <code>validate: true</code> (added in Rails 7.1 and standard in Rails 8), invalid assignments are caught cleanly as a normal validation error:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
+  {"p": "myapp(dev)>", "c": "a = Article.create!(title: \"Rails 8 Enums\")", "o": "=> #<Article id: 1, title: \"Rails 8 Enums\", status: \"draft\">"},
+  {"p": "myapp(dev)>", "c": "a.draft?", "o": "=> true"},
+  {"p": "myapp(dev)>", "c": "a.published!", "o": "  Article Update (0.5ms)  UPDATE \"articles\" SET \"status\" = 'published', \"updated_at\" = ... WHERE \"articles\".\"id\" = 1\n=> true"},
+  {"p": "myapp(dev)>", "c": "Article.published.count", "o": "=> 1"},
+  {"p": "myapp(dev)>", "c": "a.status = \"deleted\"; a.valid?", "o": "=> false"},
+  {"p": "myapp(dev)>", "c": "a.errors.full_messages", "o": "=> [\"Status is not included in the list\"]", "n": "Because of <code>validate: true</code>, bad client input becomes a normal validation error instead of an <code>ArgumentError</code>."}
+]</script></div>
+
+<h2 class="h-style">String vs integer storage (and DB constraints)</h2>
+<p>Rails lets you back an enum with either an <code>integer</code> column (<code>{ draft: 0, published: 1, archived: 2 }</code>) or a <code>string</code> column (<code>{ draft: "draft", published: "published", archived: "archived" }</code>).</p>
+<ul>
+  <li><b>Integer enums</b> use slightly less disk space, but raw SQL queries, BI dashboards, and logs only show <code>0</code>, <code>1</code>, <code>2</code>. If someone reorders an array-style enum (<code>enum :status, [:draft, :published]</code>), every existing row silently changes meaning.</li>
+  <li><b>String enums</b> are self-documenting in SQL, JSON logs, and migrations, and never break when you add a new value in the middle.</li>
+</ul>
+<div class="rs">Prefer <b>string-backed enums</b> with an explicit hash and a database <code>check_constraint</code>. Never use the positional array form <code>[:draft, :published]</code> on a production table.</div>
+<div class="code" data-label="ruby · db/migrate/20260101000000_create_articles.rb"><pre>class CreateArticles &lt; ActiveRecord::Migration[8.0]
+  def change
+    create_table :articles do |t|
+      t.string :title, null: false
+      t.string :status, null: false, default: "draft"
+      t.timestamps
+    end
+
+    add_index :articles, :status
+    add_check_constraint :articles,
+      "status IN ('draft', 'published', 'archived')",
+      name: "articles_status_check"
+  end
+end</pre></div>
+<p>The database check constraint guarantees that even <code>update_all</code> or a raw SQL script cannot write an invalid status (see <a href="r046-create-table-details.html">create_table in detail</a>).</p>
+
+<h2 class="h-how">Enum vs state machine (AASM)</h2>
+<p>An <code>enum</code> controls <b>which values are allowed</b>, not <b>which transitions are legal</b>. With an enum alone, nothing stops code from jumping straight from <code>archived</code> back to <code>published</code>, or skipping a required review step.</p>
+<p>Use an <code>enum</code> for simple flags and categories (<code>role</code>, <code>visibility</code>, <code>priority</code>). When a record follows a lifecycle with rules about which state can move to which — like <code>draft → submitted_for_review → approved → on_sale</code> — use a state machine instead. That is what we build next in <a href="r088-aasm-states-events.html">State machines with AASM: states and events</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>What does <code>validate: true</code> change on a Rails 8 <code>enum</code>?</p><div class="opts"><button type="button">It adds a database check constraint automatically</button><button type="button">It prevents <code>nil</code> from ever being stored</button><button type="button">Invalid values add a validation error instead of raising <code>ArgumentError</code> on assignment</button><button type="button">It enforces state transition order</button></div><p class="explain">Without <code>validate: true</code>, assigning an unknown value raises <code>ArgumentError</code> immediately; with it, <code>valid?</code> returns <code>false</code> and populates <code>errors</code>.</p></div>
+<div class="quiz" data-a="0"><p>Why is a string-backed enum (<code>{ draft: "draft", ... }</code>) usually preferred over an array-backed integer enum (<code>[:draft, :published]</code>)?</p><div class="opts"><button type="button">Database rows are readable in SQL and inserting a new value never shifts existing numbers</button><button type="button">Rails 8 removed integer enums</button><button type="button">String enums automatically prevent invalid transitions</button><button type="button">Integer enums do not generate scopes</button></div><p class="explain">Array-backed integer enums map values by index; inserting or reordering an element corrupts existing rows. Explicit string hashes stay readable and safe.</p></div>
+<div class="quiz" data-a="1"><p>When should you reach for AASM instead of a plain Rails <code>enum</code>?</p><div class="opts"><button type="button">Whenever a column has more than two values</button><button type="button">When only specific transitions between states are legal (a lifecycle workflow)</button><button type="button">Whenever you want <code>Model.published</code> scopes</button><button type="button">When the column is stored as a string</button></div><p class="explain"><code>enum</code> restricts the set of values; a state machine like AASM restricts which transitions are allowed from each state.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r087-enums"> Mark lesson r087 as read</label><div class="pager"><a href="r086-callbacks-halting.html">◀ r086 Halting, skipping and rules of thumb</a><a href="r088-aasm-states-events.html">r088 State machines with AASM: states and events ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>if / else / elsif / unless · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Conditionals let your program choose a branch based on a test. Ruby has familiar if / elsif / else blocks, plus unless and one-line modifiers that read like…">
+<meta name="keywords" content="if, else, elsif, unless, ternary, and, or, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r021-conditionals.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r021-conditionals.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r021-conditionals.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta property="og:description" content="Conditionals let your program choose a branch based on a test. Ruby has familiar if / elsif / else blocks, plus unless and one-line modifiers that read like…">
+<meta property="og:url" content="https://www.sakko.dev/r021-conditionals.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="if / else / elsif / unless · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Conditionals let your program choose a branch based on a test. Ruby has familiar if / elsif / else blocks, plus unless and one-line modifiers that read like…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"if / else / elsif / unless","name":"if / else / elsif / unless · Rails Guide | SaKKo","description":"Conditionals let your program choose a branch based on a test. Ruby has familiar if / elsif / else blocks, plus unless and one-line modifiers that read like…","url":"https://www.sakko.dev/r021-conditionals.html","mainEntityOfPage":"https://www.sakko.dev/r021-conditionals.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"if / else / elsif / unless","item":"https://www.sakko.dev/r021-conditionals.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r021-conditionals">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r021-conditionals — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r021-conditionals.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" aria-current="page" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r021-conditionals</b></p>
+<h1>if / else / elsif / unless</h1>
+<p class="lede">Conditionals let your program choose a branch based on a test. Ruby has familiar <code>if / elsif / else</code> blocks, plus <code>unless</code> and one-line modifiers that read like English.</p>
+<div class="tldr">In Ruby, only <code>false</code> and <code>nil</code> are falsy — everything else is truthy. Use <code>if / elsif / else / end</code> for branches, <code>unless</code> for a single negative check, and always use <code>&amp;&amp;</code> / <code>||</code> instead of <code>and</code> / <code>or</code> in conditions.</div>
+
+<h2 class="h-how">if, elsif, else, and unless</h2>
+<p>Notice the spelling: Ruby uses <code>elsif</code> (no second <code>e</code>), and every block closes with <code>end</code>. Parentheses around the condition are optional and usually omitted.</p>
+<div class="code" data-label="ruby"><pre>name = "sakko"
+
+if name.nil? || name.length == 0
+  puts "please input name"
+elsif name.length &gt; 32
+  puts "name is too long"
+else
+  puts "your name is #{name}."
+end</pre></div>
+
+<p>When you want to run code only when a condition is <em>false</em>, use <code>unless</code> instead of <code>if !</code>:</p>
+<div class="code" data-label="ruby"><pre>unless user.active?
+  puts "account suspended"
+end</pre></div>
+<div class="rs">Never write <code>unless ... else</code>. If you need an <code>else</code> branch, flip the condition and use <code>if / else</code> — double negatives are hard to read.</div>
+
+<h2 class="h-style">One-line modifiers and the ternary operator</h2>
+<p>For a short single-line action (especially an early return), Ruby lets you put <code>if</code> or <code>unless</code> at the end of the line. For choosing between two short values, use the <strong>ternary operator</strong> (<code>condition ? when_true : when_false</code>).</p>
+<div class="code" data-label="ruby"><pre><span class="c"># Modifier if / unless (great for guard clauses)</span>
+return if user.nil?
+puts "welcome" unless banned
+
+<span class="c"># Ternary: returns one of two values</span>
+status = score &gt;= 50 ? "pass" : "fail"</pre></div>
+<p>Remember that in Ruby, <code>if</code> itself is an expression that returns the value of whichever branch ran — so you can assign a multi-line <code>if</code> directly to a variable if a ternary gets too long.</p>
+
+<h2 class="h-ref">Booleans, comparisons, and &lt;=&gt;</h2>
+<p>Ruby does not have a single <code>Boolean</code> class. Instead, <code>true</code> is the only instance of <code>TrueClass</code> and <code>false</code> is the only instance of <code>FalseClass</code>. Both inherit from <code>Object</code>, and neither is <code>nil</code>.</p>
+<div class="term" data-title="irb — booleans and comparisons" data-prompt="irb&gt;"><script type="application/json">[
+ {"c": "true.class", "o": "=> TrueClass"},
+ {"c": "false.class", "o": "=> FalseClass"},
+ {"c": "false.nil?", "o": "=> false", "n": "<code>false</code> and <code>nil</code> are both falsy, but they are different objects."},
+ {"c": "10 == 10.0", "o": "=> true", "n": "<code>==</code> checks value equality (coercing Integer and Float)."},
+ {"c": "10.eql?(10.0)", "o": "=> false", "n": "<code>eql?</code> checks both value and type."},
+ {"c": "1 &lt;=&gt; 2", "o": "=> -1", "n": "The spaceship operator <code>&lt;=&gt;</code> returns <code>-1</code> (less), <code>0</code> (equal), <code>1</code> (greater), or <code>nil</code> if incompatible."}
+]</script></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>operator</th><th>meaning</th><th>example</th></tr></thead>
+<tbody>
+<tr><td><code>==</code> / <code>!=</code></td><td>equal / not equal by value</td><td><code>role == "admin"</code></td></tr>
+<tr><td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>less / greater comparisons</td><td><code>age &gt;= 18</code></td></tr>
+<tr><td><code>&lt;=&gt;</code></td><td>combined comparison (used by <code>sort</code>)</td><td><code>5 &lt;=&gt; 5</code> =&gt; <code>0</code></td></tr>
+<tr><td><code>&amp;&amp;</code> / <code>||</code> / <code>!</code></td><td>logical AND, OR, NOT</td><td><code>logged_in &amp;&amp; !banned</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-danger">The and / or precedence gotcha</h2>
+<p>Ruby also has English words <code>and</code> and <code>or</code>, but they have <strong>lower precedence than <code>=</code></strong> (assignment). Using them in boolean expressions causes subtle bugs:</p>
+<div class="code" data-label="ruby"><pre><span class="bad">a = true and false   # parsed as (a = true) and false  =&gt; a is true!</span>
+<span class="ok">b = true &amp;&amp; false    # parsed as b = (true &amp;&amp; false)   =&gt; b is false</span></pre></div>
+<div class="warn">Always use <code>&amp;&amp;</code>, <code>||</code>, and <code>!</code> for boolean logic. Reserve <code>and</code> / <code>or</code> only if you intentionally want control flow (and even then, most teams avoid them completely).</div>
+<p>When you have many branches testing the same value, reach for <a href="r022-case-when.html">case / when</a> instead of a long <code>elsif</code> chain.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Which keyword adds another condition to an <code>if</code> block in Ruby?</p><div class="opts"><button type="button">elif</button><button type="button">elsif</button><button type="button">elseif</button><button type="button">else if</button></div><p class="explain">Ruby spells it <code>elsif</code> — no second <code>e</code> and no space.</p></div>
+
+<div class="quiz" data-a="2"><p>What is the value of <code>x</code> after running <code>x = false or true</code>?</p><div class="opts"><button type="button">true</button><button type="button">nil</button><button type="button">false</button><button type="button">SyntaxError</button></div><p class="explain">Because <code>or</code> has lower precedence than <code>=</code>, Ruby parses it as <code>(x = false) or true</code>, leaving <code>x</code> set to <code>false</code>. Use <code>||</code> instead.</p></div>
+
+<div class="quiz" data-a="0"><p>What does <code>10 &lt;=&gt; 5</code> return?</p><div class="opts"><button type="button">1</button><button type="button">-1</button><button type="button">0</button><button type="button">true</button></div><p class="explain">The spaceship operator returns <code>1</code> when the left side is greater than the right side, <code>0</code> when equal, and <code>-1</code> when smaller.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r021-conditionals"> Mark lesson r021 as read</label><div class="pager"><a href="r020-hashes.html">◀ r020 Hashes</a><a href="r022-case-when.html">r022 case / when ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

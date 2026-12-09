@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API versioning · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Mobile apps and third-party integrations cannot be upgraded the instant you deploy. API versioning lets you ship breaking changes without breaking existing…">
+<meta name="keywords" content="api, versioning, v1, namespace, deprecation, sunset, header, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r155-api-versioning.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r155-api-versioning.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r155-api-versioning.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="API versioning · Rails Guide | SaKKo">
+<meta property="og:description" content="Mobile apps and third-party integrations cannot be upgraded the instant you deploy. API versioning lets you ship breaking changes without breaking existing…">
+<meta property="og:url" content="https://www.sakko.dev/r155-api-versioning.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="API versioning · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API versioning · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Mobile apps and third-party integrations cannot be upgraded the instant you deploy. API versioning lets you ship breaking changes without breaking existing…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"API versioning","name":"API versioning · Rails Guide | SaKKo","description":"Mobile apps and third-party integrations cannot be upgraded the instant you deploy. API versioning lets you ship breaking changes without breaking existing…","url":"https://www.sakko.dev/r155-api-versioning.html","mainEntityOfPage":"https://www.sakko.dev/r155-api-versioning.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"API versioning","item":"https://www.sakko.dev/r155-api-versioning.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r155-api-versioning">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r155-api-versioning — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r155-api-versioning.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 22 · production-grade APIs:</span>
+<a href="r155-api-versioning.html" aria-current="page" title="API versioning">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="Documenting the API">r156·api-docs</a>
+<a href="r157-throttling.html" title="Throttling and abuse protection">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health checks and observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="Launch checklist">r159·launch-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r155-api-versioning</b></p>
+<h1>API versioning</h1>
+<p class="lede">Mobile apps and third-party integrations cannot be upgraded the instant you deploy. API versioning lets you ship breaking changes without breaking existing clients.</p>
+<div class="tldr">Put every endpoint under <code>/api/v1</code> from day one, keep controllers thin so <code>v1</code> and <code>v2</code> share models and services, and only bump the version for breaking changes.</div>
+
+<h2 class="h-how">Why version an API?</h2>
+<p>When you deploy a website, every user gets the new HTML on their next refresh. An API is different: an iOS app installed six months ago still sends the old request shape and expects the old JSON keys. If you rename <code>full_name</code> to <code>name</code> or change a status code, old clients crash.</p>
+<p>Changes fall into two buckets:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>change type</th><th>examples</th><th>needs a new version?</th></tr></thead>
+  <tbody>
+    <tr><td><b>Additive (non-breaking)</b></td><td>Adding a new endpoint, adding an optional query param, adding a new key to a JSON response</td><td>No &mdash; existing clients ignore fields they don't read</td></tr>
+    <tr><td><b>Breaking</b></td><td>Removing or renaming a JSON key, changing a field's type (string &rarr; integer), changing auth or error shapes</td><td>Yes &mdash; ship it under <code>v2</code> while <code>v1</code> keeps working</td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-style">Path versioning and directory layout</h2>
+<p>There are three common ways to pass a version: in the URL path (<code>/api/v1/users</code>), in a custom header (<code>X-API-Version: 1</code>), or in the <code>Accept</code> header. We use <b>path versioning</b> because it is visible in logs, easy to test with <a href="r036-curl.html">curl</a>, and works with every HTTP cache and proxy out of the box.</p>
+<p>In Rails, a nested <code>namespace</code> in <code>config/routes.rb</code> maps the URL prefix directly to a folder and Ruby module:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  namespace :api do
+    namespace :v1 do
+      resources :users, only: [:index, :show, :create, :update]
+      resources :orders, only: [:index, :show, :create]
+    end
+  end
+end</pre></div>
+<p>Click each path to see how the folders line up with the routes (see <a href="r013-project-tour.html">Tour of a production project</a> for the full tree):</p>
+<div class="demo"><header><b>versioned layout</b><span>click a path</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "app/controllers/api/v1/base_controller.rb", "dir": false, "d": "Shared base class for all v1 controllers (auth, error handling, pagination). Inherits from <code>ApplicationController</code>."},
+  {"k": "app/controllers/api/v1/users_controller.rb", "dir": false, "d": "Handles <code>/api/v1/users</code>. Defined as <code>class Api::V1::UsersController &lt; Api::V1::BaseController</code>."},
+  {"k": "app/models/", "dir": true, "d": "<b>Not versioned.</b> Models represent database tables; both v1 and v2 read and write the same <code>User</code> model."},
+  {"k": "app/services/", "dir": true, "d": "<b>Not versioned.</b> Business logic lives here so v1 and v2 controllers stay thin wrappers around the same rules."}
+]</script></div></div></div>
+<div class="rs">Start every new API at <code>/api/v1</code> even before you have a <code>v2</code>. Adding the prefix later is itself a breaking change.</div>
+
+<h2 class="h-how">Adding v2 safely</h2>
+<p>When a breaking change is unavoidable, add a <code>namespace :v2</code> block alongside <code>v1</code> instead of modifying <code>v1</code>. You do not need to duplicate every endpoint on day one &mdash; only copy or override the controllers that actually changed.</p>
+<div class="code" data-label="ruby · app/controllers/api/v2/users_controller.rb"><pre>module Api
+  module V2
+    class UsersController &lt; Api::V1::BaseController
+      def show
+        user = User.find(params[:id])
+        render json: {
+          id: user.id,
+          name: user.full_name,       <span class="c"># renamed from full_name in v1</span>
+          created_at: user.created_at
+        }
+      end
+    end
+  end
+end</pre></div>
+<p>Notice that <code>User</code> and any service objects stay untouched. Only the JSON serialization (or request param parsing) differs between <code>v1</code> and <code>v2</code>. Keep automated <a href="r136-integration-tests.html">integration tests</a> running for <b>both</b> versions so a refactor never silently breaks <code>v1</code>.</p>
+
+<h2 class="h-fix">Deprecating an old version</h2>
+<p>You cannot maintain old versions forever, but you should never shut one off without warning. Standard HTTP response headers tell clients that an endpoint is deprecated and when it will stop working:</p>
+<ul>
+  <li><code>Deprecation: true</code> (or a Unix timestamp) &mdash; signals the endpoint is deprecated.</li>
+  <li><code>Sunset</code> &mdash; an HTTP-date telling clients when the endpoint will be removed.</li>
+  <li><code>Link</code> with <code>rel="successor-version"</code> &mdash; points to the replacement URL or docs.</li>
+</ul>
+<div class="code" data-label="ruby · app/controllers/api/v1/base_controller.rb"><pre>module Api
+  module V1
+    class BaseController &lt; ApplicationController
+      after_action :set_deprecation_headers
+
+      private
+
+      def set_deprecation_headers
+        response.set_header("Deprecation", "true")
+        response.set_header("Sunset", "Wed, 31 Dec 2026 23:59:59 GMT")
+        response.set_header("Link", '&lt;/api/v2&gt;; rel="successor-version"')
+      end
+    end
+  end
+end</pre></div>
+<div class="note">Log which clients still hit <code>/api/v1</code> (by user agent or API key) before the sunset date so you can contact them directly before turning it off.</div>
+
+<h2 class="h-danger">Don't version too early</h2>
+<p>Every active version is code you must test, monitor, and patch for security bugs. Before creating <code>v2</code>, ask whether you can make the change backward-compatible instead:</p>
+<ul>
+  <li>Adding a new field? Just add it to <code>v1</code>.</li>
+  <li>Renaming a field? Return both the old and new keys for a transition period, or wait until you have several breaking changes to batch into <code>v2</code>.</li>
+  <li>Fixing a security bug? Patch <code>v1</code> in place &mdash; never leave a vulnerable version running.</li>
+</ul>
+<div class="warn">Never duplicate your models or database tables per API version. Version the <b>HTTP interface</b> (routes, controllers, serializers), not your data layer.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Which change requires a new API version (<code>v2</code>)?</p><div class="opts"><button type="button">Adding a new <code>avatar_url</code> key to the user JSON response</button><button type="button">Adding an optional <code>?role=admin</code> filter to <code>GET /api/v1/users</code></button><button type="button">Renaming <code>full_name</code> to <code>name</code> and removing <code>full_name</code></button></div><p class="explain">Removing or renaming an existing key breaks clients that read <code>full_name</code>. Additive fields and optional query parameters are backward-compatible.</p></div>
+
+<div class="quiz" data-a="0"><p>Where should <code>Api::V2::UsersController</code> live in a Rails project?</p><div class="opts"><button type="button"><code>app/controllers/api/v2/users_controller.rb</code></button><button type="button"><code>app/api/v2/users_controller.rb</code></button><button type="button"><code>app/models/v2/users_controller.rb</code></button></div><p class="explain">Rails autoloading maps <code>namespace :api { namespace :v2 }</code> directly to <code>app/controllers/api/v2/</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>Which HTTP header tells API clients the exact date a deprecated version will be shut down?</p><div class="opts"><button type="button"><code>Cache-Control</code></button><button type="button"><code>Sunset</code></button><button type="button"><code>Retry-After</code></button></div><p class="explain"><code>Sunset</code> carries an HTTP-date for when the endpoint will be removed, paired with <code>Deprecation</code> and an optional <code>Link</code> to the successor version.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r155-api-versioning"> Mark lesson r155 as read</label><div class="pager"><a href="r154-kamal.html">◀ r154 Deploying with Kamal</a><a href="r156-api-docs.html">r156 Documenting the API ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

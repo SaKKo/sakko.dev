@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Ruby has three number types you will use every day: Integer for whole numbers, Float for fast decimals, and BigDecimal for exact money math.">
+<meta name="keywords" content="integer, float, bigdecimal, round, to_i, to_f, division, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r016-numbers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r016-numbers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r016-numbers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Numbers · Rails Guide | SaKKo">
+<meta property="og:description" content="Ruby has three number types you will use every day: Integer for whole numbers, Float for fast decimals, and BigDecimal for exact money math.">
+<meta property="og:url" content="https://www.sakko.dev/r016-numbers.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Numbers · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Numbers · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Ruby has three number types you will use every day: Integer for whole numbers, Float for fast decimals, and BigDecimal for exact money math.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Numbers","name":"Numbers · Rails Guide | SaKKo","description":"Ruby has three number types you will use every day: Integer for whole numbers, Float for fast decimals, and BigDecimal for exact money math.","url":"https://www.sakko.dev/r016-numbers.html","mainEntityOfPage":"https://www.sakko.dev/r016-numbers.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Numbers","item":"https://www.sakko.dev/r016-numbers.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r016-numbers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r016-numbers — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r016-numbers.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" aria-current="page" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r016-numbers</b></p>
+<h1>Numbers</h1>
+<p class="lede">Ruby has three number types you will use every day: <code>Integer</code> for whole numbers, <code>Float</code> for fast decimals, and <code>BigDecimal</code> for exact money math.</p>
+<div class="tldr">Whole numbers are <code>Integer</code>, decimals are <code>Float</code>, and money must be <code>BigDecimal</code> (or integer cents). Watch out for integer division: <code>5 / 2</code> is <code>2</code>, not <code>2.5</code>.</div>
+
+<h2 class="h-how">Integer and Float</h2>
+<p>Any number without a decimal point is an <code>Integer</code>. Any number with a decimal point is a <code>Float</code>. Ruby supports the standard arithmetic operators: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> (remainder/modulo), and <code>**</code> (exponent).</p>
+
+<div class="code" data-label="ruby · numbers.rb"><pre>x = 2
+y = 10
+z = x + y
+puts z        # 12
+puts z.class  # Integer
+
+puts x ** y   # 1024 (2 to the power of 10)
+puts 10 % 3   # 1    (remainder)
+
+price = 10.1
+puts price.class     # Float
+puts (price + 2)     # 12.1  (Float + Integer =&gt; Float)
+
+# Underscores make large numbers readable (Ruby ignores them)
+population = 70_000_000
+puts population      # 70000000</pre></div>
+
+<h2 class="h-danger">The integer division gotcha</h2>
+<p>When you divide two <code>Integer</code> values, Ruby returns an <code>Integer</code> and drops the fractional part. If you want a decimal result, at least one side must be a <code>Float</code>:</p>
+
+<div class="code" data-label="ruby · division.rb"><pre><span class="bad">5 / 2        # =&gt; 2    (Integer / Integer =&gt; Integer!)</span>
+<span class="ok">5 / 2.0      # =&gt; 2.5</span>
+<span class="ok">5.to_f / 2   # =&gt; 2.5</span>
+<span class="ok">5.fdiv(2)    # =&gt; 2.5</span></pre></div>
+
+<h2 class="h-how">Converting and rounding</h2>
+<p>Numbers are objects in Ruby, so conversion and rounding are just methods you call on them:</p>
+
+<div class="code" data-label="ruby · convert_and_round.rb"><pre>42.to_f        # =&gt; 42.0
+3.9.to_i       # =&gt; 3     (truncates toward zero, does NOT round)
+"99".to_i      # =&gt; 99
+"12.5".to_f    # =&gt; 12.5
+
+3.14159.round     # =&gt; 3
+3.14159.round(2)  # =&gt; 3.14
+3.2.ceil          # =&gt; 4  (always rounds up)
+3.9.floor         # =&gt; 3  (always rounds down)</pre></div>
+
+<h2 class="h-danger">BigDecimal for money</h2>
+<p><code>Float</code> stores numbers in binary and only keeps about 17 significant digits (governed by <code>Float::MANT_DIG</code> and <code>Float::MAX_EXP</code>). That causes classic floating-point drift on decimal fractions:</p>
+
+<div class="term" data-title="irb — Float vs BigDecimal" data-prompt="irb(main):001>"><script type="application/json">[
+ {"c": "0.1 + 0.2", "o": "=> 0.30000000000000004", "n": "Binary floats cannot represent 0.1 or 0.2 exactly."},
+ {"c": "0.4 - 0.3", "o": "=> 0.10000000000000003", "n": "The error compounds in totals, taxes, and invoices."},
+ {"c": "require \"bigdecimal\"", "o": "=> true", "n": "Load BigDecimal in plain irb. Rails loads it for you automatically."},
+ {"c": "BigDecimal(\"0.1\") + BigDecimal(\"0.2\")", "o": "=> 0.3e0", "n": "Exact decimal arithmetic. Pass a String so Float never touches the value."},
+ {"c": "(BigDecimal(\"0.4\") - BigDecimal(\"0.3\")).to_s(\"F\")", "o": "=> \"0.1\"", "n": "Exact result, formatted as a normal decimal string."}
+]</script></div>
+
+<p><code>Float</code> is faster than <code>BigDecimal</code>, so use <code>Float</code> for coordinates, percentages, or measurements where tiny rounding error is fine. For money, prices, and rates, always use <code>BigDecimal</code>.</p>
+
+<div class="note">In Rails, every database column with type <code>decimal</code> is automatically loaded as a <code>BigDecimal</code>. Rails also adds <code>.to_d</code> (via ActiveSupport), so inside <code>bin/rails console</code> you can write <code>"0.1".to_d</code> as shorthand for <code>BigDecimal("0.1")</code>.</div>
+
+<h2 class="h-ref">Useful number methods</h2>
+<p>Ruby numbers come with handy predicate and loop methods you will see across Rails codebases:</p>
+
+<div class="code" data-label="ruby · number_methods.rb"><pre>4.even?       # =&gt; true
+4.odd?        # =&gt; false
+0.zero?       # =&gt; true
+-15.abs       # =&gt; 15
+
+3.times { |i| puts "Attempt #{i + 1}" }
+# Attempt 1
+# Attempt 2
+# Attempt 3</pre></div>
+
+<p>Next up: text, quotes, and interpolation in <a href="r017-strings.html">Strings</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="0"><p>What does <code>7 / 2</code> evaluate to in Ruby?</p>
+<div class="opts">
+<button type="button"><code>3</code></button>
+<button type="button"><code>3.5</code></button>
+<button type="button"><code>4</code></button>
+<button type="button">A <code>ZeroDivisionError</code></button>
+</div>
+<p class="explain">Both <code>7</code> and <code>2</code> are <code>Integer</code>s, so Ruby performs integer division and drops the remainder, returning <code>3</code>. Use <code>7 / 2.0</code> or <code>7.fdiv(2)</code> to get <code>3.5</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>Why should you store prices as <code>BigDecimal</code> instead of <code>Float</code>?</p>
+<div class="opts">
+<button type="button"><code>Float</code> cannot hold negative numbers.</button>
+<button type="button"><code>BigDecimal</code> is faster than <code>Float</code>.</button>
+<button type="button"><code>Float</code> has binary rounding errors like <code>0.1 + 0.2 == 0.30000000000000004</code>, whereas <code>BigDecimal</code> is exact.</button>
+</div>
+<p class="explain">Binary floating-point numbers cannot represent many base-10 decimals exactly. <code>BigDecimal</code> stores exact decimal digits, which is why Rails maps SQL <code>decimal</code> columns to <code>BigDecimal</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>What does <code>3.9.to_i</code> return?</p>
+<div class="opts">
+<button type="button"><code>4</code></button>
+<button type="button"><code>3</code></button>
+<button type="button"><code>"3"</code></button>
+</div>
+<p class="explain"><code>to_i</code> truncates the decimal part toward zero without rounding. Use <code>3.9.round</code> if you want <code>4</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r016-numbers"> Mark lesson r016 as read</label><div class="pager"><a href="r015-irb-and-scripts.html">◀ r015 Running Ruby: irb, scripts, puts and comments</a><a href="r017-strings.html">r017 Strings ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

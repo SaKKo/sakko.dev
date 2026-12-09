@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT explained · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="A JSON Web Token (JWT) is a signed string that lets an API know who is calling without looking up a session cookie. Before you generate one, you need to…">
+<meta name="keywords" content="jwt, json, web, token, header, payload, signature, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r104-jwt-explained.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r104-jwt-explained.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r104-jwt-explained.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="JWT explained · Rails Guide | SaKKo">
+<meta property="og:description" content="A JSON Web Token (JWT) is a signed string that lets an API know who is calling without looking up a session cookie. Before you generate one, you need to…">
+<meta property="og:url" content="https://www.sakko.dev/r104-jwt-explained.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JWT explained · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JWT explained · Rails Guide | SaKKo">
+<meta name="twitter:description" content="A JSON Web Token (JWT) is a signed string that lets an API know who is calling without looking up a session cookie. Before you generate one, you need to…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"JWT explained","name":"JWT explained · Rails Guide | SaKKo","description":"A JSON Web Token (JWT) is a signed string that lets an API know who is calling without looking up a session cookie. Before you generate one, you need to…","url":"https://www.sakko.dev/r104-jwt-explained.html","mainEntityOfPage":"https://www.sakko.dev/r104-jwt-explained.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"JWT explained","item":"https://www.sakko.dev/r104-jwt-explained.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r104-jwt-explained">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r104-jwt-explained — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r104-jwt-explained.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 13 · authenticating APIs:</span>
+<a href="r102-auth-options.html" title="Choosing an authentication approach">r102·auth-options</a>
+<a href="r103-user-model.html" title="The User model with has_secure_password">r103·user-model</a>
+<a href="r104-jwt-explained.html" aria-current="page" title="JWT explained">r104·jwt-explained</a>
+<a href="r105-jwt-service.html" title="A JWT service">r105·jwt-service</a>
+<a href="r106-sign-up-api.html" title="Sign up API">r106·sign-up</a>
+<a href="r107-sign-in-api.html" title="Sign in API">r107·sign-in</a>
+<a href="r108-authenticate-requests.html" title="Authenticating requests with the token">r108·authenticate-requests</a>
+<a href="r109-profile-api.html" title="Profile API">r109·profile-api</a>
+<a href="r110-sign-out-api.html" title="Sign out and revoking tokens">r110·sign-out</a>
+<a href="r111-jwt-errors.html" title="Catching JWT and API errors">r111·jwt-errors</a>
+<a href="r112-auth-rate-limit.html" title="Rate limiting sign-in">r112·auth-rate-limit</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r104-jwt-explained</b></p>
+<h1>JWT explained</h1>
+<p class="lede">A JSON Web Token (JWT) is a signed string that lets an API know who is calling without looking up a session cookie. Before you generate one, you need to know what is inside it — and what it does <em>not</em> protect.</p>
+<div class="tldr">A JWT is three Base64URL parts separated by dots (<code>header.payload.signature</code>). Anyone can read the payload; only your server can forge or verify the signature using its secret key.</div>
+
+<h2 class="h-how">Three parts, separated by dots</h2>
+<p>A real JWT looks like one long string with two dots in it:</p>
+<div class="code" data-label="text · example JWT"><pre>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImV4cCI6MTc0NDI4NDAwMCwiaWF0IjoxNzQ0MjgwNDAwLCJqdGkiOiI5ZjJjLi4uIn0.tRkIXa2oJlPd5VEcjSy9UoslkVGT6KzeaXkzHL1b67A</pre></div>
+<p>Click each part below to see what it holds:</p>
+<div class="demo"><header><b>anatomy of a JWT</b><span>click a part</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "1. Header (eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9)", "dir": false, "d": "Base64URL-encoded JSON describing the token type and signing algorithm: <code>{\"alg\":\"HS256\",\"typ\":\"JWT\"}</code>."},
+ {"k": "2. Payload (eyJzdWIiOjEsImV4cCI6...)", "dir": false, "d": "Base64URL-encoded JSON holding <b>claims</b> — statements about the user and token, such as <code>sub</code> (user ID), <code>exp</code> (expiry), <code>iat</code> (issued at), and <code>jti</code> (unique token ID)."},
+ {"k": "3. Signature (tRkIXa2oJlPd5VEcj...)", "dir": false, "d": "<code>HMACSHA256(base64url(header) + \".\" + base64url(payload), secret)</code>. If anyone changes even one character of the header or payload, the signature stops matching."}
+]</script></div></div></div>
+
+<div class="warn"><b>Base64URL is encoding, not encryption.</b> Anyone who sees a JWT — a browser, a proxy, or an attacker with a stolen token — can paste it into <code>jwt.io</code> or run <code>Base64.urlsafe_decode64</code> and read the entire payload. Never put passwords, secrets, or sensitive personal data inside a JWT.</div>
+
+<h2 class="h-ref">Standard claims to include</h2>
+<p>Claims are just keys in the payload hash. Using the standard 3-letter names from RFC 7519 means the <code>jwt</code> gem validates them for you automatically:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Claim</th><th>Meaning</th><th>Example</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><code>sub</code></td><td>Subject (who the token is for)</td><td><code>user.id</code></td><td>Identifies the user on every request.</td></tr>
+<tr><td><code>exp</code></td><td>Expiration time (Unix epoch seconds)</td><td><code>1.hour.from_now.to_i</code></td><td>The <code>jwt</code> gem automatically rejects expired tokens with <code>JWT::ExpiredSignature</code>.</td></tr>
+<tr><td><code>iat</code></td><td>Issued at (Unix epoch seconds)</td><td><code>Time.current.to_i</code></td><td>Useful for auditing and invalidating tokens issued before a password change.</td></tr>
+<tr><td><code>jti</code></td><td>JWT ID (unique per token)</td><td><code>SecureRandom.uuid</code></td><td>Lets you revoke a single token on sign-out via a denylist (<a href="r110-sign-out-api.html">r110</a>).</td></tr>
+</tbody>
+</table></div>
+
+<h2 class="h-how">How signing and verification work</h2>
+<div class="anim" data-actors="Client|Rails API|TokenService" data-title="JWT sign-in and verified request"><script type="application/json">[
+ {"f": 0, "t": 1, "l": "POST /sessions (email + password)", "c": "Client sends credentials once."},
+ {"f": 1, "t": 2, "l": "encode(user_id)", "c": "<code>TokenService</code> signs header + payload with the server's secret key from Rails credentials."},
+ {"f": 2, "t": 0, "l": "200 { token: \"eyJ...\" }", "k": "k", "c": "Client stores the token and sends it on future calls."},
+ {"f": 0, "t": 1, "l": "GET /me (Authorization: Bearer eyJ...)", "c": "Client attaches the token in the <code>Authorization</code> header."},
+ {"f": 1, "t": 2, "l": "decode(token)", "c": "<code>TokenService</code> recomputes the signature with the same secret and checks <code>exp</code>."},
+ {"n": 2, "l": "signature valid &amp; not expired", "k": "k", "c": "Returns <code>sub</code> (user ID). If tampered or expired, raises <code>JWT::DecodeError</code>."}
+]</script></div>
+
+<h2 class="h-danger">Security pitfalls to avoid</h2>
+<ul>
+  <li><b>Keep expiry short.</b> A stolen JWT works until <code>exp</code> passes. The book used <code>1.day.from_now</code> for simplicity; in production, use short-lived access tokens (15–60 minutes) paired with a refresh flow or a revocation denylist (<a href="r110-sign-out-api.html">Sign out and revoking tokens</a>).</li>
+  <li><b>Keep the signing secret in Rails credentials.</b> Never hardcode <code>"my_secret"</code> in source code. Pull it from <code>Rails.application.credentials.secret_key_base</code> (or a dedicated <code>Rails.application.credentials.jwt_secret</code>) so it is encrypted at rest and never committed in plain text.</li>
+  <li><b>Always pin the algorithm when decoding.</b> Pass <code>true, { algorithm: "HS256" }</code> to <code>JWT.decode</code>. If you skip verification or trust the token's own <code>alg</code> header blindly, an attacker can send <code>{"alg": "none"}</code> and bypass signature checks completely.</li>
+  <li><b>Never mix HS256 and RS256 without pinning.</b> If a server expects an asymmetric RS256 public key but accepts HS256 from the header, an attacker can sign a forged token using the public key as an HMAC secret. Pinning <code>algorithm: "HS256"</code> prevents this class of attack.</li>
+</ul>
+<p>For more on token storage and session attacks, see <a href="06-sessions.html">Security lesson 06: Sessions and tokens</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>Can a client or an eavesdropper read the <code>sub</code> and <code>exp</code> claims inside a standard JWT?</p><div class="opts"><button type="button">No, the payload is encrypted with the server's secret key</button><button type="button">Yes, the payload is only Base64URL-encoded, not encrypted</button><button type="button">Only if they know the HS256 secret</button></div><p class="explain">Signing proves the payload was not tampered with, but Base64URL is trivially reversible by anyone. Never put secrets in a JWT payload.</p></div>
+
+<div class="quiz" data-a="0"><p>Why must you pass <code>algorithm: "HS256"</code> explicitly to <code>JWT.decode</code>?</p><div class="opts"><button type="button">To stop attackers from switching the header to <code>alg: "none"</code> or another algorithm</button><button type="button">Because the <code>jwt</code> gem cannot read the header</button><button type="button">To make the token string shorter</button></div><p class="explain">Trusting the <code>alg</code> field inside an untrusted token opens algorithm-confusion attacks such as <code>alg: "none"</code>. Always enforce the expected algorithm on the server.</p></div>
+
+<div class="quiz" data-a="2"><p>Which standard JWT claim lets you revoke one specific token on sign-out?</p><div class="opts"><button type="button"><code>sub</code></button><button type="button"><code>iat</code></button><button type="button"><code>jti</code></button></div><p class="explain"><code>jti</code> (JWT ID) is a unique identifier per token, so you can record it in a denylist when the user signs out.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r104-jwt-explained"> Mark lesson r104 as read</label><div class="pager"><a href="r103-user-model.html">◀ r103 The User model with has_secure_password</a><a href="r105-jwt-service.html">r105 A JWT service ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

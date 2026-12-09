@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage services and config · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Active Storage keeps your file-upload code separate from where the bytes actually live. You declare storage backends once in config/storage.yml, then pick…">
+<meta name="keywords" content="storage.yml, s3, disk, local, amazon, service, direct, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r131-storage-config.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r131-storage-config.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r131-storage-config.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Storage services and config · Rails Guide | SaKKo">
+<meta property="og:description" content="Active Storage keeps your file-upload code separate from where the bytes actually live. You declare storage backends once in config/storage.yml, then pick…">
+<meta property="og:url" content="https://www.sakko.dev/r131-storage-config.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Storage services and config · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Storage services and config · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Active Storage keeps your file-upload code separate from where the bytes actually live. You declare storage backends once in config/storage.yml, then pick…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Storage services and config","name":"Storage services and config · Rails Guide | SaKKo","description":"Active Storage keeps your file-upload code separate from where the bytes actually live. You declare storage backends once in config/storage.yml, then pick…","url":"https://www.sakko.dev/r131-storage-config.html","mainEntityOfPage":"https://www.sakko.dev/r131-storage-config.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Storage services and config","item":"https://www.sakko.dev/r131-storage-config.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r131-storage-config">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r131-storage-config — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r131-storage-config.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 17 · file uploads:</span>
+<a href="r126-activestorage-setup.html" title="Active Storage setup">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="Upload image API">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" title="Resizing images with variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="Validating uploaded files">r130·file-validation</a>
+<a href="r131-storage-config.html" aria-current="page" title="Storage services and config">r131·storage-config</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r131-storage-config</b></p>
+<h1>Storage services and config</h1>
+<p class="lede">Active Storage keeps your file-upload code separate from where the bytes actually live. You declare storage backends once in <code>config/storage.yml</code>, then pick one per environment so development stays offline on disk while production writes to S3 or GCS.</p>
+<div class="tldr">Define named services in <code>config/storage.yml</code>, select one per environment with <code>config.active_storage.service = :amazon</code>, and leave buckets private by default so Rails serves short-lived signed URLs.</div>
+
+<h2 class="h-how">Defining services in config/storage.yml</h2>
+<p>Every storage backend — your local hard drive, Amazon S3, Google Cloud Storage, or an S3-compatible provider like DigitalOcean Spaces or Cloudflare R2 — is declared as a named block in <code>config/storage.yml</code>. Each block picks an adapter with <code>service:</code> and supplies its credentials.</p>
+
+<div class="code" data-label="yaml · config/storage.yml"><pre>test:
+  service: Disk
+  root: &lt;%= Rails.root.join("tmp/storage") %&gt;
+
+local:
+  service: Disk
+  root: &lt;%= Rails.root.join("storage") %&gt;
+
+amazon:
+  service: S3
+  access_key_id: &lt;%= Rails.application.credentials.dig(:aws, :access_key_id) %&gt;
+  secret_access_key: &lt;%= Rails.application.credentials.dig(:aws, :secret_access_key) %&gt;
+  region: ap-southeast-1
+  bucket: myapp-production-&lt;%= Rails.env %&gt;
+
+google:
+  service: GCS
+  project: myapp-prod
+  credentials: &lt;%= Rails.root.join("config/gcs-key.json") %&gt;
+  bucket: myapp-production-uploads</pre></div>
+
+<p>The <code>Disk</code> adapter works out of the box with no extra gems. Cloud adapters require their provider's SDK gem in your <code>Gemfile</code>:</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>provider</th><th><code>service:</code> value</th><th>required gem</th></tr></thead>
+<tbody>
+<tr><td>Local disk (dev / test)</td><td><code>Disk</code></td><td>built in (none)</td></tr>
+<tr><td>Amazon S3 / DigitalOcean Spaces / Cloudflare R2</td><td><code>S3</code></td><td><code>aws-sdk-s3</code></td></tr>
+<tr><td>Google Cloud Storage (GCS)</td><td><code>GCS</code></td><td><code>google-cloud-storage</code></td></tr>
+</tbody>
+</table></div>
+
+<p>For S3-compatible providers such as DigitalOcean Spaces or Cloudflare R2, use <code>service: S3</code> with <code>aws-sdk-s3</code> and add an <code>endpoint:</code> key pointing at your provider's S3 URL.</p>
+
+<div class="note"><b>Book update:</b> The book also lists Microsoft Azure with the <code>azure-storage-blob</code> gem. Rails 8.0 deprecated the built-in Azure adapter (and Rails 8.1 removed it) because Microsoft abandoned that gem. If you need Azure today, add the community <code>azure-blob</code> gem and set <code>service: AzureBlob</code>.</div>
+
+<h2 class="h-style">Picking a service per environment</h2>
+<p>Active Storage defaults to <code>:local</code> in development and <code>:test</code> in tests. To switch an environment to a cloud bucket, set <code>config.active_storage.service</code> in that environment's file to match a top-level key in <code>config/storage.yml</code>:</p>
+
+<div class="code" data-label="ruby · config/environments/development.rb"><pre><span class="c"># Store uploaded files on the local file system (see config/storage.yml for options).</span>
+config.active_storage.service = :local</pre></div>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># Store uploaded files on Amazon S3 (configured under "amazon:" in config/storage.yml).</span>
+config.active_storage.service = :amazon</pre></div>
+
+<p>Keep <code>:local</code> in development so you can upload, resize, and test files without an internet connection or cloud credentials. Before you ship to production, switch a staging environment to your cloud service and test an upload end to end. If your models and controllers use Active Storage cleanly (as in <a href="r127-upload-image-api.html">Upload image API</a>), you should not have to change a single line of model or controller code.</p>
+
+<div class="note"><b>Restart required &amp; book typo:</b> After changing <code>config/storage.yml</code> or <code>config.active_storage.service</code>, restart the Rails server so the new adapter loads. (The book had a small typo writing <code>config.active_storage.config = :local</code> — the real setting is <code>config.active_storage.service</code>.)</div>
+
+<p>Add the cloud gem, restart, and verify which adapter Rails loaded:</p>
+
+<div class="term" data-title="zsh — ~/project7" data-prompt="~/project7 %"><script type="application/json">[
+ {"c": "bundle add aws-sdk-s3 --require=false", "o": "Fetching gem metadata from https://rubygems.org/...\nResolving dependencies...\nInstalling aws-sdk-core 3.215.0\nInstalling aws-sdk-s3 1.178.0", "n": "<code>--require=false</code> lets Active Storage load the SDK lazily only when an S3 service is actually used."},
+ {"c": "RAILS_ENV=production bin/rails runner 'puts ActiveStorage::Blob.service.class'", "o": "ActiveStorage::Service::S3Service", "n": "Confirms production resolves to <code>S3Service</code> without touching any model code."}
+]</script></div>
+
+<p>Need two buckets in the same app — say, public product photos and private user invoices? Declare both in <code>config/storage.yml</code> and override the service on a specific attachment:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  has_one_attached :cover, service: :amazon_public
+end</pre></div>
+
+<h2 class="h-danger">Public vs private buckets</h2>
+<p>By default, Active Storage treats every cloud service as <b>private</b>. Files are uploaded with private ACLs, and Rails generates short-lived, cryptographically signed URLs to grant temporary access. That is the safe default, but it means browsers and CDNs cannot cache the URL forever.</p>
+
+<p>For assets that are genuinely meant to be public (book covers, marketing banners, public avatars), add <code>public: true</code> to that service in <code>config/storage.yml</code> and configure the bucket policy to allow public reads:</p>
+
+<div class="code" data-label="yaml · config/storage.yml"><pre>amazon_public:
+  service: S3
+  access_key_id: &lt;%= Rails.application.credentials.dig(:aws, :access_key_id) %&gt;
+  secret_access_key: &lt;%= Rails.application.credentials.dig(:aws, :secret_access_key) %&gt;
+  region: ap-southeast-1
+  bucket: myapp-public-assets
+  <span class="ok">public: true</span></pre></div>
+
+<div class="tablewrap"><table>
+<thead><tr><th>mode</th><th>URL shape</th><th>CDN caching</th><th>use for</th></tr></thead>
+<tbody>
+<tr><td><b>Private</b> (default)</td><td>Signed, temporary URL with expiry token</td><td>Not cacheable long-term</td><td>Invoices, ID scans, private exports, user-only files</td></tr>
+<tr><td><b>Public</b> (<code>public: true</code>)</td><td>Permanent, unsigned direct URL</td><td>Easy to cache behind a CDN</td><td>Product photos, book covers, public avatars</td></tr>
+</tbody>
+</table></div>
+
+<div class="warn">Never set <code>public: true</code> on a bucket that holds private user data. Anyone who guesses or leaks a public URL can download the file forever without logging in — use a separate private service for sensitive uploads.</div>
+
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"pub","label":"Public bucket (public: true)"},{"id":"priv","label":"Private bucket (default)"}],
+"items":[
+ {"t":"Book cover images shown on the public store","a":"pub","why":"Public catalog assets benefit from permanent, CDN-cacheable URLs."},
+ {"t":"Monthly PDF invoices for a customer account","a":"priv","why":"Billing documents are private; serve them via short-lived signed URLs."},
+ {"t":"KYC passport photos uploaded during verification","a":"priv","why":"Sensitive identity documents must never be publicly readable."},
+ {"t":"Blog post thumbnails on a marketing site","a":"pub","why":"Publicly visible images do not need per-request URL signing."}
+]}</script></div>
+
+<h2 class="h-how">Signed URLs and expiry</h2>
+<p>When a service is private, Active Storage controls URL lifetimes with two settings in <code>config/application.rb</code> (or per environment):</p>
+
+<div class="code" data-label="ruby · config/environments/production.rb"><pre><span class="c"># How long direct cloud pre-signed URLs (blob.url) stay valid (default: 5.minutes)</span>
+config.active_storage.service_urls_expire_in = 5.minutes
+
+<span class="c"># Optional: expire Rails' own redirect/proxy URLs too (default: nil = never expires)</span>
+config.active_storage.urls_expire_in = 30.minutes</pre></div>
+
+<p>You can also override the expiry for a single call when you need a longer window — for example, a download link sent in an email:</p>
+
+<div class="code" data-label="ruby · app/models/invoice.rb"><pre>invoice.pdf.url(expires_in: 1.hour)</pre></div>
+
+<div class="rs">Keep <code>service_urls_expire_in</code> short (5–15 minutes) for private files so a leaked URL stops working quickly. If you find yourself setting expiry to days just to get caching, move those files to a separate <code>public: true</code> service behind a CDN instead.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="1">
+<p>You switch <code>config/environments/production.rb</code> from <code>:local</code> to <code>:amazon</code> and configure <code>amazon:</code> in <code>config/storage.yml</code>. What else do you need to change in your <code>Book</code> model?</p>
+<div class="opts">
+<button type="button">Replace <code>has_one_attached :cover</code> with <code>has_one_s3_file :cover</code></button>
+<button type="button">Nothing — Active Storage abstracts the backend away from model code</button>
+<button type="button">Add <code>aws-sdk-s3</code> <code>require</code> lines at the top of <code>app/models/book.rb</code></button>
+</div>
+<p class="explain">That is the whole point of Active Storage's adapter layer: once <code>config/storage.yml</code>, the gem, and <code>config.active_storage.service</code> are set (and the server restarted), your model and controller code stays identical.</p>
+</div>
+
+<div class="quiz" data-a="2">
+<p>Why should you keep <code>config.active_storage.service = :local</code> in <code>config/environments/development.rb</code>?</p>
+<div class="opts">
+<button type="button">Rails blocks S3 connections in development mode</button>
+<button type="button">Local disk automatically enables <code>public: true</code> for every file</button>
+<button type="button">You can develop and test uploads offline without cloud credentials or network latency</button>
+</div>
+<p class="explain">Using <code>:local</code> in development keeps your feedback loop fast and offline, and avoids polluting a shared cloud bucket during everyday coding.</p>
+</div>
+
+<div class="quiz" data-a="0">
+<p>Which setting controls how long a private S3 or GCS pre-signed URL generated by <code>blob.url</code> remains valid by default?</p>
+<div class="opts">
+<button type="button"><code>config.active_storage.service_urls_expire_in</code></button>
+<button type="button"><code>config.active_storage.public = false</code></button>
+<button type="button"><code>config.active_storage.service = :signed</code></button>
+</div>
+<p class="explain"><code>config.active_storage.service_urls_expire_in</code> (5 minutes by default) sets the expiry for direct cloud service URLs. Use <code>public: true</code> in <code>config/storage.yml</code> only for buckets meant to be permanently public.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r131-storage-config"> Mark lesson r131 as read</label><div class="pager"><a href="r130-file-validation.html">◀ r130 Validating uploaded files</a><a href="r132-test-basics.html">r132 Your first Rails test ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

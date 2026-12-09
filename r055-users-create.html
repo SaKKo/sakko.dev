@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POST /users (create) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Build POST /users to create a new record from a JSON request body, protect it with strong parameters from day one, and see how a single-record JSON object…">
+<meta name="keywords" content="create, user.new, params, save, render, json, status, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r055-users-create.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r055-users-create.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r055-users-create.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="POST /users (create) · Rails Guide | SaKKo">
+<meta property="og:description" content="Build POST /users to create a new record from a JSON request body, protect it with strong parameters from day one, and see how a single-record JSON object…">
+<meta property="og:url" content="https://www.sakko.dev/r055-users-create.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POST /users (create) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="POST /users (create) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Build POST /users to create a new record from a JSON request body, protect it with strong parameters from day one, and see how a single-record JSON object…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"POST /users (create)","name":"POST /users (create) · Rails Guide | SaKKo","description":"Build POST /users to create a new record from a JSON request body, protect it with strong parameters from day one, and see how a single-record JSON object…","url":"https://www.sakko.dev/r055-users-create.html","mainEntityOfPage":"https://www.sakko.dev/r055-users-create.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"POST /users (create)","item":"https://www.sakko.dev/r055-users-create.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r055-users-create">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r055-users-create — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r055-users-create.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" aria-current="page" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r055-users-create</b></p>
+<h1>POST /users (create)</h1>
+<p class="lede">Build <code>POST /users</code> to create a new record from a JSON request body, protect it with strong parameters from day one, and see how a single-record JSON object differs from a collection array.</p>
+<div class="tldr">Build a new record with <code>User.new(user_params)</code>, save it, and respond with <code>render json: user, status: :created</code> (<code>201</code>). Always filter incoming fields with a private <code>user_params</code> method.</div>
+
+<h2 class="h-how">Write <code>users#create</code> with strong parameters</h2>
+<p>Open <code>app/controllers/users_controller.rb</code> and implement <code>create</code> along with a private <code>user_params</code> helper:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def index
+    users = User.all
+    render json: users
+  end
+
+  def create
+    user = User.new(user_params)
+    user.save
+    render json: user, status: :created
+  end
+
+  private
+
+  def user_params
+    params.permit(:title, :first_name, :last_name)
+  end
+end</pre></div>
+
+<p>Walk through what each line does:</p>
+<ul>
+  <li><code>user_params</code> calls <code>params.permit(:title, :first_name, :last_name)</code> so only those three fields can be assigned from the request body. Any extra keys a client sneaks in (like <code>id</code> or <code>is_admin</code>) are ignored (see <a href="r039-params.html">Params and strong parameters</a>).</li>
+  <li><code>User.new(user_params)</code> builds an unsaved <code>User</code> object in memory.</li>
+  <li><code>user.save</code> runs an <code>INSERT</code> into the <code>users</code> table and sets <code>id</code>, <code>created_at</code>, and <code>updated_at</code>.</li>
+  <li><code>render json: user, status: :created</code> returns the saved record as JSON with HTTP status <code>201 Created</code>.</li>
+</ul>
+
+<div class="note">The book first assigned fields one by one (<code>user.title = params[:title]</code>…) and returned the default <code>200 OK</code>, then introduced strong parameters later. Using <code>user_params</code> and <code>status: :created</code> right from the start is cleaner and matches Rails 8 conventions. If your client wraps the JSON under a <code>"user"</code> key (<code>{"user": {"title": "Mr."}}</code>), Rails 8 also offers <code>params.expect(user: [:title, :first_name, :last_name])</code>.</div>
+
+<h2 class="h-how">Test it with <code>curl</code></h2>
+<p>Send a <code>POST /users</code> request with a JSON body, then call <code>GET /users</code> again to see the new row in the list:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {"c": "curl -i -X POST http://localhost:3000/users -H \"Content-Type: application/json\" -d '{\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\"}'", "o": "HTTP/1.1 201 Created\ncontent-type: application/json; charset=utf-8\n\n{\"id\":1,\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\",\"created_at\":\"2026-04-01T09:15:07.374Z\",\"updated_at\":\"2026-04-01T09:15:07.374Z\"}", "n": "<code>POST /users</code> returns <code>201 Created</code> and the newly saved user as a single JSON <b>object</b> <code>{ ... }</code>."},
+  {"c": "curl -s http://localhost:3000/users", "o": "[{\"id\":1,\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\",\"created_at\":\"2026-04-01T09:15:07.374Z\",\"updated_at\":\"2026-04-01T09:15:07.374Z\"}]", "n": "<code>GET /users</code> returns a JSON <b>array</b> <code>[ ... ]</code> — even when there is only one user in the database."}
+]</script></div>
+
+<h2 class="h-ref">JSON object <code>{}</code> vs JSON array <code>[]</code></h2>
+<p>Notice the outer brackets in those two responses:</p>
+<ul>
+  <li><strong><code>POST /users</code> → <code>{ ... }</code> (JSON object)</strong>: you created <em>one</em> user, so the response is a single object.</li>
+  <li><strong><code>GET /users</code> → <code>[ { ... } ]</code> (JSON array)</strong>: <code>index</code> always returns a list of users, so it is always wrapped in <code>[ ]</code> — whether there are 0, 1, or 100 rows.</li>
+</ul>
+<p>Consistent shapes mean frontend and mobile clients never have to guess whether to loop over a response or read a single object.</p>
+
+<div class="note">What if a client sends invalid data and <code>user.save</code> fails? We'll add model validations and return proper <code>422 Unprocessable Content</code> error responses in <a href="r072-validation-errors-api.html">Validation errors in an API</a>.</div>
+
+<p>Now that we have user <code>id: 1</code> in the database, let's fetch a single user by ID in <a href="r056-users-show.html"><code>GET /users/:id</code> (show)</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>Why do we pass <code>user_params</code> (using <code>params.permit(...)</code>) to <code>User.new</code> instead of raw <code>params</code>?</p>
+  <div class="opts">
+    <button type="button"><code>User.new</code> only accepts a private method</button>
+    <button type="button">It converts JSON into SQL automatically</button>
+    <button type="button">It whitelists allowed fields so clients cannot mass-assign unexpected columns</button>
+    <button type="button">It sets the HTTP status code to 201</button>
+  </div>
+  <p class="explain">Strong parameters prevent mass-assignment attacks by only allowing the exact attributes you list.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>There is exactly one user in the database. What is the top-level JSON type returned by <code>GET /users</code> vs <code>POST /users</code>?</p>
+  <div class="opts">
+    <button type="button"><code>GET /users</code> returns an array <code>[...]</code>; <code>POST /users</code> returns an object <code>{...}</code></button>
+    <button type="button">Both return an object <code>{...}</code> when there is only one user</button>
+    <button type="button">Both return an array <code>[...]</code></button>
+    <button type="button"><code>GET /users</code> returns an object; <code>POST /users</code> returns an array</button>
+  </div>
+  <p class="explain">Collection endpoints (<code>index</code>) always return a JSON array; single-record endpoints (<code>create</code>, <code>show</code>, <code>update</code>) return a JSON object.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r055-users-create"> Mark lesson r055 as read</label><div class="pager"><a href="r054-users-index.html">◀ r054 GET /users (index)</a><a href="r056-users-show.html">r056 GET /users/:id (show) ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

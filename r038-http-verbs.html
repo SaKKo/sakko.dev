@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POST, PUT, PATCH and DELETE · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="GET only reads data. Real APIs also create, replace, update and delete records — and HTTP has a specific verb for each job.">
+<meta name="keywords" content="post, put, patch, delete, verb, request, body, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r038-http-verbs.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r038-http-verbs.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r038-http-verbs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="POST, PUT, PATCH and DELETE · Rails Guide | SaKKo">
+<meta property="og:description" content="GET only reads data. Real APIs also create, replace, update and delete records — and HTTP has a specific verb for each job.">
+<meta property="og:url" content="https://www.sakko.dev/r038-http-verbs.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="POST, PUT, PATCH and DELETE · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="POST, PUT, PATCH and DELETE · Rails Guide | SaKKo">
+<meta name="twitter:description" content="GET only reads data. Real APIs also create, replace, update and delete records — and HTTP has a specific verb for each job.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"POST, PUT, PATCH and DELETE","name":"POST, PUT, PATCH and DELETE · Rails Guide | SaKKo","description":"GET only reads data. Real APIs also create, replace, update and delete records — and HTTP has a specific verb for each job.","url":"https://www.sakko.dev/r038-http-verbs.html","mainEntityOfPage":"https://www.sakko.dev/r038-http-verbs.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"POST, PUT, PATCH and DELETE","item":"https://www.sakko.dev/r038-http-verbs.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r038-http-verbs">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r038-http-verbs — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r038-http-verbs.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" aria-current="page" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r038-http-verbs</b></p>
+<h1>POST, PUT, PATCH and DELETE</h1>
+<p class="lede"><code>GET</code> only reads data. Real APIs also create, replace, update and delete records — and HTTP has a specific verb for each job.</p>
+<div class="tldr">Rails routes match both the <b>HTTP verb</b> and the <b>path</b>. Use <code>GET</code> to read, <code>POST</code> to create, <code>PUT</code> to replace, <code>PATCH</code> to partially update, and <code>DELETE</code> to remove.</div>
+
+<h2 class="h-how">Why POST fails on a GET-only route</h2>
+<p>In <a href="r034-static-endpoint.html">Your first static API endpoint</a>, we wired up <code>get "static/home", to: "static#home"</code>. If you send a <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, or <code>DELETE</code> request to the exact same URL, Rails rejects it with <code>404 Not Found</code>:</p>
+<div class="code" data-label="text · Rails routing error"><pre>Routing Error
+No route matches [POST] "/static/home"</pre></div>
+<p>A route is not just a URL — it is a <b>verb + path</b> pair. Adding a <code>GET</code> route tells Rails nothing about what to do when a client sends <code>POST</code> to that path.</p>
+
+<h2 class="h-how">Routing POST, PUT, PATCH and DELETE</h2>
+<p>You can declare each verb on its own line in <code>config/routes.rb</code>, or group several verbs onto one action with <code>match</code> and <code>via:</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  get "up" =&gt; "rails/health#show", as: :rails_health_check
+
+  get  "static/home", to: "static#home"
+  post "static/home", to: "static#home"
+  match "static/home", to: "static#home", via: [:put, :patch, :delete]
+end</pre></div>
+<div class="note">Always pair <code>match</code> with an explicit <code>via:</code> list. Rails refuses <code>match</code> without <code>via:</code> so you never accidentally expose a route to every HTTP verb.</div>
+<p>In a real API, different verbs usually point to different actions — and write verbs carry a JSON body. When a client sends <code>Content-Type: application/json</code>, Rails parses the JSON body automatically and puts its keys into <code>params</code>:</p>
+<div class="code" data-label="ruby · app/controllers/static_controller.rb"><pre>class StaticController &lt; ApplicationController
+  def home
+    render json: {
+      method: request.method,
+      text: params[:text] || "hello, world"
+    }
+  end
+end</pre></div>
+<p>We will cover how <code>params</code> merges path, query and body data — and how to whitelist it safely — in <a href="r039-params.html">Params and strong parameters</a>.</p>
+
+<h2 class="h-ref">Which verb for which job</h2>
+<p>Even though Rails lets you route any verb to any action, clients and proxies rely on HTTP's standard meanings:</p>
+<div class="tablewrap"><table><thead><tr><th>verb</th><th>job</th><th>body?</th><th>idempotent?</th><th>typical status</th></tr></thead><tbody>
+<tr><td><code>GET</code></td><td>Read a resource or list</td><td>no</td><td>yes (and safe)</td><td><code>200 OK</code></td></tr>
+<tr><td><code>POST</code></td><td>Create a new resource</td><td>yes</td><td>no</td><td><code>201 Created</code></td></tr>
+<tr><td><code>PUT</code></td><td>Replace the whole resource</td><td>yes</td><td>yes</td><td><code>200 OK</code></td></tr>
+<tr><td><code>PATCH</code></td><td>Update only the sent fields</td><td>yes</td><td>depends</td><td><code>200 OK</code></td></tr>
+<tr><td><code>DELETE</code></td><td>Remove a resource</td><td>usually no</td><td>yes</td><td><code>204 No Content</code></td></tr>
+</tbody></table></div>
+
+<h3>PUT vs PATCH</h3>
+<p>Both update an existing record, but they mean different things:</p>
+<ul>
+  <li><b><code>PUT</code></b> replaces the entire resource. If a user has <code>name</code> and <code>bio</code> and you <code>PUT</code> only <code>{"name": "Ada"}</code>, a strict <code>PUT</code> clears <code>bio</code>.</li>
+  <li><b><code>PATCH</code></b> applies a partial change. Sending <code>{"name": "Ada"}</code> updates <code>name</code> and leaves <code>bio</code> untouched.</li>
+</ul>
+<div class="rs">Prefer <code>PATCH</code> for updates in Rails APIs. Rails' own resourceful routes map both <code>PATCH</code> and <code>PUT</code> to <code>update</code>, with <code>PATCH</code> as the primary verb.</div>
+
+<h3>Idempotency</h3>
+<p>An operation is <b>idempotent</b> if sending the exact same request twice leaves the server in the same state as sending it once:</p>
+<ul>
+  <li><code>PUT /users/42</code> with <code>{"name": "Ada"}</code> twice → user 42's name is still <code>"Ada"</code>. Safe to retry on a flaky network.</li>
+  <li><code>DELETE /users/42</code> twice → user 42 is gone either way. (The second call may return <code>404 Not Found</code>, which is still idempotent: the server state did not change.)</li>
+  <li><code>POST /orders</code> twice → creates <b>two</b> orders. Not idempotent.</li>
+</ul>
+
+<h3>DELETE semantics</h3>
+<p><code>DELETE</code> removes the target resource. When it succeeds and there is nothing useful to return, respond with <code>204 No Content</code> and an empty body (<code>head :no_content</code>). If your API returns a confirmation object, respond with <code>200 OK</code>. See <a href="r040-render-json.html">Rendering JSON and status codes</a> for both patterns.</p>
+
+<h2 class="h-try">Try every verb with curl</h2>
+<p>With the server running (<code>bin/rails server</code>), test each verb from the terminal using <code>curl</code> (see <a href="r036-curl.html">Calling the API with curl</a> for the flags):</p>
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "curl -s -i -X POST http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"created\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"POST\",\"text\":\"created\"}", "n": "<code>-X POST</code> sets the verb; <code>-H</code> tells Rails to parse the JSON body into <code>params</code>."},
+ {"c": "curl -s -i -X PUT http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"replaced\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"PUT\",\"text\":\"replaced\"}", "n": "Matched by <code>match ..., via: [:put, :patch, :delete]</code>."},
+ {"c": "curl -s -i -X PATCH http://localhost:3000/static/home -H 'Content-Type: application/json' -d '{\"text\":\"patched\"}'", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"PATCH\",\"text\":\"patched\"}", "n": "Partial update verb. In a real <code>update</code> action, only sent fields change."},
+ {"c": "curl -s -i -X DELETE http://localhost:3000/static/home", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\n\n{\"method\":\"DELETE\",\"text\":\"hello, world\"}", "n": "No body needed for <code>DELETE</code>. Real <code>destroy</code> actions usually return <code>204 No Content</code>."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You only want to change a user's <code>email</code> without touching their other fields. Which HTTP verb best fits?</p><div class="opts"><button type="button"><code>POST</code></button><button type="button"><code>PUT</code></button><button type="button"><code>PATCH</code></button><button type="button"><code>DELETE</code></button></div><p class="explain"><code>PATCH</code> is for partial updates. <code>PUT</code> means replacing the whole resource, and <code>POST</code> creates a new one.</p></div>
+<div class="quiz" data-a="0"><p>Which verb is <b>not</b> idempotent — meaning retrying the same request can create duplicate records?</p><div class="opts"><button type="button"><code>POST</code></button><button type="button"><code>GET</code></button><button type="button"><code>PUT</code></button><button type="button"><code>DELETE</code></button></div><p class="explain">Sending the same <code>POST</code> twice creates two separate resources. <code>GET</code>, <code>PUT</code> and <code>DELETE</code> leave the server in the same state if repeated.</p></div>
+<div class="quiz" data-a="1"><p>Your <code>config/routes.rb</code> only has <code>get "static/home", to: "static#home"</code>. What does Rails return for <code>POST /static/home</code>?</p><div class="opts"><button type="button"><code>200 OK</code> with the same JSON</button><button type="button"><code>404 Not Found</code> (<code>No route matches</code>)</button><button type="button"><code>201 Created</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">Routes match both verb and path. Without a <code>post</code> (or <code>match ..., via: [:post]</code>) entry, Rails returns 404.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r038-http-verbs"> Mark lesson r038 as read</label><div class="pager"><a href="r037-cors.html">◀ r037 CORS and Hoppscotch</a><a href="r039-params.html">r039 Params and strong parameters ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scopes · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When you repeat the same where clauses across controllers and jobs, move them into the model as named scopes. Scopes keep queries DRY, readable, and…">
+<meta name="keywords" content="scope, lambda, chain, default_scope, class, method, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r075-scopes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r075-scopes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r075-scopes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Scopes · Rails Guide | SaKKo">
+<meta property="og:description" content="When you repeat the same where clauses across controllers and jobs, move them into the model as named scopes. Scopes keep queries DRY, readable, and…">
+<meta property="og:url" content="https://www.sakko.dev/r075-scopes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scopes · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Scopes · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When you repeat the same where clauses across controllers and jobs, move them into the model as named scopes. Scopes keep queries DRY, readable, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Scopes","name":"Scopes · Rails Guide | SaKKo","description":"When you repeat the same where clauses across controllers and jobs, move them into the model as named scopes. Scopes keep queries DRY, readable, and…","url":"https://www.sakko.dev/r075-scopes.html","mainEntityOfPage":"https://www.sakko.dev/r075-scopes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Scopes","item":"https://www.sakko.dev/r075-scopes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r075-scopes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r075-scopes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r075-scopes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" aria-current="page" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r075-scopes</b></p>
+<h1>Scopes</h1>
+<p class="lede">When you repeat the same <code>where</code> clauses across controllers and jobs, move them into the model as named <b>scopes</b>. Scopes keep queries DRY, readable, and chainable.</p>
+<div class="tldr">Define reusable queries with <code>scope :name, -&gt; { ... }</code>, pass arguments when needed, and avoid <code>default_scope</code> unless you have a deliberate app-wide reason like soft delete.</div>
+
+<h2 class="h-how">Defining and chaining scopes</h2>
+<p>A scope is a named query defined on a model with a lambda (<code>-&gt; { ... }</code>). Because it returns an <code>ActiveRecord::Relation</code>, you can chain scopes together just like <code>where</code>.</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  scope :approved,     -&gt; { where(status: "approved") }
+  scope :not_approved, -&gt; { where(status: %w[draft reviewing disapproved]) }
+  scope :recent,       -&gt; { where(created_at: 30.days.ago..) }
+
+  <span class="c"># Scopes can take arguments</span>
+  scope :approved_before, -&gt;(time = Time.current) {
+    approved.where(approved_at: ...time)
+  }
+end
+
+<span class="c"># Calling and chaining scopes</span>
+Book.approved
+Book.approved.recent.order(created_at: :desc)
+Book.approved_before(1.week.ago)</pre></div>
+
+<p>The lambda <code>-&gt; { ... }</code> is required so the body is evaluated <em>every time you call the scope</em>, not once when Rails loads the class. That matters for dynamic values like <code>30.days.ago</code> or <code>Time.current</code>.</p>
+
+<h2 class="h-how">Scopes vs class methods</h2>
+<p>A scope is essentially a shorthand for a class method, and for multi-line queries a class method is often easier to read:</p>
+
+<div class="code" data-label="ruby · app/models/book.rb"><pre>class Book &lt; ApplicationRecord
+  def self.approved_before(time = Time.current)
+    approved.where(approved_at: ...time)
+  end
+
+  def self.for_senior_readers
+    user_ids = User.where(date_of_birth: ...80.years.ago).select(:id)
+    joins(:user_books).where(user_books: { user_id: user_ids }).distinct
+  end
+end</pre></div>
+
+<p>There is one subtle difference: a <code>scope</code> <b>always</b> returns an <code>ActiveRecord::Relation</code>—if its lambda returns <code>nil</code> or <code>false</code>, Rails returns <code>all</code> so chaining never crashes. A class method that returns <code>nil</code> will raise <code>NoMethodError</code> when chained:</p>
+
+<div class="code" data-label="ruby · safe chaining"><pre><span class="c"># Scope: returns Book.all if status is blank -> safe to chain</span>
+scope :by_status, -&gt;(status) { where(status: status) if status.present? }
+
+<span class="c"># Class method: must return `all` explicitly if you want it chainable</span>
+def self.by_status(status)
+  status.present? ? where(status: status) : all
+end</pre></div>
+
+<div class="rs">Use <code>scope</code> for short, single-purpose filters. Use a class method (<code>def self.foo</code>) when the query has multiple steps or branches, and make sure it always returns a relation of that model.</div>
+
+<h2 class="h-danger">The dangers of default_scope</h2>
+<p><code>default_scope</code> applies a condition to <em>every</em> query on that model—including associations, joins, and even <code>Model.new</code> (which pre-fills attributes from <code>where</code>). It is infamous for causing subtle bugs:</p>
+<ul>
+  <li>Putting <code>order</code> in <code>default_scope</code> breaks <code>GROUP BY</code> queries and makes <code>last</code> or custom sorts surprising.</li>
+  <li>Forgetting it exists leads to confusing "missing" rows until you remember to call <code>unscoped</code>.</li>
+  <li>Calling <code>unscoped</code> wipes out <em>every</em> scope—including association filters—so prefer <code>unscope(where: :column)</code>.</li>
+</ul>
+
+<h2 class="h-style">Scopes and soft delete in production</h2>
+<p>One place our codebase deliberately uses <code>default_scope</code> is soft delete, wrapped in a single shared concern (<code>SoftDeletable</code>) included in <a href="r081-application-record.html">ApplicationRecord</a> so every model behaves the same way:</p>
+
+<div class="code" data-label="ruby · app/models/concerns/soft_deletable.rb (outline)"><pre>module SoftDeletable
+  extend ActiveSupport::Concern
+
+  included do
+    scope :not_deleted,  -&gt; { where(deleted_at: nil) }
+    scope :deleted,      -&gt; { where.not(deleted_at: nil) }
+    scope :with_deleted, -&gt; { unscope(where: :deleted_at) }
+
+    default_scope { not_deleted }                 <span class="c"># every query hides deleted rows</span>
+    define_model_callbacks :soft_delete, :restore <span class="c"># custom callbacks</span>
+  end
+
+  def soft_delete!                                <span class="c"># sets deleted_at, cascades</span>
+  def restore                                     <span class="c"># clears it, re-checks uniqueness</span>
+  def destroy                                     <span class="c"># raises: use soft_delete! or hard_destroy!</span>
+  def hard_destroy!                               <span class="c"># the only real DELETE</span>
+end</pre></div>
+
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"p": "myapp(dev)>", "c": "role.soft_delete!", "o": "  Role Update All (0.6ms)  UPDATE \"roles\" SET \"deleted_at\" = $1, \"updated_at\" = $2 WHERE \"roles\".\"id\" = $3\n=> true"}, {"p": "myapp(dev)>", "c": "Role.find(role.id)", "o": "ActiveRecord::RecordNotFound: Couldn't find Role with 'id'=\"0193...\"", "n": "Hidden by the default scope, so controllers return 404 for deleted records with no extra code."}, {"p": "myapp(dev)>", "c": "Role.with_deleted.find(role.id).restore", "o": "=> true"}, {"p": "myapp(dev)>", "c": "role.destroy", "o": "AppSoftDeleteError: Direct call to #destroy is blocked on Role. Use #soft_delete! or #hard_destroy! instead."}]</script></div>
+
+<p>Each model that includes <code>SoftDeletable</code> must implement <code>cascade_soft_delete</code> and <code>cascade_restore</code>. That forces you to decide, per model, what happens to children: <code>User</code> soft-deletes its <code>user_roles</code>; <code>Department</code> has nothing to cascade and says so with <code>nil # nothing to cascade</code>. Pair soft-deleted unique columns with <a href="r048-soft-delete-indexes.html">partial unique indexes</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>Why does <code>Role.find(id)</code> raise <code>RecordNotFound</code> for a soft-deleted role?</p>
+  <div class="opts">
+    <button type="button">Soft delete really deletes the row</button>
+    <button type="button">The <code>default_scope</code> adds <code>deleted_at IS NULL</code></button>
+    <button type="button">The ID changes when soft-deleted</button>
+    <button type="button"><code>find</code> ignores scopes</button>
+  </div>
+  <p class="explain"><code>default_scope { not_deleted }</code> hides rows where <code>deleted_at</code> is set. Use <code>Role.with_deleted</code> when you really need deleted rows (e.g. to restore).</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>What happens if a <code>scope</code> lambda returns <code>nil</code> (for example, <code>where(status: s) if s.present?</code> when <code>s</code> is blank)?</p>
+  <div class="opts">
+    <button type="button">ActiveRecord returns <code>all</code>, so chaining continues safely</button>
+    <button type="button">ActiveRecord raises <code>NoMethodError</code> on the next chained method</button>
+    <button type="button">ActiveRecord returns an empty array <code>[]</code></button>
+  </div>
+  <p class="explain">Scopes always return an <code>ActiveRecord::Relation</code>. If the lambda evaluates to <code>nil</code> or <code>false</code>, Rails falls back to <code>all</code>.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>Why is <code>unscope(where: :deleted_at)</code> safer than <code>unscoped</code>?</p>
+  <div class="opts">
+    <button type="button"><code>unscoped</code> is deprecated in Rails 8</button>
+    <button type="button"><code>unscope</code> is faster in PostgreSQL</button>
+    <button type="button"><code>unscope</code> removes only the <code>deleted_at</code> filter, while <code>unscoped</code> strips every condition including association scopes</button>
+  </div>
+  <p class="explain">Calling <code>user.roles.unscoped</code> would drop the <code>user_id</code> filter too and return every role in the database.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r075-scopes"> Mark lesson r075 as read</label><div class="pager"><a href="r074-date-queries.html">◀ r074 Querying by date and range</a><a href="r076-ordering.html">r076 Ordering and limiting ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

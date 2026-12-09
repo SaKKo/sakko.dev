@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selecting fields and read-only records · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="By default, ActiveRecord runs SELECT * and turns every row into a full Ruby object. When you only need a few columns—or want to guarantee a record cannot be…">
+<meta name="keywords" content="select, pluck, ids, readonly, distinct, performance, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r077-readonly-select.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r077-readonly-select.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r077-readonly-select.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Selecting fields and read-only records · Rails Guide | SaKKo">
+<meta property="og:description" content="By default, ActiveRecord runs SELECT * and turns every row into a full Ruby object. When you only need a few columns—or want to guarantee a record cannot be…">
+<meta property="og:url" content="https://www.sakko.dev/r077-readonly-select.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Selecting fields and read-only records · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selecting fields and read-only records · Rails Guide | SaKKo">
+<meta name="twitter:description" content="By default, ActiveRecord runs SELECT * and turns every row into a full Ruby object. When you only need a few columns—or want to guarantee a record cannot be…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Selecting fields and read-only records","name":"Selecting fields and read-only records · Rails Guide | SaKKo","description":"By default, ActiveRecord runs SELECT * and turns every row into a full Ruby object. When you only need a few columns—or want to guarantee a record cannot be…","url":"https://www.sakko.dev/r077-readonly-select.html","mainEntityOfPage":"https://www.sakko.dev/r077-readonly-select.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Selecting fields and read-only records","item":"https://www.sakko.dev/r077-readonly-select.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r077-readonly-select">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r077-readonly-select — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r077-readonly-select.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" aria-current="page" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r077-readonly-select</b></p>
+<h1>Selecting fields and read-only records</h1>
+<p class="lede">By default, ActiveRecord runs <code>SELECT *</code> and turns every row into a full Ruby object. When you only need a few columns—or want to guarantee a record cannot be modified—<code>select</code>, <code>pluck</code>, <code>ids</code>, and <code>readonly</code> save memory and prevent mistakes.</p>
+<div class="tldr">Use <code>pluck</code> (or <code>ids</code>) when you only need raw values in an array, <code>select</code> when you still need model objects with fewer columns, and <code>readonly</code> when fetched records must never be saved back.</div>
+
+<h2 class="h-how">Selecting only the columns you need: select</h2>
+<p>If your <code>users</code> table has 25 columns—including large text or JSON blobs—loading <code>SELECT "users".*</code> just to display a top-bar name wastes database bandwidth and RAM. Use <code>select</code> to fetch only the columns you need:</p>
+
+<div class="code" data-label="ruby · select"><pre>user = User.select(:id, :first_name, :last_name).first
+<span class="c"># =&gt; #&lt;User id: 1, first_name: "SaKKo", last_name: "sama"&gt;</span></pre></div>
+
+<p>Notice that <code>created_at</code>, <code>updated_at</code>, and <code>email</code> were never fetched. Because <code>select</code> still returns <code>User</code> objects, you can call model methods that use those selected columns—but reading an unselected column raises <code>ActiveModel::MissingAttributeError</code>.</p>
+
+<h2 class="h-how">Skipping objects altogether: pluck, ids and distinct</h2>
+<p>Instantiating thousands of ActiveRecord objects is expensive in memory and CPU. When you only need raw values (for example, a list of emails or IDs to pass into another query), use <code>pluck</code> or <code>ids</code>. They return plain Ruby arrays and execute the query immediately.</p>
+
+<div class="code" data-label="ruby · pluck, ids and distinct"><pre><span class="c"># Single column -> flat Array of values</span>
+User.where(active: true).pluck(:email)
+<span class="c"># =&gt; ["alice@example.com", "bob@example.com"]</span>
+
+<span class="c"># Multiple columns -> Array of Arrays</span>
+User.where(active: true).pluck(:id, :email)
+<span class="c"># =&gt; [[1, "alice@example.com"], [2, "bob@example.com"]]</span>
+
+<span class="c"># Shorthand for pluck(primary_key)</span>
+User.where(active: true).ids
+<span class="c"># =&gt; [1, 2]</span>
+
+<span class="c"># Remove duplicate values in SQL with distinct</span>
+User.distinct.pluck(:country)
+<span class="c"># =&gt; ["TH", "JP", "US"]</span></pre></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>method</th><th>returns</th><th>chainable?</th><th>memory cost</th><th>best for</th></tr></thead>
+  <tbody>
+    <tr><td><code>select(:a, :b)</code></td><td><code>ActiveRecord::Relation</code> of model objects</td><td>Yes (lazy)</td><td>Medium (model objects, fewer columns)</td><td>When you need model methods or subqueries</td></tr>
+    <tr><td><code>pluck(:a, :b)</code></td><td>Plain Ruby <code>Array</code></td><td>No (runs immediately)</td><td>Low (no model objects)</td><td>Extracting values for JSON, jobs, or CSV</td></tr>
+    <tr><td><code>ids</code></td><td>Plain Ruby <code>Array</code> of primary keys</td><td>No (runs immediately)</td><td>Low</td><td>Getting IDs (cleaner than <code>pluck(:id)</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<div class="rs">Never write <code>User.where(active: true).map(&amp;:email)</code> when <code>User.where(active: true).pluck(:email)</code> will do. The <code>map</code> version loads every column and instantiates every <code>User</code> object only to throw them away.</div>
+
+<h2 class="h-how">Read-only records: readonly</h2>
+<p>Sometimes you fetch records strictly for display or reporting and want a safety net so no helper or callback can accidentally write them back to the database. Chain <code>readonly</code> onto the query:</p>
+
+<div class="code" data-label="ruby · readonly"><pre>book = Book.readonly.first
+book.name = "Changed"
+book.save  <span class="c"># raises ActiveRecord::ReadOnlyRecord</span>
+
+<span class="c"># Works on any relation</span>
+books = Book.readonly.where.not(name: nil)</pre></div>
+
+<p>Any attempt to call <code>save</code>, <code>update</code>, or <code>destroy</code> on a read-only record raises <code>ActiveRecord::ReadOnlyRecord</code>.</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="project2(dev)>"><script type="application/json">[
+  {"c": "User.select(:id, :first_name).first", "o": "  User Load (0.4ms)  SELECT \"users\".\"id\", \"users\".\"first_name\" FROM \"users\" ORDER BY \"users\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\n=> #<User id: 1, first_name: \"SaKKo\">"},
+  {"c": "User.distinct.pluck(:country)", "o": "  User Pluck (0.3ms)  SELECT DISTINCT \"users\".\"country\" FROM \"users\"\n=> [\"TH\", \"JP\"]", "n": "<code>pluck</code> returns a plain Array—no <code>User</code> objects are allocated."},
+  {"c": "book = Book.readonly.first; book.update(name: \"Oops\")", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\nActiveRecord::ReadOnlyRecord: Book is marked as readonly", "n": "<code>readonly</code> blocks any write back to the database."}
+]</script></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1">
+  <p>What is the main difference between <code>User.select(:email)</code> and <code>User.pluck(:email)</code>?</p>
+  <div class="opts">
+    <button type="button"><code>select</code> runs immediately; <code>pluck</code> is lazy</button>
+    <button type="button"><code>select</code> returns a lazy relation of <code>User</code> objects; <code>pluck</code> runs immediately and returns a plain Array of strings</button>
+    <button type="button"><code>pluck</code> fetches all columns and filters them in Ruby</button>
+  </div>
+  <p class="explain"><code>pluck</code> skips ActiveRecord object instantiation completely, making it much faster and lighter on memory when you only need raw values.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>You run <code>u = User.select(:id, :first_name).first</code> and then access <code>u.email</code>. What happens?</p>
+  <div class="opts">
+    <button type="button">Rails raises <code>ActiveModel::MissingAttributeError</code></button>
+    <button type="button">Rails automatically runs a second query to fetch <code>email</code></button>
+    <button type="button">It returns <code>nil</code> silently</button>
+  </div>
+  <p class="explain">Because <code>email</code> was not in the <code>SELECT</code> list, the attribute is missing from the loaded object and reading it raises <code>ActiveModel::MissingAttributeError</code>.</p>
+</div>
+
+<div class="quiz" data-a="2">
+  <p>What happens when you call <code>save</code> on a record fetched with <code>Book.readonly.first</code>?</p>
+  <div class="opts">
+    <button type="button">It returns <code>false</code> without raising</button>
+    <button type="button">It saves only the changed columns</button>
+    <button type="button">It raises <code>ActiveRecord::ReadOnlyRecord</code></button>
+  </div>
+  <p class="explain">Records loaded through <code>readonly</code> cannot be persisted or destroyed; attempting to do so raises <code>ActiveRecord::ReadOnlyRecord</code>.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r077-readonly-select"> Mark lesson r077 as read</label><div class="pager"><a href="r076-ordering.html">◀ r076 Ordering and limiting</a><a href="r078-joins-includes.html">r078 Joins, includes and the N+1 problem ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

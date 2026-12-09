@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code-first migration · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="In Rails, you almost never create tables by hand in SQL or a database GUI. Instead, you use code-first migrations: write Ruby, run bin/rails db:migrate, and…">
+<meta name="keywords" content="generate, model, migration, db:migrate, schema.rb, create_table, timestamps, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r043-code-first-migration.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r043-code-first-migration.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r043-code-first-migration.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Code-first migration · Rails Guide | SaKKo">
+<meta property="og:description" content="In Rails, you almost never create tables by hand in SQL or a database GUI. Instead, you use code-first migrations: write Ruby, run bin/rails db:migrate, and…">
+<meta property="og:url" content="https://www.sakko.dev/r043-code-first-migration.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Code-first migration · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Code-first migration · Rails Guide | SaKKo">
+<meta name="twitter:description" content="In Rails, you almost never create tables by hand in SQL or a database GUI. Instead, you use code-first migrations: write Ruby, run bin/rails db:migrate, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Code-first migration","name":"Code-first migration · Rails Guide | SaKKo","description":"In Rails, you almost never create tables by hand in SQL or a database GUI. Instead, you use code-first migrations: write Ruby, run bin/rails db:migrate, and…","url":"https://www.sakko.dev/r043-code-first-migration.html","mainEntityOfPage":"https://www.sakko.dev/r043-code-first-migration.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Code-first migration","item":"https://www.sakko.dev/r043-code-first-migration.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r043-code-first-migration">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r043-code-first-migration — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r043-code-first-migration.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" aria-current="page" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r043-code-first-migration</b></p>
+<h1>Code-first migration</h1>
+<p class="lede">In Rails, you almost never create tables by hand in SQL or a database GUI. Instead, you use code-first migrations: write Ruby, run <code>bin/rails db:migrate</code>, and let Rails update the database and record the exact schema.</p>
+<div class="tldr">Run <code>bin/rails generate model</code> to create a model and its migration, review or edit the migration <em>before</em> migrating, then run <code>bin/rails db:migrate</code> to create the table and update <code>db/schema.rb</code>.</div>
+
+<h2 class="h-how">Generate a model and its migration</h2>
+<p>Suppose we want a <code>User</code> model with <code>first_name</code> and <code>last_name</code> columns. One generator command creates the model class, the migration file, and starter test files:</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails generate model User first_name:text last_name:text", "o": "      invoke  active_record\n      create    db/migrate/20261101090000_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "Nothing has touched the database yet — the generator only writes files. Notice Rails pluralized <code>User</code> to <code>create_users</code>."}
+]</script></div>
+
+<div class="note">The book (Rails 6.1) shows <code>Running via Spring preloader</code> in the generator output. Rails 8 no longer ships Spring by default, so the output is cleaner and starts directly.</div>
+
+<h2 class="h-how">Read the migration file</h2>
+<p>Open the generated file in <code>db/migrate/</code>. Its filename starts with a 14-digit UTC timestamp (<code>YYYYMMDDHHMMSS</code>) — that timestamp is the migration's <b>version</b>. Rails uses it to know which migrations have run and in what order.</p>
+
+<div class="code" data-label="ruby · db/migrate/20261101090000_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :users do |t|
+      t.text :first_name
+      t.text :last_name
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<ul>
+<li><code>ActiveRecord::Migration[8.1]</code> pins the Rails version this migration was written for, so old migrations keep working after future Rails upgrades.</li>
+<li><code>create_table :users do |t|</code> creates the <code>users</code> table and automatically adds a primary key column <code>id</code>.</li>
+<li><code>t.text :first_name</code> and <code>t.text :last_name</code> add the two columns we asked for.</li>
+<li><code>t.timestamps</code> adds <code>created_at</code> and <code>updated_at</code>.</li>
+</ul>
+
+<p>Because we have <b>not</b> run <code>db:migrate</code> yet, we can still edit this file freely — for example, adding a <code>title</code> column:</p>
+<div class="code" data-label="ruby · db/migrate/20261101090000_create_users.rb"><pre>class CreateUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    create_table :users do |t|
+      t.text :first_name
+      t.text :last_name
+<span class="ok">      t.text :title</span>
+
+      t.timestamps
+    end
+  end
+end</pre></div>
+
+<h2 class="h-how">Run db:migrate and inspect the result</h2>
+<p>Now apply the migration with <code>bin/rails db:migrate</code>. Rails translates the Ruby into SQL for whatever adapter is in <code>config/database.yml</code>, runs it, records the version in the <code>schema_migrations</code> table, and rewrites <code>db/schema.rb</code>.</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails db:migrate", "o": "== 20261101090000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0024s\n== 20261101090000 CreateUsers: migrated (0.0024s) =============================", "n": "The <code>users</code> table now exists in the database."},
+ {"c": "bin/rails dbconsole", "o": "SQLite version 3.46.1\nEnter \".help\" for usage hints."},
+ {"p": "sqlite>", "c": ".tables", "o": "ar_internal_metadata  schema_migrations     users", "n": "Rails creates two internal tables alongside yours: <code>schema_migrations</code> (which versions have run) and <code>ar_internal_metadata</code> (environment info)."},
+ {"p": "sqlite>", "c": "SELECT version FROM schema_migrations;", "o": "20261101090000", "n": "One row per applied migration. Running <code>db:migrate</code> again skips this file because its version is already recorded."},
+ {"p": "sqlite>", "c": ".schema users", "o": "CREATE TABLE \"users\" (\"id\" integer PRIMARY KEY AUTOINCREMENT NOT NULL, \"first_name\" text, \"last_name\" text, \"title\" text, \"created_at\" datetime(6) NOT NULL, \"updated_at\" datetime(6) NOT NULL);"}
+]</script></div>
+
+<div class="note">On PostgreSQL, <code>bin/rails dbconsole</code> opens <code>psql</code> instead of <code>sqlite3</code>; use <code>\dt</code> to list tables and <code>\d users</code> to inspect columns. In Rails 8, SQLite database files live in <code>storage/development.sqlite3</code> (the book used Rails 6's old path, <code>db/development.sqlite3</code>).</div>
+
+<h2 class="h-ref">db/schema.rb: the snapshot of your database</h2>
+<p>Every time you migrate, Rails updates <code>db/schema.rb</code> to match the current state of the database:</p>
+<div class="code" data-label="ruby · db/schema.rb"><pre>ActiveRecord::Schema[8.1].define(version: 2026_11_01_090000) do
+  create_table "users", force: :cascade do |t|
+    t.text "first_name"
+    t.text "last_name"
+    t.text "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+end</pre></div>
+<p>Commit both the migration file and <code>db/schema.rb</code> to Git. Never edit <code>db/schema.rb</code> by hand — it is regenerated on every migrate or rollback.</p>
+
+<div class="warn">Made a mistake right after running <code>db:migrate</code> locally? Roll back first with <code>bin/rails db:rollback</code> <em>before</em> editing the migration file (see <a href="r045-migrate-rollback.html">Migrate, roll back and reset</a>). If the migration is already pushed or deployed, never edit it — write a new migration instead (<a href="r044-changing-schema.html">Changing the structure later</a>).</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>After running <code>bin/rails generate model User first_name:text</code>, does the <code>users</code> table exist in the database yet?</p><div class="opts"><button type="button">Yes, the generator creates the table immediately</button><button type="button">No, you must run <code>bin/rails db:migrate</code> first</button><button type="button">Only in SQLite, not in PostgreSQL</button><button type="button">Only after restarting the Rails server</button></div><p class="explain"><code>rails generate model</code> only writes Ruby files. <code>bin/rails db:migrate</code> is what actually executes the SQL against the database.</p></div>
+<div class="quiz" data-a="2"><p>How does Rails know which migrations have already been applied to a database?</p><div class="opts"><button type="button">It checks the file timestamps in Git</button><button type="button">It reads comments in <code>app/models/</code></button><button type="button">It checks the <code>schema_migrations</code> table in that database</button><button type="button">It compares <code>db/migrate/</code> against <code>Gemfile.lock</code></button></div><p class="explain">Each applied migration's 14-digit version timestamp is stored as a row in the <code>schema_migrations</code> table.</p></div>
+<div class="quiz" data-a="0"><p>Should you commit <code>db/schema.rb</code> to Git?</p><div class="opts"><button type="button">Yes, commit it alongside every migration (never hand-edit it)</button><button type="button">No, add it to <code>.gitignore</code></button><button type="button">Only for production deployments</button><button type="button">Only if you use SQLite</button></div><p class="explain"><code>db/schema.rb</code> is the authoritative snapshot of the schema; new dev and test databases are loaded directly from it.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r043-code-first-migration"> Mark lesson r043 as read</label><div class="pager"><a href="r042-table-design.html">◀ r042 Designing tables and models</a><a href="r044-changing-schema.html">r044 Changing the structure later ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

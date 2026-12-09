@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GET /users/:id (show) · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="GET /users returns every user in a list. When a client already knows which user it wants, it calls GET /users/:id — the show action — to fetch that single…">
+<meta name="keywords" content="show, find, params, id, 404, record, not, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r056-users-show.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r056-users-show.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r056-users-show.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="GET /users/:id (show) · Rails Guide | SaKKo">
+<meta property="og:description" content="GET /users returns every user in a list. When a client already knows which user it wants, it calls GET /users/:id — the show action — to fetch that single…">
+<meta property="og:url" content="https://www.sakko.dev/r056-users-show.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GET /users/:id (show) · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GET /users/:id (show) · Rails Guide | SaKKo">
+<meta name="twitter:description" content="GET /users returns every user in a list. When a client already knows which user it wants, it calls GET /users/:id — the show action — to fetch that single…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"GET /users/:id (show)","name":"GET /users/:id (show) · Rails Guide | SaKKo","description":"GET /users returns every user in a list. When a client already knows which user it wants, it calls GET /users/:id — the show action — to fetch that single…","url":"https://www.sakko.dev/r056-users-show.html","mainEntityOfPage":"https://www.sakko.dev/r056-users-show.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"GET /users/:id (show)","item":"https://www.sakko.dev/r056-users-show.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r056-users-show">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r056-users-show — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r056-users-show.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" aria-current="page" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r056-users-show</b></p>
+<h1>GET /users/:id (show)</h1>
+<p class="lede"><code>GET /users</code> returns every user in a list. When a client already knows which user it wants, it calls <code>GET /users/:id</code> — the <b>show</b> action — to fetch that single record.</p>
+
+<div class="tldr"><code>users#show</code> reads <code>params[:id]</code> from the URL path, loads one row with <code>User.find(params[:id])</code>, and renders a single JSON object. If the id does not exist, <code>find</code> raises <code>ActiveRecord::RecordNotFound</code> (HTTP 404).</div>
+
+<h2 class="h-how">Writing users#show</h2>
+<p>In <a href="r054-users-index.html">GET /users (index)</a> we returned an array of every user, and in <a href="r055-users-create.html">POST /users (create)</a> we created user <code>id: 1</code>. Now add <code>show</code> to <code>UsersController</code>:</p>
+
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def show
+    user = User.find(params[:id])
+    render json: user
+  end
+end</pre></div>
+
+<p>Two things happen in those two lines:</p>
+<ul>
+  <li><code>User.find(params[:id])</code> runs <code>SELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT 1</code> and returns a single <code>User</code> instance.</li>
+  <li><code>render json: user</code> converts that record to a JSON object (<code>{ ... }</code>) and sends it with HTTP status <code>200 OK</code>.</li>
+</ul>
+
+<div class="note">The book writes <code>render json: user.as_json</code>. In Rails, <code>render json: user</code> calls <code>as_json</code> for you automatically, so you can pass <code>user</code> directly.</div>
+
+<h2 class="h-how">Path params vs body params</h2>
+<p>In <a href="r055-users-create.html">POST /users</a>, <code>params[:first_name]</code> came from the JSON <b>request body</b>. Here, <code>GET</code> requests have no body — <code>params[:id]</code> comes straight from the <b>URL path</b>.</p>
+
+<p>Because <code>config/routes.rb</code> defines <code>get "users/:id", to: "users#show"</code>, Rails treats <code>:id</code> as a wildcard segment. When a client requests <code>/users/1</code>, Rails captures <code>"1"</code> and puts it in <code>params[:id]</code>.</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>where it comes from</th><th>example request</th><th>how you read it</th></tr></thead>
+  <tbody>
+    <tr><td><b>URL path</b></td><td><code>GET /users/1</code></td><td><code>params[:id]</code> → <code>"1"</code></td></tr>
+    <tr><td><b>Query string</b></td><td><code>GET /users?title=Mr.</code></td><td><code>params[:title]</code> → <code>"Mr."</code></td></tr>
+    <tr><td><b>Request body</b></td><td><code>POST /users</code> with JSON body</td><td><code>params[:first_name]</code> → <code>"sakko"</code></td></tr>
+  </tbody>
+</table></div>
+
+<p>Notice that Rails merges all three sources into the same <code>params</code> object. See <a href="r039-params.html">Params and strong parameters</a> for the full picture.</p>
+
+<h2 class="h-try">Calling GET /users/1 and GET /users/999</h2>
+<p>Start the server with <code>bin/rails s</code> and try both an existing id and a missing one:</p>
+
+<div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
+  {
+    "c": "curl -s http://localhost:3000/users/1",
+    "o": "{\"id\":1,\"title\":\"Mr.\",\"first_name\":\"sakko\",\"last_name\":\"sama\",\"created_at\":\"2026-06-06T11:02:07.374Z\",\"updated_at\":\"2026-06-06T11:02:07.374Z\"}",
+    "n": "Status <code>200 OK</code>. Unlike <code>index</code> (which returns a JSON array <code>[...]</code>), <code>show</code> returns a single JSON object <code>{...}</code>."
+  },
+  {
+    "c": "curl -i http://localhost:3000/users/999",
+    "o": "HTTP/1.1 404 Not Found\nContent-Type: application/json; charset=utf-8\n\n{\"status\":404,\"error\":\"Not Found\",\"exception\":\"#<ActiveRecord::RecordNotFound: Couldn't find User with 'id'=999>\",\"traces\":{...}}",
+    "n": "In development, Rails returns <code>404 Not Found</code> with a verbose debug payload (including stack traces). In production, the trace is hidden."
+  }
+]</script></div>
+
+<h2 class="h-danger">What happens when the id does not exist?</h2>
+<p><code>User.find(999)</code> does not return <code>nil</code> — it raises <code>ActiveRecord::RecordNotFound</code>. Rails catches that exception and responds with HTTP <code>404 Not Found</code>.</p>
+
+<p>That default 404 is fine while learning CRUD, but real APIs return a consistent JSON error shape instead of Rails' built-in error page. Later, in <a href="r100-rescue-from.html">Catching errors in the controller</a> and <a href="r101-rails-errors.html">Other errors worth rescuing</a>, you will add <code>rescue_from ActiveRecord::RecordNotFound</code> once in <code>ApplicationController</code> so every <code>show</code>, <code>update</code>, and <code>destroy</code> action returns clean JSON.</p>
+
+<div class="rs">Use <code>User.find(params[:id])</code> — not <code>User.find_by(id: params[:id])</code> — in standard <code>show</code> actions. Letting <code>find</code> raise <code>RecordNotFound</code> keeps your controller free of repetitive <code>if user.nil?</code> checks.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="2">
+  <p>In <code>GET /users/42</code>, where does <code>params[:id]</code> come from?</p>
+  <div class="opts">
+    <button type="button">The JSON request body</button>
+    <button type="button">An HTTP header sent by curl</button>
+    <button type="button">The <code>:id</code> segment in the URL path</button>
+    <button type="button">The database auto-increment counter</button>
+  </div>
+  <p class="explain">The route <code>get "users/:id"</code> tells Rails to capture the segment after <code>/users/</code> and store it in <code>params[:id]</code>. <code>GET</code> requests do not carry a body.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>What does <code>User.find(999)</code> do if no user has id 999?</p>
+  <div class="opts">
+    <button type="button">Raises <code>ActiveRecord::RecordNotFound</code> (which Rails maps to 404)</button>
+    <button type="button">Returns <code>nil</code> and renders <code>200 OK</code> with <code>null</code></button>
+    <button type="button">Returns an empty array <code>[]</code></button>
+  </div>
+  <p class="explain"><code>find</code> raises <code>ActiveRecord::RecordNotFound</code> when the row is missing. (<code>find_by</code> is the one that returns <code>nil</code>.)</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r056-users-show"> Mark lesson r056 as read</label><div class="pager"><a href="r055-users-create.html">◀ r055 POST /users (create)</a><a href="r057-users-update.html">r057 PUT/PATCH /users/:id (update) ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

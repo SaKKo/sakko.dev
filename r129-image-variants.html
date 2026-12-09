@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resizing images with variants · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Users upload 4000×3000 photos from their phones, but your API&#x27;s avatar slot is 100×100. Active Storage variants resize and convert images on the fly — or…">
+<meta name="keywords" content="variant, resize, libvips, imagemagick, image_processing, representation, preprocessed, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r129-image-variants.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r129-image-variants.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r129-image-variants.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Resizing images with variants · Rails Guide | SaKKo">
+<meta property="og:description" content="Users upload 4000×3000 photos from their phones, but your API&#x27;s avatar slot is 100×100. Active Storage variants resize and convert images on the fly — or…">
+<meta property="og:url" content="https://www.sakko.dev/r129-image-variants.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Resizing images with variants · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resizing images with variants · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Users upload 4000×3000 photos from their phones, but your API&#x27;s avatar slot is 100×100. Active Storage variants resize and convert images on the fly — or…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Resizing images with variants","name":"Resizing images with variants · Rails Guide | SaKKo","description":"Users upload 4000×3000 photos from their phones, but your API's avatar slot is 100×100. Active Storage variants resize and convert images on the fly — or…","url":"https://www.sakko.dev/r129-image-variants.html","mainEntityOfPage":"https://www.sakko.dev/r129-image-variants.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Resizing images with variants","item":"https://www.sakko.dev/r129-image-variants.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r129-image-variants">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r129-image-variants — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r129-image-variants.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 17 · file uploads:</span>
+<a href="r126-activestorage-setup.html" title="Active Storage setup">r126·activestorage-setup</a>
+<a href="r127-upload-image-api.html" title="Upload image API">r127·upload-image-api</a>
+<a href="r128-multipart.html" title="multipart/form-data">r128·multipart-form-data</a>
+<a href="r129-image-variants.html" aria-current="page" title="Resizing images with variants">r129·image-variants</a>
+<a href="r130-file-validation.html" title="Validating uploaded files">r130·file-validation</a>
+<a href="r131-storage-config.html" title="Storage services and config">r131·storage-config</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r129-image-variants</b></p>
+<h1>Resizing images with variants</h1>
+<p class="lede">Users upload 4000×3000 photos from their phones, but your API's avatar slot is 100×100. Active Storage variants resize and convert images on the fly — or ahead of time in a background job.</p>
+<div class="tldr">Add <code>gem "image_processing"</code>, install <code>libvips</code> (the Rails 8 default), declare named variants on your attachment, and return <code>rails_representation_url(user.avatar.variant(:thumb))</code>.</div>
+
+<h2 class="h-how">Install image_processing and libvips</h2>
+<p>Uncomment <code>image_processing</code> in your <code>Gemfile</code> and run <code>bundle install</code>:</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "image_processing", "~&gt; 1.2"</pre></div>
+<p>The gem delegates the heavy lifting to a fast C library on your machine. In Rails 8, the default variant processor is <b>libvips</b> (<code>:vips</code>) — it is several times faster and uses a fraction of the RAM of ImageMagick.</p>
+
+<div class="term" data-title="zsh — install libvips" data-prompt="~ %"><script type="application/json">[
+ {"c": "brew install vips", "o": "==&gt; Downloading https://ghcr.io/v2/homebrew/core/vips/...\n==&gt; Pouring vips--8.16.0.arm64_sequoia.bottle.tar.gz", "n": "On macOS with Homebrew."},
+ {"c": "sudo apt install -y libvips", "o": "Setting up libvips42t64 (8.15.1-1.1build4) ...", "n": "On Ubuntu / Debian (and in your production Dockerfile)."}
+]</script></div>
+
+<div class="note">The book (Rails 6.1) defaulted to ImageMagick (<code>:mini_magick</code>) and had to opt in to libvips manually. In Rails 8, <code>config.active_storage.variant_processor = :vips</code> is already the default — you only need to set it if you want to switch back to <code>:mini_magick</code>.</div>
+
+<h2 class="h-how">Named variants and preprocessed: true</h2>
+<p>Define your image sizes right on the model using <b>named variants</b>. This keeps resizing options in one place instead of scattering dimensions across controllers:</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  has_one_attached :avatar do |attachable|
+    attachable.variant :thumb, resize_to_limit: [100, 100], preprocessed: true
+    attachable.variant :medium, resize_to_limit: [400, 400]
+  end
+end</pre></div>
+<p>A few key options to know:</p>
+<ul>
+  <li><code>resize_to_limit: [100, 100]</code> — shrinks the image to fit inside 100×100 while preserving aspect ratio, and never upscales smaller images. (The book's older <code>resize: "100x100"</code> syntax is deprecated.)</li>
+  <li><code>resize_to_fill: [100, 100]</code> — crops and resizes to an exact 100×100 square (useful for circular avatars).</li>
+  <li><code>preprocessed: true</code> — enqueues an <a href="r122-activejob-basics.html">Active Job</a> right after upload to generate the variant in the background. Without it, variants are generated lazily on the first request and cached in <code>active_storage_variant_records</code>.</li>
+</ul>
+
+<h2 class="h-how">Returning variant URLs in your API</h2>
+<p>Use <code>rails_representation_url</code> (not <code>rails_blob_url</code>) for variants:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>def user_json(user)
+  {
+    id: user.id,
+    name: user.name,
+    avatar_url: user.avatar.attached? ? rails_blob_url(user.avatar) : nil,
+    avatar_thumb_url: user.avatar.attached? ? rails_representation_url(user.avatar.variant(:thumb)) : nil
+  }
+end</pre></div>
+<p>Generating the JSON is instant: Rails only signs the URL. If the variant was not preprocessed, Rails converts and caches the image the first time a client fetches that URL, then serves the cached variant on every request after that.</p>
+
+<h2 class="h-style">Redirect mode vs proxy mode</h2>
+<p>Active Storage can serve blobs and variants in two ways:</p>
+<div class="tablewrap"><table><thead><tr><th>mode</th><th>helper</th><th>how it works</th></tr></thead><tbody>
+<tr><td><b>Redirect</b> (default)</td><td><code>rails_representation_url(...)</code></td><td>Rails responds with a <code>302 Found</code> redirect to a short-lived signed URL on your storage service (e.g. S3). Keeps file bytes off your Rails server.</td></tr>
+<tr><td><b>Proxy</b></td><td><code>rails_storage_proxy_url(...)</code></td><td>Rails downloads the bytes from storage and streams them to the client. Best when you sit a CDN (Cloudflare, CloudFront) in front of Rails so the CDN caches the image under a stable URL.</td></tr>
+</tbody></table></div>
+
+<div class="warn">Never use proxy mode in production without a CDN in front of it — streaming large images through Puma ties up your Ruby worker threads.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What does <code>preprocessed: true</code> on a named variant do?</p><div class="opts"><button type="button">Resizes the image synchronously inside the controller before returning JSON</button><button type="button">Enqueues a background job to generate the variant right after upload</button><button type="button">Skips saving the original uploaded file</button></div><p class="explain"><code>preprocessed: true</code> uses Active Job to build the variant in the background so the first client to request it gets an instant cache hit without slowing down the upload request.</p></div>
+
+<div class="quiz" data-a="2"><p>Which URL helper should you use for an image variant?</p><div class="opts"><button type="button"><code>rails_blob_url(user.avatar.variant(:thumb))</code></button><button type="button"><code>user_avatar_url(user)</code></button><button type="button"><code>rails_representation_url(user.avatar.variant(:thumb))</code></button></div><p class="explain">A variant is a representation of a blob, so you generate its URL with <code>rails_representation_url</code> (or <code>rails_storage_proxy_url</code> in proxy mode).</p></div>
+
+<div class="quiz" data-a="0"><p>Which image library does Rails 8 use by default for Active Storage variants?</p><div class="opts"><button type="button"><code>libvips</code> (<code>:vips</code>)</button><button type="button">ImageMagick (<code>:mini_magick</code>)</button><button type="button">GD</button></div><p class="explain">Rails 8 defaults to <code>:vips</code> because libvips is significantly faster and uses much less memory than ImageMagick.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r129-image-variants"> Mark lesson r129 as read</label><div class="pager"><a href="r128-multipart.html">◀ r128 multipart/form-data</a><a href="r130-file-validation.html">r130 Validating uploaded files ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

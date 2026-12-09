@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resourceful routing · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="In the last few lessons you wrote six separate route lines for one resource, then saw rails g scaffold replace all of them with a single line: resources…">
+<meta name="keywords" content="resources, only, except, namespace, scope, routes, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r061-resourceful-routing.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r061-resourceful-routing.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r061-resourceful-routing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Resourceful routing · Rails Guide | SaKKo">
+<meta property="og:description" content="In the last few lessons you wrote six separate route lines for one resource, then saw rails g scaffold replace all of them with a single line: resources…">
+<meta property="og:url" content="https://www.sakko.dev/r061-resourceful-routing.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Resourceful routing · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resourceful routing · Rails Guide | SaKKo">
+<meta name="twitter:description" content="In the last few lessons you wrote six separate route lines for one resource, then saw rails g scaffold replace all of them with a single line: resources…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Resourceful routing","name":"Resourceful routing · Rails Guide | SaKKo","description":"In the last few lessons you wrote six separate route lines for one resource, then saw rails g scaffold replace all of them with a single line: resources…","url":"https://www.sakko.dev/r061-resourceful-routing.html","mainEntityOfPage":"https://www.sakko.dev/r061-resourceful-routing.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Resourceful routing","item":"https://www.sakko.dev/r061-resourceful-routing.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r061-resourceful-routing">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r061-resourceful-routing — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r061-resourceful-routing.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" aria-current="page" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r061-resourceful-routing</b></p>
+<h1>Resourceful routing</h1>
+<p class="lede">In the last few lessons you wrote six separate route lines for one resource, then saw <code>rails g scaffold</code> replace all of them with a single line: <code>resources :books</code>. This lesson explains what <code>resources</code> generates, how to trim it with <code>only:</code> and <code>except:</code>, and how to group routes with <code>namespace</code>.</p>
+<div class="tldr">Use <code>resources :items, only: %i[ … ]</code> to wire up standard REST actions in one line, <code>resource :item</code> (singular) when there is no <code>:id</code>, and <code>namespace</code> to version and group routes under a shared path and module.</div>
+
+<h2 class="h-how">One line instead of six</h2>
+<p>When you built the users API by hand in <a href="r053-generate-controller.html">generating a controller</a>, <code>config/routes.rb</code> needed six lines for the five <a href="r052-rest-principles.html">REST actions</a>. When <a href="r059-scaffold.html">scaffold</a> generated books, it wrote one line instead:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>Rails.application.routes.draw do
+  <span class="ok">resources :books</span>                           <span class="c"># replaces all 6 lines below</span>
+
+  get    "users",     to: "users#index"
+  post   "users",     to: "users#create"
+  get    "users/:id", to: "users#show"
+  put    "users/:id", to: "users#update"
+  patch  "users/:id", to: "users#update"
+  delete "users/:id", to: "users#destroy"
+end</pre></div>
+<p><code>resources :users</code> generates the exact same six routes (covering <code>index</code>, <code>create</code>, <code>show</code>, <code>update</code> for both <code>PATCH</code> and <code>PUT</code>, and <code>destroy</code>) plus their named route helpers.</p>
+<div class="note">In an <a href="r011-api-only-mode.html">API-only app</a>, <code>resources</code> automatically skips <code>new</code> and <code>edit</code>: those two actions only exist to render HTML forms.</div>
+
+<h2 class="h-how">Restricting actions with <code>only:</code> and <code>except:</code></h2>
+<p>Most resources do not need every action. A read-only lookup table only needs <code>index</code> and <code>show</code>; an audit log should never allow <code>destroy</code>. Pass <code>only:</code> to list the actions you want, or <code>except:</code> to exclude the ones you do not:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resources :users, only: %i[ index show create ]     <span class="c"># only these 3 actions</span>
+resources :books, except: %i[ destroy ]             <span class="c"># everything except DELETE</span></pre></div>
+<div class="rs">Always prefer <code>only:</code> over <code>except:</code>. Routes you don't use are routes someone can probe, and in apps with role-based permissions they can even show up as dead permissions. Listing <code>only:</code> makes the exact surface area obvious at a glance.</div>
+
+<h3>Singular resources: <code>resource</code></h3>
+<p>Sometimes a resource has no <code>:id</code> because it always means "the current user's own" — for example, a user's profile or settings. Drop the <code>s</code> and use <code>resource</code>:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>resource :profile, only: %i[ show update ]   <span class="c"># GET /profile → profiles#show (still plural controller!)</span></pre></div>
+<p>Notice two things: the URL has no <code>:id</code> segment, and there is no <code>index</code> action, yet Rails still routes to the plural controller name (<code>ProfilesController</code>).</p>
+
+<h2 class="h-style">Grouping routes with <code>namespace</code></h2>
+<p>Real APIs are versioned (<code>/api/v1</code>) and split by audience (<code>admin</code>, <code>client</code>, <code>public</code>). Wrap resources in <code>namespace</code> blocks to keep them cleanly separated:</p>
+<div class="code" data-label="ruby · config/routes.rb"><pre>namespace :api do                            <span class="c"># path /api/..., module Api::, folder api/, helper api_...</span>
+  namespace :v1 do
+    namespace :admin do
+      resources :users, only: %i[ index show ]
+      resources :client_applications, only: %i[ index show create update ]
+    end
+  end
+end</pre></div>
+<p>One <code>namespace :admin</code> block changes four things at once:</p>
+<div class="tablewrap"><table><thead><tr><th>what</th><th>without namespace</th><th>inside <code>namespace :api / :v1 / :admin</code></th></tr></thead><tbody>
+<tr><td>URL path</td><td><code>/users</code></td><td><code>/api/v1/admin/users</code></td></tr>
+<tr><td>Controller class</td><td><code>UsersController</code></td><td><code>Api::V1::Admin::UsersController</code></td></tr>
+<tr><td>File path</td><td><code>app/controllers/users_controller.rb</code></td><td><code>app/controllers/api/v1/admin/users_controller.rb</code></td></tr>
+<tr><td>Helper prefix</td><td><code>users_path</code></td><td><code>api_v1_admin_users_path</code></td></tr>
+</tbody></table></div>
+<div class="note">Need only the URL prefix without moving controllers into a subfolder? Use <code>scope "/api/v1" do … end</code> instead of <code>namespace</code>. For most APIs, <code>namespace</code> is better because it keeps v1 and v2 controllers in separate folders.</div>
+
+<h2 class="h-try">Build routes, see the result</h2>
+<p>Toggle the options below to see how <code>namespace</code>, nesting, singular <code>resource</code>, and <code>only:</code> change the generated routes and helpers:</p>
+<div class="demo"><header><b>route builder</b><span>toggle options, then click a row</span></header><div class="body"><div class="rbuild"><script type="application/json">{"l_scope": "scope", "l_nested": "nested inside users", "l_shape": "shape", "l_only": "use only: (untick to see every action)", "l_click": "click a route row below to see its helper and a test line", "helper": "named helpers", "test": "in an integration test"}</script></div></div></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>In an API-only Rails app, which controller actions does <code>resources :books</code> create routes for?</p><div class="opts"><button type="button">index, new, create, show, edit, update, destroy</button><button type="button">index, create, show, update, destroy</button><button type="button">index, show, create only</button><button type="button">show, update, destroy only</button></div><p class="explain">API-only mode skips <code>new</code> and <code>edit</code> because there are no HTML forms to render, leaving the five standard REST actions.</p></div>
+<div class="quiz" data-a="2"><p>Where does Rails look for the controller when you write <code>namespace :api { namespace :v1 { resources :orders } }</code>?</p><div class="opts"><button type="button"><code>app/controllers/orders_controller.rb</code></button><button type="button"><code>app/controllers/v1/orders_controller.rb</code></button><button type="button"><code>app/controllers/api/v1/orders_controller.rb</code></button><button type="button"><code>app/api/v1/orders_controller.rb</code></button></div><p class="explain">Each <code>namespace</code> adds a URL prefix, a Ruby module, a helper prefix, and a matching subfolder under <code>app/controllers/</code>.</p></div>
+<div class="quiz" data-a="0"><p>You want <code>GET /profile</code> and <code>PATCH /profile</code> with no <code>:id</code> in the URL. Which route definition should you use?</p><div class="opts"><button type="button"><code>resource :profile, only: %i[ show update ]</code></button><button type="button"><code>resources :profile, only: %i[ show update ]</code></button><button type="button"><code>resources :profiles, only: %i[ show update ]</code></button><button type="button"><code>namespace :profile, only: %i[ show update ]</code></button></div><p class="explain">Singular <code>resource</code> omits <code>:id</code> from the path (and skips <code>index</code>) while still routing to <code>ProfilesController</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r061-resourceful-routing"> Mark lesson r061 as read</label><div class="pager"><a href="r060-scaffold-test.html">◀ r060 Testing the scaffolded API</a><a href="r062-member-routes.html">r062 Member, collection and nested routes ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

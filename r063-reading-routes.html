@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading rails routes and named helpers · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Once your config/routes.rb has namespaces, nested resources, and member actions, you should never guess a URL or helper name. Let bin/rails routes show you…">
+<meta name="keywords" content="rails, routes, named, helper, path, url, prefix, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r063-reading-routes.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r063-reading-routes.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r063-reading-routes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Reading rails routes and named helpers · Rails Guide | SaKKo">
+<meta property="og:description" content="Once your config/routes.rb has namespaces, nested resources, and member actions, you should never guess a URL or helper name. Let bin/rails routes show you…">
+<meta property="og:url" content="https://www.sakko.dev/r063-reading-routes.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reading rails routes and named helpers · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reading rails routes and named helpers · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Once your config/routes.rb has namespaces, nested resources, and member actions, you should never guess a URL or helper name. Let bin/rails routes show you…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Reading rails routes and named helpers","name":"Reading rails routes and named helpers · Rails Guide | SaKKo","description":"Once your config/routes.rb has namespaces, nested resources, and member actions, you should never guess a URL or helper name. Let bin/rails routes show you…","url":"https://www.sakko.dev/r063-reading-routes.html","mainEntityOfPage":"https://www.sakko.dev/r063-reading-routes.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Reading rails routes and named helpers","item":"https://www.sakko.dev/r063-reading-routes.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r063-reading-routes">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r063-reading-routes — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r063-reading-routes.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 6 · CRUD REST API:</span>
+<a href="r051-crud-new-project.html" title="Starting the CRUD project">r051·crud-project</a>
+<a href="r052-rest-principles.html" title="REST in one page">r052·rest-principles</a>
+<a href="r053-generate-controller.html" title="Generating a controller">r053·generate-controller</a>
+<a href="r054-users-index.html" title="GET /users (index)">r054·users-index</a>
+<a href="r055-users-create.html" title="POST /users (create)">r055·users-create</a>
+<a href="r056-users-show.html" title="GET /users/:id (show)">r056·users-show</a>
+<a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)">r057·users-update</a>
+<a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)">r058·users-destroy</a>
+<a href="r059-scaffold.html" title="rails g scaffold">r059·scaffold</a>
+<a href="r060-scaffold-test.html" title="Testing the scaffolded API">r060·test-scaffold</a>
+<a href="r061-resourceful-routing.html" title="Resourceful routing">r061·resourceful-routing</a>
+<a href="r062-member-routes.html" title="Member, collection and nested routes">r062·member-routes</a>
+<a href="r063-reading-routes.html" aria-current="page" title="Reading rails routes and named helpers">r063·reading-routes</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r063-reading-routes</b></p>
+<h1>Reading rails routes and named helpers</h1>
+<p class="lede">Once your <code>config/routes.rb</code> has namespaces, nested resources, and member actions, you should never guess a URL or helper name. Let <code>bin/rails routes</code> show you the exact routing table, and call named helpers instead of hand-typing path strings.</p>
+<div class="tldr">Inspect routes with <code>bin/rails routes -g</code>, <code>-c</code>, <code>--expanded</code>, and <code>--unused</code>, and always reference endpoints via their generated <code>…_path</code> / <code>…_url</code> helpers so renames and missing IDs fail loudly.</div>
+
+<h2 class="h-how">Reading <code>rails routes</code></h2>
+<p>Run <code>bin/rails routes</code> with filters so you only see the slice you care about:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"c": "bin/rails routes -g client_application", "o": "                                     Prefix Verb   URI Pattern                                                                    Controller#Action\n      api_v1_admin_client_application_roles GET    /api/v1/admin/client_applications/:client_application_id/roles(.:format)       api/v1/admin/roles#index\n                                            POST   /api/v1/admin/client_applications/:client_application_id/roles(.:format)       api/v1/admin/roles#create\n       api_v1_admin_client_application_role GET    /api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)   api/v1/admin/roles#show\n                                            PATCH  /api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)   api/v1/admin/roles#update\n                                            PUT    /api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)   api/v1/admin/roles#update\napi_v1_admin_client_application_permissions GET    /api/v1/admin/client_applications/:client_application_id/permissions(.:format) api/v1/admin/permissions#index\n           api_v1_admin_client_applications GET    /api/v1/admin/client_applications(.:format)                                    api/v1/admin/client_applications#index\n                                            POST   /api/v1/admin/client_applications(.:format)                                    api/v1/admin/client_applications#create\n            api_v1_admin_client_application GET    /api/v1/admin/client_applications/:id(.:format)                                api/v1/admin/client_applications#show\n                                            PATCH  /api/v1/admin/client_applications/:id(.:format)                                api/v1/admin/client_applications#update\n                                            PUT    /api/v1/admin/client_applications/:id(.:format)                                api/v1/admin/client_applications#update", "n": "Columns: <b>Prefix<\/b> (helper name without <code>_path<\/code>/<code>_url<\/code>; blank = same as the row above), <b>Verb<\/b>, <b>URI Pattern<\/b> (<code>:params<\/code> become <code>params[:…]<\/code>), <b>Controller#Action<\/b> (file <code>app/controllers/api/v1/admin/roles_controller.rb<\/code>, method <code>create<\/code>)."}, {"c": "bin/rails routes -c api/v1/client", "o": "                   Prefix Verb   URI Pattern                          Controller#Action\n api_v1_client_auth_login POST   /api/v1/client/auth/login(.:format)  api/v1/client/auth#login\napi_v1_client_auth_verify GET    /api/v1/client/auth/verify(.:format) api/v1/client/auth#verify\n      api_v1_client_roles GET    /api/v1/client/roles(.:format)       api/v1/client/roles#index\napi_v1_client_permissions GET    /api/v1/client/permissions(.:format) api/v1/client/permissions#index"}, {"c": "bin/rails routes -g toggle --expanded", "o": "--[ Route 1 ]-----------------------------------------------------------\nPrefix            | toggle_admin_api_v1_admin_user\nVerb              | POST\nURI               | /api/v1/admin/users/:id/toggle_admin(.:format)\nController#Action | api/v1/admin/users#toggle_admin\nSource Location   | config/routes.rb:14", "n": "<code>--expanded<\/code> is easier to read in a narrow terminal and shows which line of <code>routes.rb<\/code> defined it."}, {"c": "bin/rails routes --unused", "o": "Found 1 unused route:\n\n              Prefix Verb   URI Pattern                      Controller#Action\napi_v1_admin_user DELETE /api/v1/admin/users/:id(.:format) api/v1/admin/users#destroy", "n": "Lists routes whose controller action doesn't exist. Fix with <code>only:<\/code>."}]</script></div>
+
+<h2 class="h-ref">Named route helpers</h2>
+<p>Every <b>Prefix</b> in <code>rails routes</code> becomes two Ruby methods: <code>…_path</code> (just the path) and <code>…_url</code> (full URL including scheme and host). You can try any of them in the console through <code>app</code>:</p>
+<div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.0)"}, {"p": "myapp(dev)>", "c": "app.api_v1_admin_users_path", "o": "=> \"/api/v1/admin/users\""}, {"p": "myapp(dev)>", "c": "app.api_v1_admin_users_path(page: 2, per_page: 20)", "o": "=> \"/api/v1/admin/users?page=2&per_page=20\"", "n": "Extra keys become the query string."}, {"p": "myapp(dev)>", "c": "app.api_v1_admin_client_application_role_path(client_application_id: \"0193a6f2\", id: \"0193a7b1\")", "o": "=> \"/api/v1/admin/client_applications/0193a6f2/roles/0193a7b1\""}, {"p": "myapp(dev)>", "c": "app.api_v1_admin_client_application_roles_path(ClientApplication.first)", "o": "=> \"/api/v1/admin/client_applications/0193a6f2-.../roles\"", "n": "Pass records positionally; Rails calls <code>to_param<\/code> (the id)."}, {"p": "myapp(dev)>", "c": "app.api_v1_admin_client_application_roles_path", "o": "ActionController::UrlGenerationError: No route matches {:action=>\"index\", :controller=>\"api/v1/admin/roles\"}, missing required keys: [:client_application_id]", "n": "Forget a required segment and you get a clear error, instead of a silent 404 from a hand-typed string."}, {"p": "myapp(dev)>", "c": "app.toggle_admin_api_v1_admin_user_url(id: 7)", "o": "=> \"http://www.example.com/api/v1/admin/users/7/toggle_admin\""}]</script></div>
+
+<h2 class="h-try">Explore routes, helpers and tests</h2>
+<p>Click any route below to see its generated <code>_path</code> / <code>_url</code> helper and how it looks inside an integration test:</p>
+<div class="demo"><header><b>route → helper → test</b><span>click a row</span></header><div class="body"><div class="rfind"><script type="application/json">{"rows": [{"name": "health", "verb": "GET", "path": "/health(.:format)", "ca": "application#health"}, {"name": "api_v1_admin_sessions", "verb": "POST", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#create", "params": "{ user: { username: \"alice\", password: \"secret\", otp: \"123456\" } }", "expect": "created"}, {"name": "api_v1_admin_sessions_me", "verb": "GET", "path": "/api/v1/admin/sessions/me(.:format)", "ca": "api/v1/admin/sessions#me"}, {"name": "api_v1_admin_sessions", "verb": "DELETE", "path": "/api/v1/admin/sessions(.:format)", "ca": "api/v1/admin/sessions#destroy", "hide": true}, {"name": "toggle_admin_api_v1_admin_user", "verb": "POST", "path": "/api/v1/admin/users/:id/toggle_admin(.:format)", "ca": "api/v1/admin/users#toggle_admin"}, {"name": "activate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/activate(.:format)", "ca": "api/v1/admin/user_roles#activate"}, {"name": "inactivate_api_v1_admin_user_user_role", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles/:id/inactivate(.:format)", "ca": "api/v1/admin/user_roles#inactivate"}, {"name": "api_v1_admin_user_user_roles", "verb": "GET", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#index"}, {"name": "api_v1_admin_user_user_roles", "verb": "POST", "path": "/api/v1/admin/users/:user_id/user_roles(.:format)", "ca": "api/v1/admin/user_roles#create", "params": "{ user_role: { role_id: @role.id } }", "expect": "created"}, {"name": "api_v1_admin_users", "verb": "GET", "path": "/api/v1/admin/users(.:format)", "ca": "api/v1/admin/users#index"}, {"name": "api_v1_admin_user", "verb": "GET", "path": "/api/v1/admin/users/:id(.:format)", "ca": "api/v1/admin/users#show"}, {"name": "api_v1_admin_client_application_roles", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#index"}, {"name": "api_v1_admin_client_application_roles", "verb": "POST", "path": "/api/v1/admin/client_applications/:client_application_id/roles(.:format)", "ca": "api/v1/admin/roles#create", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application_role", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#show"}, {"name": "api_v1_admin_client_application_role", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_role", "verb": "PUT", "path": "/api/v1/admin/client_applications/:client_application_id/roles/:id(.:format)", "ca": "api/v1/admin/roles#update", "params": "{ role: { name: \"Content Manager\", permissions: [\"read_articles\"] } }"}, {"name": "api_v1_admin_client_application_permissions", "verb": "GET", "path": "/api/v1/admin/client_applications/:client_application_id/permissions(.:format)", "ca": "api/v1/admin/permissions#index"}, {"name": "api_v1_admin_client_applications", "verb": "GET", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#index"}, {"name": "api_v1_admin_client_applications", "verb": "POST", "path": "/api/v1/admin/client_applications(.:format)", "ca": "api/v1/admin/client_applications#create", "params": "{ client_application: { name: \"HR Portal\", allowed_hosts: [\"hr.example.com\"] } }", "expect": "created"}, {"name": "api_v1_admin_client_application", "verb": "GET", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#show"}, {"name": "api_v1_admin_client_application", "verb": "PATCH", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_admin_client_application", "verb": "PUT", "path": "/api/v1/admin/client_applications/:id(.:format)", "ca": "api/v1/admin/client_applications#update", "params": "{ client_application: { webhook_url: \"https://hr.example.com/hooks\" } }"}, {"name": "api_v1_client_auth_login", "verb": "POST", "path": "/api/v1/client/auth/login(.:format)", "ca": "api/v1/client/auth#login", "params": "{ username: \"alice\", password: \"secret\", otp: \"123456\" }"}, {"name": "api_v1_client_auth_verify", "verb": "GET", "path": "/api/v1/client/auth/verify(.:format)", "ca": "api/v1/client/auth#verify"}, {"name": "api_v1_client_roles", "verb": "GET", "path": "/api/v1/client/roles(.:format)", "ca": "api/v1/client/roles#index"}, {"name": "api_v1_client_permissions", "verb": "GET", "path": "/api/v1/client/permissions(.:format)", "ca": "api/v1/client/permissions#index"}, {"name": "api_v1_public_two_factors_enroll", "verb": "POST", "path": "/api/v1/public/two_factors/enroll(.:format)", "ca": "api/v1/public/two_factors#enroll"}, {"name": "api_v1_public_two_factors_confirm", "verb": "POST", "path": "/api/v1/public/two_factors/confirm(.:format)", "ca": "api/v1/public/two_factors#confirm"}, {"name": "api_v1_public_two_factors_disable", "verb": "POST", "path": "/api/v1/public/two_factors/disable(.:format)", "ca": "api/v1/public/two_factors#disable"}], "l_click": "click a route row above", "helper": "named helpers", "test": "in an integration test"}</script></div></div></div>
+<ul>
+  <li><b>Rename-safe</b>: change a path in <code>routes.rb</code> and every caller follows. Remove a route and tests fail loudly with <code>NoMethodError</code> instead of quietly hitting 404.</li>
+  <li><b>Self-documenting</b>: required segments are keyword arguments, so <code>client_application_id:</code> makes the nesting obvious.</li>
+</ul>
+
+<h2 class="h-ref">All our routes</h2>
+<p>Here is a complete production <code>config/routes.rb</code> combining <a href="r061-resourceful-routing.html">namespaces and <code>only:</code></a> with <a href="r062-member-routes.html">member, nested, and non-resource routes</a>:</p>
+<div class="code" data-label="ruby · config/routes.rb (reconstructed)"><pre>Rails.application.routes.draw do
+  get "health", to: "application#health"
+
+  namespace :api do
+    namespace :v1 do
+      namespace :admin do
+        post   "sessions",    to: "sessions#create"
+        get    "sessions/me", to: "sessions#me"
+        delete "sessions",    to: "sessions#destroy"
+
+        resources :users, only: %i[ index show ] do
+          member do
+            post :toggle_admin
+          end
+          resources :user_roles, only: %i[ index create ] do
+            member do
+              post :activate
+              post :inactivate
+            end
+          end
+        end
+
+        resources :client_applications, only: %i[ index show create update ] do
+          resources :roles, only: %i[ index show create update ]
+          resources :permissions, only: %i[ index ]
+        end
+      end
+
+      namespace :client do
+        post "auth/login",  to: "auth#login"
+        get  "auth/verify", to: "auth#verify"
+        resources :roles, only: %i[ index ]
+        resources :permissions, only: %i[ index ]
+      end
+
+      namespace :public do
+        post "two_factors/enroll",  to: "two_factors#enroll"
+        post "two_factors/confirm", to: "two_factors#confirm"
+        post "two_factors/disable", to: "two_factors#disable"
+      end
+    end
+  end
+end</pre></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What is the helper for <code>GET /api/v1/admin/users/:user_id/user_roles</code>?</p><div class="opts"><button type="button"><code>api_v1_admin_user_roles_url</code></button><button type="button"><code>api_v1_admin_user_user_roles_url</code></button><button type="button"><code>user_roles_api_v1_admin_url</code></button><button type="button"><code>api_v1_admin_users_user_roles_url</code></button></div><p class="explain">Namespace + parent (singular) + child (plural): <code>api_v1_admin</code> + <code>user</code> + <code>user_roles</code>.</p></div>
+<div class="quiz" data-a="2"><p>Which command finds routes in <code>config/routes.rb</code> whose controller action does not exist?</p><div class="opts"><button type="button"><code>bin/rails routes --expanded</code></button><button type="button"><code>bin/rails routes -g missing</code></button><button type="button"><code>bin/rails routes --unused</code></button><button type="button"><code>bin/rails routes -c unused</code></button></div><p class="explain"><code>bin/rails routes --unused</code> scans your routing table for dead routes you can remove with <code>only:</code>.</p></div>
+<div class="quiz" data-a="0"><p>What is the difference between <code>api_v1_admin_users_path</code> and <code>api_v1_admin_users_url</code>?</p><div class="opts"><button type="button"><code>_path</code> returns only the path; <code>_url</code> includes the scheme and host</button><button type="button"><code>_path</code> is for GET requests; <code>_url</code> is for POST requests</button><button type="button"><code>_path</code> skips query strings; <code>_url</code> includes them</button><button type="button">They return the exact same string</button></div><p class="explain"><code>_path</code> returns <code>"/api/v1/admin/users"</code> while <code>_url</code> returns <code>"http://www.example.com/api/v1/admin/users"</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r063-reading-routes"> Mark lesson r063 as read</label><div class="pager"><a href="r062-member-routes.html">◀ r062 Member, collection and nested routes</a><a href="r064-relationship-project.html">r064 Project 3: books and authors ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

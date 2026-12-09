@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throttling and abuse protection · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Without rate limits, one buggy script or credential-stuffing bot can exhaust your database connections and take your API offline. Rack::Attack stops abusive…">
+<meta name="keywords" content="rack, attack, throttle, blocklist, 429, abuse, ddos, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r157-throttling.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r157-throttling.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r157-throttling.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Throttling and abuse protection · Rails Guide | SaKKo">
+<meta property="og:description" content="Without rate limits, one buggy script or credential-stuffing bot can exhaust your database connections and take your API offline. Rack::Attack stops abusive…">
+<meta property="og:url" content="https://www.sakko.dev/r157-throttling.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Throttling and abuse protection · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Throttling and abuse protection · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Without rate limits, one buggy script or credential-stuffing bot can exhaust your database connections and take your API offline. Rack::Attack stops abusive…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Throttling and abuse protection","name":"Throttling and abuse protection · Rails Guide | SaKKo","description":"Without rate limits, one buggy script or credential-stuffing bot can exhaust your database connections and take your API offline. Rack::Attack stops abusive…","url":"https://www.sakko.dev/r157-throttling.html","mainEntityOfPage":"https://www.sakko.dev/r157-throttling.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Throttling and abuse protection","item":"https://www.sakko.dev/r157-throttling.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r157-throttling">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r157-throttling — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r157-throttling.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 22 · production-grade APIs:</span>
+<a href="r155-api-versioning.html" title="API versioning">r155·api-versioning</a>
+<a href="r156-api-docs.html" title="Documenting the API">r156·api-docs</a>
+<a href="r157-throttling.html" aria-current="page" title="Throttling and abuse protection">r157·throttling</a>
+<a href="r158-health-checks.html" title="Health checks and observability">r158·health-checks</a>
+<a href="r159-launch-checklist.html" title="Launch checklist">r159·launch-checklist</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r157-throttling</b></p>
+<h1>Throttling and abuse protection</h1>
+<p class="lede">Without rate limits, one buggy script or credential-stuffing bot can exhaust your database connections and take your API offline. <code>Rack::Attack</code> stops abusive traffic at the middleware layer before it ever reaches a controller.</p>
+<div class="tldr">Add <code>rack-attack</code> for app-wide IP and token throttles, safelists, and blocklists; back its counters with a shared cache store (Redis or Solid Cache), and return JSON with <code>429 Too Many Requests</code> and a <code>Retry-After</code> header.</div>
+
+<h2 class="h-how">Why throttle at the Rack layer?</h2>
+<p>In <a href="r112-auth-rate-limit.html">rate limiting auth</a> you saw Rails 8's built-in controller <code>rate_limit</code>, which is great for specific actions like sign-in. <b>Rack::Attack</b> sits earlier in the <a href="r012-request-lifecycle.html">request lifecycle</a> &mdash; as Rack middleware &mdash; so blocked requests never touch the router, controller, or database.</p>
+<p>It protects you from brute-force login attempts (see <a href="08-user-management.html">User management</a>), aggressive scrapers, and misconfigured clients hammering your API (see <a href="19-misconfiguration-and-errors.html">Misconfiguration and errors</a>).</p>
+<div class="anim" data-actors="Client|Rack::Attack|Cache|Controller" data-title="request throttled before hitting the controller"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /api/v1/users (req #301)", "c": "A noisy client exceeds 300 requests in 5 minutes."},
+  {"f": 1, "t": 2, "l": "INCR req/ip:203.0.113.9", "c": "Rack::Attack increments the counter in the shared cache store."},
+  {"f": 2, "t": 1, "l": "count = 301 (&gt; 300)", "k": "a", "c": "The counter is over the configured limit."},
+  {"f": 1, "t": 0, "l": "429 Too Many Requests + Retry-After", "k": "a", "c": "Rack::Attack responds immediately; the controller and database are never touched."}
+]</script></div>
+
+<h2 class="h-how">Throttles, safelists and blocklists</h2>
+<p>Add <code>gem "rack-attack"</code> to your <code>Gemfile</code>, run <code>bundle install</code>, and create <code>config/initializers/rack_attack.rb</code>. Rack::Attack checks rules in order: <b>safelists</b> (always allow), <b>blocklists</b> (always reject), then <b>throttles</b> (allow up to a limit).</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>class Rack::Attack
+  <span class="c"># 1. Safelist: never throttle health checks or local development</span>
+  safelist("allow-health-checks") do |req|
+    req.path == "/up" || req.path == "/ready"
+  end
+
+  <span class="c"># 2. Blocklist: drop known abusive IPs (e.g. from env or Redis)</span>
+  blocklist("block-bad-ips") do |req|
+    ENV.fetch("BLOCKED_IPS", "").split(",").include?(req.ip)
+  end
+
+  <span class="c"># 3. General throttle: 300 requests per 5 minutes per IP</span>
+  throttle("req/ip", limit: 300, period: 5.minutes) do |req|
+    req.ip
+  end
+
+  <span class="c"># 4. Per-token throttle: 120 requests per minute per Bearer token</span>
+  throttle("req/token", limit: 120, period: 1.minute) do |req|
+    auth = req.get_header("HTTP_AUTHORIZATION")
+    auth.delete_prefix("Bearer ").strip if auth&amp;.start_with?("Bearer ")
+  end
+
+  <span class="c"># 5. Tighter throttle on login endpoints</span>
+  throttle("logins/ip", limit: 10, period: 1.minute) do |req|
+    req.ip if req.path == "/api/v1/auth/sign_in" &amp;&amp; req.post?
+  end
+end</pre></div>
+<div class="warn">Behind Nginx, Kamal Proxy, or a cloud load balancer, make sure Rails trusts the proxy so <code>req.ip</code> reads the real client IP instead of the proxy's IP &mdash; otherwise one noisy user will throttle everyone.</div>
+
+<h2 class="h-style">Cache store for counters</h2>
+<p>Rack::Attack stores its hit counters in <code>Rails.cache</code> by default (see <a href="r118-configure-cache.html">Configuring the cache</a>). In production, you usually run multiple Puma workers or multiple containers. If you use an in-memory store, each process keeps its own counter and attackers effectively multiply their quota by the number of workers.</p>
+<p>Point Rack::Attack at a shared store &mdash; Redis is the fastest choice for high-traffic counters, and Solid Cache works too:</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre><span class="c"># Use Rails.cache (Solid Cache / Redis), or a dedicated Redis store:</span>
+Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(
+  url: ENV.fetch("REDIS_URL")
+)</pre></div>
+<div class="note">In the test environment, Rack::Attack is enabled if the initializer runs. Either disable it in <code>config/environments/test.rb</code> (<code>Rack::Attack.enabled = false</code>) and turn it on only in throttling tests, or clear <code>Rack::Attack.cache.store</code> between tests.</div>
+
+<h2 class="h-fix">Returning a clean 429 JSON response</h2>
+<p>By default, Rack::Attack returns plain text <code>Retry later</code>. For a JSON API, override <code>throttled_responder</code> so clients get a consistent JSON error body and a <code>Retry-After</code> header telling them how many seconds to wait:</p>
+<div class="code" data-label="ruby · config/initializers/rack_attack.rb"><pre>Rack::Attack.throttled_responder = lambda do |request|
+  match_data = request.env["rack.attack.match_data"]
+  now = match_data[:epoch_time]
+  retry_after = match_data[:period] - (now % match_data[:period])
+
+  headers = {
+    "Content-Type" =&gt; "application/json",
+    "Retry-After" =&gt; retry_after.to_s
+  }
+  body = {
+    error: "rate_limit_exceeded",
+    message: "Too many requests. Try again in #{retry_after} seconds."
+  }.to_json
+
+  [429, headers, [body]]
+end</pre></div>
+<div class="rs">Always include <code>Retry-After</code> on <code>429</code> responses so well-behaved clients back off automatically instead of retrying in a tight loop.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why is a shared cache store (like Redis or Solid Cache) required for Rack::Attack in production?</p><div class="opts"><button type="button">Multiple Puma workers or servers must share the same counters</button><button type="button">Rack::Attack refuses to boot without Redis</button><button type="button">Rails.cache only works in development</button></div><p class="explain">An in-memory store is isolated per process, so each worker counts separately and lets clients bypass the intended limit.</p></div>
+
+<div class="quiz" data-a="2"><p>Which HTTP status code and header should a throttled API endpoint return?</p><div class="opts"><button type="button"><code>403 Forbidden</code> and <code>X-Blocked</code></button><button type="button"><code>503 Service Unavailable</code> and <code>Cache-Control</code></button><button type="button"><code>429 Too Many Requests</code> and <code>Retry-After</code></button></div><p class="explain"><code>429 Too Many Requests</code> tells the client it hit a rate limit, and <code>Retry-After</code> tells it how many seconds to wait before retrying.</p></div>
+
+<div class="quiz" data-a="1"><p>In what order does Rack::Attack evaluate rules?</p><div class="opts"><button type="button">Throttles &rarr; blocklists &rarr; safelists</button><button type="button">Safelists &rarr; blocklists &rarr; throttles</button><button type="button">Blocklists &rarr; throttles &rarr; safelists</button></div><p class="explain">Safelists run first so critical endpoints (like <code>/up</code>) are never accidentally blocked or throttled; blocklists run next, then throttles.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r157-throttling"> Mark lesson r157 as read</label><div class="pager"><a href="r156-api-docs.html">◀ r156 Documenting the API</a><a href="r158-health-checks.html">r158 Health checks and observability ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

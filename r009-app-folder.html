@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The app folder · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Almost every line of code you write lives inside app/. Rails organizes it by role so any developer can open a project and know immediately where to look.">
+<meta name="keywords" content="app, models, controllers, jobs, mailers, channels, concerns, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r009-app-folder.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r009-app-folder.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r009-app-folder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="The app folder · Rails Guide | SaKKo">
+<meta property="og:description" content="Almost every line of code you write lives inside app/. Rails organizes it by role so any developer can open a project and know immediately where to look.">
+<meta property="og:url" content="https://www.sakko.dev/r009-app-folder.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The app folder · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The app folder · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Almost every line of code you write lives inside app/. Rails organizes it by role so any developer can open a project and know immediately where to look.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"The app folder","name":"The app folder · Rails Guide | SaKKo","description":"Almost every line of code you write lives inside app/. Rails organizes it by role so any developer can open a project and know immediately where to look.","url":"https://www.sakko.dev/r009-app-folder.html","mainEntityOfPage":"https://www.sakko.dev/r009-app-folder.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"The app folder","item":"https://www.sakko.dev/r009-app-folder.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r009-app-folder">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r009-app-folder — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r009-app-folder.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" aria-current="page" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r009-app-folder</b></p>
+<h1>The app folder</h1>
+<p class="lede">Almost every line of code you write lives inside <code>app/</code>. Rails organizes it by role so any developer can open a project and know immediately where to look.</p>
+<div class="tldr"><code>app/</code> holds your MVC code (<code>controllers/</code>, <code>models/</code>, <code>jobs/</code>, <code>mailers/</code>, <code>channels/</code>), and Rails automatically autoloads any new subfolder you add under it—like <code>app/services/</code>.</div>
+
+<h2 class="h-style">Inside the app folder</h2>
+<p>Click any folder under <code>app/</code> to see what belongs inside it in an API-only Rails app.</p>
+<div class="demo"><header><b>app/ tour</b><span>click a path</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "app/controllers/", "dir": true, "d": "Handles incoming HTTP requests and renders JSON responses (for example <code>render json: { success: true }</code>). Every API endpoint starts here (see <a href=\"r090-controller-hierarchy.html\">Controller hierarchy</a>)."},
+ {"k": "app/models/", "dir": true, "d": "Classes connected to database tables via Active Record. Handles CRUD, validations, callbacks, and relationships between tables (see <a href=\"r041-activerecord.html\">ActiveRecord</a>)."},
+ {"k": "app/models/concerns/", "dir": true, "d": "Reusable Ruby modules shared across multiple models—for example <code>SoftDeletable</code> or <code>Searchable</code>. Keeps individual models small."},
+ {"k": "app/jobs/", "dir": true, "d": "Background jobs (Active Job) for work nobody should wait on during an HTTP request—like sending webhooks, processing files, or calling slow external APIs (see <a href=\"r122-activejob-basics.html\">Active Job basics</a>)."},
+ {"k": "app/mailers/", "dir": true, "d": "Classes that build and send emails (Action Mailer), paired with templates in <code>app/views/</code> (see <a href=\"r114-actionmailer-basics.html\">Action Mailer basics</a>)."},
+ {"k": "app/channels/", "dir": true, "d": "Action Cable channels for real-time WebSocket connections."},
+ {"k": "app/views/", "dir": true, "d": "Embedded Ruby (<code>.erb</code>) templates using <code>&lt;% %&gt;</code> and <code>&lt;%= %&gt;</code>. In an API-only app you do not build web pages here—only email templates for your mailers."},
+ {"k": "app/services/", "dir": true, "d": "Not created by default, but standard in real APIs: plain Ruby classes that talk to external services or wrap complex logic without a database table (see <a href=\"r096-services.html\">Services</a>)."}
+]</script></div></div></div>
+
+<div class="note">In a full-stack Rails app, <code>app/views/</code> holds HTML pages and you also get <code>app/assets/</code> and <code>app/helpers/</code>. Because we use <code>--api</code> mode, Rails skips those web-page folders and keeps only mailer templates in <code>app/views/</code>.</div>
+
+<h2 class="h-how">Autoloading: any folder under app/ works</h2>
+<p>Notice you never write <code>require "app/models/user"</code> in Rails. Rails uses an autoloader called <strong>Zeitwerk</strong> that watches every subfolder directly under <code>app/</code> and loads classes on demand based on their file name.</p>
+<p>That means you can create <code>app/services/</code>, <code>app/serializers/</code>, or <code>app/queries/</code> whenever your project needs one—no configuration required. Just match the file name (snake_case) to the class name (CamelCase):</p>
+
+<div class="code" data-label="ruby · app/services/token_service.rb"><pre><span class="c"># frozen_string_literal: true</span>
+
+<span class="c"># File: app/services/token_service.rb  -&gt;  Class: TokenService</span>
+class TokenService
+  def self.issue(user_id)
+    <span class="c"># ...</span>
+  end
+end</pre></div>
+
+<p>Nested folders map to Ruby modules: <code>app/services/auth/token_service.rb</code> must define <code>Auth::TokenService</code>. If the file name and class name do not match, Zeitwerk will raise a <code>NameError</code> when it tries to load the file.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You want to send a welcome email without making the user wait for the SMTP server during signup. Where does the background task go?</p><div class="opts"><button type="button"><code>app/channels/</code></button><button type="button"><code>app/jobs/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>app/views/</code></button></div><p class="explain">Background work that runs outside the HTTP request cycle belongs in <code>app/jobs/</code>.</p></div>
+
+<div class="quiz" data-a="2"><p>You create a new folder <code>app/services/</code> and add <code>app/services/invoice_builder.rb</code> defining <code>class InvoiceBuilder</code>. What config change is needed so Rails can find it?</p><div class="opts"><button type="button">Add <code>require "invoice_builder"</code> to <code>config/application.rb</code></button><button type="button">Register the folder in <code>Gemfile</code></button><button type="button">None—Rails autoloads every subfolder under <code>app/</code> automatically</button></div><p class="explain">Zeitwerk automatically autoloads any top-level subfolder under <code>app/</code> as long as the file name matches the class name.</p></div>
+
+<div class="quiz" data-a="0"><p>Why does <code>app/views/</code> still exist in an API-only Rails app?</p><div class="opts"><button type="button">To hold <code>.erb</code> email templates used by <code>app/mailers/</code></button><button type="button">To store JSON responses</button><button type="button">To store database migrations</button></div><p class="explain">Even APIs send emails (password resets, invites). Action Mailer uses <code>.erb</code> templates in <code>app/views/</code> to render HTML and plain-text emails.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r009-app-folder"> Mark lesson r009 as read</label><div class="pager"><a href="r008-config-folder.html">◀ r008 The config folder</a><a href="r010-other-files.html">r010 Other files you will meet ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

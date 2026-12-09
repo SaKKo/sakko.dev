@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rescue: handling an error · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When something goes wrong in Ruby — dividing by zero, reading a missing file, parsing broken JSON — Ruby stops the current method and throws an exception.…">
+<meta name="keywords" content="rescue, begin, ensure, retry, else, exception, standarderror, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r097-rescue.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r097-rescue.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r097-rescue.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="rescue: handling an error · Rails Guide | SaKKo">
+<meta property="og:description" content="When something goes wrong in Ruby — dividing by zero, reading a missing file, parsing broken JSON — Ruby stops the current method and throws an exception.…">
+<meta property="og:url" content="https://www.sakko.dev/r097-rescue.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="rescue: handling an error · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="rescue: handling an error · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When something goes wrong in Ruby — dividing by zero, reading a missing file, parsing broken JSON — Ruby stops the current method and throws an exception.…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"rescue: handling an error","name":"rescue: handling an error · Rails Guide | SaKKo","description":"When something goes wrong in Ruby — dividing by zero, reading a missing file, parsing broken JSON — Ruby stops the current method and throws an exception.…","url":"https://www.sakko.dev/r097-rescue.html","mainEntityOfPage":"https://www.sakko.dev/r097-rescue.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"rescue: handling an error","item":"https://www.sakko.dev/r097-rescue.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r097-rescue">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r097-rescue — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r097-rescue.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 12 · error handling:</span>
+<a href="r097-rescue.html" aria-current="page" title="rescue: handling an error">r097·rescue</a>
+<a href="r098-raising-errors.html" title="Raising errors">r098·raising-errors</a>
+<a href="r099-custom-errors.html" title="Custom error classes">r099·custom-errors</a>
+<a href="r100-rescue-from.html" title="Catching errors in the controller">r100·rescue-from</a>
+<a href="r101-rails-errors.html" title="Other errors worth rescuing">r101·errors-to-rescue</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r097-rescue</b></p>
+<h1>rescue: handling an error</h1>
+<p class="lede">When something goes wrong in Ruby — dividing by zero, reading a missing file, parsing broken JSON — Ruby stops the current method and throws an exception. <code>rescue</code> is how you catch it and recover.</p>
+<div class="tldr">Wrap risky code in <code>begin … rescue SpecificError =&gt; e … end</code>. Always name the exception class you expect, never rescue <code>Exception</code>, and avoid the one-line <code>rescue</code> modifier.</div>
+
+<h2 class="h-how">What an exception is</h2>
+<p>An <strong>exception</strong> is an object Ruby creates when an operation cannot finish normally. Unless something catches it, the exception bubbles up through every calling method until the program crashes — or, in a Rails API, until Rails turns it into a <code>500 Internal Server Error</code>.</p>
+<p>Dividing by zero is the classic example. If you can check for the problem ahead of time with an <code>if</code>, do that — it is faster and clearer. Reach for <code>rescue</code> when you cannot easily check in advance (network calls, file I/O, parsing external input).</p>
+
+<div class="term" data-title="irb — Ruby 4" data-prompt="irb(main):001>"><script type="application/json">[
+  {"p": "irb(main):001>", "c": "x = 10; y = 0", "o": "=> 0"},
+  {"p": "irb(main):002>", "c": "z = x / y", "o": "(irb):2:in 'Integer#/': divided by 0 (ZeroDivisionError)\n\tfrom (irb):2:in '<main>'", "n": "Ruby stops immediately and raises <code>ZeroDivisionError</code>."},
+  {"p": "irb(main):003>", "c": "z = x / y if y != 0", "o": "=> nil", "n": "A simple guard prevents the error when you already know what to check."},
+  {"p": "irb(main):004>", "c": "begin\n  z = x / y\nrescue ZeroDivisionError => e\n  puts e.message\nend", "o": "divided by 0\n=> nil", "n": "<code>=&gt; e</code> binds the exception object to a variable so you can inspect <code>e.class</code>, <code>e.message</code>, or <code>e.backtrace</code>."},
+  {"p": "irb(main):005>", "c": "\"string\" + 7", "o": "(irb):5:in 'String#+': no implicit conversion of Integer into String (TypeError)", "n": "A different mistake raises a different class (<code>TypeError</code>). A <code>rescue ZeroDivisionError</code> would let this crash so you see the bug."}
+]</script></div>
+
+<h2 class="h-how">begin, rescue, else, ensure</h2>
+<p>A full <code>begin</code> block has four optional clauses. You will use <code>begin</code>/<code>rescue</code> most often, and <code>ensure</code> whenever you hold a resource that must be closed.</p>
+
+<div class="code" data-label="ruby · full rescue block"><pre>begin
+  file = File.open("report.csv")
+  parse(file)
+rescue Errno::ENOENT =&gt; e
+  Rails.logger.warn("Report missing: #{e.message}")
+rescue CSV::MalformedCSVError =&gt; e
+  Rails.logger.error("Bad CSV: #{e.message}")
+else
+  Rails.logger.info("Report parsed cleanly")   <span class="c"># runs ONLY if no exception was raised</span>
+ensure
+  file&amp;.close                                  <span class="c"># ALWAYS runs, error or not</span>
+end</pre></div>
+
+<ul>
+  <li><strong>Multiple <code>rescue</code> clauses</strong> are checked top to bottom; the first matching class wins.</li>
+  <li><strong><code>else</code></strong> runs only when the <code>begin</code> body succeeds without raising.</li>
+  <li><strong><code>ensure</code></strong> always runs — whether the code succeeded, raised, or hit a <code>return</code>.</li>
+</ul>
+
+<h3>Method-level rescue</h3>
+<p>Inside a method (or a <code>do … end</code> block), you do not need the extra <code>begin</code> keyword. Ruby lets you attach <code>rescue</code> and <code>ensure</code> directly to <code>def</code>:</p>
+
+<div class="code" data-label="ruby · method-level rescue"><pre>def fetch_exchange_rate(currency)
+  RatesClient.get(currency)
+rescue Net::OpenTimeout, Net::ReadTimeout =&gt; e
+  Rails.logger.warn("Rate lookup timed out: #{e.message}")
+  nil
+end</pre></div>
+<p>Notice you can list several classes on one <code>rescue</code> line, separated by commas. See <a href="r025-methods.html">Methods and return values</a> for the basics of <code>def</code>.</p>
+
+<h2 class="h-how">Retrying transient failures</h2>
+<p>Inside a <code>rescue</code> clause, <code>retry</code> jumps back to the top of the <code>begin</code> block and runs it again. Always cap the number of attempts, or a permanent outage will loop forever.</p>
+
+<div class="code" data-label="ruby · bounded retry"><pre>attempts = 0
+begin
+  attempts += 1
+  ExternalApi.fetch_profile(user_id)
+rescue Net::OpenTimeout
+  retry if attempts &lt; 3
+  raise                                        <span class="c"># re-raises the same exception after 3 tries</span>
+end</pre></div>
+
+<h2 class="h-danger">Pitfalls: bare rescue, Exception, and one-liners</h2>
+<p>Three shortcuts look tempting and cause hard-to-find bugs:</p>
+
+<div class="code" data-label="ruby · what to avoid"><pre><span class="bad">rescue Exception =&gt; e</span>         <span class="c"># BAD: catches Ctrl+C (Interrupt), SyntaxError, NoMemoryError!</span>
+<span class="bad">rescue =&gt; e</span>                   <span class="c"># RISKY: catches every StandardError, hiding typos like NoMethodError</span>
+<span class="bad">z = x / y rescue nil</span>          <span class="c"># RISKY: one-line modifier swallows every StandardError silently</span>
+
+<span class="ok">rescue ZeroDivisionError =&gt; e</span>  <span class="c"># GOOD: catches only what you planned for</span></pre></div>
+
+<div class="warn">Never write <code>rescue Exception</code>. Ruby's <code>Exception</code> is the root of <em>everything</em>, including <code>SignalException</code> (Ctrl+C) and <code>SystemExit</code>. A bare <code>rescue</code> defaults to <code>StandardError</code>, which is safer, but still hides unexpected bugs like <code>NoMethodError</code> unless you re-raise or log it.</div>
+
+<div class="rs">Skip the one-line <code>rescue</code> modifier (<code>expr rescue fallback</code>). It cannot filter by error class, so a typo in <code>expr</code> silently returns <code>fallback</code> instead of alerting you.</div>
+
+<p>Next: how to trigger exceptions yourself in <a href="r098-raising-errors.html">Raising errors</a>, and how Rails controllers catch them in one place in <a href="r100-rescue-from.html">Catching errors in the controller</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why should you almost never write <code>rescue Exception =&gt; e</code>?</p><div class="opts"><button type="button">It is a syntax error in Ruby 4</button><button type="button">It only catches database errors</button><button type="button">It catches system signals like Ctrl+C and <code>NoMemoryError</code></button><button type="button">It skips the <code>ensure</code> block</button></div><p class="explain"><code>Exception</code> is above <code>StandardError</code> in Ruby's hierarchy. Rescuing it traps <code>Interrupt</code> (Ctrl+C), <code>SystemExit</code>, and fatal interpreter errors.</p></div>
+
+<div class="quiz" data-a="0"><p>When does the <code>ensure</code> block run?</p><div class="opts"><button type="button">Always — whether an exception was raised or not</button><button type="button">Only when an exception was rescued</button><button type="button">Only when no exception was raised</button><button type="button">Only when <code>retry</code> is called</button></div><p class="explain"><code>ensure</code> is guaranteed to run on exit from the block, making it the right place to close files, release locks, or clean up temp data.</p></div>
+
+<div class="quiz" data-a="1"><p>What is the danger of <code>price = calc_price(item) rescue 0</code>?</p><div class="opts"><button type="button">It only rescues <code>ZeroDivisionError</code></button><button type="button">It swallows any <code>StandardError</code> — including bugs like <code>NoMethodError</code> — and silently returns <code>0</code></button><button type="button">It retries forever</button></div><p class="explain">The one-line <code>rescue</code> modifier catches every <code>StandardError</code> with no way to specify a class, so real bugs disappear behind the fallback value.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r097-rescue"> Mark lesson r097 as read</label><div class="pager"><a href="r096-services.html">◀ r096 Service objects and jobs</a><a href="r098-raising-errors.html">r098 Raising errors ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

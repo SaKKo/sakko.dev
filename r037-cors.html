@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORS and Hoppscotch · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Your API works in curl and Postman, then fails the moment a browser—or a web client like Hoppscotch—calls it. That is CORS doing its job.">
+<meta name="keywords" content="cors, rack-cors, origin, preflight, options, hoppscotch, access-control, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r037-cors.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r037-cors.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r037-cors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="CORS and Hoppscotch · Rails Guide | SaKKo">
+<meta property="og:description" content="Your API works in curl and Postman, then fails the moment a browser—or a web client like Hoppscotch—calls it. That is CORS doing its job.">
+<meta property="og:url" content="https://www.sakko.dev/r037-cors.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CORS and Hoppscotch · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CORS and Hoppscotch · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Your API works in curl and Postman, then fails the moment a browser—or a web client like Hoppscotch—calls it. That is CORS doing its job.">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"CORS and Hoppscotch","name":"CORS and Hoppscotch · Rails Guide | SaKKo","description":"Your API works in curl and Postman, then fails the moment a browser—or a web client like Hoppscotch—calls it. That is CORS doing its job.","url":"https://www.sakko.dev/r037-cors.html","mainEntityOfPage":"https://www.sakko.dev/r037-cors.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"CORS and Hoppscotch","item":"https://www.sakko.dev/r037-cors.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r037-cors">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r037-cors — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r037-cors.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 4 · commands and first endpoints:</span>
+<a href="r032-commands-daily.html" title="Daily Rails commands">r032·commands-daily</a>
+<a href="r033-commands-more.html" title="More Rails commands">r033·commands-more</a>
+<a href="r034-static-endpoint.html" title="Your first static API endpoint">r034·static-endpoint</a>
+<a href="r035-routes-basics.html" title="How routes map to controllers">r035·routes-basics</a>
+<a href="r036-curl.html" title="Calling the API with curl">r036·curl</a>
+<a href="r037-cors.html" aria-current="page" title="CORS and Hoppscotch">r037·cors</a>
+<a href="r038-http-verbs.html" title="POST, PUT, PATCH and DELETE">r038·http-verbs</a>
+<a href="r039-params.html" title="Params and strong parameters">r039·params</a>
+<a href="r040-render-json.html" title="Rendering JSON and status codes">r040·render-json</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r037-cors</b></p>
+<h1>CORS and Hoppscotch</h1>
+<p class="lede">Your API works in <code>curl</code> and Postman, then fails the moment a browser—or a web client like Hoppscotch—calls it. That is CORS doing its job.</p>
+<div class="tldr">Browsers enforce the Same-Origin Policy and block JavaScript from reading responses from another origin unless the server explicitly allows it with <code>Access-Control-Allow-Origin</code>. In Rails, enable <code>rack-cors</code> in <code>Gemfile</code> and list your allowed origins in <code>config/initializers/cors.rb</code>.</div>
+
+<h2 class="h-how">Why curl works but browsers fail</h2>
+<p>An <strong>origin</strong> is the combination of three things: scheme (<code>http</code> or <code>https</code>), host (<code>localhost</code> or <code>hoppscotch.io</code>), and port (<code>3000</code>). If <em>any</em> of those three differs between the web page making the request and the API receiving it, the request is <strong>cross-origin</strong>.</p>
+<p>Browsers enforce the <strong>Same-Origin Policy</strong>: a random website you visit should not be able to silently read your private data from another site you are logged into. So whenever JavaScript in a browser calls another origin, the browser attaches an <code>Origin</code> header and refuses to hand the response to JavaScript unless the server replies with a matching <code>Access-Control-Allow-Origin</code> header.</p>
+<p><code>curl</code> and desktop Postman are not browsers—they do not send an <code>Origin</code> header and do not enforce the Same-Origin Policy. That is why an endpoint works in <code>curl</code> and fails in <a href="https://hoppscotch.io">Hoppscotch</a> (a browser-based API client).</p>
+
+<div class="anim" data-actors="Browser (hoppscotch.io)|Rails (localhost:3000)" data-title="cross-origin request without CORS"><script type="application/json">[
+  {"f": 0, "t": 1, "l": "GET /static/home + Origin: https://hoppscotch.io", "c": "The browser automatically attaches the <code>Origin</code> header."},
+  {"f": 1, "t": 0, "l": "200 OK (no Access-Control-Allow-Origin header)", "c": "Rails actually processed the request, but sent no CORS header."},
+  {"n": 0, "l": "Blocked by CORS policy!", "k": "a", "c": "The browser hides the response from JavaScript and logs a CORS error in DevTools."}
+]</script></div>
+
+<p>In the browser console, you will see the classic error:</p>
+<div class="code" data-label="text · Browser Console"><pre><span class="bad">Access to XMLHttpRequest at 'http://localhost:3000/static/home' from origin
+'https://hoppscotch.io' has been blocked by CORS policy:
+No 'Access-Control-Allow-Origin' header is present on the requested resource.</span></pre></div>
+
+<h2 class="h-fix">Fixing it with rack-cors</h2>
+<p>Rails API apps already ship with <code>rack-cors</code> commented out in two places. First, uncomment the gem in <code>Gemfile</code>:</p>
+<div class="code" data-label="ruby · Gemfile"><pre><span class="c"># Use Rack CORS for handling Cross-Origin Resource Sharing (CORS),</span>
+<span class="c"># making cross-origin Ajax possible</span>
+<span class="ok">gem "rack-cors"</span></pre></div>
+<p>Install it with <code>bundle install</code>, then uncomment and edit <code>config/initializers/cors.rb</code>:</p>
+<div class="code" data-label="ruby · config/initializers/cors.rb"><pre>Rails.application.config.middleware.insert_before 0, Rack::Cors do
+  allow do
+    origins "https://hoppscotch.io", "http://localhost:5173"
+
+    resource "*",
+      headers: :any,
+      methods: [:get, :post, :put, :patch, :delete, :options, :head]
+  end
+end</pre></div>
+<div class="term" data-title="zsh — ~/project1"><script type="application/json">[
+  {"c": "bundle install", "o": "Fetching rack-cors 2.0.2\nInstalling rack-cors 2.0.2\nBundle complete! 14 Gemfile dependencies, 68 gems now installed.", "n": "Install the newly uncommented gem."},
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "Always restart the Rails server (<code>Ctrl+C</code> then <code>bin/rails s</code>) after changing <code>Gemfile</code> or anything inside <code>config/</code>."}
+]</script></div>
+<div class="note">The book placed the <code>Rack::Cors</code> block inside <code>config/environments/development.rb</code>. In Rails 8, keep it in <code>config/initializers/cors.rb</code> (and load production origins from an environment variable) so every environment is configured in one place.</div>
+
+<h2 class="h-how">Preflight OPTIONS requests</h2>
+<p>For simple <code>GET</code> requests, the browser sends the request directly and checks the response headers. For requests that modify data or send custom headers (like <code>Content-Type: application/json</code> or <code>Authorization</code>), the browser first sends an automatic <strong>preflight</strong> <code>OPTIONS</code> request to ask Rails: "Are you okay with this origin, method, and headers?" That is why <code>:options</code> must stay in the <code>methods:</code> list above.</p>
+
+<div class="warn"><strong>Never combine <code>origins "*"</code> with <code>credentials: true</code>.</strong> First, browsers reject wildcard origins when credentials (cookies or auth headers) are included. Second, allowing <code>"*"</code> on an authenticated API lets any website on the internet read your users' responses. Always list explicit origins in production, and read <a href="11-http-security-headers.html">HTTP Security Headers</a> for the full security picture.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<p>Sort each case into whether the browser enforces CORS or not:</p>
+<div class="sorter"><script type="application/json">{"buckets":[{"id":"yes","label":"Browser enforces CORS"},{"id":"no","label":"No CORS check"}],
+ "items":[
+   {"t":"JavaScript on https://hoppscotch.io calling http://localhost:3000","a":"yes","why":"Different scheme, host, and port: cross-origin browser request."},
+   {"t":"curl http://localhost:3000/static/home in your terminal","a":"no","why":"curl is not a browser and does not enforce the Same-Origin Policy."},
+   {"t":"JavaScript on http://localhost:5173 calling http://localhost:3000","a":"yes","why":"Different port (5173 vs 3000) means a different origin."},
+   {"t":"Desktop Postman calling http://localhost:3000/static/home","a":"no","why":"Desktop API clients do not send a browser Origin check."}
+ ]}</script></div>
+
+<div class="quiz" data-a="1">
+  <p>You uncommented <code>gem "rack-cors"</code>, ran <code>bundle install</code>, and edited <code>config/initializers/cors.rb</code>, but Hoppscotch still shows the exact same CORS error. What is the most likely reason?</p>
+  <div class="opts">
+    <button type="button">You need to run <code>bin/rails db:migrate</code></button>
+    <button type="button">You did not restart <code>bin/rails server</code> after editing <code>config/</code></button>
+    <button type="button">Hoppscotch only works with <code>POST</code> requests</button>
+  </div>
+  <p class="explain">Rails reloads <code>app/</code> automatically, but changes to <code>Gemfile</code> and <code>config/initializers/</code> only take effect after restarting the server.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r037-cors"> Mark lesson r037 as read</label><div class="pager"><a href="r036-curl.html">◀ r036 Calling the API with curl</a><a href="r038-http-verbs.html">r038 POST, PUT, PATCH and DELETE ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

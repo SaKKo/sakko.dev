@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A deploy user · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Running your app as root means one bug or mistyped command can wipe the whole machine. Create a dedicated non-root deploy user, give it SSH key access, and…">
+<meta name="keywords" content="adduser, sudo, ssh, authorized_keys, deploy, user, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r148-deploy-user.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r148-deploy-user.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r148-deploy-user.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="A deploy user · Rails Guide | SaKKo">
+<meta property="og:description" content="Running your app as root means one bug or mistyped command can wipe the whole machine. Create a dedicated non-root deploy user, give it SSH key access, and…">
+<meta property="og:url" content="https://www.sakko.dev/r148-deploy-user.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A deploy user · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A deploy user · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Running your app as root means one bug or mistyped command can wipe the whole machine. Create a dedicated non-root deploy user, give it SSH key access, and…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"A deploy user","name":"A deploy user · Rails Guide | SaKKo","description":"Running your app as root means one bug or mistyped command can wipe the whole machine. Create a dedicated non-root deploy user, give it SSH key access, and…","url":"https://www.sakko.dev/r148-deploy-user.html","mainEntityOfPage":"https://www.sakko.dev/r148-deploy-user.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"A deploy user","item":"https://www.sakko.dev/r148-deploy-user.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r148-deploy-user">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r148-deploy-user — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r148-deploy-user.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 21 · deploying:</span>
+<a href="r147-server-prep.html" title="Preparing the Ubuntu server">r147·server-prep</a>
+<a href="r148-deploy-user.html" aria-current="page" title="A deploy user">r148·deploy-user</a>
+<a href="r149-install-rails-nginx.html" title="Installing Ruby, Rails and Nginx on the server">r149·install-nginx</a>
+<a href="r150-deploying-code.html" title="Deploying the code">r150·deploying-code</a>
+<a href="r151-nginx-passenger.html" title="Nginx and Passenger config">r151·nginx-passenger</a>
+<a href="r152-ssl-config.html" title="SSL with Let&#x27;s Encrypt">r152·deploy-ssl</a>
+<a href="r153-docker.html" title="Dockerfile for Rails">r153·dockerfile</a>
+<a href="r154-kamal.html" title="Deploying with Kamal">r154·kamal</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r148-deploy-user</b></p>
+<h1>A deploy user</h1>
+<p class="lede">Running your app as <code>root</code> means one bug or mistyped command can wipe the whole machine. Create a dedicated non-root deploy user, give it SSH key access, and lock down root and password logins.</p>
+<div class="tldr">Create a <code>deploy</code> user with <code>adduser</code>, copy your SSH public key into <code>~/.ssh/authorized_keys</code>, grant controlled <code>sudo</code> access, then disable root SSH and password authentication in <code>/etc/ssh/sshd_config</code>.</div>
+
+<h2 class="h-how">Creating the deploy user</h2>
+<p>Never run Rails, Bundler, or your deploy scripts as <code>root</code>. While logged in as <code>root</code> on your fresh VM (from <a href="r147-server-prep.html">r147</a>), create a normal user — we call it <code>deploy</code> — and add it to the <code>sudo</code> group so it can run admin commands only when explicitly prefixed with <code>sudo</code>.</p>
+<div class="note">The book names this user <code>ubuntu</code>. Either name works, but <code>deploy</code> makes the account's purpose obvious and avoids colliding with the default cloud user on AWS or GCP.</div>
+
+<div class="term" data-title="ssh — root@203.0.113.10" data-prompt="root@api:~#"><script type="application/json">[
+  {"c": "adduser deploy", "o": "info: Adding user `deploy' ...\ninfo: Creating home directory `/home/deploy' ...\nNew password: \nRetype new password: \npasswd: password updated successfully\nFull Name []: Deploy User\nIs the information correct? [Y/n] Y", "n": "Creates <code>/home/deploy</code> and sets a strong password for <code>sudo</code>."},
+  {"c": "usermod -aG sudo deploy", "o": "", "n": "Adds <code>deploy</code> to the <code>sudo</code> group. Always use <code>-aG</code> (append), never <code>-G</code> alone."}
+]</script></div>
+
+<h2 class="h-style">Setting up SSH key login</h2>
+<p>An SSH key pair has a private key (stays on your laptop) and a public key (goes on the server). If you do not have one yet, generate an Ed25519 key locally, then copy the public key to <code>deploy</code>'s <code>~/.ssh/authorized_keys</code> file.</p>
+<div class="term" data-title="local terminal" data-prompt="local %"><script type="application/json">[
+  {"c": "ssh-keygen -t ed25519 -C \"deploy@api\"", "o": "Generating public/private ed25519 key pair.\nYour identification has been saved in ~/.ssh/id_ed25519\nYour public key has been saved in ~/.ssh/id_ed25519.pub", "n": "Skip this if you already have <code>~/.ssh/id_ed25519.pub</code>."},
+  {"c": "ssh-copy-id deploy@203.0.113.10", "o": "/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s)\nNumber of key(s) added: 1\nNow try logging into the machine, with: \"ssh 'deploy@203.0.113.10'\"", "n": "Copies your public key and sets the strict permissions SSH requires (<code>700</code> on <code>~/.ssh</code>, <code>600</code> on <code>authorized_keys</code>)."},
+  {"c": "ssh deploy@203.0.113.10", "o": "Welcome to Ubuntu 24.04.1 LTS\ndeploy@api:~$", "n": "Test logging in as <code>deploy</code> with your key before changing any SSH server settings."}
+]</script></div>
+
+<h2 class="h-fix">Sudo rules and locking down SSH</h2>
+<p>By default, <code>sudo</code> asks for <code>deploy</code>'s password. The book edits <code>/etc/sudoers</code> with <code>sudo visudo</code> to add <code>NOPASSWD:ALL</code> so scripts never prompt for a password. On a real server, prefer a drop-in file under <code>/etc/sudoers.d/</code> and keep it as narrow as you can (for example, allowing passwordless Nginx reloads instead of passwordless everything):</p>
+<div class="code" data-label="text · /etc/sudoers.d/deploy"><pre><span class="c"># Created with: sudo visudo -f /etc/sudoers.d/deploy</span>
+<span class="c"># Broad (book style, convenient for learning):</span>
+<span class="bad">deploy ALL=(ALL) NOPASSWD:ALL</span>
+
+<span class="c"># Tighter (production style — only reload nginx without a password):</span>
+<span class="ok">deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl reload nginx, /usr/bin/systemctl restart nginx</span></pre></div>
+<div class="note">Always edit sudoers files with <code>visudo</code>. It validates syntax before saving so a typo cannot break <code>sudo</code> for everyone.</div>
+
+<p>Once you have verified that <code>ssh deploy@203.0.113.10</code> works with your key and <code>sudo whoami</code> prints <code>root</code>, disable root SSH login and password authentication:</p>
+<div class="code" data-label="text · /etc/ssh/sshd_config.d/99-hardening.conf"><pre>PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes</pre></div>
+<p>Validate the config and reload SSH — <b>keep your current terminal open</b> while you test a brand-new login in a second window:</p>
+<div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
+  {"c": "sudo sshd -t && sudo systemctl reload ssh", "o": "", "n": "<code>sshd -t</code> checks for syntax errors before reloading. On Ubuntu 24.04 the service is named <code>ssh</code>."}
+]</script></div>
+<p>For more SSH hardening (custom ports, fail2ban, and managing multiple keys), see <a href="s01-ubuntu-server-setup.html">s01 · Ubuntu Server Setup</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2">
+  <p>Why should you keep your existing SSH session open when reloading <code>sshd</code> after disabling password login?</p>
+  <div class="opts">
+    <button type="button">Because <code>sshd</code> refuses to reload if no one is logged in</button>
+    <button type="button">Because SSH keys only activate after two simultaneous sessions</button>
+    <button type="button">So you can fix a broken config if a new test login fails, instead of locking yourself out</button>
+  </div>
+  <p class="explain">Reloading <code>sshd</code> does not drop active sessions. Keeping one open lets you revert the config if your new key-only login fails.</p>
+</div>
+<div class="quiz" data-a="0">
+  <p>Why should you always use <code>visudo</code> to edit sudoers rules?</p>
+  <div class="opts">
+    <button type="button">It checks syntax before saving so a typo cannot break <code>sudo</code></button>
+    <button type="button">It automatically disables root SSH login at the same time</button>
+    <button type="button">It encrypts the sudoers file with your SSH key</button>
+  </div>
+  <p class="explain">A syntax error in <code>/etc/sudoers</code> or <code>/etc/sudoers.d/*</code> can lock out <code>sudo</code> completely. <code>visudo</code> parses the file before committing it.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r148-deploy-user"> Mark lesson r148 as read</label><div class="pager"><a href="r147-server-prep.html">◀ r147 Preparing the Ubuntu server</a><a href="r149-install-rails-nginx.html">r149 Installing Ruby, Rails and Nginx on the server ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The config folder · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Every setting that controls how your Rails app boots, routes requests, and talks to databases lives in config/. Knowing which file owns which setting saves…">
+<meta name="keywords" content="config, application.rb, environments, database.yml, initializers, routes, puma.ru, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r008-config-folder.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r008-config-folder.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r008-config-folder.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="The config folder · Rails Guide | SaKKo">
+<meta property="og:description" content="Every setting that controls how your Rails app boots, routes requests, and talks to databases lives in config/. Knowing which file owns which setting saves…">
+<meta property="og:url" content="https://www.sakko.dev/r008-config-folder.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The config folder · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The config folder · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Every setting that controls how your Rails app boots, routes requests, and talks to databases lives in config/. Knowing which file owns which setting saves…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"The config folder","name":"The config folder · Rails Guide | SaKKo","description":"Every setting that controls how your Rails app boots, routes requests, and talks to databases lives in config/. Knowing which file owns which setting saves…","url":"https://www.sakko.dev/r008-config-folder.html","mainEntityOfPage":"https://www.sakko.dev/r008-config-folder.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"The config folder","item":"https://www.sakko.dev/r008-config-folder.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r008-config-folder">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r008-config-folder — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r008-config-folder.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 2 · project layout:</span>
+<a href="r007-root-folder.html" title="The root folder">r007·root-folder</a>
+<a href="r008-config-folder.html" aria-current="page" title="The config folder">r008·config-folder</a>
+<a href="r009-app-folder.html" title="The app folder">r009·app-folder</a>
+<a href="r010-other-files.html" title="Other files you will meet">r010·other-files</a>
+<a href="r011-api-only-mode.html" title="API-only mode">r011·api-only-mode</a>
+<a href="r012-request-lifecycle.html" title="One request, start to finish">r012·request-lifecycle</a>
+<a href="r013-project-tour.html" title="Tour of a production project">r013·project-tour</a>
+<a href="r014-boot-conventions.html" title="Boot-time conventions">r014·boot-conventions</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r008-config-folder</b></p>
+<h1>The config folder</h1>
+<p class="lede">Every setting that controls how your Rails app boots, routes requests, and talks to databases lives in <code>config/</code>. Knowing which file owns which setting saves hours of searching.</p>
+<div class="tldr"><code>config/routes.rb</code> maps URLs, <code>config/database.yml</code> connects to your database, <code>config/environments/</code> tweaks behaviour per stage, and <code>config/initializers/</code> runs boot-time setup.</div>
+
+<h2 class="h-style">Inside the config folder</h2>
+<p>Click any file or folder in <code>config/</code> to see what it controls.</p>
+<div class="demo"><header><b>config/ tour</b><span>click a path</span></header><div class="body"><div class="pick"><script type="application/json">[
+ {"k": "config/routes.rb", "dir": false, "d": "Maps every incoming HTTP request (verb + path) to a controller and action. You will edit this file constantly (see <a href=\"r035-routes-basics.html\">Routes basics</a>)."},
+ {"k": "config/database.yml", "dir": false, "d": "Database adapter, host, pool size, and database names for development, test, and production."},
+ {"k": "config/application.rb", "dir": false, "d": "Global app settings shared across all environments—for example <code>config.api_only = true</code>, time zone, and autoload paths."},
+ {"k": "config/environments/", "dir": true, "d": "Three files—<code>development.rb</code>, <code>test.rb</code>, and <code>production.rb</code>—that override settings per environment."},
+ {"k": "config/initializers/", "dir": true, "d": "Ruby files that run once when Rails boots: CORS rules (<code>cors.rb</code>), inflections, custom error classes, and gem setup."},
+ {"k": "config/locales/", "dir": true, "d": "YAML translation files (e.g. <code>en.yml</code>) used by Rails I18n for validation error messages and localized text."},
+ {"k": "config/credentials.yml.enc", "dir": false, "d": "Encrypted secrets (API keys, JWT signing secrets, SMTP passwords). Safe to commit to Git because it is encrypted. Edit with <code>bin/rails credentials:edit</code>."},
+ {"k": "config/master.key", "dir": false, "d": "The secret key that decrypts <code>credentials.yml.enc</code>. Listed in <code>.gitignore</code>—never commit or leak it."},
+ {"k": "config/puma.rb", "dir": false, "d": "Configuration for the Puma web server (threads, port, workers)."},
+ {"k": "config/boot.rb", "dir": false, "d": "Sets up Bundler and Bootsnap so Rails boots quickly. Rarely edited."},
+ {"k": "config/environment.rb", "dir": false, "d": "Loads <code>application.rb</code> and initializes the Rails application. Rarely edited."},
+ {"k": "config/cable.yml", "dir": false, "d": "Adapter settings for Action Cable (WebSockets) per environment."},
+ {"k": "config/storage.yml", "dir": false, "d": "Storage backends for Active Storage (local disk, S3, GCS)."}
+]</script></div></div></div>
+
+<h2 class="h-how">Three environments</h2>
+<p>Rails ships with three built-in environments: <strong>development</strong> (your laptop), <strong>test</strong> (automated tests), and <strong>production</strong> (live users). Settings in <code>config/application.rb</code> apply to all three; files in <code>config/environments/</code> override them for one environment.</p>
+<p>For example, in development your app reloads code on every request and points mailer links to <code>localhost:3000</code>, while in production it caches classes for speed and uses your real domain.</p>
+
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>Rails.application.configure do
+  <span class="c"># Reload code on every request so you don't restart the server</span>
+  config.enable_reloading = true
+
+  <span class="c"># Show full error reports locally</span>
+  config.consider_all_requests_local = true
+
+  <span class="c"># Host used when generating URLs in emails</span>
+  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+end</pre></div>
+
+<p>You can also add custom environments (such as <code>staging.rb</code>) when your deployment pipeline needs one.</p>
+
+<div class="note">Two small updates since the book: first, Rails 8 removed <code>config/spring.rb</code> (the Spring preloader is no longer part of new apps). Second, the book's default <code>config/database.yml</code> used SQLite in <code>db/development.sqlite3</code>; in this track we pass <code>-d postgresql</code> when running <code>rails new</code>, so <code>database.yml</code> points to PostgreSQL instead.</div>
+
+<h2 class="h-danger">Protect config/master.key</h2>
+<p>Rails encrypts your secrets in <code>config/credentials.yml.enc</code> using the key stored in <code>config/master.key</code>. You commit the encrypted file so your team shares the same secrets, and you keep the key out of Git.</p>
+<div class="warn"><strong>Never commit or lose <code>config/master.key</code>.</strong> Anyone who gets this file can decrypt every secret in <code>credentials.yml.enc</code>. If you lose it, nobody can decrypt the file either—store a backup in your team's password manager. We cover credentials in detail in <a href="r144-credentials.html">Credentials</a>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>You want a setting—like <code>config.time_zone = "UTC"</code>—to apply to development, test, and production. Where should you put it?</p><div class="opts"><button type="button"><code>config/environments/production.rb</code></button><button type="button"><code>config/application.rb</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/boot.rb</code></button></div><p class="explain"><code>config/application.rb</code> holds global settings shared by all environments. Files in <code>config/environments/</code> override it for a single environment.</p></div>
+
+<div class="quiz" data-a="2"><p>Which file should <b>never</b> be committed to Git?</p><div class="opts"><button type="button"><code>config/credentials.yml.enc</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/master.key</code></button><button type="button"><code>config/database.yml</code></button></div><p class="explain"><code>config/master.key</code> is the decryption key for <code>credentials.yml.enc</code>. Commit the encrypted file, never the key.</p></div>
+
+<div class="quiz" data-a="0"><p>Where do you put code that must run once when Rails boots, such as CORS rules?</p><div class="opts"><button type="button"><code>config/initializers/</code></button><button type="button"><code>config/locales/</code></button><button type="button"><code>config/puma.rb</code></button></div><p class="explain">Every <code>.rb</code> file in <code>config/initializers/</code> is executed automatically during application boot.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r008-config-folder"> Mark lesson r008 as read</label><div class="pager"><a href="r007-root-folder.html">◀ r007 The root folder</a><a href="r009-app-folder.html">r009 The app folder ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

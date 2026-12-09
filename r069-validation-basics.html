@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validations: why and how · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Validations stop bad data from reaching your database. Put them in the model so every code path — API endpoints, background jobs, and the Rails console —…">
+<meta name="keywords" content="validates, presence, valid, errors, full_messages, save!, 422, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r069-validation-basics.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r069-validation-basics.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r069-validation-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Validations: why and how · Rails Guide | SaKKo">
+<meta property="og:description" content="Validations stop bad data from reaching your database. Put them in the model so every code path — API endpoints, background jobs, and the Rails console —…">
+<meta property="og:url" content="https://www.sakko.dev/r069-validation-basics.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Validations: why and how · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Validations: why and how · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Validations stop bad data from reaching your database. Put them in the model so every code path — API endpoints, background jobs, and the Rails console —…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Validations: why and how","name":"Validations: why and how · Rails Guide | SaKKo","description":"Validations stop bad data from reaching your database. Put them in the model so every code path — API endpoints, background jobs, and the Rails console —…","url":"https://www.sakko.dev/r069-validation-basics.html","mainEntityOfPage":"https://www.sakko.dev/r069-validation-basics.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Validations: why and how","item":"https://www.sakko.dev/r069-validation-basics.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r069-validation-basics">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r069-validation-basics — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r069-validation-basics.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 8 · validations:</span>
+<a href="r069-validation-basics.html" aria-current="page" title="Validations: why and how">r069·validation-basics</a>
+<a href="r070-inclusion-length.html" title="Inclusion, length and numericality">r070·inclusion-length</a>
+<a href="r071-custom-validations.html" title="Custom validations">r071·custom-validations</a>
+<a href="r072-validation-errors-api.html" title="Returning validation errors from an API">r072·validation-errors-api</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r069-validation-basics</b></p>
+<h1>Validations: why and how</h1>
+<p class="lede">Validations stop bad data from reaching your database. Put them in the model so every code path — API endpoints, background jobs, and the Rails console — enforces the exact same rules.</p>
+<div class="tldr">Declare rules with <code>validates</code> in your model. Check them with <code>valid?</code>, read failures from <code>errors.full_messages</code>, and use <code>save</code> (returns <code>false</code>) or <code>save!</code> (raises <code>ActiveRecord::RecordInvalid</code>) to turn bad input into a 422 JSON response.</div>
+
+<h2 class="h-how">Why validate in the model?</h2>
+<p>It is tempting to check parameters inside a controller action with a few <code>if</code> statements. That breaks down the moment a second controller, a background job, or a console script writes to the same table — you end up duplicating rules and missing edge cases.</p>
+<p>ActiveRecord validations live on the model class itself. Every time you call <code>save</code>, <code>create</code>, or <code>update</code>, Rails runs the model's validations before it touches the database. If any rule fails, the SQL <code>INSERT</code> or <code>UPDATE</code> never runs.</p>
+<div class="warn">Model validations are your first line of defence, not your only one. Methods like <code>update_columns</code>, <code>insert_all</code>, and raw SQL skip validations completely. Always back critical rules with database constraints like <code>null: false</code> and <a href="r047-indexes.html">unique indexes</a>.</div>
+
+<h2 class="h-how">Your first validation: presence</h2>
+<p>The most common rule is <code>presence: true</code>: the attribute cannot be <code>nil</code>, an empty string <code>""</code>, or whitespace like <code>"   "</code>. Under the hood, Rails checks <code>value.blank?</code>.</p>
+<div class="code" data-label="ruby · app/models/user.rb"><pre>class User &lt; ApplicationRecord
+  validates :first_name, presence: true
+  validates :email, presence: true
+end</pre></div>
+<p>You can group attributes that share the same rule on one line: <code>validates :first_name, :email, presence: true</code>.</p>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+ {"c": "bin/rails console", "o": "Loading development environment (Rails 8.0.1)"},
+ {"p": "myapp(dev)>", "c": "user = User.new(email: \"demo@example.com\")", "o": "=> #<User id: nil, first_name: nil, email: \"demo@example.com\">"},
+ {"p": "myapp(dev)>", "c": "user.valid?", "o": "=> false", "n": "<code>valid?</code> runs every validation and populates <code>user.errors</code>. <code>invalid?</code> is its exact opposite."},
+ {"p": "myapp(dev)>", "c": "user.errors.full_messages", "o": "=> [\"First name can't be blank\"]", "n": "Human-readable sentences, one per failed rule."},
+ {"p": "myapp(dev)>", "c": "user.errors.as_json", "o": "=> {:first_name=>[\"can't be blank\"]}", "n": "Field-keyed hash — ideal for API JSON responses."},
+ {"p": "myapp(dev)>", "c": "user.save", "o": "=> false", "n": "<code>save</code> returns <code>false</code> silently when invalid. No SQL is executed."},
+ {"p": "myapp(dev)>", "c": "user.save!", "o": "ActiveRecord::RecordInvalid: Validation failed: First name can't be blank", "n": "The bang version <code>save!</code> raises <code>ActiveRecord::RecordInvalid</code> instead."}
+]</script></div>
+
+<h2 class="h-how">save vs save! in a controller</h2>
+<p>There are two clean ways to handle validation failures in an API controller. The first uses <code>save</code> in an <code>if / else</code> branch and renders HTTP <code>422</code> with the errors JSON:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+
+    if user.save
+      render json: user, status: :created
+    else
+      render json: { errors: user.errors }, status: :unprocessable_content
+    end
+  end
+end</pre></div>
+<p>The second pattern uses <code>save!</code> so the controller only writes the happy path, and lets <code>ApplicationController</code> catch <code>ActiveRecord::RecordInvalid</code> in one place with <a href="r100-rescue-from.html"><code>rescue_from</code></a>:</p>
+<div class="code" data-label="ruby · app/controllers/users_controller.rb"><pre>class UsersController &lt; ApplicationController
+  def create
+    user = User.new(user_params)
+    user.save!
+    render json: user, status: :created
+  end
+end</pre></div>
+<div class="code" data-label="ruby · app/controllers/application_controller.rb"><pre>class ApplicationController &lt; ActionController::API
+  rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable
+
+  private
+
+  def render_unprocessable(err)
+    render json: { errors: err.record.errors }, status: :unprocessable_content
+  end
+end</pre></div>
+<div class="note">The book used <code>status: :bad_request</code> (400) for validation errors, and older Rails apps used <code>:unprocessable_entity</code>. In Rails 8 (Rack 3.1+), <code>:unprocessable_content</code> is the canonical symbol for HTTP <code>422</code>. We cover designing your API error body in detail in <a href="r072-validation-errors-api.html">Returning validation errors from an API</a>.</div>
+
+<h2 class="h-ref">Quick reference: checking validity</h2>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>returns / does</th><th>runs validations?</th></tr></thead><tbody>
+<tr><td><code>record.valid?</code></td><td><code>true</code> or <code>false</code>, fills <code>record.errors</code></td><td>yes</td></tr>
+<tr><td><code>record.invalid?</code></td><td>opposite of <code>valid?</code></td><td>yes</td></tr>
+<tr><td><code>record.save</code></td><td><code>true</code> if saved, <code>false</code> if invalid</td><td>yes</td></tr>
+<tr><td><code>record.save!</code></td><td><code>true</code> if saved, raises <code>RecordInvalid</code> if invalid</td><td>yes</td></tr>
+<tr><td><code>record.errors.full_messages</code></td><td>array of sentences like <code>["First name can't be blank"]</code></td><td>no (reads last run)</td></tr>
+<tr><td><code>record.errors.as_json</code></td><td>hash keyed by attribute: <code>{ first_name: ["can't be blank"] }</code></td><td>no (reads last run)</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>You run <code>user = User.new(first_name: "   ")</code> on a model with <code>validates :first_name, presence: true</code>. What does <code>user.valid?</code> return?</p><div class="opts"><button type="button"><code>true</code>, because a string of spaces is not <code>nil</code></button><button type="button">It raises <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>false</code>, because <code>presence</code> checks <code>blank?</code> and whitespace-only strings are blank</button><button type="button"><code>nil</code></button></div><p class="explain"><code>presence: true</code> uses Rails's <code>blank?</code>, which treats <code>nil</code>, <code>""</code>, and whitespace-only strings as blank.</p></div>
+
+<div class="quiz" data-a="0"><p>What is the difference between <code>user.save</code> and <code>user.save!</code> when a validation fails?</p><div class="opts"><button type="button"><code>save</code> returns <code>false</code>; <code>save!</code> raises <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>save!</code> skips validations and forces the write</button><button type="button"><code>save</code> raises an exception; <code>save!</code> returns <code>false</code></button><button type="button">There is no difference; <code>save!</code> is just an alias</button></div><p class="explain">Bang methods (<code>!</code>) in ActiveRecord raise an exception on failure instead of returning <code>false</code>.</p></div>
+
+<div class="quiz" data-a="1"><p>Why should you still add <code>null: false</code> in your migration when you already have <code>validates :first_name, presence: true</code>?</p><div class="opts"><button type="button">Rails ignores <code>presence: true</code> unless <code>null: false</code> is present</button><button type="button">Methods like <code>update_columns</code>, <code>insert_all</code>, and raw SQL bypass model validations</button><button type="button"><code>null: false</code> makes <code>valid?</code> run twice as fast</button><button type="button">You do not need <code>null: false</code> if the model validates presence</button></div><p class="explain">Model validations only run through standard ActiveRecord save paths; database constraints protect your data from every path.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r069-validation-basics"> Mark lesson r069 as read</label><div class="pager"><a href="r068-associations-in-practice.html">◀ r068 Associations we use in production</a><a href="r070-inclusion-length.html">r070 Inclusion, length and numericality ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

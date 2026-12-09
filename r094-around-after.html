@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>around_action and after_action · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="before_action handles almost everything, but sometimes you need code to run after an action finishes — or wrap the whole action so you can measure time, set…">
+<meta name="keywords" content="around_action, after_action, wrap, transaction, timing, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r094-around-after.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r094-around-after.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r094-around-after.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="around_action and after_action · Rails Guide | SaKKo">
+<meta property="og:description" content="before_action handles almost everything, but sometimes you need code to run after an action finishes — or wrap the whole action so you can measure time, set…">
+<meta property="og:url" content="https://www.sakko.dev/r094-around-after.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="around_action and after_action · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="around_action and after_action · Rails Guide | SaKKo">
+<meta name="twitter:description" content="before_action handles almost everything, but sometimes you need code to run after an action finishes — or wrap the whole action so you can measure time, set…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"around_action and after_action","name":"around_action and after_action · Rails Guide | SaKKo","description":"before_action handles almost everything, but sometimes you need code to run after an action finishes — or wrap the whole action so you can measure time, set…","url":"https://www.sakko.dev/r094-around-after.html","mainEntityOfPage":"https://www.sakko.dev/r094-around-after.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"around_action and after_action","item":"https://www.sakko.dev/r094-around-after.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r094-around-after">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r094-around-after — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r094-around-after.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 11 · controllers and services:</span>
+<a href="r090-controller-hierarchy.html" title="The controller class hierarchy">r090·controller-hierarchy</a>
+<a href="r091-controller-anatomy.html" title="Anatomy of a resource controller">r091·controller-anatomy</a>
+<a href="r092-controller-filters.html" title="Controller callbacks (filters)">r092·controller-filters</a>
+<a href="r093-auth-chain.html" title="Authentication and permission chains">r093·auth-chain</a>
+<a href="r094-around-after.html" aria-current="page" title="around_action and after_action">r094·around-after</a>
+<a href="r095-layers.html" title="Controllers, models or services?">r095·controller-model-service</a>
+<a href="r096-services.html" title="Service objects and jobs">r096·service-objects</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r094-around-after</b></p>
+<h1>around_action and after_action</h1>
+<p class="lede"><code>before_action</code> handles almost everything, but sometimes you need code to run after an action finishes — or wrap the whole action so you can measure time, set a locale, or clean up even if an error is raised.</p>
+<div class="tldr"><code>after_action</code> runs only if the action completes normally. <code>around_action</code> wraps the action with <code>yield</code>, so an <code>ensure</code> block always runs even when an exception is raised.</div>
+
+<h2 class="h-how">after_action and around_action</h2>
+<p>Here is a controller that uses both: <code>around_action</code> times an export (even if it fails), and <code>after_action</code> adds a <code>Cache-Control: no-store</code> header to the response:</p>
+
+<div class="code" data-label="ruby · app/controllers/api/v1/admin/reports_controller.rb"><pre>class Api::V1::Admin::ReportsController &lt; Api::V1::Admin::AppController
+  around_action :log_duration, only: :export
+  after_action :no_store, only: :export
+
+  private
+
+  def log_duration
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    yield                                              <span class="c"># the action (and later filters) run here</span>
+  ensure
+    Rails.logger.info("export took #{(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(3)}s")
+  end
+
+  def no_store
+    response.headers["Cache-Control"] = "no-store"     <span class="c"># sensitive download: don't cache</span>
+  end
+end</pre></div>
+
+<p>Notice two key details:</p>
+<ul>
+  <li>In <code>around_action</code>, you <strong>must</strong> call <code>yield</code>. Everything before <code>yield</code> runs before the action; everything after runs once the action returns. Putting cleanup or logging in <code>ensure</code> guarantees it runs even if the action raises.</li>
+  <li><code>after_action</code> only runs if no <code>before_action</code> halted the chain and the action did not raise an uncaught exception. It is ideal for tweaking <code>response.headers</code> on successful responses.</li>
+</ul>
+
+<div class="warn">If you forget <code>yield</code> inside an <code>around_action</code>, the action never executes at all — the request returns an empty <code>204 No Content</code>.</div>
+
+<h2 class="h-how">Other common uses for around_action</h2>
+<p>Because <code>around_action</code> lets you set up context before <code>yield</code> and tear it down after, it fits naturally with Ruby's block-based helpers (see <a href="r026-blocks.html">Blocks, procs and yield</a>):</p>
+
+<div class="code" data-label="ruby"><pre>around_action :switch_locale
+
+private
+
+def switch_locale(&amp;action)
+  locale = params[:locale] || I18n.default_locale
+  I18n.with_locale(locale, &amp;action)
+end</pre></div>
+
+<p>The same pattern works for <code>Time.use_zone(current_user.time_zone, &amp;action)</code> or wrapping a multi-write action in <code>ActiveRecord::Base.transaction(&amp;action)</code>.</p>
+
+<h2 class="h-ref">before vs after vs around</h2>
+<div class="tablewrap"><table><thead><tr><th>callback</th><th>runs if <code>before_action</code> halts?</th><th>runs if action raises?</th><th>best for</th></tr></thead><tbody><tr><td><code>before_action</code></td><td>only up to the halting filter</td><td>already ran</td><td>auth, permissions, loading records</td></tr><tr><td><code>after_action</code></td><td>no</td><td>no</td><td>response headers, metrics on success</td></tr><tr><td><code>around_action</code></td><td>no (if declared after the halting filter)</td><td><code>ensure</code> block still runs</td><td>timing, locale/time zone, transactions</td></tr></tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>A <code>before_action</code> raises <code>AppPermissionDenied</code>. Does the controller's <code>after_action</code> run?</p><div class="opts"><button type="button">Yes, always</button><button type="button">No: after_action only runs when the action completes</button><button type="button">Only in production</button><button type="button">Only for GET</button></div><p class="explain"><code>after_action</code> is skipped whenever the chain halts or raises. Use <code>around_action</code> with <code>ensure</code> if something must always happen.</p></div>
+
+<div class="quiz" data-a="2"><p>What happens if you write an <code>around_action</code> method and forget to call <code>yield</code>?</p><div class="opts"><button type="button">Rails calls the action automatically after the method returns</button><button type="button">Rails raises <code>LocalJumpError</code></button><button type="button">The action never runs</button><button type="button">Only <code>after_action</code> runs</button></div><p class="explain"><code>yield</code> is what hands control to the rest of the filter chain and the action. Without it, the action is skipped.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r094-around-after"> Mark lesson r094 as read</label><div class="pager"><a href="r093-auth-chain.html">◀ r093 Authentication and permission chains</a><a href="r095-layers.html">r095 Controllers, models or services? ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

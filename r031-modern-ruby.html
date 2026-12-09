@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Ruby you will see in Rails 8 · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Most Ruby tutorials still show Ruby 2.x syntax, while Rails 8 codebases and Ruby 4.0 use newer shorthand everywhere. This lesson covers the modern Ruby…">
+<meta name="keywords" content="ruby, 3, ruby, 4, pattern, matching, data, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r031-modern-ruby.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r031-modern-ruby.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r031-modern-ruby.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Modern Ruby you will see in Rails 8 · Rails Guide | SaKKo">
+<meta property="og:description" content="Most Ruby tutorials still show Ruby 2.x syntax, while Rails 8 codebases and Ruby 4.0 use newer shorthand everywhere. This lesson covers the modern Ruby…">
+<meta property="og:url" content="https://www.sakko.dev/r031-modern-ruby.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Modern Ruby you will see in Rails 8 · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Modern Ruby you will see in Rails 8 · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Most Ruby tutorials still show Ruby 2.x syntax, while Rails 8 codebases and Ruby 4.0 use newer shorthand everywhere. This lesson covers the modern Ruby…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Modern Ruby you will see in Rails 8","name":"Modern Ruby you will see in Rails 8 · Rails Guide | SaKKo","description":"Most Ruby tutorials still show Ruby 2.x syntax, while Rails 8 codebases and Ruby 4.0 use newer shorthand everywhere. This lesson covers the modern Ruby…","url":"https://www.sakko.dev/r031-modern-ruby.html","mainEntityOfPage":"https://www.sakko.dev/r031-modern-ruby.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Modern Ruby you will see in Rails 8","item":"https://www.sakko.dev/r031-modern-ruby.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r031-modern-ruby">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r031-modern-ruby — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r031-modern-ruby.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 3 · ruby language:</span>
+<a href="r015-irb-and-scripts.html" title="Running Ruby: irb, scripts, puts and comments">r015·irb-scripts</a>
+<a href="r016-numbers.html" title="Numbers">r016·numbers</a>
+<a href="r017-strings.html" title="Strings">r017·strings</a>
+<a href="r018-symbols-nil.html" title="Symbols and nil">r018·symbols-nil</a>
+<a href="r019-arrays.html" title="Arrays">r019·arrays</a>
+<a href="r020-hashes.html" title="Hashes">r020·hashes</a>
+<a href="r021-conditionals.html" title="if / else / elsif / unless">r021·if-else</a>
+<a href="r022-case-when.html" title="case / when">r022·case-when</a>
+<a href="r023-loops.html" title="Loops">r023·loops</a>
+<a href="r024-map-select.html" title="map, select and friends">r024·map-select</a>
+<a href="r025-methods.html" title="Methods and return values">r025·methods</a>
+<a href="r026-blocks.html" title="Blocks, procs and yield">r026·blocks</a>
+<a href="r027-classes-objects.html" title="Classes and objects">r027·classes-objects</a>
+<a href="r028-inheritance.html" title="Subclasses and inheritance">r028·subclasses</a>
+<a href="r029-modules.html" title="Modules and mixins">r029·modules-mixins</a>
+<a href="r030-open-classes.html" title="Opening built-in classes">r030·open-classes</a>
+<a href="r031-modern-ruby.html" aria-current="page" title="Modern Ruby you will see in Rails 8">r031·modern-ruby</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r031-modern-ruby</b></p>
+<h1>Modern Ruby you will see in Rails 8</h1>
+<p class="lede">Most Ruby tutorials still show Ruby 2.x syntax, while Rails 8 codebases and Ruby 4.0 use newer shorthand everywhere. This lesson covers the modern Ruby features you will actually read and write in a Rails 8 API.</p>
+
+<div class="tldr">You will see six modern Ruby features constantly in Rails 8: hash shorthand <code>{ id:, email: }</code>, the <code>it</code> block parameter, endless methods, immutable <code>Data.define</code> value objects, pattern matching, and <code>Set</code> as a built-in core class.</div>
+
+<h2 class="h-how">Shorter everyday syntax</h2>
+
+<h3>Hash value omission (Ruby 3.1+)</h3>
+<p>When a hash key has the exact same name as a local variable or method, you can omit the value. Rails JSON serializers and keyword arguments use this constantly:</p>
+
+<div class="code" data-label="ruby · app/models/user.rb"><pre>def as_public_json
+  <span class="c"># Instead of { id: id, email: email, role: role }</span>
+  { id:, email:, role: }
+end
+
+<span class="c"># Also works for keyword arguments:</span>
+render json: { user: }, status: :ok</pre></div>
+
+<h3>The <code>it</code> block parameter (Ruby 3.4+)</h3>
+<p>For short, single-argument <a href="r026-blocks.html">blocks</a>, you can write <code>it</code> instead of naming a parameter like <code>|u|</code> or using numbered parameters like <code>_1</code>:</p>
+
+<div class="code" data-label="ruby"><pre>emails = users.map { it.email.downcase }
+active = users.select { it.active? }</pre></div>
+
+<div class="note"><code>it</code> is for single-argument blocks only. You cannot mix <code>it</code> with <code>_1</code> in the same block, and if you write an explicit parameter like <code>|user|</code>, it takes precedence.</div>
+
+<h3>Endless method definitions (Ruby 3.0+)</h3>
+<p>When a method body is a single expression, you can drop <code>end</code> and write <code>=</code> instead:</p>
+
+<div class="code" data-label="ruby · app/models/user.rb"><pre>def admin? = role == "admin"
+def full_name = "#{first_name} #{last_name}"</pre></div>
+
+<div class="rs">Use endless <code>def</code> for one-line readers and predicates. As soon as a method needs two lines or an <code>if</code> block, use normal <code>def ... end</code>.</div>
+
+<h2 class="h-how">Value objects, pattern matching, and Set</h2>
+
+<h3><code>Data.define</code> for immutable value objects (Ruby 3.2+)</h3>
+<p>When a service object or helper needs to return a small bundle of named values, <code>Data.define</code> creates a lightweight, <b>immutable</b> class. Unlike <code>Struct</code>, it has no setters, raises <code>ArgumentError</code> if you forget a field, and accepts positional or keyword arguments:</p>
+
+<div class="code" data-label="ruby · app/services/charge_result.rb"><pre>ChargeResult = Data.define(:ok, :receipt_id, :error) do
+  def failed? = !ok
+end
+
+res = ChargeResult.new(ok: true, receipt_id: "rcpt_42", error: nil)
+res.receipt_id   <span class="c"># =&gt; "rcpt_42"</span>
+res.ok = false   <span class="c"># NoMethodError (immutable)</span></pre></div>
+
+<h3>Pattern matching (Ruby 3.0+ / 3.1+)</h3>
+<p>Pattern matching lets you check the <b>shape</b> of a hash, array, or <code>Data</code> object and extract fields in one step. You will see it when parsing webhook payloads or external API responses:</p>
+
+<div class="code" data-label="ruby"><pre><span class="c"># Multi-branch matching with case / in (stable since Ruby 3.0)</span>
+case webhook_payload
+in { event: "invoice.paid", data: { order_id:, amount: } }
+  mark_paid(order_id, amount)
+in { event: "invoice.failed", data: { order_id: } }
+  mark_failed(order_id)
+else
+  Rails.logger.warn("Unhandled webhook")
+end
+
+<span class="c"># One-line destructuring with =&gt; (stable since Ruby 3.1)</span>
+{ status: 200, body: { id: 99 } } =&gt; { status:, body: { id: } }
+id  <span class="c"># =&gt; 99</span></pre></div>
+
+<h3><code>Set</code> as a core class (Ruby 4.0+)</h3>
+<p>A <code>Set</code> stores unique values with fast membership checks (<code>include?</code>). In Ruby 4.0, <code>Set</code> (along with <code>Pathname</code>) was promoted to a core class — you no longer need <code>require "set"</code> at the top of your file:</p>
+
+<div class="code" data-label="ruby"><pre>ALLOWED_ROLES = Set["admin", "editor", "viewer"]
+ALLOWED_ROLES.include?("admin")   <span class="c"># =&gt; true</span></pre></div>
+
+<div class="term" data-title="irb — Ruby 4.0 quick tour" data-prompt="irb(main):001>"><script type="application/json">[
+ {"p": "irb(main):001>", "c": "id = 7; email = \"ana@example.com\"; { id:, email: }", "o": "=> {:id=>7, :email=>\"ana@example.com\"}", "n": "Hash value omission builds a hash from matching local variables."},
+ {"p": "irb(main):002>", "c": "[\"ruby\", \"rails\"].map { it.upcase }", "o": "=> [\"RUBY\", \"RAILS\"]", "n": "<code>it</code> refers to the single block argument without naming <code>|x|</code>."},
+ {"p": "irb(main):003>", "c": "Point = Data.define(:x, :y); Point.new(x: 3, y: 4)", "o": "=> #<data Point x=3, y=4>", "n": "<code>Data.define</code> creates a strict, immutable value object."},
+ {"p": "irb(main):004>", "c": "Set[1, 2, 2, 3].include?(2)", "o": "=> true", "n": "<code>Set</code> is a core class in Ruby 4.0 — no <code>require \"set\"</code> needed."}
+]</script></div>
+
+<h2 class="h-how">Performance in Ruby 4: YJIT and ZJIT</h2>
+<p>Modern Ruby ships with built-in Just-In-Time (JIT) compilers that speed up Rails apps without changing your Ruby code:</p>
+<ul>
+  <li><b>YJIT:</b> Ruby's production-ready JIT compiler. Most Rails 8 production deployments enable it via <code>RUBY_YJIT_ENABLE=1</code> (or <code>ruby --yjit</code>).</li>
+  <li><b>ZJIT:</b> Introduced in Ruby 4.0 as an experimental next-generation, method-based JIT compiler from the same team (enabled with <code>--zjit</code> or <code>RUBY_ZJIT_ENABLE=1</code>). The Ruby core team recommends keeping production on YJIT for now while ZJIT matures — check the Ruby 4.x release notes before switching production traffic to ZJIT.</li>
+</ul>
+
+<h2 class="h-ref">Quick reference</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>feature</th><th>introduced</th><th>where you see it in Rails 8</th></tr></thead>
+  <tbody>
+    <tr><td><code>{ x:, y: }</code> hash shorthand</td><td>Ruby 3.1</td><td><code>as_json</code>, <code>render json:</code>, keyword args</td></tr>
+    <tr><td><code>it</code> block parameter</td><td>Ruby 3.4</td><td>Short <code>map</code>, <code>select</code>, <code>reject</code> blocks</td></tr>
+    <tr><td><code>def foo = ...</code> endless method</td><td>Ruby 3.0</td><td>One-line predicates and attribute helpers</td></tr>
+    <tr><td><code>Data.define</code></td><td>Ruby 3.2</td><td>Immutable return objects from service classes</td></tr>
+    <tr><td>Pattern matching (<code>case/in</code>, <code>=&gt;</code>)</td><td>Ruby 3.0 / 3.1</td><td>Destructuring JSON payloads and webhooks</td></tr>
+    <tr><td><code>Set</code> core class</td><td>Ruby 4.0</td><td>Allowlists and deduplication without <code>require "set"</code></td></tr>
+    <tr><td>YJIT / ZJIT</td><td>Ruby 3.1+ / 4.0</td><td>Production speedups via <code>RUBY_YJIT_ENABLE=1</code></td></tr>
+  </tbody>
+</table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+
+<div class="quiz" data-a="2">
+  <p>In Ruby 3.1+, what is <code>{ id:, email: }</code> shorthand for?</p>
+  <div class="opts">
+    <button type="button">A hash with <code>nil</code> values: <code>{ id: nil, email: nil }</code>.</button>
+    <button type="button">A <code>Set</code> containing <code>:id</code> and <code>:email</code>.</button>
+    <button type="button">A hash whose values come from the local variables or methods named <code>id</code> and <code>email</code>.</button>
+    <button type="button">A syntax error unless you use <code>=&gt;</code>.</button>
+  </div>
+  <p class="explain">Hash value omission reuses the local variable or method with the same name as the symbol key, so <code>{ id:, email: }</code> equals <code>{ id: id, email: email }</code>.</p>
+</div>
+
+<div class="quiz" data-a="0">
+  <p>Why might a Rails developer choose <code>Data.define</code> over <code>Struct.new</code> for a service result object?</p>
+  <div class="opts">
+    <button type="button"><code>Data</code> objects are immutable and raise an error if a required field is omitted.</button>
+    <button type="button"><code>Data</code> objects automatically save to PostgreSQL.</button>
+    <button type="button"><code>Data</code> objects allow mutating fields at any time with setters.</button>
+    <button type="button"><code>Struct</code> was removed in Ruby 4.0.</button>
+  </div>
+  <p class="explain"><code>Data.define</code> creates strict, immutable value objects with no setters, making service results safer to pass around.</p>
+</div>
+
+<div class="quiz" data-a="1">
+  <p>In Ruby 4.0, which JIT compiler is recommended for production Rails apps?</p>
+  <div class="opts">
+    <button type="button">ZJIT, because YJIT was removed in Ruby 4.0.</button>
+    <button type="button">YJIT, while ZJIT is still experimental in Ruby 4.0.</button>
+    <button type="button">Neither — JIT compilers cannot run with Rails.</button>
+  </div>
+  <p class="explain">YJIT is the production-ready JIT in Ruby 4.0; ZJIT is an experimental next-generation JIT introduced in 4.0 for testing and future releases.</p>
+</div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r031-modern-ruby"> Mark lesson r031 as read</label><div class="pager"><a href="r030-open-classes.html">◀ r030 Opening built-in classes</a><a href="r032-commands-daily.html">r032 Daily Rails commands ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

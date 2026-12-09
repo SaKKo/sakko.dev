@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagination · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="An unpaginated GET /users endpoint works fine with 20 rows in development — and crashes your server the day the table hits 200,000 rows. Every collection…">
+<meta name="keywords" content="pagination, pagy, kaminari, limit, offset, cursor, link, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r080-pagination.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r080-pagination.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r080-pagination.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Pagination · Rails Guide | SaKKo">
+<meta property="og:description" content="An unpaginated GET /users endpoint works fine with 20 rows in development — and crashes your server the day the table hits 200,000 rows. Every collection…">
+<meta property="og:url" content="https://www.sakko.dev/r080-pagination.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pagination · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pagination · Rails Guide | SaKKo">
+<meta name="twitter:description" content="An unpaginated GET /users endpoint works fine with 20 rows in development — and crashes your server the day the table hits 200,000 rows. Every collection…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Pagination","name":"Pagination · Rails Guide | SaKKo","description":"An unpaginated GET /users endpoint works fine with 20 rows in development — and crashes your server the day the table hits 200,000 rows. Every collection…","url":"https://www.sakko.dev/r080-pagination.html","mainEntityOfPage":"https://www.sakko.dev/r080-pagination.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Pagination","item":"https://www.sakko.dev/r080-pagination.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r080-pagination">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r080-pagination — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r080-pagination.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 9 · querying data:</span>
+<a href="r073-find-where.html" title="find, find_by and where">r073·find-where</a>
+<a href="r074-date-queries.html" title="Querying by date and range">r074·date-queries</a>
+<a href="r075-scopes.html" title="Scopes">r075·scopes</a>
+<a href="r076-ordering.html" title="Ordering and limiting">r076·ordering</a>
+<a href="r077-readonly-select.html" title="Selecting fields and read-only records">r077·select-readonly</a>
+<a href="r078-joins-includes.html" title="Joins, includes and the N+1 problem">r078·joins-includes</a>
+<a href="r079-calculations.html" title="Counting and calculating">r079·calculations</a>
+<a href="r080-pagination.html" aria-current="page" title="Pagination">r080·pagination</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r080-pagination</b></p>
+<h1>Pagination</h1>
+<p class="lede">An unpaginated <code>GET /users</code> endpoint works fine with 20 rows in development — and crashes your server the day the table hits 200,000 rows. Every collection endpoint must return one bounded page at a time.</p>
+<div class="tldr">Never ship an unbounded <code>index</code> action. Use <b>offset pagination</b> (with <code>pagy</code>) for admin tables that need page numbers, or <b>cursor pagination</b> for infinite feeds and large tables — and always cap <code>per_page</code> to a safe maximum.</div>
+
+<h2 class="h-danger">Why every index endpoint needs a limit</h2>
+<p>Calling <code>render json: User.all</code> loads every row from PostgreSQL, allocates a Ruby object for each one, serializes them into one giant JSON string, and ships it over the network. One request can spike RAM, tie up a Puma worker for seconds, and starve every other user.</p>
+<p>Always enforce a default page size <em>and</em> a hard upper bound so a client cannot pass <code>?per_page=1000000</code>:</p>
+<div class="code" data-label="ruby · clamping per_page"><pre>DEFAULT_PER_PAGE = 20
+MAX_PER_PAGE     = 100
+
+def per_page
+  params.fetch(:per_page, DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+end</pre></div>
+
+<h2 class="h-how">Offset pagination: limit, offset, Pagy and Kaminari</h2>
+<p>The simplest approach is SQL <code>LIMIT</code> and <code>OFFSET</code>. Always pair it with a deterministic <a href="r076-ordering.html"><code>order</code></a> (such as <code>order(created_at: :desc, id: :desc)</code>); without an explicit order, PostgreSQL can return rows in a different order on page 2.</p>
+<div class="code" data-label="ruby · raw limit and offset"><pre>page   = [params.fetch(:page, 1).to_i, 1].max
+offset = (page - 1) * per_page
+books  = Book.order(id: :asc).limit(per_page).offset(offset)</pre></div>
+<p>In real apps, use a gem instead of hand-rolling page math and edge cases:</p>
+<ul>
+  <li><b>Pagy</b> (<code>gem "pagy"</code>) — the modern Rails default: tiny, fast, and low memory. It returns a metadata object alongside the slice of records.</li>
+  <li><b>Kaminari</b> (<code>gem "kaminari"</code>) — older and still common in existing codebases (<code>Book.order(:id).page(params[:page]).per(per_page)</code>).</li>
+</ul>
+<div class="code" data-label="ruby · app/controllers/api/v1/books_controller.rb (with Pagy)"><pre>class Api::V1::BooksController &lt; ApplicationController
+  include Pagy::Backend   <span class="c"># or Pagy::Method on Pagy 43+</span>
+
+  def index
+    @pagy, @books = pagy(Book.order(created_at: :desc, id: :desc), limit: per_page)
+    render json: {
+      data: @books.map(&amp;:as_public_json),
+      meta: {
+        page:     @pagy.page,
+        per_page: @pagy.limit,
+        total:    @pagy.count,
+        pages:    @pagy.pages
+      }
+    }
+  end
+end</pre></div>
+<div class="note">Pagy's latest major release renamed <code>Pagy::Backend</code> to <code>Pagy::Method</code> and <code>items:</code> to <code>limit:</code>. Check the version in your <code>Gemfile.lock</code> when configuring it.</div>
+
+<h2 class="h-how">Cursor (keyset) pagination</h2>
+<p>Offset pagination has two weaknesses on large or fast-changing tables:</p>
+<ul>
+  <li><b>Deep pages get slow:</b> <code>OFFSET 500000 LIMIT 20</code> forces the database to scan and discard 500,000 rows just to return 20.</li>
+  <li><b>Drift:</b> if a new row is inserted while the user is reading page 1, the last item of page 1 shifts onto page 2 as a duplicate.</li>
+</ul>
+<p><b>Cursor pagination</b> (also called <b>keyset pagination</b>) solves both by asking for rows <em>after the last ID you saw</em>, using an index directly:</p>
+<div class="code" data-label="ruby · cursor pagination by id"><pre>scope = Book.order(id: :asc)
+scope = scope.where("id &gt; ?", params[:after]) if params[:after].present?
+
+books       = scope.limit(per_page + 1).to_a   <span class="c"># fetch 1 extra to know if more exist</span>
+has_more    = books.size &gt; per_page
+books       = books.first(per_page)
+next_cursor = has_more ? books.last.id : nil
+
+render json: { data: books, meta: { next_cursor:, has_more: } }</pre></div>
+<p>Fetching <code>per_page + 1</code> rows tells you whether a next page exists without running a slow <a href="r079-calculations.html"><code>COUNT(*)</code></a> on a huge table. The trade-off: users cannot jump directly to "page 42".</p>
+
+<h2 class="h-style">Response envelope vs HTTP headers</h2>
+<p>There are two standard ways to return pagination metadata to API clients:</p>
+<div class="tablewrap"><table><thead><tr><th>style</th><th>where metadata lives</th><th>pros / cons</th></tr></thead><tbody><tr><td><b>JSON envelope</b></td><td><code>{ "data": [...], "meta": { "page": 2, "total": 143 } }</code></td><td>Self-contained, easy to inspect in logs and mobile clients; wraps the array</td></tr><tr><td><b>HTTP headers</b></td><td><code>Link: &lt;...?page=3&gt;; rel="next"</code> and <code>Total-Count: 143</code></td><td>Body stays a plain JSON array; requires exposing headers in CORS (<code>expose: %w[Link Total-Count]</code>)</td></tr></tbody></table></div>
+<div class="term" data-title="zsh — calling a paginated endpoint" data-prompt="~/project2 %"><script type="application/json">[
+ {"c": "curl -s -i \"http://localhost:3000/api/v1/books?page=2&per_page=2\"", "o": "HTTP/1.1 200 OK\nContent-Type: application/json; charset=utf-8\nLink: <http://localhost:3000/api/v1/books?page=1&per_page=2>; rel=\"prev\", <http://localhost:3000/api/v1/books?page=3&per_page=2>; rel=\"next\"\nTotal-Count: 47\n\n{\"data\":[{\"id\":3,\"name\":\"Ruby\"},{\"id\":4,\"name\":\"Rails\"}],\"meta\":{\"page\":2,\"per_page\":2,\"total\":47,\"pages\":24}}", "n": "Pick <b>one</b> convention (envelope or headers) and use it consistently across every <code>index</code> endpoint in your API."}
+]</script></div>
+<div class="rs">Default to offset pagination with <code>pagy</code> and a JSON <code>{ data, meta }</code> envelope for standard APIs. Switch to cursor pagination for feeds, logs, or tables with hundreds of thousands of rows. Always clamp <code>per_page</code>.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="0"><p>Why should you clamp <code>params[:per_page]</code> to a maximum like 100?</p><div class="opts"><button type="button">So a client cannot request <code>per_page=1000000</code> and exhaust server memory and database time</button><button type="button">Because PostgreSQL rejects <code>LIMIT</code> values above 100</button><button type="button">Because JSON arrays cannot hold more than 100 objects</button></div><p class="explain">Without an upper bound, a single request with a huge <code>per_page</code> behaves just like an unpaginated <code>Model.all</code> and can take down a worker.</p></div>
+<div class="quiz" data-a="2"><p>Why does cursor pagination stay fast on page 10,000 while offset pagination slows down?</p><div class="opts"><button type="button">Cursor pagination caches the entire table in RAM</button><button type="button">Cursor pagination skips the <code>ORDER BY</code> clause</button><button type="button"><code>WHERE id &gt; ?</code> jumps straight to the position using an index, whereas <code>OFFSET</code> scans and discards every earlier row</button></div><p class="explain">Keyset/cursor queries seek directly via the index instead of counting through hundreds of thousands of skipped rows.</p></div>
+<div class="quiz" data-a="1"><p>Why does the cursor example fetch <code>per_page + 1</code> rows?</p><div class="opts"><button type="button">To compensate for zero-based array indexing in Ruby</button><button type="button">To know whether a next page exists (<code>has_more</code>) without running a separate <code>COUNT(*)</code> query</button><button type="button">Because ActiveRecord drops the last row when using <code>limit</code></button></div><p class="explain">If the database returns <code>per_page + 1</code> rows, you know at least one more row exists; you drop the extra row before rendering and set <code>has_more: true</code>.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r080-pagination"> Mark lesson r080 as read</label><div class="pager"><a href="r079-calculations.html">◀ r079 Counting and calculating</a><a href="r081-application-record.html">r081 ApplicationRecord and the shape of a model ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

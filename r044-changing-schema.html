@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing the structure later · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Requirements change after a table is already live. In Rails, you never edit an old migration that has already been shared — you generate a new migration to…">
+<meta name="keywords" content="add_column, remove_column, rename_column, change_column, migration, change, null, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r044-changing-schema.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r044-changing-schema.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r044-changing-schema.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Changing the structure later · Rails Guide | SaKKo">
+<meta property="og:description" content="Requirements change after a table is already live. In Rails, you never edit an old migration that has already been shared — you generate a new migration to…">
+<meta property="og:url" content="https://www.sakko.dev/r044-changing-schema.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Changing the structure later · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changing the structure later · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Requirements change after a table is already live. In Rails, you never edit an old migration that has already been shared — you generate a new migration to…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Changing the structure later","name":"Changing the structure later · Rails Guide | SaKKo","description":"Requirements change after a table is already live. In Rails, you never edit an old migration that has already been shared — you generate a new migration to…","url":"https://www.sakko.dev/r044-changing-schema.html","mainEntityOfPage":"https://www.sakko.dev/r044-changing-schema.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Changing the structure later","item":"https://www.sakko.dev/r044-changing-schema.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r044-changing-schema">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r044-changing-schema — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r044-changing-schema.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 5 · database and migrations:</span>
+<a href="r041-activerecord.html" title="What ActiveRecord is">r041·activerecord</a>
+<a href="r042-table-design.html" title="Designing tables and models">r042·table-design</a>
+<a href="r043-code-first-migration.html" title="Code-first migration">r043·first-migration</a>
+<a href="r044-changing-schema.html" aria-current="page" title="Changing the structure later">r044·changing-schema</a>
+<a href="r045-migrate-rollback.html" title="Migrate, roll back and reset">r045·migrate-rollback</a>
+<a href="r046-create-table-details.html" title="create_table in detail">r046·create-table</a>
+<a href="r047-indexes.html" title="Indexes and unique constraints">r047·indexes</a>
+<a href="r048-soft-delete-indexes.html" title="Partial indexes for soft delete">r048·soft-delete-indexes</a>
+<a href="r049-migration-rules.html" title="Migration rules we follow">r049·migration-rules</a>
+<a href="r050-console-data.html" title="Writing data in the Rails console">r050·console-data</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r044-changing-schema</b></p>
+<h1>Changing the structure later</h1>
+<p class="lede">Requirements change after a table is already live. In Rails, you never edit an old migration that has already been shared — you generate a new migration to add, remove, rename, or alter columns.</p>
+<div class="tldr">Once a migration is merged, never edit it. Generate a new migration with <code>bin/rails g migration</code>, use reversible commands inside <code>change</code> (or write <code>up</code> and <code>down</code>), and run <code>bin/rails db:migrate</code>.</div>
+
+<h2 class="h-how">Adding and removing columns with naming magic</h2>
+<p>Suppose our <code>users</code> table from <a href="r043-code-first-migration.html">Code-first migration</a> is already migrated, and now we want to add a <code>date_of_birth</code> column and remove <code>title</code>.</p>
+<p><code>bin/rails generate migration</code> has a helpful naming shortcut: if the name starts with <code>Add...To&lt;Table&gt;</code> or <code>Remove...From&lt;Table&gt;</code> and you list column names and types, Rails fills in the body of <code>def change</code> for you:</p>
+
+<div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
+ {"c": "bin/rails g migration AddDateOfBirthToUsers date_of_birth:date", "o": "      invoke  active_record\n      create    db/migrate/20261102100000_add_date_of_birth_to_users.rb", "n": "<code>Add...ToUsers</code> tells Rails to generate an <code>add_column :users, :date_of_birth, :date</code> line automatically."},
+ {"c": "bin/rails g migration RemoveTitleFromUsers title:text", "o": "      invoke  active_record\n      create    db/migrate/20261102100100_remove_title_from_users.rb", "n": "<code>Remove...FromUsers</code> generates <code>remove_column :users, :title, :text</code>."},
+ {"c": "bin/rails db:migrate", "o": "== 20261102100000 AddDateOfBirthToUsers: migrating ============================\n-- add_column(:users, :date_of_birth, :date)\n   -> 0.0020s\n== 20261102100000 AddDateOfBirthToUsers: migrated (0.0020s) ===================\n\n== 20261102100100 RemoveTitleFromUsers: migrating =============================\n-- remove_column(:users, :title, :text)\n   -> 0.0120s\n== 20261102100100 RemoveTitleFromUsers: migrated (0.0120s) ====================", "n": "Rails runs only the two new files — <code>CreateUsers</code> is already in <code>schema_migrations</code> and is skipped."}
+]</script></div>
+
+<p>Here are the two files Rails generated:</p>
+<div class="code" data-label="ruby · db/migrate/20261102100000_add_date_of_birth_to_users.rb"><pre>class AddDateOfBirthToUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_column :users, :date_of_birth, :date
+  end
+end</pre></div>
+
+<div class="code" data-label="ruby · db/migrate/20261102100100_remove_title_from_users.rb"><pre>class RemoveTitleFromUsers &lt; ActiveRecord::Migration[8.1]
+  def change
+    remove_column :users, :title, :text
+  end
+end</pre></div>
+
+<div class="note">If your migration name does not match <code>Add...To...</code> or <code>Remove...From...</code> (for example, renaming a column or adding an index), Rails simply creates an empty <code>def change</code> block for you to fill in. Just pick a clear, descriptive name.</div>
+
+<h2 class="h-how">Changing a table and reversible migrations</h2>
+<p>You can pass extra options like <code>default:</code> or <code>null: false</code> directly to <code>add_column</code>:</p>
+<div class="code" data-label="ruby · db/migrate/20261102100500_add_webhook_url_to_client_applications.rb"><pre>class AddWebhookUrlToClientApplications &lt; ActiveRecord::Migration[8.1]
+  def change
+    add_column :client_applications, :webhook_url, :text, default: ""
+  end
+end</pre></div>
+
+<p>Rails can reverse most commands inside <code>change</code> on its own: <code>create_table</code>, <code>add_column</code>, <code>add_index</code>, <code>add_reference</code>, <code>rename_column</code>, <code>add_foreign_key</code>. A few need help so that <code>bin/rails db:rollback</code> knows what to do:</p>
+
+<div class="code" data-label="ruby"><pre><span class="c"># remove_column: give the type so rollback can re-create it</span>
+remove_column :users, :legacy_code, :text
+
+<span class="c"># change_column_default: give from/to</span>
+change_column_default :roles, :status, from: nil, to: "active"
+
+<span class="c"># change_column_null: third arg is nullability, fourth is backfill value for existing NULLs</span>
+change_column_null :users, :first_name, false, ""
+
+<span class="c"># anything else (like change_column): write up and down</span>
+def up
+  change_column :users, :email, :citext
+end
+
+def down
+  change_column :users, :email, :text
+end</pre></div>
+
+<div class="warn">Never edit a migration that has already been merged or run on another machine. Other databases already recorded its version in <code>schema_migrations</code>, so they will never re-run your edit. Always add a new migration instead (see <a href="r049-migration-rules.html">Migration rules we follow</a>).</div>
+
+<h2 class="h-ref">Common schema-change methods</h2>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>reversible in <code>change</code>?</th><th>example</th></tr></thead><tbody>
+<tr><td><code>add_column</code></td><td>Yes</td><td><code>add_column :users, :bio, :text</code></td></tr>
+<tr><td><code>remove_column</code></td><td>Only if you pass the type</td><td><code>remove_column :users, :bio, :text</code></td></tr>
+<tr><td><code>rename_column</code></td><td>Yes</td><td><code>rename_column :users, :dob, :date_of_birth</code></td></tr>
+<tr><td><code>change_column_default</code></td><td>Only with <code>from:</code> and <code>to:</code></td><td><code>change_column_default :roles, :status, from: nil, to: "active"</code></td></tr>
+<tr><td><code>change_column_null</code></td><td>Yes</td><td><code>change_column_null :users, :email, false</code></td></tr>
+<tr><td><code>change_column</code></td><td>No — use <code>up</code> / <code>down</code></td><td><code>change_column :users, :email, :citext</code></td></tr>
+</tbody></table></div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>A column name in last month's migration has a typo. That migration is already on production. What do you do?</p><div class="opts"><button type="button">Fix the typo in the old migration file</button><button type="button">Write a new migration with <code>rename_column</code></button><button type="button">Edit <code>db/schema.rb</code></button><button type="button">Run <code>bin/rails db:reset</code></button></div><p class="explain">Production will never re-run the old file, and <code>schema.rb</code> is generated. A new migration is the only change that reaches every database.</p></div>
+<div class="quiz" data-a="1"><p>Why does <code>remove_column :users, :legacy_code</code> fail on rollback?</p><div class="opts"><button type="button">Rollback is not allowed on <code>users</code></button><button type="button">Rails doesn't know which type to re-create the column with</button><button type="button">Columns can never be removed</button><button type="button">It needs <code>disable_ddl_transaction!</code></button></div><p class="explain">Pass the type (<code>remove_column :users, :legacy_code, :text</code>) and it becomes reversible.</p></div>
+<div class="quiz" data-a="0"><p>What does <code>bin/rails g migration AddBioToUsers bio:text</code> generate?</p><div class="opts"><button type="button">A migration containing <code>add_column :users, :bio, :text</code></button><button type="button">A new <code>Bio</code> model and <code>bios</code> table</button><button type="button">An empty migration you must always fill in by hand</button><button type="button">A change directly inside <code>db/schema.rb</code></button></div><p class="explain">The <code>Add...To&lt;Table&gt;</code> naming pattern tells the generator to write <code>add_column</code> automatically.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r044-changing-schema"> Mark lesson r044 as read</label><div class="pager"><a href="r043-code-first-migration.html">◀ r043 Code-first migration</a><a href="r045-migrate-rollback.html">r045 Migrate, roll back and reset ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

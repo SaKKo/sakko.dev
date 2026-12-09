@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email providers and SMTP · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Your Rails app should almost never send email directly from its own server. Instead, hand mail off to a dedicated email provider over SMTP or an HTTP API,…">
+<meta name="keywords" content="mailgun, smtp, ses, postmark, resend, letter_opener, api, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r113-email-providers.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r113-email-providers.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r113-email-providers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Email providers and SMTP · Rails Guide | SaKKo">
+<meta property="og:description" content="Your Rails app should almost never send email directly from its own server. Instead, hand mail off to a dedicated email provider over SMTP or an HTTP API,…">
+<meta property="og:url" content="https://www.sakko.dev/r113-email-providers.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Email providers and SMTP · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Email providers and SMTP · Rails Guide | SaKKo">
+<meta name="twitter:description" content="Your Rails app should almost never send email directly from its own server. Instead, hand mail off to a dedicated email provider over SMTP or an HTTP API,…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"Email providers and SMTP","name":"Email providers and SMTP · Rails Guide | SaKKo","description":"Your Rails app should almost never send email directly from its own server. Instead, hand mail off to a dedicated email provider over SMTP or an HTTP API,…","url":"https://www.sakko.dev/r113-email-providers.html","mainEntityOfPage":"https://www.sakko.dev/r113-email-providers.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"Email providers and SMTP","item":"https://www.sakko.dev/r113-email-providers.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r113-email-providers">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r113-email-providers — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r113-email-providers.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 14 · sending email:</span>
+<a href="r113-email-providers.html" aria-current="page" title="Email providers and SMTP">r113·email-providers</a>
+<a href="r114-actionmailer-basics.html" title="Action Mailer basics">r114·actionmailer-basics</a>
+<a href="r115-sending-email.html" title="Sending an email">r115·sending-email</a>
+<a href="r116-mailer-previews-tests.html" title="Mailer previews and tests">r116·mailer-previews</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r113-email-providers</b></p>
+<h1>Email providers and SMTP</h1>
+<p class="lede">Your Rails app should almost never send email directly from its own server. Instead, hand mail off to a dedicated email provider over SMTP or an HTTP API, keep the credentials encrypted, and catch emails locally during development.</p>
+<div class="tldr">Use a transactional email provider (Mailgun, Amazon SES, Postmark, or Resend) authenticated with SPF, DKIM, and DMARC DNS records. Store API keys in Rails credentials, and use Mailpit or <code>letter_opener</code> in development so you never email real users by accident.</div>
+
+<h2 class="h-danger">Why not send email from your own server?</h2>
+<p>Linux servers can run a mail daemon like Postfix and send email directly over port 25. In practice, that mail lands straight in spam — or never leaves your server at all:</p>
+<ul>
+  <li><b>Cloud hosts block port 25 by default</b> to stop spammers from spinning up throwaway servers.</li>
+  <li><b>IP reputation takes months to build.</b> Gmail, Outlook, and Apple Mail distrust unknown IP addresses, especially shared cloud IPs that previous tenants may have abused.</li>
+  <li><b>Deliverability is a full-time job.</b> You would have to manage TLS, bounce processing, spam complaints, rate limits per recipient domain, and suppression lists yourself.</li>
+</ul>
+<p>A <b>transactional email provider</b> already has warm, trusted IP addresses, handles retries and bounces, and gives you a dashboard to see whether an email was delivered, bounced, or marked as spam.</p>
+
+<h2 class="h-ref">Provider options</h2>
+<p>All major providers work with Rails via standard <b>SMTP</b> (Simple Mail Transfer Protocol) or a small HTTP API gem:</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>provider</th><th>how Rails connects</th><th>good to know</th></tr></thead>
+  <tbody>
+    <tr><td><b>Mailgun</b></td><td>SMTP or <code>mailgun_rails</code></td><td>Used in the book. Sandbox domain for quick testing; pay-as-you-go or low-cost tiers.</td></tr>
+    <tr><td><b>Amazon SES</b></td><td>SMTP or <code>aws-sdk-sesv2</code></td><td>Cheapest at high volume. Requires moving out of the AWS sandbox before emailing arbitrary addresses.</td></tr>
+    <tr><td><b>Postmark</b></td><td>SMTP or <code>postmark-rails</code></td><td>Focused strictly on transactional mail (no bulk marketing), so deliverability is consistently high.</td></tr>
+    <tr><td><b>Resend</b></td><td>SMTP or <code>resend</code></td><td>Modern developer experience, clean API, generous free tier for side projects.</td></tr>
+  </tbody>
+</table></div>
+<div class="note">You can also test with Gmail's SMTP server using a Google App Password, as the book mentions, but Gmail enforces strict daily limits and rewrites headers. Use a real transactional provider before going to production.</div>
+
+<h2 class="h-how">DNS records: SPF, DKIM, and DMARC</h2>
+<p>When you connect your own domain (like <code>example.com</code>) to a provider, the provider gives you three DNS records to add at your domain registrar. They prove to Gmail and Outlook that your provider is allowed to send mail on your behalf. Click each record to see what it does:</p>
+<div class="demo"><header><b>email DNS records</b><span>click a record</span></header><div class="body"><div class="pick"><script type="application/json">[
+  {"k": "SPF (TXT record)", "dir": false, "d": "<b>Sender Policy Framework.</b> A list of servers allowed to send mail for your domain, e.g. <code>v=spf1 include:mailgun.org ~all</code>. Receiving servers check whether the sending IP is on the list."},
+  {"k": "DKIM (TXT or CNAME)", "dir": false, "d": "<b>DomainKeys Identified Mail.</b> Your provider signs every outgoing email with a private cryptographic key; the matching public key lives in your DNS. Proves the message was not altered in transit."},
+  {"k": "DMARC (TXT record)", "dir": false, "d": "<b>Domain-based Message Authentication, Reporting &amp; Conformance.</b> Tells receiving servers what to do when SPF or DKIM fails (<code>p=none</code> to monitor, <code>p=quarantine</code> for spam folder, <code>p=reject</code> to block)."}
+]</script></div></div></div>
+
+<h2 class="h-how">Mailgun setup and keeping secrets safe</h2>
+<p>In the book, Mailgun is wired up with the <code>mailgun_rails</code> gem in the <code>Gemfile</code> and configured in <code>config/environments/development.rb</code>:</p>
+<div class="code" data-label="ruby · Gemfile"><pre><span class="c"># https://www.mailgun.com</span>
+gem "mailgun_rails"</pre></div>
+<div class="code" data-label="ruby · config/environments/production.rb"><pre>config.action_mailer.delivery_method = :mailgun
+config.action_mailer.mailgun_settings = {
+  api_key: Rails.application.credentials.dig(:mailgun, :api_key),
+  domain:  Rails.application.credentials.dig(:mailgun, :domain)
+}</pre></div>
+<div class="warn">Never paste an API key or SMTP password directly into <code>config/environments/*.rb</code> and commit it to Git. Anyone who sees the repository can send spam from your account and burn your domain reputation.</div>
+<div class="note">The book temporarily puts the Mailgun API key inline in <code>development.rb</code> and notes to move it to Rails credentials later. Today, put secrets in encrypted <a href="r144-credentials.html">Rails credentials</a> (or <a href="r145-credentials-per-env.html">per-environment credentials</a>) from day one.</div>
+<p>You don't even need a provider-specific gem if you prefer standard SMTP — Rails speaks SMTP out of the box, which we configure in <a href="r114-actionmailer-basics.html">Action Mailer basics</a>.</p>
+
+<h2 class="h-fix">Local development: Mailpit and letter_opener</h2>
+<p>In development, you rarely want to hit a real provider. Every test run would burn quota, wait on the network, or risk emailing a real address from a copied database. Instead, catch outgoing mail locally:</p>
+<ul>
+  <li><b>Mailpit</b> (recommended): a tiny local SMTP server with a web inbox at <code>http://localhost:8025</code>. Your app sends real SMTP to <code>localhost:1025</code>, so you test the exact same SMTP path you use in production.</li>
+  <li><b><code>letter_opener</code></b>: a development-only gem that saves each email as an HTML file and pops it open in your browser automatically.</li>
+</ul>
+<div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
+  {"c": "brew install mailpit", "o": "==> Downloading mailpit\n==> Pouring mailpit--1.21.8.arm64_sequoia.bottle.tar.gz\n🍺  /opt/homebrew/Cellar/mailpit/1.21.8"},
+  {"c": "mailpit", "o": "INFO[2026/12/09 10:05:12] [smtpd] starting on [::]:1025 (no encryption)\nINFO[2026/12/09 10:05:12] [http] starting on [::]:8025\nINFO[2026/12/09 10:05:12] [http] accessible via http://localhost:8025/", "n": "Leave Mailpit running in a terminal tab (or Docker container) and point <code>development.rb</code> at port <code>1025</code>."}
+]</script></div>
+<div class="code" data-label="ruby · config/environments/development.rb"><pre>config.action_mailer.delivery_method = :smtp
+config.action_mailer.smtp_settings = { address: "127.0.0.1", port: 1025 }</pre></div>
+<div class="rs">Use Mailpit (or <code>letter_opener</code>) in development, <code>:test</code> delivery in tests, and your real provider only in staging and production.</div>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="2"><p>Why should a Rails app use a transactional email provider instead of sending mail directly from its own server?</p><div class="opts"><button type="button">Rails cannot speak SMTP without a gem</button><button type="button">Transactional providers are required by Ruby 4</button><button type="button">Cloud hosts often block port 25 and raw server IPs lack reputation, so mail lands in spam</button><button type="button">Your server cannot render HTML emails</button></div><p class="explain">Deliverability depends on IP reputation, TLS, bounce handling, and unblocked ports — all handled by a dedicated provider.</p></div>
+<div class="quiz" data-a="0"><p>Which DNS record lets receiving mail servers verify a cryptographic signature proving the email was not tampered with?</p><div class="opts"><button type="button">DKIM</button><button type="button">SPF</button><button type="button">A record</button><button type="button">MX</button></div><p class="explain">DKIM publishes your public key in DNS so receivers can verify the cryptographic signature on each message. SPF lists allowed sending IPs, and DMARC sets the policy when either fails.</p></div>
+<div class="quiz" data-a="1"><p>Where should your Mailgun API key or SMTP password live?</p><div class="opts"><button type="button">Hardcoded in <code>config/environments/production.rb</code></button><button type="button">In encrypted Rails credentials (or environment variables), never committed in plain text</button><button type="button">Inside <code>app/mailers/application_mailer.rb</code></button></div><p class="explain">Plain-text secrets in Git can be leaked and abused to send spam from your domain. Use Rails credentials or environment variables.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r113-email-providers"> Mark lesson r113 as read</label><div class="pager"><a href="r112-auth-rate-limit.html">◀ r112 Rate limiting sign-in</a><a href="r114-actionmailer-basics.html">r114 Action Mailer basics ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

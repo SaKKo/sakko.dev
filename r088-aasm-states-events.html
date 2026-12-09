@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State machines with AASM: states and events · Rails Guide | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="When a record moves through a real workflow — draft, review, approved, on sale, canceled — a plain enum is not enough. A state machine enforces which…">
+<meta name="keywords" content="aasm, state, machine, states, events, transitions, gem, ruby on rails, rails api">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/r088-aasm-states-events.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/r088-aasm-states-events.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/r088-aasm-states-events.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="State machines with AASM: states and events · Rails Guide | SaKKo">
+<meta property="og:description" content="When a record moves through a real workflow — draft, review, approved, on sale, canceled — a plain enum is not enough. A state machine enforces which…">
+<meta property="og:url" content="https://www.sakko.dev/r088-aasm-states-events.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="State machines with AASM: states and events · Rails Guide | SaKKo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="State machines with AASM: states and events · Rails Guide | SaKKo">
+<meta name="twitter:description" content="When a record moves through a real workflow — draft, review, approved, on sale, canceled — a plain enum is not enough. A state machine enforces which…">
+<meta name="twitter:image" content="https://www.sakko.dev/assets/og-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["TechArticle","LearningResource"],"headline":"State machines with AASM: states and events","name":"State machines with AASM: states and events · Rails Guide | SaKKo","description":"When a record moves through a real workflow — draft, review, approved, on sale, canceled — a plain enum is not enough. A state machine enforces which…","url":"https://www.sakko.dev/r088-aasm-states-events.html","mainEntityOfPage":"https://www.sakko.dev/r088-aasm-states-events.html","inLanguage":"en","image":"https://www.sakko.dev/assets/og-card.png","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"publisher":{"@type":"Person","name":"Tanasak Tantitarntong","alternateName":"SaKKo","url":"https://www.sakko.dev/about.html","sameAs":["https://www.youtube.com/sakkosama","https://www.sakko.dev"]},"isPartOf":{"@type":"WebSite","name":"Developer Field Guide · SaKKo","url":"https://www.sakko.dev/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.sakko.dev/"},{"@type":"ListItem","position":2,"name":"Track #3 · Ruby on Rails API Guide","item":"https://www.sakko.dev/r001-why-rails.html"},{"@type":"ListItem","position":3,"name":"State machines with AASM: states and events","item":"https://www.sakko.dev/r088-aasm-states-events.html"}]}]}</script>
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="r088-aasm-states-events">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/r088-aasm-states-events — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="r088-aasm-states-events.html" aria-current="true" data-setlang="en">EN</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#rails" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk on" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<span class="grp">| part 10 · models in depth:</span>
+<a href="r081-application-record.html" title="ApplicationRecord and the shape of a model">r081·application-record</a>
+<a href="r082-json-shapes.html" title="JSON shapes and serializers">r082·json-shapes</a>
+<a href="r083-class-vs-instance.html" title="Class methods vs instance methods">r083·class-vs-instance</a>
+<a href="r084-callbacks-intro.html" title="Model callbacks: the order">r084·callbacks-intro</a>
+<a href="r085-callbacks-practice.html" title="Callbacks in practice">r085·callbacks-practice</a>
+<a href="r086-callbacks-halting.html" title="Halting, skipping and rules of thumb">r086·callbacks-halting</a>
+<a href="r087-enums.html" title="Enums">r087·enums</a>
+<a href="r088-aasm-states-events.html" aria-current="page" title="State machines with AASM: states and events">r088·aasm-states</a>
+<a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards and persistence">r089·aasm-callbacks</a>
+<a href="index.html#rails" title="All Rails lessons">all lessons ↗</a></nav></header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man r088-aasm-states-events</b></p>
+<h1>State machines with AASM: states and events</h1>
+<p class="lede">When a record moves through a real workflow — draft, review, approved, on sale, canceled — a plain <a href="r087-enums.html">enum</a> is not enough. A <b>state machine</b> enforces which transitions are legal so invalid states can never slip into your database.</p>
+<div class="tldr">Add <code>gem "aasm"</code>, declare your <code>state</code>s and <code>event</code>s inside an <code>aasm column: "status"</code> block, and fire transitions with bang methods like <code>product.submit_for_review!</code>. Illegal transitions raise <code>AASM::InvalidTransition</code>.</div>
+
+<h2 class="h-how">Why a state machine?</h2>
+<p>Imagine a <code>Product</code> model with <code>name</code>, <code>description</code>, and <code>status</code>. The <code>status</code> column is not free text — it can only be one of six values, named in <code>snake_case</code> (usually past tense or <code>-ing</code> to describe what happened to the record):</p>
+<p><code>draft</code> · <code>submitted_for_review</code> · <code>approved</code> · <code>on_sale</code> · <code>disapproved</code> · <code>canceled</code></p>
+<p>More importantly, a product can only move along specific arrows:</p>
+<pre class="plain">  [draft] ──submit_for_review──▶ [submitted_for_review] ──approve──▶ [approved] ──publish──▶ [on_sale]
+     ▲  │                            ▲     │      │                      │                       │
+     │  └──────────cancel────────────│─────│──────│──────────────────────┴─────────cancel────────┤
+     └────────withdraw_review────────┘     │      └──disapprove──▶ [disapproved] ──cancel────────▼
+                                           └────submit_for_review────────────────────────── [canceled]</pre>
+<p>If you enforce those rules by hand with <code>if/else</code>, even a single transition takes six lines and grows fast as the workflow gets more complex:</p>
+<div class="code" data-label="ruby · without a state machine"><pre>class Product &lt; ApplicationRecord
+  def submit_for_review
+    if status == "draft"
+      self.status = "submitted_for_review"
+      save
+    else
+      raise "Cannot transition #{status} to submitted_for_review"
+    end
+  end
+end</pre></div>
+<p>The <b>AASM</b> (Acts As State Machine) gem replaces all of those conditionals with a declarative table of states and events.</p>
+
+<h2 class="h-how">Setting up AASM and states</h2>
+<p>Add <code>aasm</code> to your <code>Gemfile</code>, run <code>bundle install</code>, and generate a model with an indexed <code>status</code> column (<code>:index</code> adds <code>add_index :products, :status</code> to the migration so filtering by status stays fast):</p>
+<div class="code" data-label="ruby · Gemfile"><pre>gem "aasm"</pre></div>
+<div class="code" data-label="bash"><pre>bin/rails generate model Product name:text description:text status:text:index
+bin/rails db:migrate</pre></div>
+<p>Include <code>AASM</code> in the model and list every allowed state. Mark one state with <code>initial: true</code>:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>class Product &lt; ApplicationRecord
+  include AASM
+
+  aasm column: "status" do
+    state :draft, initial: true
+    state :submitted_for_review, :approved, :on_sale, :disapproved, :canceled
+  end
+end</pre></div>
+<p>With just those lines, AASM sets <code>status</code> to <code>"draft"</code> on every new <code>Product</code>, adds a validation that rejects unknown values (<code>"is invalid"</code>), and creates predicate methods like <code>product.draft?</code> and scopes like <code>Product.approved</code>.</p>
+
+<h2 class="h-how">Defining events and transitions</h2>
+<p>Next, define each <b>event</b> (a verb describing the action) and the <code>transitions</code> it allows — which <code>from:</code> states can move <code>to:</code> which target state:</p>
+<div class="code" data-label="ruby · app/models/product.rb"><pre>class Product &lt; ApplicationRecord
+  include AASM
+
+  aasm column: "status" do
+    state :draft, initial: true
+    state :submitted_for_review, :approved, :on_sale, :disapproved, :canceled
+
+    event :submit_for_review do
+      transitions from: [:draft, :canceled], to: :submitted_for_review
+    end
+
+    event :withdraw_review do
+      transitions from: :submitted_for_review, to: :draft
+    end
+
+    event :approve do
+      transitions from: :submitted_for_review, to: :approved
+    end
+
+    event :disapprove do
+      transitions from: :submitted_for_review, to: :disapproved
+    end
+
+    event :publish do
+      transitions from: :approved, to: :on_sale
+    end
+
+    event :cancel do
+      transitions from: [:draft, :approved, :disapproved, :on_sale], to: :canceled
+    end
+  end
+end</pre></div>
+<p>Every event gives you three methods:</p>
+<ul>
+  <li><code>product.submit_for_review</code> — transitions in memory only (you must call <code>product.save</code> yourself).</li>
+  <li><code>product.submit_for_review!</code> — transitions <b>and</b> saves to the database in one step.</li>
+  <li><code>product.may_submit_for_review?</code> — returns <code>true</code> if the transition is currently legal, <code>false</code> otherwise.</li>
+</ul>
+<div class="term" data-title="zsh — ~/project8"><script type="application/json">[
+  {"p": "project8(dev)>", "c": "p = Product.create!(name: \"Ruby Book\", description: \"Rails 8 API\")", "o": "=> #<Product id: 1, name: \"Ruby Book\", status: \"draft\">"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> true"},
+  {"p": "project8(dev)>", "c": "p.submit_for_review!", "o": "  Product Update (0.5ms)  UPDATE \"products\" SET \"status\" = 'submitted_for_review', \"updated_at\" = ... WHERE \"products\".\"id\" = 1\n=> true"},
+  {"p": "project8(dev)>", "c": "p.may_submit_for_review?", "o": "=> false"},
+  {"p": "project8(dev)>", "c": "p.submit_for_review!", "o": "AASM::InvalidTransition: Event 'submit_for_review' cannot transition from 'submitted_for_review'.", "n": "Illegal transitions raise <code>AASM::InvalidTransition</code>. Rescue it in <code>ApplicationController</code> and return HTTP 400/422."},
+  {"p": "project8(dev)>", "c": "p.status = \"something_else\"; p.valid?; p.errors.as_json", "o": "=> {status: [\"is invalid\"]}", "n": "Direct assignment of an unknown state is also rejected by AASM's built-in validation."}
+]</script></div>
+
+<h2 class="h-style">AASM in a production API</h2>
+<p>In a real API, AASM pairs nicely with two patterns: <code>timestamps: true</code> (which automatically fills <code>active_at</code> / <code>inactive_at</code> columns if they exist) and an <code>actionables</code> helper that tells the frontend which buttons to render:</p>
+<div class="code" data-label="ruby · app/models/user_role.rb"><pre>class UserRole &lt; ApplicationRecord
+  include AASM
+
+  aasm :status, timestamps: true, column: "status" do   <span class="c"># sets active_at / inactive_at</span>
+    state :active, initial: true
+    state :inactive
+
+    event :activate do
+      transitions from: :inactive, to: :active
+    end
+
+    event :inactivate do
+      transitions from: :active, to: :inactive
+    end
+  end
+
+  def admin_actionables              <span class="c"># tells the admin UI which buttons to show</span>
+    rows = []
+    rows &lt;&lt; "activate" if may_activate?
+    rows &lt;&lt; "inactivate" if may_inactivate?
+    rows
+  end
+end</pre></div>
+<div class="rs">Expose state-machine events as explicit <b>member routes</b> (for example, <code>POST /products/:id/approve</code>) rather than letting clients <code>PATCH /products/:id</code> with an arbitrary <code>status</code> string.</div>
+<p>Next, we add <b>guards</b>, <b>callbacks</b>, persistence options, and locking in <a href="r089-aasm-callbacks-guards.html">AASM callbacks, guards and persistence</a>.</p>
+
+<h2 class="h-try" id="check">Check yourself</h2>
+<div class="quiz" data-a="1"><p>What is the difference between <code>product.approve</code> and <code>product.approve!</code> in AASM?</p><div class="opts"><button type="button"><code>approve!</code> skips validations</button><button type="button"><code>approve</code> only changes the status in memory; <code>approve!</code> also saves to the database</button><button type="button"><code>approve</code> returns <code>nil</code> on error; <code>approve!</code> returns <code>false</code></button><button type="button">There is no difference</button></div><p class="explain">Non-bang event methods update the attribute in memory and wait for you to call <code>save</code>. Bang methods persist the transition immediately.</p></div>
+<div class="quiz" data-a="0"><p>What happens when you call <code>product.publish!</code> while <code>product.status</code> is <code>"draft"</code>?</p><div class="opts"><button type="button">AASM raises <code>AASM::InvalidTransition</code></button><button type="button">AASM automatically runs <code>submit_for_review</code> and <code>approve</code> first</button><button type="button">The status silently stays <code>"draft"</code> and returns <code>true</code></button><button type="button">Rails raises <code>ActiveRecord::RecordNotFound</code></button></div><p class="explain"><code>publish</code> only transitions from <code>:approved</code>, so calling it from <code>:draft</code> raises <code>AASM::InvalidTransition</code>.</p></div>
+<div class="quiz" data-a="2"><p>How do you check whether an event is allowed right now without firing it?</p><div class="opts"><button type="button"><code>product.can?(:approve)</code></button><button type="button"><code>product.approve?</code></button><button type="button"><code>product.may_approve?</code></button><button type="button"><code>product.valid_event?(:approve)</code></button></div><p class="explain">AASM generates <code>may_&lt;event&gt;?</code> predicates for every event, which is also handy for telling the UI which action buttons to enable.</p></div>
+</div>
+
+<div class="col"><label class="readmark"><input type="checkbox" id="read-r088-aasm-states-events"> Mark lesson r088 as read</label><div class="pager"><a href="r087-enums.html">◀ r087 Enums</a><a href="r089-aasm-callbacks-guards.html">r089 AASM callbacks, guards and persistence ▶</a></div></div>
+  </main>
+  <footer class="site">Based on the <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0), the book “Soon to be Ruby programmer”, and the conventions in our own codebase. Code samples are written for teaching.</footer>
+</div>
+<script src="assets/site.js?v=529a226832"></script>
+
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>
