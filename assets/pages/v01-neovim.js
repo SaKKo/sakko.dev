@@ -138,6 +138,103 @@
     }
   ];
 
+  // ---------- Thai copy (same order as LESSONS / steps) ----------
+  const TH = document.documentElement.lang === "th";
+  const TH_LESSONS = [
+    ["1 · เปิด & ออก", [
+      "เริ่มจากเทอร์มินัล เปิดไฟล์ด้วย <code>nvim app.rb</code> แล้วกด Enter",
+      "Neovim เปิดมาในโหมด <b>NORMAL</b> — ปุ่มที่กดคือคำสั่ง ไม่ใช่ตัวอักษร พิมพ์ <code>:</code> เพื่อเริ่มคำสั่ง <code>q</code> คือออก แล้ว Enter",
+      "กลับมาที่ shell แล้ว เปิดอีกรอบ",
+      "<code>:w</code> คือบันทึกไฟล์ (write)",
+      "<code>:q!</code> ออกโดยทิ้งสิ่งที่แก้ไว้ทั้งหมด ใช้ตอนแก้พังแล้วอยากหนี",
+      "อีกรอบ…",
+      "<code>:wq</code> บันทึกแล้วออกในทีเดียว จำแค่นี้พอ: <code>:w</code> <code>:q</code> <code>:wq</code> <code>:q!</code>"
+    ]],
+    ["2 · โหมดพิมพ์ (insert)", [
+      "<code>A</code> = <b>A</b>ppend ต่อท้ายบรรทัด ตอนนี้อยู่ในโหมด <b>INSERT</b> แล้ว",
+      "พิมพ์ข้อความ แล้วกด <code>Esc</code> กลับโหมด NORMAL — พิมพ์เสร็จต้องกลับ NORMAL เสมอ",
+      "<code>o</code> เปิดบรรทัดใหม่ <b>ด้านล่าง</b> และเข้า INSERT (<code>O</code> เปิดด้านบน)",
+      "พิมพ์คอมเมนต์แล้ว <code>Esc</code>",
+      "<code>u</code> = undo ที่พิมพ์ไปหายในทีเดียว",
+      "<code>I</code> พิมพ์ที่ตัวอักษรแรกของบรรทัด (ข้ามช่องว่าง)",
+      "คอมเมนต์บรรทัดนี้ทิ้ง",
+      "undo อีกที สรุป: <code>i</code> ก่อนเคอร์เซอร์ <code>a</code> หลัง <code>I</code>/<code>A</code> ต้น/ท้ายบรรทัด <code>o</code>/<code>O</code> บรรทัดใหม่"
+    ]],
+    ["3 · เคลื่อนที่", [
+      "มือวางที่ home row ตลอด <code>j</code> ลงล่าง (หน้าตาเหมือนลูกศรชี้ลง)",
+      "ลงอีก",
+      "<code>k</code> ขึ้นบน",
+      "<code>l</code> ไปขวา…",
+      "…<code>h</code> ไปซ้าย hjkl คือปุ่มลูกศรของเรา",
+      "เร็วขึ้น: <code>w</code> กระโดดไปคำถัดไป (<b>w</b>ord)",
+      "อีกครั้ง",
+      "<code>b</code> ถอยกลับหนึ่งคำ (<b>b</b>ack)",
+      "<code>e</code> ไปท้ายคำ (<b>e</b>nd)",
+      "<code>$</code> ไปท้ายบรรทัด",
+      "<code>0</code> ไปคอลัมน์แรกสุด",
+      "<code>^</code> ไปตัวอักษรแรกที่ไม่ใช่ช่องว่าง",
+      "<code>G</code> ไปบรรทัดสุดท้ายของไฟล์",
+      "<code>gg</code> กลับขึ้นบนสุด",
+      "ใส่ตัวเลขนำหน้าได้: <code>3j</code> = ลง 3 บรรทัด",
+      "<code>:1</code> (เลขอะไรก็ได้) ไปบรรทัดนั้น — มีประโยชน์มากตอนเจอ error แบบ <code>app.rb:42</code>"
+    ]],
+    ["4 · แก้ไข", [
+      "ไปที่คำว่า <code>User</code>",
+      "<code>c</code> = change, <code>w</code> = word คือ operator + motion: ลบคำแล้วเข้า INSERT",
+      "พิมพ์ชื่อใหม่แล้ว <code>Esc</code>",
+      "ลงหนึ่งบรรทัด",
+      "<code>x</code> ลบตัวอักษรใต้เคอร์เซอร์",
+      "undo",
+      "<code>dd</code> ลบ (ตัด) ทั้งบรรทัด",
+      "<code>P</code> วางกลับ <b>เหนือ</b> เคอร์เซอร์ dd + p/P = ตัดแปะบรรทัด",
+      "<code>yy</code> คัดลอก (yank) บรรทัด",
+      "<code>p</code> วางด้านล่าง",
+      "undo",
+      "<code>dw</code> ลบหนึ่งคำ ไวยากรณ์เดียวกับ <code>cw</code>: <i>operator</i> + <i>motion</i>",
+      "<code>.</code> ทำซ้ำการแก้ล่าสุด ทรงพลังมาก",
+      "undo…",
+      "…undo…",
+      "<code>Ctrl+r</code> คือ redo"
+    ]],
+    ["5 · ค้นหา & กระโดด", [
+      "<code>/</code> ค้นหาไปข้างหน้า พิมพ์คำแล้ว Enter — วิธีที่เร็วที่สุดในการไปไกลๆ",
+      "ค้นหา <code>end</code>",
+      "<code>n</code> = ผลถัดไป",
+      "<code>N</code> = ผลก่อนหน้า",
+      "กลับขึ้นบนสุด",
+      "<code>f</code> + ตัวอักษร กระโดดไปตัวนั้นในบรรทัดเดียวกัน",
+      "ค้นหา <code>hi</code>",
+      "<code>ci\"</code> = เปลี่ยน <b>ข้างใน</b> เครื่องหมายคำพูด ใช้กับ <code>( { [ '</code> ได้ด้วย และ <code>diw</code> ลบทั้งคำ",
+      "พิมพ์ข้อความใหม่แล้ว <code>Esc</code>"
+    ]],
+    ["6 · file explorer", [
+      "<code>:Ex</code> เปิด <b>netrw</b> ตัว file explorer ที่มากับ Neovim",
+      "เลื่อนด้วย <code>j</code>/<code>k</code> เหมือน buffer ปกติ",
+      "กลับขึ้นไปที่ <code>app/</code>",
+      "Enter เปิดโฟลเดอร์",
+      "โฟลเดอร์ใหญ่? อย่าเลื่อนหา — ค้นเลย: <code>/mod</code> กระโดดไป <code>models/</code>",
+      "เปิดเลย",
+      "กระโดดไปที่ชื่อไฟล์ด้วย <code>/user</code>",
+      "Enter เปิดไฟล์",
+      "<code>:Ex</code> อีกครั้งจะเปิด explorer ในโฟลเดอร์ของไฟล์ปัจจุบัน",
+      "<code>-</code> ขึ้นไปหนึ่งโฟลเดอร์",
+      "แล้วเข้ากลับ (<code>%</code> สร้างไฟล์ <code>d</code> สร้างโฟลเดอร์ <code>D</code> ลบ <code>R</code> เปลี่ยนชื่อ)"
+    ]],
+    ["7 · กระโดดไปไฟล์เร็วๆ", [
+      "รู้ path อยู่แล้ว? <code>:e path</code> เปิดได้เลย (ใน Neovim จริงกด <code>Tab</code> ช่วยเติม path)",
+      "<code>:b#</code> สลับกลับไฟล์ก่อนหน้า (ทางลัด: <code>Ctrl+^</code>)",
+      "<code>:ls</code> ดู buffer ที่เปิดอยู่ <code>:b 2</code> หรือ <code>:b post</code> สลับไปได้",
+      "<code>:b</code> + บางส่วนของชื่อ เพื่อสลับ buffer",
+      "ถ้ามีปลั๊กอิน fuzzy finder (Telescope / LazyVim) <code>Space f f</code> หาไฟล์ไหนก็ได้ในโปรเจกต์ Space คือ <i>leader</i> key ที่นิยมใช้",
+      "พิมพ์บางตัวอักษรของชื่อ — ไม่ต้องติดกันก็ได้",
+      "Enter เปิดผลแรก โปรเขาเปิดไฟล์กันแบบนี้: <code>Space f f</code> พิมพ์นิดหน่อย Enter"
+    ]]
+  ];
+  if (TH) LESSONS.forEach((l, i) => { l.name = TH_LESSONS[i][0]; l.steps.forEach((s, j) => { s.say = TH_LESSONS[i][1][j]; }); });
+  const T = TH
+    ? { type: "พิมพ์: ", done: "✓ จบบทนี้แล้ว", next: "ต่อ", fin: "จบทุกบทแล้ว — ไปใช้จริงเลย: <code>nvim .</code>", step: "ขั้น" }
+    : { type: "type: ", done: "✓ lesson complete.", next: "next", fin: "You finished every lesson — now go use it for real: <code>nvim .</code>", step: "step" };
+
   // ---------- key notation ----------
   function parse(keys) {
     const out = [];
@@ -188,7 +285,7 @@
       done.add(li);
       try { localStorage.setItem("nv-done", JSON.stringify([...done])); } catch (e) {}
       const next = li + 1 < LESSONS.length;
-      $("nv-done").innerHTML = `<div class="nv-done">✓ lesson complete. ${next ? `<button type="button" class="ty-chip on" id="nv-next">next: ${esc(LESSONS[li + 1].name)} ▶</button>` : "You finished every lesson — now go use it for real: <code>nvim .</code>"}</div>`;
+      $("nv-done").innerHTML = `<div class="nv-done">${T.done} ${next ? `<button type="button" class="ty-chip on" id="nv-next">${T.next}: ${esc(LESSONS[li + 1].name)} ▶</button>` : T.fin}</div>`;
       const nb = $("nv-next");
       if (nb) nb.onclick = () => { startLesson(li + 1); screen.focus(); };
     }
@@ -216,8 +313,8 @@
     const live = s && (s.live || (state.view === "shell" ? "shell" : /^[:/]/.test(s.keys) ? "cmd" : state.mode === "I" ? "insert" : ""));
 
     $("nv-say").innerHTML = s ? s.say : "";
-    $("nv-step").textContent = `${LESSONS[li].name} · step ${Math.min(si + 1, LESSONS[li].steps.length)}/${LESSONS[li].steps.length}`;
-    $("nv-keys").innerHTML = s ? "type: " + toks.map((t, i) => `<span class="nv-k ${i < ti ? "ok" : i === ti ? "next" : ""}">${esc(label(t))}</span>`).join("") : "";
+    $("nv-step").textContent = `${LESSONS[li].name} · ${T.step} ${Math.min(si + 1, LESSONS[li].steps.length)}/${LESSONS[li].steps.length}`;
+    $("nv-keys").innerHTML = s ? T.type + toks.map((t, i) => `<span class="nv-k ${i < ti ? "ok" : i === ti ? "next" : ""}">${esc(label(t))}</span>`).join("") : "";
 
     let body = "", mode = { N: "NORMAL", I: "INSERT" }[state.mode] || "NORMAL", modeCls = state.mode;
     let cmd = state.msg || "", pos = "", title = "nvim";

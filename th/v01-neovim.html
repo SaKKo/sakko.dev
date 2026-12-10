@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เรียน Neovim แบบโต้ตอบ — ฝึกคีย์ลัด Vim พร้อมคีย์บอร์ดจำลอง | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="สอน Neovim แบบโต้ตอบพร้อมคีย์บอร์ดจำลอง: เปิดและออก, โหมด insert, hjkl และการกระโดดทีละคำ, แก้ไขด้วย operator, ค้นหา, file explorer (netrw) และเปิดไฟล์อย่างรวดเร็ว">
+<meta name="keywords" content="neovim tutorial, vim tutorial, learn vim, vim motions, hjkl, netrw, vim keyboard trainer, interactive vim">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/th/v01-neovim.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/v01-neovim.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/v01-neovim.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/v01-neovim.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="เรียน Neovim แบบโต้ตอบ | SaKKo">
+<meta property="og:description" content="ฝึก Neovim พร้อมคีย์บอร์ดจำลอง: เปิด แก้ เคลื่อนที่ ค้นหา file explorer และกระโดดไปไฟล์เร็วๆ">
+<meta property="og:url" content="https://www.sakko.dev/th/v01-neovim.html">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo:end -->
+
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
+<link rel="stylesheet" href="../assets/typing.css?v=49d29fa7e5">
+<script src="../assets/consent.js?v=037bb4728c"></script>
+<style>
+.nv-wrap{display:grid;grid-template-columns:220px 1fr;gap:0;border-top:1px solid #1f2733}
+.nv-lessons{border-right:1px solid #1f2733;padding:8px;font-size:12.5px}
+.nv-lessons button{display:block;width:100%;text-align:left;background:none;border:0;color:#b1bac4;font:inherit;padding:5px 8px;border-radius:3px;cursor:pointer}
+.nv-lessons button:hover{background:#141b24}
+.nv-lessons button.on{background:#13261a;color:#56d364}
+.nv-lessons button.done::after{content:" ✓";color:#56d364}
+.nv-main{padding:12px 14px;min-width:0}
+.nv-say{font-size:13.5px;line-height:1.55;color:#d0d7de;min-height:44px;margin-bottom:8px}
+.nv-say code{background:#1a2230;padding:1px 5px;border-radius:3px;color:#e3b341}
+.nv-keys{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;align-items:center;font-size:12px;color:#8b949e}
+.nv-k{display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border:1px solid #2b3848;border-bottom-width:3px;border-radius:4px;background:#11161d;color:#c9d1d9;font-family:var(--font)}
+.nv-k.ok{border-color:#2ea043;color:#56d364;background:#0f1f14}
+.nv-k.next{border-color:#e3b341;color:#e3b341;box-shadow:0 0 8px rgba(227,179,65,.35)}
+.nv-k.bad{border-color:#f85149;color:#f85149}
+.nv-screen{background:#0d1117;border:1px solid #2b3848;border-radius:4px;font-family:var(--font);font-size:13.5px;line-height:1.5;outline:none;cursor:text}
+.nv-screen:focus{border-color:#56d364}
+.nv-tab{font-size:11.5px;color:#8b949e;padding:3px 10px;border-bottom:1px solid #1f2733;display:flex;justify-content:space-between}
+.nv-body{padding:6px 0;min-height:190px;white-space:pre;overflow-x:auto}
+.nv-ln{display:flex}
+.nv-ln .no{width:3.2em;text-align:right;padding-right:1em;color:#484f58;user-select:none;flex:none}
+.nv-ln.cur .no{color:#e3b341}
+.nv-ln.sel{background:#1a2b42}
+.nv-ln .tx{flex:1}
+.nv-cur{background:#c9d1d9;color:#0d1117}
+.nv-cur.bar{background:none;color:inherit;box-shadow:-2px 0 0 #56d364}
+.nv-tilde{color:#30363d;padding-left:.6em}
+.nv-dir{color:#58a6ff}
+.nv-status{display:flex;font-size:12px;background:#161b22;border-top:1px solid #1f2733}
+.nv-mode{padding:2px 10px;font-weight:700;color:#0d1117;background:#56d364}
+.nv-mode.I{background:#58a6ff}.nv-mode.C{background:#e3b341}.nv-mode.T{background:#bc8cff}
+.nv-file{padding:2px 10px;color:#c9d1d9;flex:1}
+.nv-pos{padding:2px 10px;color:#8b949e}
+.nv-cmd{padding:2px 10px;min-height:1.5em;font-size:13px;color:#c9d1d9;white-space:pre}
+.nv-finder{margin:14px auto;width:min(460px,92%);border:1px solid #bc8cff;border-radius:4px}
+.nv-finder .q{padding:4px 10px;border-bottom:1px solid #2b3848;color:#bc8cff}
+.nv-focus{font-size:11.5px;color:#8b949e;margin-top:6px}
+.nv-screen:focus + .nv-focus{color:#56d364}
+.nv-done{padding:10px;border:1px dashed #2ea043;color:#56d364;border-radius:4px;margin-top:10px;font-size:13px}
+@media (max-width:760px){.nv-wrap{grid-template-columns:1fr}.nv-lessons{border-right:0;border-bottom:1px solid #1f2733;display:flex;flex-wrap:wrap;gap:2px}.nv-lessons button{width:auto}}
+</style>
+</head>
+<body data-slug="v01-neovim" data-noslash>
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/v01-neovim — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="ภาษา"><a href="../v01-neovim.html" data-setlang="en">EN</a><a href="v01-neovim.html" aria-current="true" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="บทเรียน"><a href="index.html#neovim" title="หน้าแรก">~/</a>
+<a class="trk" href="index.html#security">#1 ความปลอดภัย</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<a class="trk on" href="v01-neovim.html">#5 neovim</a>
+<span class="grp">| neovim:</span>
+<a href="v01-neovim.html" aria-current="page" title="เรียน Neovim แบบโต้ตอบ">v01·neovim</a></nav>
+<div class="topnav"><a class="tn-prev" href="index.html#neovim" title="~/"><i>◀</i><span>~/</span></a></div>
+
+</header>
+  <main>
+<div class="ty-game-shell">
+  <div class="ty-arena" id="nv-arena">
+    <div class="ty-hdr">
+      <div class="ty-hdr-title"><span class="ty-hdr-dot" id="nv-dot"></span><span>tty://neovim-trainer</span></div>
+      <div class="ty-hdr-actions">
+        <button type="button" class="ty-chip on" id="nv-btn-kb">[คีย์บอร์ด]</button>
+        <button type="button" class="ty-chip" id="nv-btn-sound">[sound:off]</button>
+        <button type="button" class="ty-chip" id="nv-btn-skip">[ข้ามขั้น]</button>
+        <button type="button" class="ty-chip on" id="nv-btn-reset">[เริ่มบทใหม่]</button>
+      </div>
+    </div>
+    <div class="nv-wrap">
+      <div class="nv-lessons" id="nv-lessons" role="tablist" aria-label="บทเรียน"></div>
+      <div class="nv-main">
+        <div class="nv-say" id="nv-say"></div>
+        <div class="nv-keys" id="nv-keys"></div>
+        <div class="nv-screen" id="nv-screen" tabindex="0" aria-label="ตัวจำลอง Neovim — คลิกแล้วพิมพ์">
+          <div class="nv-tab"><span id="nv-title">nvim</span><span id="nv-step">1/1</span></div>
+          <div class="nv-body" id="nv-body"></div>
+          <div class="nv-status"><span class="nv-mode" id="nv-mode">NORMAL</span><span class="nv-file" id="nv-file"></span><span class="nv-pos" id="nv-pos"></span></div>
+          <div class="nv-cmd" id="nv-cmd"></div>
+        </div>
+        <div class="nv-focus">คลิกที่ editor แล้วพิมพ์ปุ่มที่ไฮไลต์ · Esc ใช้ <code>Ctrl+[</code> แทนได้</div>
+        <div id="nv-done"></div>
+      </div>
+    </div>
+    <div id="nv-kb-drawer" style="padding:0 14px 12px;position:relative;z-index:6">
+      <div class="ty-kb-wrap"><div id="nv-kb"></div></div>
+    </div>
+    <div class="ty-subbar"><div class="ty-finger-pill" id="nv-hint"></div></div>
+  </div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar"><b>┌─ [ CHEATSHEET ]</b><span>ทุกอย่างที่สอนในบทเรียน</span></div>
+    <div class="ty-tui-body">
+      <div class="ty-tui-tablewrap"><table class="ty-tui-table">
+        <thead><tr><th>ปุ่ม</th><th>ทำอะไร</th><th>ปุ่ม</th><th>ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td><code>nvim file</code></td><td>เปิดไฟล์</td><td><code>:w</code> / <code>:q</code> / <code>:wq</code> / <code>:q!</code></td><td>บันทึก / ออก / ทั้งคู่ / ออกโดยไม่บันทึก</td></tr>
+          <tr><td><code>i a I A o O</code></td><td>พิมพ์: ก่อน, หลัง, ต้นบรรทัด, ท้ายบรรทัด, บรรทัดใหม่ล่าง, บน</td><td><code>Esc</code></td><td>กลับโหมด NORMAL</td></tr>
+          <tr><td><code>h j k l</code></td><td>ซ้าย ลง ขึ้น ขวา</td><td><code>w b e</code></td><td>คำถัดไป ถอยหนึ่งคำ ท้ายคำ</td></tr>
+          <tr><td><code>0 ^ $</code></td><td>ต้นบรรทัด ตัวอักษรแรก ท้ายบรรทัด</td><td><code>gg G 3j :12</code></td><td>บนสุด ล่างสุด ลง 3 บรรทัด ไปบรรทัด 12</td></tr>
+          <tr><td><code>x dd dw cw</code></td><td>ลบตัวอักษร บรรทัด คำ; เปลี่ยนคำ</td><td><code>yy p P</code></td><td>คัดลอกบรรทัด วางล่าง วางบน</td></tr>
+          <tr><td><code>u Ctrl+r .</code></td><td>undo, redo, ทำซ้ำการแก้ล่าสุด</td><td><code>ci"</code></td><td>เปลี่ยนข้างในเครื่องหมายคำพูด (และ <code>ci( ci{ diw</code>)</td></tr>
+          <tr><td><code>/text n N</code></td><td>ค้นหา ถัดไป ก่อนหน้า</td><td><code>fx</code></td><td>กระโดดไป <code>x</code> ตัวถัดไปในบรรทัด</td></tr>
+          <tr><td><code>:Ex</code></td><td>เปิด file explorer (netrw)</td><td><code>Enter -</code></td><td>(ใน explorer) เปิด, ขึ้นหนึ่งโฟลเดอร์</td></tr>
+          <tr><td><code>:e path</code></td><td>เปิดไฟล์ตาม path (Tab ช่วยเติม)</td><td><code>:b#</code> / <code>:ls</code></td><td>ไฟล์ก่อนหน้า / ดู buffer ที่เปิดอยู่</td></tr>
+          <tr><td><code>Space f f</code></td><td>ค้นหาไฟล์แบบ fuzzy (Telescope, LazyVim, kickstart: <code>Space s f</code>)</td><td><code>Space /</code> or <code>Space s g</code></td><td>grep ทั้งโปรเจกต์ (ปลั๊กอิน)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="col"><div class="pager"><a href="index.html#neovim">◀ ~/</a></div></div>
+  </main>
+  <footer class="site">Developer Field Guide · Track #5 Neovim · ตัวฝึก Neovim ทำงานในเบราว์เซอร์ทั้งหมด</footer>
+</div>
+<script src="../assets/site.js?v=c2576142b6"></script>
+<script src="../assets/typing-core.js?v=57ba1926ba"></script>
+<script src="../assets/pages/v01-neovim.js?v=1"></script>
+</body>
+</html>

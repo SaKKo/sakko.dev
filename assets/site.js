@@ -738,7 +738,7 @@ function refreshNavReadState() {
       const tag = (e.target && e.target.tagName) || "";
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); modal && !modal.hidden ? closeModal() : openModal("cmd_k"); }
-      else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") { e.preventDefault(); openModal("slash"); }
+      else if (!typing && !document.body.hasAttribute("data-noslash") && !e.metaKey && !e.ctrlKey && !e.altKey && e.key === "/") { e.preventDefault(); openModal("slash"); }
     });
   }
 
