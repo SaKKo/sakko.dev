@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="01-introduction">
@@ -81,23 +81,33 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="index.html" title="Web Security Field Guide"><i>◀</i><span>Web Security Field Guide</span></a><a class="tn-next" href="02-sql-injection.html" title="02 SQL Injection"><span>02 SQL Injection</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 01-introduction</b></p>
 <h1>01 · Introduction</h1>
-<p class="lede">Rails gives us safe defaults. But no framework can make an app secure on its own.</p>
-<div class="tldr">The framework catches the mistakes it can predict. Everything else is on us, for as long as the app is live.</div>
+<p class="lede">Rails gives us safe defaults, but no framework can secure an app on its own.</p>
+<div class="tldr">Defaults catch predictable bugs. Business logic, ops, and ongoing maintenance are always on us.</div>
 <h2 class="h-danger">Why "secure framework" isn't enough</h2>
-<p>Modern frameworks escape HTML, add CSRF tokens and parameterize queries for you. That kills whole classes of bugs. It still isn't enough, for three reasons:</p>
-<ol>
-<li><b>People.</b> One raw SQL string or one admin route without a check undoes everything. Rails can't guess which pages should be private.</li>
-<li><b>The whole stack.</b> Server, database, proxy, CI, cloud account. If someone can read your <code>.env</code>, nice templates won't save you.</li>
-<li><b>Time.</b> New attacks and new CVEs show up every month. Security is maintenance, not a one-off.</li>
-</ol>
-<div class="rp tool">Rails starts us off well: escaped views, CSRF tokens, safe queries, encrypted cookies, strong params, security headers. New apps also get <b>Brakeman</b> in CI. Add <code>bundler-audit</code> for gem CVEs.</div><div class="legend" style="margin:-6px 0 16px"><span class="ly">protected by default</span><span class="lp">partial: Rails helps, you must configure or finish it</span><span class="ln">your job: Rails does nothing here</span></div>
+<p>Rails escapes HTML, adds CSRF tokens, and parameterizes queries. Three gaps remain:</p>
+<div class="ig ig-grid">
+  <div class="ig-c r"><span class="ig-i">👤</span><b>People</b><small>One raw SQL string or missing auth check breaks everything</small></div>
+  <div class="ig-c y"><span class="ig-i">🧱</span><b>Whole stack</b><small>Exposed <code>.env</code>, proxy, or cloud perms bypass app code</small></div>
+  <div class="ig-c p"><span class="ig-i">⏱️</span><b>Time</b><small>New CVEs drop monthly; security is ongoing maintenance</small></div>
+</div>
+<div class="code" data-label="rails · defaults vs. your code"><pre># Rails default: auto-escaped in ERB
+&lt;%= @comment.body %&gt;
+
+# Your job: scope queries to the owner
+Invoice.find(params[:id])                 # ✗ leaks any invoice
+current_user.invoices.find(params[:id])   # ✓ owner-scoped</pre></div>
+<div class="rp tool">Built-in Rails 8 defaults: escaped views, CSRF, safe queries, encrypted cookies, strong params, headers, and <b>Brakeman</b> in CI. Add <code>bundler-audit</code> for gem CVEs.</div><div class="legend" style="margin:-6px 0 16px"><span class="ly">protected by default</span><span class="lp">partial: Rails helps, you must configure or finish it</span><span class="ln">your job: Rails does nothing here</span></div>
+<div class="term" data-title="baseline security checks" data-prompt="~ %"><script type="application/json">[{"c":"bin/brakeman --no-pager","o":"0 security warnings","n":"static scanner included in Rails 8"},{"c":"bin/bundler-audit check --update","o":"No vulnerabilities found","n":"checks Gemfile.lock for known CVEs"}]</script></div>
 <h2 class="h-danger">Where attacks actually land</h2>
-<p>Most real breaches don't crack encryption. They walk through ordinary bugs: a missing permission check, an unvalidated field, a cookie sent over HTTP.</p>
+<p>Real breaches rarely crack crypto—they walk through missing permission checks, unvalidated inputs, or leaked secrets.</p>
 <div class="demo"><header><b>sim: the weakest link</b><span>drag the sliders</span></header><div class="body">
 <p class="hint">Attackers take the easiest way in. You're only as strong as your weakest layer.</p>
 <div id="chain" style="display:grid;gap:8px"></div>
@@ -108,7 +118,14 @@
 </div></div>
 <div class="anim" data-actors="Attacker|Our Rails app|Database" data-title="Defaults held, our code didn't"><script type="application/json">[{"f": 0, "t": 1, "l": "comment: <script>steal()<\/script>", "k": "b", "c": "ERB escapes the comment on output, so the script never runs. <b>Rails default.<\/b>"}, {"f": 0, "t": 1, "l": "forged POST /transfers", "k": "b", "c": "No valid authenticity token: <code>protect_from_forgery<\/code> rejects it. <b>Rails default.<\/b>"}, {"f": 0, "t": 1, "l": "GET /invoices/1043", "k": "a", "c": "We wrote <code>Invoice.find(params[:id])<\/code> with no owner check. Rails has no idea 1043 isn't theirs."}, {"f": 1, "t": 2, "l": "SELECT … WHERE id = 1043", "c": "A perfectly parameterized query. Not injection, just a missing authorization rule."}, {"f": 2, "t": 1, "l": "another customer's invoice", "c": "The database returns what we asked for."}, {"f": 1, "t": 0, "l": "200 OK (data leak)", "k": "a", "c": "The framework's defaults held. <b>Our own code<\/b> was the weak link, which is what most of this guide is about."}]</script></div>
 <h2 class="h-ref">What the rest of this guide covers</h2>
-<p>The lessons come in five parts, ordered for a team that's new to security: injection first (02–04, starting with SQL injection, which has hit us before), then accounts and access control (05–09), the browser side (10–12), the server and its secrets (13–17), and operations (18–22). The quizzes are at the end. Go through them in order: later lessons build on earlier ones.</p>
+<div class="ig ig-flow">
+  <div class="ig-s r"><span class="ig-i">💉</span><b>02–04 Injection</b><small>SQL, query shape, XSS</small></div>
+  <div class="ig-s y"><span class="ig-i">🔑</span><b>05–09 Accounts</b><small>auth, MFA, sessions, authz</small></div>
+  <div class="ig-s c"><span class="ig-i">🌐</span><b>10–12 Browser</b><small>files, headers, cookies</small></div>
+  <div class="ig-s p"><span class="ig-i">🖥️</span><b>13–17 Server</b><small>SSRF, secrets, crypto, CVEs</small></div>
+  <div class="ig-s g"><span class="ig-i">🛠️</span><b>18–22 Ops</b><small>admin, errors, design, logs</small></div>
+</div>
+<p class="ig-cap">Read in order—later lessons build on earlier ones.</p>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="2"><p>Rails escapes ERB output and includes CSRF protection by default. Which bug can still ship in a brand-new Rails app?</p><div class="opts"><button type="button">Reflected XSS inside normal <code>&lt;%= user.name %&gt;</code> tags</button><button type="button">Forged cross-site POST forms when default settings are untouched</button><button type="button">Reading another customer's invoice via <code>Invoice.find(params[:id])</code></button><button type="button">Plaintext session cookies readable in DevTools</button></div><p class="explain">Rails can't know business ownership rules — scoping queries to <code>current_user</code> is always our job.</p></div>
@@ -119,7 +136,7 @@
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/01-introduction.js?v=2f44588e39"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 <link rel="stylesheet" href="assets/server.css?v=3b25c542cb">
 </head>
@@ -56,7 +56,10 @@
 <a href="s02-ubuntu-server-folders.html" aria-current="page" title="Ubuntu Server Folders">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" title="Let's Encrypt SSL Certificates">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="s01-ubuntu-server-setup.html" title="s01 Ubuntu Server Setup"><i>◀</i><span>s01 Ubuntu Server Setup</span></a><a class="tn-next" href="s03-lets-encrypt-ssl.html" title="s03 Let&#x27;s Encrypt SSL Certificates"><span>s03 Let&#x27;s Encrypt SSL Certificates</span><i>▶</i></a></div>
+
+</header>
   <main class="sv-main">
 <div class="sv fx">
   <div class="sv-left">
@@ -80,15 +83,15 @@
   <div class="sv-intro">
   <p class="prompt">guest@websec ~ % <b>man hier</b></p>
   <h1>Ubuntu Server Folders</h1>
-  <p class="lede">Every file on the server lives in one tree that starts at <code>/</code>. Click a folder on the left (or use ← →) to see what's inside on a real-looking server, what it's for, and whether you should touch it.</p>
-  <div class="tldr">Your code and files live in <code>/home</code> or <code>/srv</code>, server settings live in <code>/etc</code>, live app data and logs live in <code>/var</code> (watch disk usage here!), and OS packages own <code>/usr</code> — never hand-edit <code>/usr</code>.</div>
+  <p class="lede">Every Linux file lives in one tree starting at <code>/</code>—click any folder on the left (or use ← →) to inspect it.</p>
+  <div class="tldr">Your apps live in <code>/home</code> or <code>/srv</code>, configs in <code>/etc</code>, logs and live data in <code>/var</code> (watch disk usage!), and OS packages own <code>/usr</code>.</div>
   <dl class="fx-legend">
-    <dt class="tg yours">yours</dt><dd>put your own files and apps here</dd>
-    <dt class="tg config">config</dt><dd>settings: edit with sudo, carefully, and keep a backup</dd>
-    <dt class="tg data">data</dt><dd>apps write here: read it and back it up, don't hand-edit</dd>
-    <dt class="tg system">system</dt><dd>owned by apt: never add, edit or delete files</dd>
-    <dt class="tg virtual">virtual</dt><dd>made up by the kernel on the fly, not on disk</dd>
-    <dt class="tg temp">temp</dt><dd>scratch space that gets wiped</dd>
+    <dt class="tg yours">yours</dt><dd>your files and apps</dd>
+    <dt class="tg config">config</dt><dd>settings (edit with sudo + backup)</dd>
+    <dt class="tg data">data</dt><dd>app-written data (back up, don't hand-edit)</dd>
+    <dt class="tg system">system</dt><dd>apt-owned (never touch)</dd>
+    <dt class="tg virtual">virtual</dt><dd>kernel-generated in RAM</dd>
+    <dt class="tg temp">temp</dt><dd>scratch space, wiped on reboot</dd>
   </dl>
   </div>
 
@@ -102,52 +105,50 @@
       <ul class="sv-hist" id="fx-cmds"></ul>
     </section>
 
+<div class="ig ig-grid">
+  <div class="ig-c g"><span class="ig-i">🏠</span><b>/home &amp; /srv</b><small>Your code, apps, .env</small></div>
+  <div class="ig-c y"><span class="ig-i">⚙️</span><b>/etc</b><small>System config (sudo + backup)</small></div>
+  <div class="ig-c c"><span class="ig-i">📊</span><b>/var</b><small>Logs, DBs, Docker (watch disk!)</small></div>
+  <div class="ig-c r"><span class="ig-i">🚫</span><b>/usr &amp; /boot</b><small>OS-managed — never hand-edit</small></div>
+</div>
+<p class="ig-cap">Mental map: 95% of server work happens in these four places.</p>
+
 <h2 class="h-ref">Where does … live?</h2>
-<p>The question you'll actually ask. Paths from lesson s01 included.</p>
 <div class="tablewrap"><table><thead><tr><th>thing</th><th>path</th></tr></thead><tbody>
-<tr><td>SSH server settings</td><td><code>/etc/ssh/sshd_config.d/*.conf</code></td></tr>
-<tr><td>who may log in as ubuntu</td><td><code>/home/ubuntu/.ssh/authorized_keys</code></td></tr>
-<tr><td>sudo rules</td><td><code>/etc/sudoers.d/</code></td></tr>
-<tr><td>firewall rules</td><td><code>/etc/ufw/user.rules</code> (change them with <code>ufw</code>, not by hand)</td></tr>
-<tr><td>apt sources and keys</td><td><code>/etc/apt/sources.list.d/</code>, <code>/etc/apt/keyrings/</code></td></tr>
-<tr><td>your systemd services</td><td><code>/etc/systemd/system/myapp.service</code></td></tr>
-<tr><td>services installed by packages</td><td><code>/usr/lib/systemd/system/</code> (override with <code>systemctl edit</code>)</td></tr>
-<tr><td>logs</td><td><code>/var/log/</code> and <code>journalctl</code> (stored in <code>/var/log/journal/</code>)</td></tr>
-<tr><td>Docker images, containers, volumes</td><td><code>/var/lib/docker/</code></td></tr>
-<tr><td>a container's log file</td><td><code>/var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code></td></tr>
-<tr><td>Docker daemon settings</td><td><code>/etc/docker/daemon.json</code></td></tr>
-<tr><td>Postgres data (apt install)</td><td><code>/var/lib/postgresql/16/main/</code>, config in <code>/etc/postgresql/16/main/</code></td></tr>
-<tr><td>nginx sites</td><td><code>/etc/nginx/sites-available/</code> + symlink in <code>sites-enabled/</code></td></tr>
-<tr><td>Let's Encrypt certificates</td><td><code>/etc/letsencrypt/live/&lt;domain&gt;/</code></td></tr>
-<tr><td>your crontab</td><td><code>crontab -e</code> (stored in <code>/var/spool/cron/crontabs/ubuntu</code>)</td></tr>
-<tr><td>Node versions (nvm)</td><td><code>~/.nvm/versions/node/</code></td></tr>
-<tr><td>Ruby versions (rvm)</td><td><code>~/.rvm/rubies/</code></td></tr>
-<tr><td>Python versions (pyenv)</td><td><code>~/.pyenv/versions/</code></td></tr>
-<tr><td>swap file</td><td><code>/swapfile</code></td></tr>
-<tr><td>your app's code</td><td><code>/srv/myapp</code> or <code>/home/ubuntu/apps/myapp</code>: pick one and stick to it</td></tr>
-<tr><td>a binary you downloaded</td><td><code>/usr/local/bin/</code></td></tr>
+<tr><td>SSH server / keys</td><td><code>/etc/ssh/sshd_config.d/*.conf</code> · <code>~/.ssh/authorized_keys</code></td></tr>
+<tr><td>sudo / firewall</td><td><code>/etc/sudoers.d/</code> · <code>/etc/ufw/user.rules</code> (use <code>ufw</code>)</td></tr>
+<tr><td>apt repos &amp; keys</td><td><code>/etc/apt/sources.list.d/</code> · <code>/etc/apt/keyrings/</code></td></tr>
+<tr><td>systemd units</td><td><code>/etc/systemd/system/</code> (yours) · <code>/usr/lib/systemd/system/</code> (pkg)</td></tr>
+<tr><td>logs</td><td><code>/var/log/</code> · <code>journalctl</code> (<code>/var/log/journal/</code>)</td></tr>
+<tr><td>Docker</td><td><code>/var/lib/docker/</code> (data/logs) · <code>/etc/docker/daemon.json</code></td></tr>
+<tr><td>Postgres (apt)</td><td><code>/var/lib/postgresql/16/main/</code> · <code>/etc/postgresql/16/main/</code></td></tr>
+<tr><td>nginx / SSL</td><td><code>/etc/nginx/sites-available/</code> → <code>sites-enabled/</code> · <code>/etc/letsencrypt/live/</code></td></tr>
+<tr><td>cron</td><td><code>crontab -e</code> (<code>/var/spool/cron/crontabs/ubuntu</code>)</td></tr>
+<tr><td>nvm / rvm / pyenv</td><td><code>~/.nvm/versions/node/</code> · <code>~/.rvm/rubies/</code> · <code>~/.pyenv/versions/</code></td></tr>
+<tr><td>apps / binaries / swap</td><td><code>/srv/myapp</code> or <code>~/apps/</code> · <code>/usr/local/bin/</code> · <code>/swapfile</code></td></tr>
 </tbody></table></div>
 
 <h2 class="h-alert">Disk full? Find what's big</h2>
-<div class="tablewrap"><table><thead><tr><th>command</th><th>what it tells you</th></tr></thead><tbody>
-<tr><td><code>df -h</code></td><td>free space per disk. Ignore the <code>/dev/loop*</code> lines (snaps).</td></tr>
-<tr><td><code>sudo du -xh --max-depth=1 / | sort -h</code></td><td>size of each top-level folder. <code>-x</code> stays on one disk, so it skips <code>/proc</code>.</td></tr>
-<tr><td><code>sudo du -sh /var/* | sort -h</code></td><td>usually the answer: logs, Docker or apt cache</td></tr>
-<tr><td><code>docker system df</code></td><td>space used by images, containers, volumes, build cache</td></tr>
-<tr><td><code>journalctl --disk-usage</code></td><td>size of the systemd journal. Shrink: <code>sudo journalctl --vacuum-size=200M</code></td></tr>
-<tr><td><code>sudo apt clean &amp;&amp; sudo apt autoremove</code></td><td>drop downloaded .deb files and old kernels</td></tr>
-<tr><td><code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code></td><td>interactive browser of what uses the space</td></tr>
-</tbody></table></div>
+<div class="code" data-label="disk full triage (run in order)"><pre>df -h                                  # free space (ignore /dev/loop* snaps)
+sudo du -xh --max-depth=1 / | sort -h  # largest top-level folders (-x skips /proc)
+sudo du -sh /var/* | sort -h           # usually logs, Docker, or apt cache
+docker system df                       # Docker images, volumes, build cache
+sudo journalctl --vacuum-size=200M     # shrink systemd journal
+sudo apt clean &amp;&amp; sudo apt autoremove  # drop .deb cache &amp; old kernels</pre></div>
+<p>Tip: install <code>ncdu</code> (<code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code>) for an interactive disk browser.</p>
 
 <h2 class="h-fix">What to back up</h2>
-<ul>
-<li><code>/etc</code>: all your configuration. Small, and painful to rebuild by memory. <code>etckeeper</code> puts it in git automatically.</li>
-<li><code>/home</code> and <code>/srv</code> (or wherever your apps live): code, <code>.env</code> files, uploads.</li>
-<li>Databases: a <b>dump</b> (<code>pg_dump</code>, <code>mysqldump</code>), not a copy of <code>/var/lib/postgresql</code> while it's running.</li>
-<li>Docker volumes in <code>/var/lib/docker/volumes/</code>: stop the container or use the app's own dump tool first.</li>
-<li><code>/var/spool/cron/crontabs</code>: everyone's crontabs.</li>
-</ul>
-<p>Not worth backing up: <code>/usr</code>, <code>/boot</code>, <code>/var/cache</code>, <code>/tmp</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, <code>/run</code>. A reinstall brings those back.</p>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ Don't back up</b><ul>
+    <li>Live DB files (<code>/var/lib/postgresql</code> while running)</li>
+    <li>OS/cache/virtual: <code>/usr</code>, <code>/boot</code>, <code>/var/cache</code>, <code>/tmp</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, <code>/run</code></li>
+  </ul></div>
+  <div class="ok"><b>✓ Back up</b><ul>
+    <li><code>/etc</code> (use <code>etckeeper</code>), <code>/home</code>, <code>/srv</code>, <code>/var/spool/cron/crontabs</code></li>
+    <li>DB dumps (<code>pg_dump</code>, <code>mysqldump</code>) &amp; stopped Docker volumes</li>
+  </ul></div>
+</div>
+<div class="code" data-label="safe Postgres backup"><pre>sudo -u postgres pg_dump myapp | gzip &gt; /home/ubuntu/myapp-$(date +%F).sql.gz</pre></div>
 
 <label class="readmark"><input type="checkbox" id="read-s02-ubuntu-server-folders"> Mark lesson s02 as read</label><div class="pager"><a href="s01-ubuntu-server-setup.html">◀ s01 Ubuntu Server Setup</a><a href="s03-lets-encrypt-ssl.html">s03 Let's Encrypt SSL Certificates ▶</a></div>
   </div>
@@ -156,7 +157,7 @@
   </main>
   <footer class="site">Based on the <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a>, <code>man hier</code> and <code>man file-hierarchy</code> on Ubuntu 24.04. Terminal output is illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script>
 (() => {
 // p = path (also the URL hash), n = label in the tree, k = tag, s = one-liner, x = explanation, L = commands run in the terminal

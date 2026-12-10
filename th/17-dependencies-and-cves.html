@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="17-dependencies-and-cves">
@@ -81,54 +81,69 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="16-cryptography.html" title="16 การเข้ารหัสและการปกป้องข้อมูล"><i>◀</i><span>16 การเข้ารหัสและการปกป้องข้อมูล</span></a><a class="tn-next" href="18-intranet-and-admin.html" title="18 ความปลอดภัยของ intranet และ admin"><span>18 ความปลอดภัยของ intranet และ admin</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>npm audit</b></p>
 <h1>17 · Dependency และ CVE</h1>
-<p class="lede">แอปหนึ่งดึงไลบรารีมาเป็นร้อย ทุกตัวรันด้วยสิทธิ์เต็ม เมื่อตัวใดมีช่องโหว่ที่เปิดเผย ผู้โจมตีเริ่มสแกนภายในไม่กี่วัน</p>
-<div class="tldr">ไลบรารีที่ถูกดึงมาต่อๆ กันมีสิทธิ์เท่าโค้ดของเรา ต้อง commit lockfile รัน <code>bundler-audit</code> กับ Dependabot ใน CI และเมื่อมีแพตช์ความปลอดภัย ให้อัปเดตเฉพาะแพ็กเกจที่มีปัญหาแบบกระทบส่วนอื่นน้อยที่สุดเพื่อขึ้นระบบให้ไว</div>
+<p class="lede">ทุกแอปดึงไลบรารีมาเป็นร้อยตัวที่รันด้วยสิทธิ์เต็ม — และผู้โจมตีเริ่มสแกนหา CVE ใหม่ภายในไม่กี่วัน</p>
+<div class="tldr">Commit lockfile รัน <code>bundler-audit</code> / <code>npm audit</code> กับ Dependabot ใน CI และแพตช์ไวด้วยการอัปเดตเฉพาะแพ็กเกจที่มีปัญหา</div>
 <h2 class="h-danger">ไม่มีใครอัปเดต dependency ให้คุณ</h2>
-<p>เมื่อไลบรารีออกตัวแก้ช่องโหว่ แอปเราจะยังไม่เปลี่ยนอะไรจนกว่า <i>เรา</i> จะอัปเดตเอง ระหว่างนั้น lockfile จะติดตั้งเวอร์ชันเก่าที่มีช่องโหว่ต่อไป</p>
-<div class="rp tool">รัน <code>bundler-audit</code> และ <code>brakeman</code> เปิด Dependabot และใช้เวอร์ชัน Rails ที่ยังได้แพตช์ความปลอดภัย</div>
+<p>แพตช์จะไม่เข้าแอปจนกว่าเราจะอัปเดต lockfile เอง ความเร็วในการแพตช์คือการป้องกัน</p>
+<div class="ig ig-flow">
+<div class="ig-s y"><span class="ig-i">📢</span><b>เผยแพร่ CVE</b><small>แพตช์ + advisory ออก</small></div>
+<div class="ig-s r"><span class="ig-i">🤖</span><b>บอตเริ่มสแกน</b><small>exploit มาในไม่กี่วัน</small></div>
+<div class="ig-s c"><span class="ig-i">🔔</span><b>CI / Dependabot</b><small>แจ้งเตือน gem ที่เสี่ยง</small></div>
+<div class="ig-s g"><span class="ig-i">🚀</span><b>อัปเดตเฉพาะตัว</b><small>เทสต์แล้ว deploy วันนั้น</small></div>
+</div>
+<div class="rp tool">รัน <code>bundler-audit</code> + <code>brakeman</code> ใน CI เปิด Dependabot และใช้ Rails เวอร์ชันที่ยังได้แพตช์</div>
 <h2 class="h-ref">CVE และ advisory โดยย่อ</h2>
 <ul>
-<li><b>CVE</b> คือรหัสของช่องโหว่ที่รู้จักหนึ่งตัว</li>
-<li>ฐานข้อมูล advisory บอกว่าเวอร์ชันไหนได้รับผลกระทบ</li>
-<li>คะแนนความรุนแรงช่วยได้ แต่ที่สำคัญคือเราใช้โค้ดส่วนที่มีปัญหาจริงไหม</li>
+<li><b>CVE:</b> รหัสเฉพาะของช่องโหว่; advisory บอกเวอร์ชันที่ได้รับผลกระทบ</li>
+<li><b>จัดลำดับตามการใช้งานจริง:</b> ดูว่าแอปเราเรียกใช้โค้ดส่วนที่มีปัญหาไหม</li>
 </ul>
 <h2 class="h-fix">อัปเดตอย่างปลอดภัย: เปลี่ยนให้น้อยที่สุด</h2>
-<p>อัปเดตเฉพาะแพ็กเกจที่มีปัญหา ไม่ใช่ทั้งหมด การเปลี่ยนเล็กๆ ขึ้นได้วันนี้ การเปลี่ยนใหญ่อาจกลายเป็นการแก้ของพังที่ไม่เกี่ยวข้องทั้งสัปดาห์</p>
-<div class="tablewrap"><table><thead><tr><th>ecosystem</th><th>หาแพ็กเกจที่มีช่องโหว่</th><th>อัปเดตแพ็กเกจเดียวแบบระมัดระวัง</th></tr></thead><tbody>
+<p>แพตช์เฉพาะแพ็กเกจที่มีปัญหา เพื่อให้เทสต์ผ่านและ deploy ได้วันนี้</p>
+<div class="tablewrap"><table><thead><tr><th>ecosystem</th><th>สแกนหาช่องโหว่</th><th>อัปเดตแพ็กเกจเดียวแบบระมัดระวัง</th></tr></thead><tbody>
 <tr><td>Ruby / Bundler</td><td><code>bundle audit</code></td><td><code>bundle update --conservative rack</code></td></tr>
 <tr><td>Node / npm</td><td><code>npm audit</code></td><td><code>npm update lodash</code> หรือ <code>npm install lodash@4.17.21</code></td></tr>
 <tr><td>Node / pnpm, yarn</td><td><code>pnpm audit</code>, <code>yarn npm audit</code></td><td><code>pnpm update lodash</code>, <code>yarn up lodash</code></td></tr>
 <tr><td>PHP / Composer</td><td><code>composer audit</code></td><td><code>composer update guzzlehttp/guzzle --with-dependencies</code></td></tr>
-<tr><td>ทุกตัว</td><td>OSV-Scanner, Snyk, Trivy</td><td>Dependabot / Renovate เปิด PR หนึ่งอันต่อการอัปเดต</td></tr>
+<tr><td>ทุกตัว</td><td>OSV-Scanner, Snyk, Trivy</td><td>Dependabot / Renovate (1 PR ต่ออัปเดต)</td></tr>
 </tbody></table></div>
+<div class="term" data-title="สแกนและแพตช์ CVE ใน Rails" data-prompt="~ %"><script type="application/json">[{"c":"bundle exec bundler-audit check --update","o":"Name: nokogiri\nVersion: 1.16.2\nCVE: CVE-2024-XXXX (High)\nSolution: upgrade to ~> 1.16.5","n":"ดึง advisory DB ล่าสุดและตรวจ Gemfile.lock"},{"c":"bundle update --conservative nokogiri","o":"Using nokogiri 1.16.5 (was 1.16.2)\nBundle updated!","n":"ขยับเฉพาะ nokogiri ไม่กระทบส่วนอื่น"},{"c":"bin/rails test","o":"142 runs, 0 failures","n":"diff เล็ก → รีวิวไว → deploy ได้วันนี้"}]</script></div>
 <div class="demo"><header><b>sim: แพตช์ CVE ใน dependency ทางอ้อม</b><span>เวอร์ชันและ advisory สมมติเพื่อการอธิบาย</span></header><div class="body">
 <pre class="plain" id="dp-tree"></pre>
 <div class="row" style="margin-top:10px"><button class="btn" id="dp-audit" type="button">รัน audit</button><button class="btn on" id="dp-cons" type="button">อัปเดต qs แบบระมัดระวัง</button><button class="btn red" id="dp-all" type="button">อัปเดตทั้งหมด</button><button class="btn" id="dp-reset" type="button">รีเซ็ต</button></div>
 <div class="out" id="dp-out" style="margin-top:10px"></div>
 </div></div>
-<div class="anim" data-actors="Gem maintainer|Advisory DB|Attackers|Dependabot|Our app" data-title="จากการเปิดเผยช่องโหว่ สู่การโจมตี"><script type="application/json">[{"f": 0, "t": 1, "l": "patched release + advisory", "c": "แพตช์ออก และ advisory พร้อม CVE ID ถูกเผยแพร่"}, {"f": 2, "t": 0, "l": "diff the patch", "k": "a", "c": "ผู้โจมตีอ่านแพตช์เพื่อหาบั๊ก exploit สาธารณะมักตามมาภายในไม่กี่วัน"}, {"f": 2, "t": 4, "l": "scan the internet for the old version", "k": "a", "c": "ตัวสแกนอัตโนมัติมองหาแอปที่ยังใช้เวอร์ชันเก่า"}, {"f": 3, "t": 4, "l": "PR: bump gem 2.3.1 → 2.3.2", "k": "k", "c": "Dependabot หรือ bundler-audit แจ้งเราในวันเดียวกัน"}, {"n": 4, "l": "bundle update --conservative gem", "k": "k", "c": "อัปเดต gem ตัวเดียว: เทสต์ผ่าน และ deploy ได้ในบ่ายวันนั้น"}, {"f": 2, "t": 4, "l": "exploit attempt", "k": "b", "c": "การโจมตีมาถึงหลังแพตช์ <b>ความเร็วในการแพตช์คือการป้องกัน<\/b>"}]</script></div>
+<div class="anim" data-actors="Gem maintainer|Advisory DB|Attackers|Dependabot|Our app" data-title="จากการเปิดเผยช่องโหว่ สู่การโจมตี"><script type="application/json">[{"f": 0, "t": 1, "l": "patched release + advisory", "c": "แพตช์และ CVE ID ถูกเผยแพร่"}, {"f": 2, "t": 0, "l": "diff the patch", "k": "a", "c": "ผู้โจมตีอ่านแพตช์หาบั๊กภายในไม่กี่วัน"}, {"f": 2, "t": 4, "l": "scan for old version", "k": "a", "c": "บอตสแกนหาแอปที่ยังใช้เวอร์ชันเก่า"}, {"f": 3, "t": 4, "l": "PR: bump gem 2.3.1 → 2.3.2", "k": "k", "c": "Dependabot / bundler-audit แจ้งวันเดียวกัน"}, {"n": 4, "l": "bundle update --conservative gem", "k": "k", "c": "อัปเดตตัวเดียว: เทสต์ผ่าน deploy บ่ายนั้นเลย"}, {"f": 2, "t": 4, "l": "exploit attempt", "k": "b", "c": "กันได้ทัน <b>ความเร็วในการแพตช์คือการป้องกัน<\/b>"}]</script></div>
 <h2 class="h-ref">ช่วงเวอร์ชันกำหนดว่า "อัปเดต" หมายถึงอะไร</h2>
-<p>เวอร์ชันเป็น <code>MAJOR.MINOR.PATCH</code> patch แก้บั๊ก major อาจทำให้พัง ช่วงเวอร์ชันที่ตั้งไว้กำหนดว่าอัปเดตไปได้ไกลแค่ไหน:</p>
+<p>Semver คือ <code>MAJOR.MINOR.PATCH</code> ช่วงเวอร์ชันกำหนดว่าอัปเดตขยับได้ไกลแค่ไหน:</p>
 <div class="demo"><header><b>sim: ช่วงนี้อนุญาตเวอร์ชันไหนบ้าง?</b><span>ความหมายแบบ npm / Composer / Cargo</span></header><div class="body">
 <div class="row"><label for="sv-in">ช่วง</label><input id="sv-in" style="width:160px" type="text" value="^4.17.15"/>
 <button class="btn" data-sv="^4.17.15" type="button">^4.17.15</button><button class="btn" data-sv="~4.17.15" type="button">~4.17.15</button><button class="btn" data-sv="4.17.15" type="button">4.17.15</button><button class="btn" data-sv="&gt;=4.17.21" type="button">&gt;=4.17.21</button><button class="btn" data-sv="^0.2.3" type="button">^0.2.3</button></div>
 <div class="out" id="sv-out" style="margin-top:10px"></div>
 <p class="hint" style="margin-top:8px"><code>~&gt; 4.17</code> ของ Bundler ทำงานเหมือน <code>^4.17</code> ของ npm</p>
 </div></div>
-<h2 class="h-fix">เช็กลิสต์สุขอนามัยของ dependency</h2>
-<ul>
-<li><b>commit lockfile</b></li>
-<li><b>ทำให้อัตโนมัติ</b>: Dependabot และขั้นตอน audit ใน CI</li>
-<li><b>ติดตามประกาศความปลอดภัยของ Rails</b></li>
-<li><b>อัปเดตทีละน้อยแต่บ่อย</b> ถ้าตามหลังเป็นปี จะแพตช์เร่งด่วนได้ยาก</li>
-<li><b>เลือก gem ใหม่อย่างระวัง</b> ระวังชื่อที่สะกดคล้ายกัน</li>
-<li><b>ติดตั้งจาก lockfile</b> ใน CI และ production</li>
-</ul>
+<h2 class="h-fix">สุขอนามัยของ dependency ใน CI</h2>
+<div class="code" data-label="บังคับใช้ lockfile และ audit ใน CI">
+<pre data-lang="rails"><span class="c"># CI / Dockerfile: ติดตั้งตรงตาม Gemfile.lock เป๊ะๆ</span>
+bundle config set --local deployment true
+bundle install
+bundle exec bundler-audit check --update
+bundle exec brakeman --no-pager</pre>
+<pre data-lang="node"><span class="c"># CI / Dockerfile: ให้ fail ถ้า lockfile ไม่ตรงหรือมี CVE ระดับ high</span>
+npm ci
+npm audit --audit-level=high</pre>
+</div>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ ห้ามทำ</b><ul><li>รัน <code>bundle update</code> (ทุก gem) ตอนรีบแก้ช่องโหว่</li><li>ไม่ commit <code>Gemfile.lock</code> / <code>package-lock.json</code></li><li>ปล่อยค้างเป็นปีค่อยอัปเดตทีเดียว</li><li>ลงแพ็กเกจชื่อคล้ายกันโดยไม่ตรวจ</li></ul></div>
+<div class="ok"><b>✓ ควรทำ</b><ul><li>Commit lockfile และใช้ <code>deployment true</code> / <code>npm ci</code></li><li>เปิด Dependabot + สแกน audit ใน CI</li><li>อัปเดตทีละน้อยแต่สม่ำเสมอ</li><li>ตรวจผู้ดูแลและยอดดาวน์โหลดก่อนเพิ่ม</li></ul></div>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="1"><p><code>bundler-audit</code> แจ้งเตือนช่องโหว่รุนแรงใน gem <code>nokogiri</code> วันนี้ วิธีไหนปลอดภัยที่สุดในการปล่อยแพตช์ขึ้น production บ่ายนี้เลย?</p><div class="opts"><button type="button">รัน <code>bundle update</code> อัปเกรดทุก gem ทั้งโปรเจกต์รวดเดียว</button><button type="button">รัน <code>bundle update --conservative nokogiri</code> เพื่อขยับเฉพาะตัวที่มีปัญหา รันเทสต์ แล้วรีบ deploy</button><button type="button">ลบไฟล์ <code>Gemfile.lock</code> ทิ้งแล้วลงใหม่</button><button type="button">รอรอบอัปเกรดใหญ่ไตรมาสหน้า</button></div><p class="explain">การอัปเดตแบบ conservative เปลี่ยนแปลงโค้ดส่วนอื่นน้อยที่สุด จึงทดสอบง่าย ไม่เสี่ยงพังเรื่องอื่น และเอาแพตช์ขึ้นระบบได้ไวที่สุด</p></div>
@@ -139,7 +154,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/17-dependencies-and-cves.js?v=c939d21fd0"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="21-logging-and-incident-response">
@@ -81,24 +81,25 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="20-insecure-design.html" title="20 Insecure Design and Business Logic"><i>◀</i><span>20 Insecure Design and Business Logic</span></a><a class="tn-next" href="22-additional-resources.html" title="22 Additional Resources"><span>22 Additional Resources</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 21-logging-and-incident-response</b></p>
 <h1>21 · Logging, Alerting and Incident Response</h1>
-<p class="lede">Every defense eventually fails somewhere. What matters is how fast you notice and how well you respond.</p>
-<div class="tldr">Log security events as structured JSON (never raw string interpolation, and never passwords or tokens), wire high-signal spikes to owned alerts, and keep a runbook ready: <b>contain first</b>, preserve logs, rotate secrets, and check 72-hour PDPA/GDPR duties.</div>
+<p class="lede">Every defense eventually fails—what matters is how fast you notice and how cleanly you respond.</p>
+<div class="tldr">Log security events as structured JSON (never passwords or tokens), wire high-signal spikes to owned alerts, and keep a runbook ready: <b>contain first</b>, preserve logs, rotate secrets, and check 72-hour PDPA/GDPR duties.</div>
 <h2 class="h-fix">21.1 What to log</h2>
-<p>Log security events with <b>who</b>, <b>what</b>, <b>when</b>, <b>from where</b> and <b>result</b>.</p>
-<div class="grid2">
-<div class="box"><p class="cap g">log these</p><ul style="margin:0">
-<li>logins: success, failure, lockout, logout</li><li>password, email and MFA changes; password resets</li><li>authorization failures (403s, policy denials)</li><li>CSRF token failures, rate-limit hits</li><li>admin actions and permission changes</li><li>high-value transactions, large exports</li><li>input validation failures that look like attacks</li><li>CSP violation reports</li></ul></div>
-<div class="box"><p class="cap r">never log these</p><ul style="margin:0">
-<li>passwords (even wrong ones: they're often a real password with a typo)</li><li>session ids, API keys, tokens, reset links</li><li>full card numbers, CVVs</li><li>secrets from config or environment</li><li>more personal data than you need (privacy laws apply to logs too)</li></ul></div>
+<p>Record <b>who</b>, <b>what</b>, <b>when</b>, <b>from where</b>, and <b>result</b>.</p>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ Never log</b><ul><li>Passwords (even wrong ones—often a typo of the real one)</li><li>Session IDs, API keys, tokens, reset links</li><li>Full card numbers, CVVs, config secrets</li><li>Unnecessary PII (privacy laws apply to logs)</li></ul></div>
+<div class="ok"><b>✓ Always log</b><ul><li>Logins: success, failure, lockout, logout</li><li>Password, email, MFA changes &amp; resets</li><li>403 / policy denials, CSRF &amp; rate-limit hits</li><li>Admin actions, role changes, large exports, CSP reports</li></ul></div>
 </div>
-<div class="rp partial">Rails logs requests (with secrets filtered) but not security events like logins or denials. Add those yourself, as structured JSON.</div><div class="code">
-<pre data-lang="rails"><span class="c"># a tiny security-event helper</span>
-<span class="c"># (assumes Current has request_id and ip, set in a before_action)</span>
+<div class="rp partial">Rails filters request params but doesn't log security events like logins or denials. Emit them yourself as structured JSON.</div>
+<div class="code" data-label="Rails 8 · structured security log helper">
+<pre data-lang="rails"><span class="c"># assumes Current has request_id and ip set in a before_action</span>
 module SecurityLog
   def self.event(name, **data)
     Rails.logger.info({ event: name, at: Time.now.utc.iso8601,
@@ -110,23 +111,41 @@ SecurityLog.event("login.failure", email_hash: Digest::SHA256.hexdigest(email.do
 SecurityLog.event("authz.denied", policy: "OrderPolicy#refund?", order_id: order.id)
 SecurityLog.event("admin.role_changed", target_id: user.id, from: "member", to: "admin")</pre>
 </div>
+<div class="code" data-label="Rails 8 · config/initializers/filter_parameter_logging.rb">
+<pre data-lang="rails">Rails.application.config.filter_parameters += [
+  :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv
+]</pre>
+</div>
 <h2 class="h-danger">21.2 Log injection</h2>
-<p>A newline in user input can fake a whole log line, like "admin logged in". Log as JSON and the input stays in its box.</p>
+<p>A newline in user input can forge a fake log line; structured JSON traps input inside its field.</p>
 <div class="demo"><header><b>sim: forging a log line</b><span>username typed at login</span></header><div class="body">
 <label for="li-in">username (\n = newline)</label><input id="li-in" type="text" value="eve\n2026-11-14T22:58:04Z INFO login.success user=admin ip=10.0.0.5"/>
 <div class="grid2" style="margin-top:10px"><div class="box"><p class="cap r">logger.info "login.failure user=#{username}"</p><div class="out" id="li-a"></div></div><div class="box"><p class="cap g">structured JSON log</p><div class="out" id="li-b"></div></div></div>
 </div></div>
 <h2 class="h-alert">21.3 Alerting: logs nobody reads don't count</h2>
-<p>Breaches often sit in the logs for months, unseen. Turn the key signals into alerts someone owns: failed-login spikes, new admins, big exports. Keep them few or people tune them out.</p>
+<p>Alert on a few high-signal events someone owns (login spikes, new admins, bulk exports) so nobody tunes them out.</p>
 <div class="demo"><header><b>sim: tune an alert</b><span>failed logins per minute, last hour</span></header><div class="body">
 <div class="row"><label for="al-th">alert when failed logins/min &gt;</label><input id="al-th" max="120" min="5" style="flex:1;min-width:60px;accent-color:var(--fg)" type="range" value="40"/><b id="al-thv"></b></div>
 <canvas height="160" id="al-cv" style="width:100%;height:160px;border:1px solid var(--faint);margin-top:8px" width="900"></canvas>
 <div class="out" id="al-out" style="margin-top:8px"></div>
 </div></div>
 <h2 class="h-fix">21.4 Protecting the logs themselves</h2>
-<ul><li>Ship logs off the app servers to a central system (attackers delete local logs).</li><li>Restrict who can read them; they contain personal data.</li><li>Make them append-only or tamper-evident where it matters (audit trails).</li></ul>
+<div class="ig ig-grid">
+<div class="ig-c c"><span class="ig-i">📡</span><b>Ship off-box</b><small>Send to central SIEM; attackers wipe local logs</small></div>
+<div class="ig-c y"><span class="ig-i">🔐</span><b>Restrict reads</b><small>Limit access; logs contain personal data</small></div>
+<div class="ig-c g"><span class="ig-i">🧱</span><b>Append-only</b><small>Make audit trails tamper-evident</small></div>
+</div>
 <h2 class="h-alert">21.5 Incident response</h2>
-<p>Steps: <b>detect</b>, <b>analyze</b>, <b>contain</b>, <b>fix</b>, <b>recover</b>, <b>learn</b>. Write a one-page runbook now: who to call, how to rotate secrets, how to log everyone out. Under Thailand's PDPA (and the EU's GDPR) you have 72 hours from discovering a personal-data breach to notify the regulator, unless it's unlikely to harm anyone. High-risk breaches must also be reported to the people affected.</p>
+<div class="ig ig-flow">
+<div class="ig-s c"><span class="ig-i">🚨</span><b>Detect</b><small>Owned alert fires</small></div>
+<div class="ig-s y"><span class="ig-i">🔍</span><b>Analyze</b><small>Scope via logs</small></div>
+<div class="ig-s r"><span class="ig-i">🛑</span><b>Contain</b><small>Stop bleeding first</small></div>
+<div class="ig-s g"><span class="ig-i">🩹</span><b>Fix</b><small>Patch root cause</small></div>
+<div class="ig-s c"><span class="ig-i">♻️</span><b>Recover</b><small>Verify &amp; notify</small></div>
+<div class="ig-s p"><span class="ig-i">📝</span><b>Learn</b><small>Post-mortem &amp; tests</small></div>
+</div>
+<p>Keep a one-page runbook (contacts, secret rotation, mass logout). Under Thailand's PDPA and EU GDPR, report personal-data breaches within <b>72 hours</b> (and notify affected users if high-risk).</p>
+<div class="term" data-title="Quick triage &amp; containment" data-prompt="~ %"><script type="application/json">[{"c":"jq -r 'select(.event==\"authz.denied\") | .ip' log/production.json | sort | uniq -c | sort -rn | head -3","o":"  412 203.0.113.42\n    3 198.51.100.9","n":"Spot the IP hammering 403s in seconds"},{"c":"bin/rails runner 'User.find(88).sessions.delete_all'","o":"","n":"Revoke all active sessions for a compromised account"}]</script></div>
 <div class="anim" data-actors="Alerting|On-call dev|App &amp; infra|Team / legal" data-title="An incident, handled well"><script type="application/json">[{"f": 0, "t": 1, "l": "ALERT: 40× normal 403s on /api/invoices from 3 IPs", "c": "<b>Detect.<\/b> An alert with an owner fires at 02:14."}, {"n": 1, "l": "logs: one account enumerating invoice IDs", "c": "<b>Analyze.<\/b> Request ids and structured logs show an IDOR attempt; some requests got 200."}, {"f": 1, "t": 2, "l": "block IPs, disable account, revoke its sessions", "k": "k", "c": "<b>Contain<\/b> first: stop the bleeding before fixing root causes."}, {"f": 1, "t": 3, "l": "open incident channel, notify lead + legal", "c": "Escalate early. Legal decides on notification duties; the clock may already be running."}, {"f": 1, "t": 2, "l": "deploy fix: scope Invoice lookups to account", "k": "k", "c": "<b>Eradicate.<\/b> Patch the bug and look for the same pattern elsewhere."}, {"f": 2, "t": 1, "l": "logs: 212 invoices exposed, list of affected customers", "c": "<b>Recover.<\/b> Logs tell you exactly what was accessed: without them you'd have to assume everything."}, {"n": 3, "l": "blameless post-mortem → new tests + alert", "c": "<b>Learn.<\/b> Add authorization tests, keep the alert, update the runbook."}]</script></div>
 <div class="demo"><header><b>drill: put the response in order</b><span>click the steps in the order you'd do them</span></header><div class="body">
 <div class="row" id="ir-opts"></div>
@@ -143,7 +162,7 @@ SecurityLog.event("admin.role_changed", target_id: user.id, from: "member", to: 
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/21-logging-and-incident-response.js?v=153df5d3e9"></script>
 </body>
 </html>

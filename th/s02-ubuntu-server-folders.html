@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 <link rel="stylesheet" href="../assets/server.css?v=3b25c542cb">
 </head>
@@ -56,7 +56,10 @@
 <a href="s02-ubuntu-server-folders.html" aria-current="page" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" title="ขอ SSL Certificate ด้วย Let's Encrypt">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="s01-ubuntu-server-setup.html" title="s01 ตั้งค่า Ubuntu Server"><i>◀</i><span>s01 ตั้งค่า Ubuntu Server</span></a><a class="tn-next" href="s03-lets-encrypt-ssl.html" title="s03 ขอ SSL Certificate ด้วย Let&#x27;s Encrypt"><span>s03 ขอ SSL Certificate ด้วย Let&#x27;s Encrypt</span><i>▶</i></a></div>
+
+</header>
   <main class="sv-main">
 <div class="sv fx">
   <div class="sv-left">
@@ -80,15 +83,15 @@
   <div class="sv-intro">
   <p class="prompt">guest@websec ~ % <b>man hier</b></p>
   <h1>โครงสร้างโฟลเดอร์ Ubuntu Server</h1>
-  <p class="lede">ทุกไฟล์บนเซิร์ฟเวอร์อยู่ภายใต้โครงสร้างต้นไม้เดียวที่เริ่มจาก <code>/</code> คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกดปุ่มลูกศร ← →) เพื่อดูว่าข้างในเซิร์ฟเวอร์จริงมีอะไร มีไว้ทำอะไร และเราควรเข้าไปแตะต้องมันไหม</p>
-  <div class="tldr">โค้ดและไฟล์ของเราจะอยู่ใน <code>/home</code> หรือ <code>/srv</code> การตั้งค่าเซิร์ฟเวอร์อยู่ใน <code>/etc</code> ข้อมูลแอปและ log ที่เพิ่มขึ้นตลอดเวลาอยู่ใน <code>/var</code> (ระวังดิสก์เต็มตรงนี้!) ส่วนแพ็กเกจของระบบเป็นเจ้าของ <code>/usr</code> — ห้ามแก้ไฟล์ใน <code>/usr</code> ด้วยมือเด็ดขาด</div>
+  <p class="lede">ทุกไฟล์บน Linux อยู่ใต้ต้นไม้เดียวที่เริ่มจาก <code>/</code>—คลิกเลือกโฟลเดอร์ทางซ้าย (หรือกด ← →) เพื่อดูรายละเอียด</p>
+  <div class="tldr">แอปของเราอยู่ใน <code>/home</code> หรือ <code>/srv</code> การตั้งค่าใน <code>/etc</code> ข้อมูลและ log ใน <code>/var</code> (ระวังดิสก์เต็ม!) ส่วนแพ็กเกจระบบเป็นเจ้าของ <code>/usr</code></div>
   <dl class="fx-legend">
-    <dt class="tg yours">ของเรา</dt><dd>วางไฟล์และแอปของเราไว้ที่นี่</dd>
-    <dt class="tg config">ตั้งค่า</dt><dd>ไฟล์ตั้งค่าระบบ: แก้ด้วย sudo อย่างระมัดระวัง และสำรองไฟล์ก่อนเสมอ</dd>
-    <dt class="tg data">ข้อมูลแอป</dt><dd>แอปเป็นคนเขียนข้อมูลที่นี่: เปิดอ่านและทำ backup ได้ แต่ห้ามแก้ไฟล์ตรงๆ ด้วยมือ</dd>
-    <dt class="tg system">ระบบ</dt><dd>ดูแลโดย apt: ห้ามเพิ่ม แก้ไข หรือลบไฟล์เอง</dd>
-    <dt class="tg virtual">เสมือน</dt><dd>kernel สร้างขึ้นสดๆ ในหน่วยความจำ ไม่ได้อยู่บนดิสก์จริง</dd>
-    <dt class="tg temp">ชั่วคราว</dt><dd>พื้นที่พักไฟล์ชั่วคราวที่จะถูกล้างทิ้ง</dd>
+    <dt class="tg yours">ของเรา</dt><dd>วางไฟล์และแอปของเรา</dd>
+    <dt class="tg config">ตั้งค่า</dt><dd>ไฟล์ตั้งค่า (แก้ด้วย sudo + สำรองก่อน)</dd>
+    <dt class="tg data">ข้อมูลแอป</dt><dd>แอปเขียนเอง (backup ได้ อย่าแก้ด้วยมือ)</dd>
+    <dt class="tg system">ระบบ</dt><dd>ดูแลโดย apt (ห้ามแตะ)</dd>
+    <dt class="tg virtual">เสมือน</dt><dd>kernel สร้างใน RAM</dd>
+    <dt class="tg temp">ชั่วคราว</dt><dd>พื้นที่พักไฟล์ ถูกล้างเมื่อรีบูต</dd>
   </dl>
   </div>
 
@@ -102,52 +105,50 @@
       <ul class="sv-hist" id="fx-cmds"></ul>
     </section>
 
+<div class="ig ig-grid">
+  <div class="ig-c g"><span class="ig-i">🏠</span><b>/home &amp; /srv</b><small>โค้ด แอป และ .env ของเรา</small></div>
+  <div class="ig-c y"><span class="ig-i">⚙️</span><b>/etc</b><small>ตั้งค่าระบบ (sudo + backup)</small></div>
+  <div class="ig-c c"><span class="ig-i">📊</span><b>/var</b><small>Log, DB, Docker (ระวังดิสก์เต็ม!)</small></div>
+  <div class="ig-c r"><span class="ig-i">🚫</span><b>/usr &amp; /boot</b><small>ระบบจัดการ — ห้ามแก้ด้วยมือ</small></div>
+</div>
+<p class="ig-cap">แผนที่ในหัว: งานดูแลเซิร์ฟเวอร์ 95% วนเวียนอยู่แค่ 4 จุดนี้</p>
+
 <h2 class="h-ref">ไฟล์หรือข้อมูล … อยู่ที่ไหน?</h2>
-<p>คำถามที่คุณจะได้ถามจริงๆ ตอนดูแลเซิร์ฟเวอร์ รวม path ที่ตั้งค่าไว้จากบท s01 ด้วย</p>
 <div class="tablewrap"><table><thead><tr><th>สิ่งที่ตามหา</th><th>path</th></tr></thead><tbody>
-<tr><td>การตั้งค่า SSH server</td><td><code>/etc/ssh/sshd_config.d/*.conf</code></td></tr>
-<tr><td>ใคร login เป็น ubuntu ได้บ้าง</td><td><code>/home/ubuntu/.ssh/authorized_keys</code></td></tr>
-<tr><td>กฎของ sudo</td><td><code>/etc/sudoers.d/</code></td></tr>
-<tr><td>กฎ firewall</td><td><code>/etc/ufw/user.rules</code> (เปลี่ยนผ่านคำสั่ง <code>ufw</code> อย่าแก้ไฟล์ด้วยมือ)</td></tr>
-<tr><td>แหล่งแพ็กเกจและ key ของ apt</td><td><code>/etc/apt/sources.list.d/</code>, <code>/etc/apt/keyrings/</code></td></tr>
-<tr><td>systemd service ที่เราเขียนเอง</td><td><code>/etc/systemd/system/myapp.service</code></td></tr>
-<tr><td>service ที่ติดตั้งมากับแพ็กเกจ</td><td><code>/usr/lib/systemd/system/</code> (ปรับแก้ด้วย <code>systemctl edit</code>)</td></tr>
-<tr><td>ไฟล์ log</td><td><code>/var/log/</code> และ <code>journalctl</code> (เก็บอยู่ใน <code>/var/log/journal/</code>)</td></tr>
-<tr><td>Docker image, container, volume</td><td><code>/var/lib/docker/</code></td></tr>
-<tr><td>ไฟล์ log ของแต่ละ container</td><td><code>/var/lib/docker/containers/&lt;id&gt;/&lt;id&gt;-json.log</code></td></tr>
-<tr><td>การตั้งค่า Docker daemon</td><td><code>/etc/docker/daemon.json</code></td></tr>
-<tr><td>ข้อมูล Postgres (ติดตั้งผ่าน apt)</td><td><code>/var/lib/postgresql/16/main/</code>, ไฟล์ตั้งค่าอยู่ใน <code>/etc/postgresql/16/main/</code></td></tr>
-<tr><td>เว็บที่ตั้งค่าบน nginx</td><td><code>/etc/nginx/sites-available/</code> + ทำ symlink ไปไว้ใน <code>sites-enabled/</code></td></tr>
-<tr><td>ใบรับรอง Let's Encrypt</td><td><code>/etc/letsencrypt/live/&lt;domain&gt;/</code></td></tr>
-<tr><td>crontab ของเรา</td><td><code>crontab -e</code> (ไฟล์จริงเก็บใน <code>/var/spool/cron/crontabs/ubuntu</code>)</td></tr>
-<tr><td>เวอร์ชันของ Node (nvm)</td><td><code>~/.nvm/versions/node/</code></td></tr>
-<tr><td>เวอร์ชันของ Ruby (rvm)</td><td><code>~/.rvm/rubies/</code></td></tr>
-<tr><td>เวอร์ชันของ Python (pyenv)</td><td><code>~/.pyenv/versions/</code></td></tr>
-<tr><td>ไฟล์ swap</td><td><code>/swapfile</code></td></tr>
-<tr><td>โค้ดของแอปเรา</td><td><code>/srv/myapp</code> หรือ <code>/home/ubuntu/apps/myapp</code> เลือกที่เดียวแล้วใช้ให้เหมือนกันตลอด</td></tr>
-<tr><td>ไฟล์ binary ที่ดาวน์โหลดมาเอง</td><td><code>/usr/local/bin/</code></td></tr>
+<tr><td>SSH server / keys</td><td><code>/etc/ssh/sshd_config.d/*.conf</code> · <code>~/.ssh/authorized_keys</code></td></tr>
+<tr><td>sudo / firewall</td><td><code>/etc/sudoers.d/</code> · <code>/etc/ufw/user.rules</code> (ใช้คำสั่ง <code>ufw</code>)</td></tr>
+<tr><td>apt repos &amp; keys</td><td><code>/etc/apt/sources.list.d/</code> · <code>/etc/apt/keyrings/</code></td></tr>
+<tr><td>systemd units</td><td><code>/etc/systemd/system/</code> (ของเรา) · <code>/usr/lib/systemd/system/</code> (แพ็กเกจ)</td></tr>
+<tr><td>ไฟล์ log</td><td><code>/var/log/</code> · <code>journalctl</code> (<code>/var/log/journal/</code>)</td></tr>
+<tr><td>Docker</td><td><code>/var/lib/docker/</code> (ข้อมูล/log) · <code>/etc/docker/daemon.json</code></td></tr>
+<tr><td>Postgres (apt)</td><td><code>/var/lib/postgresql/16/main/</code> · <code>/etc/postgresql/16/main/</code></td></tr>
+<tr><td>nginx / SSL</td><td><code>/etc/nginx/sites-available/</code> → <code>sites-enabled/</code> · <code>/etc/letsencrypt/live/</code></td></tr>
+<tr><td>cron</td><td><code>crontab -e</code> (<code>/var/spool/cron/crontabs/ubuntu</code>)</td></tr>
+<tr><td>nvm / rvm / pyenv</td><td><code>~/.nvm/versions/node/</code> · <code>~/.rvm/rubies/</code> · <code>~/.pyenv/versions/</code></td></tr>
+<tr><td>แอป / binary / swap</td><td><code>/srv/myapp</code> หรือ <code>~/apps/</code> · <code>/usr/local/bin/</code> · <code>/swapfile</code></td></tr>
 </tbody></table></div>
 
 <h2 class="h-alert">ดิสก์เต็ม? วิธีเช็กว่าอะไรกินพื้นที่</h2>
-<div class="tablewrap"><table><thead><tr><th>คำสั่ง</th><th>สิ่งที่บอกเรา</th></tr></thead><tbody>
-<tr><td><code>df -h</code></td><td>พื้นที่ว่างของแต่ละดิสก์ ข้ามบรรทัด <code>/dev/loop*</code> ไปได้เลย (เป็นของ snap)</td></tr>
-<tr><td><code>sudo du -xh --max-depth=1 / | sort -h</code></td><td>ขนาดของแต่ละโฟลเดอร์ระดับบนสุด โดย <code>-x</code> จะนับเฉพาะดิสก์เดียว จึงข้าม <code>/proc</code> ให้เอง</td></tr>
-<tr><td><code>sudo du -sh /var/* | sort -h</code></td><td>ตัวการมักอยู่ตรงนี้: log, Docker หรือ cache ของ apt</td></tr>
-<tr><td><code>docker system df</code></td><td>พื้นที่ที่ใช้โดย image, container, volume และ build cache</td></tr>
-<tr><td><code>journalctl --disk-usage</code></td><td>ขนาดของ systemd journal ย่อขนาดได้ด้วย <code>sudo journalctl --vacuum-size=200M</code></td></tr>
-<tr><td><code>sudo apt clean &amp;&amp; sudo apt autoremove</code></td><td>ลบไฟล์ .deb ที่ดาวน์โหลดค้างไว้ และลบ kernel เวอร์ชันเก่า</td></tr>
-<tr><td><code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code></td><td>หน้าจอโต้ตอบสำหรับไล่ดูว่าโฟลเดอร์ไหนกินพื้นที่</td></tr>
-</tbody></table></div>
+<div class="code" data-label="ไล่เช็กดิสก์เต็ม (รันตามลำดับ)"><pre>df -h                                  # ดูพื้นที่ว่าง (ข้าม /dev/loop* ของ snap)
+sudo du -xh --max-depth=1 / | sort -h  # ขนาดโฟลเดอร์บนสุด (-x ข้าม /proc)
+sudo du -sh /var/* | sort -h           # ตัวการมักอยู่ที่นี่: log, Docker, apt cache
+docker system df                       # พื้นที่ image, volume, build cache
+sudo journalctl --vacuum-size=200M     # ย่อขนาด systemd journal
+sudo apt clean &amp;&amp; sudo apt autoremove  # ลบ .deb ค้างและ kernel เก่า</pre></div>
+<p>ทิป: ลง <code>ncdu</code> (<code>sudo apt install ncdu &amp;&amp; sudo ncdu -x /</code>) เพื่อไล่ดูพื้นที่แบบโต้ตอบ</p>
 
 <h2 class="h-fix">สิ่งที่ต้องสำรองข้อมูล (Backup)</h2>
-<ul>
-<li><code>/etc</code>: การตั้งค่าระบบทั้งหมด ขนาดเล็กมากแต่ถ้านั่งนึกเขียนใหม่ทีหลังจะเหนื่อยสุดๆ ใช้ <code>etckeeper</code> ช่วยเก็บเข้า git อัตโนมัติได้</li>
-<li><code>/home</code> และ <code>/srv</code> (หรือที่ที่คุณวางแอปไว้): โค้ด, ไฟล์ <code>.env</code> และไฟล์อัปโหลด</li>
-<li>ฐานข้อมูล: ให้สำรองด้วยคำสั่ง <b>dump</b> (เช่น <code>pg_dump</code>, <code>mysqldump</code>) อย่าคัดลอกโฟลเดอร์ <code>/var/lib/postgresql</code> ดื้อๆ ตอนที่ฐานข้อมูลกำลังรันอยู่</li>
-<li>Docker volume ใน <code>/var/lib/docker/volumes/</code>: หยุด container ก่อน หรือใช้เครื่องมือ dump ของตัวแอปเอง</li>
-<li><code>/var/spool/cron/crontabs</code>: ตารางงาน crontab ของผู้ใช้ทุกคน</li>
-</ul>
-<p>สิ่งที่ไม่จำเป็นต้องสำรองข้อมูล: <code>/usr</code>, <code>/boot</code>, <code>/var/cache</code>, <code>/tmp</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, <code>/run</code> แค่ลงระบบและแพ็กเกจใหม่ก็ได้กลับมาครบแล้ว</p>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ ไม่ต้องสำรอง / อย่าทำ</b><ul>
+    <li>ก๊อปไฟล์ DB สดๆ (<code>/var/lib/postgresql</code> ขณะรันอยู่)</li>
+    <li>ระบบ/cache/เสมือน: <code>/usr</code>, <code>/boot</code>, <code>/var/cache</code>, <code>/tmp</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, <code>/run</code></li>
+  </ul></div>
+  <div class="ok"><b>✓ ควรสำรอง</b><ul>
+    <li><code>/etc</code> (ใช้ <code>etckeeper</code>), <code>/home</code>, <code>/srv</code>, <code>/var/spool/cron/crontabs</code></li>
+    <li>DB dump (<code>pg_dump</code>, <code>mysqldump</code>) และ Docker volume ที่หยุดแล้ว</li>
+  </ul></div>
+</div>
+<div class="code" data-label="สำรอง Postgres อย่างปลอดภัย"><pre>sudo -u postgres pg_dump myapp | gzip &gt; /home/ubuntu/myapp-$(date +%F).sql.gz</pre></div>
 
 <label class="readmark"><input type="checkbox" id="read-s02-ubuntu-server-folders"> ทำเครื่องหมายว่าอ่านบท s02 แล้ว</label><div class="pager"><a href="s01-ubuntu-server-setup.html">◀ s01 ตั้งค่า Ubuntu Server</a><a href="s03-lets-encrypt-ssl.html">s03 ขอ SSL Certificate ด้วย Let's Encrypt ▶</a></div>
   </div>
@@ -156,7 +157,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a>, <code>man hier</code> และ <code>man file-hierarchy</code> บน Ubuntu 24.04 ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างประกอบการอธิบาย</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script>
 (() => {
 // p = path (also the URL hash), n = label in the tree, k = tag, s = one-liner, x = explanation, L = commands run in the terminal

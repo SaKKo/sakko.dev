@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="16-cryptography">
@@ -81,20 +81,23 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="15-environmental-security.html" title="15 Environmental Security"><i>◀</i><span>15 Environmental Security</span></a><a class="tn-next" href="17-dependencies-and-cves.html" title="17 Dependencies and CVEs"><span>17 Dependencies and CVEs</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · Cryptography and Data Protection</h1>
-<p class="lede">Crypto bugs are rarely broken math. They're mix-ups: encoding mistaken for encryption, fast hashes for passwords, guessable random numbers, keys sitting next to the data.</p>
-<div class="tldr">Base64 is not encryption, and SHA-256 is not for passwords. Use <code>encrypts</code> (AES-GCM) for secret columns, <code>SecureRandom</code> for tokens, and <code>secure_compare</code> when checking signatures or secrets.</div>
+<p class="lede">Crypto bugs are rarely broken math — they're mix-ups: encoding for encryption, fast hashes for passwords, predictable RNG, or keys stored next to data.</p>
+<div class="tldr">Base64 ≠ encryption; SHA-256 ≠ passwords. Use <code>encrypts</code> (AES-GCM) for secret columns, <code>SecureRandom</code> for tokens, and <code>secure_compare</code> for secrets.</div>
 <h2 class="h-ref">16.1 Four different tools</h2>
-<div class="tablewrap"><table><thead><tr><th>tool</th><th>reversible?</th><th>needs a key?</th><th>use it for</th></tr></thead><tbody>
-<tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>yes, by anyone</td><td>no</td><td>making bytes safe to transport. <span class="r">Not secrecy.</span></td></tr>
-<tr><td><b>Hashing</b> (SHA-256; bcrypt/Argon2 for passwords)</td><td>no</td><td>no (salt for passwords)</td><td>fingerprints, integrity checks, password storage (slow hashes only)</td></tr>
-<tr><td><b>Encryption</b> (AES-256-GCM, ChaCha20-Poly1305)</td><td>yes, with the key</td><td>yes</td><td>keeping data secret at rest or in transit</td></tr>
-<tr><td><b>Signing / MAC</b> (HMAC-SHA256, Ed25519)</td><td>data stays readable</td><td>yes</td><td>proving data wasn't changed and came from you (tokens, cookies, webhooks)</td></tr>
-</tbody></table></div>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🔤</span><b>Encoding</b><small>Base64/hex. Reversible by anyone. Not secret.</small></div>
+<div class="ig-c y"><span class="ig-i">🧬</span><b>Hashing</b><small>One-way. SHA-256 for integrity; bcrypt/Argon2 for passwords.</small></div>
+<div class="ig-c g"><span class="ig-i">🔒</span><b>Encryption</b><small>AES-256-GCM. Reversible only with the key.</small></div>
+<div class="ig-c c"><span class="ig-i">✍️</span><b>Signing / MAC</b><small>HMAC-SHA256 / Ed25519. Readable, tamper-evident.</small></div>
+</div>
 <div class="demo"><header><b>sim: the same secret, four ways</b><span>real Web Crypto in your browser</span></header><div class="body">
 <label for="cr4-in">sensitive value</label><input id="cr4-in" type="text" value="SSN 123-45-6789"/>
 <div class="grid2" style="margin-top:10px">
@@ -104,65 +107,60 @@
 <div class="box"><p class="cap k">HMAC-SHA256 signature</p><div class="out" id="cr4-hmac"></div></div>
 </div></div></div>
 <h2 class="h-fix">16.2 Protecting data at rest</h2>
-<p>First, don't keep what you don't need. For the rest, disk encryption stops stolen disks, but anyone with SQL access still sees plain text. <b>Field encryption</b> means dumps, backups and nosy queries only see gibberish.</p>
-<div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="What a database dump reveals"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "A leaked backup, an injection bug or an over-privileged analytics account."}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "With Active Record Encryption the column holds ciphertext. Without the key it's noise."}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "The app reads the same row."}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "Decryption happens in the app, using keys from Rails credentials. The database never sees them."}, {"n": 0, "l": "deterministic mode: equal values → equal ciphertext", "c": "Deterministic encryption lets you search, but shows which rows match."}]</script></div><div class="rp partial">Rails has <b>Active Record Encryption</b>, but you switch it on: <code>bin/rails db:encryption:init</code>, then <code>encrypts :ssn</code>. Use <code>deterministic: true</code> only when you need to search the column.</div><div class="code">
+<p>Disk encryption stops stolen drives, not SQL access. <b>Field encryption</b> keeps dumps and backups unreadable without app keys.</p>
+<div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="What a database dump reveals"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "Leaked backup or SQLi."}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "Active Record Encryption stores ciphertext; useless without the key."}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "App reads the same row."}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "Decrypted in the app; DB never sees the keys."}, {"n": 0, "l": "deterministic: same value → same ciphertext", "c": "Queryable, but reveals duplicate values."}]</script></div><div class="rp partial">Enable <b>Active Record Encryption</b>: <code>bin/rails db:encryption:init</code>, then <code>encrypts :ssn</code>. Use <code>deterministic: true</code> only for searchable columns.</div><div class="code" data-label="Active Record Encryption">
 <pre data-lang="rails">class Patient &lt; ApplicationRecord
-  encrypts :ssn                                   <span class="c"># non-deterministic (default, strongest)</span>
-  encrypts :email, deterministic: true, downcase: true   <span class="c"># queryable: where(email: …)</span>
+  encrypts :ssn                                        <span class="c"># non-deterministic (strongest)</span>
+  encrypts :email, deterministic: true, downcase: true <span class="c"># queryable: where(email: …)</span>
+end</pre>
+<pre data-lang="node">import crypto from "node:crypto";
+const iv = crypto.randomBytes(12);                     <span class="c">// unique IV per record</span>
+const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+const enc = Buffer.concat([cipher.update(ssn, "utf8"), cipher.final()]);
+const tag = cipher.getAuthTag();                       <span class="c">// store iv + tag + enc</span></pre>
+</div>
+<div class="term" data-title="What PostgreSQL sees vs Rails" data-prompt="~ %"><script type="application/json">[{"c":"bin/rails db:encryption:init","o":"active_record_encryption:\n  primary_key: ...\n  deterministic_key: ...\n  key_derivation_salt: ...","n":"Paste into bin/rails credentials:edit"},{"c":"psql -c \"SELECT ssn FROM patients LIMIT 1;\"","o":"{\"p\":\"q8Zx9...\",\"h\":{\"iv\":\"k2Lp...\",\"at\":\"mN4q...\"}}","n":"DB dump only sees AES-GCM ciphertext"},{"c":"bin/rails runner 'puts Patient.first.ssn'","o":"123-45-6789","n":"Rails decrypts transparently using credentials"}]</script></div>
+<h2 class="h-fix">16.3 Keys &amp; 16.4 Randomness</h2>
+<ul>
+<li><b>Keys:</b> store separate from data (credentials/secret manager), one key per purpose, plan rotation early.</li>
+<li><b>Tokens:</b> 128+ bits from a CSPRNG — never <code>rand</code>, <code>Array#sample</code>, or <code>Math.random()</code>. Rate-limit short 6-digit codes.</li>
+</ul>
+<div class="code" data-label="Expiring signed tokens (Rails 8 / Node)">
+<pre data-lang="rails">class User &lt; ApplicationRecord
+  generates_token_for :email_verify, expires_in: 15.minutes do
+    email                                              <span class="c"># auto-invalidates if email changes</span>
+  end
 end
 
-<span class="c"># bin/rails db:encryption:init → add the output to credentials:</span>
-<span class="c"># active_record_encryption:</span>
-<span class="c">#   primary_key: …   deterministic_key: …   key_derivation_salt: …</span></pre>
+token = user.generate_token_for(:email_verify)
+user  = User.find_by_token_for(:email_verify, params[:token])</pre>
+<pre data-lang="node">import crypto from "node:crypto";
+const token = crypto.randomBytes(32).toString("base64url"); <span class="c">// 256-bit CSPRNG</span>
+const sig = crypto.createHmac("sha256", secret).update(payload).digest("hex");</pre>
 </div>
-<h2 class="h-fix">16.3 Keys</h2>
-<ul>
-<li>Keep keys <b>away from the data</b>: credentials or a secret manager.</li>
-<li><b>One key per job</b>, so one leak doesn't open everything.</li>
-<li>Plan <b>rotation</b> before you need it.</li>
-</ul>
-<h2 class="h-fix">16.4 Randomness</h2>
-<p>Tokens must be unguessable. <code>rand</code> and <code>Math.random()</code> are for games; with enough samples, attackers predict the next one. Use the crypto generator.</p>
-<div class="tablewrap"><table><thead><tr><th></th><th>predictable (don't)</th><th>cryptographic (do)</th></tr></thead><tbody>
-<tr><td>Ruby</td><td><code>rand</code>, <code>Random.new</code>, <code>Array#sample</code></td><td><code>SecureRandom.urlsafe_base64(32)</code>, <code>SecureRandom.uuid</code></td></tr>
-<tr><td>JavaScript</td><td><code>Math.random()</code></td><td><code>crypto.getRandomValues()</code>, <code>crypto.randomUUID()</code></td></tr>
-</tbody></table></div>
-<p>Make tokens long (128+ bits). A 6-digit code needs strict rate limits.</p>
 <h2 class="h-danger">16.5 Timing attacks and constant-time comparison</h2>
-<p>Normal string compare stops at the first wrong character, so a closer guess takes a tiny bit longer. Measure enough and you can recover a secret letter by letter. Use a <b>constant-time compare</b> for secrets.</p>
+<p><code>==</code> stops at the first wrong byte, leaking matches via response time. Always use <b>constant-time comparison</b> for secrets and signatures.</p>
 <div class="demo"><header><b>sim: leaking a token through timing</b><span>secret token: 6 hex characters</span></header><div class="body">
 <div class="row"><span>comparison:</span><label><input checked="" name="tm-mode" type="radio" value="eq"/> a == b (stops early)</label><label><input name="tm-mode" type="radio" value="ct"/> secure_compare (constant time)</label>
 <button class="btn red" id="tm-go" type="button">attack next character ▶</button><button class="btn" id="tm-reset" type="button">reset</button></div>
 <div class="out" id="tm-known" style="margin-top:10px"></div>
 <div id="tm-bars" style="margin-top:10px"></div>
 </div></div>
-<div class="rp yes">Rails has what you need: <code>SecureRandom</code>, <code>secure_compare</code>, <code>has_secure_token</code>, <code>generates_token_for</code>, <code>MessageVerifier</code>. Use these instead of raw OpenSSL.</div><div class="code">
-<pre data-lang="rails">token = SecureRandom.urlsafe_base64(32)               <span class="c"># 256 bits</span>
-class ApiKey &lt; ApplicationRecord
-  has_secure_token :token, length: 36                 <span class="c"># random, unique</span>
-end
+<div class="rp yes">Use Rails primitives: <code>SecureRandom</code>, <code>secure_compare</code>, <code>has_secure_token</code>, <code>generates_token_for</code>, <code>MessageVerifier</code>.</div><div class="code" data-label="Webhook HMAC + constant-time check">
+<pre data-lang="rails">expected = OpenSSL::HMAC.hexdigest("SHA256", webhook_secret, request.raw_post)
+sig      = request.headers["X-Signature"].to_s
 
-ActiveSupport::SecurityUtils.secure_compare(provided, expected)   <span class="ok"># constant time</span>
-<span class="bad">provided == expected                                # leaks timing</span>
-
-<span class="c"># verify a webhook signature</span>
-expected = OpenSSL::HMAC.hexdigest("SHA256", webhook_secret, request.raw_post)
-head :unauthorized unless ActiveSupport::SecurityUtils.secure_compare(expected, request.headers["X-Signature"].to_s)
-
-<span class="c"># sign/encrypt your own data instead of rolling crypto</span>
-verifier = Rails.application.message_verifier(:unsubscribe)
-link_token = verifier.generate(user.id, expires_in: 7.days, purpose: :unsubscribe)</pre>
+head :unauthorized unless ActiveSupport::SecurityUtils.secure_compare(expected, sig) <span class="ok"># constant time</span>
+<span class="bad">head :unauthorized unless expected == sig                                            # leaks timing</span></pre>
 <pre data-lang="node">import crypto from "node:crypto";
-const token = crypto.randomBytes(32).toString("base64url");
 const a = Buffer.from(provided), b = Buffer.from(expected);
-const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <span class="ok">// constant time</span></pre>
+const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b); <span class="ok">// constant time</span></pre>
 </div>
 <h2 class="h-fix">16.6 Don't roll your own</h2>
-<ul>
-<li>Use AES-GCM through a good library. Never ECB, never reuse an IV.</li>
-<li>MD5 and SHA-1 are fine for cache keys, not for security.</li>
-<li>Don't invent token formats. If you use JWT, reject <code>alg: none</code>.</li>
-</ul>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ Don't</b><ul><li>Base64 or MD5/SHA-1 for security</li><li>AES-ECB or reused IVs</li><li><code>rand</code> / <code>Math.random()</code> for tokens</li><li><code>==</code> on secrets or JWT <code>alg: none</code></li></ul></div>
+<div class="ok"><b>✓ Do</b><ul><li>AES-256-GCM via library/Rails</li><li>bcrypt / Argon2 for passwords</li><li><code>SecureRandom</code> / <code>crypto.randomBytes</code></li><li><code>secure_compare</code> / <code>timingSafeEqual</code></li></ul></div>
+</div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>You need to store national ID numbers in PostgreSQL so a leaked database backup doesn't expose them, AND you still need exact-match lookup <code>User.find_by(national_id: x)</code>. What do you use?</p><div class="opts"><button type="button">Base64 encoding before save</button><button type="button"><code>encrypts :national_id, deterministic: true</code> (Active Record Encryption)</button><button type="button"><code>BCrypt::Password.create(national_id)</code></button><button type="button"><code>Digest::MD5.hexdigest(national_id)</code></button></div><p class="explain">Active Record Encryption keeps keys out of the database; <code>deterministic: true</code> enables exact equality queries while non-deterministic (default) is strongest for fields you never search.</p></div>
@@ -173,7 +171,7 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/16-cryptography.js?v=d6f72f6bf0"></script>
 </body>
 </html>

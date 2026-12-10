@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="02-sql-injection">
@@ -81,18 +81,21 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="01-introduction.html" title="01 Introduction"><i>◀</i><span>01 Introduction</span></a><a class="tn-next" href="03-unsafe-query-generation.html" title="03 Unsafe Query Generation"><span>03 Unsafe Query Generation</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 02-sql-injection</b></p>
 <h1>02 · SQL Injection</h1>
-<p class="lede">SQL injection happens when user input becomes part of a database query's code. One bad line can let an attacker log in as anyone, read every table, or change our data. It has hit us before, so it comes first.</p>
-<div class="tldr">Never build SQL by gluing strings together. Pass user values as parameters, and let Active Record do the quoting.</div>
+<p class="lede">SQL injection happens when user input becomes part of a database query's code, letting an attacker bypass login, dump tables, or alter data.</p>
+<div class="tldr">Never glue user input into SQL strings. Pass values as parameters and allowlist column or sort names.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#what">What SQL injection is</a></li><li><a href="#impact">What an attacker can do</a></li><li><a href="#fix">The fix: parameterized queries</a></li><li><a href="#rails">Where it hides in Rails code</a></li><li><a href="#find">Finding it in our code</a></li><li><a href="#limit">Limiting the damage</a></li><li><a href="#after">If it happens again</a></li></ol></div>
+
 <h2 class="h-danger" id="what">2.1 What SQL injection is</h2>
-<p>Our app talks to the database by sending it SQL text. If we build that text by pasting in what the user typed, the user is now writing part of our query. The database can't tell which part is ours and which part is theirs.</p>
-<p>Example: a login that runs <code>WHERE name = '#{params[:name]}'</code>. A normal user types <code>alice</code>. An attacker types <code>' OR '1'='1</code>, and the query becomes <code>WHERE name = '' OR '1'='1'</code>, which is true for every row.</p>
+<p>Interpolating user input into SQL lets the user rewrite the query. Typing <code>' OR '1'='1</code> into <code>WHERE name = '#{params[:name]}'</code> turns it into <code>WHERE name = '' OR '1'='1'</code> — true for every row.</p>
 <div class="code">
 <pre data-lang="rails"><span class="bad"># VULNERABLE: string interpolation into SQL</span>
 User.where("name = '#{params[:name]}' AND password = '#{params[:password]}'").first
@@ -102,18 +105,17 @@ Order.joins("JOIN users ON users.id = #{params[:uid]}")</pre>
 const sql = "SELECT * FROM users WHERE name = '" + req.body.name +
             "' AND password = '" + req.body.password + "' LIMIT 1";</pre>
 </div>
-<div class="note">The quote character <code>'</code> is the key. It ends our string early, and everything after it is read as SQL.</div>
+<div class="note">The quote <code>'</code> ends your string early; everything after it runs as SQL.</div>
+
 <h2 class="h-danger" id="impact">2.2 What an attacker can do</h2>
-<h3>Log in without a password</h3>
-<p><code>' OR '1'='1</code> in both fields makes the condition always true, so you're logged in as the first user, often the admin. <code>admin'--</code> works too: <code>--</code> starts a SQL comment, so the password check is ignored.</p>
-<h3>Read data they shouldn't see</h3>
-<p><code>UNION SELECT</code> bolts a second query onto the first. A product search can suddenly return the users table, password hashes included.</p>
-<h3>Ask yes/no questions (blind SQL injection)</h3>
-<p>Hiding errors and results doesn't stop it. If the page behaves even slightly differently (logged in or not, a result or none, a fast or slow response), each request answers one yes/no question, like "does the admin's password start with S?". Tools like <code>sqlmap</code> ask thousands of these automatically and pull out whole tables.</p>
-<h3>Change or destroy data</h3>
-<p>Depending on the database and on what the app's DB user is allowed to do, injection can also update rows (making the attacker an admin), delete data, or read files on the database server.</p>
-<div class="anim" data-actors="Attacker|Rails app|PostgreSQL" data-title="SQL injection, then the fix"><script type="application/json">[{"f": 0, "t": 1, "l": "name = ' OR '1'='1", "k": "a", "c": "The attacker types SQL syntax into the login form."}, {"n": 1, "l": "\"…WHERE name = '#{name}'…\"", "k": "a", "c": "The app pastes it into the query string with interpolation."}, {"f": 1, "t": 2, "l": "WHERE name = '' OR '1'='1' …", "k": "a", "c": "The database can't tell where our SQL ends and the input begins. The condition is always true."}, {"f": 2, "t": 1, "l": "first row: admin", "k": "a", "c": "It returns the first user, usually the admin."}, {"f": 1, "t": 0, "l": "logged in as admin", "k": "a", "c": "<b>Authentication bypassed.<\/b>"}, {"n": 1, "l": "User.find_by(name: params[:name])", "k": "k", "c": "Now with a hash condition: Active Record sends the SQL and the value separately."}, {"f": 1, "t": 2, "l": "WHERE name = $1   [\"' OR '1'='1\"]", "k": "k", "c": "The value is just a strange name. It can never become SQL."}, {"f": 2, "t": 1, "l": "0 rows", "c": "Login fails, as it should."}]</script></div>
-<p>Try it yourself. This is a tiny but real SQL engine running in your browser. Switch between string concatenation and a parameterized query and watch what changes. The two "blind" buttons ask a yes/no question about the admin's password: logged in means yes.</p>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🔓</span><b>Bypass login</b><small><code>' OR '1'='1</code> or <code>admin'--</code> skips password check</small></div>
+<div class="ig-c r"><span class="ig-i">📤</span><b>Dump tables</b><small><code>UNION SELECT</code> leaks users &amp; password hashes</small></div>
+<div class="ig-c y"><span class="ig-i">🕵️</span><b>Blind extraction</b><small><code>sqlmap</code> asks yes/no via status or timing</small></div>
+<div class="ig-c p"><span class="ig-i">💣</span><b>Alter or destroy</b><small>UPDATE roles, DELETE rows, or read DB files</small></div>
+</div>
+<div class="anim" data-actors="Attacker|Rails app|PostgreSQL" data-title="SQL injection, then the fix"><script type="application/json">[{"f": 0, "t": 1, "l": "name = ' OR '1'='1", "k": "a", "c": "Attacker types SQL syntax into login."}, {"n": 1, "l": "\"…WHERE name = '#{name}'…\"", "k": "a", "c": "App interpolates it into the query string."}, {"f": 1, "t": 2, "l": "WHERE name = '' OR '1'='1' …", "k": "a", "c": "DB runs it as SQL; condition is always true."}, {"f": 2, "t": 1, "l": "first row: admin", "k": "a", "c": "Returns the first user (usually admin)."}, {"f": 1, "t": 0, "l": "logged in as admin", "k": "a", "c": "<b>Authentication bypassed.<\/b>"}, {"n": 1, "l": "User.find_by(name: params[:name])", "k": "k", "c": "Hash condition sends SQL and value separately."}, {"f": 1, "t": 2, "l": "WHERE name = $1   [\"' OR '1'='1\"]", "k": "k", "c": "Value is treated as data, never SQL."}, {"f": 2, "t": 1, "l": "0 rows", "c": "Login fails as expected."}]</script></div>
+<p>Try it in this in-browser SQL engine. Toggle <b>string concatenation</b> vs <b>parameterized query</b>; the blind buttons test admin's password one character at a time.</p>
 <div class="demo"><header><b>sim: a real (tiny) SQL engine</b><span>queries are parsed and run against an in-memory table</span></header><div class="body">
 <div class="tabs"><div role="tablist"><button role="tab">login form</button><button role="tab">product search</button></div>
 <div role="tabpanel">
@@ -129,10 +131,14 @@ const sql = "SELECT * FROM users WHERE name = '" + req.body.name +
 <div class="out" id="sr-out" style="margin-top:10px"></div>
 </div></div>
 </div></div>
+
 <h2 class="h-fix" id="fix">2.3 The fix: parameterized queries</h2>
-<p><b>Never glue input into SQL. Use parameters.</b> With a parameterized query, the SQL text and the values travel to the database separately. The database reads the SQL first and only then plugs in the values, so a value can never become code, whatever characters it contains.</p>
-<p>Removing quotes by hand (<code>gsub("'", "")</code>) is not a fix. It's easy to miss a case, and it does nothing for numbers, column names or <code>LIKE</code> patterns.</p>
-<div class="rp partial">Rails parameterizes for you when you use hash conditions (<code>where(name: x)</code>, <code>find_by(name: x)</code>) and placeholders (<code>?</code> or <code>:name</code>). The danger is any string you build yourself with <code>#{}</code> and pass to <code>where</code>, <code>order</code>, <code>find_by_sql</code>, <code>joins</code> or <code>execute</code>. Brakeman catches most of these.</div>
+<p>Parameterized queries send SQL and values separately, so input can never become code. Stripping quotes manually (<code>gsub("'", "")</code>) is broken — it fails on numbers, column names, and <code>LIKE</code> wildcards.</p>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ Don't</b><ul><li>Interpolate with <code>#{}</code> or <code>+</code></li><li>Strip quotes with <code>gsub("'", "")</code></li><li>Pass user input to <code>Arel.sql</code></li></ul></div>
+<div class="ok"><b>✓ Do</b><ul><li>Use hash conditions or <code>?</code> / <code>$1</code></li><li>Escape <code>LIKE</code> with <code>sanitize_sql_like</code></li><li>Allowlist column &amp; sort names</li></ul></div>
+</div>
+<div class="rp partial">Rails parameterizes hash conditions (<code>where(name: x)</code>) and placeholders (<code>?</code>, <code>:name</code>). Interpolated strings in <code>where</code>, <code>order</code>, <code>joins</code>, <code>find_by_sql</code>, or <code>execute</code> are still vulnerable — Brakeman catches most.</div>
 <div class="code">
 <pre data-lang="rails"><span class="ok"># hash conditions and placeholders are parameterized</span>
 User.find_by(name: params[:name])
@@ -151,63 +157,74 @@ await prisma.$queryRaw`SELECT * FROM users WHERE email = ${email}`;
 <span class="c">// identifiers (column/table names) can't be parameters: map them from an allowlist</span>
 const col = { newest: "created_at", price: "price" }[req.query.sort] ?? "id";</pre>
 </div>
-<p>Column names and sort directions can't be parameters. For those, map the user's choice to a fixed list (an <b>allowlist</b>), like the <code>SORTS</code> example above.</p>
+
 <h2 class="h-danger" id="rails">2.4 Where SQL injection hides in Rails code</h2>
-<p>Active Record is safe when you pass it <i>values</i>, and unsafe when you pass it <i>SQL strings</i> you built. These are the patterns to look for in code review:</p>
-<div class="tablewrap"><table><thead><tr><th>method</th><th>unsafe (string with user input)</th><th>safe</th></tr></thead><tbody>
-<tr><td><code>where</code>, <code>not</code>, <code>rewhere</code>, <code>find_by</code></td><td><code>where("email = '#{params[:email]}'")</code></td><td><code>where(email: params[:email])</code><br/><code>where("email = ?", params[:email])</code></td></tr>
-<tr><td><code>order</code>, <code>reorder</code></td><td><code>order("#{params[:sort]} #{params[:dir]}")</code></td><td>allowlist: <code>order(SORTS.fetch(params[:sort], { id: :asc }))</code></td></tr>
-<tr><td><code>select</code>, <code>pluck</code>, <code>group</code>, <code>having</code>, <code>from</code>, <code>joins</code>, <code>lock</code></td><td><code>pluck(params[:column])</code></td><td>symbols you wrote: <code>pluck(:name)</code></td></tr>
+<p>Active Record is safe with <i>values</i>, unsafe with interpolated <i>SQL strings</i>:</p>
+<div class="tablewrap"><table><thead><tr><th>method</th><th>unsafe</th><th>safe</th></tr></thead><tbody>
+<tr><td><code>where</code>, <code>not</code>, <code>rewhere</code>, <code>find_by</code></td><td><code>where("email = '#{params[:email]}'")</code></td><td><code>where(email: params[:email])</code> / <code>where("email = ?", x)</code></td></tr>
+<tr><td><code>order</code>, <code>reorder</code></td><td><code>order("#{params[:sort]} #{params[:dir]}")</code></td><td><code>order(SORTS.fetch(params[:sort], { id: :asc }))</code></td></tr>
+<tr><td><code>select</code>, <code>pluck</code>, <code>group</code>, <code>having</code>, <code>from</code>, <code>joins</code>, <code>lock</code></td><td><code>pluck(params[:column])</code></td><td><code>pluck(:name)</code></td></tr>
 <tr><td><code>sum</code>, <code>average</code>, <code>minimum</code>, <code>maximum</code>, <code>calculate</code></td><td><code>Order.sum(params[:field])</code></td><td><code>Order.sum(:total)</code></td></tr>
 <tr><td><code>update_all</code>, <code>delete_by</code>, <code>destroy_by</code></td><td><code>update_all("status = '#{s}'")</code></td><td><code>update_all(status: s)</code></td></tr>
 <tr><td><code>find_by_sql</code>, <code>count_by_sql</code></td><td><code>find_by_sql("… WHERE id = #{x}")</code></td><td><code>find_by_sql(["… WHERE id = ?", x])</code></td></tr>
-<tr><td><code>connection.execute</code>, <code>exec_query</code>, <code>select_all</code></td><td><code>execute("DELETE … #{x}")</code></td><td>build it with <code>sanitize_sql_array(["… ?", x])</code>, or use the model API</td></tr>
-<tr><td><code>Arel.sql</code></td><td><code>Arel.sql(params[:anything])</code> tells Rails "this is trusted SQL"</td><td>only around fixed strings you wrote yourself</td></tr>
+<tr><td><code>connection.execute</code>, <code>exec_query</code>, <code>select_all</code></td><td><code>execute("DELETE … #{x}")</code></td><td><code>sanitize_sql_array(["… ?", x])</code> or model API</td></tr>
+<tr><td><code>Arel.sql</code></td><td><code>Arel.sql(params[:anything])</code></td><td>fixed hardcoded strings only</td></tr>
 </tbody></table></div>
-<p>More traps:</p>
-<ul>
-<li><b>Lists:</b> <code>where("id IN (#{ids.join(',')})")</code> is injectable. Use <code>where(id: ids)</code>.</li>
-<li><b>LIKE searches:</b> <code>%</code> and <code>_</code> are wildcards. Bind the value and wrap it with <code>sanitize_sql_like</code>, so a search for <code>%</code> doesn't match everything.</li>
-<li><b>Second-order injection:</b> data that was saved safely can still be dangerous later. If a background job or report builds SQL from a value stored in the database (a saved filter, a username), treat that value as user input too.</li>
-</ul>
-<div class="note">Recent Rails versions refuse most raw SQL in <code>order</code> and <code>pluck</code> unless you wrap it in <code>Arel.sql</code>. That's a safety net, not a reason to skip the allowlist.</div>
-<h2 class="h-fix" id="find">2.5 Finding it in our code</h2>
-<ol>
-<li><b>Run Brakeman</b> and read every "SQL Injection" warning, even the weak-confidence ones. New Rails apps ship with <code>bin/brakeman</code>; older apps can add the gem. Run it in CI so new warnings fail the build.</li>
-<li><b>Search for interpolation inside query methods.</b> Every <code>#{</code> inside a SQL string deserves a second look.</li>
-<li><b>Review rule:</b> no merge if a pull request builds SQL with <code>#{}</code> or <code>+</code>, unless the value comes from a fixed allowlist in the same file.</li>
-</ol>
-<div class="code" data-label="shell">
-<pre><span class="c"># only the SQL injection check, all confidence levels</span>
-bin/brakeman -t SQL -w1
+<div class="code" data-label="traps: IN lists, LIKE, second-order">
+<pre data-lang="rails"><span class="bad"># BAD: IN list &amp; second-order (value from DB)</span>
+Order.where("id IN (#{params[:ids].join(',')})")
+Report.where("owner = '#{saved_filter.value}'")
 
-<span class="c"># query methods that receive an interpolated string</span>
-grep -rnE '\.(where|not|find_by|order|reorder|group|having|select|pluck|joins|from|lock|update_all|delete_by|destroy_by|find_by_sql|count_by_sql|execute|exec_query|select_all|sum|calculate)[ (].*#\{' app lib
+<span class="ok"># GOOD: array binding, sanitize_sql_like, and parameterized stored values</span>
+Order.where(id: params[:ids])
+Product.where("title LIKE ?", "%#{Product.sanitize_sql_like(params[:q])}%")
+Report.where(owner: saved_filter.value)</pre>
+<pre data-lang="node"><span class="bad">// BAD: IN list &amp; second-order</span>
+await db.query(`SELECT * FROM orders WHERE id IN (${ids.join(",")})`);
+await db.query(`SELECT * FROM reports WHERE owner = '${savedFilter.value}'`);
 
-<span class="c"># raw SQL that someone marked as trusted</span>
-grep -rn 'Arel.sql' app lib</pre>
+<span class="ok">// GOOD: PostgreSQL ANY($1) &amp; parameterized stored values</span>
+await db.query("SELECT * FROM orders WHERE id = ANY($1)", [ids]);
+await db.query("SELECT * FROM reports WHERE owner = $1", [savedFilter.value]);</pre>
 </div>
-<h2 class="h-fix" id="limit">2.6 Limiting the damage</h2>
-<p>Parameterized queries are the fix. These are extra layers for the day one bug slips through anyway:</p>
+<div class="note">Rails 8 blocks most raw SQL in <code>order</code> and <code>pluck</code> unless wrapped in <code>Arel.sql</code> — a safety net, not a substitute for allowlists.</div>
+
+<h2 class="h-fix" id="find">2.5 Finding it in our code</h2>
 <ul>
-<li><b>Least-privilege database user.</b> The app's DB user shouldn't be a superuser or own the schema in production. Run migrations with a separate user, and give reporting tools a read-only one.</li>
-<li><b>Never show database errors to users.</b> Error messages help attackers map our tables. Keep <code>consider_all_requests_local = false</code> in production (section 19).</li>
-<li><b>Alert on SQL errors.</b> A spike in <code>ActiveRecord::StatementInvalid</code> errors usually means someone is probing.</li>
-<li><b>Encrypt the most sensitive columns</b>, so a stolen dump shows only ciphertext (section 16).</li>
-<li><b>A WAF helps, but it isn't the fix.</b> Attackers have many ways to disguise a payload.</li>
+<li>Run <code>bin/brakeman -t SQL -w1</code> in CI and fail the build on any SQL warning (even weak confidence).</li>
+<li>Block PRs that build SQL with <code>#{}</code> or <code>+</code> unless values come from an allowlist in the same file.</li>
 </ul>
-<div class="rp no">Rails can't choose our database permissions or alerts. That's our setup and our process.</div>
+<div class="term" data-title="Scan for SQL injection" data-prompt="~/app %"><script type="application/json">[{"c":"bin/brakeman -t SQL -w1","o":"Confidence: High\nCategory: SQL Injection\nFile: app/controllers/products_controller.rb:14\nCode: Product.where(\"title LIKE '%#{params[:q]}%'\")","n":"Checks all confidence levels for SQLi"},{"c":"grep -rnE '\\.(where|not|find_by|order|reorder|group|having|select|pluck|joins|from|lock|update_all|delete_by|destroy_by|find_by_sql|count_by_sql|execute|exec_query|select_all|sum|calculate)[ (].*#\\{' app lib","o":"app/controllers/products_controller.rb:14:  Product.where(\"title LIKE '%#{params[:q]}%'\")","n":"Finds interpolated strings in query methods"},{"c":"grep -rn 'Arel.sql' app lib","o":"app/models/product.rb:22:  order(Arel.sql(\"CASE WHEN stock > 0 THEN 0 ELSE 1 END\"))","n":"Audit every Arel.sql call for user input"}]</script></div>
+
+<h2 class="h-fix" id="limit">2.6 Limiting the damage</h2>
+<ul>
+<li><b>Least-privilege DB user:</b> no superuser or schema ownership in production; use separate users for migrations and read-only reporting.</li>
+<li><b>Hide DB errors:</b> set <code>consider_all_requests_local = false</code> in production (section 19).</li>
+<li><b>Alert on spikes</b> in <code>ActiveRecord::StatementInvalid</code> — usually active probing.</li>
+<li><b>Encrypt sensitive columns</b> so a dump yields only ciphertext (section 16).</li>
+<li><b>WAF is defense-in-depth,</b> not a fix.</li>
+</ul>
+<div class="rp no">Rails can't configure DB permissions or alerts — that's our ops setup.</div>
+
 <h2 class="h-alert" id="after">2.7 If it happens again</h2>
-<p>A short checklist, in order. Section 21 covers incident response in general.</p>
 <ol>
-<li><b>Contain:</b> block the attacking IPs or switch off the vulnerable feature. A quick hotfix is fine.</li>
-<li><b>Fix the bug</b> with parameters, then search the whole codebase for the same pattern (the commands above). One injection bug usually has siblings.</li>
-<li><b>Work out what was read or changed.</b> Search web and database logs for the vulnerable URL and for payloads like <code>'</code>, <code>UNION</code>, <code>--</code>, <code>SLEEP</code> or <code>pg_sleep</code>.</li>
-<li><b>Rotate anything in the database that grants access:</b> API tokens, OAuth tokens, password-reset tokens, and the database password itself.</li>
-<li><b>Protect users:</b> if password hashes may have leaked, force password resets. bcrypt slows attackers down, but weak passwords still fall.</li>
-<li><b>Notify:</b> a personal-data leak may have to be reported to the regulator within 72 hours (PDPA). Bring in legal early.</li>
-<li><b>Learn:</b> add a regression test that sends the attack payload, and add Brakeman to CI if it isn't there yet.</li>
+<li><b>Contain:</b> block attacking IPs or disable the endpoint.</li>
+<li><b>Fix &amp; sweep:</b> parameterize the query, then scan the repo for sibling bugs.</li>
+<li><b>Scope:</b> search web/DB logs for the URL and payloads (<code>'</code>, <code>UNION</code>, <code>--</code>, <code>SLEEP</code>, <code>pg_sleep</code>).</li>
+<li><b>Rotate:</b> API, OAuth, password-reset tokens, and DB passwords.</li>
+<li><b>Protect &amp; notify:</b> force password resets if hashes leaked; involve legal early (72-hour PDPA deadline).</li>
+<li><b>Prevent:</b> add a regression test and enforce Brakeman in CI.</li>
 </ol>
+<div class="code" data-label="test/integration/login_sqli_test.rb">
+<pre data-lang="rails">test "rejects SQL injection on login" do
+  post login_path, params: { name: "admin'--", password: "" }
+  assert_response :unauthorized
+end</pre>
+<pre data-lang="node">test("rejects SQL injection on login", async () =&gt; {
+  const res = await request(app).post("/login").send({ name: "admin'--", password: "" });
+  expect(res.status).toBe(401);
+});</pre>
+</div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>Which Rails query safely sorts products according to <code>params[:sort]</code>?</p><div class="opts"><button type="button"><code>Product.order("#{params[:sort]} ASC")</code></button><button type="button"><code>Product.order(ALLOWED_SORTS.fetch(params[:sort], { created_at: :desc }))</code></button><button type="button"><code>Product.order(Arel.sql(params[:sort]))</code></button><button type="button"><code>Product.order(params[:sort].gsub("'", ""))</code></button></div><p class="explain">SQL identifiers like column names and sort directions cannot be bound as parameters — map user input through a fixed allowlist.</p></div>
@@ -218,7 +235,7 @@ grep -rn 'Arel.sql' app lib</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/02-sql-injection.js?v=d14bed56aa"></script>
 </body>
 </html>

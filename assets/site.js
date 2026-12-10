@@ -745,6 +745,13 @@ function refreshNavReadState() {
   const setH = () => document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
   setH();
   if ("ResizeObserver" in window) new ResizeObserver(setH).observe(hdr); else addEventListener("resize", setH);
-  const nav = $("nav.top", hdr), cur = nav && $("[aria-current=page]", nav);
+  const nav = $("nav.top", hdr), cur = nav && ($(".ldd summary", nav) || $("[aria-current=page]", nav));
   if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
+  // grouped lesson dropdown: scroll current into view on open, close on outside click / Esc
+  const dd = nav && $(".ldd", nav);
+  if (dd) {
+    dd.addEventListener("toggle", () => { if (dd.open) { const c = $("[aria-current=page]", dd), p = $(".ldd-panel", dd); if (c) p.scrollTop = c.offsetTop - p.clientHeight / 2; } });
+    document.addEventListener("click", e => { if (dd.open && !dd.contains(e.target)) dd.open = false; });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && dd.open) { dd.open = false; $("summary", dd).focus(); } });
+  }
 })();

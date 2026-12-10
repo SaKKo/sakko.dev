@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="09-mass-assignment-and-authorization">
@@ -81,17 +81,20 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="08-user-management.html" title="08 การจัดการผู้ใช้"><i>◀</i><span>08 การจัดการผู้ใช้</span></a><a class="tn-next" href="10-redirection-and-files.html" title="10 Redirect และไฟล์"><span>10 Redirect และไฟล์</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 09-mass-assignment-and-authorization</b></p>
 <h1>09 · Mass Assignment และ Authorization</h1>
-<p class="lede">Broken access control คือความเสี่ยงอันดับ 1 ของเว็บ ทุก request ต้องตอบสองคำถาม: ผู้ใช้นี้ตั้งค่าฟิลด์ไหนได้ และทำอะไรกับเรคคอร์ดไหนได้?</p>
-<div class="tldr">ระบุฟิลด์ที่อนุญาตให้แก้ไขอย่างชัดเจน (ห้ามใช้ <code>permit!</code>) จำกัดขอบเขตการดึงข้อมูลให้อยู่ในบัญชีของผู้เรียกเสมอ (กัน IDOR/BOLA) และตรวจสิทธิ์การทำงานบนเซิร์ฟเวอร์ทุกครั้ง ไม่ใช่แค่ซ่อนปุ่มบนหน้าเว็บ</div>
+<p class="lede">Broken access control คือความเสี่ยงอันดับ 1 ของเว็บ: คุมให้ได้ว่าผู้ใช้แก้ฟิลด์ไหนได้ และแตะเรคคอร์ด/คำสั่งไหนได้</p>
+<div class="tldr">ทำ allowlist ฟิลด์ที่รับเข้าเสมอ (ห้าม <code>permit!</code>), ค้นข้อมูลผ่านขอบเขตผู้ใช้/บัญชีเสมอ (BOLA/IDOR) และตรวจสิทธิ์ตามบทบาทบนเซิร์ฟเวอร์ทุกครั้ง (BFLA)</div>
 <div class="toc"><b>ในหน้านี้</b><ol><li><a href="#mass">Mass assignment</a></li><li><a href="#authz">Authorization: ระดับ object และระดับฟังก์ชัน</a></li><li><a href="#design">ออกแบบ authorization ให้แข็งแรง</a></li></ol></div>
+
 <h2 class="h-danger" id="mass">9.1 Mass assignment</h2>
-<p>เขียน <code>User.update(params[:user])</code> แล้วคัดลอกทั้งฟอร์มลงโมเดลมันง่าย แต่ผู้โจมตีเป็นคนเขียนฟอร์มนั้น เขาแค่เพิ่ม <code>role: "admin"</code> เข้าไป</p>
-<p>เรื่องนี้เกิดกับ GitHub ในปี 2012 และเป็นเหตุผลที่ Rails มี strong parameters</p>
+<p>การส่ง params ดิบเข้า <code>update</code> เปิดช่องให้ผู้โจมตีแทรก <code>role: "admin"</code> หรือ <code>account_id: 1</code> เข้ามาได้</p>
 <div class="anim" data-actors="Attacker|Rails controller|users table" data-title="Mass assignment"><script type="application/json">[{"f": 0, "t": 1, "l": "PATCH /profile {name: \"Eve\", role: \"admin\"}", "k": "a", "c": "ฟอร์มโปรไฟล์มีแค่ฟิลด์ชื่อ แต่ผู้โจมตีเพิ่ม <code>role<\/code> ลงใน request ด้วย dev tools หรือ curl"}, {"n": 1, "l": "current_user.update(params[:user].permit!)", "k": "a", "c": "controller คัดลอกทุก attribute ที่ส่งมาลงโมเดล"}, {"f": 1, "t": 2, "l": "UPDATE users SET name='Eve', role='admin'", "k": "a", "c": "<b>ยกระดับสิทธิ์<\/b> ผ่านฟอร์มธรรมดา"}, {"n": 1, "l": "params.expect(user: [:name])", "k": "k", "c": "เมื่อมี allowlist ชัดเจน เหลือแค่ <code>name<\/code> ส่วน <code>role<\/code> ถูกทิ้ง (และบันทึก log)"}, {"f": 1, "t": 2, "l": "UPDATE users SET name='Eve'", "c": "บทบาทยังคงเหมือนเดิม"}]</script></div>
 <div class="demo"><header><b>sim: request อัปเดตโปรไฟล์</b><span>แก้ JSON ที่เบราว์เซอร์ส่ง</span></header><div class="body">
 <div class="grid2"><div>
@@ -102,51 +105,57 @@
 <label><input checked="" name="ma-mode" type="radio" value="permit"/> params.expect(user: [:name, :email])</label></div>
 </div><div><p class="cap">เรคคอร์ดผู้ใช้หลังบันทึก</p><div class="out" id="ma-out"></div></div></div>
 </div></div>
-<div class="rp yes">Strong params เปิดไว้แล้ว: ส่ง params ดิบจะ error คุณต้องระบุคีย์ที่อนุญาตด้วย <code>permit</code> หรือ <code>params.expect</code> <b>ช่องโหว่คือ <code>permit!</code></b> (อนุญาตทุกอย่าง) และรายการ permit ที่มี <code>:role</code> Brakeman จับได้ทั้งสองแบบ</div><div class="code">
-<pre data-lang="rails"><span class="c"># Rails 8: expect = require + permit, and rejects wrongly shaped params with 400</span>
+<div class="rp yes">Rails บล็อก params ที่ไม่ได้ permit เป็นค่าเริ่มต้น ให้ใช้ <code>params.expect</code> (Rails 8) หรือ <code>permit</code> ห้ามใช้ <code>permit!</code> กับ input จากผู้ใช้ — Brakeman จะเตือน</div>
+<div class="code" data-label="ระบุ allowlist ของฟิลด์อย่างชัดเจน">
+<pre data-lang="rails"><span class="c"># Rails 8: expect = require + permit และคืน 400 ถ้ารูปแบบผิด</span>
 def profile_params
   params.expect(user: [:name, :email])
 end
 
-<span class="c"># admin-only fields get their own permit list in the admin controller</span>
+<span class="c"># ฟิลด์เฉพาะ admin แยกไว้ใน admin controller</span>
 def admin_user_params
   params.expect(user: [:name, :email, :role])
 end
 
-<span class="bad">params.require(:user).permit!            # permits everything: never on user input</span></pre>
-<pre data-lang="node"><span class="c">// JS stacks have the same bug: Object.assign(user, req.body) or ORM.update(req.body)</span>
-const { name, email } = req.body;              <span class="ok">// pick fields explicitly</span>
+<span class="bad">params.require(:user).permit!  # ห้ามใช้กับ input จากผู้ใช้</span></pre>
+<pre data-lang="node"><span class="ok">// เลือกเฉพาะฟิลด์ที่อนุญาต</span>
+const { name, email } = req.body;
 await User.update({ name, email }, { where: { id: req.user.id } });
-<span class="bad">await User.update(req.body, { where: { id: req.user.id } });   // mass assignment</span></pre>
+
+<span class="bad">// เสี่ยง: mass assignment</span>
+await User.update(req.body, { where: { id: req.user.id } });</pre>
 </div>
+
 <h2 class="h-danger" id="authz">9.2 Authorization: ระดับ object และระดับฟังก์ชัน</h2>
-<p>Authentication = คุณคือใคร Authorization = คุณทำอะไรได้ มีสองแบบที่พัง:</p>
-<ul>
-<li><b>ผิดเรคคอร์ด</b> (BOLA/IDOR): ดูใบแจ้งหนี้ได้ แต่ไม่ใช่ <i>ใบนั้น</i></li>
-<li><b>ผิดการกระทำ</b> (BFLA): ผู้ใช้ทั่วไปเรียก <code>POST /admin/refunds</code> ได้ เพราะเราแค่ซ่อนปุ่ม</li>
-</ul>
-<p>ระวังด้วย: การแก้ <code>account_id</code> ใน request การข้ามขั้นตอน และ API endpoint ที่ไม่ได้ตรวจเหมือนหน้า HTML</p>
-<div class="tablewrap"><table><thead><tr><th>คำถามที่ต้องตรวจทุก Request</th><th>ชื่อช่องโหว่ถ้าลืมตรวจ</th><th>HTTP Status</th><th>วิธีแก้ใน Rails</th></tr></thead><tbody>
-<tr><td>1. ผู้เรียกคือใคร? (ล็อกอินหรือยัง)</td><td>Broken Authentication</td><td><code>401 Unauthorized</code></td><td><code>before_action :require_login</code></td></tr>
-<tr><td>2. บทบาทนี้เรียกคำสั่งนี้ได้ไหม?</td><td><b>BFLA</b> (ระดับฟังก์ชัน)</td><td><code>403 Forbidden</code></td><td>เช็ก Policy / Permission บนเซิร์ฟเวอร์ทุกครั้ง</td></tr>
-<tr><td>3. เข้าถึง <i>ข้อมูลแถวนี้</i> ได้ไหม?</td><td><b>BOLA / IDOR</b> (ระดับข้อมูล)</td><td><code>404 Not Found</code></td><td>ค้นหาผ่านขอบเขตผู้ใช้: <code>current_account.orders.find(params[:id])</code></td></tr>
+<p>ทุก request ต้องผ่าน 3 ด่านบนเซิร์ฟเวอร์ — รวมถึง API และขั้นตอนหลายสเต็ป</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🪪</span><b>1. AuthN</b><small>คือใคร? → <code>401</code></small></div>
+  <div class="ig-s y"><span class="ig-i">🎭</span><b>2. Action (BFLA)</b><small>บทบาททำได้ไหม? → <code>403</code></small></div>
+  <div class="ig-s p"><span class="ig-i">📦</span><b>3. Record (BOLA)</b><small>ค้นในขอบเขต → <code>404</code></small></div>
+  <div class="ig-s g"><span class="ig-i">✅</span><b>4. ทำงาน</b><small>ปลอดภัย</small></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>ด่าน</th><th>ลืมตรวจ =</th><th>Status</th><th>วิธีแก้ใน Rails</th></tr></thead><tbody>
+<tr><td>1. ผู้เรียกคือใคร?</td><td>Broken AuthN</td><td><code>401</code></td><td><code>before_action :require_login</code></td></tr>
+<tr><td>2. บทบาทนี้เรียกได้ไหม?</td><td><b>BFLA</b> (ฟังก์ชัน)</td><td><code>403</code></td><td><code>authorize order, :refund?</code></td></tr>
+<tr><td>3. แตะแถวนี้ได้ไหม?</td><td><b>BOLA / IDOR</b> (ข้อมูล)</td><td><code>404</code></td><td><code>Current.account.orders.find(id)</code></td></tr>
 </tbody></table></div>
 <div class="demo"><header><b>sim: ใครทำอะไรได้?</b><span>เลือกบทบาทและการกระทำ</span></header><div class="body">
 <div class="row"><label for="az-role">เข้าสู่ระบบในฐานะ</label><select id="az-role" style="width:auto"><option value="viewer">viewer (Acme)</option><option selected="" value="member">member (Acme)</option><option value="manager">manager (Acme)</option><option value="admin">admin (Acme)</option><option value="other">member (Globex)</option></select>
 <label><input checked="" id="az-policy" type="checkbox"/> เซิร์ฟเวอร์ตรวจ policy ทุกการกระทำ</label></div>
 <div class="tablewrap" style="margin-top:10px"><table id="az-tbl"></table></div>
 </div></div>
-<div class="rp no">ไม่มีในตัว ให้ค้นผ่าน <code>Current.user</code> และใช้ <b>Pundit</b> หรือ <b>Action Policy</b> พร้อม <code>verify_authorized</code> เพื่อให้การลืมตรวจล้มเหลวแบบเห็นชัด</div><div class="code">
+<div class="rp no">ไม่มีในตัว ใช้ <b>Pundit</b> หรือ <b>Action Policy</b> คู่กับ <code>verify_authorized</code> เพื่อให้การลืมตรวจพังแบบเห็นชัด</div>
+<div class="code" data-label="จำกัดขอบเขต BOLA + ตรวจ policy BFLA">
 <pre data-lang="rails">class ApplicationController &lt; ActionController::Base
   include Pundit::Authorization
-  after_action :verify_authorized, except: :index     <span class="c"># forgot authorize? → error</span>
+  after_action :verify_authorized, except: :index
   after_action :verify_policy_scoped, only: :index
 end
 
 class RefundsController &lt; ApplicationController
   def create
-    order = policy_scope(Order).find(params[:order_id])  <span class="c"># object level (BOLA)</span>
-    authorize order, :refund?                            <span class="c"># function level (BFLA)</span>
+    order = policy_scope(Order).find(params[:order_id])  <span class="c"># BOLA (404)</span>
+    authorize order, :refund?                            <span class="c"># BFLA (403)</span>
     order.refund!(amount: params.expect(:amount))
   end
 end
@@ -154,19 +163,52 @@ end
 class OrderPolicy &lt; ApplicationPolicy
   def refund? = user.manager? &amp;&amp; record.account_id == user.account_id
   class Scope &lt; ApplicationPolicy::Scope
-    def resolve = scope.where(account_id: user.account_id)   <span class="c"># tenant isolation</span>
+    def resolve = scope.where(account_id: user.account_id)
   end
 end</pre>
+<pre data-lang="node">app.post("/orders/:id/refund", requireAuth, async (req, res) =&gt; {
+  if (req.user.role !== "manager") return res.sendStatus(403); <span class="c">// BFLA</span>
+  const order = await Order.findOne({                          <span class="c">// BOLA</span>
+    where: { id: req.params.id, accountId: req.user.accountId }
+  });
+  if (!order) return res.sendStatus(404);
+  await order.refund(Number(req.body.amount));
+  res.sendStatus(200);
+});</pre>
 </div>
+
 <h2 class="h-fix" id="design">9.3 ออกแบบ authorization ให้แข็งแรง</h2>
-<ul>
-<li><b>ปฏิเสธเป็นค่าเริ่มต้น</b> ไม่มีกฎ ก็ไม่ได้สิทธิ์</li>
-<li><b>ตรวจที่เซิร์ฟเวอร์ทุกครั้ง</b> การซ่อนปุ่มไม่ใช่ความปลอดภัย</li>
-<li><b>รวมกฎไว้ที่เดียว</b> (policy object) ไม่ใช่ <code>if admin?</code> กระจายทั่ว</li>
-<li><b>เอาบัญชีจาก session</b> ห้ามเอาจาก params</li>
-<li><b>ทดสอบ</b>: ล็อกอินเป็นแต่ละบทบาทแล้วเช็กว่าได้ 403/404</li>
-<li><b>ใช้ 404 แทน 403</b> เพื่อไม่ให้ไล่เดา ID ได้</li>
-</ul>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ อย่าทำ</b><ul>
+    <li>ซ่อนปุ่มบนหน้าเว็บแล้วไม่เช็กบนเซิร์ฟเวอร์</li>
+    <li>อ่าน <code>account_id</code> จาก <code>params</code></li>
+    <li>กระจาย <code>if current_user.admin?</code> ทั่วโค้ด</li>
+    <li>คืน <code>403</code> ให้ ID ของบริษัทอื่น (รั่วว่ามี ID อยู่จริง)</li>
+  </ul></div>
+  <div class="ok"><b>✓ ควรทำ</b><ul>
+    <li>ปฏิเสธเป็นค่าเริ่มต้น (deny by default)</li>
+    <li>ดึงบัญชี/tenant จาก session เสมอ</li>
+    <li>รวมกฎไว้ใน policy object ที่เดียว</li>
+    <li>ค้นผ่าน scope เพื่อให้ ID คนอื่นคืน <code>404</code></li>
+  </ul></div>
+</div>
+<div class="code" data-label="ทดสอบทุกบทบาทให้ได้ 403 / 404">
+<pre data-lang="rails">test "member cannot refund (403) and cannot touch other tenant (404)" do
+  sign_in_as users(:acme_member)
+  post order_refunds_path(orders(:acme_order)), params: { amount: 10 }
+  assert_response :forbidden
+
+  sign_in_as users(:acme_manager)
+  post order_refunds_path(orders(:globex_order)), params: { amount: 10 }
+  assert_response :not_found
+end</pre>
+<pre data-lang="node">test("member gets 403; cross-tenant manager gets 404", async () =&gt; {
+  await request(app).post(`/orders/${acmeOrder.id}/refund`)
+    .set("Cookie", memberCookie).expect(403);
+  await request(app).post(`/orders/${globexOrder.id}/refund`)
+    .set("Cookie", acmeManagerCookie).expect(404);
+});</pre>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="2"><p>Controller เช็กแล้วว่าล็อกอินอยู่ จากนั้นดึงข้อมูลด้วย <code>@order = Order.find(params[:id])</code> ทันที โค้ดนี้มีช่องโหว่อะไร?</p><div class="opts"><button type="button">Mass Assignment</button><button type="button">ขาดการตรวจสิทธิ์ระดับฟังก์ชัน (BFLA)</button><button type="button">ขาดการตรวจสิทธิ์ระดับข้อมูล (BOLA / IDOR) เพราะผู้ใช้ที่ล็อกอินคนไหนก็เปลี่ยนเลข ID เพื่อดูออเดอร์คนอื่นได้</button><button type="button">Unsafe Query Generation</button></div><p class="explain">ต้องดึงข้อมูลผ่านขอบเขตของผู้ใช้ที่ล็อกอินเสมอ เช่น <code>current_user.orders.find(params[:id])</code></p></div>
@@ -177,7 +219,7 @@ end</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/09-mass-assignment-and-authorization.js?v=d40b19d56f"></script>
 </body>
 </html>

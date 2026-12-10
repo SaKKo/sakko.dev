@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="03-unsafe-query-generation">
@@ -81,27 +81,37 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="02-sql-injection.html" title="02 SQL Injection"><i>◀</i><span>02 SQL Injection</span></a><a class="tn-next" href="04-xss-and-other-injection.html" title="04 XSS and Other Injection"><span>04 XSS and Other Injection</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 03-unsafe-query-generation</b></p>
 <h1>03 · Unsafe Query Generation</h1>
-<p class="lede">Your query is parameterized and still returns the wrong row. Why? The request parser turned "a string" into <code>null</code>, an array or an object.</p>
-<div class="tldr">Parameterized queries stop SQL syntax injection, not type confusion. Always check that scalar inputs like tokens and IDs are non-blank strings before passing them into <code>find_by</code> or <code>where</code>.</div>
+<p class="lede">Even parameterized queries return the wrong row when a request parser turns a string into <code>null</code>, an array, or an object.</p>
+<div class="tldr">Parameterization stops SQL syntax injection, not type confusion. Always verify scalar inputs (tokens, IDs) are non-blank strings before passing them to <code>find_by</code> or <code>where</code>.</div>
 <h2 class="h-danger">The problem: request parsers create types</h2>
-<p>HTTP sends text, but frameworks helpfully turn it into other types:</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">📨</span><b>HTTP / JSON</b><small><code>{"token": null}</code></small></div>
+  <div class="ig-s y"><span class="ig-i">🧩</span><b>Parser</b><small><code>params[:token] == nil</code></small></div>
+  <div class="ig-s r"><span class="ig-i">⚙️</span><b>ORM Builder</b><small>picks <code>IS NULL</code> operator</small></div>
+  <div class="ig-s r"><span class="ig-i">💥</span><b>Wrong Row</b><small>matches any user with NULL</small></div>
+</div>
 <div class="tablewrap"><table><thead><tr><th>request</th><th>parsed as</th><th>where</th></tr></thead><tbody>
 <tr><td><code>?token=abc</code></td><td><code>"abc"</code></td><td>everywhere</td></tr>
 <tr><td><code>?token[]=</code></td><td><code>[""]</code> or <code>[nil]</code></td><td>Rails, PHP, Express (<code>qs</code>)</td></tr>
 <tr><td><code>?token[]=a&amp;token[]=b</code></td><td><code>["a","b"]</code></td><td>Rails, PHP, Express</td></tr>
 <tr><td><code>?token[$ne]=x</code></td><td><code>{ "$ne": "x" }</code></td><td>Express (<code>qs</code>), PHP</td></tr>
-<tr><td><code>{"token": null}</code> (JSON body)</td><td><code>null</code></td><td>every JSON API</td></tr>
-<tr><td><code>{"token": {"$gt": ""}}</code></td><td>an object</td><td>every JSON API</td></tr>
+<tr><td><code>{"token": null}</code> (JSON)</td><td><code>null</code></td><td>every JSON API</td></tr>
+<tr><td><code>{"token": {"$gt": ""}}</code></td><td>object</td><td>every JSON API</td></tr>
 </tbody></table></div>
-<p>Then the query builder does its job: <code>null</code> becomes <code>IS NULL</code>, an array becomes <code>IN (…)</code>, and in MongoDB <code>{"$ne": null}</code> matches everyone.</p>
-<div class="note"><b>Why didn't parameterization save us?</b> Parameterization stops values from escaping quotes, but the ORM runs <i>before</i> SQL is sent: it inspects the Ruby/JS type (<code>String</code> vs <code>nil</code> vs <code>Array</code>) to decide which SQL operator (<code>= $1</code> vs <code>IS NULL</code> vs <code>IN (…)</code>) to write.</div>
+<div class="note"><b>Why parameterization doesn't save you:</b> the ORM inspects the Ruby/JS type <i>before</i> sending SQL—choosing <code>= $1</code> for strings, <code>IS NULL</code> for <code>nil</code>, <code>IN (…)</code> for arrays, or MongoDB operators for objects.</div>
+<div class="code" data-label="rails console · how types change SQL"><pre>User.where(reset_token: "abc").to_sql        # WHERE "users"."reset_token" = 'abc'
+User.where(reset_token: nil).to_sql          # WHERE "users"."reset_token" IS NULL
+User.where(reset_token: ["a", "b"]).to_sql   # WHERE "users"."reset_token" IN ('a', 'b')</pre></div>
 <h2 class="h-danger">Why it matters</h2>
-<p>Password reset looks up the user by token. Most users have no token (<code>NULL</code>). Send <code>null</code> and you match a random user, then reset their password. This exact bug hit Rails more than once.</p>
+<p>Most users have <code>reset_token = NULL</code>. Sending <code>{"token": null}</code> matches a random user and lets an attacker reset their password.</p>
 <div class="anim" data-actors="Attacker|Rack param parser|Active Record|Database" data-title="A null that resets someone's password"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /reset  {\"token\": null, \"password\": \"pwned\"}", "k": "a", "c": "A JSON body with <code>null<\/code>, or <code>token[]=<\/code> in a query string."}, {"n": 1, "l": "params[:token] → nil", "c": "The parser faithfully produces a Ruby <code>nil<\/code>."}, {"f": 1, "t": 2, "l": "User.find_by(reset_token: nil)", "k": "a", "c": "The controller passes it straight into a lookup."}, {"f": 2, "t": 3, "l": "WHERE reset_token IS NULL LIMIT 1", "k": "a", "c": "Active Record correctly translates <code>nil<\/code> into <code>IS NULL<\/code>, which matches every user without a pending reset."}, {"f": 3, "t": 2, "l": "ceo@corp.test", "k": "a", "c": "<b>The attacker resets a stranger's password.<\/b>"}, {"n": 1, "l": "fix: require a non-blank String, or a signed token", "k": "k", "c": "Check the type first, or use <code>find_by_password_reset_token!<\/code>, which checks a signature instead."}, {"f": 1, "t": 2, "l": "400 Bad Request (no query runs)", "k": "b", "c": "Invalid shape: the lookup never happens."}]</script></div>
 <div class="demo"><header><b>sim: password reset lookup</b><span>edit the request, watch the generated query</span></header><div class="body">
 <div class="grid2">
@@ -125,15 +135,12 @@
 <div class="out" id="uq-out" style="margin-top:10px"></div>
 </div></div>
 <h2 class="h-fix">Rails' answer: deep_munge</h2>
-<div class="rp partial">Rails' <code>deep_munge</code> cleans up shapes like <code>[nil]</code>, and <code>params.permit(:token)</code> drops arrays and hashes. But <code>params[:token]</code> used directly can still be anything, and <code>find_by(token: nil)</code> still means <code>IS NULL</code>.</div>
+<div class="rp partial"><code>deep_munge</code> cleans <code>[nil]</code> and <code>params.permit(:token)</code> drops arrays/hashes. Raw <code>params[:token]</code> can still be <code>nil</code>, and <code>find_by(token: nil)</code> still runs <code>IS NULL</code>.</div>
 <h2 class="h-fix">The general fix: validate types at the boundary</h2>
-<p>Decide the shape of each param and check it first. A token is a non-empty string. Anything else: 400.</p>
-<ul>
-<li>Use a schema validator (zod, pydantic, or strong params plus type checks in Rails).</li>
-
-<li>MongoDB: strip keys starting with <code>$</code>.</li>
-<li>Never look up by a value that might be empty.</li>
-</ul>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ Don't</b><ul><li>Pass raw <code>params[:token]</code> into <code>find_by</code></li><li>Query with <code>nil</code> or blank values</li><li>Allow <code>$</code> keys in MongoDB queries</li></ul></div>
+  <div class="ok"><b>✓ Do</b><ul><li>Check <code>is_a?(String) &amp;&amp; present?</code> (or Zod)</li><li>Return <code>400</code> on wrong type</li><li>Use Rails 8 signed tokens (<code>find_by_password_reset_token!</code>)</li></ul></div>
+</div>
 <div class="code">
 <pre data-lang="rails">class PasswordsController &lt; ApplicationController
   def update
@@ -162,6 +169,7 @@ app.post("/reset", async (req, res) =&gt; {
   …
 });</pre>
 </div>
+<div class="term" data-title="verify type validation with curl" data-prompt="~ %"><script type="application/json">[{"c":"curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H 'Content-Type: application/json' -d '{\"token\":null,\"password\":\"pwned123\"}' http://localhost:3000/reset","o":"400","n":"null rejected at boundary before any DB query"},{"c":"curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H 'Content-Type: application/json' -d '{\"token\":[\"a\",\"b\"],\"password\":\"pwned123\"}' http://localhost:3000/reset","o":"400","n":"array rejected; no IN (...) query runs"}]</script></div>
 
 
 <h2 class="h-try" id="check">Check yourself</h2>
@@ -173,7 +181,7 @@ app.post("/reset", async (req, res) =&gt; {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/03-unsafe-query-generation.js?v=d3a74f3c84"></script>
 </body>
 </html>

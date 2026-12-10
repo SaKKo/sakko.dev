@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="05-authentication">
@@ -81,24 +81,24 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="04-xss-and-other-injection.html" title="04 XSS และ injection แบบอื่น"><i>◀</i><span>04 XSS และ injection แบบอื่น</span></a><a class="tn-next" href="05b-mfa.html" title="05b การยืนยันตัวตนหลายปัจจัย"><span>05b การยืนยันตัวตนหลายปัจจัย</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 05-authentication</b></p>
 <h1>05 · การยืนยันตัวตน (Authentication)</h1>
-<p class="lede">Authentication ถามเรื่องเดียว: คุณคือคนนั้นจริงไหม ถ้าทำถูก ฐานข้อมูลที่ถูกขโมยก็ไร้ค่า หน้าล็อกอินไม่หลุดอะไร และการรีเซ็ตรหัสไม่กลายเป็นประตูหลัง</p>
-<div class="tldr">เก็บรหัสผ่านด้วย hash ที่ช้าและมี salt เสมอ (<code>has_secure_password</code> ความยาวอย่างน้อย 12 ตัวอักษร) ตอบข้อความและใช้เวลาเท่าเดิมไม่ว่าอีเมลจะมีในระบบหรือไม่ (<code>authenticate_by</code>) ตั้งอายุลิงก์รีเซ็ตให้สั้น และเปิดใช้ MFA</div>
-<div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) ให้รหัสผ่านที่ hash แล้ว, session ในฐานข้อมูล, ล็อกอินที่จำกัดอัตรา และลิงก์รีเซ็ตที่ปลอดภัย ที่ต้องเพิ่มเอง: ความยาวขั้นต่ำ, ตรวจรหัสที่เคยรั่ว, MFA</div>
+<p class="lede">ยืนยันตัวตนให้ถูกต้อง เพื่อให้ฐานข้อมูลที่รั่วไร้ค่า หน้าล็อกอินไม่หลุดข้อมูล และลิงก์รีเซ็ตไม่เป็นประตูหลัง</p>
+<div class="tldr">Hash รหัสผ่านด้วย bcrypt/Argon2 (12+ ตัว), ใช้ <code>authenticate_by</code> แบบเวลาคงที่พร้อม error กลาง, ลิงก์รีเซ็ตหมดอายุใน 15 นาที และเปิด MFA</div>
+<div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) ให้ bcrypt, DB session, rate limit และ reset token ที่ลงนามแล้ว เพิ่มเอง: ความยาวขั้นต่ำ, ตรวจรหัสรั่ว, MFA</div>
+<div class="term" data-title="rails 8 auth generator" data-prompt="~/app %"><script type="application/json">[{"c":"bin/rails generate authentication","o":"create  app/models/user.rb\ncreate  app/models/session.rb\ncreate  app/controllers/sessions_controller.rb\ncreate  app/controllers/passwords_controller.rb\ncreate  app/controllers/concerns/authentication.rb","n":"สร้างระบบ bcrypt, session ใน DB, rate_limit และ reset token ลงนามอายุ 15 นาที"}]</script></div>
 <h2 class="h-fix">5.1 ห้ามเก็บรหัสผ่านตรงๆ</h2>
-<p>ฐานข้อมูลรั่วได้ และถ้ารหัสผ่านเก็บแบบตรงๆ ก็รั่วตาม คนชอบใช้รหัสซ้ำด้วย เราจึงเก็บ <b>hash</b> คือการแปลงทางเดียว ตอนล็อกอินก็ hash ที่พิมพ์มาแล้วเทียบ</p>
-<p>แต่ไม่ใช่ hash อะไรก็ได้ MD5 กับ SHA-256 <em>เร็ว</em> เกินไป GPU เดาได้เป็นพันล้านครั้งต่อวินาที password hash ต้อง <em>ช้า</em> และ <em>มี salt</em>:</p>
-<ul>
-<li><b>ช้า</b>: bcrypt หรือ Argon2 ทำให้การเดาแต่ละครั้งใช้เวลาเป็นมิลลิวินาที</li>
-<li><b>มี salt</b>: รหัสเดียวกัน แต่ hash ต่างกันในแต่ละคน ตารางที่คำนวณไว้ล่วงหน้าจึงใช้ไม่ได้</li>
-</ul>
-<div class="anim" data-actors="Browser|Rails app|Database" data-title="ล็อกอินด้วย password hash"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /session  email + password", "c": "รหัสผ่านเดินทางผ่าน HTTPS และอยู่ในหน่วยความจำเฉพาะระหว่าง request นี้"}, {"f": 1, "t": 2, "l": "SELECT … WHERE email_address = $1", "c": "ค้นผู้ใช้ด้วยอีเมล (แบบ parameterize)"}, {"f": 2, "t": 1, "l": "password_digest: $2a$12$Qx…", "k": "k", "c": "ฐานข้อมูลเก็บแค่ bcrypt hash ค่า cost 12 หมายถึง 2<sup>12<\/sup> รอบ ประมาณ 250 ms ต่อการเดาหนึ่งครั้ง"}, {"n": 1, "l": "bcrypt(typed password, salt) → compare", "c": "hash สิ่งที่ผู้ใช้พิมพ์ด้วย salt ที่เก็บไว้ แล้วเปรียบเทียบแบบใช้เวลาคงที่"}, {"f": 1, "t": 0, "l": "Set-Cookie: new session id", "c": "ตรงกัน → เริ่ม session <b>ใหม่<\/b> (หัวข้อ 06) ไม่ตรง → error แบบกลางๆ ข้อความเดียว"}]</script></div>
+<p>เก็บเป็น <b>hash ที่ช้าและมี salt</b> (bcrypt หรือ Argon2) เสมอ ห้ามเก็บ plaintext หรือ hash เร็วอย่าง MD5/SHA-256</p>
+<div class="ig ig-vs"><div class="bad"><b>✗ อย่าทำ</b><ul><li>เก็บ plaintext, MD5 หรือ SHA-256</li><li>ใช้ salt เดียวกันทั้งระบบ</li><li>รับรหัสสั้นกว่า 12 ตัวหรือรหัสที่เคยรั่ว</li></ul></div><div class="ok"><b>✓ ควรทำ</b><ul><li>ใช้ bcrypt (cost ≥ 12) หรือ Argon2id</li><li>สุ่ม salt ใหม่ทุกรหัสผ่าน</li><li>บังคับ 12+ ตัว (15+ ถ้าไม่มี MFA)</li></ul></div></div>
+<div class="anim" data-actors="Browser|Rails app|Database" data-title="ล็อกอินด้วย password hash"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /session  email + password", "c": "รหัสผ่านส่งผ่าน HTTPS และอยู่ใน memory เฉพาะ request นี้"}, {"f": 1, "t": 2, "l": "SELECT … WHERE email_address = $1", "c": "ค้นผู้ใช้ด้วยอีเมลแบบ parameterize"}, {"f": 2, "t": 1, "l": "password_digest: $2a$12$Qx…", "k": "k", "c": "DB เก็บแค่ bcrypt hash (~250 ms/ครั้ง ที่ cost 12)"}, {"n": 1, "l": "bcrypt(typed password, salt) → compare", "c": "hash ค่าที่พิมพ์ด้วย salt เดิม แล้วเทียบแบบเวลาคงที่"}, {"f": 1, "t": 0, "l": "Set-Cookie: new session id", "c": "ตรง → ออก session <b>ใหม่<\/b> (06) ไม่ตรง → error กลาง"}]</script></div>
 <div class="demo"><header><b>sim: สิ่งที่โจรขโมยฐานข้อมูลเห็น</b><span>คำนวณ hash จริงในเบราว์เซอร์ของคุณ</span></header><div class="body">
-<p class="hint">สองคนใช้รหัสเดียวกัน ลองดูว่าแต่ละวิธีเก็บ โจรจะเห็นอะไร</p>
+<p class="hint">รหัสเดียวกัน สองผู้ใช้ — เทียบว่าแต่ละวิธีรั่วอะไร</p>
 <div class="grid2">
 <div><label for="pw1">รหัสผ่านของ alice</label><input id="pw1" type="text" value="sunshine123"/></div>
 <div><label for="pw2">รหัสผ่านของ bob</label><input id="pw2" type="text" value="sunshine123"/></div>
@@ -118,25 +118,25 @@ user.authenticate("typed password")         <span class="c"># =&gt; user, or fal
 <pre data-lang="node"><span class="c">// npm install bcrypt   (or argon2)</span>
 const bcrypt = require("bcrypt");
 
-<span class="c">// sign-up: store only the hash (salt is embedded in it)</span>
-const hash = await bcrypt.hash(password, 12);   <span class="c">// 12 = cost factor</span>
+const hash = await bcrypt.hash(password, 12);   <span class="c">// 12 = cost factor, salt embedded</span>
 await db.users.insert({ email, password_hash: hash });
 
-<span class="c">// login</span>
 const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 </div>
-<h3>กฎรหัสผ่านที่ไลบรารีไม่ได้เพิ่มให้</h3>
-<p>ระวัง: bcrypt ดูแค่ 72 ไบต์แรกของรหัสผ่าน และไม่มีอะไรบังคับความยาวขั้นต่ำ ให้เน้นความยาวมากกว่าความซับซ้อน: อย่างน้อย 12 ตัว (NIST แนะนำ 15 ตัวถ้าใช้รหัสผ่านอย่างเดียวโดยไม่มี MFA) รับ passphrase ยาวๆ ได้ และบล็อกรหัสที่เคยหลุดในเหตุข้อมูลรั่ว</p>
+<h3>กฎรหัสผ่านที่ต้องเพิ่มเอง</h3>
+<ul>
+<li><b>ความยาว:</b> ≥ 12 ตัว (15 ตัวถ้าไม่มี MFA) รับ passphrase ยาวได้ ระวัง bcrypt ตัดที่ 72 ไบต์</li>
+<li><b>ตรวจรหัสรั่ว:</b> บล็อกรหัสที่เคยหลุดใน breach (เช่น gem <code>pwned</code>)</li>
+</ul>
 <div class="demo"><header><b>sim: ตัวตรวจนโยบายรหัสผ่าน</b><span>พิมพ์รหัสผ่าน</span></header><div class="body">
 <label for="pol">รหัสผ่านที่จะทดสอบ</label><input id="pol" type="text" value="correct horse battery staple"/>
 <div class="out" id="polout" style="margin-top:10px"></div>
 </div></div>
-<div class="rp partial"><code>has_secure_password</code> ให้ bcrypt และปฏิเสธรหัสผ่านที่ยาวเกิน 72 ไบต์ ส่วนที่เราต้องเพิ่ม: <code>validates :password, length: { minimum: 12 }</code> และอาจใช้ gem <code>pwned</code></div>
+<div class="rp partial"><code>has_secure_password</code> ให้ bcrypt + จำกัด 72 ไบต์ เพิ่มเอง: <code>length: { minimum: 12 }</code> และตรวจรหัสรั่ว</div>
 <h2 class="h-fix">5.2 ล็อกอินโดยไม่หลุดข้อมูล</h2>
-<p>อย่าบอกว่าผิดที่ <i>ตรงไหน</i> "ไม่พบอีเมลนี้" เท่ากับบอกผู้โจมตีว่าใครเป็นผู้ใช้ของเรา ใช้ข้อความเดียวกับทุกกรณีที่ล้มเหลว</p>
-<p>เวลาก็รั่วได้: ถ้าอีเมลที่ไม่มีตอบทันที แต่รหัสผิดใช้ 200 ms นาฬิกาก็บอกความลับได้เหมือนกัน</p>
+<p>คืนข้อความ error กลางอันเดียวและใช้เวลาตอบเท่ากัน เพื่อกันผู้โจมตีไล่เช็กรายชื่ออีเมล</p>
 <div class="demo"><header><b>sim: user enumeration</b><span>คุณคือผู้โจมตี</span></header><div class="body">
-<p class="hint">ลองใช้รายชื่ออีเมลของผู้โจมตีกับทั้งสองฟอร์ม แบบไหนเผยความลับ?</p>
+<p class="hint">ลองรายชื่ออีเมลกับทั้งสองฟอร์มเพื่อดูว่าแบบไหนรั่ว</p>
 <div class="row"><label for="enumsel">ลองอีเมล:</label>
 <select id="enumsel" style="width:auto"><option>ceo@acme.test</option><option>intern@acme.test</option><option>admin@acme.test</option><option>nobody@acme.test</option></select>
 <span>password: <code>wrong-guess</code></span></div>
@@ -151,9 +151,9 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
   rate_limit to: 10, within: 3.minutes, only: :create   <span class="c"># Rails 7.2+</span>
 
   def create
-    <span class="c"># authenticate_by hashes even when the email is unknown (timing-safe)</span>
+    <span class="c"># timing-safe: hashes even when email is unknown</span>
     if user = User.authenticate_by(params.permit(:email_address, :password))
-      start_new_session_for user            <span class="c"># generator helper: fresh Session record</span>
+      start_new_session_for user
       redirect_to after_authentication_url
     else
       <span class="ok">redirect_to new_session_path, alert: "Try another email address or password."</span>
@@ -162,9 +162,7 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 end</pre>
 <pre data-lang="node">app.post("/login", async (req, res) =&gt; {
   const user = await db.users.findOne({ email: req.body.email });
-  <span class="c">// compare against a dummy hash when the user doesn't exist,
-  // so both paths take the same time</span>
-  const hash = user ? user.password_hash : DUMMY_BCRYPT_HASH;
+  const hash = user ? user.password_hash : DUMMY_BCRYPT_HASH; <span class="c">// flat timing</span>
   const ok = await bcrypt.compare(req.body.password, hash);
   if (!user || !ok) return res.status(401).render("login",
       { error: "Invalid email or password." });       <span class="ok">// one message</span>
@@ -172,32 +170,41 @@ end</pre>
   res.redirect("/");
 });</pre>
 </div>
-<div class="rp yes"><code>User.authenticate_by</code> คำนวณ hash แม้ไม่มีอีเมลนั้น เวลาจึงเท่ากัน ถ้าเขียนค้นหาเอง จะเสียตรงนี้ไป</div>
+<div class="rp yes"><code>User.authenticate_by</code> คำนวณ hash หลอกเมื่อไม่พบอีเมล เพื่อกัน timing leak</div>
 <h2 class="h-fix">5.3 การรีเซ็ตรหัสผ่าน</h2>
-<p>"ลืมรหัสผ่าน" คือทางล็อกอินทางที่สอง จึงต้องแข็งแรงเท่าทางแรก ขั้นตอนรีเซ็ตที่ปลอดภัย:</p>
-<ol>
-<li>แสดงข้อความเดียวกันไม่ว่าอีเมลจะมีอยู่หรือไม่: "ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ไปให้แล้ว"</li>
-<li>ใช้ token สุ่มยาวๆ เก็บแค่ hash ของมัน หรือลงนามไว้</li>
-<li>อายุสั้น (15 นาที) ใช้ได้ครั้งเดียว เปลี่ยนรหัสแล้วใช้ไม่ได้อีก</li>
-<li>จำกัดอัตราการเรียก endpoint นี้ (ดูหัวข้อ 08)</li>
-</ol>
+<p>รีเซ็ตคือทางล็อกอินที่สอง: ตอบข้อความกลาง, ใช้ token ลงนาม/hash อายุ 15 นาที ใช้ครั้งเดียว และทำ rate limit (08)</p>
+<div class="ig ig-flow"><div class="ig-s c"><span class="ig-i">✉️</span><b>ขอรีเซ็ต</b><small>ตอบข้อความกลางเสมอ</small></div><div class="ig-s y"><span class="ig-i">🔑</span><b>Signed token</b><small>15 นาที ใช้ครั้งเดียว</small></div><div class="ig-s g"><span class="ig-i">🔒</span><b>ตั้งรหัสใหม่</b><small>ยกเลิก token เก่าทันที</small></div><div class="ig-s p"><span class="ig-i">🧹</span><b>ล้าง session</b><small>เตะอุปกรณ์เก่าออก</small></div></div>
+<div class="code">
+<pre data-lang="rails"><span class="c"># Rails 8: signed, 15-min token tied to password_salt (auto-invalidates on change)</span>
+token = user.password_reset_token
+
+<span class="c"># PasswordsController#update</span>
+user = User.find_by_password_reset_token!(params[:token])
+if user.update(params.permit(:password, :password_confirmation))
+  user.sessions.destroy_all
+  redirect_to new_session_path, notice: "Password reset."
+end</pre>
+<pre data-lang="node"><span class="c">// Node: store SHA-256 hash of random token, never raw token</span>
+const raw = crypto.randomBytes(32).toString("hex");
+const digest = crypto.createHash("sha256").update(raw).digest("hex");
+await db.resets.insert({ userId, digest, expiresAt: Date.now() + 15 * 60_000 });</pre>
+</div>
 <div class="demo"><header><b>sim: วงจรชีวิตของ reset token</b><span>token 15 นาที ย่อเหลือ 15 วินาที</span></header><div class="body">
 <div class="row"><button class="btn on" id="rtnew" type="button">ขอลิงก์รีเซ็ต</button><button class="btn" id="rtuse" type="button">ใช้ลิงก์</button><button class="btn" id="rtold" type="button">เปลี่ยนรหัสผ่าน แล้วใช้ลิงก์เก่าซ้ำ</button></div>
 <div class="out" id="rtout" style="margin-top:10px">No token yet.</div>
 </div></div>
 <div class="rp yes">reset token ของ Rails 8 ลงนามแล้ว หมดอายุใน 15 นาที และใช้ไม่ได้ทันทีเมื่อเปลี่ยนรหัส</div>
 <h2 class="h-fix">5.4 การยืนยันตัวตนหลายปัจจัย (MFA)</h2>
-<p>รหัสผ่านโดนหลอก โดนเดา และถูกใช้ซ้ำ ปัจจัยที่สองทำให้รหัสที่ถูกขโมยอย่างเดียวไม่พอ เรียงคร่าวๆ จากอ่อนไปแข็ง:</p>
+<p>รหัสผ่านที่ถูกขโมยอย่างเดียวต้องไม่พอ แนะนำ passkey บังคับ MFA สำหรับพนักงาน และมี recovery code (<a href="05b-mfa.html">05b MFA</a>)</p>
 <ul>
-<li><b>รหัสทาง SMS</b>: ดีกว่าไม่มี แต่เสี่ยงต่อการโจมตีแบบ SIM swap และ phishing</li>
-<li><b>รหัสจากแอป authenticator</b>: ดี แต่เว็บปลอมส่งต่อรหัสได้ภายใน 30 วินาที</li>
-<li><b>กดอนุมัติแบบ push</b>: ผู้โจมตีส่งรัวๆ จนมีคนเผลอกดอนุมัติ ให้ใช้แบบจับคู่ตัวเลข</li>
-<li><b>Passkey</b>: ผูกกับโดเมนจริง เว็บปลอมจึงไม่ได้อะไร เป็นตัวเลือกที่ดีที่สุด</li>
+<li><b>SMS</b> (อ่อน): เสี่ยง SIM swap และ phishing</li>
+<li><b>แอป TOTP</b> (ดี): เว็บปลอมส่งต่อรหัสสดได้ใน 30 วินาที</li>
+<li><b>Push</b> (พอใช้): เสี่ยง MFA fatigue ให้ใช้แบบจับคู่ตัวเลข</li>
+<li><b>Passkey</b> (ดีที่สุด): ผูกลายเซ็นกับโดเมนจริง กัน phishing ได้</li>
 </ul>
-<p>ให้ recovery code บังคับ MFA สำหรับพนักงาน และถือว่า "ปิด MFA" เป็นเรื่องละเอียดอ่อน</p>
-<div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="ทำไม passkey ต้านทาน phishing ได้"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "ผู้ใช้อยู่บนเว็บปลอมที่ส่งต่อทุกอย่างไปยังธนาคารจริงแบบเรียลไทม์"}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "รหัสยังใช้ได้อีกไม่กี่วินาที ธนาคารจึงยอมรับ"}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP ถูก phishing<\/b> ตอนนี้ผู้โจมตีได้ session ที่ล็อกอินแล้ว"}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "คราวนี้บัญชีของผู้ใช้ใช้ passkey แทน"}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "proxy ขอให้เบราว์เซอร์ลงนาม challenge ของธนาคาร"}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "เบราว์เซอร์ฝัง <b>origin จริง<\/b> ไว้ในลายเซ็น และไม่มีวันลงนามในนาม bank.test บนโดเมนอื่น"}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test ตรวจ origin ในข้อมูลที่ลงนาม เห็นว่าเป็น evil.test จึงปฏิเสธ <b>phishing ล้มเหลว<\/b>"}]</script></div><div class="rp no">ไม่มี MFA ในตัว ใช้ <code>rotp</code> (แอป authenticator) หรือ <code>webauthn</code> (passkey) หรือ <code>devise-two-factor</code> ถ้าใช้ Devise</div>
+<div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="ทำไม passkey ต้านทาน phishing ได้"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "เว็บปลอมส่งต่อทุกอย่างไปธนาคารจริงแบบเรียลไทม์"}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "รหัสยังใช้ได้ ธนาคารจึงยอมรับ"}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP ถูก phishing<\/b> ผู้โจมตีได้ session"}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "เปลี่ยนมาใช้ passkey แทน"}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "proxy ขอให้เบราว์เซอร์ลงนาม challenge"}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "เบราว์เซอร์ฝัง <b>origin จริง<\/b> ในลายเซ็น"}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test เห็น origin evil.test จึงปฏิเสธ <b>phishing ล้มเหลว<\/b>"}]</script></div><div class="rp no">ไม่มี MFA ในตัว ใช้ <code>rotp</code> (TOTP), <code>webauthn</code> (passkey) หรือ <code>devise-two-factor</code></div>
 <h2 class="h-how">5.5 หลังล็อกอิน: session</h2>
-<p>หลังล็อกอิน เบราว์เซอร์จะถือคุกกี้ที่บอกว่า "ยังเป็น Alice อยู่" หัวข้อถัดไปคือการกันไม่ให้คุกกี้นี้ตกไปอยู่ในมือคนอื่น</p>
+<p>หัวข้อถัดไป: ปกป้องคุกกี้ session หลังล็อกอินไม่ให้ตกไปอยู่ในมือคนอื่น (<a href="06-sessions.html">06 Session</a>)</p>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="1"><p>ทำไมควรใช้ <code>User.authenticate_by(email_address:, password:)</code> แทนการเขียน <code>User.find_by(...)&amp;.authenticate(...)</code> เอง?</p><div class="opts"><button type="button">เพราะเปลี่ยนไปใช้ SHA-512 แทน bcrypt</button><button type="button">เพราะมันคำนวณ bcrypt หลอกๆ ให้แม้ไม่พบอีเมล ทำให้เวลาตอบเท่ากันและไม่รั่วว่าอีเมลไหนมีอยู่จริง</button><button type="button">เพราะส่งรหัส MFA ให้อัตโนมัติ</button><button type="button">เพราะล็อกบัญชีให้หลังผิด 3 ครั้ง</button></div><p class="explain">ถ้าไม่คำนวณ hash หลอก อีเมลที่ไม่มีในระบบจะตอบกลับใน 2 ms ส่วนอีเมลที่มีจริงจะใช้เวลา 250 ms ผู้โจมตีจับเวลาแยกแยะรายชื่อผู้ใช้ได้ทันที</p></div>
@@ -208,7 +215,7 @@ end</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/05-authentication.js?v=626dcbac5e"></script>
 </body>
 </html>

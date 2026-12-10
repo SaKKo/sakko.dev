@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="11-http-security-headers">
@@ -81,24 +81,26 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="10-redirection-and-files.html" title="10 Redirection and Files"><i>◀</i><span>10 Redirection and Files</span></a><a class="tn-next" href="12-transport-cookies-third-party.html" title="12 Transport, Cookies and Third-Party Scripts"><span>12 Transport, Cookies and Third-Party Scripts</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>curl -I https://app.example.com</b></p>
 <h1>11 · HTTP Security Headers</h1>
-<p class="lede">A few header lines tell the browser how strict to be with our pages. They cost nothing and block whole kinds of attack.</p>
-<div class="tldr">Keep Rails' baseline headers and HSTS (<code>force_ssl</code>), enable a nonce-based Content-Security-Policy so injected scripts refuse to run, and never reflect arbitrary <code>Origin</code> headers when <code>Access-Control-Allow-Credentials</code> is true.</div>
+<p class="lede">A handful of response headers tell browsers how strict to be, blocking entire attack classes for free.</p>
+<div class="tldr">Keep Rails' baseline headers + HSTS (<code>force_ssl</code>), turn on nonce-based CSP, and never reflect arbitrary <code>Origin</code> headers with <code>Allow-Credentials: true</code>.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#defaults">The baseline headers</a></li><li><a href="#hsts">Strict-Transport-Security</a></li><li><a href="#csp">Content-Security-Policy</a></li><li><a href="#perm">Permissions-Policy</a></li><li><a href="#cors">CORS</a></li><li><a href="#setup">Setting them in your stack</a></li></ol></div>
 <h2 class="h-fix" id="defaults">11.1 The baseline headers</h2>
-<p>Rails sends most of these for free. Flip each one to see what it blocks:</p>
-<div class="tablewrap"><table><thead><tr><th>header</th><th>what it protects against</th><th>in Rails</th></tr></thead><tbody>
-<tr><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td><td>Clickjacking (framing your site invisibly)</td><td><span class="pill safe">Default</span> (<code>SAMEORIGIN</code>)</td></tr>
-<tr><td><code>X-Content-Type-Options: nosniff</code></td><td>MIME sniffing (treating an image upload as HTML/JS)</td><td><span class="pill safe">Default</span></td></tr>
-<tr><td><code>Referrer-Policy</code></td><td>Leaking secret URL query tokens in <code>Referer</code></td><td><span class="pill safe">Default</span> (<code>strict-origin-when-cross-origin</code>)</td></tr>
-<tr><td><code>Strict-Transport-Security</code> (HSTS)</td><td>First-request HTTP downgrade / Wi-Fi sniffing</td><td><span class="pill meh">With <code>force_ssl = true</code></span></td></tr>
-<tr><td><code>Content-Security-Policy</code> (CSP)</td><td>Running injected XSS scripts or unauthorized embeds</td><td><span class="pill bad">Off until you configure it</span></td></tr>
-<tr><td><code>Permissions-Policy</code></td><td>Abuse of camera, mic, geolocation APIs</td><td><span class="pill bad">Off until you configure it</span></td></tr>
+<div class="tablewrap"><table><thead><tr><th>header</th><th>blocks</th><th>in Rails</th></tr></thead><tbody>
+<tr><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td><td>Clickjacking (invisible iframe)</td><td><span class="pill safe">Default</span> (<code>SAMEORIGIN</code>)</td></tr>
+<tr><td><code>X-Content-Type-Options: nosniff</code></td><td>MIME sniffing (image run as HTML/JS)</td><td><span class="pill safe">Default</span></td></tr>
+<tr><td><code>Referrer-Policy</code></td><td>Leaking URL tokens in <code>Referer</code></td><td><span class="pill safe">Default</span> (<code>strict-origin-when-cross-origin</code>)</td></tr>
+<tr><td><code>Strict-Transport-Security</code> (HSTS)</td><td>First-request HTTP downgrade</td><td><span class="pill meh">With <code>force_ssl = true</code></span></td></tr>
+<tr><td><code>Content-Security-Policy</code> (CSP)</td><td>Injected XSS scripts / embeds</td><td><span class="pill bad">Off by default</span></td></tr>
+<tr><td><code>Permissions-Policy</code></td><td>Camera, mic, geolocation abuse</td><td><span class="pill bad">Off by default</span></td></tr>
 </tbody></table></div>
 <div class="demo"><header><b>sim: response header inspector</b><span>toggle headers, read the consequences</span></header><div class="body">
 <div class="grid2">
@@ -107,9 +109,13 @@
 </div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>attack</th><th>outcome</th></tr></thead><tbody id="hd-attacks"></tbody></table></div>
 </div></div>
-<div class="rp yes">We already get X-Frame-Options, nosniff, Referrer-Policy and friends on every response. Check what actually arrives with <code>curl -I</code>, since proxies can mess with them.</div>
-<h3>X-Frame-Options</h3>
-<p>Stops other sites putting our page in an invisible iframe and tricking users into clicking our buttons (<b>clickjacking</b>). Rails' default <code>SAMEORIGIN</code> is fine.</p>
+<div class="rp yes">Rails sends these via <code>config.action_dispatch.default_headers</code>. Verify with <code>curl -I</code>—proxies can strip or overwrite them.</div>
+<ul>
+<li><b><code>X-Frame-Options: SAMEORIGIN</code></b> — blocks invisible-iframe clickjacking.</li>
+<li><b><code>X-XSS-Protection: 0</code></b> — disables the broken legacy browser filter; use CSP instead.</li>
+<li><b><code>X-Content-Type-Options: nosniff</code></b> — stops browsers guessing MIME types.</li>
+<li><b><code>X-Permitted-Cross-Domain-Policies: none</code></b> — blocks legacy Flash/Acrobat cross-domain loads.</li>
+</ul>
 <div class="demo"><header><b>sim: clickjacking</b><span>reveal the hidden frame</span></header><div class="body">
 <div class="row"><label for="cj-op">hidden iframe opacity</label><input id="cj-op" max="100" min="0" style="flex:1;min-width:60px;accent-color:var(--fg)" type="range" value="0"/><span id="cj-opv">0%</span><label><input id="cj-xfo" type="checkbox"/> bank sends X-Frame-Options: DENY</label></div>
 <div style="position:relative;height:190px;border:1px solid var(--faint);margin-top:10px;overflow:hidden">
@@ -124,28 +130,25 @@
 </div>
 <div class="out" id="cj-out" style="margin-top:10px">Click "CLAIM PRIZE".</div>
 </div></div>
-<h3>X-XSS-Protection</h3>
-<p>An old browser feature that caused more harm than good. Rails switches it off (<code>0</code>). Use CSP instead.</p>
-<h3>X-Content-Type-Options</h3>
-<p>Tells the browser not to guess file types, so an "image" full of HTML can't run as a page.</p>
-<h3>X-Permitted-Cross-Domain-Policies</h3>
-<p>Stops Adobe products (old Flash, Acrobat) from loading cross-domain policy files from our site. Mostly legacy now, but free and harmless, so keep it.</p>
-<h3>Referrer-Policy</h3>
-<p>When users click away, the browser can send our full URL to the next site, tokens and all. The default only sends <code>https://app.test</code> to other sites.</p>
 <div class="demo"><header><b>sim: what leaks in the Referer header</b><span>from https://app.test/reset?token=8f2c…&amp;email=ana%40x.test</span></header><div class="body">
 <div class="row"><label for="rp-sel">Referrer-Policy</label><select id="rp-sel" style="width:auto">
 <option>no-referrer</option><option>origin</option><option selected="">unsafe-url</option><option>same-origin</option><option>strict-origin</option><option>strict-origin-when-cross-origin</option><option>no-referrer-when-downgrade</option></select></div>
 <div class="out" id="rp-out" style="margin-top:10px"></div>
 </div></div>
-<h3>Changing the defaults</h3>
-<p>These defaults live in <code>config.action_dispatch.default_headers</code>. You rarely need to touch them; the last part of this page shows how to tighten one.</p>
 
 <h2 class="h-fix" id="hsts">11.2 Strict-Transport-Security (HSTS)</h2>
-<p>Redirecting to HTTPS still leaves the very first request on plain HTTP, which can be hijacked. HSTS tells the browser: "always use HTTPS here" for a year.</p>
-<div class="rp partial"><code>force_ssl</code> adds HSTS for us. Only turn on <code>preload</code> once every subdomain is on HTTPS.</div>
+<p>HTTP-to-HTTPS redirects still expose the first request to Wi-Fi hijacking. HSTS tells browsers to always use HTTPS.</p>
+<div class="rp partial"><code>force_ssl</code> adds HSTS automatically. Only enable <code>preload</code> once every subdomain supports HTTPS.</div>
+
 <h2 class="h-fix" id="csp">11.3 Content-Security-Policy (CSP)</h2>
-<p>CSP is a list of where scripts are allowed to come from. If XSS slips through, the browser still refuses to run the injected script.</p>
-<div class="anim" data-actors="Victim's browser|app.example.com|evil.test" data-title="CSP blocking an injected script"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /posts/7", "c": "A normal page view."}, {"f": 1, "t": 0, "l": "HTML + Content-Security-Policy: script-src 'self' 'nonce-r4nd'", "k": "k", "c": "The response carries a policy. Scripts must come from our origin or carry this response's nonce."}, {"n": 0, "l": "page contains injected <script src=//evil.test/x.js>", "k": "a", "c": "Suppose an XSS bug slipped through and injected a script tag."}, {"f": 0, "t": 2, "l": "GET /x.js", "k": "b", "c": "evil.test isn't in <code>script-src<\/code>, so the browser refuses to fetch or run it."}, {"f": 0, "t": 1, "l": "POST /csp-violation-report", "k": "k", "c": "The browser reports the violation, so we learn about the bug."}, {"n": 0, "l": "<script nonce=\"r4nd\">init()<\/script> runs", "c": "Our own nonce'd script runs normally."}]</script></div>
+<p>CSP allowlists script sources so injected XSS scripts refuse to run. Roll it out safely with nonces:</p>
+<div class="ig ig-flow">
+<div class="ig-s c"><span class="ig-i">📝</span><b>Report-Only</b><small>Log violations without breaking</small></div>
+<div class="ig-s y"><span class="ig-i">🔑</span><b>Add Nonces</b><small>Replace <code>'unsafe-inline'</code></small></div>
+<div class="ig-s p"><span class="ig-i">📊</span><b>Fix Noise</b><small>Allowlist legit CDNs</small></div>
+<div class="ig-s g"><span class="ig-i">🔒</span><b>Enforce</b><small>Block injected scripts</small></div>
+</div>
+<div class="anim" data-actors="Victim's browser|app.example.com|evil.test" data-title="CSP blocking an injected script"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /posts/7", "c": "Normal page view."}, {"f": 1, "t": 0, "l": "HTML + Content-Security-Policy: script-src 'self' 'nonce-r4nd'", "k": "k", "c": "Scripts must come from 'self' or carry this response's nonce."}, {"n": 0, "l": "page contains injected <script src=//evil.test/x.js>", "k": "a", "c": "An XSS bug injects a script tag."}, {"f": 0, "t": 2, "l": "GET /x.js", "k": "b", "c": "Blocked: evil.test isn't in <code>script-src<\/code>."}, {"f": 0, "t": 1, "l": "POST /csp-violation-report", "k": "k", "c": "Browser reports the violation."}, {"n": 0, "l": "<script nonce=\"r4nd\">init()<\/script> runs", "c": "Our nonce'd script runs normally."}]</script></div>
 <div class="demo"><header><b>sim: CSP evaluator</b><span>edit the policy; each test is checked live</span></header><div class="body">
 <label for="csp-in">Content-Security-Policy:</label>
 <textarea id="csp-in" rows="3">default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'</textarea>
@@ -153,15 +156,9 @@
 <label><input id="csp-ro" type="checkbox"/> Report-Only mode</label></div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>what the page tries to load</th><th>directive</th><th>result</th></tr></thead><tbody id="csp-out"></tbody></table></div>
 </div></div>
-
-<div class="rp no">Rails generates a CSP file but leaves it all commented out. <b>No CSP until we switch it on.</b></div>
-<h3>Reporting violations</h3>
-<p>Start in Report-Only mode: nothing breaks, but you get reports of what <i>would</i> be blocked. Fix those, then enforce.</p>
-<h3>Nonces instead of 'unsafe-inline'</h3>
-<p><code>'unsafe-inline'</code> lets injected scripts run too, so it mostly defeats CSP. Instead, stamp our own script tags with a random <b>nonce</b> that changes every response. Attackers can't guess it.</p>
-
+<div class="rp no">Rails generates a CSP initializer commented out. <b>No CSP until you enable it.</b></div>
 <div class="code">
-<pre data-lang="rails"><span class="c"># config/initializers/content_security_policy.rb (generated commented out: enable it)</span>
+<pre data-lang="rails"><span class="c"># config/initializers/content_security_policy.rb</span>
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
@@ -188,18 +185,37 @@ app.use(helmet.contentSecurityPolicy({ directives: {
 }, reportOnly: false }));
 <span class="c">// template: &lt;script nonce="&lt;%= nonce %&gt;"&gt;…&lt;/script&gt;</span></pre>
 </div>
-<h2 class="h-fix" id="perm">11.4 Permissions-Policy (formerly Feature-Policy)</h2>
-<p>Switch off browser features we don't use (camera, mic, location), so injected code can't ask for them.</p>
+<div class="code" data-label="Minimal CSP report receiver">
+<pre data-lang="rails"><span class="c"># POST /csp-violation-report (skip CSRF — browser sends JSON without token)</span>
+class CspReportsController &lt; ApplicationController
+  skip_forgery_protection
+  def create
+    Rails.logger.warn("[CSP] #{request.raw_post.truncate(1000)}")
+    head :no_content
+  end
+end</pre>
+<pre data-lang="node">app.post("/csp-report", express.json({ type: ["application/csp-report", "application/json"] }), (req, res) =&gt; {
+  console.warn("[CSP]", JSON.stringify(req.body).slice(0, 1000));
+  res.sendStatus(204);
+});</pre>
+</div>
+
+<h2 class="h-fix" id="perm">11.4 Permissions-Policy</h2>
+<p>Disable unused browser APIs (camera, mic, geolocation) so injected code can't prompt for them.</p>
 <div class="demo"><header><b>sim: Permissions-Policy builder</b><span>allow only what you use</span></header><div class="body">
 <div class="tablewrap"><table id="pp-tbl"></table></div>
 <div class="out" id="pp-out" style="margin-top:10px"></div>
 </div></div>
-<div class="rp no">Also generated commented-out. Off until we enable it.</div>
+<div class="rp no">Generated commented out—off until enabled.</div>
+
 <h2 class="h-danger" id="cors">11.5 Cross-Origin Resource Sharing (CORS)</h2>
-<p>By default, JS on one site can't read responses from another. CORS is how an API says "this other site may read me". For anything beyond simple requests, the browser asks first (<b>preflight</b>).</p>
-<p>CORS loosens security, so list exact origins. Never echo back any origin while allowing cookies; that lets every site read your users' data.</p>
-<div class="rp no">No CORS by default, which is the safe choice. If you add <code>rack-cors</code>, keep the list exact.</div>
-<div class="anim" data-actors="Page on app.example.com|Browser|api.example.com" data-title="CORS preflight"><script type="application/json">[{"f": 0, "t": 1, "l": "fetch(api/orders, {method:\"DELETE\", credentials:\"include\"})", "c": "Our front end wants to call the API on a different origin."}, {"f": 1, "t": 2, "l": "OPTIONS /orders  Origin: https://app.example.com", "c": "Not a \"simple\" request, so the browser asks permission first (preflight)."}, {"f": 2, "t": 1, "l": "Allow-Origin: https://app.example.com, Allow-Methods: DELETE, Allow-Credentials: true", "k": "k", "c": "rack-cors answers with the exact origin it trusts."}, {"f": 1, "t": 2, "l": "DELETE /orders/9  Cookie: …", "c": "Permission granted: the real request goes out."}, {"f": 2, "t": 0, "l": "200 (readable by the page)", "c": "The browser lets the page read the response."}, {"f": 1, "t": 2, "l": "same call from evil.test → OPTIONS", "k": "b", "c": "evil.test isn't on the list: no Allow-Origin, so the browser blocks the request before it's sent."}]</script></div>
+<p>CORS relaxes the Same-Origin Policy so an explicit list of other origins can read your API. Non-simple requests trigger an <code>OPTIONS</code> <b>preflight</b> first.</p>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ Don't</b><ul><li>Reflect arbitrary <code>Origin</code> with <code>Allow-Credentials: true</code></li><li>Use <code>origin: true</code> or regex <code>/example\.com/</code></li></ul></div>
+<div class="ok"><b>✓ Do</b><ul><li>List exact origins (<code>https://app.example.com</code>)</li><li>Keep CORS off if your API isn't cross-origin</li></ul></div>
+</div>
+<div class="rp no">No CORS by default (safe). With <code>rack-cors</code>, allowlist exact origins only.</div>
+<div class="anim" data-actors="Page on app.example.com|Browser|api.example.com" data-title="CORS preflight"><script type="application/json">[{"f": 0, "t": 1, "l": "fetch(api/orders, {method:\"DELETE\", credentials:\"include\"})", "c": "Front end calls API on another origin."}, {"f": 1, "t": 2, "l": "OPTIONS /orders  Origin: https://app.example.com", "c": "Browser sends preflight first."}, {"f": 2, "t": 1, "l": "Allow-Origin: https://app.example.com, Allow-Methods: DELETE, Allow-Credentials: true", "k": "k", "c": "API replies with exact trusted origin."}, {"f": 1, "t": 2, "l": "DELETE /orders/9  Cookie: …", "c": "Real request goes out."}, {"f": 2, "t": 0, "l": "200 (readable by the page)", "c": "Page reads the response."}, {"f": 1, "t": 2, "l": "same call from evil.test → OPTIONS", "k": "b", "c": "Blocked: evil.test isn't allowlisted."}]</script></div>
 <div class="demo"><header><b>sim: CORS decision</b><span>configure the API, then make a request</span></header><div class="body">
 <div class="grid2">
 <div class="box"><p class="cap g">api.example.com CORS config</p>
@@ -235,16 +251,16 @@ app.use("/api", cors({
   maxAge: 600,
 }));</pre>
 </div>
+
 <h2 class="h-fix" id="setup">11.6 Setting them in your stack</h2>
 <div class="code">
-<pre data-lang="rails"><span class="c"># defaults already sent (config.action_dispatch.default_headers);</span>
-<span class="c"># tighten one:</span>
+<pre data-lang="rails"><span class="c"># tighten default headers (config/application.rb)</span>
 config.action_dispatch.default_headers["X-Frame-Options"] = "DENY"
 
 config.force_ssl = true                     <span class="c"># + Strict-Transport-Security</span>
 config.ssl_options = { hsts: { expires: 2.years, subdomains: true } }
 
-<span class="c"># config/initializers/permissions_policy.rb (generated commented out)</span>
+<span class="c"># config/initializers/permissions_policy.rb</span>
 Rails.application.config.permissions_policy do |p|
   p.camera :none
   p.microphone :none
@@ -254,18 +270,16 @@ end</pre>
 <pre data-lang="node"><span class="c">// npm install helmet: sets a sensible baseline in one line</span>
 import helmet from "helmet";
 app.use(helmet({
-  frameguard: { action: "sameorigin" },               <span class="c">// X-Frame-Options</span>
+  frameguard: { action: "sameorigin" },
   referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   hsts: { maxAge: 31536000, includeSubDomains: true },
-  <span class="c">// X-XSS-Protection: 0 is sent by default (switches the old filter off)</span>
-  <span class="c">// noSniff, permittedCrossDomainPolicies, CSP: on by default</span>
 }));
 app.use((req, res, next) =&gt; {
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });</pre>
 </div>
-<p>Then verify: run your site through Mozilla's HTTP Observatory or <code>curl -I</code> it in production.</p>
+<div class="term" data-title="Verify headers in production" data-prompt="~ %"><script type="application/json">[{"c":"curl -sI https://app.example.com | grep -iE 'strict-transport|content-security|x-frame|x-content-type|referrer-policy|permissions'","o":"strict-transport-security: max-age=63072000; includeSubDomains\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: strict-origin-when-cross-origin\ncontent-security-policy: default-src 'self'; script-src 'self' 'nonce-...'","n":"Always test the live URL (proxies/CDNs can alter headers)."}]</script></div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>A developer enables CSP with <code>script-src 'self' 'unsafe-inline'</code>. How much XSS protection does this policy provide against injected <code>&lt;script&gt;...&lt;/script&gt;</code> tags?</p><div class="opts"><button type="button">Full protection unless the script loads from another domain</button><button type="button">Almost none — <code>'unsafe-inline'</code> lets any injected inline script execute freely</button><button type="button">It blocks scripts in production only</button><button type="button">It blocks scripts over HTTP only</button></div><p class="explain">Drop <code>'unsafe-inline'</code> and use per-response CSP nonces (<code>content_security_policy_nonce_generator</code>) instead.</p></div>
@@ -276,7 +290,7 @@ app.use((req, res, next) =&gt; {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/11-http-security-headers.js?v=4c8fa35d50"></script>
 </body>
 </html>

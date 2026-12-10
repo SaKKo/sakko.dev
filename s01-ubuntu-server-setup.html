@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 <link rel="stylesheet" href="assets/server.css?v=3b25c542cb">
 </head>
@@ -56,7 +56,10 @@
 <a href="s02-ubuntu-server-folders.html" title="Ubuntu Server Folders">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" title="Let's Encrypt SSL Certificates">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="index.html#server" title="~/ home"><i>◀</i><span>~/ home</span></a><a class="tn-next" href="s02-ubuntu-server-folders.html" title="s02 Ubuntu Server Folders"><span>s02 Ubuntu Server Folders</span><i>▶</i></a></div>
+
+</header>
   <main class="sv-main">
 <div class="sv">
   <div class="sv-left">
@@ -77,8 +80,8 @@
   <div class="sv-intro">
   <p class="prompt">guest@websec ~ % <b>man s01-ubuntu-server-setup</b></p>
   <h1>Ubuntu Server Setup</h1>
-  <p class="lede">Turn a fresh Ubuntu 24.04 server into a safe one: key login, no root, a firewall, Docker, Node, Ruby and Python. Pick a topic below, or press ▶ play to run them all.</p>
-  <div class="tldr">Patch packages first, create a non-root <code>sudo</code> user with your Ed25519 SSH key, test login in a <b>second terminal tab</b> before disabling root &amp; password SSH, allow OpenSSH <i>before</i> enabling <code>ufw</code>, and bind Docker databases to <code>127.0.0.1</code> so they don't bypass your firewall.</div>
+  <p class="lede">Harden a fresh Ubuntu 24.04 server—SSH keys, no root, firewall, Docker, Node, Ruby, Python—using the interactive simulator.</p>
+  <div class="tldr">Patch first, add a <code>sudo</code> user with an Ed25519 key, test login in a <b>second tab</b> before disabling root/passwords, allow OpenSSH before <code>ufw enable</code>, and bind Docker DBs to <code>127.0.0.1</code>.</div>
   <div class="sv-setup">
     <span class="d">my server came with:</span>
     <div class="sv-seg" role="group" aria-label="Starting point" id="sv-mode">
@@ -109,24 +112,58 @@
       <ul class="sv-hist" id="sv-hist"></ul>
     </section>
 
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🔄</span><b>1. Patch</b><small>apt update &amp; upgrade</small></div>
+  <div class="ig-s g"><span class="ig-i">👤</span><b>2. Sudo User</b><small>adduser + Ed25519 key</small></div>
+  <div class="ig-s y"><span class="ig-i">🧪</span><b>3. Test Tab 2</b><small>verify SSH before lock</small></div>
+  <div class="ig-s r"><span class="ig-i">🔒</span><b>4. Harden</b><small>no root/pass + ufw</small></div>
+  <div class="ig-s p"><span class="ig-i">🐳</span><b>5. Runtimes</b><small>Docker, nvm, rvm, pyenv</small></div>
+</div>
+<p class="ig-cap">Follow this order so you never lock yourself out.</p>
+
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ Don't</b><ul>
+    <li>Run <code>ufw enable</code> before <code>ufw allow OpenSSH</code></li>
+    <li>Publish DBs with <code>-p 5432:5432</code> (bypasses ufw!)</li>
+    <li>Close your first SSH tab before testing key login</li>
+  </ul></div>
+  <div class="ok"><b>✓ Do</b><ul>
+    <li>Allow OpenSSH first, then <code>80/tcp</code>, <code>443/tcp</code></li>
+    <li>Bind internal ports to <code>-p 127.0.0.1:5432:5432</code></li>
+    <li>Keep tab 1 open; verify login in tab 2</li>
+  </ul></div>
+</div>
+
+<h2 class="h-ref">Key configs &amp; examples</h2>
+<div class="code" data-label="/etc/ssh/sshd_config.d/00-hardening.conf"><pre>sudo tee /etc/ssh/sshd_config.d/00-hardening.conf &lt;&lt;'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+EOF
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh</pre></div>
+
+<div class="code" data-label="safe Docker Postgres + SSH tunnel"><pre># On server: bind to localhost only (ufw won't block 0.0.0.0)
+docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=secret postgres:17
+
+# On laptop: reach Postgres over SSH
+ssh -L 5432:127.0.0.1:5432 ubuntu@IP</pre></div>
+
 <h2 class="h-alert">If you lock yourself out</h2>
-<div class="warn">Open your provider's <b>web console</b> (it works without SSH), log in with the user's password, then undo: <code>sudo ufw disable</code>, or <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code>.</div>
+<div class="warn">Use your provider's <b>web console</b> (works without SSH), log in, and undo: <code>sudo ufw disable</code> or <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code>.</div>
 
 <h2 class="h-ref">Cheat sheet</h2>
 <div class="tablewrap"><table><thead><tr><th>step</th><th>command</th></tr></thead><tbody>
-<tr><td>connect</td><td><code>ssh -i key.pem user@IP</code> (key must be <code>chmod 600</code>)</td></tr>
+<tr><td>connect</td><td><code>ssh -i key.pem user@IP</code> (key = <code>chmod 600</code>)</td></tr>
 <tr><td>update</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td></tr>
-<tr><td>new sudo user</td><td><code>adduser ubuntu &amp;&amp; usermod -aG sudo ubuntu</code></td></tr>
-<tr><td>switch user</td><td><code>su - ubuntu</code> · back to root: <code>exit</code> · root shell: <code>sudo -i</code></td></tr>
-<tr><td>add a key</td><td><code>~/.ssh</code> = 700, <code>~/.ssh/authorized_keys</code> = 600, one key per line, append with <code>&gt;&gt;</code></td></tr>
-<tr><td>harden sshd</td><td><code>/etc/ssh/sshd_config.d/00-hardening.conf</code> → <code>sudo sshd -t</code> → <code>sudo systemctl restart ssh</code></td></tr>
-<tr><td>no sudo password</td><td><code>/etc/sudoers.d/90-ubuntu</code> with <code>ubuntu ALL=(ALL) NOPASSWD:ALL</code>, then <code>sudo visudo -c</code></td></tr>
-<tr><td>firewall</td><td><code>sudo ufw allow OpenSSH</code> <b>first</b>, then <code>80/tcp</code>, <code>443/tcp</code>, <code>sudo ufw enable</code></td></tr>
+<tr><td>sudo user</td><td><code>adduser ubuntu &amp;&amp; usermod -aG sudo ubuntu</code></td></tr>
+<tr><td>switch user</td><td><code>su - ubuntu</code> · exit: <code>exit</code> · root: <code>sudo -i</code></td></tr>
+<tr><td>add key</td><td><code>~/.ssh</code> = 700, <code>authorized_keys</code> = 600, append <code>&gt;&gt;</code></td></tr>
+<tr><td>harden sshd</td><td><code>00-hardening.conf</code> → <code>sudo sshd -t</code> → <code>restart ssh</code></td></tr>
+<tr><td>no sudo pass</td><td><code>/etc/sudoers.d/90-ubuntu</code> (<code>440</code>) → <code>sudo visudo -c</code></td></tr>
+<tr><td>firewall</td><td><code>ufw allow OpenSSH</code> <b>first</b> → <code>80/tcp</code>, <code>443/tcp</code> → <code>ufw enable</code></td></tr>
 <tr><td>firewall rules</td><td><code>ufw status numbered</code> · <code>ufw delete N</code> · <code>ufw allow from IP to any port P proto tcp</code></td></tr>
-<tr><td>docker</td><td><code>curl -fsSL https://get.docker.com | sudo sh</code> · <code>sudo usermod -aG docker $USER</code> · publish as <code>-p 127.0.0.1:P:P</code></td></tr>
-<tr><td>node</td><td><code>nvm install --lts</code> · <code>nvm use 22</code> · <code>nvm alias default 22</code></td></tr>
-<tr><td>ruby</td><td><code>rvm install 3.4</code> · <code>rvm use 3.4 --default</code> · <code>rvm list</code></td></tr>
-<tr><td>python</td><td><code>pyenv install 3.13</code> · <code>pyenv global 3.13</code> · <code>pyenv local 3.12</code> (per folder)</td></tr>
+<tr><td>docker</td><td><code>curl -fsSL https://get.docker.com | sudo sh</code> · <code>usermod -aG docker $USER</code></td></tr>
+<tr><td>node / ruby / py</td><td><code>nvm install --lts</code> · <code>rvm install 3.4 --default</code> · <code>pyenv install 3.13</code></td></tr>
 </tbody></table></div>
 
 <label class="readmark"><input type="checkbox" id="read-s01-ubuntu-server-setup"> Mark lesson s01 as read</label><div class="pager"><a href="index.html#server">◀ ~/ home</a><a href="s02-ubuntu-server-folders.html">s02 Ubuntu Server Folders ▶</a></div>
@@ -136,7 +173,7 @@
   </main>
   <footer class="site">Commands follow the official docs for <a href="https://ubuntu.com/server/docs">Ubuntu Server</a>, <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>, <a href="https://github.com/nvm-sh/nvm">nvm</a>, <a href="https://rvm.io/rvm/install">RVM</a> and <a href="https://github.com/pyenv/pyenv">pyenv</a>. Terminal output is illustrative: version numbers on your server will be newer.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script>
 (() => {
 // ---------- data ----------

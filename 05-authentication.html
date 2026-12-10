@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="05-authentication">
@@ -81,24 +81,24 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="04-xss-and-other-injection.html" title="04 XSS and Other Injection"><i>◀</i><span>04 XSS and Other Injection</span></a><a class="tn-next" href="05b-mfa.html" title="05b Multi-Factor Authentication"><span>05b Multi-Factor Authentication</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 05-authentication</b></p>
 <h1>05 · Authentication</h1>
-<p class="lede">Authentication asks one thing: are you really you? Get it right and a stolen database is useless, login leaks nothing, and password reset isn't a back door.</p>
-<div class="tldr">Hash passwords with a slow, salted algorithm (<code>has_secure_password</code> + minimum 12 characters), return the exact same message and timing whether an email exists or not (<code>authenticate_by</code>), expire reset links fast, and add MFA.</div>
-<div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) gives you hashed passwords, DB-backed sessions, rate-limited login and safe reset links. You still add: minimum length, breached-password checks, MFA.</div>
+<p class="lede">Verify identity so a stolen database is useless, login leaks nothing, and password reset isn't a back door.</p>
+<div class="tldr">Hash passwords with bcrypt/Argon2 (12+ chars), use timing-safe <code>authenticate_by</code> with one generic error, expire reset tokens in 15 min, and add MFA.</div>
+<div class="rp partial"><code>bin/rails generate authentication</code> (Rails 8) gives you bcrypt, DB sessions, rate limits, and signed resets. Add: min length, breach checks, MFA.</div>
+<div class="term" data-title="rails 8 auth generator" data-prompt="~/app %"><script type="application/json">[{"c":"bin/rails generate authentication","o":"create  app/models/user.rb\ncreate  app/models/session.rb\ncreate  app/controllers/sessions_controller.rb\ncreate  app/controllers/passwords_controller.rb\ncreate  app/controllers/concerns/authentication.rb","n":"Generates bcrypt auth, DB-backed sessions, rate_limit, and 15-min signed reset tokens."}]</script></div>
 <h2 class="h-fix">5.1 Never store the password itself</h2>
-<p>Databases leak. When they do, plain passwords leak too, and people reuse them everywhere. So we store a <b>hash</b>: a one-way scramble. At login, hash what they typed and compare.</p>
-<p>But not just any hash. MD5 and SHA-256 are <em>fast</em>, so a GPU guesses billions per second. Password hashes are deliberately <em>slow</em> and <em>salted</em>:</p>
-<ul>
-<li><b>Slow</b>: bcrypt or Argon2 make every guess cost milliseconds.</li>
-<li><b>Salted</b>: same password, different hash per user. Precomputed tables stop working.</li>
-</ul>
-<div class="anim" data-actors="Browser|Rails app|Database" data-title="Login with a password hash"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /session  email + password", "c": "The password travels over HTTPS and only lives in memory for this request."}, {"f": 1, "t": 2, "l": "SELECT … WHERE email_address = $1", "c": "Look up the user by email (parameterized)."}, {"f": 2, "t": 1, "l": "password_digest: $2a$12$Qx…", "k": "k", "c": "The database only holds the bcrypt hash. Cost 12 means 2<sup>12<\/sup> rounds, around 250 ms per guess."}, {"n": 1, "l": "bcrypt(typed password, salt) → compare", "c": "Re-hash what the user typed with the stored salt and compare in constant time."}, {"f": 1, "t": 0, "l": "Set-Cookie: new session id", "c": "Match → start a <b>new<\/b> session (section 06). No match → one generic error."}]</script></div>
+<p>Store a <b>slow, salted hash</b> (bcrypt or Argon2), never plaintext or fast hashes like MD5/SHA-256.</p>
+<div class="ig ig-vs"><div class="bad"><b>✗ Don't</b><ul><li>Store plaintext, MD5, or SHA-256</li><li>Reuse one salt across users</li><li>Allow 6-char or breached passwords</li></ul></div><div class="ok"><b>✓ Do</b><ul><li>Use bcrypt (cost ≥ 12) or Argon2id</li><li>Unique random salt per password</li><li>Require 12+ chars (15+ without MFA)</li></ul></div></div>
+<div class="anim" data-actors="Browser|Rails app|Database" data-title="Login with a password hash"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /session  email + password", "c": "Password travels over HTTPS; lives in memory only for this request."}, {"f": 1, "t": 2, "l": "SELECT … WHERE email_address = $1", "c": "Parameterized email lookup."}, {"f": 2, "t": 1, "l": "password_digest: $2a$12$Qx…", "k": "k", "c": "DB holds only the bcrypt hash (~250 ms/guess at cost 12)."}, {"n": 1, "l": "bcrypt(typed password, salt) → compare", "c": "Re-hash with stored salt; constant-time compare."}, {"f": 1, "t": 0, "l": "Set-Cookie: new session id", "c": "Match → <b>new<\/b> session (06). No match → generic error."}]</script></div>
 <div class="demo"><header><b>sim: what a database thief sees</b><span>runs real hashes in your browser</span></header><div class="body">
-<p class="hint">Two people, same password. See what each storage method gives a thief.</p>
+<p class="hint">Same password, two users — compare what leaks.</p>
 <div class="grid2">
 <div><label for="pw1">alice's password</label><input id="pw1" type="text" value="sunshine123"/></div>
 <div><label for="pw2">bob's password</label><input id="pw2" type="text" value="sunshine123"/></div>
@@ -118,25 +118,25 @@ user.authenticate("typed password")         <span class="c"># =&gt; user, or fal
 <pre data-lang="node"><span class="c">// npm install bcrypt   (or argon2)</span>
 const bcrypt = require("bcrypt");
 
-<span class="c">// sign-up: store only the hash (salt is embedded in it)</span>
-const hash = await bcrypt.hash(password, 12);   <span class="c">// 12 = cost factor</span>
+const hash = await bcrypt.hash(password, 12);   <span class="c">// 12 = cost factor, salt embedded</span>
 await db.users.insert({ email, password_hash: hash });
 
-<span class="c">// login</span>
 const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 </div>
-<h3>Password rules the library won't add for you</h3>
-<p>Heads up: bcrypt only looks at the first 72 bytes of a password, and nothing enforces a minimum length. Go for length over complexity: at least 12 characters (NIST now says 15 when the password is the only factor), allow long passphrases, and block passwords that showed up in known leaks.</p>
+<h3>Password rules to add yourself</h3>
+<ul>
+<li><b>Length:</b> ≥ 12 chars (15 if no MFA); allow passphrases. Note: bcrypt truncates at 72 bytes.</li>
+<li><b>Breach check:</b> reject known leaked passwords (e.g., <code>pwned</code> gem).</li>
+</ul>
 <div class="demo"><header><b>sim: password policy checker</b><span>type a password</span></header><div class="body">
 <label for="pol">candidate password</label><input id="pol" type="text" value="correct horse battery staple"/>
 <div class="out" id="polout" style="margin-top:10px"></div>
 </div></div>
-<div class="rp partial"><code>has_secure_password</code> gives you bcrypt and rejects passwords over 72 bytes. You add <code>validates :password, length: { minimum: 12 }</code>, and maybe the <code>pwned</code> gem.</div>
+<div class="rp partial"><code>has_secure_password</code> adds bcrypt + 72-byte limit. You add <code>length: { minimum: 12 }</code> and breach checks.</div>
 <h2 class="h-fix">5.2 Logging in without leaking information</h2>
-<p>Never say <i>which</i> part was wrong. "No account with that email" tells an attacker who your users are. One message for every failure.</p>
-<p>Timing leaks too: if unknown emails answer instantly and wrong passwords take 200 ms, the clock gives it away.</p>
+<p>Return one generic error and flat response time so attackers can't enumerate valid emails.</p>
 <div class="demo"><header><b>sim: user enumeration</b><span>you are the attacker</span></header><div class="body">
-<p class="hint">Try the attacker's email list on both forms. Which one gives secrets away?</p>
+<p class="hint">Test the email list on both forms to spot leaks.</p>
 <div class="row"><label for="enumsel">try email:</label>
 <select id="enumsel" style="width:auto"><option>ceo@acme.test</option><option>intern@acme.test</option><option>admin@acme.test</option><option>nobody@acme.test</option></select>
 <span>password: <code>wrong-guess</code></span></div>
@@ -151,9 +151,9 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
   rate_limit to: 10, within: 3.minutes, only: :create   <span class="c"># Rails 7.2+</span>
 
   def create
-    <span class="c"># authenticate_by hashes even when the email is unknown (timing-safe)</span>
+    <span class="c"># timing-safe: hashes even when email is unknown</span>
     if user = User.authenticate_by(params.permit(:email_address, :password))
-      start_new_session_for user            <span class="c"># generator helper: fresh Session record</span>
+      start_new_session_for user
       redirect_to after_authentication_url
     else
       <span class="ok">redirect_to new_session_path, alert: "Try another email address or password."</span>
@@ -162,9 +162,7 @@ const ok = await bcrypt.compare(typedPassword, user.password_hash);</pre>
 end</pre>
 <pre data-lang="node">app.post("/login", async (req, res) =&gt; {
   const user = await db.users.findOne({ email: req.body.email });
-  <span class="c">// compare against a dummy hash when the user doesn't exist,
-  // so both paths take the same time</span>
-  const hash = user ? user.password_hash : DUMMY_BCRYPT_HASH;
+  const hash = user ? user.password_hash : DUMMY_BCRYPT_HASH; <span class="c">// flat timing</span>
   const ok = await bcrypt.compare(req.body.password, hash);
   if (!user || !ok) return res.status(401).render("login",
       { error: "Invalid email or password." });       <span class="ok">// one message</span>
@@ -172,32 +170,41 @@ end</pre>
   res.redirect("/");
 });</pre>
 </div>
-<div class="rp yes"><code>User.authenticate_by</code> runs the hash even when the email doesn't exist, so timing stays flat. Hand-rolled lookups lose that.</div>
+<div class="rp yes"><code>User.authenticate_by</code> runs a dummy hash on unknown emails to prevent timing leaks.</div>
 <h2 class="h-fix">5.3 Password reset</h2>
-<p>"Forgot password" is a second way to log in, so it must be as strong as the first. A safe reset flow:</p>
-<ol>
-<li>Show the same message whether or not the email exists: "If that address has an account, we've sent a link."</li>
-<li>Use a long random token. Store only its hash, or sign it.</li>
-<li>Short-lived (15 min) and single-use. A password change kills it.</li>
-<li>Rate-limit the endpoint (see section 08).</li>
-</ol>
+<p>Reset is a second login path: generic response, signed/hashed token, 15-min single-use, rate-limited (08).</p>
+<div class="ig ig-flow"><div class="ig-s c"><span class="ig-i">✉️</span><b>Request</b><small>same reply always</small></div><div class="ig-s y"><span class="ig-i">🔑</span><b>Signed token</b><small>15 min, single-use</small></div><div class="ig-s g"><span class="ig-i">🔒</span><b>New password</b><small>kills old token</small></div><div class="ig-s p"><span class="ig-i">🧹</span><b>Revoke sessions</b><small>log out old devices</small></div></div>
+<div class="code">
+<pre data-lang="rails"><span class="c"># Rails 8: signed, 15-min token tied to password_salt (auto-invalidates on change)</span>
+token = user.password_reset_token
+
+<span class="c"># PasswordsController#update</span>
+user = User.find_by_password_reset_token!(params[:token])
+if user.update(params.permit(:password, :password_confirmation))
+  user.sessions.destroy_all
+  redirect_to new_session_path, notice: "Password reset."
+end</pre>
+<pre data-lang="node"><span class="c">// Node: store SHA-256 hash of random token, never raw token</span>
+const raw = crypto.randomBytes(32).toString("hex");
+const digest = crypto.createHash("sha256").update(raw).digest("hex");
+await db.resets.insert({ userId, digest, expiresAt: Date.now() + 15 * 60_000 });</pre>
+</div>
 <div class="demo"><header><b>sim: reset token lifecycle</b><span>15-minute token, compressed to 15 seconds</span></header><div class="body">
 <div class="row"><button class="btn on" id="rtnew" type="button">request reset link</button><button class="btn" id="rtuse" type="button">use link</button><button class="btn" id="rtold" type="button">change password, then reuse old link</button></div>
 <div class="out" id="rtout" style="margin-top:10px">No token yet.</div>
 </div></div>
-<div class="rp yes">Rails 8 reset tokens are signed, expire in 15 minutes, and die when the password changes.</div>
+<div class="rp yes">Rails 8 reset tokens are signed, expire in 15 minutes, and die on password change.</div>
 <h2 class="h-fix">5.4 Multi-factor authentication (MFA)</h2>
-<p>Passwords get phished, guessed and reused. A second factor means a stolen password isn't enough. From weakest to strongest (roughly):</p>
+<p>A stolen password shouldn't be enough. Prefer passkeys; require MFA for staff and provide recovery codes (<a href="05b-mfa.html">05b MFA</a>).</p>
 <ul>
-<li><b>SMS codes</b>: better than nothing, but vulnerable to SIM-swap attacks and phishing.</li>
-<li><b>Authenticator codes</b>: good, but a fake site can relay the code within 30 seconds.</li>
-<li><b>Push approvals</b>: attackers spam them until someone taps Approve. Use number matching.</li>
-<li><b>Passkeys</b>: tied to the real domain, so phishing sites get nothing useful. The best option.</li>
+<li><b>SMS</b> (weak): SIM-swap and phishing.</li>
+<li><b>TOTP app</b> (good): real-time phishing proxy can relay codes in 30 s.</li>
+<li><b>Push</b> (ok): MFA fatigue spam; use number matching.</li>
+<li><b>Passkeys</b> (best): origin-bound signature defeats phishing.</li>
 </ul>
-<p>Give recovery codes, require MFA for staff, and treat "turn off MFA" as a sensitive action.</p>
-<div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="Why passkeys resist phishing"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "The user is on a look-alike site that relays everything to the real bank in real time."}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "The code is still valid for a few seconds, so the bank accepts it."}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP phished.<\/b> The attacker now holds a logged-in session."}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "Now the user's account uses a passkey instead."}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "The proxy asks the browser to sign the bank's challenge."}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "The browser bakes the <b>real origin<\/b> into the signature. It never signs as bank.test on another domain."}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test checks the origin in the signed data, sees evil.test, and rejects it. <b>Phishing fails.<\/b>"}]</script></div><div class="rp no">No MFA built in. Reach for <code>rotp</code> (authenticator apps) or <code>webauthn</code> (passkeys), or <code>devise-two-factor</code> with Devise.</div>
+<div class="anim" data-actors="User|bank-login.evil.test (proxy)|bank.test" data-title="Why passkeys resist phishing"><script type="application/json">[{"f": 0, "t": 1, "l": "password + TOTP code 492817", "k": "a", "c": "Look-alike site relays everything to the real bank live."}, {"f": 1, "t": 2, "l": "relays password + 492817", "k": "a", "c": "Code is still valid, so bank accepts it."}, {"f": 2, "t": 1, "l": "Set-Cookie: session", "k": "a", "c": "<b>TOTP phished.<\/b> Attacker holds a session."}, {"n": 0, "l": "same attack, but with a passkey", "k": "k", "c": "Account uses a passkey instead."}, {"f": 1, "t": 0, "l": "WebAuthn challenge", "c": "Proxy asks browser to sign bank's challenge."}, {"n": 0, "l": "browser signs for origin bank-login.evil.test", "k": "k", "c": "Browser bakes <b>real origin<\/b> into signature."}, {"f": 1, "t": 2, "l": "relays signature", "k": "b", "c": "bank.test sees evil.test origin and rejects. <b>Phishing fails.<\/b>"}]</script></div><div class="rp no">No MFA built in. Use <code>rotp</code> (TOTP), <code>webauthn</code> (passkeys), or <code>devise-two-factor</code>.</div>
 <h2 class="h-how">5.5 After login: sessions</h2>
-<p>After login, the browser carries a cookie that says "still Alice". The next section is about keeping that cookie out of the wrong hands.</p>
+<p>Next: keeping the post-login session cookie out of the wrong hands (<a href="06-sessions.html">06 Sessions</a>).</p>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>Why should login use <code>User.authenticate_by(email_address:, password:)</code> instead of <code>User.find_by(email_address:)&amp;.authenticate(password)</code>?</p><div class="opts"><button type="button">It uses SHA-512 instead of bcrypt</button><button type="button">It runs a dummy bcrypt hash when the email doesn't exist, preventing timing-based user enumeration</button><button type="button">It automatically sends an MFA code</button><button type="button">It locks the account after 3 tries</button></div><p class="explain">Without dummy hashing, unknown emails return in ~2 ms while real emails take ~250 ms for bcrypt — leaking your user list via response time.</p></div>
@@ -208,7 +215,7 @@ end</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/05-authentication.js?v=626dcbac5e"></script>
 </body>
 </html>

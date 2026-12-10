@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
@@ -81,39 +81,45 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="11-http-security-headers.html" title="11 HTTP Security Headers"><i>◀</i><span>11 HTTP Security Headers</span></a><a class="tn-next" href="13-ssrf.html" title="13 Server-Side Request Forgery"><span>13 Server-Side Request Forgery</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · Transport, Cookies and Third-Party Scripts</h1>
-<p class="lede">Browser-side hardening from Mozilla's checklist: HTTPS, cookies, and not trusting CDNs blindly.</p>
-<div class="tldr">Serve everything over HTTPS, lock session cookies to your exact host with the <code>__Host-</code> prefix, pin third-party CDN scripts with Subresource Integrity (<code>integrity=</code>) or self-host them, and never treat <code>robots.txt</code> as access control.</div>
+<p class="lede">Harden the browser boundary with HTTPS everywhere, host-locked cookies, and hash-pinned CDN scripts.</p>
+<div class="tldr">Serve everything over HTTPS, lock session cookies with <code>__Host-</code>, pin CDN scripts with SRI (or self-host), and never treat <code>robots.txt</code> as access control.</div>
+
 <h2 class="h-fix">12.1 TLS everywhere</h2>
-<p>HTTPS for every site, even "static" ones. Plain HTTP pages can be read or changed on the way.</p>
 <ul>
-<li>Use Mozilla's SSL config generator; "Intermediate" suits most sites.</li>
-<li>Auto-renew certificates.</li>
-<li>Test with SSL Labs after changes.</li>
+<li><b>HTTPS always:</b> even static pages—plain HTTP can be read or modified in transit.</li>
+<li><b>Modern config:</b> use Mozilla's "Intermediate" SSL config, auto-renew certs, and check with SSL Labs.</li>
+<li><b>Redirect order:</b> upgrade <code>http://</code> → <code>https://</code> on the same host first so HSTS sticks, then redirect to <code>www</code>. For APIs, disable HTTP.</li>
+<li><b>No mixed content:</b> one <code>http://</code> script on an HTTPS page compromises the page.</li>
 </ul>
-<h3>Redirects that keep HSTS working</h3>
-<p>Go HTTP → HTTPS on the same host first, then to www, so HSTS sticks. APIs: just turn HTTP off.</p>
-<div class="anim" data-actors="Browser|http://example.com|https://example.com|https://www.example.com" data-title="HTTP to HTTPS, the right way"><script type="application/json">[{"f": 0, "t": 1, "l": "GET http://example.com/", "c": "The user types the bare domain."}, {"f": 1, "t": 0, "l": "301 → https://example.com/ (same host)", "c": "First upgrade the scheme on the same host."}, {"f": 0, "t": 2, "l": "GET https://example.com/", "k": "k", "c": "Now on HTTPS for example.com."}, {"f": 2, "t": 0, "l": "Strict-Transport-Security + 301 → www", "k": "k", "c": "HSTS is set for example.com, then the redirect to the preferred host."}, {"f": 0, "t": 3, "l": "GET https://www.example.com/", "k": "k", "c": "The final host also sends HSTS. Next time, the browser goes straight to HTTPS for both."}]</script></div>
-<h3>Mixed content</h3>
-<p>One <code>http://</code> script on an HTTPS page undoes it. Load everything over HTTPS.</p>
-<div class="rp partial"><code>force_ssl</code> covers redirects and HSTS. Certificates and TLS live at the proxy, not in Rails.</div>
+<div class="anim" data-actors="Browser|http://example.com|https://example.com|https://www.example.com" data-title="HTTP to HTTPS, the right way"><script type="application/json">[{"f": 0, "t": 1, "l": "GET http://example.com/", "c": "User types the bare domain."}, {"f": 1, "t": 0, "l": "301 → https://example.com/ (same host)", "c": "Upgrade scheme on the same host first."}, {"f": 0, "t": 2, "l": "GET https://example.com/", "k": "k", "c": "Now on HTTPS for example.com."}, {"f": 2, "t": 0, "l": "Strict-Transport-Security + 301 → www", "k": "k", "c": "HSTS is set for example.com, then redirect to www."}, {"f": 0, "t": 3, "l": "GET https://www.example.com/", "k": "k", "c": "Final host also sends HSTS."}]</script></div>
+<div class="rp partial"><code>force_ssl</code> handles redirects and HSTS; TLS certificates live at the proxy.</div>
+
 <h2 class="h-fix">12.2 Cookies: attributes and prefixes</h2>
-<p>Lock cookies down as tight as possible:</p>
-<div class="tablewrap"><table><thead><tr><th>attribute</th><th>what it does</th><th>recommendation</th></tr></thead><tbody>
-<tr><td><code>Secure</code></td><td>only sent over HTTPS</td><td>always</td></tr>
-<tr><td><code>HttpOnly</code></td><td>invisible to JavaScript (<code>document.cookie</code>)</td><td>always, unless your JS truly needs to read it</td></tr>
-<tr><td><code>SameSite</code></td><td><code>Strict</code>: never sent cross-site · <code>Lax</code>: only on top-level GET navigation · <code>None</code>: always (requires Secure)</td><td><code>Lax</code> or <code>Strict</code></td></tr>
-<tr><td><code>Domain</code></td><td>omitted = this exact host only; <code>Domain=example.com</code> = every subdomain too</td><td>omit it unless you need sharing</td></tr>
-<tr><td><code>Path</code></td><td>limits which paths receive it (weak isolation)</td><td><code>/</code> or narrower</td></tr>
-<tr><td><code>Expires</code>/<code>Max-Age</code></td><td>persistence; without it, a session cookie</td><td>short for sessions</td></tr>
-<tr><td><code>__Host-</code> prefix</td><td>browser rejects the cookie unless Secure, <code>Path=/</code> and no Domain</td><td>best for session cookies</td></tr>
-<tr><td><code>__Secure-</code> prefix</td><td>browser rejects the cookie unless Secure</td><td>for cookies that need a Domain</td></tr>
+<div class="ig ig-grid">
+<div class="ig-c g"><span class="ig-i">🔒</span><b>Secure</b><small>HTTPS only</small></div>
+<div class="ig-c c"><span class="ig-i">🙈</span><b>HttpOnly</b><small>Hidden from <code>document.cookie</code></small></div>
+<div class="ig-c y"><span class="ig-i">🚧</span><b>SameSite=Lax</b><small>Blocks cross-site CSRF</small></div>
+<div class="ig-c p"><span class="ig-i">🏠</span><b><code>__Host-</code> Prefix</b><small>Exact host only, <code>Path=/</code>, no <code>Domain</code></small></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>attribute</th><th>effect</th><th>use</th></tr></thead><tbody>
+<tr><td><code>Secure</code></td><td>HTTPS only</td><td>always</td></tr>
+<tr><td><code>HttpOnly</code></td><td>blocked from JS</td><td>always (unless JS needs it)</td></tr>
+<tr><td><code>SameSite</code></td><td><code>Strict</code>: never cross-site · <code>Lax</code>: top-level GET · <code>None</code>: always (+ Secure)</td><td><code>Lax</code> / <code>Strict</code></td></tr>
+<tr><td><code>Domain</code></td><td>omitted = exact host; set = all subdomains</td><td>omit unless sharing</td></tr>
+<tr><td><code>Path</code></td><td>limits paths (weak isolation)</td><td><code>/</code></td></tr>
+<tr><td><code>Expires</code>/<code>Max-Age</code></td><td>persistence (omitted = session)</td><td>short for sessions</td></tr>
+<tr><td><code>__Host-</code></td><td>requires <code>Secure</code>, <code>Path=/</code>, no <code>Domain</code></td><td>session cookies</td></tr>
+<tr><td><code>__Secure-</code></td><td>requires <code>Secure</code></td><td>subdomain-shared cookies</td></tr>
 </tbody></table></div>
-<p>Why prefixes? Without them, a forgotten subdomain an attacker takes over can overwrite your cookies. <code>__Host-</code> cookies can only come from your exact host.</p>
+<p>Prefixes stop a hijacked subdomain from overwriting your session cookie.</p>
 <div class="demo"><header><b>sim: cookie builder</b><span>build a Set-Cookie header and get feedback</span></header><div class="body">
 <div class="grid2"><div style="display:grid;gap:6px">
 <label for="ck-name">name</label><input id="ck-name" type="text" value="__Host-session"/>
@@ -124,17 +130,22 @@
 <label for="ck-path">Path</label><input id="ck-path" type="text" value="/"/>
 </div><div><p class="cap">header</p><div class="out" id="ck-hdr"></div><p class="cap" style="margin-top:10px">review</p><div class="out" id="ck-rev"></div></div></div>
 </div></div>
-<div class="rp partial">Session cookies are already HttpOnly and Lax, and Secure once <code>force_ssl</code> is on. Rename the key to <code>__Host-myapp_session</code> for the prefix.</div><div class="code">
+<div class="rp partial">Rails session cookies are HttpOnly + Lax, and Secure with <code>force_ssl</code>. Rename the key to <code>__Host-myapp_session</code>.</div>
+<div class="code">
 <pre data-lang="rails"><span class="c"># config/initializers/session_store.rb</span>
 Rails.application.config.session_store :cookie_store, key: "__Host-myapp_session"
 
-<span class="c"># your own cookies (string key: the prefix contains "-")</span>
+<span class="c"># custom cookie (string key because of "-")</span>
 cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
                                        secure: true, same_site: :strict, expires: 30.days }</pre>
+<pre data-lang="node"><span class="c">// Express: host-locked session cookie</span>
+res.cookie("__Host-session", token, {
+  httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 3600_000,
+});</pre>
 </div>
+
 <h2 class="h-fix">12.3 Third-party scripts and Subresource Integrity (SRI)</h2>
-<p>Every CDN script runs with full access to our page. If the CDN gets hacked, so do we. In 2024, <code>polyfill.io</code> changed owners and started serving malware to more than 100,000 sites.</p>
-<p><b>SRI</b> pins a script to its hash. If the file changes, the browser won't run it.</p>
+<p>CDN scripts run with full access to your page. <b>SRI</b> pins a script to its SHA-384 hash so tampered files refuse to run.</p>
 <div class="demo"><header><b>sim: SRI check</b><span>real SHA-384 in your browser</span></header><div class="body">
 <p class="hint">The page pinned the library when it was added. Then someone modifies the file on the CDN.</p>
 <div class="grid2">
@@ -144,15 +155,19 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <div class="row" style="margin-top:8px"><button class="btn" id="sri-same" type="button">CDN serves the original</button><button class="btn red" id="sri-tamper" type="button">CDN compromised</button></div>
 <div class="out" id="sri-res" style="margin-top:8px"></div></div>
 </div></div></div>
-<ul>
-<li>Self-host scripts where you can.</li>
-<li>Pin versions and add SRI for CDNs.</li>
-<li>Limit script sources with CSP.</li>
-<li>Delete scripts nobody uses.</li>
-</ul>
-<div class="rp partial">Importmap and jsbundling serve JS from our own domain, which avoids this. For CDN tags, add <code>integrity:</code> and <code>crossorigin:</code>.</div>
+<div class="term" data-title="Generate an SRI hash" data-prompt="~ %"><script type="application/json">[{"c":"curl -s https://cdn.example.com/lib@1.2.0.min.js | openssl dgst -sha384 -binary | openssl base64 -A","o":"oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC","n":"Prefix with sha384- in your script tag."}]</script></div>
+<div class="code" data-label="Pin CDN script with SRI">
+<pre data-lang="rails">&lt;%= javascript_include_tag "https://cdn.example.com/lib@1.2.0.min.js",
+      integrity: "sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC",
+      crossorigin: "anonymous" %&gt;</pre>
+<pre data-lang="node">&lt;script src="https://cdn.example.com/lib@1.2.0.min.js"
+        integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
+        crossorigin="anonymous"&gt;&lt;/script&gt;</pre>
+</div>
+<div class="rp partial">Importmap and jsbundling self-host JS by default. For any external CDN tag, add <code>integrity:</code> and <code>crossorigin:</code>, and remove unused scripts.</div>
+
 <h2 class="h-danger">12.4 robots.txt is not a security control</h2>
-<p>It's public, and attackers read it first. Listing secret paths there just advertises them. Use real auth.</p>
+<p><code>robots.txt</code> is public—attackers read it first to find hidden admin paths. Protect private routes with real auth.</p>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="0"><p>What does naming your session cookie <code>__Host-session</code> guarantee in modern browsers?</p><div class="opts"><button type="button">It must have <code>Secure</code>, <code>Path=/</code>, and NO <code>Domain</code> attribute — so a compromised subdomain cannot overwrite it</button><button type="button">It encrypts the cookie value automatically</button><button type="button">It makes JavaScript able to read the cookie</button><button type="button">It shares the session across all subdomains</button></div><p class="explain">The <code>__Host-</code> prefix locks the cookie strictly to that single host over HTTPS.</p></div>
@@ -163,7 +178,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/12-transport-cookies-third-party.js?v=9315000ac6"></script>
 </body>
 </html>

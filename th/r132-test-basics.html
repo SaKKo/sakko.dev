@@ -37,7 +37,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="r132-test-basics">
@@ -51,72 +51,45 @@
 <a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk on" href="r001-why-rails.html">#3 rails</a>
 <a class="trk" href="t01-touch-typing.html">#4 typing</a>
-<span class="grp">| ส่วนที่ 18 · การเขียนเทสต์:</span>
-<a href="r132-test-basics.html" aria-current="page" title="เขียน Test แรกใน Rails">r132·test-basics</a>
-<a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)">r133·tdd</a>
-<a href="r134-fixtures.html" title="Fixtures">r134·fixtures</a>
-<a href="r135-model-tests.html" title="การทดสอบ Models">r135·model-tests</a>
-<a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints">r136·integration-tests</a>
-<a href="r137-test-helpers.html" title="Test helpers และการ sign in">r137·test-helpers</a>
-<a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel">r138·parallel-tests</a>
-<a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint">r139·test-checklist</a>
-<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav></header>
+<details class="ldd"><summary title="บทเรียนทั้งหมด">r132·test-basics <span class="ldd-c">▾</span></summary><div class="ldd-panel" role="menu"><div class="ldd-g"><p>ส่วนที่ 1 · เตรียมเครื่อง</p><a href="r001-why-rails.html" title="ทำไมต้องใช้ Rails ทำ API"><b>r001</b> ทำไมต้องใช้ Rails ทำ API</a><a href="r002-install-ruby.html" title="ติดตั้ง Ruby ด้วย version manager"><b>r002</b> ติดตั้ง Ruby ด้วย version manager</a><a href="r003-install-rails.html" title="ติดตั้ง Rails และ Node"><b>r003</b> ติดตั้ง Rails และ Node</a><a href="r004-editor-and-clients.html" title="Editor และ API client"><b>r004</b> Editor และ API client</a><a href="r005-new-project.html" title="สร้างโปรเจกต์ด้วย rails new"><b>r005</b> สร้างโปรเจกต์ด้วย rails new</a><a href="r006-first-run.html" title="รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ"><b>r006</b> รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ</a></div><div class="ldd-g"><p>ส่วนที่ 2 · โครงสร้างโปรเจกต์</p><a href="r007-root-folder.html" title="โฟลเดอร์ root ของโปรเจกต์"><b>r007</b> โฟลเดอร์ root ของโปรเจกต์</a><a href="r008-config-folder.html" title="โฟลเดอร์ config"><b>r008</b> โฟลเดอร์ config</a><a href="r009-app-folder.html" title="โฟลเดอร์ app"><b>r009</b> โฟลเดอร์ app</a><a href="r010-other-files.html" title="ไฟล์อื่นๆ ที่คุณจะได้เจอ"><b>r010</b> ไฟล์อื่นๆ ที่คุณจะได้เจอ</a><a href="r011-api-only-mode.html" title="โหมด API-only"><b>r011</b> โหมด API-only</a><a href="r012-request-lifecycle.html" title="หนึ่ง request ตั้งแต่ต้นจนจบ"><b>r012</b> หนึ่ง request ตั้งแต่ต้นจนจบ</a><a href="r013-project-tour.html" title="สำรวจโครงสร้างโปรเจกต์จริง"><b>r013</b> สำรวจโครงสร้างโปรเจกต์จริง</a><a href="r014-boot-conventions.html" title="ข้อตกลงที่ตั้งไว้ตอนบูต"><b>r014</b> ข้อตกลงที่ตั้งไว้ตอนบูต</a></div><div class="ldd-g"><p>ส่วนที่ 3 · พื้นฐานภาษา Ruby</p><a href="r015-irb-and-scripts.html" title="รัน Ruby: irb, script, puts และ comment"><b>r015</b> รัน Ruby: irb, script, puts และ comment</a><a href="r016-numbers.html" title="ตัวเลข (Numbers)"><b>r016</b> ตัวเลข (Numbers)</a><a href="r017-strings.html" title="String"><b>r017</b> String</a><a href="r018-symbols-nil.html" title="Symbol และ nil"><b>r018</b> Symbol และ nil</a><a href="r019-arrays.html" title="Array"><b>r019</b> Array</a><a href="r020-hashes.html" title="Hash"><b>r020</b> Hash</a><a href="r021-conditionals.html" title="if / else / elsif / unless"><b>r021</b> if / else / elsif / unless</a><a href="r022-case-when.html" title="case / when"><b>r022</b> case / when</a><a href="r023-loops.html" title="ลูป (Loops)"><b>r023</b> ลูป (Loops)</a><a href="r024-map-select.html" title="map, select และเพื่อนๆ"><b>r024</b> map, select และเพื่อนๆ</a><a href="r025-methods.html" title="Method และค่าที่ return"><b>r025</b> Method และค่าที่ return</a><a href="r026-blocks.html" title="Block, Proc และ yield"><b>r026</b> Block, Proc และ yield</a><a href="r027-classes-objects.html" title="Class และ Object"><b>r027</b> Class และ Object</a><a href="r028-inheritance.html" title="Subclass และการสืบทอด (Inheritance)"><b>r028</b> Subclass และการสืบทอด (Inheritance)</a><a href="r029-modules.html" title="Module และ Mixin"><b>r029</b> Module และ Mixin</a><a href="r030-open-classes.html" title="การเปิดคลาสที่มีอยู่แล้วใน Ruby"><b>r030</b> การเปิดคลาสที่มีอยู่แล้วใน Ruby</a><a href="r031-modern-ruby.html" title="Ruby ยุคใหม่ที่จะเจอใน Rails 8"><b>r031</b> Ruby ยุคใหม่ที่จะเจอใน Rails 8</a></div><div class="ldd-g"><p>ส่วนที่ 4 · คำสั่งและ Endpoint แรก</p><a href="r032-commands-daily.html" title="คำสั่ง Rails ที่ใช้ทุกวัน"><b>r032</b> คำสั่ง Rails ที่ใช้ทุกวัน</a><a href="r033-commands-more.html" title="คำสั่ง Rails เพิ่มเติม"><b>r033</b> คำสั่ง Rails เพิ่มเติม</a><a href="r034-static-endpoint.html" title="API endpoint แบบ static ตัวแรกของคุณ"><b>r034</b> API endpoint แบบ static ตัวแรกของคุณ</a><a href="r035-routes-basics.html" title="Route แมปไปหา controller ยังไง"><b>r035</b> Route แมปไปหา controller ยังไง</a><a href="r036-curl.html" title="การเรียก API ด้วย curl"><b>r036</b> การเรียก API ด้วย curl</a><a href="r037-cors.html" title="CORS และ Hoppscotch"><b>r037</b> CORS และ Hoppscotch</a><a href="r038-http-verbs.html" title="POST, PUT, PATCH และ DELETE"><b>r038</b> POST, PUT, PATCH และ DELETE</a><a href="r039-params.html" title="Params และ Strong Parameters"><b>r039</b> Params และ Strong Parameters</a><a href="r040-render-json.html" title="การ Render JSON และ Status Code"><b>r040</b> การ Render JSON และ Status Code</a></div><div class="ldd-g"><p>ส่วนที่ 5 · ฐานข้อมูลและ Migration</p><a href="r041-activerecord.html" title="ActiveRecord คืออะไร"><b>r041</b> ActiveRecord คืออะไร</a><a href="r042-table-design.html" title="ออกแบบตารางและ model"><b>r042</b> ออกแบบตารางและ model</a><a href="r043-code-first-migration.html" title="Code-first migration"><b>r043</b> Code-first migration</a><a href="r044-changing-schema.html" title="เปลี่ยนโครงสร้างตารางภายหลัง"><b>r044</b> เปลี่ยนโครงสร้างตารางภายหลัง</a><a href="r045-migrate-rollback.html" title="Migrate, rollback และ reset"><b>r045</b> Migrate, rollback และ reset</a><a href="r046-create-table-details.html" title="เจาะลึก create_table"><b>r046</b> เจาะลึก create_table</a><a href="r047-indexes.html" title="Index และ unique constraint"><b>r047</b> Index และ unique constraint</a><a href="r048-soft-delete-indexes.html" title="Partial index สำหรับ soft delete"><b>r048</b> Partial index สำหรับ soft delete</a><a href="r049-migration-rules.html" title="กฎการทำ migration ที่เรายึดถือ"><b>r049</b> กฎการทำ migration ที่เรายึดถือ</a><a href="r050-console-data.html" title="การเขียนข้อมูลใน Rails console"><b>r050</b> การเขียนข้อมูลใน Rails console</a></div><div class="ldd-g"><p>ส่วนที่ 6 · CRUD REST API</p><a href="r051-crud-new-project.html" title="เริ่มต้นโปรเจกต์ CRUD"><b>r051</b> เริ่มต้นโปรเจกต์ CRUD</a><a href="r052-rest-principles.html" title="REST ในหน้าเดียว"><b>r052</b> REST ในหน้าเดียว</a><a href="r053-generate-controller.html" title="สร้าง Controller"><b>r053</b> สร้าง Controller</a><a href="r054-users-index.html" title="GET /users (index)"><b>r054</b> GET /users (index)</a><a href="r055-users-create.html" title="POST /users (create)"><b>r055</b> POST /users (create)</a><a href="r056-users-show.html" title="GET /users/:id (show)"><b>r056</b> GET /users/:id (show)</a><a href="r057-users-update.html" title="PUT/PATCH /users/:id (update)"><b>r057</b> PUT/PATCH /users/:id (update)</a><a href="r058-users-destroy.html" title="DELETE /users/:id (destroy)"><b>r058</b> DELETE /users/:id (destroy)</a><a href="r059-scaffold.html" title="rails g scaffold"><b>r059</b> rails g scaffold</a><a href="r060-scaffold-test.html" title="ทดสอบ API ที่สร้างจาก scaffold"><b>r060</b> ทดสอบ API ที่สร้างจาก scaffold</a><a href="r061-resourceful-routing.html" title="Resourceful routing"><b>r061</b> Resourceful routing</a><a href="r062-member-routes.html" title="Member, collection และ nested routes"><b>r062</b> Member, collection และ nested routes</a><a href="r063-reading-routes.html" title="การอ่าน rails routes และ named helpers"><b>r063</b> การอ่าน rails routes และ named helpers</a></div><div class="ldd-g"><p>ส่วนที่ 7 · ความสัมพันธ์ของ Model</p><a href="r064-relationship-project.html" title="โปรเจกต์ 3: หนังสือและผู้เขียน"><b>r064</b> โปรเจกต์ 3: หนังสือและผู้เขียน</a><a href="r065-defining-relationships.html" title="belongs_to และ has_many"><b>r065</b> belongs_to และ has_many</a><a href="r066-relationship-apis.html" title="API สำหรับ record ที่เกี่ยวข้องกัน"><b>r066</b> API สำหรับ record ที่เกี่ยวข้องกัน</a><a href="r067-has-many-through.html" title="has_one และ has_many :through"><b>r067</b> has_one และ has_many :through</a><a href="r068-associations-in-practice.html" title="Association ที่เราใช้จริงบน production"><b>r068</b> Association ที่เราใช้จริงบน production</a></div><div class="ldd-g"><p>ส่วนที่ 8 · Validation</p><a href="r069-validation-basics.html" title="Validations: ทำไมต้องมีและใช้ยังไง"><b>r069</b> Validations: ทำไมต้องมีและใช้ยังไง</a><a href="r070-inclusion-length.html" title="Inclusion, length และ numericality"><b>r070</b> Inclusion, length และ numericality</a><a href="r071-custom-validations.html" title="Custom validations"><b>r071</b> Custom validations</a><a href="r072-validation-errors-api.html" title="การส่ง validation errors กลับจาก API"><b>r072</b> การส่ง validation errors กลับจาก API</a></div><div class="ldd-g"><p>ส่วนที่ 9 · การคิวรีข้อมูล</p><a href="r073-find-where.html" title="find, find_by และ where"><b>r073</b> find, find_by และ where</a><a href="r074-date-queries.html" title="การ query ตามวันที่และช่วงเวลา"><b>r074</b> การ query ตามวันที่และช่วงเวลา</a><a href="r075-scopes.html" title="Scope"><b>r075</b> Scope</a><a href="r076-ordering.html" title="การเรียงลำดับและจำกัดจำนวน"><b>r076</b> การเรียงลำดับและจำกัดจำนวน</a><a href="r077-readonly-select.html" title="การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว"><b>r077</b> การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว</a><a href="r078-joins-includes.html" title="joins, includes และปัญหา N+1"><b>r078</b> joins, includes และปัญหา N+1</a><a href="r079-calculations.html" title="การนับและคำนวณข้อมูล"><b>r079</b> การนับและคำนวณข้อมูล</a><a href="r080-pagination.html" title="Pagination"><b>r080</b> Pagination</a></div><div class="ldd-g"><p>ส่วนที่ 10 · เจาะลึก Model</p><a href="r081-application-record.html" title="ApplicationRecord และโครงสร้างของ Model"><b>r081</b> ApplicationRecord และโครงสร้างของ Model</a><a href="r082-json-shapes.html" title="รูปแบบ JSON และ Serializers"><b>r082</b> รูปแบบ JSON และ Serializers</a><a href="r083-class-vs-instance.html" title="Class Methods กับ Instance Methods"><b>r083</b> Class Methods กับ Instance Methods</a><a href="r084-callbacks-intro.html" title="Model Callbacks: ลำดับการทำงาน"><b>r084</b> Model Callbacks: ลำดับการทำงาน</a><a href="r085-callbacks-practice.html" title="การใช้ Callbacks ในงานจริง"><b>r085</b> การใช้ Callbacks ในงานจริง</a><a href="r086-callbacks-halting.html" title="การหยุด, การข้าม และหลักการเลือกใช้ Callback"><b>r086</b> การหยุด, การข้าม และหลักการเลือกใช้ Callback</a><a href="r087-enums.html" title="Enums"><b>r087</b> Enums</a><a href="r088-aasm-states-events.html" title="State machines ด้วย AASM: states และ events"><b>r088</b> State machines ด้วย AASM: states และ events</a><a href="r089-aasm-callbacks-guards.html" title="AASM callbacks, guards และ persistence"><b>r089</b> AASM callbacks, guards และ persistence</a></div><div class="ldd-g"><p>ส่วนที่ 11 · Controller และ Service</p><a href="r090-controller-hierarchy.html" title="ลำดับชั้นของ Controller"><b>r090</b> ลำดับชั้นของ Controller</a><a href="r091-controller-anatomy.html" title="โครงสร้างของ Resource Controller"><b>r091</b> โครงสร้างของ Resource Controller</a><a href="r092-controller-filters.html" title="Controller Callback (Filter)"><b>r092</b> Controller Callback (Filter)</a><a href="r093-auth-chain.html" title="สายโซ่การยืนยันตัวตนและสิทธิ์"><b>r093</b> สายโซ่การยืนยันตัวตนและสิทธิ์</a><a href="r094-around-after.html" title="around_action และ after_action"><b>r094</b> around_action และ after_action</a><a href="r095-layers.html" title="Controller, Model หรือ Service?"><b>r095</b> Controller, Model หรือ Service?</a><a href="r096-services.html" title="Service Object และ Background Job"><b>r096</b> Service Object และ Background Job</a></div><div class="ldd-g"><p>ส่วนที่ 12 · การจัดการ Error</p><a href="r097-rescue.html" title="rescue: การจัดการ error"><b>r097</b> rescue: การจัดการ error</a><a href="r098-raising-errors.html" title="การ raise error"><b>r098</b> การ raise error</a><a href="r099-custom-errors.html" title="สร้าง error class เอง"><b>r099</b> สร้าง error class เอง</a><a href="r100-rescue-from.html" title="การดักจับ error ใน controller"><b>r100</b> การดักจับ error ใน controller</a><a href="r101-rails-errors.html" title="Error อื่นๆ ที่ควร rescue"><b>r101</b> Error อื่นๆ ที่ควร rescue</a></div><div class="ldd-g"><p>ส่วนที่ 13 · ยืนยันตัวตน API</p><a href="r102-auth-options.html" title="เลือกแนวทางการทำ Authentication"><b>r102</b> เลือกแนวทางการทำ Authentication</a><a href="r103-user-model.html" title="Model User กับ has_secure_password"><b>r103</b> Model User กับ has_secure_password</a><a href="r104-jwt-explained.html" title="เข้าใจ JWT แบบชัดๆ"><b>r104</b> เข้าใจ JWT แบบชัดๆ</a><a href="r105-jwt-service.html" title="สร้าง JWT Service"><b>r105</b> สร้าง JWT Service</a><a href="r106-sign-up-api.html" title="API สมัครสมาชิก (Sign up)"><b>r106</b> API สมัครสมาชิก (Sign up)</a><a href="r107-sign-in-api.html" title="Sign in API"><b>r107</b> Sign in API</a><a href="r108-authenticate-requests.html" title="ยืนยันตัวตน request ด้วย token"><b>r108</b> ยืนยันตัวตน request ด้วย token</a><a href="r109-profile-api.html" title="Profile API"><b>r109</b> Profile API</a><a href="r110-sign-out-api.html" title="Sign out และการยกเลิก token"><b>r110</b> Sign out และการยกเลิก token</a><a href="r111-jwt-errors.html" title="ดักจับ JWT และ API errors"><b>r111</b> ดักจับ JWT และ API errors</a><a href="r112-auth-rate-limit.html" title="จำกัดอัตราการ sign-in (Rate Limiting)"><b>r112</b> จำกัดอัตราการ sign-in (Rate Limiting)</a></div><div class="ldd-g"><p>ส่วนที่ 14 · การส่งอีเมล</p><a href="r113-email-providers.html" title="ผู้ให้บริการอีเมลและ SMTP"><b>r113</b> ผู้ให้บริการอีเมลและ SMTP</a><a href="r114-actionmailer-basics.html" title="พื้นฐาน Action Mailer"><b>r114</b> พื้นฐาน Action Mailer</a><a href="r115-sending-email.html" title="การส่งอีเมล"><b>r115</b> การส่งอีเมล</a><a href="r116-mailer-previews-tests.html" title="Preview และทดสอบ Mailer"><b>r116</b> Preview และทดสอบ Mailer</a></div><div class="ldd-g"><p>ส่วนที่ 15 · Caching</p><a href="r117-redis-install.html" title="การติดตั้ง Redis"><b>r117</b> การติดตั้ง Redis</a><a href="r118-configure-cache.html" title="การตั้งค่า Rails Cache Store"><b>r118</b> การตั้งค่า Rails Cache Store</a><a href="r119-simple-cache-key.html" title="การทำ Cache แบบง่ายด้วย Key"><b>r119</b> การทำ Cache แบบง่ายด้วย Key</a><a href="r120-caching-models.html" title="การ Cache Model และ Query"><b>r120</b> การ Cache Model และ Query</a><a href="r121-http-caching.html" title="HTTP Caching: ETag และ Last-Modified"><b>r121</b> HTTP Caching: ETag และ Last-Modified</a></div><div class="ldd-g"><p>ส่วนที่ 16 · Background Jobs</p><a href="r122-activejob-basics.html" title="พื้นฐาน Active Job"><b>r122</b> พื้นฐาน Active Job</a><a href="r123-queue-backends.html" title="Queue backends"><b>r123</b> Queue backends</a><a href="r124-jobs-with-mailer.html" title="ส่งอีเมลใน background ด้วย Mailer"><b>r124</b> ส่งอีเมลใน background ด้วย Mailer</a><a href="r125-job-retries.html" title="การ Retry, จัดการ Error และ Idempotency"><b>r125</b> การ Retry, จัดการ Error และ Idempotency</a></div><div class="ldd-g"><p>ส่วนที่ 17 · อัปโหลดไฟล์และรูปภาพ</p><a href="r126-activestorage-setup.html" title="ติดตั้ง Active Storage"><b>r126</b> ติดตั้ง Active Storage</a><a href="r127-upload-image-api.html" title="API อัปโหลดรูปภาพ"><b>r127</b> API อัปโหลดรูปภาพ</a><a href="r128-multipart.html" title="multipart/form-data"><b>r128</b> multipart/form-data</a><a href="r129-image-variants.html" title="ย่อรูปภาพด้วย variants"><b>r129</b> ย่อรูปภาพด้วย variants</a><a href="r130-file-validation.html" title="ตรวจสอบไฟล์ที่อัปโหลด"><b>r130</b> ตรวจสอบไฟล์ที่อัปโหลด</a><a href="r131-storage-config.html" title="การตั้งค่า Storage Service"><b>r131</b> การตั้งค่า Storage Service</a></div><div class="ldd-g on"><p>ส่วนที่ 18 · การเขียนเทสต์</p><a href="r132-test-basics.html" title="เขียน Test แรกใน Rails" aria-current="page"><b>r132</b> เขียน Test แรกใน Rails</a><a href="r133-tdd.html" title="การพัฒนาแบบ Test-Driven (TDD)"><b>r133</b> การพัฒนาแบบ Test-Driven (TDD)</a><a href="r134-fixtures.html" title="Fixtures"><b>r134</b> Fixtures</a><a href="r135-model-tests.html" title="การทดสอบ Models"><b>r135</b> การทดสอบ Models</a><a href="r136-integration-tests.html" title="Integration Tests สำหรับ Endpoints"><b>r136</b> Integration Tests สำหรับ Endpoints</a><a href="r137-test-helpers.html" title="Test helpers และการ sign in"><b>r137</b> Test helpers และการ sign in</a><a href="r138-parallel-tests.html" title="การรัน test และการรันแบบ parallel"><b>r138</b> การรัน test และการรันแบบ parallel</a><a href="r139-test-checklist.html" title="สิ่งที่ควร test สำหรับทุก endpoint"><b>r139</b> สิ่งที่ควร test สำหรับทุก endpoint</a></div><div class="ldd-g"><p>ส่วนที่ 19 · การค้นหาข้อมูล</p><a href="r140-seed-data.html" title="เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)"><b>r140</b> เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)</a><a href="r141-ransack.html" title="ค้นหาด้วย SQL ผ่าน Ransack"><b>r141</b> ค้นหาด้วย SQL ผ่าน Ransack</a><a href="r142-multi-column-search.html" title="ค้นหาพร้อมกันหลายคอลัมน์"><b>r142</b> ค้นหาพร้อมกันหลายคอลัมน์</a><a href="r143-elasticsearch.html" title="Elasticsearch และ Searchkick"><b>r143</b> Elasticsearch และ Searchkick</a></div><div class="ldd-g"><p>ส่วนที่ 20 · การตั้งค่าและ Secrets</p><a href="r144-credentials.html" title="Rails credentials"><b>r144</b> Rails credentials</a><a href="r145-credentials-per-env.html" title="Credentials แยกตาม environment"><b>r145</b> Credentials แยกตาม environment</a><a href="r146-env-vars.html" title="Environment variables และการตั้งค่า"><b>r146</b> Environment variables และการตั้งค่า</a></div><div class="ldd-g"><p>ส่วนที่ 21 · การ Deploy ขึ้นเซิร์ฟเวอร์</p><a href="r147-server-prep.html" title="เตรียม Ubuntu server"><b>r147</b> เตรียม Ubuntu server</a><a href="r148-deploy-user.html" title="สร้าง user สำหรับ deploy"><b>r148</b> สร้าง user สำหรับ deploy</a><a href="r149-install-rails-nginx.html" title="ติดตั้ง Ruby, Rails และ Nginx บน server"><b>r149</b> ติดตั้ง Ruby, Rails และ Nginx บน server</a><a href="r150-deploying-code.html" title="Deploy โค้ดขึ้น server"><b>r150</b> Deploy โค้ดขึ้น server</a><a href="r151-nginx-passenger.html" title="ตั้งค่า Nginx และ Passenger"><b>r151</b> ตั้งค่า Nginx และ Passenger</a><a href="r152-ssl-config.html" title="ตั้งค่า SSL ด้วย Let&#x27;s Encrypt"><b>r152</b> ตั้งค่า SSL ด้วย Let&#x27;s Encrypt</a><a href="r153-docker.html" title="Dockerfile สำหรับ Rails"><b>r153</b> Dockerfile สำหรับ Rails</a><a href="r154-kamal.html" title="Deploy ด้วย Kamal"><b>r154</b> Deploy ด้วย Kamal</a></div><div class="ldd-g"><p>ส่วนที่ 22 · API ระดับ Production</p><a href="r155-api-versioning.html" title="การทำเวอร์ชันให้ API"><b>r155</b> การทำเวอร์ชันให้ API</a><a href="r156-api-docs.html" title="การเขียนเอกสาร API"><b>r156</b> การเขียนเอกสาร API</a><a href="r157-throttling.html" title="การจำกัดอัตราและป้องกันการใช้งานเกินควร"><b>r157</b> การจำกัดอัตราและป้องกันการใช้งานเกินควร</a><a href="r158-health-checks.html" title="Health check และ observability"><b>r158</b> Health check และ observability</a><a href="r159-launch-checklist.html" title="เช็กลิสต์ก่อนขึ้น Production"><b>r159</b> เช็กลิสต์ก่อนขึ้น Production</a></div></div></details>
+<a href="index.html#rails" title="บทเรียน Rails ทั้งหมด">ทุกบทเรียน ↗</a></nav>
+<div class="topnav"><a class="tn-prev" href="r131-storage-config.html" title="r131 การตั้งค่า Storage Service"><i>◀</i><span>r131 การตั้งค่า Storage Service</span></a><a class="tn-next" href="r133-tdd.html" title="r133 การพัฒนาแบบ Test-Driven (TDD)"><span>r133 การพัฒนาแบบ Test-Driven (TDD)</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man r132-test-basics</b></p>
 <h1>เขียน Test แรกใน Rails</h1>
-<p class="lede">Test คือโค้ด Ruby ที่คอยตรวจสอบแอปของคุณให้อัตโนมัติ เพื่อให้เราจับบั๊กได้ก่อนที่ผู้ใช้จะเจอ Rails มาพร้อมกับ Minitest ในตัว และจะสร้างไฟล์ test คู่กันให้ทุกครั้งที่เราสร้าง model หรือ controller ใหม่</p>
-<div class="tldr">วางไฟล์ test ไว้ใต้ <code>test/</code> สืบทอดจาก <code>ActiveSupport::TestCase</code> ตรวจสอบผลลัพธ์ด้วย <code>assert_*</code> แล้วรันด้วย <code>bin/rails test</code> (หรือระบุ <code>file:line</code> เพื่อรันแค่เคสเดียว)</div>
+<p class="lede">Rails มาพร้อม Minitest ในตัว และสร้างไฟล์ test คู่กันให้ทุกครั้งที่สร้าง model หรือ controller</p>
+<div class="tldr">วางไฟล์ test ใน <code>test/</code> สืบทอดจาก <code>ActiveSupport::TestCase</code> ตรวจผลด้วย <code>assert_*</code> แล้วรันด้วย <code>bin/rails test</code> (หรือ <code>file:line</code>)</div>
 
-<h2 class="h-how">ทำไมต้องเขียน test</h2>
-<p>ยิ่ง API โตขึ้นเท่าไร ก็ยิ่งเผลอทำ endpoint เก่าพังตอนเพิ่มของใหม่ได้ง่ายขึ้นเท่านั้น การกด Postman หรือรัน <code>curl</code> เองทีละเส้นพอไหวถ้ามีแค่ route เดียว แต่ไม่ไหวแน่ถ้ามีห้าสิบเส้น Automated test จะช่วยให้คุณได้สามอย่างนี้:</p>
-<ul>
-  <li><b>ความมั่นใจ</b> — พิสูจน์ได้ว่า validation, edge case และ endpoint ทำงานตรงตามที่เราคิดไว้จริง</li>
-  <li><b>Deploy ได้อย่างสบายใจ</b> — รัน test ทั้งหมดได้ในไม่กี่วินาทีก่อนปล่อยของขึ้น production</li>
-  <li><b>ความปลอดภัยเวลาทำงานเป็นทีม</b> — เมื่อหลายคนแก้ codebase เดียวกัน test จะช่วยจับ regression ที่เผลอทำพังได้ทันที</li>
-</ul>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🛠️</span><b>Generate</b><small>สร้าง test + fixture</small></div>
+  <div class="ig-s p"><span class="ig-i">🗄️</span><b>Test DB</b><small>ซิงก์ schema อัตโนมัติ</small></div>
+  <div class="ig-s y"><span class="ig-i">✍️</span><b>Assert</b><small>เขียนเคสทดสอบ</small></div>
+  <div class="ig-s g"><span class="ig-i">✅</span><b>รันเร็ว</b><small>bin/rails test :line</small></div>
+</div>
 
 <h2 class="h-style">ไฟล์ test อยู่ที่ไหน</h2>
-<p>Rails จะจัดโครงสร้างโฟลเดอร์ใน <code>test/</code> ให้ล้อกับ <code>app/</code> ทุก generator อย่าง <code>rails g model</code> หรือ <code>rails g controller</code> จะสร้างไฟล์ test ตั้งต้นและไฟล์ fixture มาให้พร้อมกัน</p>
+<p><code>test/</code> มีโครงสร้างล้อกับ <code>app/</code> ทุกไฟล์ test จะ require <code>test/test_helper.rb</code> (ตั้ง <code>RAILS_ENV=test</code>, โหลด fixtures, เปิด parallel workers)</p>
 <div class="code" data-label="text · โครงสร้าง test/"><pre>test/
-├── test_helper.rb        <span class="c"># boots Rails in test env, loads fixtures, configures parallel workers</span>
-├── fixtures/*.yml        <span class="c"># sample database rows loaded before each test</span>
-├── models/               <span class="c"># unit tests for models (ActiveSupport::TestCase)</span>
-│   └── user_test.rb
-├── controllers/          <span class="c"># integration tests for endpoints (ActionDispatch::IntegrationTest)</span>
+├── test_helper.rb        <span class="c"># boots test env, loads fixtures, parallelizes</span>
+├── fixtures/*.yml        <span class="c"># sample DB rows loaded before each test</span>
+├── models/user_test.rb   <span class="c"># ActiveSupport::TestCase</span>
+├── controllers/          <span class="c"># ActionDispatch::IntegrationTest</span>
 ├── services/             <span class="c"># unit tests for service objects</span>
-└── support/              <span class="c"># shared test helpers and base classes</span></pre></div>
-
-<p>ไฟล์ <code>test/test_helper.rb</code> จะถูก require ไว้ที่บรรทัดแรกของทุกไฟล์ test มันทำหน้าที่ตั้งค่า <code>RAILS_ENV=test</code> โหลดแอป เปิดใช้งาน fixtures และตั้งค่าการรันแบบ parallel:</p>
-<div class="code" data-label="ruby · test/test_helper.rb"><pre>ENV["RAILS_ENV"] ||= "test"
-require_relative "../config/environment"
-require "rails/test_help"
-
-module ActiveSupport
-  class TestCase
-    <span class="c"># Run tests in parallel with specified workers</span>
-    parallelize(workers: :number_of_processors)
-
-    <span class="c"># Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.</span>
-    fixtures :all
-  end
-end</pre></div>
+└── support/              <span class="c"># shared helpers</span></pre></div>
 
 <h2 class="h-how">รัน test ครั้งแรก</h2>
-<p>สมมติว่าเราสร้าง model <code>User</code> ที่มี <code>first_name</code>, <code>last_name</code> และ <code>email</code> ตัว Rails จะสร้าง <code>test/models/user_test.rb</code> มาให้ด้วย เนื่องจาก environment ของ test ใช้ฐานข้อมูลแยกต่างหาก (ตั้งค่าไว้ใน <code>config/database.yml</code>) จึงต้องแน่ใจว่ารัน migration แล้วก่อนเริ่มรัน test ครั้งแรก</p>
-
+<p>Test ใช้ฐานข้อมูลแยก ใน Rails 8 เมื่อรัน <code>bin/rails db:migrate</code> จะอัปเดต <code>db/schema.rb</code> และ <code>bin/rails test</code> จะซิงก์ให้อัตโนมัติผ่าน <code>maintain_test_schema!</code></p>
 <div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
-  {"c": "bin/rails g model User first_name:text last_name:text email:text:index", "o": "      invoke  active_record\n      create    db/migrate/20260115100000_create_users.rb\n      create    app/models/user.rb\n      invoke    test_unit\n      create      test/models/user_test.rb\n      create      test/fixtures/users.yml", "n": "ตัว model generator จะสร้างทั้งไฟล์ model และไฟล์ <code>test/models/user_test.rb</code> คู่กันให้เลย"},
-  {"c": "bin/rails test", "o": "Migrations are pending. To resolve this issue, run:\n\n        bin/rails db:migrate RAILS_ENV=test\n\nYou have 1 pending migration:\n\n20260115100000_create_users.rb", "n": "development กับ test ใช้ฐานข้อมูลคนละตัว ถ้ายังมี migration ค้างอยู่จะรัน test ไม่ผ่าน"},
-  {"c": "bin/rails db:migrate RAILS_ENV=test", "o": "== 20260115100000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0042s\n== 20260115100000 CreateUsers: migrated (0.0043s) =============================", "n": "รัน migration ลงในฐานข้อมูลของ test"},
-  {"c": "bin/rails test", "o": "Run options: --seed 9179\n\n# Running:\n\n\n\nFinished in 0.256461s, 0.0000 runs/s, 0.0000 assertions/s.\n0 runs, 0 assertions, 0 failures, 0 errors, 0 skips", "n": "ได้ 0 ทั้งหมด เพราะไฟล์ที่ generator สร้างมามีแค่ตัวอย่าง test ที่คอมเมนต์ไว้"}
+  {"c": "bin/rails g model User first_name:text last_name:text email:text:index", "o": "      create    db/migrate/20260115100000_create_users.rb\n      create    app/models/user.rb\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "Generator สร้างทั้ง model, migration, test และ fixture ให้พร้อมกัน"},
+  {"c": "bin/rails db:migrate", "o": "== 20260115100000 CreateUsers: migrated (0.0043s)", "n": "อัปเดต db/schema.rb เพื่อให้ test DB ซิงก์ตาม"},
+  {"c": "bin/rails test", "o": "0 runs, 0 assertions, 0 failures, 0 errors, 0 skips", "n": "ไฟล์ที่สร้างมามีแค่ตัวอย่างที่คอมเมนต์ไว้"}
 ]</script></div>
 
-<div class="note"><b>หมายเหตุสำหรับ Rails 8:</b> ใน Rails 8 การรัน <code>bin/rails db:migrate</code> ใน development จะอัปเดต <code>db/schema.rb</code> ให้อัตโนมัติ และ <code>bin/rails test</code> จะเรียก <code>ActiveRecord::Migration.maintain_test_schema!</code> เพื่อโหลด schema เข้าฐานข้อมูล test ให้เอง แต่ถ้าคุณยังไม่ได้ migrate ฝั่ง development ก็จะยังเห็นข้อความแจ้ง pending migration แบบด้านบนอยู่</div>
-
-<h2 class="h-how">ActiveSupport::TestCase และ assertions</h2>
-<p>ทุก model test หรือ unit test จะสืบทอดจาก <code>ActiveSupport::TestCase</code> และประกาศเคสด้วย <code>test "description" do ... end</code> ข้างในแต่ละ test เราจะเขียน <b>assertion</b> อย่างน้อยหนึ่งข้อ ซึ่งเป็นเงื่อนไขที่ต้องเป็นจริงเพื่อให้ test ผ่าน</p>
-
+<h2 class="h-how">การเขียน test และ assertions</h2>
+<p>ประกาศเคสด้วย <code>test "description" do ... end</code> ภายใต้ <code>ActiveSupport::TestCase</code>:</p>
 <div class="code" data-label="ruby · test/models/user_test.rb"><pre>require "test_helper"
 
 class UserTest &lt; ActiveSupport::TestCase
@@ -124,40 +97,44 @@ class UserTest &lt; ActiveSupport::TestCase
     user = User.new
     assert_not user.save, "user.email must not be blank"
   end
+
+  test "creates a valid user" do
+    assert_difference "User.count", 1 do
+      user = User.create!(first_name: "Ada", email: "ada@example.com")
+      assert_equal "Ada", user.first_name
+    end
+  end
 end</pre></div>
 
-<p>Minitest มีชุด assertion ขนาดกะทัดรัดที่ครอบคลุมการใช้งานแทบทั้งหมด:</p>
 <div class="tablewrap"><table>
   <thead><tr><th>assertion</th><th>ผ่านเมื่อ</th></tr></thead>
   <tbody>
-    <tr><td><code>assert expr, msg</code></td><td><code>expr</code> เป็น truthy (ค่าอะไรก็ได้ที่ไม่ใช่ <code>false</code> หรือ <code>nil</code>)</td></tr>
-    <tr><td><code>assert_not expr, msg</code></td><td><code>expr</code> เป็น falsy (<code>false</code> หรือ <code>nil</code>) — อ่านง่ายกว่า <code>assert !expr</code></td></tr>
-    <tr><td><code>assert_equal expected, actual</code></td><td><code>expected == actual</code> (เอาค่าที่คาดหวังไว้ตัวแรก เพื่อให้ diff ตอนพังอ่านเข้าใจง่าย)</td></tr>
+    <tr><td><code>assert expr, msg</code></td><td><code>expr</code> เป็น truthy</td></tr>
+    <tr><td><code>assert_not expr, msg</code></td><td><code>expr</code> เป็น falsy (<code>false</code> / <code>nil</code>)</td></tr>
+    <tr><td><code>assert_equal expected, actual</code></td><td><code>expected == actual</code> (เอาค่าที่คาดหวังไว้ตัวแรก)</td></tr>
     <tr><td><code>assert_nil expr</code></td><td><code>expr</code> เป็น <code>nil</code></td></tr>
-    <tr><td><code>assert_includes collection, item</code></td><td><code>collection.include?(item)</code></td></tr>
-    <tr><td><code>assert_raises(ErrorClass) { ... }</code></td><td>โค้ดในบล็อก raise error ชนิด <code>ErrorClass</code></td></tr>
-    <tr><td><code>assert_difference "User.count", 1 do ... end</code></td><td>ค่าของนิพจน์เปลี่ยนไป <code>1</code> หลังรันบล็อก (ใช้ <code>assert_no_difference</code> เมื่อต้องการให้เปลี่ยน <code>0</code>)</td></tr>
+    <tr><td><code>assert_includes list, item</code></td><td><code>list.include?(item)</code></td></tr>
+    <tr><td><code>assert_raises(Err) { ... }</code></td><td>บล็อก raise <code>Err</code></td></tr>
+    <tr><td><code>assert_difference "User.count", 1</code></td><td>ค่าเปลี่ยนไป <code>1</code> (หรือใช้ <code>assert_no_difference</code>)</td></tr>
   </tbody>
 </table></div>
 
-<h2 class="h-how">รันทีละไฟล์ ทีละบรรทัด และวิธีอ่านผลเมื่อพัง</h2>
-<p>การรัน <code>bin/rails test</code> จะรัน test ทั้งหมดใน <code>test/</code> แต่ตอนกำลังพัฒนา model ตัวเดียว คุณสามารถส่ง path ของไฟล์, <code>file:line</code> หรือตัวกรองชื่อด้วย <code>-n</code> เพื่อรับผลลัพธ์ได้ในไม่ถึงวินาที:</p>
-
+<h2 class="h-how">รันเฉพาะเคสและอ่านผลลัพธ์</h2>
+<p>ระบุไฟล์, <code>file:line</code>, กรองชื่อด้วย <code>-n</code> หรือจำลองลำดับเดิมด้วย <code>--seed</code>:</p>
 <div class="term" data-title="zsh — ~/project9" data-prompt="~/project9 %"><script type="application/json">[
-  {"c": "bin/rails test test/models/user_test.rb", "o": "Run options: --seed 50151\n\n# Running:\n\nF\n\nFailure:\nUserTest#test_email_must_not_be_blank [test/models/user_test.rb:6]:\nuser.email must not be blank\n\nbin/rails test test/models/user_test.rb:4\n\nFinished in 0.233497s, 4.2827 runs/s, 4.2827 assertions/s.\n1 runs, 1 assertions, 1 failures, 0 errors, 0 skips", "n": "<code>F</code> หมายถึง failure ตัว Minitest จะบอกบรรทัดที่พัง (<code>:6</code>) พร้อมคำสั่งสำหรับรันซ้ำเฉพาะเคสนั้น (<code>:4</code>)"},
-  {"c": "bin/rails test test/models/user_test.rb:4", "o": "Run options: --seed 18422\n\n# Running:\n\n.\n\nFinished in 0.203308s, 4.9186 runs/s, 4.9186 assertions/s.\n1 runs, 1 assertions, 0 failures, 0 errors, 0 skips", "n": "พอเพิ่ม <code>validates :email, presence: true</code> แล้ว จุด (<code>.</code>) แปลว่า test ผ่านเรียบร้อย"}
+  {"c": "bin/rails test test/models/user_test.rb", "o": "Run options: --seed 50151\n\nF\nFailure:\nUserTest#test_email_must_not_be_blank [test/models/user_test.rb:6]:\nuser.email must not be blank\n\nbin/rails test test/models/user_test.rb:4", "n": "Minitest บอกบรรทัดที่พัง (:6) และคำสั่งรันซ้ำเฉพาะเคส (:4)"},
+  {"c": "bin/rails test test/models/user_test.rb:4", "o": ".\n1 runs, 1 assertions, 0 failures, 0 errors, 0 skips", "n": "รันเคสเดียวด้วยเลขบรรทัด"},
+  {"c": "bin/rails test -n /email/ --seed 50151", "o": ".\n1 runs, 1 assertions, 0 failures, 0 errors, 0 skips", "n": "กรองด้วยชื่อ (-n) หรือรันซ้ำตามลำดับสุ่มเดิม (--seed)"}
 ]</script></div>
 
-<p>เวลาอ่านผลลัพธ์ของ Minitest จะมีสัญลักษณ์ 4 ตัวที่บอกว่าเกิดอะไรขึ้นกับแต่ละ test:</p>
-<ul>
-  <li><code>.</code> — ผ่าน (passed)</li>
-  <li><code>F</code> — <b>Failure</b>: assertion คืนค่าเป็น false (โค้ดทำงานไม่ตรงกับที่คาดหวัง)</li>
-  <li><code>E</code> — <b>Error</b>: เกิด exception ที่ไม่ได้ดักไว้ (เช่น syntax error, <code>NoMethodError</code> หรือไม่มีคอลัมน์นั้น)</li>
-  <li><code>S</code> — <b>Skip</b>: เคสนั้นเรียก <code>skip</code> จึงถูกข้ามไป</li>
-</ul>
-<p>สังเกตเลข <code>--seed</code> ด้านบนด้วย: Minitest จะสุ่มลำดับการรัน test ทุกครั้งเพื่อช่วยจับ dependency ที่ซ่อนอยู่ระหว่าง test ถ้าเจอเคสที่พังเฉพาะบางลำดับ ให้รันซ้ำด้วย <code>bin/rails test --seed 50151</code> เพื่อจำลองปัญหาเดิมได้เลย</p>
+<div class="ig ig-grid">
+  <div class="ig-c g"><span class="ig-i">●</span><b>. ผ่าน</b><small>Assertion ผ่านครบทุกข้อ</small></div>
+  <div class="ig-c r"><span class="ig-i">✗</span><b>F Failure</b><small>Assertion คืนค่า false</small></div>
+  <div class="ig-c y"><span class="ig-i">💥</span><b>E Error</b><small>เกิด Ruby exception</small></div>
+  <div class="ig-c c"><span class="ig-i">⏭️</span><b>S Skip</b><small>เคสถูกสั่ง skip</small></div>
+</div>
 
-<p>บทต่อไป: เอาลูปนี้ไปลองสร้างฟีเจอร์แบบเขียน test ก่อนใน <a href="r133-tdd.html">Test-driven development</a> หรือข้ามไปดู <a href="r138-parallel-tests.html">การรัน test และทำ parallel</a> สำหรับงาน CI และ parallel workers</p>
+<p>บทต่อไป: <a href="r133-tdd.html">Test-driven development</a> หรือ <a href="r138-parallel-tests.html">การรัน test และทำ parallel</a></p>
 
 <h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
 <div class="quiz" data-a="2">
@@ -197,7 +174,7 @@ end</pre></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/">Ruby on Rails Guides</a> (CC BY-SA 4.0) หนังสือ “เกิดอยากจะเขียน API ง่ายๆ ด้วย Ruby on Rails” และแนวทางการเขียนโค้ดในโปรเจกต์ของเรา ตัวอย่างโค้ดดัดแปลงเพื่อใช้สอน</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 
 <script src="../assets/widgets.js?v=3fa516c92d"></script>
 </body>

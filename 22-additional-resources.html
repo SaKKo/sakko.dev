@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="22-additional-resources">
@@ -81,52 +81,64 @@
 <a href="22-additional-resources.html" aria-current="page" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="21-logging-and-incident-response.html" title="21 Logging, Alerting and Incident Response"><i>◀</i><span>21 Logging, Alerting and Incident Response</span></a><a class="tn-next" href="q1-developer-survey.html" title="Q1 Developer Security Survey"><span>Q1 Developer Security Survey</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 22-additional-resources</b></p>
 <h1>22 · Additional Resources</h1>
-<p class="lede">Security knowledge goes stale fast. A few good sources keep us current.</p>
-<div class="tldr">Security is ongoing maintenance: subscribe to Rails security announcements, keep OWASP Cheat Sheets bookmarked when building new features, and test what you've learned with the Q1 and Q2 self-assessments next.</div>
-<h2 class="h-ref">Stay informed about our stack</h2>
+<p class="lede">Security knowledge goes stale fast—bookmark a few high-signal sources and run weekly checks.</p>
+<div class="tldr">Subscribe to Rails CVE alerts, reference OWASP Cheat Sheets when building features, and run automated scans weekly.</div>
+
+<div class="ig ig-grid">
+  <div class="ig-c r"><span class="ig-i">🔔</span><b>Advisories</b><small>Rails &amp; Dependabot CVE alerts</small></div>
+  <div class="ig-c c"><span class="ig-i">📖</span><b>Cheat Sheets</b><small>OWASP &amp; Mozilla checklists</small></div>
+  <div class="ig-c g"><span class="ig-i">🧪</span><b>Weekly Scans</b><small>Brakeman + bundler-audit</small></div>
+  <div class="ig-c p"><span class="ig-i">⚔️</span><b>Practice Labs</b><small>PortSwigger &amp; Juice Shop</small></div>
+</div>
+<p class="ig-cap">Four habits that keep your security skills and apps current.</p>
+
+<h2 class="h-ref">Our stack (Ruby / Rails)</h2>
 <ul>
-<li><a href="https://discuss.rubyonrails.org/c/security-announcements/9">Rails security announcements</a>: subscribe; this is where Rails CVEs land first.</li>
-<li><a href="https://guides.rubyonrails.org/security.html">Rails Security Guide</a> (the basis for much of this guide) and the <a href="https://cheatsheetseries.owasp.org/cheatsheets/Ruby_on_Rails_Cheat_Sheet.html">OWASP Ruby on Rails Cheat Sheet</a>.</li>
-<li><a href="https://github.com/rubysec/ruby-advisory-db">ruby-advisory-db</a> (what bundler-audit checks) and GitHub Dependabot alerts on our repos.</li>
-<li><a href="https://brakemanscanner.org/docs/warning_types/">Brakeman warning types</a>: what each warning means and how to fix it.</li>
+<li><a href="https://discuss.rubyonrails.org/c/security-announcements/9">Rails security announcements</a> — subscribe; Rails CVEs land here first.</li>
+<li><a href="https://guides.rubyonrails.org/security.html">Rails Security Guide</a> &amp; <a href="https://cheatsheetseries.owasp.org/cheatsheets/Ruby_on_Rails_Cheat_Sheet.html">OWASP Rails Cheat Sheet</a>.</li>
+<li><a href="https://github.com/rubysec/ruby-advisory-db">ruby-advisory-db</a> (used by <code>bundler-audit</code>) &amp; GitHub Dependabot alerts.</li>
+<li><a href="https://brakemanscanner.org/docs/warning_types/">Brakeman warning types</a> — what each finding means and how to fix it.</li>
 </ul>
-<h2 class="h-ref">OWASP</h2>
+
+<h2 class="h-ref">OWASP, Mozilla &amp; standards</h2>
+<div class="tablewrap"><table><thead><tr><th>source</th><th>use it for</th></tr></thead><tbody>
+<tr><td><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a></td><td>Current critical web risks</td></tr>
+<tr><td><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheets</a></td><td>Practical guides (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS</a>, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authz</a>, <a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">Top 10 index</a>)</td></tr>
+<tr><td><a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security</a></td><td>TLS, cookies, CSP, SRI, headers checklist</td></tr>
+<tr><td><a href="https://ssl-config.mozilla.org/">Mozilla SSL Generator</a></td><td>Safe TLS configs for nginx / load balancers</td></tr>
+<tr><td><a href="https://developer.mozilla.org/en-US/observatory">MDN HTTP Observatory</a></td><td>Grade your live site's security headers</td></tr>
+<tr><td><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B</a></td><td>Password &amp; authentication rules</td></tr>
+<tr><td><a href="https://osv.dev/">OSV.dev</a></td><td>Cross-ecosystem open CVE database</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try">Practice &amp; weekly checks</h2>
 <ul>
-<li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a>: the current list of critical web risks (mapped on the start page).</li>
-<li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>: short, practical guides per topic. Start with <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authorization</a>.</li>
-<li><a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">Cheat sheets indexed by Top 10 category</a> (organized by the 2021 edition).</li>
+<li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a> — free hands-on labs for nearly every attack in this guide.</li>
+<li><b>OWASP Juice Shop</b> — deliberately vulnerable app to attack locally.</li>
 </ul>
-<h2 class="h-ref">Mozilla and browsers</h2>
-<ul>
-<li><a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a>: the checklist behind section 12 (TLS, cookies, CSP, SRI, headers).</li>
-<li><a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a> for our load balancer and proxy configs.</li>
-<li><a href="https://developer.mozilla.org/en-US/observatory">MDN HTTP Observatory</a>: scan our sites' headers and get a grade.</li>
-</ul>
-<h2 class="h-ref">Standards and data</h2>
-<ul>
-<li><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B</a>: passwords and authentication.</li>
-<li><a href="https://osv.dev/">OSV.dev</a>: an open vulnerability database across ecosystems.</li>
-</ul>
-<h2 class="h-try">Practice</h2>
-<ul>
-<li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a>: free hands-on labs for nearly every attack in this guide.</li>
-<li>OWASP Juice Shop: a deliberately vulnerable app to attack locally.</li>
-<li>Run <code>bin/brakeman</code> and <code>bundle exec bundler-audit check --update</code> on our apps and fix one finding a week.</li>
-</ul>
+<div class="code" data-label="weekly security check (Rails 8)"><pre>bin/brakeman --no-pager
+bundle exec bundler-audit check --update
+bin/importmap audit</pre></div>
+<div class="code" data-label="run OWASP Juice Shop locally (localhost only)"><pre>docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+# open http://127.0.0.1:3000</pre></div>
+
 <h2 class="h-try">Check your knowledge</h2>
-<p>Done reading? Take the <a href="q1-developer-survey.html">developer quiz</a>, and share the <a href="q2-awareness-survey.html">awareness quiz</a> with non-tech colleagues.</p>
+<p>Take the <a href="q1-developer-survey.html">developer quiz</a>, and share the <a href="q2-awareness-survey.html">awareness quiz</a> with non-tech colleagues.</p>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-22-additional-resources"> mark section 22 as read</label><div class="pager"><a href="21-logging-and-incident-response.html">◀ 21 Logging, Alerting and Incident Response</a><a href="q1-developer-survey.html">Q1 Developer Security Survey ▶</a></div></div>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 
 </body>
 </html>

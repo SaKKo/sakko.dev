@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="16-cryptography">
@@ -81,20 +81,23 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="15-environmental-security.html" title="15 ความปลอดภัยของสภาพแวดล้อม"><i>◀</i><span>15 ความปลอดภัยของสภาพแวดล้อม</span></a><a class="tn-next" href="17-dependencies-and-cves.html" title="17 Dependency และ CVE"><span>17 Dependency และ CVE</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 16-cryptography</b></p>
 <h1>16 · การเข้ารหัสและการปกป้องข้อมูล</h1>
-<p class="lede">บั๊กด้านการเข้ารหัสแทบไม่เคยเป็นเรื่องคณิตศาสตร์พัง แต่เป็นความสับสน: คิดว่า encoding คือการเข้ารหัส ใช้ hash แบบเร็วกับรหัสผ่าน ตัวเลขสุ่มที่เดาได้ คีย์ที่วางไว้ข้างข้อมูล</p>
-<div class="tldr">Base64 ไม่ใช่การเข้ารหัส และ SHA-256 ไม่เหมาะกับรหัสผ่าน ให้ใช้ <code>encrypts</code> (AES-GCM) สำหรับคอลัมน์ความลับ ใช้ <code>SecureRandom</code> สุ่ม token และใช้ <code>secure_compare</code> เปรียบเทียบค่าลับเพื่อกัน Timing Attack</div>
+<p class="lede">บั๊กคริปโตแทบไม่เคยเป็นคณิตศาสตร์พัง แต่คือการใช้ผิดประเภท: เอา encoding มาเข้ารหัส ใช้ hash เร็วเก็บรหัสผ่าน สุ่มเลขที่เดาได้ หรือเก็บคีย์ไว้ข้างข้อมูล</p>
+<div class="tldr">Base64 ≠ การเข้ารหัส; SHA-256 ≠ รหัสผ่าน ใช้ <code>encrypts</code> (AES-GCM) กับคอลัมน์ลับ ใช้ <code>SecureRandom</code> สุ่ม token และใช้ <code>secure_compare</code> เทียบค่าลับ</div>
 <h2 class="h-ref">16.1 เครื่องมือสี่แบบที่ต่างกัน</h2>
-<div class="tablewrap"><table><thead><tr><th>เครื่องมือ</th><th>ย้อนกลับได้?</th><th>ต้องใช้คีย์?</th><th>ใช้สำหรับ</th></tr></thead><tbody>
-<tr><td><b>Encoding</b> (Base64, hex, URL-encoding)</td><td>ได้ ใครก็ได้</td><td>ไม่</td><td>ทำให้ไบต์ส่งต่อได้อย่างปลอดภัย <span class="r">ไม่ใช่การรักษาความลับ</span></td></tr>
-<tr><td><b>Hashing</b> (SHA-256; bcrypt/Argon2 for passwords)</td><td>ไม่</td><td>ไม่ (มี salt สำหรับรหัสผ่าน)</td><td>ลายนิ้วมือข้อมูล ตรวจความถูกต้อง เก็บรหัสผ่าน (เฉพาะ hash แบบช้า)</td></tr>
-<tr><td><b>Encryption</b> (AES-256-GCM, ChaCha20-Poly1305)</td><td>ได้ ถ้ามีคีย์</td><td>ใช่</td><td>รักษาความลับของข้อมูลขณะจัดเก็บหรือรับส่ง</td></tr>
-<tr><td><b>Signing / MAC</b> (HMAC-SHA256, Ed25519)</td><td>ข้อมูลยังอ่านได้</td><td>ใช่</td><td>พิสูจน์ว่าข้อมูลไม่ถูกแก้และมาจากคุณ (token, คุกกี้, webhook)</td></tr>
-</tbody></table></div>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🔤</span><b>Encoding</b><small>Base64/hex ใครก็ถอดได้ ไม่ใช่ความลับ</small></div>
+<div class="ig-c y"><span class="ig-i">🧬</span><b>Hashing</b><small>ทางเดียว SHA-256 ตรวจ integrity; bcrypt/Argon2 เก็บรหัสผ่าน</small></div>
+<div class="ig-c g"><span class="ig-i">🔒</span><b>Encryption</b><small>AES-256-GCM ถอดได้เฉพาะคนมีคีย์</small></div>
+<div class="ig-c c"><span class="ig-i">✍️</span><b>Signing / MAC</b><small>HMAC-SHA256 / Ed25519 อ่านได้แต่ปลอมแปลงไม่ได้</small></div>
+</div>
 <div class="demo"><header><b>sim: ความลับเดียวกัน สี่วิธี</b><span>Web Crypto จริงในเบราว์เซอร์ของคุณ</span></header><div class="body">
 <label for="cr4-in">ค่าที่ละเอียดอ่อน</label><input id="cr4-in" type="text" value="SSN 123-45-6789"/>
 <div class="grid2" style="margin-top:10px">
@@ -104,65 +107,60 @@
 <div class="box"><p class="cap k">ลายเซ็น HMAC-SHA256</p><div class="out" id="cr4-hmac"></div></div>
 </div></div></div>
 <h2 class="h-fix">16.2 การปกป้องข้อมูลขณะจัดเก็บ</h2>
-<p>ข้อแรก อย่าเก็บสิ่งที่ไม่จำเป็น ส่วนที่เหลือ การเข้ารหัสดิสก์กันดิสก์ที่ถูกขโมยได้ แต่ใครที่ query ฐานข้อมูลได้ยังเห็นข้อความเปล่า <b>การเข้ารหัสรายฟิลด์</b> ทำให้ dump, backup และ query ที่สอดรู้สอดเห็นได้แต่ตัวอักษรมั่วๆ</p>
-<div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="dump ฐานข้อมูลเปิดเผยอะไรบ้าง"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "backup ที่รั่ว บั๊ก injection หรือบัญชี analytics ที่มีสิทธิ์มากเกินไป"}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "เมื่อใช้ Active Record Encryption คอลัมน์เก็บ ciphertext ถ้าไม่มีคีย์ก็เป็นแค่สัญญาณรบกวน"}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "แอปอ่านแถวเดียวกัน"}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "การถอดรหัสเกิดในแอปด้วยคีย์จาก Rails credentials ฐานข้อมูลไม่เคยเห็นคีย์"}, {"n": 0, "l": "deterministic mode: equal values → equal ciphertext", "c": "การเข้ารหัสแบบ deterministic ค้นหาได้ แต่เผยว่าแถวไหนมีค่าเดียวกัน"}]</script></div><div class="rp partial">Rails มี <b>Active Record Encryption</b> แต่ต้องเปิดเอง: <code>bin/rails db:encryption:init</code> แล้ว <code>encrypts :ssn</code> ใช้ <code>deterministic: true</code> เฉพาะคอลัมน์ที่ต้องค้นหา</div><div class="code">
+<p>การเข้ารหัสดิสก์กันดิสก์หายได้ แต่กันคนเข้าถึง SQL ไม่ได้ <b>Field encryption</b> ทำให้ dump และ backup อ่านไม่ออกถ้าไม่มีคีย์ของแอป</p>
+<div class="anim" data-actors="Attacker with DB access|Database|Rails app (holds keys)" data-title="dump ฐานข้อมูลเปิดเผยอะไรบ้าง"><script type="application/json">[{"f": 0, "t": 1, "l": "SELECT ssn, email FROM users", "k": "a", "c": "backup รั่ว หรือโดน SQLi"}, {"f": 1, "t": 0, "l": "ssn: {\"p\":\"q8Zx…\",\"h\":{\"iv\":…}}", "k": "k", "c": "Active Record Encryption เก็บเป็น ciphertext ไม่มีคีย์ก็อ่านไม่ออก"}, {"f": 2, "t": 1, "l": "SELECT … (normal app query)", "c": "แอปอ่านแถวเดียวกัน"}, {"n": 2, "l": "decrypts with key from credentials", "k": "k", "c": "ถอดรหัสในแอป ฐานข้อมูลไม่เคยเห็นคีย์"}, {"n": 0, "l": "deterministic: ค่าเท่ากัน → ciphertext เหมือนกัน", "c": "ค้นหาได้ แต่เผยว่าแถวไหนมีค่าซ้ำกัน"}]</script></div><div class="rp partial">เปิด <b>Active Record Encryption</b>: <code>bin/rails db:encryption:init</code> แล้ว <code>encrypts :ssn</code> ใช้ <code>deterministic: true</code> เฉพาะคอลัมน์ที่ต้องค้นหา</div><div class="code" data-label="Active Record Encryption">
 <pre data-lang="rails">class Patient &lt; ApplicationRecord
-  encrypts :ssn                                   <span class="c"># non-deterministic (default, strongest)</span>
-  encrypts :email, deterministic: true, downcase: true   <span class="c"># queryable: where(email: …)</span>
+  encrypts :ssn                                        <span class="c"># non-deterministic (ปลอดภัยสุด)</span>
+  encrypts :email, deterministic: true, downcase: true <span class="c"># ค้นหาได้: where(email: …)</span>
+end</pre>
+<pre data-lang="node">import crypto from "node:crypto";
+const iv = crypto.randomBytes(12);                     <span class="c">// IV ห้ามซ้ำในแต่ละแถว</span>
+const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
+const enc = Buffer.concat([cipher.update(ssn, "utf8"), cipher.final()]);
+const tag = cipher.getAuthTag();                       <span class="c">// เก็บ iv + tag + enc</span></pre>
+</div>
+<div class="term" data-title="สิ่งที่ PostgreSQL เห็น vs สิ่งที่ Rails เห็น" data-prompt="~ %"><script type="application/json">[{"c":"bin/rails db:encryption:init","o":"active_record_encryption:\n  primary_key: ...\n  deterministic_key: ...\n  key_derivation_salt: ...","n":"นำไปวางใน bin/rails credentials:edit"},{"c":"psql -c \"SELECT ssn FROM patients LIMIT 1;\"","o":"{\"p\":\"q8Zx9...\",\"h\":{\"iv\":\"k2Lp...\",\"at\":\"mN4q...\"}}","n":"DB dump เห็นแค่ ciphertext แบบ AES-GCM"},{"c":"bin/rails runner 'puts Patient.first.ssn'","o":"123-45-6789","n":"Rails ถอดรหัสให้อัตโนมัติด้วยคีย์ใน credentials"}]</script></div>
+<h2 class="h-fix">16.3 คีย์ และ 16.4 ความสุ่ม</h2>
+<ul>
+<li><b>คีย์:</b> เก็บแยกจากข้อมูล (credentials/secret manager) แยกหนึ่งคีย์ต่องาน และวางแผนหมุนเวียนคีย์ไว้ก่อน</li>
+<li><b>Token:</b> ยาว 128+ บิตจาก CSPRNG — ห้ามใช้ <code>rand</code>, <code>Array#sample</code> หรือ <code>Math.random()</code> รหัส 6 หลักต้องมี rate limit เข้มงวด</li>
+</ul>
+<div class="code" data-label="Token แบบมีลายเซ็นและวันหมดอายุ (Rails 8 / Node)">
+<pre data-lang="rails">class User &lt; ApplicationRecord
+  generates_token_for :email_verify, expires_in: 15.minutes do
+    email                                              <span class="c"># หมดอายุทันทีถ้าอีเมลเปลี่ยน</span>
+  end
 end
 
-<span class="c"># bin/rails db:encryption:init → add the output to credentials:</span>
-<span class="c"># active_record_encryption:</span>
-<span class="c">#   primary_key: …   deterministic_key: …   key_derivation_salt: …</span></pre>
+token = user.generate_token_for(:email_verify)
+user  = User.find_by_token_for(:email_verify, params[:token])</pre>
+<pre data-lang="node">import crypto from "node:crypto";
+const token = crypto.randomBytes(32).toString("base64url"); <span class="c">// 256-bit CSPRNG</span>
+const sig = crypto.createHmac("sha256", secret).update(payload).digest("hex");</pre>
 </div>
-<h2 class="h-fix">16.3 คีย์</h2>
-<ul>
-<li>เก็บคีย์ <b>แยกจากข้อมูล</b>: ใน credentials หรือ secret manager</li>
-<li><b>คีย์หนึ่งตัวต่อหนึ่งงาน</b> รั่วตัวเดียวจะได้ไม่เปิดทุกอย่าง</li>
-<li>วางแผน <b>การหมุนเวียนคีย์</b> ก่อนจะต้องใช้</li>
-</ul>
-<h2 class="h-fix">16.4 ความสุ่ม</h2>
-<p>token ต้องเดาไม่ได้ <code>rand</code> กับ <code>Math.random()</code> มีไว้ทำเกม ถ้าได้ตัวอย่างมากพอ ผู้โจมตีทำนายตัวถัดไปได้ ให้ใช้ตัวสุ่มทางคริปโต</p>
-<div class="tablewrap"><table><thead><tr><th></th><th>เดาได้ (ห้ามใช้)</th><th>ทางคริปโต (ใช้)</th></tr></thead><tbody>
-<tr><td>Ruby</td><td><code>rand</code>, <code>Random.new</code>, <code>Array#sample</code></td><td><code>SecureRandom.urlsafe_base64(32)</code>, <code>SecureRandom.uuid</code></td></tr>
-<tr><td>JavaScript</td><td><code>Math.random()</code></td><td><code>crypto.getRandomValues()</code>, <code>crypto.randomUUID()</code></td></tr>
-</tbody></table></div>
-<p>ทำ token ให้ยาว (128 บิตขึ้นไป) รหัส 6 หลักต้องจำกัดอัตราอย่างเข้มงวด</p>
-<h2 class="h-danger">16.5 Timing attack และการเปรียบเทียบแบบใช้เวลาคงที่</h2>
-<p>การเทียบสตริงปกติหยุดที่ตัวแรกที่ผิด การเดาที่ใกล้กว่าจึงช้ากว่านิดหน่อย วัดมากพอก็กู้ความลับได้ทีละตัว ให้ใช้ <b>การเทียบแบบเวลาคงที่</b> กับความลับ</p>
+<h2 class="h-danger">16.5 Timing attack และการเทียบแบบเวลาคงที่</h2>
+<p><code>==</code> หยุดทันทีที่เจอไบต์ผิดตัวแรก ทำให้จับเวลาเดาทีละตัวได้ ต้องใช้ <b>constant-time compare</b> กับค่าลับและลายเซ็นเสมอ</p>
 <div class="demo"><header><b>sim: token รั่วผ่านเวลา</b><span>token ลับ: 6 ตัวอักษร hex</span></header><div class="body">
 <div class="row"><span>comparison:</span><label><input checked="" name="tm-mode" type="radio" value="eq"/> a == b (หยุดเร็ว)</label><label><input name="tm-mode" type="radio" value="ct"/> secure_compare (ใช้เวลาคงที่)</label>
 <button class="btn red" id="tm-go" type="button">โจมตีตัวอักษรถัดไป ▶</button><button class="btn" id="tm-reset" type="button">รีเซ็ต</button></div>
 <div class="out" id="tm-known" style="margin-top:10px"></div>
 <div id="tm-bars" style="margin-top:10px"></div>
 </div></div>
-<div class="rp yes">Rails มีครบ: <code>SecureRandom</code>, <code>secure_compare</code>, <code>has_secure_token</code>, <code>generates_token_for</code>, <code>MessageVerifier</code> ใช้สิ่งเหล่านี้แทน OpenSSL ดิบ</div><div class="code">
-<pre data-lang="rails">token = SecureRandom.urlsafe_base64(32)               <span class="c"># 256 bits</span>
-class ApiKey &lt; ApplicationRecord
-  has_secure_token :token, length: 36                 <span class="c"># random, unique</span>
-end
+<div class="rp yes">ใช้ของที่มีใน Rails: <code>SecureRandom</code>, <code>secure_compare</code>, <code>has_secure_token</code>, <code>generates_token_for</code>, <code>MessageVerifier</code></div><div class="code" data-label="ตรวจลายเซ็น Webhook แบบเวลาคงที่">
+<pre data-lang="rails">expected = OpenSSL::HMAC.hexdigest("SHA256", webhook_secret, request.raw_post)
+sig      = request.headers["X-Signature"].to_s
 
-ActiveSupport::SecurityUtils.secure_compare(provided, expected)   <span class="ok"># constant time</span>
-<span class="bad">provided == expected                                # leaks timing</span>
-
-<span class="c"># verify a webhook signature</span>
-expected = OpenSSL::HMAC.hexdigest("SHA256", webhook_secret, request.raw_post)
-head :unauthorized unless ActiveSupport::SecurityUtils.secure_compare(expected, request.headers["X-Signature"].to_s)
-
-<span class="c"># sign/encrypt your own data instead of rolling crypto</span>
-verifier = Rails.application.message_verifier(:unsubscribe)
-link_token = verifier.generate(user.id, expires_in: 7.days, purpose: :unsubscribe)</pre>
+head :unauthorized unless ActiveSupport::SecurityUtils.secure_compare(expected, sig) <span class="ok"># เวลาคงที่</span>
+<span class="bad">head :unauthorized unless expected == sig                                            # รั่วข้อมูลทางเวลา</span></pre>
 <pre data-lang="node">import crypto from "node:crypto";
-const token = crypto.randomBytes(32).toString("base64url");
 const a = Buffer.from(provided), b = Buffer.from(expected);
-const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <span class="ok">// constant time</span></pre>
+const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b); <span class="ok">// เวลาคงที่</span></pre>
 </div>
 <h2 class="h-fix">16.6 อย่าคิดค้นเอง</h2>
-<ul>
-<li>ใช้ AES-GCM ผ่านไลบรารีที่ดี ห้ามใช้ ECB ห้ามใช้ IV ซ้ำ</li>
-<li>MD5 และ SHA-1 ใช้เป็น cache key ได้ แต่ไม่ใช่สำหรับความปลอดภัย</li>
-<li>อย่าคิดรูปแบบ token เอง ถ้าใช้ JWT ให้ปฏิเสธ <code>alg: none</code></li>
-</ul>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ ห้ามทำ</b><ul><li>ใช้ Base64 หรือ MD5/SHA-1 เพื่อความปลอดภัย</li><li>ใช้ AES-ECB หรือใช้ IV ซ้ำ</li><li>ใช้ <code>rand</code> / <code>Math.random()</code> สร้าง token</li><li>ใช้ <code>==</code> เทียบค่าลับ หรือรับ JWT <code>alg: none</code></li></ul></div>
+<div class="ok"><b>✓ ควรทำ</b><ul><li>ใช้ AES-256-GCM ผ่านไลบรารี/Rails</li><li>ใช้ bcrypt / Argon2 เก็บรหัสผ่าน</li><li>ใช้ <code>SecureRandom</code> / <code>crypto.randomBytes</code></li><li>ใช้ <code>secure_compare</code> / <code>timingSafeEqual</code></li></ul></div>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="1"><p>ต้องเก็บเลขบัตรประชาชนในฐานข้อมูลโดยไม่ให้คนที่ได้ไฟล์ Backup ไปอ่านออก และยังต้องค้นหาแบบตรงตัวด้วย <code>User.find_by(national_id: x)</code> ได้ ควรใช้อะไร?</p><div class="opts"><button type="button">แปลงเป็น Base64 ก่อนบันทึก</button><button type="button">ใช้ <code>encrypts :national_id, deterministic: true</code> ของ Active Record Encryption</button><button type="button">แฮชด้วย <code>BCrypt::Password.create</code></button><button type="button">แฮชด้วย <code>Digest::MD5</code></button></div><p class="explain">Active Record Encryption แยกคีย์ไว้ที่แอป ไม่ปนกับฐานข้อมูล โดย <code>deterministic: true</code> ช่วยให้ค้นหาแบบเท่ากันเป๊ะได้ ส่วนฟิลด์ที่ไม่ต้องค้นหาให้ใช้ค่าเริ่มต้นที่ปลอดภัยกว่า</p></div>
@@ -173,7 +171,7 @@ const ok = a.length === b.length &amp;&amp; crypto.timingSafeEqual(a, b);   <spa
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/16-cryptography.js?v=d6f72f6bf0"></script>
 </body>
 </html>

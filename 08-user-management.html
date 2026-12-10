@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="08-user-management">
@@ -81,25 +81,30 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="07-csrf.html" title="07 Cross-Site Request Forgery"><i>◀</i><span>07 Cross-Site Request Forgery</span></a><a class="tn-next" href="09-mass-assignment-and-authorization.html" title="09 Mass Assignment and Authorization"><span>09 Mass Assignment and Authorization</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 08-user-management</b></p>
 <h1>08 · User Management</h1>
-<p class="lede">Accounts attract simple attacks: guessing passwords, swapping someone's email, changing an ID in the URL. Plus two sneaky leaks: logs and regexes.</p>
-<div class="tldr">Throttle logins per IP <i>and</i> per account, require the current password before changing email or password, filter sensitive fields out of logs, anchor Ruby regexes with <code>\A…\z</code>, and always scope record lookups through the current user.</div>
-<div class="rp partial">The generator and Devise handle the basics. Devise can also lock accounts (<code>:lockable</code>). Neither adds MFA for you.</div>
+<p class="lede">Account flows face brute force, session hijacking, IDOR, and silent leaks in logs and regexes.</p>
+<div class="tldr">Throttle per IP <i>and</i> per account, require the current password for sensitive changes, filter logs, anchor Ruby regexes with <code>\A…\z</code>, and scope lookups through the current user.</div>
+<div class="ig ig-grid">
+  <div class="ig-c r"><span class="ig-i">🚦</span><b>Rate Limit</b><small>Per-IP + per-account + MFA</small></div>
+  <div class="ig-c y"><span class="ig-i">🔑</span><b>Re-authenticate</b><small>Current password for email/pw</small></div>
+  <div class="ig-c c"><span class="ig-i">🍯</span><b>CAPTCHA / Honeypot</b><small>Slows bots, never replaces limits</small></div>
+  <div class="ig-c p"><span class="ig-i">📝</span><b>Filter Logs</b><small>Redact passwords, tokens, cards</small></div>
+  <div class="ig-c y"><span class="ig-i">🎯</span><b>Anchor Regex</b><small>Use <code>\A…\z</code> in Ruby</small></div>
+  <div class="ig-c g"><span class="ig-i">🛡️</span><b>Scope Lookups</b><small><code>Current.user.projects.find</code></small></div>
+</div>
+<div class="rp partial">Rails 8's auth generator and Devise cover basics (Devise adds <code>:lockable</code>); neither adds MFA.</div>
 <div class="toc"><b>on this page</b><ol>
 <li><a href="#brute">Brute-forcing accounts</a></li><li><a href="#hijack">Account hijacking</a></li><li><a href="#captcha">CAPTCHAs</a></li><li><a href="#logging">Logging</a></li><li><a href="#regex">Regular expressions</a></li><li><a href="#priv">Privilege escalation</a></li></ol></div>
+
 <h2 class="h-danger" id="brute">8.1 Brute-forcing accounts</h2>
-<p>Attackers don't guess randomly. They try common passwords and ones leaked from other sites (<b>credential stuffing</b>). Most passwords fall within a few thousand tries.</p>
-<p>Defenses:</p>
-<ul>
-<li><b>Generic errors</b> on login and "forgot password".</li>
-<li><b>Rate limits</b> per IP and per account. Rails: <code>rate_limit to: 10, within: 3.minutes</code>.</li>
-<li><b>CAPTCHA</b> after a few failures.</li>
-<li><b>MFA</b>, so a right password still isn't enough.</li>
-</ul>
+<p>Bots replay leaked password dumps (<b>credential stuffing</b>). Defend with generic errors, per-IP + per-account rate limits, CAPTCHA after failures, and MFA.</p>
 <div class="anim" data-actors="Old breach dump|Attacker's bots|POST /session|rate limiter" data-title="Credential stuffing"><script type="application/json">[{"f": 0, "t": 1, "l": "1.4 billion email:password pairs", "c": "Passwords leaked from other sites. People reuse them."}, {"f": 1, "t": 2, "l": "ana@corp.test / Summer2019!", "k": "a", "c": "Bots try each pair once against our login."}, {"f": 2, "t": 1, "l": "401", "c": "Most fail. Some don't."}, {"f": 1, "t": 2, "l": "lee@corp.test / Lee1985!", "k": "a", "c": "A real reused password: without MFA, <b>account taken over<\/b>."}, {"f": 1, "t": 3, "l": "11th try from this IP in 3 min", "k": "b", "c": "<code>rate_limit to: 10, within: 3.minutes<\/code> answers 429 Too Many Requests."}, {"f": 1, "t": 3, "l": "botnet: 1 try per IP, many IPs", "k": "a", "c": "Per-IP limits don't see a distributed attack. Count failures <b>per account<\/b> too (rack-attack), and require MFA."}]</script></div>
 <div class="demo"><header><b>sim: dictionary attack vs rate limiting</b><span>the real password is #8,114 on the attacker's list</span></header><div class="body">
 <div class="row">
@@ -112,35 +117,34 @@
 <div class="row" style="margin-top:10px"><button class="btn red" id="bf-go" type="button">run attack ▶</button></div>
 <div class="out" id="bf-out" style="margin-top:10px"></div>
 </div></div>
-<div class="code">
+<div class="code" data-label="Per-IP + per-account throttling">
 <pre data-lang="rails">class SessionsController &lt; ApplicationController
   rate_limit to: 10, within: 3.minutes, only: :create,
              with: -&gt; { redirect_to new_session_url, alert: "Try again later." }
 end
 
-<span class="c"># config/initializers/rack_attack.rb: per-account limit across all IPs</span>
+<span class="c"># config/initializers/rack_attack.rb (per-account across all IPs)</span>
 Rack::Attack.throttle("logins/email", limit: 20, period: 1.hour) do |req|
   req.params["email_address"].to_s.downcase.presence if req.path == "/session" &amp;&amp; req.post?
 end</pre>
 <pre data-lang="node">const rateLimit = require("express-rate-limit");
 const loginLimiter = rateLimit({
-  windowMs: 3 * 60 * 1000, limit: 10,                <span class="c">// 10 per 3 minutes per IP</span>
+  windowMs: 3 * 60 * 1000, limit: 10,                <span class="c">// 10 / 3 min per IP</span>
   standardHeaders: "draft-7", legacyHeaders: false,
-  message: "Too many attempts. Try again in a few minutes.",
+  message: "Too many attempts. Try again later.",
 });
 app.post("/login", loginLimiter, loginHandler);
-<span class="c">// add a per-account counter (e.g. in Redis keyed by email) to stop botnets
-// that rotate IPs, and require a CAPTCHA once it passes a threshold</span></pre>
+<span class="c">// Also add a Redis per-account counter keyed by normalized email</span></pre>
 </div>
-<div class="rp partial"><code>rate_limit</code> needs a shared cache in production, or each server counts alone. For per-account limits, add <code>rack-attack</code>.</div>
+<div class="rp partial"><code>rate_limit</code> needs a shared cache in production; add <code>rack-attack</code> for per-account limits.</div>
+
 <h2 class="h-danger" id="hijack">8.2 Account hijacking</h2>
-<p>Someone grabs a session for a minute (unlocked laptop, XSS). They'll try to make it permanent by changing the password or email.</p>
-<h3>Passwords</h3>
-<p>Ask for the <b>current password</b> before setting a new one.</p>
-<h3>Email</h3>
-<p>Same for email, since a new email means they control password resets. Also notify the old address.</p>
-<h3>Other</h3>
-<p>Treat phone numbers, MFA devices and forwarding rules the same way.</p>
+<p>With a stolen session, an attacker tries to lock you out by changing your password, email, phone, MFA device, or forwarding rules.</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🔑</span><b>Current Password</b><small>Re-verify before change</small></div>
+  <div class="ig-s y"><span class="ig-i">📧</span><b>Notify Old Email</b><small>Alert real owner</small></div>
+  <div class="ig-s g"><span class="ig-i">✅</span><b>Confirm New Email</b><small>Verify before switching</small></div>
+</div>
 <div class="demo"><header><b>sim: attacker with a stolen session</b><span>try to take the account over</span></header><div class="body">
 <div class="row"><label><input id="ah-pw" type="checkbox"/> require current password for sensitive changes</label><label><input id="ah-notify" type="checkbox"/> notify old email + confirm new one</label></div>
 <div class="row" style="margin-top:10px">
@@ -150,12 +154,29 @@ app.post("/login", loginLimiter, loginHandler);
 <button class="btn" id="ah-reset" type="button">reset</button></div>
 <div class="log" id="ah-log" style="margin-top:10px"></div>
 </div></div>
-<div class="rp partial">Devise asks for the current password already. In our own settings code, check <code>user.authenticate(params[:current_password])</code>.</div>
+<div class="code" data-label="Require current password on email/password change">
+<pre data-lang="rails">class PasswordsController &lt; ApplicationController
+  def update
+    unless Current.user.authenticate(params[:current_password])
+      return redirect_to edit_password_path, alert: "Current password is wrong."
+    end
+    Current.user.update!(params.permit(:password, :password_confirmation))
+    redirect_to root_path, notice: "Password updated."
+  end
+end</pre>
+<pre data-lang="node">app.post("/account/password", requireAuth, async (req, res) =&gt; {
+  const ok = await bcrypt.compare(req.body.currentPassword, req.user.passwordHash);
+  if (!ok) return res.status(403).send("Current password is wrong.");
+  await updatePassword(req.user.id, req.body.newPassword);
+  res.redirect("/");
+});</pre>
+</div>
+<div class="rp partial">Devise checks the current password automatically; in custom settings, call <code>user.authenticate(params[:current_password])</code>.</div>
+
 <h2 class="h-fix" id="captcha">8.3 CAPTCHAs</h2>
-<p>Two flavors:</p>
 <ul>
-<li><b>Visible</b> (reCAPTCHA, Turnstile): ask humans to prove it. Works, but annoys people.</li>
-<li><b>Invisible</b>: a hidden <b>honeypot</b> field. People don't see it; dumb bots fill it in.</li>
+<li><b>Visible</b> (reCAPTCHA, Turnstile): proves human, adds friction.</li>
+<li><b>Invisible</b>: hidden <b>honeypot</b> field that humans skip and dumb bots fill.</li>
 </ul>
 <p>Neither replaces rate limiting.</p>
 <div class="demo"><header><b>sim: honeypot field</b><span>submit as a human, then as a bot</span></header><div class="body">
@@ -177,37 +198,36 @@ app.post("/login", loginLimiter, loginHandler);
 </div>
 <div class="out" id="hp-out" style="margin-top:10px"></div>
 </div></div>
+
 <h2 class="h-fix" id="logging">8.4 Logging</h2>
-<p>Frameworks log request params. That puts passwords and card numbers in plain text in log files, which get shared and kept for months.</p>
-<p>Mask sensitive params before they're logged.</p>
+<p>Request logs live for months and get shared — redact passwords, tokens, and PII before they hit disk.</p>
 <div class="demo"><header><b>sim: request log filter</b><span>edit the filter list</span></header><div class="body">
 <label for="lg-filter">filtered parameter name fragments (comma-separated)</label>
 <input id="lg-filter" type="text" value="passw, secret, token"/>
 <div class="out" id="lg-out" style="margin-top:10px"></div>
 </div></div>
-<div class="code">
-<pre data-lang="rails"><span class="c"># config/initializers/filter_parameter_logging.rb (generated)</span>
+<div class="code" data-label="Redact sensitive fields from logs">
+<pre data-lang="rails"><span class="c"># config/initializers/filter_parameter_logging.rb</span>
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
-  :card_number, :national_id                  <span class="c"># add your own</span>
+  :card_number, :national_id
 ]</pre>
-<pre data-lang="node"><span class="c">// pino (common Express logger) supports redaction paths</span>
-const logger = require("pino")({
+<pre data-lang="node">const logger = require("pino")({
   redact: { paths: ["req.body.password", "req.body.card_number",
                     "req.headers.authorization", "req.headers.cookie", "*.token"],
             censor: "[FILTERED]" },
 });</pre>
 </div>
-<div class="rp yes"><code>filter_parameters</code> already masks passwords, tokens, keys and more. Add your own fields, like card numbers.</div>
+<div class="rp yes">Rails filters common secrets by default via <code>filter_parameters</code>; add domain-specific PII like card numbers.</div>
+
 <h2 class="h-danger" id="regex">8.5 Regular expressions</h2>
-<p>"Start" and "end" anchors mean different things in different languages:</p>
-<div class="tablewrap"><table><thead><tr><th>language</th><th><code>^</code> / <code>$</code> mean…</th><th>whole-string anchors</th></tr></thead><tbody>
-<tr><td>Ruby</td><td>start / end of <b>any line</b>, always</td><td><code>\A</code> … <code>\z</code></td></tr>
-<tr><td>JavaScript</td><td>start / end of string, unless the <code>m</code> flag is set</td><td><code>^</code> … <code>$</code> without <code>m</code></td></tr>
-<tr><td>PHP (PCRE)</td><td><code>$</code> also matches before a trailing <code>\n</code>; it allows a trailing newline unless <code>D</code> flag</td><td><code>\A</code> … <code>\z</code></td></tr>
-<tr><td>Java</td><td><code>matches()</code> checks the whole string</td><td><code>matches()</code> or <code>\A</code>…<code>\z</code></td></tr>
+<p>In Ruby, <code>^</code> and <code>$</code> match <b>any line</b> — so a two-line payload like <code>javascript:…\nhttp://ok.test</code> bypasses a naive URL check.</p>
+<div class="tablewrap"><table><thead><tr><th>Language</th><th><code>^</code> / <code>$</code></th><th>Whole-string anchors</th></tr></thead><tbody>
+<tr><td>Ruby</td><td>start / end of <b>any line</b></td><td><code>\A</code> … <code>\z</code></td></tr>
+<tr><td>JavaScript</td><td>whole string (unless <code>m</code> flag)</td><td><code>^</code> … <code>$</code> without <code>m</code></td></tr>
+<tr><td>PHP (PCRE)</td><td><code>$</code> allows trailing <code>\n</code> (unless <code>D</code>)</td><td><code>\A</code> … <code>\z</code></td></tr>
+<tr><td>Java</td><td><code>matches()</code> checks whole string</td><td><code>matches()</code> or <code>\A</code>…<code>\z</code></td></tr>
 </tbody></table></div>
-<p>The classic bug: a URL check passes because the <i>second line</i> looks fine, while line one is <code>javascript:</code>. Anchor to the whole string and test with newlines.</p>
 <div class="demo"><header><b>sim: anchors and newlines</b><span>JavaScript regex engine, live</span></header><div class="body">
 <label for="rx-in">input (use the buttons to insert a newline)</label>
 <textarea id="rx-in" rows="2">javascript:alert(document.cookie)/*
@@ -217,11 +237,22 @@ http://ok.test/*/" type="button">two-line payload</button><button class="btn" da
 " type="button">"admin" + trailing newline</button></div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>pattern</th><th>behaves like</th><th>result</th></tr></thead><tbody id="rx-out"></tbody></table></div>
 </div></div>
-<div class="rp yes">Rails' format validator refuses <code>^</code>/<code>$</code> unless you say <code>multiline: true</code>. Regexes elsewhere get no such check.</div>
+<div class="code" data-label="Whole-string regex validation">
+<pre data-lang="rails"><span class="bad"># BAD: passes "alice\n&lt;script&gt;alert(1)&lt;/script&gt;"</span>
+username.match?(/^[a-z0-9_]+$/)
+
+<span class="ok"># GOOD: \A and \z anchor the entire string</span>
+validates :username, format: { with: /\A[a-z0-9_]+\z/ }</pre>
+<pre data-lang="node"><span class="bad">// BAD: /m flag makes ^/$ match any line</span>
+/^[a-z0-9_]+$/m.test(username);
+
+<span class="ok">// GOOD: no /m flag anchors the whole string</span>
+/^[a-z0-9_]+$/.test(username);</pre>
+</div>
+<div class="rp yes">Rails' <code>format</code> validator rejects <code>^</code>/<code>$</code> unless you pass <code>multiline: true</code>, but raw Ruby regexes don't.</div>
+
 <h2 class="h-danger" id="priv">8.6 Privilege escalation</h2>
-<p>One of the most common bugs on the web: change <code>/projects/1042</code> to <code>1043</code> and see someone else's project. It's called <b>IDOR</b> (Insecure Direct Object Reference).</p>
-<p>Fix: always look things up through the current user. <code>current_user.projects.find(id)</code>, not <code>Project.find(id)</code>.</p>
-<p>And remember: hidden fields and front-end checks aren't security. Anyone can edit what their browser sends.</p>
+<p>Changing <code>/projects/1042</code> to <code>1043</code> to read someone else's record is <b>IDOR</b> (Insecure Direct Object Reference). Always scope lookups through the current user — never trust hidden fields or front-end checks.</p>
 <div class="demo"><header><b>sim: edit the ID</b><span>you are user #7 (dana)</span></header><div class="body">
 <div class="row"><span>GET /projects/</span><input id="id-in" style="width:110px" type="number" value="1042"/><button class="btn" id="id-prev" type="button">−1</button><button class="btn" id="id-next" type="button">+1</button></div>
 <div class="grid2" style="margin-top:10px">
@@ -229,26 +260,26 @@ http://ok.test/*/" type="button">two-line payload</button><button class="btn" da
 <div class="box"><p class="cap g">current_user.projects.find(id)</p><div class="out" id="id-b"></div></div>
 </div>
 </div></div>
-<div class="code">
+<div class="code" data-label="Scope lookups to the current user">
 <pre data-lang="rails"><span class="bad"># VULNERABLE: any logged-in user can read any project</span>
 @project = Project.find(params[:id])
 
-<span class="ok"># SAFE: scope through the current user; others get 404 (RecordNotFound)</span>
+<span class="ok"># SAFE: scoped to owner; others get 404</span>
 @project = Current.user.projects.find(params[:id])
 
-<span class="c"># shared resources: a policy object (Pundit)</span>
+<span class="c"># shared resources: Pundit policy</span>
 @project = Project.find(params[:id])
-authorize @project            <span class="c"># ProjectPolicy#show? decides</span></pre>
-<pre data-lang="node"><span class="bad">// VULNERABLE: any logged-in user can read any project</span>
+authorize @project</pre>
+<pre data-lang="node"><span class="bad">// VULNERABLE</span>
 const p = await db.query("SELECT * FROM projects WHERE id = $1", [req.params.id]);
 
-<span class="ok">// SAFE: owner is part of the lookup; others get a 404</span>
+<span class="ok">// SAFE: owner_id in WHERE clause</span>
 const p = await db.query(
   "SELECT * FROM projects WHERE id = $1 AND owner_id = $2",
   [req.params.id, req.user.id]);
 if (!p.rows.length) return res.sendStatus(404);</pre>
 </div>
-<div class="rp no">No authorization built in. Scope through <code>current_user</code>, or use Pundit. More in section 09.</div>
+<div class="rp no">No built-in authorization. Scope through <code>Current.user</code> or use Pundit (section 09).</div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>In Ruby, a developer validates usernames with <code>/^[a-z0-9_]+$/</code>. What happens if someone submits <code>"alice\n&lt;script&gt;alert(1)&lt;/script&gt;"</code>?</p><div class="opts"><button type="button">It fails validation because <code>&lt;</code> is not allowed</button><button type="button">It passes! In Ruby <code>^</code> and <code>$</code> match the start/end of <i>any line</i>; use <code>\A</code> and <code>\z</code> instead</button><button type="button">It raises a <code>RegexpError</code> at runtime</button><button type="button">It strips the second line automatically</button></div><p class="explain">Always use <code>\A</code> and <code>\z</code> for whole-string matching in Ruby.</p></div>
@@ -259,7 +290,7 @@ if (!p.rows.length) return res.sendStatus(404);</pre>
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/08-user-management.js?v=f8b4b2df6d"></script>
 </body>
 </html>

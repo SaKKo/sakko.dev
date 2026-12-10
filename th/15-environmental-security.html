@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="15-environmental-security">
@@ -81,34 +81,37 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="14-deserialization-and-xxe.html" title="14 Deserialization และ XXE"><i>◀</i><span>14 Deserialization และ XXE</span></a><a class="tn-next" href="16-cryptography.html" title="16 การเข้ารหัสและการปกป้องข้อมูล"><span>16 การเข้ารหัสและการปกป้องข้อมูล</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · ความปลอดภัยของสภาพแวดล้อม</h1>
-<p class="lede">การเสริมความแข็งแรงเซิร์ฟเวอร์เป็นงานเฉพาะ แต่นักพัฒนาทุกคนรับผิดชอบส่วนหนึ่ง: secret ที่แอปใช้ ต้องไม่ไปอยู่ในที่ที่ผู้โจมตีอ่านได้</p>
-<div class="tldr">ห้ามเอาคีย์ความลับเข้า Git เด็ดขาด ตั้งให้แอปหยุดทำงานทันทีตอนเริ่มรันหากคีย์หาย (<code>credentials.key!</code> หรือ <code>ENV.fetch</code>) และถ้าคีย์เผลอหลุดขึ้น Git หรือ log ต้องยกเลิกและเปลี่ยนคีย์ใหม่ทันที การลบ commit ไม่ช่วย</div>
+<p class="lede">นักพัฒนาทุกคนรับผิดชอบ secret ที่แอปใช้ — อย่าให้หลุดเข้า Git, log, Docker image หรือ bundle ฝั่งหน้าเว็บ</p>
+<div class="tldr">เก็บคีย์ไว้นอก Git (<code>.gitignore</code> + secret scanning), ให้แอปพังทันทีตอนบูตถ้าขาดคีย์ (<code>credentials.key!</code> / <code>ENV.fetch</code>) และยกเลิก/เปลี่ยนคีย์ทันทีที่รั่ว</div>
+
 <h2 class="h-ref">อะไรนับเป็น secret</h2>
-<ul>
-<li>URL และรหัสผ่านของฐานข้อมูล</li>
-<li>คีย์ลงนามของแอป (<code>secret_key_base</code>) ใครได้ไปก็ปลอม session ได้ทุกคน</li>
-<li>API key ของบุคคลที่สาม: ผู้ให้บริการชำระเงิน บริการอีเมล ข้อมูลรับรองคลาวด์</li>
-<li>OAuth client secret, secret สำหรับลงนาม webhook, คีย์ส่วนตัวของ TLS/SSH</li>
-</ul>
-<p>รั่วจากที่ไหน: Git commit, Docker image, log, แชต, bundle ฝั่งหน้าเว็บ</p>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🔑</span><b>Signing Keys</b><small><code>secret_key_base</code> ปลอม session ได้ทุกคน</small></div>
+<div class="ig-c y"><span class="ig-i">🗄️</span><b>DB Credentials</b><small>URL, รหัสผ่าน, connection string</small></div>
+<div class="ig-c c"><span class="ig-i">💳</span><b>API &amp; Cloud Keys</b><small>Stripe, AWS, SMTP, OAuth secret</small></div>
+<div class="ig-c p"><span class="ig-i">🔐</span><b>Private Keys</b><small>TLS cert, SSH, webhook secret</small></div>
+</div>
+<p class="ig-cap">จุดที่รั่วบ่อย: Git commit, Docker image, log, แชต, bundle ฝั่งหน้าเว็บ</p>
+
 <h2 class="h-fix">สามวิธีในการจัดการ secret</h2>
 <div class="tabs"><div role="tablist"><button role="tab">1 · environment variable</button><button role="tab">2 · ไฟล์เข้ารหัสใน repo</button><button role="tab">3 · secret manager</button></div>
 <div role="tabpanel">
-<p>secret มาจาก environment variable ที่แพลตฟอร์มตั้งให้ ในเครื่องใช้ไฟล์ <code>.env</code> ที่อยู่ใน gitignore</p>
-<p>ง่าย แต่ไม่มี audit trail</p>
+<p>ใช้ env var บน production และไฟล์ <code>.env</code> ที่ git-ignore ไว้ในเครื่อง ง่ายแต่ไม่มี audit trail</p>
 </div>
 <div role="tabpanel">
-<p>แบบ Rails: secret อยู่ในไฟล์เข้ารหัสที่ commit ได้ (<code>credentials.yml.enc</code>) ส่วนคีย์ (<code>master.key</code>) ห้ามเข้า Git</p>
-<div class="rp yes">ไฟล์ credentials เข้ารหัสแล้ว commit ได้ <code>master.key</code> อยู่ใน gitignore ส่วนเซิร์ฟเวอร์ใช้ <code>RAILS_MASTER_KEY</code></div>
+<p>Rails เข้ารหัส secret ไว้ใน <code>credentials.yml.enc</code> (commit ได้) ส่วน <code>master.key</code> อยู่นอก Git</p>
+<div class="rp yes">commit <code>credentials.yml.enc</code> ได้ แต่ต้อง git-ignore <code>master.key</code> และส่ง <code>RAILS_MASTER_KEY</code> บนเซิร์ฟเวอร์</div>
 </div>
 <div role="tabpanel">
-<p>บริการอย่าง Vault หรือ AWS Secrets Manager ส่ง secret ให้แอป บันทึกทุกการอ่าน และหมุนเวียนให้</p>
-
+<p>Vault หรือ AWS Secrets Manager ส่ง secret ตอนรัน บันทึกทุกการอ่าน และหมุนเวียนคีย์ให้อัตโนมัติ</p>
 </div></div>
 <div class="demo"><header><b>sim: ไฟล์ credentials ที่เข้ารหัส</b><span>AES-GCM จริงในเบราว์เซอร์ของคุณ</span></header><div class="body">
 <p class="hint">ลองเข้ารหัส secret ดูว่าอะไร commit ได้ แล้วลองใช้คีย์ผิด</p>
@@ -126,8 +129,9 @@ secret_key_base: 9f1c0e7d2a…</textarea></div>
 <div class="box"><p class="cap">เซิร์ฟเวอร์บูต</p><div class="row"><button class="btn" id="cr-dec" type="button">ถอดรหัสด้วย master.key</button><button class="btn red" id="cr-bad" type="button">ถอดรหัสด้วยคีย์ผิด</button></div><div class="out" id="cr-dout" style="margin-top:8px"></div></div>
 </div>
 </div></div>
+
 <h2 class="h-fix">การอ่าน secret ในโค้ด</h2>
-<p>โหลด secret ตอนเริ่มทำงาน และ <b>ให้แอปพังถ้าขาด</b> ค่าสำรองเงียบๆ อย่าง <code>"changeme"</code> คือเหตุที่แอปไปลงนาม session ด้วยคีย์ที่คนรู้</p>
+<p>โหลด secret ตอนบูตและ <b>ให้แอปพังถ้าขาด</b> — ห้ามใส่ค่าสำรองแบบ <code>"changeme"</code> เด็ดขาด</p>
 <div class="code">
 <pre data-lang="rails"><span class="c"># bin/rails credentials:edit --environment production</span>
 <span class="c">#   → config/credentials/production.yml.enc + config/credentials/production.key</span>
@@ -151,15 +155,29 @@ export default env;
 if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 <span class="bad">// never: process.env.SESSION_SECRET || "changeme"</span></pre>
 </div>
-<div class="rp partial"><code>credentials.some_key</code> คืน <code>nil</code> แบบเงียบๆ ให้ใช้ <code>credentials.some_key!</code> เพื่อให้แอปหยุดบูตถ้าขาด secret</div>
+<div class="rp partial"><code>credentials.some_key</code> คืน <code>nil</code> เงียบๆ ใช้ <code>credentials.some_key!</code> เพื่อให้หยุดบูตทันที</div>
+<div class="code" data-label=".gitignore · กัน secret หลุดเข้า git"><pre>.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/*.key
+*.pem</pre></div>
+
 <h2 class="h-fix">commit ได้อย่างปลอดภัยไหม?</h2>
 <div class="demo"><header><b>ควิซ: แยกประเภทไฟล์</b><span>กด commit หรือ ignore สำหรับแต่ละไฟล์</span></header><div class="body">
 <div class="tablewrap"><table id="gi-tbl"></table></div>
 <div class="out" id="gi-score" style="margin-top:10px"></div>
 </div></div>
+
 <h2 class="h-alert">ถ้า secret รั่ว</h2>
-<p>ลบ commit ไม่ช่วย บอทเก็บคีย์ไปภายในไม่กี่นาที <b>หมุนเวียนคีย์ก่อน</b> แล้วเพิ่มตัวสแกนใน pre-commit และ CI</p>
-<div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="คีย์ที่รั่ว นาทีต่อนาที"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "คีย์จริงหลุดเข้าไปใน commit สาธารณะโดยบังเอิญ"}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "บอทสแกน public event stream ของ GitHub ตลอดเวลา คีย์คลาวด์และคีย์ชำระเงินที่รั่วเคยถูกนำไปใช้ภายในไม่กี่นาที"}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "คีย์ถูกใช้ก่อนที่ใครจะสังเกต"}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "การลบ commit ให้ความรู้สึกว่าแก้แล้ว…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…แต่ clone, fork, cache และบอทมีมันไปแล้ว"}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>การหมุนเวียนคีย์คือทางแก้จริงทางเดียว<\/b> จากนั้นเพิ่มตัวสแกน secret ใน pre-commit และ GitHub push protection"}]</script></div>
+<p><code>git push --force</code> ช่วยไม่ได้ — บอทดูดคีย์จาก repo สาธารณะภายในไม่กี่นาที</p>
+<div class="ig ig-flow">
+<div class="ig-s r"><span class="ig-i">🚨</span><b>Revoke &amp; Rotate</b><small>ยกเลิกและออกคีย์ใหม่ทันที</small></div>
+<div class="ig-s y"><span class="ig-i">🔍</span><b>ตรวจ Log</b><small>เช็กว่าถูกนำไปใช้หรือยัง</small></div>
+<div class="ig-s c"><span class="ig-i">🧹</span><b>ล้างประวัติ</b><small>ลบออกจาก repo ถ้าจำเป็น</small></div>
+<div class="ig-s g"><span class="ig-i">🛡️</span><b>ติดตัวกัน</b><small>gitleaks + push protection</small></div>
+</div>
+<div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="คีย์ที่รั่ว นาทีต่อนาที"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "คีย์จริงหลุดเข้าไปใน commit สาธารณะโดยบังเอิญ"}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "บอทสแกน public event stream ของ GitHub ตลอดเวลาและเอาคีย์ไปใช้ภายในไม่กี่นาที"}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "คีย์ถูกใช้ก่อนที่ใครจะสังเกต"}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "การลบ commit ให้ความรู้สึกว่าแก้แล้ว…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…แต่ clone, fork, cache และบอทมีมันไปแล้ว"}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>การหมุนเวียนคีย์คือทางแก้จริงทางเดียว<\/b> จากนั้นเพิ่มตัวสแกน pre-commit และ GitHub push protection"}]</script></div>
 <div class="demo"><header><b>sim: ตัวสแกน secret</b><span>วาง diff หรือไฟล์ config</span></header><div class="body">
 <textarea id="sc-in" rows="7">+ const stripe = require("stripe")("sk_live_51HxQ9aL2kJ8mN0pQrStUvWx");
 + AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
@@ -169,6 +187,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 + const color = "#28FE14";</textarea>
 <div class="out" id="sc-out" style="margin-top:10px"></div>
 </div></div>
+<div class="term" data-title="สแกนหา secret ด้วย gitleaks" data-prompt="~ %"><script type="application/json">[{"c":"gitleaks protect --staged --redact","o":"Finding: REDACTED (stripe-access-token) in config/payments.rb:4\nWRN leaks found: 1","n":"บล็อก commit ในเครื่องก่อนคีย์จะหลุดออกไป"},{"c":"gitleaks detect --source . --redact","o":"INF no leaks found","n":"รันบน CI เพื่อตรวจคีย์หลุดทั้งประวัติ commit"}]</script></div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="0"><p>ทำไมการเขียนโค้ด <code>ENV["JWT_SECRET"] || "default_secret"</code> ถึงเป็นช่องโหว่ร้ายแรง?</p><div class="opts"><button type="button">เพราะถ้าลืมตั้งค่าตัวแปรบน production แอปจะรันต่อเงียบๆ โดยใช้คีย์สำรองที่ใครๆ ก็เดาได้ในการปลอมแปลง token!</button><button type="button">เพราะอ่านค่าจาก ENV ช้ากว่าค่าคงที่</button><button type="button">เพราะ Ruby ล็อกค่าสตริงใน ENV</button><button type="button">เพราะทำให้รัน <code>bin/rails routes</code> ไม่ผ่าน</button></div><p class="explain">ต้องใช้ <code>ENV.fetch("JWT_SECRET")</code> หรือ <code>credentials.jwt_secret!</code> เพื่อให้แอปฟ้องและหยุดบูตทันทีที่ตั้งค่าคีย์ตกหล่น</p></div>
@@ -179,7 +198,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/15-environmental-security.js?v=344f3c2bcb"></script>
 </body>
 </html>

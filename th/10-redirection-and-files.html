@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="10-redirection-and-files">
@@ -81,19 +81,21 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="09-mass-assignment-and-authorization.html" title="09 Mass Assignment และ Authorization"><i>◀</i><span>09 Mass Assignment และ Authorization</span></a><a class="tn-next" href="11-http-security-headers.html" title="11 HTTP Security Header"><span>11 HTTP Security Header</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 10-redirection-and-files</b></p>
 <h1>10 · Redirect และไฟล์</h1>
-<p class="lede">ทั้งสองแปลง input ของผู้ใช้เป็นตำแหน่ง: URL ที่จะไป หรือไฟล์บนดิสก์ ถ้าให้ผู้ใช้เลือกตำแหน่งเอง ผู้โจมตีจะเลือกที่ที่คุณไม่ได้คิดไว้</p>
-<div class="tldr">จำกัดการ redirect ให้อยู่ในโดเมนเราเท่านั้น (<code>url_from</code>) อย่าเชื่อชื่อไฟล์หรือ <code>Content-Type</code> ที่อัปโหลดมา เก็บไฟล์นอก <code>public/</code> ด้วยชื่อสุ่ม (Active Storage) และดึงไฟล์ดาวน์โหลดผ่าน ID ในฐานข้อมูลที่ตรวจสิทธิ์แล้วแทนการใช้ชื่อไฟล์</div>
+<p class="lede">input ของผู้ใช้ที่แปลงเป็น URL หรือ path บนดิสก์ เปิดช่องให้ผู้โจมตีพาไปในที่ที่เราไม่ได้ตั้งใจ</p>
+<div class="tldr">จำกัด redirect ในโดเมนเรา (<code>url_from</code>), เก็บไฟล์อัปโหลดนอก <code>public/</code> ด้วยชื่อสุ่ม, ตรวจ magic bytes + ขนาด และดาวน์โหลดผ่าน DB ID ที่ตรวจสิทธิ์แล้ว</div>
 <h2 class="h-danger">10.1 Redirect</h2>
-<p>หลายแอปมี <code>/login?next=/dashboard</code> ถ้าเรา redirect ไปตามที่ <code>next</code> บอก ผู้โจมตีก็สร้างลิงก์ที่เริ่มที่เว็บเราแต่จบที่เว็บเขาได้:</p>
+<p><code>/login?next=…</code> ที่ไม่ตรวจปลายทาง ทำให้ผู้โจมตีสร้างลิงก์ phishing ที่เริ่มบนเว็บเราแต่จบที่เว็บปลอมได้</p>
 <pre class="plain">https://bank.test/login?next=https://bank-secure-login.evil.test/</pre>
-<p>เหยื่อเห็นโดเมนของเรา ล็อกอินจริง แล้วไปเจอหน้าปลอม "session หมดอายุ" phishing ที่สมบูรณ์แบบ</p>
-<p>ทางแก้: redirect ไปได้เฉพาะ path ในเว็บเรา และใช้ URL parser จริง เพราะการเช็กสตริงหลอกได้ง่าย</p>
-<div class="anim" data-actors="Victim|bank.test|bank-secure-login.evil.test" data-title="phishing ผ่าน open redirect"><script type="application/json">[{"n": 0, "l": "email: \"Verify your account\" → bank.test/login?next=…", "k": "a", "c": "ลิงก์ชี้ไปที่ bank.test จริงๆ จึงดูน่าเชื่อถือ และผ่านตัวกรองสแปมหลายตัว"}, {"f": 0, "t": 1, "l": "GET /login?next=https://bank-secure-login.evil.test", "c": "เหยื่อล็อกอินบนเว็บจริง"}, {"f": 1, "t": 0, "l": "302 Location: https://bank-secure-login.evil.test", "k": "a", "c": "แอป redirect ไปตามที่ <code>next<\/code> บอก"}, {"f": 0, "t": 2, "l": "GET /  (pixel-perfect copy)", "k": "a", "c": "\"session หมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง\""}, {"f": 0, "t": 2, "l": "POST password", "k": "a", "c": "<b>ข้อมูลล็อกอินถูกขโมย<\/b> ทันทีหลังล็อกอินจริง"}, {"n": 1, "l": "Rails 7+: raise_on_open_redirects / url_from", "k": "k", "c": "ด้วยค่าเริ่มต้นของ Rails <code>redirect_to<\/code> ไปยัง host อื่นจะ raise <code>UnsafeRedirectError<\/code>"}, {"f": 1, "t": 0, "l": "302 Location: /dashboard (fallback)", "k": "k", "c": "<code>url_from(params[:next]) || root_path<\/code> ทำให้ redirect อยู่ในเว็บของคุณเอง"}]</script></div>
+<p>ทางแก้: redirect เฉพาะ path ใน origin เดียวกันด้วย URL parser จริง เพราะการเช็กสตริงหลบได้ง่าย</p>
+<div class="anim" data-actors="Victim|bank.test|bank-secure-login.evil.test" data-title="phishing ผ่าน open redirect"><script type="application/json">[{"n": 0, "l": "email: \"Verify your account\" → bank.test/login?next=…", "k": "a", "c": "ลิงก์เริ่มที่ bank.test จริง จึงดูน่าเชื่อถือ"}, {"f": 0, "t": 1, "l": "GET /login?next=https://bank-secure-login.evil.test", "c": "เหยื่อล็อกอินบนเว็บจริง"}, {"f": 1, "t": 0, "l": "302 Location: https://bank-secure-login.evil.test", "k": "a", "c": "แอป redirect ไปตาม <code>next<\/code>"}, {"f": 0, "t": 2, "l": "GET /  (pixel-perfect copy)", "k": "a", "c": "\"session หมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง\""}, {"f": 0, "t": 2, "l": "POST password", "k": "a", "c": "<b>ข้อมูลล็อกอินถูกขโมย<\/b> ทันทีหลังล็อกอินจริง"}, {"n": 1, "l": "Rails 7+: raise_on_open_redirects / url_from", "k": "k", "c": "Rails raise <code>UnsafeRedirectError<\/code> เมื่อไป host อื่น"}, {"f": 1, "t": 0, "l": "302 Location: /dashboard (fallback)", "k": "k", "c": "<code>url_from(params[:next]) || root_path<\/code> อยู่ในโดเมนเราเสมอ"}]</script></div>
 <div class="demo"><header><b>sim: ประลองตัวตรวจ redirect</b><span>ลองวิธีหลบเลี่ยง</span></header><div class="body">
 <label for="rd-in">?next=</label><input id="rd-in" type="text" value="/dashboard"/>
 <div class="row" style="margin-top:8px"><span class="d">payloads:</span>
@@ -110,12 +112,10 @@
 <div class="code">
 <pre data-lang="rails"><span class="c"># Rails 7.0+ default: raise_on_open_redirects = true</span>
 redirect_to params[:next]                         <span class="c"># raises for foreign hosts</span>
-<span class="bad">redirect_to params[:next], allow_other_host: true</span>  # opts out: never with user input
+<span class="bad">redirect_to params[:next], allow_other_host: true</span>  # ห้ามใช้กับ user input
 
-<span class="c"># keep "return to" on our own site</span>
 <span class="ok">redirect_to url_from(params[:next]) || root_path</span></pre>
 <pre data-lang="node">function safeNext(next) {
-  <span class="c">// resolve against our own origin, then require the same origin</span>
   try {
     const u = new URL(next, "https://bank.test");
     if (u.origin !== "https://bank.test") return "/";
@@ -124,12 +124,11 @@ redirect_to params[:next]                         <span class="c"># raises for f
 }
 app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)));</pre>
 </div>
-<div class="rp yes">ตั้งแต่ Rails 7 <code>redirect_to</code> ไม่ยอมไป host อื่น เว้นแต่ใส่ <code>allow_other_host: true</code> ให้ใช้ <code>url_from(params[:next])</code> แอปเก่าที่อัปเกรดมาอาจยังปิดอยู่ ลอง grep ดู</div>
+<div class="term" data-title="ตรวจหา open redirect" data-prompt="~/app %"><script type="application/json">[{"c":"grep -rn 'allow_other_host' app/ config/","o":"app/controllers/sessions_controller.rb:14:  redirect_to params[:next], allow_other_host: true","n":"เช็กทุกจุดที่ใช้ allow_other_host: true กับ params"}]</script></div>
+<div class="rp yes">Rails 7+ บล็อก host อื่นเป็นค่าเริ่มต้น ใช้ <code>url_from(params[:next])</code> และ grep หา <code>allow_other_host: true</code> ในแอปที่อัปเกรดมา</div>
 
-
-<h2 class="h-danger">10.2 การอัปโหลดไฟล์: ชื่อไฟล์</h2>
-<p>ชื่อไฟล์มาจากผู้โจมตี ถ้าบันทึกตามนั้น <code>../../config/master.key</code> จะไปอยู่นอกโฟลเดอร์อัปโหลด</p>
-<p>อย่าพยายามลบส่วนที่ "ไม่ดี" เพราะอาจสร้างของใหม่ขึ้นมา ให้รับเฉพาะตัวอักษรที่ปลอดภัย หรือดีกว่านั้น ไม่ใช้ชื่อเขาเลย ใช้ชื่อสุ่มแทน</p>
+<h2 class="h-danger">10.2 การอัปโหลดไฟล์: ชื่อไฟล์และ DoS</h2>
+<p>ชื่อไฟล์จากผู้ใช้เช่น <code>../../config/master.key</code> หลุดออกนอกโฟลเดอร์ได้ ไม่ต้องใช้ชื่อเดิม—สุ่มชื่อไฟล์ใหม่แทน</p>
 <div class="demo"><header><b>sim: ทำความสะอาดชื่อไฟล์</b><span>blocklist เทียบกับ allowlist</span></header><div class="body">
 <label for="fn-in">ชื่อไฟล์ที่อัปโหลด</label><input id="fn-in" type="text" value="....//....//etc/passwd"/>
 <div class="row" style="margin-top:8px"><span class="d">try:</span>
@@ -145,30 +144,52 @@ app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)))
 <div class="box"><p class="cap g">ดีที่สุด: ชื่อสุ่ม</p><div class="out" id="fn-c"></div></div>
 </div>
 </div></div>
-<div class="rp yes">Active Storage ใช้คีย์สุ่มให้แล้ว ถ้าเขียนไฟล์เองด้วย <code>original_filename</code> ปัญหาก็กลับมา</div>
-<h3>การอัปโหลดกับ denial of service</h3>
-<p>การย่อรูปหรือแปลงไฟล์ช้า ให้ทำใน background job และจำกัดขนาดไฟล์ที่ proxy</p>
-<h2 class="h-danger">10.3 โค้ดที่รันได้ในไฟล์อัปโหลด</h2>
-<p>ถ้าไฟล์อัปโหลดอยู่ในโฟลเดอร์สาธารณะ เซิร์ฟเวอร์อาจรันมัน และไฟล์ <code>.html</code> หรือ <code>.svg</code> ที่อัปโหลดก็รัน JavaScript บนโดเมนเราได้</p>
 <ul>
-<li>เก็บไฟล์อัปโหลด <b>นอก web root</b> หรือใน object storage (S3, GCS) บนโดเมนแยก</li>
-<li>ส่งไฟล์โดยระบุชนิดชัดเจน และให้เป็นไฟล์ดาวน์โหลด</li>
-<li>ส่ง <code>X-Content-Type-Options: nosniff</code> เพื่อไม่ให้เบราว์เซอร์เดา (หัวข้อ 11)</li>
-<li>ตรวจชนิดไฟล์จริงโดยอ่าน magic bytes ไม่ใช่เชื่อนามสกุลหรือ <code>Content-Type</code> ที่เบราว์เซอร์ส่งมา</li>
+<li><b>DoS:</b> จำกัดขนาดไฟล์ที่ proxy (เช่น nginx <code>client_max_body_size 10m;</code>) และย่อรูปใน background job</li>
 </ul>
-<div class="rp partial">Active Storage เก็บไฟล์นอก <code>public/</code> ตรวจชนิดไฟล์จริงจากเนื้อไฟล์ และให้ดาวน์โหลดไฟล์เสี่ยงอย่าง HTML กับ SVG แทนการแสดงผล แต่มัน <i>ไม่ปฏิเสธ</i> ไฟล์ใดๆ: การตรวจชนิดและขนาดไฟล์เป็นหน้าที่ของเรา</div>
+<div class="rp yes">Active Storage ใช้คีย์สุ่มให้แล้ว การเขียนไฟล์เองด้วย <code>original_filename</code> ทำให้ช่องโหว่กลับมา</div>
+
+<h2 class="h-danger">10.3 โค้ดที่รันได้ในไฟล์อัปโหลด</h2>
+<p>ไฟล์อัปโหลดที่เสิร์ฟตรงบนโดเมนเรา—โดยเฉพาะ <code>.html</code> และ <code>.svg</code>—รัน JavaScript ได้ (Stored XSS)</p>
+<div class="ig ig-grid">
+<div class="ig-c g"><span class="ig-i">📦</span><b>นอก Web Root</b><small>เก็บนอก <code>public/</code> หรือบน S3/GCS</small></div>
+<div class="ig-c c"><span class="ig-i">🔬</span><b>Magic Bytes</b><small>ตรวจเนื้อไฟล์จริง ไม่เชื่อ header</small></div>
+<div class="ig-c y"><span class="ig-i">⬇️</span><b>บังคับดาวน์โหลด</b><small><code>Content-Disposition: attachment</code></small></div>
+<div class="ig-c p"><span class="ig-i">🛡️</span><b>ห้ามเดาชนิด</b><small><code>X-Content-Type-Options: nosniff</code></small></div>
+</div>
+<div class="code" data-label="ตรวจชนิดและขนาดไฟล์ตอนอัปโหลด">
+<pre data-lang="rails">class Document &lt; ApplicationRecord
+  has_one_attached :file
+  validate :safe_file
+
+  def safe_file
+    return unless file.attached?
+    <span class="ok">unless file.blob.content_type.in?(%w[image/png image/jpeg application/pdf])</span>
+      errors.add(:file, "unsupported type")
+    end
+    errors.add(:file, "too large") if file.blob.byte_size &gt; 5.megabytes
+  end
+end</pre>
+<pre data-lang="node">import { fileTypeFromBuffer } from "file-type";
+const ALLOWED = new Set(["image/png", "image/jpeg", "application/pdf"]);
+
+const detected = await fileTypeFromBuffer(req.file.buffer);
+if (!detected || !ALLOWED.has(detected.mime)) return res.sendStatus(415);</pre>
+</div>
+<div class="rp partial">Active Storage เก็บไฟล์นอก <code>public/</code> ตรวจ magic bytes และบังคับดาวน์โหลด HTML/SVG แต่เราต้องตรวจชนิดที่อนุญาตและขนาดไฟล์เอง</div>
+
 <h2 class="h-danger">10.4 การดาวน์โหลดไฟล์และ path traversal</h2>
-<p>บั๊กเดียวกันแต่กลับทิศ: URL ดาวน์โหลดที่สร้าง path จากพารามิเตอร์</p>
+<p>การสร้าง path จาก input เปิดให้ผู้โจมตีอ่านไฟล์ลับอย่าง <code>../config/master.key</code> หรือ <code>../.env</code> ได้</p>
 <div class="code">
 <pre data-lang="rails"><span class="bad"># VULNERABLE</span>
 def download
   send_file Rails.root.join("files", params[:name])
 end
-<span class="c"># GET /download?name=../config/master.key  → serves your master key</span></pre>
+<span class="c"># GET /download?name=../config/master.key  → master key รั่ว</span></pre>
 <pre data-lang="node"><span class="bad">// VULNERABLE</span>
 app.get("/download", (req, res) =&gt;
   res.sendFile(path.join(__dirname, "files", req.query.name)));
-<span class="c">// GET /download?name=../.env   → serves your secrets</span></pre>
+<span class="c">// GET /download?name=../.env   → secrets รั่ว</span></pre>
 </div>
 <div class="demo"><header><b>sim: ตัวแปลง path</b><span>โฟลเดอร์หลัก: /srv/app/files</span></header><div class="body">
 <label for="pt-in">GET /download?name=</label><input id="pt-in" type="text" value="report-2024.pdf"/>
@@ -181,11 +202,7 @@ app.get("/download", (req, res) =&gt;
 </div>
 <div class="out" id="pt-out" style="margin-top:10px"></div>
 </div></div>
-<p>ทางแก้ที่เชื่อถือได้ 2 แบบ:</p>
-<ol>
-<li><b>แปลงเป็น path จริงก่อน แล้วเช็ก</b> ว่ายังอยู่ในโฟลเดอร์ของเรา</li>
-<li><b>ดีกว่านั้น: ไม่ใช้ชื่อไฟล์เลย</b> ดาวน์โหลดด้วย ID ของเรคคอร์ด แล้วตรวจว่าผู้ใช้มีสิทธิ์ดู</li>
-</ol>
+<p>ทางแก้: แปลงเป็น path จริงแล้วตรวจว่ายังอยู่ใน <code>BASE/</code>—หรือดีกว่านั้น ดึงไฟล์ผ่าน DB ID ที่ตรวจสิทธิ์แล้ว</p>
 <div class="code">
 <pre data-lang="rails">BASE = Rails.root.join("files").realpath
 
@@ -219,7 +236,7 @@ app.get("/download", (req, res) =&gt; {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/10-redirection-and-files.js?v=cdd9130bc3"></script>
 </body>
 </html>

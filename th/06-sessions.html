@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="06-sessions">
@@ -81,31 +81,27 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="05b-mfa.html" title="05b การยืนยันตัวตนหลายปัจจัย"><i>◀</i><span>05b การยืนยันตัวตนหลายปัจจัย</span></a><a class="tn-next" href="07-csrf.html" title="07 Cross-Site Request Forgery"><span>07 Cross-Site Request Forgery</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 06-sessions</b></p>
 <h1>06 · Session</h1>
-<p class="lede">HTTP จำใครไม่ได้ระหว่างแต่ละ request session คือวิธีที่แอปจำคุณ ใครถือคุกกี้ session ก็ <i>คือ</i> คุณ ในสายตาของเซิร์ฟเวอร์</p>
-<div class="tldr">คุกกี้ session มีค่าเทียบเท่ารหัสผ่าน ต้องส่งผ่าน HTTPS เท่านั้น (<code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>) ออก session ID ใหม่ทุกครั้งที่ล็อกอิน (<code>reset_session</code>) เก็บยอดเงินและสิทธิ์ไว้ในฐานข้อมูล และบังคับวันหมดอายุฝั่งเซิร์ฟเวอร์</div>
+<p class="lede">ใครถือคุกกี้ session ก็<i>คือ</i>คุณในสายตาเซิร์ฟเวอร์ จึงต้องปกป้องเทียบเท่ารหัสผ่าน</p>
+<div class="tldr">ส่งคุกกี้ผ่าน HTTPS เท่านั้น (<code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code>), เรียก <code>reset_session</code> ตอนล็อกอิน, เก็บยอดเงิน/สิทธิ์ใน DB และบังคับ idle + absolute timeout ฝั่งเซิร์ฟเวอร์</div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#what">session คืออะไร</a></li><li><a href="#hijack">การขโมย session (hijacking)</a></li><li><a href="#storage">ข้อมูล session เก็บไว้ที่ไหน</a></li><li><a href="#rotate">การหมุนเวียนคีย์</a></li><li><a href="#replay">การโจมตีแบบ replay</a></li><li><a href="#fixation">session fixation</a></li><li><a href="#expiry">การหมดอายุของ session</a></li></ol></div>
 <h2 class="h-how" id="what">6.1 session คืออะไร</h2>
-<p>หลังล็อกอิน เบราว์เซอร์ได้คุกกี้มาแล้วส่งกลับทุกครั้ง มีสองแบบที่นิยม:</p>
+<p>HTTP ไม่จำสถานะ เบราว์เซอร์จึงส่งคุกกี้ session กลับทุก request ในฐานะ bearer credential</p>
 <ul>
-<li><b>ฝั่งเซิร์ฟเวอร์</b>: คุกกี้เป็นแค่ ID สุ่ม ข้อมูลอยู่บนเซิร์ฟเวอร์</li>
-<li><b>ฝั่ง client</b>: ข้อมูลอยู่ในคุกกี้เลย ลงนามและเข้ารหัสไว้ ค่าเริ่มต้นของ Rails เป็นแบบนี้</li>
+<li><b>ฝั่งเซิร์ฟเวอร์</b>: คุกกี้เก็บแค่ ID สุ่ม ข้อมูลจริงอยู่ใน DB/Redis</li>
+<li><b>ฝั่ง client</b>: ข้อมูลอยู่ในคุกกี้ที่ลงนามและเข้ารหัส (ค่าเริ่มต้น Rails)</li>
 </ul>
-<p>ไม่ว่าแบบไหน คุกกี้คือ bearer credential: ใครยื่นมันก็เข้าระบบได้</p>
 <h2 class="h-danger" id="hijack">6.2 การขโมย session (hijacking)</h2>
-<p>ขโมยคุกกี้ได้ ก็เป็นผู้ใช้คนนั้นได้ ไม่ต้องรู้รหัส วิธีที่พบบ่อย:</p>
-<ul>
-<li><b>ดักฟัง (sniffing)</b> บนเครือข่ายที่ไม่เข้ารหัส (Wi-Fi ร้านกาแฟ, เราเตอร์ที่ถูกเจาะ) เมื่อเว็บใช้ HTTP ธรรมดาที่ใดที่หนึ่ง</li>
-<li><b>คอมพิวเตอร์ที่ใช้ร่วมกัน</b> ซึ่งผู้ใช้คนก่อนไม่ได้ออกจากระบบ</li>
-<li><b>XSS</b>: JavaScript ที่ถูกแทรกเข้ามาอ่าน <code>document.cookie</code> แล้วส่งให้ผู้โจมตี (หัวข้อ 04)</li>
-<li><b>session fixation</b>: ผู้โจมตีกำหนด ID ไว้ <i>ก่อน</i> ที่เหยื่อจะล็อกอิน (ดู 6.6)</li>
-</ul>
-<div class="anim" data-actors="Victim|Café Wi-Fi attacker|bank.test" data-title="การขโมย session บน Wi-Fi สาธารณะ"><script type="application/json">[{"f": 0, "t": 2, "l": "GET http://bank.test/  Cookie: sid=8c1f…", "k": "a", "c": "request แบบ HTTP ธรรมดาครั้งเดียวก็พอ: คุกกี้เดินทางเป็นข้อความเปล่าผ่านทุกคนในเครือข่าย"}, {"n": 1, "l": "copies sid=8c1f…", "k": "a", "c": "โปรแกรมดักฟังของผู้โจมตีเก็บคุกกี้ไปได้ ไม่ต้องใช้รหัสผ่าน"}, {"f": 1, "t": 2, "l": "GET /account  Cookie: sid=8c1f…", "k": "a", "c": "ผู้โจมตีนำคุกกี้ไปใช้จากโน้ตบุ๊กของตัวเอง"}, {"f": 2, "t": 1, "l": "200 OK: Alice's account", "k": "a", "c": "สำหรับเซิร์ฟเวอร์ นี่ <i>คือ<\/i> Alice"}, {"n": 0, "l": "now: force_ssl + HSTS + Secure cookie", "k": "k", "c": "ร้านกาแฟเดิม แต่เว็บบังคับ HTTPS ส่ง HSTS และตั้งคุกกี้เป็น Secure"}, {"f": 0, "t": 2, "l": "TLS: 17 03 03 9a e1 … (encrypted)", "k": "k", "c": "เบราว์เซอร์อัปเกรดเป็น HTTPS ก่อนส่งอะไรออกไป และไม่ส่งคุกกี้ผ่าน HTTP เลย"}, {"n": 1, "l": "sees only ciphertext", "c": "ไม่มีอะไรมีประโยชน์ให้ขโมย"}]</script></div>
+<p>ขโมยคุกกี้ได้ผ่านการดักฟัง HTTP, คอมพิวเตอร์สาธารณะ, XSS (<code>document.cookie</code>) หรือ fixation — โดยไม่ต้องรู้รหัสผ่าน</p>
+<div class="anim" data-actors="Victim|Café Wi-Fi attacker|bank.test" data-title="การขโมย session บน Wi-Fi สาธารณะ"><script type="application/json">[{"f": 0, "t": 2, "l": "GET http://bank.test/  Cookie: sid=8c1f…", "k": "a", "c": "HTTP ธรรมดาครั้งเดียวก็ทำคุกกี้รั่วเป็นข้อความเปล่า"}, {"n": 1, "l": "copies sid=8c1f…", "k": "a", "c": "ตัวดักฟังเก็บคุกกี้ไป"}, {"f": 1, "t": 2, "l": "GET /account  Cookie: sid=8c1f…", "k": "a", "c": "ผู้โจมตีส่งคุกกี้ซ้ำ"}, {"f": 2, "t": 1, "l": "200 OK: Alice's account", "k": "a", "c": "เซิร์ฟเวอร์คิดว่าเป็น Alice"}, {"n": 0, "l": "now: force_ssl + HSTS + Secure cookie", "k": "k", "c": "บังคับ HTTPS, ส่ง HSTS และตั้งคุกกี้ Secure"}, {"f": 0, "t": 2, "l": "TLS: 17 03 03 9a e1 … (encrypted)", "k": "k", "c": "เบราว์เซอร์อัปเกรดเป็น HTTPS และไม่ส่งคุกกี้ผ่าน HTTP"}, {"n": 1, "l": "sees only ciphertext", "c": "ขโมยไม่ได้"}]</script></div>
 <div class="demo"><header><b>sim: ดักฟัง Wi-Fi ร้านกาแฟ</b><span>เปิด/ปิดการป้องกัน แล้วส่ง request</span></header><div class="body">
 <div class="row">
 <label><input id="h-https" type="checkbox"/> เว็บใช้ HTTPS ทุกหน้า</label>
@@ -118,13 +114,8 @@
 <div class="box"><p class="cap r">แพ็กเก็ตที่ผู้โจมตีดักได้</p><div class="log" id="h-attacker"></div></div>
 </div>
 </div></div>
-<p>วิธีป้องกัน ใช้ได้กับทุก stack:</p>
-<ul>
-<li><b>ใช้ HTTPS ทุกที่</b> ใน Rails: <code>config.force_ssl = true</code></li>
-<li>ตั้ง flag ของคุกกี้: <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Lax</code></li>
-<li>มีปุ่ม <b>ออกจากระบบ</b> ที่เห็นชัด และทำลาย session ที่ฝั่งเซิร์ฟเวอร์</li>
-<li>ป้องกัน XSS เพราะ XSS ข้ามการป้องกันข้างต้นทั้งหมดได้</li>
-</ul>
+<div class="ig ig-grid"><div class="ig-c g"><span class="ig-i">🔒</span><b>Secure + HSTS</b><small>ส่งเฉพาะ HTTPS ห้าม HTTP</small></div><div class="ig-c c"><span class="ig-i">🚫</span><b>HttpOnly</b><small>กัน JS และ XSS อ่านคุกกี้</small></div><div class="ig-c p"><span class="ig-i">🛡️</span><b>SameSite=Lax</b><small>กัน CSRF ข้ามเว็บ</small></div><div class="ig-c y"><span class="ig-i">🏷️</span><b>__Host- prefix</b><small>ล็อกคุกกี้กับโฮสต์ตรงตัว</small></div></div>
+<div class="term" data-title="ตรวจ flag ของคุกกี้ session" data-prompt="~ %"><script type="application/json">[{"c":"curl -sI https://myapp.test/session | grep -i set-cookie","o":"set-cookie: __Host-myapp_session=8c1f9a...; path=/; secure; HttpOnly; SameSite=Lax","n":"เช็กให้แน่ใจว่า production มี Secure, HttpOnly, SameSite=Lax และ prefix __Host-"}]</script></div>
 <div class="code">
 <pre data-lang="rails"><span class="c"># config/environments/production.rb</span>
 config.assume_ssl = true      <span class="c"># behind a TLS-terminating load balancer</span>
@@ -144,74 +135,63 @@ app.use(session({
 app.use((req, res, next) =&gt;              <span class="c">// force HTTPS</span>
   req.secure ? next() : res.redirect(301, "https://" + req.headers.host + req.url));</pre>
 </div>
-<div class="rp partial"><code>force_ssl</code> จัดการ HTTPS, HSTS และคุกกี้ Secure ให้ (ตรวจว่าเปิดใน <code>production.rb</code>) คุกกี้ session เป็น HttpOnly และ SameSite=Lax อยู่แล้ว ปุ่มออกจากระบบกับ XSS เป็นหน้าที่เรา</div>
+<div class="rp partial"><code>force_ssl</code> จัดการ HTTPS, HSTS และ Secure cookie ให้ ส่วน HttpOnly + SameSite=Lax เป็นค่าเริ่มต้น เพิ่มเอง: logout ฝั่งเซิร์ฟเวอร์และกัน XSS</div>
 <h2 class="h-how" id="storage">6.3 ข้อมูล session เก็บไว้ที่ไหน</h2>
-<p>ค่าเริ่มต้นของ Rails เก็บ session ในคุกกี้ที่เข้ารหัส สะดวก แต่มีข้อควรรู้:</p>
-<ul>
-
-<li><b>ผู้ใช้มีสำเนาไว้</b> อ่านหรือแก้ไม่ได้ แต่ส่งของเก่ากลับมาได้</li>
-<li><b>เพิกถอนไม่ได้</b> ใช้ได้จนกว่าจะหมดอายุหรือเปลี่ยนคีย์</li>
-<li><b>secret ตัวเดียวคุมทั้งหมด</b> ถ้า <code>secret_key_base</code> รั่ว ใครก็ปลอม session ได้ทุกคน</li>
-</ul>
+<p>คุกกี้เข้ารหัสอ่านหรือแก้ไม่ได้ แต่<b>ส่งซ้ำ (replay) ได้</b> และเพิกถอนไม่ได้ถ้าไม่หมุน <code>secret_key_base</code></p>
+<div class="ig ig-vs"><div class="bad"><b>✗ อย่าทำ</b><ul><li>เก็บเครดิตหรือสิทธิ์ใน <code>session[]</code></li><li>พึ่งการลบคุกกี้เพื่อ logout</li><li>ใช้ <code>secret_key_base</code> ร่วมกัน</li></ul></div><div class="ok"><b>✓ ควรทำ</b><ul><li>เก็บแค่ ID ในคุกกี้</li><li>เก็บยอดเงินและสิทธิ์ใน DB</li><li>ลบแถว session ใน DB ตอน logout</li></ul></div></div>
 <div class="demo"><header><b>sim: ข้างในคุกกี้ session</b><span>เลือกวิธีเก็บ</span></header><div class="body">
 <div class="tabs"><div role="tablist"><button role="tab">ลงนามอย่างเดียว</button><button role="tab">ลงนาม + เข้ารหัส</button><button role="tab">ID ฝั่งเซิร์ฟเวอร์</button></div>
-<div role="tabpanel"><div class="out" id="ck-signed"></div><p class="hint" style="margin-top:8px">ใครก็ถอดออกมาอ่านได้ แค่แก้ไม่ได้</p></div>
-<div role="tabpanel"><div class="out" id="ck-enc"></div><p class="hint" style="margin-top:8px">ค่าเริ่มต้นของ Rails: อ่านไม่ได้และแก้ไม่ได้ แต่ยัง replay ได้ และเพิกถอนไม่ได้ถ้าไม่หมุนคีย์</p></div>
-<div role="tabpanel"><div class="out" id="ck-srv"></div><p class="hint" style="margin-top:8px">คุกกี้เป็นแค่คีย์สุ่มสำหรับค้นหา ข้อมูลอยู่บนเซิร์ฟเวอร์ และการลบแถวทำให้ผู้ใช้ออกจากระบบทันที</p></div>
+<div role="tabpanel"><div class="out" id="ck-signed"></div><p class="hint" style="margin-top:8px">ใครก็อ่านได้ แต่แก้ไขไม่ได้</p></div>
+<div role="tabpanel"><div class="out" id="ck-enc"></div><p class="hint" style="margin-top:8px">ค่าเริ่มต้น Rails: อ่าน/แก้ไม่ได้ แต่ยัง replay ได้และเพิกถอนไม่ได้</p></div>
+<div role="tabpanel"><div class="out" id="ck-srv"></div><p class="hint" style="margin-top:8px">คีย์สุ่มสำหรับค้นหา ลบแถวใน DB ก็เตะออกได้ทันที</p></div>
 </div>
 </div></div>
-<div class="note">หลักง่ายๆ: คุกกี้เก็บแค่ ID ของมีค่าเก็บในฐานข้อมูล</div>
 <div class="tablewrap"><table><thead><tr><th>คำถามเปรียบเทียบ</th><th>คุกกี้เข้ารหัส (<code>CookieStore</code>)</th><th>เก็บ Session ID ในฐานข้อมูล</th></tr></thead><tbody>
-<tr><td>ผู้ใช้อ่านหรือแก้ค่าเองได้ไหม?</td><td><span class="pill safe">ไม่ได้</span> (เข้ารหัส AES-GCM)</td><td><span class="pill safe">ไม่ได้</span> (เป็นแค่รหัสสุ่มไว้ค้นหา)</td></tr>
-<tr><td>ก๊อปปี้คุกกี้เก่ามาส่งซ้ำ (Replay) ได้ไหม?</td><td><span class="pill bad">ได้</span> จนกว่าคุกกี้จะหมดอายุ</td><td><span class="pill safe">ไม่ได้</span> เพราะค่าจริงอยู่ในฐานข้อมูล</td></tr>
-<tr><td>สั่งเตะออกจากระบบทุกเครื่องได้ทันทีไหม?</td><td><span class="pill bad">ไม่ได้</span> ยกเว้นเปลี่ยนคีย์หรือเช็ก token version ใน DB</td><td><span class="pill safe">ได้ทันที</span> แค่ลบแถว session ในตาราง</td></tr>
-<tr><td>ต้องคิวรีฐานข้อมูลเพิ่มไหม?</td><td>ไม่ต้อง</td><td>คิวรีด้วย Primary Key 1 ครั้งต่อคำขอ</td></tr>
+<tr><td>ผู้ใช้อ่านหรือแก้ได้ไหม?</td><td><span class="pill safe">ไม่ได้</span> (AES-GCM)</td><td><span class="pill safe">ไม่ได้</span> (ID สุ่ม)</td></tr>
+<tr><td>ส่งคุกกี้เก่าซ้ำ (Replay) ได้ไหม?</td><td><span class="pill bad">ได้</span> จนกว่าจะหมดอายุ</td><td><span class="pill safe">ไม่ได้</span> — สถานะอยู่ฝั่งเซิร์ฟเวอร์</td></tr>
+<tr><td>"เตะออกทุกเครื่อง" ทำได้ทันทีไหม?</td><td><span class="pill bad">ไม่ได้</span> ถ้าไม่หมุนคีย์/เช็ก DB</td><td><span class="pill safe">ได้ทันที</span> — ลบแถว session</td></tr>
+<tr><td>คิวรี DB เพิ่มไหม?</td><td>ไม่ต้อง</td><td>1 ครั้งด้วย Primary Key</td></tr>
 </tbody></table></div>
-<div class="rp partial"><code>CookieStore</code> ค่าเริ่มต้นเข้ารหัสแล้ว แต่ replay ได้และเพิกถอนไม่ได้ generator ของ Rails 8 ดีกว่า: เก็บ session เป็นแถวในฐานข้อมูล จึงสั่งให้ออกจากระบบได้</div>
+<div class="rp partial">auth generator ของ Rails 8 เก็บ <code>Session</code> เป็นแถวใน DB จึงสั่ง logout ได้ทันที</div>
 <h2 class="h-fix" id="rotate">6.4 การหมุนเวียนคีย์และอัลกอริทึม</h2>
-<p>สักวันต้องเปลี่ยน secret ถ้าเปลี่ยนทันที ทุกคนหลุดจากระบบ ให้ <b>หมุนเวียน</b> แทน: ลงนามด้วยคีย์ใหม่ แต่ยังรับคีย์เก่าไปสักพัก</p>
-<div class="rp yes"><code>cookies_rotations</code> ทำแบบนี้พอดี: รับคีย์เก่า แล้วอัปเกรดคุกกี้เมื่อผู้ใช้กลับมา</div>
+<p>ลงนามคุกกี้ใหม่ด้วยคีย์ใหม่ โดยยังยอมรับคีย์เก่าชั่วคราวเพื่อไม่ให้ผู้ใช้หลุดออกจากระบบ</p>
+<div class="rp yes"><code>cookies_rotations</code> รับคีย์/digest เก่าแล้วอัปเกรดคุกกี้อัตโนมัติเมื่อผู้ใช้กลับมา</div>
 <div class="code">
-<pre data-lang="rails"><span class="c"># config/initializers/cookie_rotator.rb (Rails guide example)</span>
-<span class="c"># Move signed cookies from SHA1 to SHA256 without logging anyone out:</span>
-<span class="c"># new cookies use SHA256, old SHA1 cookies still work and get upgraded</span>
+<pre data-lang="rails"><span class="c"># config/initializers/cookie_rotator.rb</span>
 Rails.application.config.action_dispatch.signed_cookie_digest = "SHA256"
 Rails.application.config.action_dispatch.cookies_rotations.tap do |cookies|
   cookies.rotate :signed, digest: "SHA1"
-end
-<span class="c"># the same rotate call can also accept cookies made with an old secret</span></pre>
-<pre data-lang="node"><span class="c">// first secret signs new cookies; the rest are only accepted for verification</span>
+end</pre>
+<pre data-lang="node"><span class="c">// first secret signs new cookies; rest verify old ones</span>
 app.use(session({ secret: [process.env.SESSION_SECRET_2025, process.env.SESSION_SECRET_2024] }));</pre>
 </div>
 <h2 class="h-danger" id="replay">6.5 การโจมตีแบบ replay กับ session ฝั่ง client</h2>
-<p>สมมติคุกกี้เก็บ 100 เครดิต ผู้ใช้เซฟสำเนาไว้ ใช้จนหมด แล้วเอาคุกกี้เก่ากลับมา ลายเซ็นยังถูกต้อง... ได้ 100 เครดิตคืน ทางแก้: เก็บยอดในฐานข้อมูล</p>
+<p>ผู้ใช้ก๊อปปี้คุกกี้เข้ารหัสที่ยังมี 100 เครดิตไว้ ใช้หมดแล้วเอาของเก่ามาสวมคืนได้ ทางแก้: เก็บยอดและสิทธิ์ใน DB</p>
 <div class="demo"><header><b>sim: กลเม็ดเครดิตไม่จำกัด</b><span>ลองกับวิธีเก็บแต่ละแบบ</span></header><div class="body">
 <div class="row"><span>session store:</span><button class="btn on" data-store="cookie" type="button">client-side cookie</button><button class="btn" data-store="db" type="button">credits in database</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="rp-save" type="button">1. บันทึกสำเนาคุกกี้</button><button class="btn" id="rp-buy" type="button">2. ซื้อของ (−40)</button><button class="btn red" id="rp-restore" type="button">3. นำคุกกี้ที่บันทึกไว้กลับมา</button><button class="btn" id="rp-reset" type="button">รีเซ็ต</button></div>
 <div class="grid2" style="margin-top:10px"><div class="box"><p class="cap">ยอดที่เซิร์ฟเวอร์เชื่อ</p><div id="rp-bal" style="font-size:30px">100</div></div><div class="box"><p class="cap">คุกกี้ในเบราว์เซอร์</p><div class="out" id="rp-ck"></div></div></div>
 <div class="log" id="rp-log" style="margin-top:10px"></div>
 </div></div>
-<div class="rp no">ไม่มีอะไรกันการ replay คุกกี้ได้ เงิน เครดิต และสิทธิ์ ต้องอยู่ในฐานข้อมูล ไม่ใช่ใน <code>session[]</code></div>
+<div class="rp no">การเข้ารหัสกัน replay ไม่ได้ เงิน เครดิต และสิทธิ์ต้องอยู่ใน DB ไม่ใช่ <code>session[]</code></div>
 <h2 class="h-danger" id="fixation">6.6 session fixation</h2>
-<p>คราวนี้ผู้โจมตีฝัง session ID ไว้ <i>ก่อน</i> คุณล็อกอิน แล้วใช้ต่อหลังจากนั้น</p>
-<div class="anim" data-actors="Attacker|Victim's browser|bank.test" data-title="session fixation"><script type="application/json">[{"f": 0, "t": 2, "l": "GET /  (anonymous)", "c": "ผู้โจมตีเข้าเว็บและได้ session ใหม่แบบไม่ระบุตัวตน"}, {"f": 2, "t": 0, "l": "Set-Cookie: sid=A7F3", "c": "จด ID ไว้ และรีเฟรชทุกไม่กี่นาทีเพื่อให้ยังใช้ได้"}, {"f": 0, "t": 1, "l": "plant sid=A7F3 (XSS / sibling subdomain / ?sid=)", "k": "a", "c": "หาทางให้เบราว์เซอร์คุณใช้ ID นั้น: ผ่านบั๊ก XSS, subdomain ที่เขาคุม หรือ ID ใน URL"}, {"f": 1, "t": 2, "l": "POST /session  Cookie: sid=A7F3", "c": "เหยื่อล็อกอินตามปกติ"}, {"n": 2, "l": "session A7F3 ← user_id=42", "k": "a", "c": "ถ้าไม่สร้าง ID ใหม่ เซิร์ฟเวอร์จะผูกตัวตนเหยื่อเข้ากับ ID ที่ผู้โจมตีรู้อยู่แล้ว"}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "a", "c": "<b>ตอนนี้ผู้โจมตีล็อกอินในนามเหยื่อแล้ว<\/b>"}, {"n": 2, "l": "fix: reset_session at login → sid=Q9X2", "k": "k", "c": "การออก ID ใหม่ตอนล็อกอินทำให้ A7F3 กลายเป็น session ว่างที่ไม่ระบุตัวตน"}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "b", "c": "การโจมตีล้มเหลว: A7F3 ไม่ใช่ใครอีกต่อไป"}]</script></div>
-<h3>วิธีป้องกัน</h3>
-<p>ทางแก้: <b>ออก session ID ใหม่ตอนล็อกอิน</b> (และตอนออก) ใน Rails คือ <code>reset_session</code></p>
+<p>ผู้โจมตีฝัง session ID ที่รู้ค่าไว้<i>ก่อน</i>เหยื่อล็อกอิน แล้วสวมรอยหลังล็อกอิน ทางแก้: ออก ID ใหม่ตอนล็อกอิน (<code>reset_session</code>)</p>
+<div class="anim" data-actors="Attacker|Victim's browser|bank.test" data-title="session fixation"><script type="application/json">[{"f": 0, "t": 2, "l": "GET /  (anonymous)", "c": "ผู้โจมตีขอ session ใหม่แบบไม่ระบุตัวตน"}, {"f": 2, "t": 0, "l": "Set-Cookie: sid=A7F3", "c": "จด ID ไว้และคอยรีเฟรช"}, {"f": 0, "t": 1, "l": "plant sid=A7F3 (XSS / sibling subdomain / ?sid=)", "k": "a", "c": "ฝัง A7F3 ลงเบราว์เซอร์เหยื่อ"}, {"f": 1, "t": 2, "l": "POST /session  Cookie: sid=A7F3", "c": "เหยื่อล็อกอินตามปกติ"}, {"n": 2, "l": "session A7F3 ← user_id=42", "k": "a", "c": "เซิร์ฟเวอร์ผูกตัวตนเหยื่อกับ ID ของผู้โจมตี"}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "a", "c": "<b>ผู้โจมตีล็อกอินเป็นเหยื่อแล้ว<\/b>"}, {"n": 2, "l": "fix: reset_session at login → sid=Q9X2", "k": "k", "c": "ออก ID ใหม่ตอนล็อกอิน ทำให้ A7F3 ว่างเปล่า"}, {"f": 0, "t": 2, "l": "GET /account  Cookie: sid=A7F3", "k": "b", "c": "การโจมตีล้มเหลว"}]</script></div>
 <div class="code">
 <pre data-lang="rails">def create
   if user = User.authenticate_by(params.permit(:email_address, :password))
     cart = session[:cart]                 <span class="c"># keep what you need</span>
-    <span class="ok">reset_session</span>                         # new session id, old one discarded
+    <span class="ok">reset_session</span>                         <span class="c"># new session id, old one discarded</span>
     session[:user_id] = user.id
     session[:cart] = cart
     redirect_to root_path
   end
 end
-<span class="c"># Devise/Warden and the Rails 8 generator already do this on sign-in</span></pre>
+<span class="c"># Devise and Rails 8 auth generator already do this on sign-in</span></pre>
 <pre data-lang="node">app.post("/login", async (req, res, next) =&gt; {
   const user = await verifyCredentials(req.body);
   if (!user) return res.status(401).send("Invalid email or password.");
-  const cart = req.session.cart;              <span class="c">// keep what you need</span>
+  const cart = req.session.cart;
   req.session.regenerate(err =&gt; {             <span class="ok">// new ID, old one destroyed</span>
     if (err) return next(err);
     req.session.userId = user.id;
@@ -220,16 +200,28 @@ end
   });
 });</pre>
 </div>
-
-<div class="rp partial">Devise และ generator ของ Rails 8 ทำให้แล้ว ถ้าเขียนล็อกอินเอง ต้องเรียก <code>reset_session</code></div>
+<div class="rp partial">Devise และ Rails 8 generator เปลี่ยน ID ให้อัตโนมัติ โค้ดล็อกอินที่เขียนเองต้องเรียก <code>reset_session</code></div>
 <h2 class="h-fix" id="expiry">6.7 การหมดอายุของ session</h2>
-<p>session ที่ไม่มีวันหมดอายุ ให้เวลาผู้โจมตีไม่จำกัด ให้หมดอายุ <b>ที่เซิร์ฟเวอร์</b> สองแบบ:</p>
-<ul>
-<li><b>Idle</b>: ไม่มีการใช้งาน N นาที ก็ออกจากระบบ</li>
-<li><b>Absolute</b>: ครบ N ชั่วโมง ออกจากระบบเสมอ</li>
-</ul>
+<p>บังคับทั้ง <b>idle</b> (ไม่ใช้งาน N นาที) และ <b>absolute</b> (ครบ N ชั่วโมงตั้งแต่ล็อกอิน) <b>ฝั่งเซิร์ฟเวอร์</b></p>
+<div class="code">
+<pre data-lang="rails"><span class="c"># app/models/session.rb (Rails 8)</span>
+class Session &lt; ApplicationRecord
+  belongs_to :user
+  IDLE_TIMEOUT     = 30.minutes
+  ABSOLUTE_TIMEOUT = 8.hours
 
-<div class="rp no">session ของ Rails ไม่หมดอายุฝั่งเซิร์ฟเวอร์โดยค่าเริ่มต้น ให้เพิ่ม <code>expire_after:</code> และอายุสูงสุดจาก <code>Session#created_at</code></div>
+  def expired?
+    created_at &lt; ABSOLUTE_TIMEOUT.ago || updated_at &lt; IDLE_TIMEOUT.ago
+  end
+end</pre>
+<pre data-lang="node"><span class="c">// Express middleware: enforce idle (30m) + absolute (8h) timeout</span>
+const now = Date.now();
+if (now - req.session.createdAt &gt; 8 * 3600e3 || now - req.session.lastSeen &gt; 30 * 60e3) {
+  return req.session.destroy(() =&gt; res.redirect("/login"));
+}
+req.session.lastSeen = now;</pre>
+</div>
+<div class="rp no">session ของ Rails ไม่หมดอายุฝั่งเซิร์ฟเวอร์โดยค่าเริ่มต้น ให้ตรวจทั้ง <code>created_at</code> และ <code>updated_at</code> บน <code>Session</code></div>
 <div class="demo"><header><b>sim: idle timeout เทียบกับ absolute timeout</b><span>idle 30 นาที · absolute 8 ชม.</span></header><div class="body">
 <div class="row"><button class="btn" data-adv="10" type="button">+10 min idle</button><button class="btn" data-adv="45" type="button">+45 min idle</button><button class="btn" data-ping="1" type="button">user clicks (activity)</button><button class="btn red" data-bot="1" type="button">attacker pings every 20 min for a day</button><button class="btn" id="ex-reset" type="button">ล็อกอินใหม่</button></div>
 <div class="out" id="ex-out" style="margin-top:10px"></div>
@@ -244,7 +236,7 @@ end
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/06-sessions.js?v=e257fb8a0a"></script>
 </body>
 </html>

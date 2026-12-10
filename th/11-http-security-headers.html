@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="11-http-security-headers">
@@ -81,24 +81,26 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="10-redirection-and-files.html" title="10 Redirect และไฟล์"><i>◀</i><span>10 Redirect และไฟล์</span></a><a class="tn-next" href="12-transport-cookies-third-party.html" title="12 การรับส่งข้อมูล คุกกี้ และสคริปต์บุคคลที่สาม"><span>12 การรับส่งข้อมูล คุกกี้ และสคริปต์บุคคลที่สาม</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>curl -I https://app.example.com</b></p>
 <h1>11 · HTTP Security Header</h1>
-<p class="lede">header ไม่กี่บรรทัดบอกเบราว์เซอร์ว่าต้องเข้มงวดกับหน้าเราแค่ไหน ไม่มีต้นทุน แต่กันการโจมตีได้ทั้งหมวด</p>
-<div class="tldr">เปิดใช้ header พื้นฐานและ HSTS ของ Rails (<code>force_ssl</code>) ตั้งค่า Content-Security-Policy แบบ nonce เพื่อบล็อกสคริปต์แปลกปลอม และห้ามสะท้อนค่า <code>Origin</code> ใดๆ กลับไปพร้อมกับ <code>Allow-Credentials: true</code> ใน CORS</div>
+<p class="lede">response header ไม่กี่บรรทัดบอกเบราว์เซอร์ให้เข้มงวดขึ้น ป้องกันการโจมตีได้ทั้งหมวดแบบไม่มีต้นทุน</p>
+<div class="tldr">คง header พื้นฐาน + HSTS (<code>force_ssl</code>) ของ Rails ไว้ เปิด CSP แบบ nonce และห้ามสะท้อน <code>Origin</code> ใดๆ กลับพร้อม <code>Allow-Credentials: true</code></div>
 <div class="toc"><b>ในหน้านี้</b><ol>
 <li><a href="#defaults">header พื้นฐาน</a></li><li><a href="#hsts">Strict-Transport-Security</a></li><li><a href="#csp">Content-Security-Policy</a></li><li><a href="#perm">Permissions-Policy</a></li><li><a href="#cors">CORS</a></li><li><a href="#setup">การตั้งค่าใน stack ของคุณ</a></li></ol></div>
 <h2 class="h-fix" id="defaults">11.1 header พื้นฐาน</h2>
-<p>Rails ส่งส่วนใหญ่ให้ฟรี ลองเปิดปิดแต่ละตัวเพื่อดูว่ามันกันอะไร:</p>
-<div class="tablewrap"><table><thead><tr><th>Header</th><th>ป้องกันการโจมตีอะไร</th><th>สถานะใน Rails</th></tr></thead><tbody>
-<tr><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td><td>Clickjacking (เอาหน้าเราไปซ้อนใน iframe ล่องหน)</td><td><span class="pill safe">เปิดมาให้</span> (<code>SAMEORIGIN</code>)</td></tr>
-<tr><td><code>X-Content-Type-Options: nosniff</code></td><td>การเดาชนิดไฟล์เอง (เช่น อ่านไฟล์รูปที่มี HTML เป็นหน้าเว็บ)</td><td><span class="pill safe">เปิดมาให้</span></td></tr>
-<tr><td><code>Referrer-Policy</code></td><td>URL ที่มี token ลับหลุดไปกับ header <code>Referer</code> เวลาคลิกลิงก์ออกนอกเว็บ</td><td><span class="pill safe">เปิดมาให้</span> (<code>strict-origin-when-cross-origin</code>)</td></tr>
-<tr><td><code>Strict-Transport-Security</code> (HSTS)</td><td>การดักฟังจังหวะเปิดเว็บด้วย HTTP ครั้งแรกบน Wi-Fi</td><td><span class="pill meh">มาพร้อม <code>force_ssl = true</code></span></td></tr>
-<tr><td><code>Content-Security-Policy</code> (CSP)</td><td>การรันสคริปต์ XSS แปลกปลอมที่หลุดรอดการ escape</td><td><span class="pill bad">ปิดอยู่ ต้องเปิดตั้งค่าเอง</span></td></tr>
-<tr><td><code>Permissions-Policy</code></td><td>การแอบขอใช้กล้อง ไมโครโฟน หรือพิกัดตำแหน่ง</td><td><span class="pill bad">ปิดอยู่ ต้องเปิดตั้งค่าเอง</span></td></tr>
+<div class="tablewrap"><table><thead><tr><th>Header</th><th>ป้องกัน</th><th>ใน Rails</th></tr></thead><tbody>
+<tr><td><code>X-Frame-Options</code> / CSP <code>frame-ancestors</code></td><td>Clickjacking (iframe ล่องหน)</td><td><span class="pill safe">เปิดมาให้</span> (<code>SAMEORIGIN</code>)</td></tr>
+<tr><td><code>X-Content-Type-Options: nosniff</code></td><td>MIME sniffing (อ่านรูปเป็น HTML/JS)</td><td><span class="pill safe">เปิดมาให้</span></td></tr>
+<tr><td><code>Referrer-Policy</code></td><td>URL token รั่วใน <code>Referer</code></td><td><span class="pill safe">เปิดมาให้</span> (<code>strict-origin-when-cross-origin</code>)</td></tr>
+<tr><td><code>Strict-Transport-Security</code> (HSTS)</td><td>การดัก HTTP ครั้งแรก</td><td><span class="pill meh">มากับ <code>force_ssl = true</code></span></td></tr>
+<tr><td><code>Content-Security-Policy</code> (CSP)</td><td>สคริปต์ XSS แปลกปลอม</td><td><span class="pill bad">ปิดอยู่เป็นค่าเริ่มต้น</span></td></tr>
+<tr><td><code>Permissions-Policy</code></td><td>แอบขอใช้กล้อง/ไมค์/พิกัด</td><td><span class="pill bad">ปิดอยู่เป็นค่าเริ่มต้น</span></td></tr>
 </tbody></table></div>
 <div class="demo"><header><b>sim: ตัวตรวจ response header</b><span>เปิด/ปิด header แล้วอ่านผลที่ตามมา</span></header><div class="body">
 <div class="grid2">
@@ -107,9 +109,13 @@
 </div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>การโจมตี</th><th>ผลลัพธ์</th></tr></thead><tbody id="hd-attacks"></tbody></table></div>
 </div></div>
-<div class="rp yes">เราได้ X-Frame-Options, nosniff, Referrer-Policy และอื่นๆ ในทุก response อยู่แล้ว ลองเช็กของจริงด้วย <code>curl -I</code> เพราะ proxy อาจไปยุ่งกับมัน</div>
-<h3>X-Frame-Options</h3>
-<p>กันไม่ให้เว็บอื่นใส่หน้าเราใน iframe ที่มองไม่เห็น แล้วหลอกให้ผู้ใช้กดปุ่มของเรา (<b>clickjacking</b>) ค่าเริ่มต้น <code>SAMEORIGIN</code> ของ Rails ใช้ได้</p>
+<div class="rp yes">Rails ส่งค่าเหล่านี้ผ่าน <code>config.action_dispatch.default_headers</code> ควรเช็กของจริงด้วย <code>curl -I</code> เพราะ proxy อาจตัดหรือเขียนทับได้</div>
+<ul>
+<li><b><code>X-Frame-Options: SAMEORIGIN</code></b> — กัน clickjacking ผ่าน iframe ล่องหน</li>
+<li><b><code>X-XSS-Protection: 0</code></b> — ปิดตัวกรองเก่าที่มีปัญหา ใช้ CSP แทน</li>
+<li><b><code>X-Content-Type-Options: nosniff</code></b> — ห้ามเบราว์เซอร์เดา MIME type เอง</li>
+<li><b><code>X-Permitted-Cross-Domain-Policies: none</code></b> — กัน Flash/Acrobat โหลด policy ข้ามโดเมน</li>
+</ul>
 <div class="demo"><header><b>sim: clickjacking</b><span>เผย frame ที่ซ่อนอยู่</span></header><div class="body">
 <div class="row"><label for="cj-op">ความทึบของ iframe ที่ซ่อน</label><input id="cj-op" max="100" min="0" style="flex:1;min-width:60px;accent-color:var(--fg)" type="range" value="0"/><span id="cj-opv">0%</span><label><input id="cj-xfo" type="checkbox"/> ธนาคารส่ง X-Frame-Options: DENY</label></div>
 <div style="position:relative;height:190px;border:1px solid var(--faint);margin-top:10px;overflow:hidden">
@@ -124,28 +130,25 @@
 </div>
 <div class="out" id="cj-out" style="margin-top:10px">Click "CLAIM PRIZE".</div>
 </div></div>
-<h3>X-XSS-Protection</h3>
-<p>ฟีเจอร์เบราว์เซอร์เก่าที่สร้างปัญหามากกว่าช่วย Rails ปิดไว้ (<code>0</code>) ให้ใช้ CSP แทน</p>
-<h3>X-Content-Type-Options</h3>
-<p>บอกเบราว์เซอร์ไม่ให้เดาชนิดไฟล์ "รูป" ที่ข้างในเป็น HTML จึงรันเป็นหน้าเว็บไม่ได้</p>
-<h3>X-Permitted-Cross-Domain-Policies</h3>
-<p>กันผลิตภัณฑ์ของ Adobe (Flash รุ่นเก่า, Acrobat) ไม่ให้โหลดไฟล์ policy ข้ามโดเมนจากเว็บเรา ส่วนใหญ่เป็นของเก่าแล้ว แต่ไม่มีต้นทุนและไม่มีผลเสีย เปิดไว้</p>
-<h3>Referrer-Policy</h3>
-<p>เมื่อผู้ใช้กดลิงก์ออกไป เบราว์เซอร์อาจส่ง URL เต็มของเราไปให้เว็บถัดไป รวมถึง token ค่าเริ่มต้นจะส่งแค่ <code>https://app.test</code> ให้เว็บอื่น</p>
 <div class="demo"><header><b>sim: อะไรรั่วใน header Referer</b><span>จาก https://app.test/reset?token=8f2c…&amp;email=ana%40x.test</span></header><div class="body">
 <div class="row"><label for="rp-sel">Referrer-Policy</label><select id="rp-sel" style="width:auto">
 <option>no-referrer</option><option>origin</option><option selected="">unsafe-url</option><option>same-origin</option><option>strict-origin</option><option>strict-origin-when-cross-origin</option><option>no-referrer-when-downgrade</option></select></div>
 <div class="out" id="rp-out" style="margin-top:10px"></div>
 </div></div>
-<h3>การเปลี่ยนค่าเริ่มต้น</h3>
-<p>ค่าเริ่มต้นเหล่านี้อยู่ใน <code>config.action_dispatch.default_headers</code> ปกติแทบไม่ต้องแตะ หัวข้อสุดท้ายของหน้านี้แสดงวิธีปรับให้เข้มขึ้น</p>
 
 <h2 class="h-fix" id="hsts">11.2 Strict-Transport-Security (HSTS)</h2>
-<p>การ redirect ไป HTTPS ยังทิ้ง request แรกสุดไว้บน HTTP ธรรมดา ซึ่งถูกดักได้ HSTS บอกเบราว์เซอร์ว่า "ใช้ HTTPS กับเว็บนี้เสมอ" ไปหนึ่งปี</p>
-<div class="rp partial"><code>force_ssl</code> เพิ่ม HSTS ให้ เปิด <code>preload</code> เมื่อทุก subdomain ใช้ HTTPS แล้วเท่านั้น</div>
+<p>การ redirect ไป HTTPS ยังเปิดช่องให้ดัก request แรกบน HTTP ได้ HSTS สั่งเบราว์เซอร์ให้ใช้ HTTPS เสมอ</p>
+<div class="rp partial"><code>force_ssl</code> เพิ่ม HSTS ให้แล้ว เปิด <code>preload</code> เมื่อทุก subdomain รองรับ HTTPS เท่านั้น</div>
+
 <h2 class="h-fix" id="csp">11.3 Content-Security-Policy (CSP)</h2>
-<p>CSP คือรายการว่าสคริปต์มาจากที่ไหนได้บ้าง ถ้า XSS หลุดเข้ามา เบราว์เซอร์ก็ยังไม่ยอมรันสคริปต์ที่ถูกแทรก</p>
-<div class="anim" data-actors="Victim's browser|app.example.com|evil.test" data-title="CSP บล็อกสคริปต์ที่ถูกแทรก"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /posts/7", "c": "การเปิดหน้าตามปกติ"}, {"f": 1, "t": 0, "l": "HTML + Content-Security-Policy: script-src 'self' 'nonce-r4nd'", "k": "k", "c": "response มี policy มาด้วย สคริปต์ต้องมาจาก origin ของเรา หรือมี nonce ของ response นี้"}, {"n": 0, "l": "page contains injected <script src=//evil.test/x.js>", "k": "a", "c": "สมมติว่ามีบั๊ก XSS หลุดมาและแทรกแท็ก script"}, {"f": 0, "t": 2, "l": "GET /x.js", "k": "b", "c": "evil.test ไม่อยู่ใน <code>script-src<\/code> เบราว์เซอร์จึงไม่โหลดและไม่รัน"}, {"f": 0, "t": 1, "l": "POST /csp-violation-report", "k": "k", "c": "เบราว์เซอร์รายงานการละเมิด เราจึงรู้ว่ามีบั๊ก"}, {"n": 0, "l": "<script nonce=\"r4nd\">init()<\/script> runs", "c": "สคริปต์ที่มี nonce ของเราทำงานตามปกติ"}]</script></div>
+<p>CSP ระบุแหล่งที่มาของสคริปต์ที่อนุญาต สคริปต์ XSS ที่ถูกแทรกจึงไม่รัน ลำดับการเปิดใช้งานแบบปลอดภัย:</p>
+<div class="ig ig-flow">
+<div class="ig-s c"><span class="ig-i">📝</span><b>Report-Only</b><small>เก็บรายงานโดยไม่ให้เว็บพัง</small></div>
+<div class="ig-s y"><span class="ig-i">🔑</span><b>ใส่ Nonce</b><small>แทน <code>'unsafe-inline'</code></small></div>
+<div class="ig-s p"><span class="ig-i">📊</span><b>แก้รายการ</b><small>เพิ่ม CDN ที่ใช้งานจริง</small></div>
+<div class="ig-s g"><span class="ig-i">🔒</span><b>Enforce</b><small>บล็อกสคริปต์แปลกปลอมจริง</small></div>
+</div>
+<div class="anim" data-actors="Victim's browser|app.example.com|evil.test" data-title="CSP บล็อกสคริปต์ที่ถูกแทรก"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /posts/7", "c": "เปิดหน้าตามปกติ"}, {"f": 1, "t": 0, "l": "HTML + Content-Security-Policy: script-src 'self' 'nonce-r4nd'", "k": "k", "c": "สคริปต์ต้องมาจาก 'self' หรือมี nonce ของ response นี้"}, {"n": 0, "l": "page contains injected <script src=//evil.test/x.js>", "k": "a", "c": "บั๊ก XSS แทรกแท็ก script"}, {"f": 0, "t": 2, "l": "GET /x.js", "k": "b", "c": "ถูกบล็อก: evil.test ไม่อยู่ใน <code>script-src<\/code>"}, {"f": 0, "t": 1, "l": "POST /csp-violation-report", "k": "k", "c": "เบราว์เซอร์ส่งรายงานการละเมิด"}, {"n": 0, "l": "<script nonce=\"r4nd\">init()<\/script> runs", "c": "สคริปต์ที่มี nonce ของเราทำงานปกติ"}]</script></div>
 <div class="demo"><header><b>sim: ตัวประเมิน CSP</b><span>แก้ policy แล้วแต่ละการทดสอบจะถูกตรวจทันที</span></header><div class="body">
 <label for="csp-in">Content-Security-Policy:</label>
 <textarea id="csp-in" rows="3">default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'</textarea>
@@ -153,15 +156,9 @@
 <label><input id="csp-ro" type="checkbox"/> โหมด Report-Only</label></div>
 <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>สิ่งที่หน้าเว็บพยายามโหลด</th><th>directive</th><th>ผลลัพธ์</th></tr></thead><tbody id="csp-out"></tbody></table></div>
 </div></div>
-
-<div class="rp no">Rails สร้างไฟล์ CSP ให้ แต่คอมเมนต์ไว้ทั้งหมด <b>ไม่มี CSP จนกว่าเราจะเปิด</b></div>
-<h3>การรายงานการละเมิด</h3>
-<p>เริ่มที่โหมด Report-Only: ไม่มีอะไรพัง แต่ได้รายงานว่าอะไร <i>จะ</i> ถูกบล็อก แก้ส่วนนั้นแล้วค่อยบังคับใช้</p>
-<h3>ใช้ nonce แทน 'unsafe-inline'</h3>
-<p><code>'unsafe-inline'</code> ทำให้สคริปต์ที่ถูกแทรกรันได้ด้วย จึงแทบทำลาย CSP ให้ใส่ <b>nonce</b> สุ่มที่เปลี่ยนทุก response ในแท็ก script ของเราแทน ผู้โจมตีเดาไม่ได้</p>
-
+<div class="rp no">Rails สร้างไฟล์ CSP แบบคอมเมนต์ไว้ <b>ไม่มี CSP จนกว่าเราจะเปิดเอง</b></div>
 <div class="code">
-<pre data-lang="rails"><span class="c"># config/initializers/content_security_policy.rb (generated commented out: enable it)</span>
+<pre data-lang="rails"><span class="c"># config/initializers/content_security_policy.rb</span>
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
@@ -188,18 +185,37 @@ app.use(helmet.contentSecurityPolicy({ directives: {
 }, reportOnly: false }));
 <span class="c">// template: &lt;script nonce="&lt;%= nonce %&gt;"&gt;…&lt;/script&gt;</span></pre>
 </div>
-<h2 class="h-fix" id="perm">11.4 Permissions-Policy (เดิมชื่อ Feature-Policy)</h2>
-<p>ปิดฟีเจอร์ของเบราว์เซอร์ที่ไม่ได้ใช้ (กล้อง ไมค์ ตำแหน่ง) โค้ดที่ถูกแทรกจะได้ขอใช้ไม่ได้</p>
+<div class="code" data-label="Endpoint รับรายงาน CSP แบบสั้น">
+<pre data-lang="rails"><span class="c"># POST /csp-violation-report (ข้าม CSRF เพราะเบราว์เซอร์ส่ง JSON มาตรงๆ)</span>
+class CspReportsController &lt; ApplicationController
+  skip_forgery_protection
+  def create
+    Rails.logger.warn("[CSP] #{request.raw_post.truncate(1000)}")
+    head :no_content
+  end
+end</pre>
+<pre data-lang="node">app.post("/csp-report", express.json({ type: ["application/csp-report", "application/json"] }), (req, res) =&gt; {
+  console.warn("[CSP]", JSON.stringify(req.body).slice(0, 1000));
+  res.sendStatus(204);
+});</pre>
+</div>
+
+<h2 class="h-fix" id="perm">11.4 Permissions-Policy</h2>
+<p>ปิดฟีเจอร์เบราว์เซอร์ที่ไม่ได้ใช้ (กล้อง ไมค์ พิกัด) เพื่อไม่ให้โค้ดที่ถูกแทรกแอบขอสิทธิ์</p>
 <div class="demo"><header><b>sim: ตัวสร้าง Permissions-Policy</b><span>อนุญาตเฉพาะที่ใช้</span></header><div class="body">
 <div class="tablewrap"><table id="pp-tbl"></table></div>
 <div class="out" id="pp-out" style="margin-top:10px"></div>
 </div></div>
-<div class="rp no">สร้างมาแบบคอมเมนต์ไว้เหมือนกัน ปิดอยู่จนกว่าเราจะเปิด</div>
+<div class="rp no">สร้างมาแบบคอมเมนต์ไว้เช่นกัน ปิดอยู่จนกว่าจะเปิดเอง</div>
+
 <h2 class="h-danger" id="cors">11.5 Cross-Origin Resource Sharing (CORS)</h2>
-<p>โดยค่าเริ่มต้น JS บนเว็บหนึ่งอ่าน response ของอีกเว็บไม่ได้ CORS คือวิธีที่ API บอกว่า "เว็บนี้อ่านฉันได้" ถ้าไม่ใช่ request แบบง่าย เบราว์เซอร์จะถามก่อน (<b>preflight</b>)</p>
-<p>CORS ผ่อนความปลอดภัยลง จึงต้องระบุ origin ให้ตรง อย่าสะท้อน origin อะไรก็ได้กลับไปพร้อมอนุญาตคุกกี้ เพราะทุกเว็บจะอ่านข้อมูลผู้ใช้ได้</p>
-<div class="rp no">ค่าเริ่มต้นไม่มี CORS ซึ่งปลอดภัย ถ้าเพิ่ม <code>rack-cors</code> ให้ระบุรายการให้ตรง</div>
-<div class="anim" data-actors="Page on app.example.com|Browser|api.example.com" data-title="CORS preflight"><script type="application/json">[{"f": 0, "t": 1, "l": "fetch(api/orders, {method:\"DELETE\", credentials:\"include\"})", "c": "หน้าเว็บของเราต้องการเรียก API ที่อยู่คนละ origin"}, {"f": 1, "t": 2, "l": "OPTIONS /orders  Origin: https://app.example.com", "c": "ไม่ใช่ request แบบ \"simple\" เบราว์เซอร์จึงขออนุญาตก่อน (preflight)"}, {"f": 2, "t": 1, "l": "Allow-Origin: https://app.example.com, Allow-Methods: DELETE, Allow-Credentials: true", "k": "k", "c": "rack-cors ตอบด้วย origin ที่เชื่อถือแบบตรงตัว"}, {"f": 1, "t": 2, "l": "DELETE /orders/9  Cookie: …", "c": "ได้รับอนุญาต: request จริงถูกส่งออกไป"}, {"f": 2, "t": 0, "l": "200 (readable by the page)", "c": "เบราว์เซอร์ให้หน้าเว็บอ่าน response"}, {"f": 1, "t": 2, "l": "same call from evil.test → OPTIONS", "k": "b", "c": "evil.test ไม่อยู่ในรายการ: ไม่มี Allow-Origin เบราว์เซอร์จึงบล็อก request ก่อนส่ง"}]</script></div>
+<p>CORS ผ่อนปรน Same-Origin Policy ให้ origin ที่ระบุอ่าน API ของเราได้ คำขอที่ไม่ใช่แบบง่ายจะส่ง <code>OPTIONS</code> <b>preflight</b> ถามก่อน</p>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ อย่าทำ</b><ul><li>สะท้อน <code>Origin</code> ใดๆ กลับพร้อม <code>Allow-Credentials: true</code></li><li>ใช้ <code>origin: true</code> หรือ regex <code>/example\.com/</code></li></ul></div>
+<div class="ok"><b>✓ ควรทำ</b><ul><li>ระบุ origin แบบตรงตัว (<code>https://app.example.com</code>)</li><li>ปิด CORS ไว้ถ้า API ไม่ได้เรียกข้ามโดเมน</li></ul></div>
+</div>
+<div class="rp no">ค่าเริ่มต้นไม่มี CORS (ปลอดภัย) ถ้าใช้ <code>rack-cors</code> ให้ระบุ origin แบบตรงตัวเท่านั้น</div>
+<div class="anim" data-actors="Page on app.example.com|Browser|api.example.com" data-title="CORS preflight"><script type="application/json">[{"f": 0, "t": 1, "l": "fetch(api/orders, {method:\"DELETE\", credentials:\"include\"})", "c": "หน้าเว็บเรียก API คนละ origin"}, {"f": 1, "t": 2, "l": "OPTIONS /orders  Origin: https://app.example.com", "c": "เบราว์เซอร์ส่ง preflight ถามก่อน"}, {"f": 2, "t": 1, "l": "Allow-Origin: https://app.example.com, Allow-Methods: DELETE, Allow-Credentials: true", "k": "k", "c": "API ตอบด้วย origin ที่เชื่อถือแบบตรงตัว"}, {"f": 1, "t": 2, "l": "DELETE /orders/9  Cookie: …", "c": "ส่ง request จริงออกไป"}, {"f": 2, "t": 0, "l": "200 (readable by the page)", "c": "หน้าเว็บอ่าน response ได้"}, {"f": 1, "t": 2, "l": "same call from evil.test → OPTIONS", "k": "b", "c": "ถูกบล็อก: evil.test ไม่อยู่ในรายการ"}]</script></div>
 <div class="demo"><header><b>sim: การตัดสินของ CORS</b><span>ตั้งค่า API แล้วส่ง request</span></header><div class="body">
 <div class="grid2">
 <div class="box"><p class="cap g">การตั้งค่า CORS ของ api.example.com</p>
@@ -235,37 +251,35 @@ app.use("/api", cors({
   maxAge: 600,
 }));</pre>
 </div>
+
 <h2 class="h-fix" id="setup">11.6 การตั้งค่าใน stack ของคุณ</h2>
 <div class="code">
-<pre data-lang="rails"><span class="c"># defaults already sent (config.action_dispatch.default_headers);</span>
-<span class="c"># tighten one:</span>
+<pre data-lang="rails"><span class="c"># ปรับ default header ให้เข้มขึ้น (config/application.rb)</span>
 config.action_dispatch.default_headers["X-Frame-Options"] = "DENY"
 
 config.force_ssl = true                     <span class="c"># + Strict-Transport-Security</span>
 config.ssl_options = { hsts: { expires: 2.years, subdomains: true } }
 
-<span class="c"># config/initializers/permissions_policy.rb (generated commented out)</span>
+<span class="c"># config/initializers/permissions_policy.rb</span>
 Rails.application.config.permissions_policy do |p|
   p.camera :none
   p.microphone :none
   p.geolocation :none
   p.payment :self
 end</pre>
-<pre data-lang="node"><span class="c">// npm install helmet: sets a sensible baseline in one line</span>
+<pre data-lang="node"><span class="c">// npm install helmet: ตั้งค่าพื้นฐานทั้งหมดในบรรทัดเดียว</span>
 import helmet from "helmet";
 app.use(helmet({
-  frameguard: { action: "sameorigin" },               <span class="c">// X-Frame-Options</span>
+  frameguard: { action: "sameorigin" },
   referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   hsts: { maxAge: 31536000, includeSubDomains: true },
-  <span class="c">// X-XSS-Protection: 0 is sent by default (switches the old filter off)</span>
-  <span class="c">// noSniff, permittedCrossDomainPolicies, CSP: on by default</span>
 }));
 app.use((req, res, next) =&gt; {
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   next();
 });</pre>
 </div>
-<p>จากนั้นตรวจสอบ: นำเว็บไปผ่าน HTTP Observatory ของ Mozilla หรือ <code>curl -I</code> ใน production</p>
+<div class="term" data-title="ตรวจ header บน production" data-prompt="~ %"><script type="application/json">[{"c":"curl -sI https://app.example.com | grep -iE 'strict-transport|content-security|x-frame|x-content-type|referrer-policy|permissions'","o":"strict-transport-security: max-age=63072000; includeSubDomains\nx-frame-options: DENY\nx-content-type-options: nosniff\nreferrer-policy: strict-origin-when-cross-origin\ncontent-security-policy: default-src 'self'; script-src 'self' 'nonce-...'","n":"ตรวจจาก URL จริงเสมอ เพราะ proxy/CDN อาจเปลี่ยน header ได้"}]</script></div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="1"><p>นักพัฒนาเปิดใช้ CSP โดยตั้งค่า <code>script-src 'self' 'unsafe-inline'</code> นโยบายนี้ช่วยกันสคริปต์ฝังหน้าเว็บแบบ <code>&lt;script&gt;...&lt;/script&gt;</code> ได้แค่ไหน?</p><div class="opts"><button type="button">กันได้เต็มที่ ตราบใดที่ไม่โหลดไฟล์จากเว็บอื่น</button><button type="button">แทบไม่ช่วยเลย เพราะ <code>'unsafe-inline'</code> อนุญาตให้สคริปต์ที่ถูกฉีดฝังลงในหน้าเว็บรันได้อย่างอิสระ</button><button type="button">กันได้เฉพาะบน production</button><button type="button">กันได้เฉพาะบน HTTP</button></div><p class="explain">อย่าใส่ <code>'unsafe-inline'</code> ให้เปลี่ยนไปใช้ค่าสุ่ม nonce ต่อคำขอ (<code>content_security_policy_nonce_generator</code>) แทน</p></div>
@@ -276,7 +290,7 @@ app.use((req, res, next) =&gt; {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/11-http-security-headers.js?v=4c8fa35d50"></script>
 </body>
 </html>

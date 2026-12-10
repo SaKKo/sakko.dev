@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="01-introduction">
@@ -81,23 +81,33 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="index.html" title="คู่มือความปลอดภัยเว็บแอปพลิเคชัน"><i>◀</i><span>คู่มือความปลอดภัยเว็บแอปพลิเคชัน</span></a><a class="tn-next" href="02-sql-injection.html" title="02 SQL Injection"><span>02 SQL Injection</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 01-introduction</b></p>
 <h1>01 · บทนำ</h1>
 <p class="lede">Rails ให้ค่าเริ่มต้นที่ปลอดภัยมา แต่ไม่มีเฟรมเวิร์กไหนทำให้แอปปลอดภัยได้เองทั้งหมด</p>
-<div class="tldr">เฟรมเวิร์กกันความผิดพลาดที่มันคาดเดาได้ ที่เหลือเป็นหน้าที่ของเรา ตราบใดที่แอปยังออนไลน์</div>
+<div class="tldr">ค่าเริ่มต้นช่วยกันบั๊กที่คาดเดาได้ ส่วน business logic การดูแลระบบ และการอัปเดตเป็นหน้าที่ของเราเสมอ</div>
 <h2 class="h-danger">ทำไม "เฟรมเวิร์กที่ปลอดภัย" ยังไม่พอ</h2>
-<p>เฟรมเวิร์กสมัยใหม่ escape HTML ใส่ CSRF token และ parameterize query ให้ ซึ่งกำจัดบั๊กได้ทั้งกลุ่ม แต่ยังไม่พอ ด้วยเหตุผล 3 ข้อ:</p>
-<ol>
-<li><b>คน</b> SQL ดิบบรรทัดเดียว หรือ route admin ที่ลืมตรวจสิทธิ์ ก็ทำลายทุกอย่างได้ Rails เดาไม่ได้ว่าหน้าไหนควรเป็นส่วนตัว</li>
-<li><b>ทั้ง stack</b> เซิร์ฟเวอร์ ฐานข้อมูล proxy CI บัญชีคลาวด์ ถ้ามีคนอ่าน <code>.env</code> ได้ เทมเพลตดีแค่ไหนก็ไม่ช่วย</li>
-<li><b>เวลา</b> การโจมตีและ CVE ใหม่ๆ มาทุกเดือน ความปลอดภัยคืองานดูแลต่อเนื่อง ไม่ใช่ทำครั้งเดียวจบ</li>
-</ol>
-<div class="rp tool">Rails เริ่มต้นให้ดี: view ที่ escape แล้ว, CSRF token, query ที่ปลอดภัย, คุกกี้เข้ารหัส, strong params, security header แอปใหม่ยังมี <b>Brakeman</b> ใน CI ด้วย ให้เพิ่ม <code>bundler-audit</code> สำหรับ CVE ของ gem</div><div class="legend" style="margin:-6px 0 16px"><span class="ly">ป้องกันให้โดยค่าเริ่มต้น</span><span class="lp">บางส่วน: Rails ช่วย แต่ต้องตั้งค่าหรือทำต่อให้ครบ</span><span class="ln">หน้าที่เรา: Rails ไม่ได้ช่วยในเรื่องนี้</span></div>
+<p>Rails escape HTML ใส่ CSRF token และ parameterize query ให้ แต่ยังมี 3 ช่องว่าง:</p>
+<div class="ig ig-grid">
+  <div class="ig-c r"><span class="ig-i">👤</span><b>คน</b><small>SQL ดิบบรรทัดเดียวหรือลืมตรวจสิทธิ์ก็พังได้ทั้งระบบ</small></div>
+  <div class="ig-c y"><span class="ig-i">🧱</span><b>ทั้ง stack</b><small>ไฟล์ <code>.env</code> proxy หรือสิทธิ์คลาวด์รั่วข้ามโค้ดแอปไปเลย</small></div>
+  <div class="ig-c p"><span class="ig-i">⏱️</span><b>เวลา</b><small>CVE ใหม่มาทุกเดือน ความปลอดภัยคืองานดูแลต่อเนื่อง</small></div>
+</div>
+<div class="code" data-label="rails · ค่าเริ่มต้น vs โค้ดของเรา"><pre># ค่าเริ่มต้นของ Rails: escape ให้ใน ERB อัตโนมัติ
+&lt;%= @comment.body %&gt;
+
+# หน้าที่เรา: จำกัด query ให้เฉพาะเจ้าของข้อมูล
+Invoice.find(params[:id])                 # ✗ ดึงใบแจ้งหนี้ใครก็ได้
+current_user.invoices.find(params[:id])   # ✓ ตรวจสิทธิ์เจ้าของ</pre></div>
+<div class="rp tool">ค่าเริ่มต้น Rails 8: view ที่ escape แล้ว, CSRF, query ปลอดภัย, คุกกี้เข้ารหัส, strong params, security header และ <b>Brakeman</b> ใน CI ให้เพิ่ม <code>bundler-audit</code> ตรวจ CVE ของ gem</div><div class="legend" style="margin:-6px 0 16px"><span class="ly">ป้องกันให้โดยค่าเริ่มต้น</span><span class="lp">บางส่วน: Rails ช่วย แต่ต้องตั้งค่าหรือทำต่อให้ครบ</span><span class="ln">หน้าที่เรา: Rails ไม่ได้ช่วยในเรื่องนี้</span></div>
+<div class="term" data-title="ตรวจความปลอดภัยพื้นฐาน" data-prompt="~ %"><script type="application/json">[{"c":"bin/brakeman --no-pager","o":"0 security warnings","n":"static scanner ที่ติดมากับ Rails 8"},{"c":"bin/bundler-audit check --update","o":"No vulnerabilities found","n":"ตรวจ Gemfile.lock หา CVE ของ gem"}]</script></div>
 <h2 class="h-danger">การโจมตีเกิดขึ้นที่ไหนจริงๆ</h2>
-<p>การเจาะระบบจริงส่วนใหญ่ไม่ได้ถอดรหัสอะไร แต่เดินเข้ามาทางบั๊กธรรมดา: ลืมตรวจสิทธิ์ ไม่ตรวจ input คุกกี้ที่ส่งผ่าน HTTP</p>
+<p>การเจาะระบบจริงส่วนใหญ่ไม่ได้ถอดรหัส แต่เดินผ่านบั๊กธรรมดา เช่น ลืมตรวจสิทธิ์ ไม่ตรวจ input หรือ secret รั่ว</p>
 <div class="demo"><header><b>sim: จุดที่อ่อนแอที่สุด</b><span>ลากแถบเลื่อน</span></header><div class="body">
 <p class="hint">ผู้โจมตีเลือกทางที่ง่ายที่สุด ระบบแข็งแรงได้เท่าจุดที่อ่อนที่สุดเท่านั้น</p>
 <div id="chain" style="display:grid;gap:8px"></div>
@@ -108,7 +118,14 @@
 </div></div>
 <div class="anim" data-actors="Attacker|Our Rails app|Database" data-title="ค่าเริ่มต้นป้องกันไว้ได้ แต่โค้ดของเราไม่"><script type="application/json">[{"f": 0, "t": 1, "l": "comment: <script>steal()<\/script>", "k": "b", "c": "ERB escape ความคิดเห็นตอนแสดงผล สคริปต์จึงไม่ทำงาน <b>ค่าเริ่มต้นของ Rails<\/b>"}, {"f": 0, "t": 1, "l": "forged POST /transfers", "k": "b", "c": "ไม่มี authenticity token ที่ถูกต้อง <code>protect_from_forgery<\/code> จึงปฏิเสธ <b>ค่าเริ่มต้นของ Rails<\/b>"}, {"f": 0, "t": 1, "l": "GET /invoices/1043", "k": "a", "c": "เราเขียน <code>Invoice.find(params[:id])<\/code> โดยไม่ตรวจเจ้าของ Rails ไม่รู้หรอกว่า 1043 ไม่ใช่ของเขา"}, {"f": 1, "t": 2, "l": "SELECT … WHERE id = 1043", "c": "query ที่ parameterize อย่างถูกต้อง ไม่ใช่ injection แค่ขาดกฎการตรวจสิทธิ์"}, {"f": 2, "t": 1, "l": "another customer's invoice", "c": "ฐานข้อมูลคืนสิ่งที่เราขอ"}, {"f": 1, "t": 0, "l": "200 OK (data leak)", "k": "a", "c": "ค่าเริ่มต้นของเฟรมเวิร์กป้องกันไว้ได้ <b>โค้ดของเราเอง<\/b> ต่างหากที่เป็นจุดอ่อน ซึ่งเป็นสิ่งที่คู่มือนี้พูดถึงเป็นส่วนใหญ่"}]</script></div>
 <h2 class="h-ref">เนื้อหาส่วนที่เหลือของคู่มือ</h2>
-<p>บทเรียนแบ่งเป็นห้าส่วน เรียงสำหรับทีมที่เพิ่งเริ่มเรื่องความปลอดภัย: injection มาก่อน (02–04 เริ่มจาก SQL injection ที่ทีมเราเคยโดน) ต่อด้วยบัญชีผู้ใช้และการควบคุมสิทธิ์ (05–09) ฝั่งเบราว์เซอร์ (10–12) ฝั่งเซิร์ฟเวอร์และ secret (13–17) และการดูแลระบบ (18–22) แบบทดสอบอยู่ท้ายสุด ให้อ่านตามลำดับ เพราะบทหลังๆ ต่อยอดจากบทก่อนหน้า</p>
+<div class="ig ig-flow">
+  <div class="ig-s r"><span class="ig-i">💉</span><b>02–04 Injection</b><small>SQL, query shape, XSS</small></div>
+  <div class="ig-s y"><span class="ig-i">🔑</span><b>05–09 บัญชี</b><small>auth, MFA, session, authz</small></div>
+  <div class="ig-s c"><span class="ig-i">🌐</span><b>10–12 เบราว์เซอร์</b><small>ไฟล์, header, คุกกี้</small></div>
+  <div class="ig-s p"><span class="ig-i">🖥️</span><b>13–17 เซิร์ฟเวอร์</b><small>SSRF, secret, crypto, CVE</small></div>
+  <div class="ig-s g"><span class="ig-i">🛠️</span><b>18–22 ดูแลระบบ</b><small>admin, error, design, log</small></div>
+</div>
+<p class="ig-cap">อ่านเรียงตามลำดับ เพราะบทหลังๆ ต่อยอดจากบทก่อนหน้า</p>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="2"><p>Rails ทำการ escape ใน ERB และเปิดกัน CSRF มาให้ตั้งแต่ต้น แต่ช่องโหว่ข้อไหนยังเกิดขึ้นได้ทันทีในแอป Rails ใหม่?</p><div class="opts"><button type="button">Reflected XSS ในแท็ก <code>&lt;%= user.name %&gt;</code> ปกติ</button><button type="button">ฟอร์มปลอมข้ามเว็บแบบ POST ทั้งที่ไม่ได้ปิดค่าเริ่มต้น</button><button type="button">ดูใบแจ้งหนี้ของลูกค้าคนอื่นผ่าน <code>Invoice.find(params[:id])</code></button><button type="button">คุกกี้ session เป็นข้อความเปล่าที่เปิดอ่านได้ทันที</button></div><p class="explain">Rails เดาไม่ได้ว่าข้อมูลชิ้นไหนเป็นของใคร การจำกัดขอบเขตคิวรีผ่าน <code>current_user</code> จึงเป็นหน้าที่ของเราเสมอ</p></div>
@@ -119,7 +136,7 @@
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/01-introduction.js?v=2f44588e39"></script>
 </body>
 </html>

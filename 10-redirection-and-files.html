@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="10-redirection-and-files">
@@ -81,19 +81,21 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="09-mass-assignment-and-authorization.html" title="09 Mass Assignment and Authorization"><i>◀</i><span>09 Mass Assignment and Authorization</span></a><a class="tn-next" href="11-http-security-headers.html" title="11 HTTP Security Headers"><span>11 HTTP Security Headers</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 10-redirection-and-files</b></p>
 <h1>10 · Redirection and Files</h1>
-<p class="lede">Both turn user input into a place: a URL to go to, or a file on disk. Let users pick the place, and attackers will pick one you didn't plan for.</p>
-<div class="tldr">Keep redirects on your own origin (<code>url_from</code>), never trust uploaded filenames or <code>Content-Type</code> headers, store uploads outside <code>public/</code> with random keys (Active Storage), and authorize file downloads by database ID rather than file path.</div>
+<p class="lede">User input turned into a URL or file path lets attackers pick destinations you never intended.</p>
+<div class="tldr">Keep redirects same-origin (<code>url_from</code>), store uploads outside <code>public/</code> with random keys, validate magic bytes + size, and download by authorized DB ID.</div>
 <h2 class="h-danger">10.1 Redirection</h2>
-<p>Lots of apps have <code>/login?next=/dashboard</code>. If we redirect to whatever <code>next</code> says, attackers can craft a link that starts on our site and ends on theirs:</p>
+<p>Unchecked <code>/login?next=…</code> lets attackers craft phishing links that start on your domain and end on theirs.</p>
 <pre class="plain">https://bank.test/login?next=https://bank-secure-login.evil.test/</pre>
-<p>The victim sees our domain, logs in for real, then lands on a fake "session expired" page. Perfect phishing.</p>
-<p>Fix: only redirect to paths on our own site. Use a real URL parser; string checks are easy to fool.</p>
-<div class="anim" data-actors="Victim|bank.test|bank-secure-login.evil.test" data-title="Open redirect phishing"><script type="application/json">[{"n": 0, "l": "email: \"Verify your account\" → bank.test/login?next=…", "k": "a", "c": "The link really points at bank.test, so it looks legitimate and passes many spam filters."}, {"f": 0, "t": 1, "l": "GET /login?next=https://bank-secure-login.evil.test", "c": "The victim logs in on the real site."}, {"f": 1, "t": 0, "l": "302 Location: https://bank-secure-login.evil.test", "k": "a", "c": "The app redirects to whatever <code>next<\/code> says."}, {"f": 0, "t": 2, "l": "GET /  (pixel-perfect copy)", "k": "a", "c": "\"Session expired, please sign in again.\""}, {"f": 0, "t": 2, "l": "POST password", "k": "a", "c": "<b>Credentials stolen<\/b>, right after a genuine login."}, {"n": 1, "l": "Rails 7+: raise_on_open_redirects / url_from", "k": "k", "c": "With Rails' default, <code>redirect_to<\/code> to a foreign host raises <code>UnsafeRedirectError<\/code>."}, {"f": 1, "t": 0, "l": "302 Location: /dashboard (fallback)", "k": "k", "c": "<code>url_from(params[:next]) || root_path<\/code> keeps the redirect on your own site."}]</script></div>
+<p>Only redirect to same-origin paths using a real URL parser—string checks are easy to bypass.</p>
+<div class="anim" data-actors="Victim|bank.test|bank-secure-login.evil.test" data-title="Open redirect phishing"><script type="application/json">[{"n": 0, "l": "email: \"Verify your account\" → bank.test/login?next=…", "k": "a", "c": "Link starts on bank.test, so it looks legit."}, {"f": 0, "t": 1, "l": "GET /login?next=https://bank-secure-login.evil.test", "c": "Victim logs in on the real site."}, {"f": 1, "t": 0, "l": "302 Location: https://bank-secure-login.evil.test", "k": "a", "c": "App redirects to <code>next<\/code>."}, {"f": 0, "t": 2, "l": "GET /  (pixel-perfect copy)", "k": "a", "c": "\"Session expired, please sign in again.\""}, {"f": 0, "t": 2, "l": "POST password", "k": "a", "c": "<b>Credentials stolen<\/b> right after a real login."}, {"n": 1, "l": "Rails 7+: raise_on_open_redirects / url_from", "k": "k", "c": "Rails raises <code>UnsafeRedirectError<\/code> on foreign hosts."}, {"f": 1, "t": 0, "l": "302 Location: /dashboard (fallback)", "k": "k", "c": "<code>url_from(params[:next]) || root_path<\/code> stays same-origin."}]</script></div>
 <div class="demo"><header><b>sim: redirect validator showdown</b><span>try the bypasses</span></header><div class="body">
 <label for="rd-in">?next=</label><input id="rd-in" type="text" value="/dashboard"/>
 <div class="row" style="margin-top:8px"><span class="d">payloads:</span>
@@ -110,12 +112,10 @@
 <div class="code">
 <pre data-lang="rails"><span class="c"># Rails 7.0+ default: raise_on_open_redirects = true</span>
 redirect_to params[:next]                         <span class="c"># raises for foreign hosts</span>
-<span class="bad">redirect_to params[:next], allow_other_host: true</span>  # opts out: never with user input
+<span class="bad">redirect_to params[:next], allow_other_host: true</span>  # never with user input
 
-<span class="c"># keep "return to" on our own site</span>
 <span class="ok">redirect_to url_from(params[:next]) || root_path</span></pre>
 <pre data-lang="node">function safeNext(next) {
-  <span class="c">// resolve against our own origin, then require the same origin</span>
   try {
     const u = new URL(next, "https://bank.test");
     if (u.origin !== "https://bank.test") return "/";
@@ -124,12 +124,11 @@ redirect_to params[:next]                         <span class="c"># raises for f
 }
 app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)));</pre>
 </div>
-<div class="rp yes">Since Rails 7, <code>redirect_to</code> refuses other hosts unless you add <code>allow_other_host: true</code>. Use <code>url_from(params[:next])</code>. Older upgraded apps may still have this off, so grep for it.</div>
+<div class="term" data-title="Audit open redirects" data-prompt="~/app %"><script type="application/json">[{"c":"grep -rn 'allow_other_host' app/ config/","o":"app/controllers/sessions_controller.rb:14:  redirect_to params[:next], allow_other_host: true","n":"Flag any allow_other_host: true fed by params."}]</script></div>
+<div class="rp yes">Rails 7+ blocks foreign hosts by default. Use <code>url_from(params[:next])</code> and audit upgraded apps for <code>allow_other_host: true</code>.</div>
 
-
-<h2 class="h-danger">10.2 File uploads: filenames</h2>
-<p>The filename comes from the attacker. Save it as-is and <code>../../config/master.key</code> lands outside your upload folder.</p>
-<p>Don't try to strip "bad" bits; that can create new ones. Allow only safe characters, or better, ignore their filename and use a random one.</p>
+<h2 class="h-danger">10.2 File uploads: filenames &amp; DoS</h2>
+<p>Attacker-controlled filenames like <code>../../config/master.key</code> escape your upload folder. Ignore their filename and generate a random key.</p>
 <div class="demo"><header><b>sim: sanitizing a filename</b><span>blocklist vs allowlist</span></header><div class="body">
 <label for="fn-in">uploaded filename</label><input id="fn-in" type="text" value="....//....//etc/passwd"/>
 <div class="row" style="margin-top:8px"><span class="d">try:</span>
@@ -145,30 +144,52 @@ app.get("/after-login", (req, res) =&gt; res.redirect(safeNext(req.query.next)))
 <div class="box"><p class="cap g">best: random name</p><div class="out" id="fn-c"></div></div>
 </div>
 </div></div>
-<div class="rp yes">Active Storage already uses random keys. Writing files yourself with <code>original_filename</code> brings the problem back.</div>
-<h3>Uploads and denial of service</h3>
-<p>Resizing and converting is slow. Do it in a background job, and cap upload size at the proxy.</p>
-<h2 class="h-danger">10.3 Executable code in uploads</h2>
-<p>If uploads sit in a public folder, the server might run them, and an uploaded <code>.html</code> or <code>.svg</code> can run JavaScript on our domain.</p>
 <ul>
-<li>Store uploads <b>outside the web root</b>, or in object storage (S3, GCS) on a separate domain.</li>
-<li>Serve them with an explicit type and as a download.</li>
-<li>Send <code>X-Content-Type-Options: nosniff</code> so browsers don't guess (section 11).</li>
-<li>Validate the real file type by reading magic bytes, not by trusting the extension or the browser-supplied <code>Content-Type</code>.</li>
+<li><b>DoS:</b> cap upload size at the proxy (e.g. nginx <code>client_max_body_size 10m;</code>) and resize images in a background job.</li>
 </ul>
-<div class="rp partial">Active Storage keeps files out of <code>public/</code>, detects the real file type from the file's contents, and serves risky types like HTML and SVG as downloads instead of showing them. It doesn't <i>reject</i> anything, though: validating type and size is our job.</div>
+<div class="rp yes">Active Storage uses random keys by default. Writing files manually with <code>original_filename</code> reintroduces traversal.</div>
+
+<h2 class="h-danger">10.3 Executable code in uploads</h2>
+<p>Publicly served uploads—especially <code>.html</code> and <code>.svg</code>—can run JavaScript on your origin (stored XSS).</p>
+<div class="ig ig-grid">
+<div class="ig-c g"><span class="ig-i">📦</span><b>Outside Web Root</b><small>Store off <code>public/</code> or on S3/GCS</small></div>
+<div class="ig-c c"><span class="ig-i">🔬</span><b>Magic Bytes</b><small>Sniff real type, ignore header/ext</small></div>
+<div class="ig-c y"><span class="ig-i">⬇️</span><b>Force Download</b><small><code>Content-Disposition: attachment</code></small></div>
+<div class="ig-c p"><span class="ig-i">🛡️</span><b>No Sniffing</b><small><code>X-Content-Type-Options: nosniff</code></small></div>
+</div>
+<div class="code" data-label="Validate type &amp; size on upload">
+<pre data-lang="rails">class Document &lt; ApplicationRecord
+  has_one_attached :file
+  validate :safe_file
+
+  def safe_file
+    return unless file.attached?
+    <span class="ok">unless file.blob.content_type.in?(%w[image/png image/jpeg application/pdf])</span>
+      errors.add(:file, "unsupported type")
+    end
+    errors.add(:file, "too large") if file.blob.byte_size &gt; 5.megabytes
+  end
+end</pre>
+<pre data-lang="node">import { fileTypeFromBuffer } from "file-type";
+const ALLOWED = new Set(["image/png", "image/jpeg", "application/pdf"]);
+
+const detected = await fileTypeFromBuffer(req.file.buffer);
+if (!detected || !ALLOWED.has(detected.mime)) return res.sendStatus(415);</pre>
+</div>
+<div class="rp partial">Active Storage stores outside <code>public/</code>, sniffs magic bytes, and forces download for HTML/SVG—but you must still validate allowed types and size.</div>
+
 <h2 class="h-danger">10.4 File downloads and path traversal</h2>
-<p>Same bug, other direction: a download URL that builds a path from a parameter.</p>
+<p>Building a file path from user input lets attackers read arbitrary files like <code>../config/master.key</code> or <code>../.env</code>.</p>
 <div class="code">
 <pre data-lang="rails"><span class="bad"># VULNERABLE</span>
 def download
   send_file Rails.root.join("files", params[:name])
 end
-<span class="c"># GET /download?name=../config/master.key  → serves your master key</span></pre>
+<span class="c"># GET /download?name=../config/master.key  → leaks master key</span></pre>
 <pre data-lang="node"><span class="bad">// VULNERABLE</span>
 app.get("/download", (req, res) =&gt;
   res.sendFile(path.join(__dirname, "files", req.query.name)));
-<span class="c">// GET /download?name=../.env   → serves your secrets</span></pre>
+<span class="c">// GET /download?name=../.env   → leaks secrets</span></pre>
 </div>
 <div class="demo"><header><b>sim: path resolver</b><span>base directory: /srv/app/files</span></header><div class="body">
 <label for="pt-in">GET /download?name=</label><input id="pt-in" type="text" value="report-2024.pdf"/>
@@ -181,11 +202,7 @@ app.get("/download", (req, res) =&gt;
 </div>
 <div class="out" id="pt-out" style="margin-top:10px"></div>
 </div></div>
-<p>Two reliable fixes:</p>
-<ol>
-<li><b>Resolve, then check</b> the final path is still inside your folder.</li>
-<li><b>Better: no names at all.</b> Download by record ID and check the user may see it.</li>
-</ol>
+<p>Fix: resolve the real path and verify it stays inside <code>BASE/</code>—or better, look up by authorized DB ID.</p>
 <div class="code">
 <pre data-lang="rails">BASE = Rails.root.join("files").realpath
 
@@ -219,7 +236,7 @@ app.get("/download", (req, res) =&gt; {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/10-redirection-and-files.js?v=cdd9130bc3"></script>
 </body>
 </html>

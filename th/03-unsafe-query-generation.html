@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="03-unsafe-query-generation">
@@ -81,27 +81,37 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="02-sql-injection.html" title="02 SQL Injection"><i>◀</i><span>02 SQL Injection</span></a><a class="tn-next" href="04-xss-and-other-injection.html" title="04 XSS และ injection แบบอื่น"><span>04 XSS และ injection แบบอื่น</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 03-unsafe-query-generation</b></p>
 <h1>03 · การสร้าง query ที่ไม่ปลอดภัย</h1>
-<p class="lede">query ของคุณ parameterize แล้ว แต่ยังได้แถวผิด ทำไม? เพราะตัว parse request แปลง "สตริง" เป็น <code>null</code>, array หรือ object</p>
-<div class="tldr">Query แบบ parameterize กันได้แค่การแทรกคำสั่ง SQL แต่กันการเปลี่ยนชนิดข้อมูลไม่ได้ ต้องตรวจให้แน่ใจเสมอว่าค่าที่ใช้ค้นหา (เช่น token หรือ ID) เป็นสตริงที่ไม่ว่างเปล่าก่อนส่งเข้า <code>find_by</code> หรือ <code>where</code></div>
+<p class="lede">แม้ query จะ parameterize แล้ว ก็ยังได้แถวผิดเมื่อตัว parse request แปลงสตริงเป็น <code>null</code>, array หรือ object</p>
+<div class="tldr">Parameterized query กันแค่การแทรกคำสั่ง SQL แต่กัน type confusion ไม่ได้ ต้องตรวจว่าค่าเดี่ยว (token, ID) เป็นสตริงที่ไม่ว่างก่อนส่งเข้า <code>find_by</code> หรือ <code>where</code> เสมอ</div>
 <h2 class="h-danger">ปัญหา: ตัว parse request สร้างชนิดข้อมูลขึ้นมา</h2>
-<p>HTTP ส่งข้อความ แต่เฟรมเวิร์กช่วยแปลงเป็นชนิดอื่นให้:</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">📨</span><b>HTTP / JSON</b><small><code>{"token": null}</code></small></div>
+  <div class="ig-s y"><span class="ig-i">🧩</span><b>Parser</b><small><code>params[:token] == nil</code></small></div>
+  <div class="ig-s r"><span class="ig-i">⚙️</span><b>ORM Builder</b><small>เลือกใช้ <code>IS NULL</code></small></div>
+  <div class="ig-s r"><span class="ig-i">💥</span><b>ได้แถวผิด</b><small>ตรงกับผู้ใช้ที่ค่าเป็น NULL</small></div>
+</div>
 <div class="tablewrap"><table><thead><tr><th>request</th><th>parse ได้เป็น</th><th>ที่ไหน</th></tr></thead><tbody>
 <tr><td><code>?token=abc</code></td><td><code>"abc"</code></td><td>ทุกที่</td></tr>
 <tr><td><code>?token[]=</code></td><td><code>[""]</code> หรือ <code>[nil]</code></td><td>Rails, PHP, Express (<code>qs</code>)</td></tr>
 <tr><td><code>?token[]=a&amp;token[]=b</code></td><td><code>["a","b"]</code></td><td>Rails, PHP, Express</td></tr>
 <tr><td><code>?token[$ne]=x</code></td><td><code>{ "$ne": "x" }</code></td><td>Express (<code>qs</code>), PHP</td></tr>
-<tr><td><code>{"token": null}</code> (JSON body)</td><td><code>null</code></td><td>JSON API ทุกตัว</td></tr>
+<tr><td><code>{"token": null}</code> (JSON)</td><td><code>null</code></td><td>JSON API ทุกตัว</td></tr>
 <tr><td><code>{"token": {"$gt": ""}}</code></td><td>object</td><td>JSON API ทุกตัว</td></tr>
 </tbody></table></div>
-<p>แล้ว query builder ก็ทำหน้าที่ของมัน: <code>null</code> กลายเป็น <code>IS NULL</code>, array กลายเป็น <code>IN (…)</code> และใน MongoDB <code>{"$ne": null}</code> ตรงกับทุกคน</p>
-<div class="note"><b>ทำไม Parameterized Query ถึงกันเรื่องนี้ไม่ได้?</b> เพราะ Parameterization แค่กันไม่ให้ค่าหลุดออกจากเครื่องหมาย quote แต่ ORM ทำงาน <i>ก่อน</i> ส่ง SQL ไปฐานข้อมูล โดยดูชนิดตัวแปร (<code>String</code>, <code>nil</code>, <code>Array</code>) เพื่อเลือกตัวดำเนินการ (<code>= $1</code>, <code>IS NULL</code>, <code>IN (…)</code>) ให้เอง</div>
+<div class="note"><b>ทำไม Parameterized Query ถึงไม่ช่วย:</b> ORM ดูชนิดตัวแปร <i>ก่อน</i> ส่ง SQL—เลือก <code>= $1</code> ให้สตริง, <code>IS NULL</code> ให้ <code>nil</code>, <code>IN (…)</code> ให้ array หรือ MongoDB operator ให้ object</div>
+<div class="code" data-label="rails console · ชนิดข้อมูลเปลี่ยน SQL"><pre>User.where(reset_token: "abc").to_sql        # WHERE "users"."reset_token" = 'abc'
+User.where(reset_token: nil).to_sql          # WHERE "users"."reset_token" IS NULL
+User.where(reset_token: ["a", "b"]).to_sql   # WHERE "users"."reset_token" IN ('a', 'b')</pre></div>
 <h2 class="h-danger">ทำไมจึงสำคัญ</h2>
-<p>การรีเซ็ตรหัสค้นผู้ใช้ด้วย token ผู้ใช้ส่วนใหญ่ไม่มี token (<code>NULL</code>) ส่ง <code>null</code> ไปก็ได้ผู้ใช้สุ่มสักคน แล้วรีเซ็ตรหัสเขา บั๊กนี้เคยเกิดกับ Rails มาแล้วหลายครั้ง</p>
+<p>ผู้ใช้ส่วนใหญ่มี <code>reset_token = NULL</code> การส่ง <code>{"token": null}</code> จะไปตรงกับผู้ใช้สุ่มแล้วรีเซ็ตรหัสผ่านเขาได้ทันที</p>
 <div class="anim" data-actors="Attacker|Rack param parser|Active Record|Database" data-title="null ที่รีเซ็ตรหัสผ่านของคนอื่น"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /reset  {\"token\": null, \"password\": \"pwned\"}", "k": "a", "c": "JSON body ที่มี <code>null<\/code> หรือ <code>token[]=<\/code> ใน query string"}, {"n": 1, "l": "params[:token] → nil", "c": "parser สร้าง <code>nil<\/code> ของ Ruby ออกมาตามนั้น"}, {"f": 1, "t": 2, "l": "User.find_by(reset_token: nil)", "k": "a", "c": "controller ส่งมันเข้าไปในการค้นหาตรงๆ"}, {"f": 2, "t": 3, "l": "WHERE reset_token IS NULL LIMIT 1", "k": "a", "c": "Active Record แปลง <code>nil<\/code> เป็น <code>IS NULL<\/code> อย่างถูกต้อง ซึ่งตรงกับผู้ใช้ทุกคนที่ไม่ได้ขอรีเซ็ต"}, {"f": 3, "t": 2, "l": "ceo@corp.test", "k": "a", "c": "<b>ผู้โจมตีรีเซ็ตรหัสผ่านของคนแปลกหน้า<\/b>"}, {"n": 1, "l": "fix: require a non-blank String, or a signed token", "k": "k", "c": "เช็กชนิดก่อน หรือใช้ <code>find_by_password_reset_token!<\/code> ซึ่งตรวจลายเซ็นแทน"}, {"f": 1, "t": 2, "l": "400 Bad Request (no query runs)", "k": "b", "c": "รูปแบบไม่ถูกต้อง: ไม่มีการค้นหาเกิดขึ้น"}]</script></div>
 <div class="demo"><header><b>sim: การค้นหาเพื่อรีเซ็ตรหัสผ่าน</b><span>แก้ request แล้วดู query ที่ถูกสร้าง</span></header><div class="body">
 <div class="grid2">
@@ -125,15 +135,12 @@
 <div class="out" id="uq-out" style="margin-top:10px"></div>
 </div></div>
 <h2 class="h-fix">คำตอบของ Rails: deep_munge</h2>
-<div class="rp partial"><code>deep_munge</code> ของ Rails จัดการรูปแบบอย่าง <code>[nil]</code> และ <code>params.permit(:token)</code> ทิ้ง array กับ hash แต่ <code>params[:token]</code> ที่ใช้ตรงๆ ยังเป็นอะไรก็ได้ และ <code>find_by(token: nil)</code> ก็ยังหมายถึง <code>IS NULL</code></div>
+<div class="rp partial"><code>deep_munge</code> ล้างค่าอย่าง <code>[nil]</code> และ <code>params.permit(:token)</code> ตัด array/hash ทิ้ง แต่ <code>params[:token]</code> ตรงๆ ยังเป็น <code>nil</code> ได้ และ <code>find_by(token: nil)</code> ยังสร้าง <code>IS NULL</code></div>
 <h2 class="h-fix">ทางแก้ทั่วไป: ตรวจชนิดข้อมูลที่ขอบเขตระบบ</h2>
-<p>กำหนดรูปแบบของแต่ละพารามิเตอร์แล้วเช็กก่อน token ต้องเป็นสตริงที่ไม่ว่าง ถ้าไม่ใช่: 400</p>
-<ul>
-<li>ใช้ schema validator (zod, pydantic หรือ strong params พร้อมเช็กชนิดใน Rails)</li>
-
-<li>MongoDB: ตัดคีย์ที่ขึ้นต้นด้วย <code>$</code> ออก</li>
-<li>อย่าค้นหาด้วยค่าที่อาจว่าง</li>
-</ul>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ อย่าทำ</b><ul><li>ส่ง <code>params[:token]</code> ตรงๆ เข้า <code>find_by</code></li><li>ค้นหาด้วยค่า <code>nil</code> หรือค่าว่าง</li><li>ปล่อยคีย์ขึ้นต้นด้วย <code>$</code> ใน MongoDB</li></ul></div>
+  <div class="ok"><b>✓ ควรทำ</b><ul><li>เช็ก <code>is_a?(String) &amp;&amp; present?</code> (หรือ Zod)</li><li>คืน <code>400</code> ทันทีถ้าชนิดผิด</li><li>ใช้ signed token ของ Rails 8 (<code>find_by_password_reset_token!</code>)</li></ul></div>
+</div>
 <div class="code">
 <pre data-lang="rails">class PasswordsController &lt; ApplicationController
   def update
@@ -162,6 +169,7 @@ app.post("/reset", async (req, res) =&gt; {
   …
 });</pre>
 </div>
+<div class="term" data-title="ทดสอบการตรวจชนิดด้วย curl" data-prompt="~ %"><script type="application/json">[{"c":"curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H 'Content-Type: application/json' -d '{\"token\":null,\"password\":\"pwned123\"}' http://localhost:3000/reset","o":"400","n":"ปฏิเสธ null ที่ขอบเขตระบบก่อนยิง query"},{"c":"curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST -H 'Content-Type: application/json' -d '{\"token\":[\"a\",\"b\"],\"password\":\"pwned123\"}' http://localhost:3000/reset","o":"400","n":"ปฏิเสธ array ไม่มี query IN (...) เกิดขึ้น"}]</script></div>
 
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
@@ -173,7 +181,7 @@ app.post("/reset", async (req, res) =&gt; {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/03-unsafe-query-generation.js?v=d3a74f3c84"></script>
 </body>
 </html>

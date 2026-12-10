@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="20-insecure-design">
@@ -81,34 +81,39 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="19-misconfiguration-and-errors.html" title="19 การตั้งค่าผิดพลาดและการจัดการ error"><i>◀</i><span>19 การตั้งค่าผิดพลาดและการจัดการ error</span></a><a class="tn-next" href="21-logging-and-incident-response.html" title="21 Logging การแจ้งเตือน และการรับมือเหตุการณ์"><span>21 Logging การแจ้งเตือน และการรับมือเหตุการณ์</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 20-insecure-design</b></p>
 <h1>20 · การออกแบบที่ไม่ปลอดภัยและ business logic</h1>
-<p class="lede">บั๊กบางตัวไม่ใช่ความผิดพลาดในการเขียนโค้ด โค้ดทำตามสเปกทุกอย่าง แต่ไม่มีใครถามว่า "ผู้โจมตีจะทำอะไร?" ไม่มีตัวสแกนไหนหาเจอ</p>
-<div class="tldr">เครื่องมือสแกนหาบั๊กเชิงตรรกะธุรกิจไม่เจอ ห้ามเชื่อราคา จำนวน หรือลำดับขั้นตอนที่ส่งมาจากเบราว์เซอร์ คิดมุมผู้โจมตีตั้งแต่เริ่มออกแบบ และกันปัญหาส่งซ้ำพร้อมกัน (Race Condition) ด้วยการล็อกแถว, Atomic Update หรือ Unique Index</div>
+<p class="lede">ช่องโหว่บางอย่างไม่ใช่บั๊กโค้ด—โค้ดทำตามสเปกทุกอย่าง แต่ไม่มีใครถามว่าผู้โจมตีจะใช้มันในทางที่ผิดอย่างไร</p>
+<div class="tldr">เครื่องมือสแกนหาบั๊ก business logic ไม่เจอ ห้ามเชื่อราคา จำนวน หรือลำดับขั้นตอนจาก client ทำ threat model ก่อนเขียนโค้ด และกัน race condition ด้วย row lock, atomic update หรือ unique index</div>
 <h2 class="h-danger">20.1 ข้อบกพร่องในการออกแบบ เทียบกับบั๊กในการเขียนโค้ด</h2>
-<p>การออกแบบเองไม่ปลอดภัย แม้โค้ดจะสมบูรณ์แบบ:</p>
-<ul>
-<li>ตะกร้าสินค้าเชื่อราคาที่เบราว์เซอร์ส่งมา</li>
-<li>คูปองใช้ซ้อนกันได้ หรือใช้ซ้ำได้ด้วยการส่ง request เดียวกันสองครั้งพร้อมกัน</li>
-<li>จำนวนติดลบได้ ทำให้การซื้อกลายเป็นการคืนเงิน</li>
-<li>การชำระเงินหลายขั้นตอนให้เรียก "ยืนยัน" ได้โดยไม่ "ชำระเงิน"</li>
-
-
-<li>การทำงานที่มีต้นทุนสูง (export รายงาน, ส่ง SMS) ไม่มีขีดจำกัดต่อผู้ใช้</li>
-</ul>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🏷️</span><b>ราคาจาก client</b><small>เบราว์เซอร์ส่ง <code>price: 0.01</code></small></div>
+<div class="ig-c r"><span class="ig-i">🎟️</span><b>ใช้คูปองซ้ำ</b><small>ซ้อนคูปองหรือยิงพร้อมกัน</small></div>
+<div class="ig-c y"><span class="ig-i">➖</span><b>จำนวนติดลบ</b><small><code>qty: -3</code> กลายเป็นการคืนเงิน</small></div>
+<div class="ig-c r"><span class="ig-i">⏭️</span><b>ข้ามขั้นตอน</b><small>เรียก <code>/confirm</code> โดยไม่ <code>/pay</code></small></div>
+<div class="ig-c y"><span class="ig-i">💸</span><b>ไม่จำกัดโควตา</b><small>ส่ง SMS หรือ export ได้ไม่จำกัด</small></div>
+</div>
+<p class="ig-cap">ช่องโหว่ business logic คลาสสิกที่ผ่านทั้ง code review และตัวสแกนอัตโนมัติ</p>
 <h2 class="h-fix">20.2 Threat modeling ใน 20 นาที</h2>
-<p>ฟังดูหนัก แต่จริงๆ คือสี่คำถามที่ถามได้ตอนเริ่มทุกฟีเจอร์:</p>
-<ol><li><b>เรากำลังสร้างอะไร?</b> ร่างการไหลของข้อมูล: ใครส่งอะไร เก็บที่ไหน เกี่ยวข้องกับบริการไหน</li><li><b>อะไรผิดพลาดได้บ้าง?</b> ไล่ STRIDE (ด้านล่าง) กับทุกลูกศรและทุกกล่อง</li><li><b>เราจะทำอะไรกับมัน?</b> ตัดสินใจว่าจะลดความเสี่ยง ยอมรับความเสี่ยง หรือเปลี่ยนการออกแบบ</li><li><b>เราทำได้ดีไหม?</b> ทบทวนหลังเปิดตัวและหลังเกิดเหตุ</li></ol>
+<div class="ig ig-flow">
+<div class="ig-s c"><span class="ig-i">🗺️</span><b>1. วาด flow</b><small>ใครส่งอะไร เก็บที่ไหน</small></div>
+<div class="ig-s r"><span class="ig-i">🎯</span><b>2. ไล่ STRIDE</b><small>ตรวจทุกกล่องและลูกศร</small></div>
+<div class="ig-s g"><span class="ig-i">🛡️</span><b>3. ลดความเสี่ยง</b><small>แก้ ออกแบบใหม่ หรือยอมรับ</small></div>
+<div class="ig-s p"><span class="ig-i">🔁</span><b>4. ทบทวน</b><small>ตรวจซ้ำหลังเปิดใช้และเกิดเหตุ</small></div>
+</div>
 <div class="demo"><header><b>sim: STRIDE กับฟีเจอร์</b><span>เลือกฟีเจอร์ แล้วดูภัยคุกคาม</span></header><div class="body">
 <div class="row"><label for="st-f">ฟีเจอร์</label><select id="st-f" style="width:auto"><option value="gift">gift-card redemption</option><option value="invite">team invitations</option><option value="export">CSV export of customers</option></select></div>
 <div class="tablewrap" style="margin-top:10px"><table id="st-tbl"></table></div>
 </div></div>
-<p>เขียน <b>abuse case</b> คู่กับ user story: "ในฐานะผู้โจมตี ฉันอยากใช้คูปองเดิม 50 ครั้ง" แต่ละข้อกลายเป็นเทสต์</p>
+<p>เขียน <b>abuse case</b> คู่กับ user story (เช่น "ใช้คูปองเดิม 50 ครั้ง") แล้วแปลงทุกข้อเป็นเทสต์</p>
 <h2 class="h-danger">20.3 Race condition</h2>
-<p>"คูปองยังไม่ถูกใช้ใช่ไหม? ถ้าใช่ก็ใช้" มีช่องว่างระหว่างตรวจกับลงมือ ยิง 20 request พร้อมกัน หลายอันจะหลุดผ่าน บัตรของขวัญถูกใช้สองครั้ง ยอดเงินติดลบ</p>
+<p>การตรวจแล้วค่อยทำมีช่องว่าง: ยิง 20 request พร้อมกัน ทุกอันเห็นว่า "ยังไม่ใช้" และใช้คูปองซ้ำได้</p>
 <div class="anim" data-actors="Attacker|Request A|Request B|Database" data-title="ใช้คูปองซ้ำสองครั้ง"><script type="application/json">[{"f": 0, "t": 1, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "ผู้โจมตียิง request เหมือนกันสองอันในเวลาเดียวกัน"}, {"f": 0, "t": 2, "l": "POST /redeem  code=SAVE50", "k": "a", "c": "ทั้งคู่มาถึงห่างกันไม่กี่มิลลิวินาที และทำงานบนคนละ thread หรือคนละเซิร์ฟเวอร์"}, {"f": 1, "t": 3, "l": "SELECT used FROM coupons → false", "c": "request A ตรวจ: ยังไม่ถูกใช้"}, {"f": 2, "t": 3, "l": "SELECT used FROM coupons → false", "k": "a", "c": "request B ตรวจก่อนที่ A จะเขียนอะไร: ยังไม่ถูกใช้เช่นกัน"}, {"f": 1, "t": 3, "l": "UPDATE used=true; credit $50", "c": "A ให้ส่วนลด"}, {"f": 2, "t": 3, "l": "UPDATE used=true; credit $50", "k": "a", "c": "B ก็ให้ด้วย <b>คูปองเดียว ได้เครดิตสองครั้ง<\/b>"}, {"n": 3, "l": "fix: row lock / atomic UPDATE … WHERE used=false / unique index", "k": "k", "c": "ทำให้การตรวจและการเขียนเป็นขั้นตอน atomic เดียว เพื่อให้มีแค่ request เดียวที่ชนะ"}]</script></div>
 <div class="demo"><header><b>sim: การแลกพร้อมกันหลาย request</b><span>ยิง N request พร้อมกัน</span></header><div class="body">
 <div class="row"><label for="rc-n">request ขนาน</label><input id="rc-n" max="50" min="2" style="width:90px" type="number" value="10"/>
@@ -116,13 +121,15 @@
 <button class="btn red" id="rc-go" type="button">ยิง ▶</button></div>
 <div class="log" id="rc-out" style="margin-top:10px"></div>
 </div></div>
+<div class="term" data-title="ทดสอบ race condition ด้วย curl ขนาน" data-prompt="~ %"><script type="application/json">[{"c":"seq 10 | xargs -P10 -I{} curl -s -o /dev/null -w \"%{http_code}\\n\" -X POST https://app.example.com/redeem -d code=SAVE50 | sort | uniq -c","o":"   1 200\n   9 409","n":"ผ่านแค่ 1 request (200) อีก 9 อันโดน 409 Conflict"}]</script></div>
 <h2 class="h-fix">20.4 อย่าให้ client เป็นผู้ถือกฎทางธุรกิจ</h2>
 <div class="demo"><header><b>sim: request ชำระเงิน</b><span>แก้สิ่งที่เบราว์เซอร์ส่ง</span></header><div class="body">
 <div class="grid2"><div><label for="bz-in">POST /orders</label><textarea id="bz-in" rows="5">{"items": [{"sku": "LAPTOP-15", "qty": 1, "price": 0.01}, {"sku": "MOUSE", "qty": -3, "price": 25}]}</textarea>
 <div style="margin-top:8px"><label><input id="bz-price" type="checkbox"/> เซิร์ฟเวอร์ค้นราคาจากแคตตาล็อก</label><br/><label><input id="bz-qty" type="checkbox"/> เซิร์ฟเวอร์ตรวจว่า qty อยู่ระหว่าง 1–10</label></div></div>
 <div><p class="cap">คำสั่งซื้อที่เซิร์ฟเวอร์สร้าง</p><div class="out" id="bz-out"></div></div></div>
 </div></div>
-<div class="rp no">เป็นหน้าที่เราทั้งหมด ใช้การล็อกแถว (<code>with_lock</code>) การอัปเดตแบบ atomic unique index และ check constraint ของฐานข้อมูล validation ในโมเดลอย่างเดียวยังเกิด race ได้</div><div class="code">
+<div class="rp no">เป็นหน้าที่เราทั้งหมด ใช้ row lock (<code>with_lock</code>), atomic update, unique index และ check constraint—validation ในโมเดลอย่างเดียวยังเกิด race ได้</div>
+<div class="code" data-label="Rails 8 · atomic claim, lock และ DB guard">
 <pre data-lang="rails"><span class="c"># atomic: only one request can flip used from false to true</span>
 claimed = Coupon.where(code: params[:code], used: false).update_all(used: true, used_by_id: Current.user.id)
 return render(status: :conflict, plain: "Already used") if claimed.zero?
@@ -141,6 +148,17 @@ add_check_constraint :order_items, "qty BETWEEN 1 AND 10", name: "qty_range"
 <span class="c"># never take prices from the request</span>
 item.price = Product.find_by!(sku: line[:sku]).price</pre>
 </div>
+<div class="code" data-label="Rails 8 · บังคับลำดับขั้นตอนและ rate limit">
+<pre data-lang="rails">class OrdersController &lt; ApplicationController
+  rate_limit to: 5, within: 1.minute, only: :export, by: -&gt; { Current.user.id }
+
+  def confirm
+    order = Current.user.orders.find(params[:id])
+    return head :unprocessable_entity unless order.paid?   <span class="c"># blocks skipping /pay</span>
+    order.update!(status: :confirmed)
+  end
+end</pre>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="2"><p>ทำไมการใส่แค่ <code>validates :code, uniqueness: true</code> ใน Model ถึงกันคนยิงใช้คูปองใบเดียวกันพร้อมกัน 2 คำขอในเสี้ยววินาทีไม่ได้?</p><div class="opts"><button type="button">เพราะ validation ไม่ทำงานตอนเรียก <code>save!</code></button><button type="button">เพราะ PostgreSQL ไม่รู้จัก Rails validation</button><button type="button">เพราะทั้ง 2 เธรดรัน <code>SELECT</code> เช็กในเสี้ยววินาทีเดียวกัน เห็นว่ายังไม่มีใครใช้ทั้งคู่ แล้วสั่งบันทึกผ่านทั้งคู่ (Race Condition)</button><button type="button">เพราะเช็กเฉพาะตัวพิมพ์เล็ก</button></div><p class="explain">ต้องบังคับระดับฐานข้อมูลให้ทำเช็กและอัปเดตเป็นคำสั่งเดียวที่แบ่งแยกไม่ได้ เช่น Unique Index, <code>with_lock</code> หรือ <code>where(used: false).update_all(used: true)</code></p></div>
@@ -151,7 +169,7 @@ item.price = Product.find_by!(sku: line[:sku]).price</pre>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/20-insecure-design.js?v=0c4205ad91"></script>
 </body>
 </html>

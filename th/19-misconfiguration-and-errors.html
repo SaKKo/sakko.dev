@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="19-misconfiguration-and-errors">
@@ -81,30 +81,32 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="18-intranet-and-admin.html" title="18 ความปลอดภัยของ intranet และ admin"><i>◀</i><span>18 ความปลอดภัยของ intranet และ admin</span></a><a class="tn-next" href="20-insecure-design.html" title="20 การออกแบบที่ไม่ปลอดภัยและ business logic"><span>20 การออกแบบที่ไม่ปลอดภัยและ business logic</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 19-misconfiguration-and-errors</b></p>
 <h1>19 · การตั้งค่าผิดพลาดและการจัดการ error</h1>
-<p class="lede">การตั้งค่าผิดตอนนี้อยู่อันดับ 2 ของ OWASP และ "จัดการ error ผิด" เป็นหมวดใหม่ ทั้งสองเกี่ยวกับสิ่งรอบโค้ด: อะไรเปิดทิ้งไว้ อะไรถูกเปิดเผย และเกิดอะไรขึ้นเมื่อมีปัญหา</p>
-<div class="tldr">ล็อกหน้า Dashboard ทุกตัว (เช่น Sidekiq) ด้วยสิทธิ์แอดมิน ปิดหน้า error แบบละเอียดบน production ใช้ Transaction คลุมการเขียนข้อมูลหลายขั้น และเมื่อโค้ดตรวจสิทธิ์เกิด error ต้องปฏิเสธไว้ก่อนเสมอ (Fail Closed)</div>
+<p class="lede">OWASP อันดับ 2 (ตั้งค่าผิดพลาด) และจัดการ error พลาด เป็นเรื่องของสิ่งที่เปิดทิ้งไว้รอบโค้ดและสิ่งที่เกิดเมื่อระบบล้มเหลว</p>
+<div class="tldr">ล็อก Dashboard ทุกตัวด้วยสิทธิ์แอดมิน ปิดหน้า error ละเอียดบน production ห่อการเขียนหลายขั้นด้วย transaction และ <b>fail closed</b> เสมอ</div>
 <h2 class="h-danger">19.1 การตั้งค่าความปลอดภัยผิดพลาด</h2>
-<p>สิ่งที่ผู้ตรวจมักเจอ:</p>
-<ul>
-<li>โหมด debug ใน production แสดง stack trace ให้ทุกคนเห็น</li>
-<li>แดชบอร์ด (คิวงาน, feature flag, เครื่องมือฐานข้อมูล) ที่ไม่ต้องล็อกอิน</li>
-<li>ข้อมูลล็อกอินเริ่มต้นหรือที่ใช้ร่วมกันบนฐานข้อมูล หน้า admin และเครื่องมือของบุคคลที่สาม</li>
-<li>ไฟล์ที่ไม่ควรเป็นสาธารณะ: <code>/.git/</code>, <code>.env</code>, ไฟล์ backup (<code>db.sql.gz</code>), ไฟล์ swap ของ editor, source map ที่มี secret</li>
-<li>bucket ของ cloud storage ที่ทุกคนอ่าน (หรือเขียน) ได้</li>
-
-
-</ul>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🐞</span><b>เปิดโหมด Debug</b><small>รั่ว stack trace และเวอร์ชัน gem</small></div>
+<div class="ig-c r"><span class="ig-i">📊</span><b>Dashboard เปิดโล่ง</b><small>Sidekiq, Flipper, DB tool ไม่ต้องล็อกอิน</small></div>
+<div class="ig-c y"><span class="ig-i">🔑</span><b>รหัสผ่านเริ่มต้น</b><small>ใช้รหัส default หรือแชร์กัน</small></div>
+<div class="ig-c r"><span class="ig-i">📁</span><b>ไฟล์ลับสาธารณะ</b><small>/.git/, .env, backup, source map</small></div>
+<div class="ig-c y"><span class="ig-i">🪣</span><b>Bucket สาธารณะ</b><small>Cloud storage ทุกคนอ่าน/เขียนได้</small></div>
+</div>
+<p class="ig-cap">5 จุดตั้งค่าผิดพลาดบน production ที่ผู้ตรวจพบเป็นอันดับแรก</p>
 <div class="anim" data-actors="Attacker's scanner|app.example.com" data-title="การสอดแนมใน 5 request"><script type="application/json">[{"f": 0, "t": 1, "l": "GET /.git/config", "k": "a", "c": "ตัวสแกนอัตโนมัติขอ path ที่รู้จักกันดีจากทุกเว็บที่เจอ"}, {"f": 1, "t": 0, "l": "200: [remote \"origin\"] url = git@github…", "k": "a", "c": "โฟลเดอร์ .git ที่เปิดเผยทำให้ผู้โจมตีดาวน์โหลดซอร์สโค้ด และมักได้ secret ในประวัติด้วย"}, {"f": 0, "t": 1, "l": "GET /sidekiq", "k": "a", "c": "แดชบอร์ดคิวงานที่ไม่ต้องยืนยันตัวตน: ลองใหม่ ลบ หรือดู job และอาร์กิวเมนต์ได้"}, {"f": 0, "t": 1, "l": "GET /nonexistent'\"", "k": "a", "c": "ทำให้เกิด error เพื่อดูว่าแอปล้มเหลวอย่างไร"}, {"f": 1, "t": 0, "l": "500 page with stack trace + gem versions", "k": "a", "c": "หน้า error แบบ debug เปิดเผย path ของไฟล์ เวอร์ชัน และบางครั้งข้อมูล นี่คือการสอดแนมฟรี"}, {"n": 1, "l": "prod config: generic 500 page, dashboards behind auth, deny dotfiles", "k": "k", "c": "ทั้งหมดนี้แก้ด้วยการตั้งค่า ไม่ต้องเปลี่ยนโค้ด"}]</script></div>
 <div class="demo"><header><b>sim: ตรวจการตั้งค่า production</b><span>แก้สิ่งที่พบ แล้วดูการเปิดเผยลดลง</span></header><div class="body">
 <div id="mc-list" style="display:grid;gap:6px"></div>
 <div class="row" style="margin-top:10px"><span>exposure:</span><div class="meter" style="flex:1"><span id="mc-bar"></span></div><b id="mc-n"></b></div>
 </div></div>
-<div class="rp partial">ค่าเริ่มต้น production ของ Rails ดี: ไม่มีหน้า debug ไม่มี web console <b>ช่องโหว่ที่พบบ่อยเป็นของเรา:</b> mount Sidekiq, Mission Control หรือ Flipper โดยไม่มีการล็อกอิน หรือรันโหมด development บนเซิร์ฟเวอร์สาธารณะ</div><div class="code">
+<div class="rp partial">ค่าเริ่มต้น production ของ Rails ซ่อนหน้า debug ให้แล้ว <b>ช่องโหว่ที่พบบ่อยเป็นของเรา:</b> mount Sidekiq, Mission Control หรือ Flipper โดยไม่มี auth หรือรันโหมด development บนเซิร์ฟเวอร์สาธารณะ</div>
+<div class="code" data-label="Rails 8 · config/routes.rb &amp; production.rb">
 <pre data-lang="rails"><span class="c"># config/routes.rb: every dashboard behind an admin constraint</span>
 authenticate_admin = -&gt;(req) { Session.find_by(id: req.cookie_jar.signed[:session_id])&amp;.user&amp;.admin? }
 constraints(authenticate_admin) do
@@ -113,31 +115,25 @@ constraints(authenticate_admin) do
   mount Flipper::UI.app(Flipper) =&gt; "/flipper"
 end
 
-<span class="c"># config/environments/production.rb (verify these)</span>
+<span class="c"># config/environments/production.rb</span>
 config.consider_all_requests_local = false     <span class="c"># generic error pages</span>
 config.force_ssl = true
 config.hosts = ["app.example.com"]
 config.log_level = :info                       <span class="c"># :debug can log SQL with values</span></pre>
 </div>
+<div class="term" data-title="เช็กการตั้งค่า production ด้วย curl" data-prompt="~ %"><script type="application/json">[{"c":"curl -sI https://app.example.com/.git/config | head -1","o":"HTTP/2 404","n":"Reverse proxy / web server บล็อก dotfile แล้ว"},{"c":"curl -sI https://app.example.com/sidekiq | head -1","o":"HTTP/2 404","n":"Admin constraint ซ่อน dashboard จากคนที่ไม่ล็อกอิน"}]</script></div>
 <h2 class="h-danger">19.2 การจัดการสถานการณ์ผิดปกติที่ไม่ดี</h2>
-<p>เรื่องนี้ว่าด้วยสิ่งที่เกิดเมื่อมีปัญหา มีสามรูปแบบที่สร้างความเสียหายมากที่สุด:</p>
-<h3>Fail open</h3>
-<p>ถ้าการตรวจความปลอดภัย error ให้ <b>ปฏิเสธ</b> บั๊กคลาสสิก: บริการตรวจสิทธิ์ timeout, <code>rescue</code> กว้างๆ กลืน error ไป แล้วโค้ดทำต่อเหมือนได้รับอนุญาต</p>
+<div class="ig ig-vs">
+<div class="bad"><b>✗ อย่าทำ</b><ul><li><code>rescue =&gt; e; true</code> (fail open)</li><li>ส่ง stack trace กลับไปหน้าเว็บ</li><li>เขียนข้อมูลเงินหลายขั้นโดยไม่ใช้ transaction</li><li>ปล่อย timeout ค่าเริ่มต้น 60 วินาที</li></ul></div>
+<div class="ok"><b>✓ ควรทำ</b><ul><li>คืน <code>false</code> / 403 เมื่อเช็กสิทธิ์พัง (fail closed)</li><li>ส่งข้อความสั้นๆ พร้อม <code>request_id</code></li><li>ห่อการเขียนหลายขั้นใน <code>transaction</code></li><li>ตั้ง timeout และจำกัดขนาดข้อมูล</li></ul></div>
+</div>
 <div class="demo"><header><b>sim: บริการตรวจสิทธิ์ล่ม</b><span>fail open เทียบกับ fail closed</span></header><div class="body">
 <div class="row"><label><input checked="" id="fo-down" type="checkbox"/> บริการตรวจสิทธิ์ timeout</label><span>error handling:</span><label><input checked="" name="fo-mode" type="radio" value="open"/> rescue → อนุญาต</label><label><input name="fo-mode" type="radio" value="closed"/> rescue → ปฏิเสธ</label></div>
 <div class="row" style="margin-top:8px"><button class="btn red" data-fo="intern" type="button">intern requests DELETE /customers/88</button><button class="btn" data-fo="admin" type="button">admin requests DELETE /customers/88</button></div>
 <div class="out" id="fo-out" style="margin-top:10px"></div>
 </div></div>
-<h3>การทำงานที่เสร็จครึ่งๆ กลางๆ</h3>
-<p>ถ้าพังกลางทาง เงินอาจถูกหักแต่ไม่ถูกโอนเข้า ให้ห่อการเขียนที่เกี่ยวข้องไว้ใน <b>transaction</b></p>
-<h3>การจัดการ error ที่รั่วหรือไม่มี</h3>
-<ul>
-<li>แสดง <b>ข้อความง่ายๆ พร้อมรหัสอ้างอิง</b> ให้ผู้ใช้ เก็บรายละเอียดไว้ใน log</li>
-
-<li>ตั้ง <b>ขีดจำกัด</b> ให้ทุกอย่างที่โตได้: ไฟล์อัปโหลด ขนาดหน้า timeout</li>
-<li><code>rescue =&gt; e</code> เปล่าๆ รอบโค้ดความปลอดภัยคือธงแดง</li>
-</ul>
-<div class="rp partial">transaction rollback เมื่อ error และ <code>Rails.error.report</code> ส่ง error ไปยัง tracker ส่วนการ fail closed และ timeout ของการเรียกออกไปข้างนอก (ค่าเริ่มต้น 60 วินาที!) เป็นหน้าที่เรา</div><div class="code">
+<div class="rp partial">transaction จะ rollback เมื่อ error และ <code>Rails.error.report</code> ส่งแจ้ง tracker ส่วนการ fail closed และ timeout การเรียกภายนอก (ค่าเริ่มต้น 60 วิ) เป็นหน้าที่เรา</div>
+<div class="code" data-label="Rails 8 · fail closed, transaction และ timeout">
 <pre data-lang="rails">def destroy
   customer = Customer.find(params[:id])
   return head :forbidden unless allowed_to_delete?(customer)
@@ -163,6 +159,13 @@ end
 
 Net::HTTP.start(host, 443, use_ssl: true, open_timeout: 2, read_timeout: 5) { … }</pre>
 </div>
+<div class="code" data-label="Rails 8 · JSON error พร้อมรหัสอ้างอิง">
+<pre data-lang="rails"><span class="c"># app/controllers/api/base_controller.rb</span>
+rescue_from StandardError do |e|
+  Rails.error.report(e, context: { request_id: request.request_id })
+  render json: { error: "Internal error", ref: request.request_id }, status: :internal_server_error
+end</pre>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="1"><p>เมื่อระบบเช็กสิทธิ์เกิด Timeout ติดต่อไม่ได้ โค้ดจัดการ error ข้อไหนทำตามหลัก <b>Fail Closed</b> ได้ถูกต้อง?</p><div class="opts"><button type="button"><code>rescue Timeout::Error =&gt; e; true</code> เพื่อให้ผู้ใช้ทำงานต่อได้ไม่สะดุด</button><button type="button"><code>rescue Timeout::Error =&gt; e; Rails.error.report(e); false</code> ปฏิเสธสิทธิ์ไว้ก่อนและส่งแจ้งเตือนเข้าระบบติดตามบั๊ก</button><button type="button"><code>rescue Exception; retry</code> วนลูปไม่รู้จบ</button><button type="button">พ่น Stack Trace ทั้งหมดออกหน้าเว็บให้ผู้ใช้ช่วยแจ้งบั๊ก</button></div><p class="explain">เมื่อการตรวจสิทธิ์ล้มเหลวหรือเช็กไม่ได้ ต้องปฏิเสธเสมอ ไม่อย่างนั้นผู้โจมตีแค่ยิงให้ระบบรวนก็จะผ่านการตรวจสิทธิ์ทั้งหมด</p></div>
@@ -173,7 +176,7 @@ Net::HTTP.start(host, 443, use_ssl: true, open_timeout: 2, read_timeout: 5) { �
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/19-misconfiguration-and-errors.js?v=740de70542"></script>
 </body>
 </html>

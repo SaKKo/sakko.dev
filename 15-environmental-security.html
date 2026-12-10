@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="15-environmental-security">
@@ -81,34 +81,37 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="14-deserialization-and-xxe.html" title="14 Deserialization and XXE"><i>◀</i><span>14 Deserialization and XXE</span></a><a class="tn-next" href="16-cryptography.html" title="16 Cryptography and Data Protection"><span>16 Cryptography and Data Protection</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 15-environmental-security</b></p>
 <h1>15 · Environmental Security</h1>
-<p class="lede">Server hardening is its own job. But every developer owns one part: the secrets the app runs on. They must never end up where an attacker can read them.</p>
-<div class="tldr">Keep keys out of Git (<code>.gitignore</code> + secret scanning), fail fast at startup if a required secret is missing (<code>credentials.key!</code> or <code>ENV.fetch</code>), and if a key ever hits a repo or log, revoke and rotate it immediately.</div>
+<p class="lede">Every developer owns the secrets an app runs on — keep them out of Git, logs, Docker images, and client bundles.</p>
+<div class="tldr">Keep keys out of Git (<code>.gitignore</code> + secret scanning), fail fast at boot if a secret is missing (<code>credentials.key!</code> / <code>ENV.fetch</code>), and revoke/rotate immediately on any leak.</div>
+
 <h2 class="h-ref">What counts as a secret</h2>
-<ul>
-<li>Database URLs and passwords</li>
-<li>The app's signing key (<code>secret_key_base</code>). Whoever has it can forge any session.</li>
-<li>Third-party API keys: payment providers, email services, cloud credentials</li>
-<li>OAuth client secrets, webhook signing secrets, private TLS/SSH keys</li>
-</ul>
-<p>Where they leak: Git commits, Docker images, logs, chat, front-end bundles.</p>
+<div class="ig ig-grid">
+<div class="ig-c r"><span class="ig-i">🔑</span><b>Signing Keys</b><small><code>secret_key_base</code> forges any session</small></div>
+<div class="ig-c y"><span class="ig-i">🗄️</span><b>DB Credentials</b><small>URLs, passwords, connection strings</small></div>
+<div class="ig-c c"><span class="ig-i">💳</span><b>API &amp; Cloud Keys</b><small>Stripe, AWS, SMTP, OAuth secrets</small></div>
+<div class="ig-c p"><span class="ig-i">🔐</span><b>Private Keys</b><small>TLS certs, SSH, webhook secrets</small></div>
+</div>
+<p class="ig-cap">Common leak paths: Git commits, Docker images, logs, chat, front-end bundles.</p>
+
 <h2 class="h-fix">Three ways to manage secrets</h2>
 <div class="tabs"><div role="tablist"><button role="tab">1 · environment variables</button><button role="tab">2 · encrypted file in the repo</button><button role="tab">3 · secret manager</button></div>
 <div role="tabpanel">
-<p>Secrets come from env vars set by the platform. Locally, a git-ignored <code>.env</code> file.</p>
-<p>Simple, but no audit trail.</p>
+<p>Platform env vars in production; git-ignored <code>.env</code> locally. Simple, but no audit trail.</p>
 </div>
 <div role="tabpanel">
-<p>The Rails way: secrets in an encrypted file you can commit (<code>credentials.yml.enc</code>). The key (<code>master.key</code>) stays out of Git.</p>
-<div class="rp yes">Credentials files are encrypted and safe to commit. <code>master.key</code> is git-ignored; servers get <code>RAILS_MASTER_KEY</code>.</div>
+<p>Rails encrypts secrets into <code>credentials.yml.enc</code> (safe to commit) while <code>master.key</code> stays out of Git.</p>
+<div class="rp yes">Commit <code>credentials.yml.enc</code>; git-ignore <code>master.key</code> and pass <code>RAILS_MASTER_KEY</code> on servers.</div>
 </div>
 <div role="tabpanel">
-<p>A service like Vault or AWS Secrets Manager hands secrets to the app, logs every read, and rotates them.</p>
-
+<p>Vault or AWS Secrets Manager delivers secrets at runtime, logs every read, and automates rotation.</p>
 </div></div>
 <div class="demo"><header><b>sim: encrypted credentials file</b><span>real AES-GCM in your browser</span></header><div class="body">
 <p class="hint">Encrypt some secrets, see what's safe to commit, then try the wrong key.</p>
@@ -126,8 +129,9 @@ secret_key_base: 9f1c0e7d2a…</textarea></div>
 <div class="box"><p class="cap">server boot</p><div class="row"><button class="btn" id="cr-dec" type="button">decrypt with master.key</button><button class="btn red" id="cr-bad" type="button">decrypt with wrong key</button></div><div class="out" id="cr-dout" style="margin-top:8px"></div></div>
 </div>
 </div></div>
+
 <h2 class="h-fix">Reading secrets in code</h2>
-<p>Load secrets at startup and <b>crash if one's missing</b>. A silent fallback like <code>"changeme"</code> is how apps end up signing sessions with a known key.</p>
+<p>Load secrets at startup and <b>crash if missing</b> — never fall back to a hardcoded string like <code>"changeme"</code>.</p>
 <div class="code">
 <pre data-lang="rails"><span class="c"># bin/rails credentials:edit --environment production</span>
 <span class="c">#   → config/credentials/production.yml.enc + config/credentials/production.key</span>
@@ -151,15 +155,29 @@ export default env;
 if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 <span class="bad">// never: process.env.SESSION_SECRET || "changeme"</span></pre>
 </div>
-<div class="rp partial"><code>credentials.some_key</code> quietly returns <code>nil</code>. Use <code>credentials.some_key!</code> so a missing secret stops the boot.</div>
+<div class="rp partial"><code>credentials.some_key</code> quietly returns <code>nil</code>. Use <code>credentials.some_key!</code> to fail fast.</div>
+<div class="code" data-label=".gitignore · keep secrets out of git"><pre>.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/*.key
+*.pem</pre></div>
+
 <h2 class="h-fix">Is it safe to commit?</h2>
 <div class="demo"><header><b>quiz: sort the files</b><span>click commit or ignore for each</span></header><div class="body">
 <div class="tablewrap"><table id="gi-tbl"></table></div>
 <div class="out" id="gi-score" style="margin-top:10px"></div>
 </div></div>
+
 <h2 class="h-alert">If a secret leaks</h2>
-<p>Deleting the commit doesn't help; bots grab keys within minutes. <b>Rotate the key first.</b> Then add a scanner to pre-commit and CI.</p>
-<div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="A leaked key, minute by minute"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "A real key goes into a public commit by accident."}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "Bots scan GitHub's public event stream continuously. Leaked cloud and payment keys have been abused within minutes."}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "The key is used before anyone notices."}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "Deleting the commit feels like a fix…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…but clones, forks, caches and bots already have it."}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>Rotation is the only real fix.<\/b> Then add a pre-commit secret scanner and GitHub push protection."}]</script></div>
+<p>Force-pushing doesn't save you — bots scrape public pushes within minutes.</p>
+<div class="ig ig-flow">
+<div class="ig-s r"><span class="ig-i">🚨</span><b>Revoke &amp; Rotate</b><small>burn the leaked key first</small></div>
+<div class="ig-s y"><span class="ig-i">🔍</span><b>Audit Logs</b><small>check for unauthorized use</small></div>
+<div class="ig-s c"><span class="ig-i">🧹</span><b>Clean History</b><small>purge if still in repo</small></div>
+<div class="ig-s g"><span class="ig-i">🛡️</span><b>Add Guardrails</b><small>gitleaks + push protection</small></div>
+</div>
+<div class="anim" data-actors="Developer|Public GitHub|Scraper bot|Payment provider" data-title="A leaked key, minute by minute"><script type="application/json">[{"f": 0, "t": 1, "l": "git push  (sk_live_… in a config file)", "k": "a", "c": "A real key goes into a public commit by accident."}, {"f": 2, "t": 1, "l": "watches every public push", "k": "a", "c": "Bots scan GitHub's public event stream continuously and abuse keys within minutes."}, {"f": 2, "t": 3, "l": "charges / API calls with stolen key", "k": "a", "c": "The key is used before anyone notices."}, {"f": 0, "t": 1, "l": "git push --force (commit removed)", "c": "Deleting the commit feels like a fix…"}, {"n": 2, "l": "already has a copy", "k": "a", "c": "…but clones, forks, caches and bots already have it."}, {"f": 0, "t": 3, "l": "revoke key + issue a new one", "k": "k", "c": "<b>Rotation is the only real fix.<\/b> Then add pre-commit scanning and GitHub push protection."}]</script></div>
 <div class="demo"><header><b>sim: secret scanner</b><span>paste a diff or config file</span></header><div class="body">
 <textarea id="sc-in" rows="7">+ const stripe = require("stripe")("sk_live_51HxQ9aL2kJ8mN0pQrStUvWx");
 + AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
@@ -169,6 +187,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
 + const color = "#28FE14";</textarea>
 <div class="out" id="sc-out" style="margin-top:10px"></div>
 </div></div>
+<div class="term" data-title="scan for secrets with gitleaks" data-prompt="~ %"><script type="application/json">[{"c":"gitleaks protect --staged --redact","o":"Finding: REDACTED (stripe-access-token) in config/payments.rb:4\nWRN leaks found: 1","n":"Blocks the commit locally before the key ever leaves your machine."},{"c":"gitleaks detect --source . --redact","o":"INF no leaks found","n":"Run in CI to catch any secrets across commit history."}]</script></div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="0"><p>Why is <code>ENV["JWT_SECRET"] || "default_secret"</code> a critical vulnerability?</p><div class="opts"><button type="button">If the environment variable is missing in production, the app boots quietly and signs/accepts tokens with a publicly known secret</button><button type="button">Environment variables are slower than constants</button><button type="button">Ruby freezes strings in <code>ENV</code></button><button type="button">It breaks <code>bin/rails routes</code></button></div><p class="explain">Use <code>ENV.fetch("JWT_SECRET")</code> or <code>Rails.application.credentials.jwt_secret!</code> so missing secrets fail fast on boot.</p></div>
@@ -179,7 +198,7 @@ if (process.env.NODE_ENV !== "production") await import("dotenv/config");
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/15-environmental-security.js?v=344f3c2bcb"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="12-transport-cookies-third-party">
@@ -81,39 +81,45 @@
 <a href="22-additional-resources.html" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="11-http-security-headers.html" title="11 HTTP Security Header"><i>◀</i><span>11 HTTP Security Header</span></a><a class="tn-next" href="13-ssrf.html" title="13 Server-Side Request Forgery"><span>13 Server-Side Request Forgery</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 12-transport-cookies-third-party</b></p>
 <h1>12 · การรับส่งข้อมูล คุกกี้ และสคริปต์ของบุคคลที่สาม</h1>
-<p class="lede">การเสริมความแข็งแรงฝั่งเบราว์เซอร์จากเช็กลิสต์ของ Mozilla: HTTPS คุกกี้ และไม่เชื่อ CDN แบบไม่ตรวจ</p>
-<div class="tldr">ใช้ HTTPS กับทุกหน้า ล็อกคุกกี้สำคัญไว้กับโฮสต์ตรงๆ ด้วยคำนำหน้า <code>__Host-</code> ล็อกสคริปต์จาก CDN ด้วยค่าแฮช SRI (<code>integrity=</code>) หรือโฮสต์เอง และอย่าใช้ <code>robots.txt</code> ซ่อนหน้าลับแทนการตรวจสิทธิ์</div>
+<p class="lede">เสริมความแข็งแรงฝั่งเบราว์เซอร์ด้วย HTTPS ทุกที่ คุกกี้ล็อกโฮสต์ และสคริปต์ CDN ที่ตรึงด้วย hash</p>
+<div class="tldr">ใช้ HTTPS ทุกหน้า ล็อกคุกกี้ session ด้วยคำนำหน้า <code>__Host-</code> ตรึงสคริปต์ CDN ด้วย SRI (หรือ host เอง) และอย่าใช้ <code>robots.txt</code> แทนการตรวจสิทธิ์</div>
+
 <h2 class="h-fix">12.1 TLS ทุกที่</h2>
-<p>HTTPS ทุกเว็บ แม้แต่เว็บ "static" หน้า HTTP ธรรมดาถูกอ่านหรือแก้ระหว่างทางได้</p>
 <ul>
-<li>ใช้ SSL config generator ของ Mozilla ระดับ "Intermediate" เหมาะกับเว็บส่วนใหญ่</li>
-<li>ต่ออายุใบรับรองอัตโนมัติ</li>
-<li>ทดสอบด้วย SSL Labs หลังเปลี่ยนแปลง</li>
+<li><b>HTTPS เสมอ:</b> แม้แต่เว็บ static เพราะ HTTP ธรรมดาถูกดักอ่านหรือแก้ระหว่างทางได้</li>
+<li><b>ตั้งค่าสมัยใหม่:</b> ใช้ Mozilla SSL config ระดับ "Intermediate", ต่ออายุใบรับรองอัตโนมัติ และตรวจด้วย SSL Labs</li>
+<li><b>ลำดับ redirect:</b> อัปเกรด <code>http://</code> → <code>https://</code> บน host เดิมก่อนเพื่อให้ HSTS ติด แล้วค่อยไป <code>www</code> (ส่วน API ปิด HTTP ไปเลย)</li>
+<li><b>ห้ามมี mixed content:</b> สคริปต์ <code>http://</code> แค่ตัวเดียวบนหน้า HTTPS ก็ทำให้ทั้งหน้าไม่ปลอดภัย</li>
 </ul>
-<h3>redirect ที่ทำให้ HSTS ยังทำงาน</h3>
-<p>ไป HTTP → HTTPS บน host เดิมก่อน แล้วค่อยไป www เพื่อให้ HSTS ติด ส่วน API: ปิด HTTP ไปเลย</p>
-<div class="anim" data-actors="Browser|http://example.com|https://example.com|https://www.example.com" data-title="HTTP ไป HTTPS อย่างถูกวิธี"><script type="application/json">[{"f": 0, "t": 1, "l": "GET http://example.com/", "c": "ผู้ใช้พิมพ์แค่โดเมน"}, {"f": 1, "t": 0, "l": "301 → https://example.com/ (same host)", "c": "อัปเกรด scheme บน host เดิมก่อน"}, {"f": 0, "t": 2, "l": "GET https://example.com/", "k": "k", "c": "ตอนนี้อยู่บน HTTPS ของ example.com"}, {"f": 2, "t": 0, "l": "Strict-Transport-Security + 301 → www", "k": "k", "c": "ตั้ง HSTS ให้ example.com แล้วจึง redirect ไปยัง host ที่ต้องการ"}, {"f": 0, "t": 3, "l": "GET https://www.example.com/", "k": "k", "c": "host ปลายทางก็ส่ง HSTS ด้วย ครั้งต่อไปเบราว์เซอร์จะไป HTTPS ตรงๆ สำหรับทั้งสอง"}]</script></div>
-<h3>Mixed content</h3>
-<p>สคริปต์ <code>http://</code> ตัวเดียวบนหน้า HTTPS ก็ทำลายทั้งหมด ให้โหลดทุกอย่างผ่าน HTTPS</p>
-<div class="rp partial"><code>force_ssl</code> ดูแล redirect และ HSTS ส่วนใบรับรองและ TLS ตั้งที่ proxy ไม่ใช่ใน Rails</div>
+<div class="anim" data-actors="Browser|http://example.com|https://example.com|https://www.example.com" data-title="HTTP ไป HTTPS อย่างถูกวิธี"><script type="application/json">[{"f": 0, "t": 1, "l": "GET http://example.com/", "c": "ผู้ใช้พิมพ์แค่โดเมน"}, {"f": 1, "t": 0, "l": "301 → https://example.com/ (same host)", "c": "อัปเกรด scheme บน host เดิมก่อน"}, {"f": 0, "t": 2, "l": "GET https://example.com/", "k": "k", "c": "อยู่บน HTTPS ของ example.com แล้ว"}, {"f": 2, "t": 0, "l": "Strict-Transport-Security + 301 → www", "k": "k", "c": "ตั้ง HSTS ให้ example.com แล้วค่อย redirect ไป www"}, {"f": 0, "t": 3, "l": "GET https://www.example.com/", "k": "k", "c": "host ปลายทางส่ง HSTS ด้วย"}]</script></div>
+<div class="rp partial"><code>force_ssl</code> ดูแล redirect และ HSTS ส่วนใบรับรอง TLS ตั้งที่ proxy</div>
+
 <h2 class="h-fix">12.2 คุกกี้: attribute และ prefix</h2>
-<p>ล็อกคุกกี้ให้แน่นที่สุด:</p>
-<div class="tablewrap"><table><thead><tr><th>attribute</th><th>ทำอะไร</th><th>คำแนะนำ</th></tr></thead><tbody>
+<div class="ig ig-grid">
+<div class="ig-c g"><span class="ig-i">🔒</span><b>Secure</b><small>ส่งผ่าน HTTPS เท่านั้น</small></div>
+<div class="ig-c c"><span class="ig-i">🙈</span><b>HttpOnly</b><small>ซ่อนจาก <code>document.cookie</code></small></div>
+<div class="ig-c y"><span class="ig-i">🚧</span><b>SameSite=Lax</b><small>ช่วยกัน CSRF ข้ามเว็บ</small></div>
+<div class="ig-c p"><span class="ig-i">🏠</span><b>Prefix <code>__Host-</code></b><small>เฉพาะ host นี้, <code>Path=/</code>, ไม่มี <code>Domain</code></small></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>attribute</th><th>ผลลัพธ์</th><th>คำแนะนำ</th></tr></thead><tbody>
 <tr><td><code>Secure</code></td><td>ส่งผ่าน HTTPS เท่านั้น</td><td>เสมอ</td></tr>
-<tr><td><code>HttpOnly</code></td><td>JavaScript มองไม่เห็น (<code>document.cookie</code>)</td><td>เสมอ เว้นแต่ JS ต้องอ่านจริงๆ</td></tr>
-<tr><td><code>SameSite</code></td><td><code>Strict</code>: ไม่ส่งข้ามเว็บเลย · <code>Lax</code>: เฉพาะการนำทางระดับบนสุดแบบ GET · <code>None</code>: ส่งเสมอ (ต้องมี Secure)</td><td><code>Lax</code> หรือ <code>Strict</code></td></tr>
-<tr><td><code>Domain</code></td><td>ไม่ระบุ = host นี้เท่านั้น; <code>Domain=example.com</code> = ทุก subdomain ด้วย</td><td>ไม่ต้องระบุ เว้นแต่ต้องแชร์</td></tr>
-<tr><td><code>Path</code></td><td>จำกัด path ที่ได้รับคุกกี้ (แยกได้ไม่แข็งแรง)</td><td><code>/</code> หรือแคบกว่า</td></tr>
-<tr><td><code>Expires</code>/<code>Max-Age</code></td><td>การคงอยู่ ถ้าไม่มีจะเป็น session cookie</td><td>สั้นสำหรับ session</td></tr>
-<tr><td>prefix <code>__Host-</code></td><td>เบราว์เซอร์ปฏิเสธคุกกี้ เว้นแต่มี Secure, <code>Path=/</code> และไม่มี Domain</td><td>ดีที่สุดสำหรับคุกกี้ session</td></tr>
-<tr><td>prefix <code>__Secure-</code></td><td>เบราว์เซอร์ปฏิเสธคุกกี้ เว้นแต่มี Secure</td><td>สำหรับคุกกี้ที่ต้องมี Domain</td></tr>
+<tr><td><code>HttpOnly</code></td><td>JS อ่านไม่ได้</td><td>เสมอ (เว้นแต่ JS ต้องใช้)</td></tr>
+<tr><td><code>SameSite</code></td><td><code>Strict</code>: ไม่ส่งข้ามเว็บ · <code>Lax</code>: top-level GET · <code>None</code>: ส่งเสมอ (+ Secure)</td><td><code>Lax</code> / <code>Strict</code></td></tr>
+<tr><td><code>Domain</code></td><td>ไม่ใส่ = host นี้เท่านั้น; ใส่ = ทุก subdomain</td><td>ไม่ต้องใส่เว้นแต่ต้องแชร์</td></tr>
+<tr><td><code>Path</code></td><td>จำกัด path (แยกได้ไม่แข็งแรง)</td><td><code>/</code></td></tr>
+<tr><td><code>Expires</code>/<code>Max-Age</code></td><td>อายุคุกกี้ (ไม่ใส่ = session)</td><td>สั้นสำหรับ session</td></tr>
+<tr><td><code>__Host-</code></td><td>บังคับ <code>Secure</code>, <code>Path=/</code>, ไม่มี <code>Domain</code></td><td>คุกกี้ session</td></tr>
+<tr><td><code>__Secure-</code></td><td>บังคับ <code>Secure</code></td><td>คุกกี้ที่แชร์ subdomain</td></tr>
 </tbody></table></div>
-<p>ทำไมต้องมี prefix? ถ้าไม่มี subdomain ที่ถูกลืมแล้วผู้โจมตียึดไป จะเขียนทับคุกกี้ของเราได้ คุกกี้ <code>__Host-</code> มาได้จาก host ของเราเท่านั้น</p>
+<p>prefix ช่วยกันไม่ให้ subdomain ที่ถูกยึดมาเขียนทับคุกกี้ session ของเราได้</p>
 <div class="demo"><header><b>sim: ตัวสร้างคุกกี้</b><span>สร้าง header Set-Cookie และรับคำแนะนำ</span></header><div class="body">
 <div class="grid2"><div style="display:grid;gap:6px">
 <label for="ck-name">ชื่อ</label><input id="ck-name" type="text" value="__Host-session"/>
@@ -124,17 +130,22 @@
 <label for="ck-path">Path</label><input id="ck-path" type="text" value="/"/>
 </div><div><p class="cap">header</p><div class="out" id="ck-hdr"></div><p class="cap" style="margin-top:10px">ผลตรวจ</p><div class="out" id="ck-rev"></div></div></div>
 </div></div>
-<div class="rp partial">คุกกี้ session เป็น HttpOnly และ Lax อยู่แล้ว และเป็น Secure เมื่อเปิด <code>force_ssl</code> เปลี่ยนชื่อคีย์เป็น <code>__Host-myapp_session</code> เพื่อใช้ prefix</div><div class="code">
+<div class="rp partial">คุกกี้ session ของ Rails เป็น HttpOnly + Lax อยู่แล้ว และ Secure เมื่อเปิด <code>force_ssl</code> เปลี่ยนชื่อคีย์เป็น <code>__Host-myapp_session</code></div>
+<div class="code">
 <pre data-lang="rails"><span class="c"># config/initializers/session_store.rb</span>
 Rails.application.config.session_store :cookie_store, key: "__Host-myapp_session"
 
-<span class="c"># your own cookies (string key: the prefix contains "-")</span>
+<span class="c"># คุกกี้ที่สร้างเอง (ใช้ string key เพราะมี "-")</span>
 cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
                                        secure: true, same_site: :strict, expires: 30.days }</pre>
+<pre data-lang="node"><span class="c">// Express: คุกกี้ session ที่ล็อกกับ host</span>
+res.cookie("__Host-session", token, {
+  httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 3600_000,
+});</pre>
 </div>
+
 <h2 class="h-fix">12.3 สคริปต์ของบุคคลที่สาม และ Subresource Integrity (SRI)</h2>
-<p>สคริปต์จาก CDN ทุกตัวรันด้วยสิทธิ์เต็มบนหน้าเรา ถ้า CDN ถูกแฮก เราก็โดน ปี 2024 <code>polyfill.io</code> เปลี่ยนเจ้าของแล้วเริ่มส่งมัลแวร์ให้เว็บกว่า 100,000 เว็บ</p>
-<p><b>SRI</b> ตรึงสคริปต์ไว้กับ hash ถ้าไฟล์เปลี่ยน เบราว์เซอร์จะไม่รัน</p>
+<p>สคริปต์จาก CDN มีสิทธิ์เต็มบนหน้าเว็บเรา <b>SRI</b> ตรึงไฟล์ไว้กับค่าแฮช SHA-384 ถ้าไฟล์ถูกแก้ เบราว์เซอร์จะไม่รัน</p>
 <div class="demo"><header><b>sim: การตรวจ SRI</b><span>SHA-384 จริงในเบราว์เซอร์ของคุณ</span></header><div class="body">
 <p class="hint">หน้าเว็บตรึงไลบรารีไว้ตอนเพิ่มเข้ามา แล้วมีคนแก้ไฟล์บน CDN</p>
 <div class="grid2">
@@ -144,15 +155,19 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
 <div class="row" style="margin-top:8px"><button class="btn" id="sri-same" type="button">CDN ให้ไฟล์ต้นฉบับ</button><button class="btn red" id="sri-tamper" type="button">CDN ถูกเจาะ</button></div>
 <div class="out" id="sri-res" style="margin-top:8px"></div></div>
 </div></div></div>
-<ul>
-<li>host สคริปต์เองถ้าทำได้</li>
-<li>ตรึงเวอร์ชันและใส่ SRI เมื่อใช้ CDN</li>
-<li>จำกัดแหล่งสคริปต์ด้วย CSP</li>
-<li>ลบสคริปต์ที่ไม่มีใครใช้</li>
-</ul>
-<div class="rp partial">Importmap และ jsbundling ส่ง JS จากโดเมนของเราเอง จึงเลี่ยงปัญหานี้ได้ ถ้าใช้แท็กจาก CDN ให้ใส่ <code>integrity:</code> และ <code>crossorigin:</code></div>
+<div class="term" data-title="สร้างค่าแฮช SRI" data-prompt="~ %"><script type="application/json">[{"c":"curl -s https://cdn.example.com/lib@1.2.0.min.js | openssl dgst -sha384 -binary | openssl base64 -A","o":"oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC","n":"เติม sha384- ข้างหน้าในแท็ก script"}]</script></div>
+<div class="code" data-label="ตรึงสคริปต์ CDN ด้วย SRI">
+<pre data-lang="rails">&lt;%= javascript_include_tag "https://cdn.example.com/lib@1.2.0.min.js",
+      integrity: "sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC",
+      crossorigin: "anonymous" %&gt;</pre>
+<pre data-lang="node">&lt;script src="https://cdn.example.com/lib@1.2.0.min.js"
+        integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"
+        crossorigin="anonymous"&gt;&lt;/script&gt;</pre>
+</div>
+<div class="rp partial">Importmap และ jsbundling โฮสต์ JS บนโดเมนเราเองอยู่แล้ว หากต้องโหลดจาก CDN ให้ใส่ <code>integrity:</code> และ <code>crossorigin:</code> และลบสคริปต์ที่ไม่ใช้</div>
+
 <h2 class="h-danger">12.4 robots.txt ไม่ใช่การควบคุมความปลอดภัย</h2>
-<p>มันเป็นไฟล์สาธารณะ และผู้โจมตีอ่านเป็นอย่างแรก การใส่ path ลับไว้ที่นั่นเท่ากับป่าวประกาศ ให้ใช้การยืนยันตัวตนจริง</p>
+<p><code>robots.txt</code> เป็นไฟล์สาธารณะที่ผู้โจมตีอ่านเป็นอย่างแรกเพื่อหา path ลับ ป้องกันหน้าแอดมินด้วยการยืนยันตัวตนจริงเสมอ</p>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="0"><p>การตั้งชื่อคุกกี้เป็น <code>__Host-session</code> บังคับเงื่อนไขความปลอดภัยอะไรในเบราว์เซอร์ยุคใหม่?</p><div class="opts"><button type="button">บังคับต้องมี <code>Secure</code>, <code>Path=/</code> และห้ามระบุ <code>Domain</code> ทำให้ subdomain อื่นที่อาจถูกยึดไม่สามารถเขียนทับคุกกี้เราได้</button><button type="button">เข้ารหัสเนื้อหาในคุกกี้ให้อัตโนมัติ</button><button type="button">เปิดให้ JavaScript อ่านค่าคุกกี้ได้</button><button type="button">แชร์คุกกี้ข้ามทุก subdomain อัตโนมัติ</button></div><p class="explain">คำนำหน้า <code>__Host-</code> บังคับให้คุกกี้ผูกติดกับโฮสต์นั้นตัวเดียวผ่าน HTTPS เท่านั้น</p></div>
@@ -163,7 +178,7 @@ cookies.encrypted["__Host-prefs"] = { value: { theme: "dark" }, httponly: true,
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/pages/12-transport-cookies-third-party.js?v=9315000ac6"></script>
 </body>
 </html>

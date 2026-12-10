@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="07-csrf">
@@ -81,20 +81,22 @@
 <a href="22-additional-resources.html" title="Additional Resources">22·resources</a>
 <span class="grp">| questionnaires:</span>
 <a href="q1-developer-survey.html" title="Developer Security Survey">Q1·developer</a>
-<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav></header>
+<a href="q2-awareness-survey.html" title="Cyber Threat Awareness Survey">Q2·cyber</a></nav>
+<div class="topnav"><a class="tn-prev" href="06-sessions.html" title="06 Sessions"><i>◀</i><span>06 Sessions</span></a><a class="tn-next" href="08-user-management.html" title="08 User Management"><span>08 User Management</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 07-csrf</b></p>
 <h1>07 · Cross-Site Request Forgery</h1>
-<p class="lede">CSRF tricks your logged-in browser into sending a request you never meant to send. Your cookies go along for the ride, so the app thinks it was you.</p>
-<div class="tldr">Never change state on a <code>GET</code> request. Keep Rails' CSRF tokens and <code>SameSite=Lax</code> cookies enabled for browser sessions — and remember that cookie-authenticated APIs need CSRF protection too.</div>
+<p class="lede">CSRF tricks a logged-in browser into sending a forged request with its cookies attached.</p>
+<div class="tldr">Never mutate state on <code>GET</code>. Keep CSRF tokens and <code>SameSite=Lax</code> enabled for all cookie-authenticated endpoints (including APIs).</div>
 <h2 class="h-danger">How it works</h2>
-<p>Browsers send your cookies with every request to a site, no matter which page started it. That's what keeps you logged in, and what CSRF abuses.</p>
+<p>Browsers attach cookies to every request for a site, regardless of which page triggered it. The attacker can't read the response, but they can trigger actions (transfer money, change email, add an admin).</p>
 <div class="anim" data-actors="Alice's browser|evil.test|bank.test" data-title="A forged transfer"><script type="application/json">[{"f": 0, "t": 2, "l": "POST /session (logs in)", "c": "Alice logs into her bank. Her browser stores the session cookie."}, {"f": 0, "t": 1, "l": "GET /cute-cats", "c": "In another tab she opens a page on evil.test: a forum post, an email link, a hijacked ad."}, {"f": 1, "t": 0, "l": "<form action=bank.test/transfers> + auto-submit", "k": "a", "c": "The page contains a hidden form that submits itself with JavaScript (or an <code>&lt;img&gt;<\/code> pointing at a GET URL)."}, {"f": 0, "t": 2, "l": "POST /transfers to=mallory  Cookie: sid=…", "k": "a", "c": "The browser sends the request and, as always, attaches Alice's bank cookie."}, {"f": 2, "t": 0, "l": "302 → transfer done", "k": "a", "c": "Without a CSRF check the bank sees a valid session and moves the money."}, {"n": 2, "l": "with protect_from_forgery (Rails default)", "k": "k", "c": "Same attack against a Rails app with default settings."}, {"f": 0, "t": 2, "l": "POST /transfers (no authenticity_token)", "k": "b", "c": "evil.test can't read bank.test's pages, so it can't know the token. Rails raises <code>InvalidAuthenticityToken<\/code>. <b>Blocked.<\/b>"}]</script></div>
-<p>The attacker can't see the response. They just make things happen: change an email, move money, add an admin.</p>
 <h2 class="h-try">Try it</h2>
 <div class="demo"><header><b>sim: bank.test vs evil.test</b><span>set defenses, launch attacks</span></header><div class="body">
-<p class="hint">Alice is logged in to the bank. Set up the bank's defenses, then attack from the evil page.</p>
+<p class="hint">Toggle defenses on bank.test, then fire attacks from evil.test.</p>
 <div class="grid2">
 <div class="box"><p class="cap g">bank.test configuration</p>
 <label><input checked="" id="c-get" type="checkbox"/> /transfer also accepts GET</label><br/>
@@ -114,68 +116,104 @@
 <div class="log" id="c-log" style="margin-top:10px"></div>
 </div></div>
 <h2 class="h-fix">7.1 Countermeasures</h2>
-<h3>Use GET and POST correctly</h3>
-<p>Rule one: <b>GET only reads</b>. Anything that changes data uses POST, PATCH or DELETE. Most CSRF defenses skip GET on purpose, so a GET that deletes stuff is wide open.</p>
+<div class="ig ig-grid">
+  <div class="ig-c g"><span class="ig-i">🔒</span><b>GET = Read Only</b><small>Mutate only via POST / PATCH / DELETE</small></div>
+  <div class="ig-c c"><span class="ig-i">🎟️</span><b>CSRF Token</b><small>Secret per-session token on forms &amp; fetch</small></div>
+  <div class="ig-c p"><span class="ig-i">🍪</span><b>SameSite=Lax</b><small>Blocks cross-site POST &amp; image cookies</small></div>
+  <div class="ig-c y"><span class="ig-i">🌐</span><b>Origin Check</b><small>Reject POSTs from foreign origins</small></div>
+</div>
+<p class="ig-cap">Layer these four defenses — none alone covers every edge case.</p>
 
-<h3>Require a secret token on state-changing requests</h3>
-<p>The classic fix: a secret <b>token</b> in every form. The evil site can make your browser send cookies, but it can't read our page, so it never knows the token.</p>
-<div class="rp yes">On by default. Rails forms include the token, and <code>csrf_meta_tags</code> covers Turbo and fetch. <b>Watch out:</b> API-only controllers have no CSRF protection, and any <code>skip_forgery_protection</code> deserves a second look.</div>
-<div class="tablewrap"><table><thead><tr><th>how the client authenticates</th><th>vulnerable to CSRF?</th><th>what to require</th></tr></thead><tbody>
-<tr><td>Session cookie or JWT stored in a <b>Cookie</b></td><td><span class="pill bad">Yes</span> — browsers attach cookies automatically</td><td>CSRF token (or custom header check like <code>X-Requested-With</code> + strict CORS + <code>SameSite=Lax</code>)</td></tr>
-<tr><td><code>Authorization: Bearer …</code> or <code>X-App-Key</code> header</td><td><span class="pill safe">No</span> — another site cannot attach custom headers cross-origin</td><td>Keep the token out of cookies (and defend against XSS if stored in JS)</td></tr>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ Vulnerable</b><ul>
+    <li><code>GET /users/42/delete</code> or <code>link_to</code> for mutations</li>
+    <li>Cookie-auth <code>ActionController::API</code> with no CSRF check</li>
+    <li>Returning private data as JSONP / <code>.js</code></li>
+    <li>Leaving <code>remember_token</code> after forgery</li>
+  </ul></div>
+  <div class="ok"><b>✓ Safe</b><ul>
+    <li><code>DELETE</code> via <code>button_to</code> or <code>POST</code> form</li>
+    <li>CSRF token or <code>Authorization: Bearer</code> header</li>
+    <li>Return JSON only (Rails blocks cross-origin <code>.js</code>)</li>
+    <li>End session &amp; clear persistent cookies on failure</li>
+  </ul></div>
+</div>
+
+<h3>1. Never mutate on GET</h3>
+<p>CSRF tokens skip <code>GET</code>, and <code>SameSite=Lax</code> still sends cookies on top-level link clicks.</p>
+<div class="code" data-label="Bad vs safe state change">
+<pre data-lang="rails"><span class="c"># BAD: forged by &lt;a href&gt; or &lt;img src&gt;</span>
+get "/transfers/send", to: "transfers#create"
+
+<span class="c"># GOOD: POST/DELETE with automatic authenticity_token</span>
+resources :transfers, only: [:create, :destroy]
+&lt;%= button_to "Cancel", transfer_path(@transfer), method: :delete %&gt;</pre>
+<pre data-lang="node"><span class="c">// BAD: mutated by a simple link click</span>
+app.get("/transfers/delete/:id", deleteTransfer);
+
+<span class="c">// GOOD: POST/DELETE behind CSRF middleware</span>
+app.post("/transfers/:id/delete", csrfSynchronisedProtection, deleteTransfer);</pre>
+</div>
+
+<h3>2. Require a CSRF token for cookie-auth</h3>
+<div class="rp yes">Rails enables CSRF tokens by default (<code>form_with</code> + <code>csrf_meta_tags</code>). Audit every <code>skip_forgery_protection</code> and remember <code>ActionController::API</code> skips it.</div>
+<div class="tablewrap"><table><thead><tr><th>Auth method</th><th>CSRF risk?</th><th>Defense</th></tr></thead><tbody>
+<tr><td>Session or JWT in <b>Cookie</b></td><td><span class="pill bad">Yes</span> — sent automatically</td><td>CSRF token (or custom header + strict CORS + <code>SameSite=Lax</code>)</td></tr>
+<tr><td><code>Authorization: Bearer …</code> header</td><td><span class="pill safe">No</span> — not auto-attached</td><td>Keep out of cookies; prevent XSS</td></tr>
 </tbody></table></div>
-<div class="code">
+<div class="code" data-label="CSRF token + clear remember_token on forgery">
 <pre data-lang="rails">class ApplicationController &lt; ActionController::Base
-  <span class="c"># on by default since Rails 5.2; being explicit makes failures loud</span>
   protect_from_forgery with: :exception
 
   rescue_from ActionController::InvalidAuthenticityToken do
-    terminate_session if respond_to?(:terminate_session, true)   <span class="c"># generator helper</span>
+    terminate_session if respond_to?(:terminate_session, true)
     cookies.delete(:remember_token)
     redirect_to new_session_path, alert: "Please sign in again."
   end
 end
 
-&lt;%# app/views/layouts/application.html.erb %&gt;
-&lt;%= csrf_meta_tags %&gt;                         &lt;%# token for Turbo / JS %&gt;
-&lt;%= form_with model: @transfer do |f| %&gt;      &lt;%# hidden authenticity_token %&gt;
+&lt;%# layout + view %&gt;
+&lt;%= csrf_meta_tags %&gt;
+&lt;%= form_with model: @transfer do |f| %&gt; … &lt;% end %&gt;
 
-// your own fetch() calls
+// fetch() with CSRF header
 fetch("/transfers", { method: "POST", headers: {
   "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content }, body })</pre>
-<pre data-lang="node"><span class="c">// npm install csrf-sync   (synchronizer token pattern)</span>
+<pre data-lang="node"><span class="c">// npm install csrf-sync</span>
 const { csrfSynchronisedProtection, generateToken } = require("csrf-sync")({
   getTokenFromRequest: req =&gt; req.body._csrf || req.get("x-csrf-token"),
 });
 app.use(session(/* … */));
-app.use(csrfSynchronisedProtection);   <span class="c">// checks POST/PUT/PATCH/DELETE</span>
+app.use(csrfSynchronisedProtection);
 
 app.get("/transfer", (req, res) =&gt;
   res.render("transfer", { csrfToken: generateToken(req) }));
 
-<span class="c">&lt;!-- template --&gt;</span>
-&lt;meta name="csrf-token" content="&lt;%= csrfToken %&gt;"&gt;
-&lt;form method="post" action="/transfer"&gt;
-  &lt;input type="hidden" name="_csrf" value="&lt;%= csrfToken %&gt;"&gt; …
-
-<span class="c">// fetch from your own JS</span>
+<span class="c">// fetch() with CSRF header</span>
 fetch("/transfer", { method: "POST", headers: {
   "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content }, body });</pre>
 </div>
-<h3>Layer on SameSite cookies and origin checks</h3>
-<p>Two cheap extra layers:</p>
-<ul>
-<li><b><code>SameSite=Lax</code></b> cookies aren't sent on cross-site POSTs or images. They still go with normal link clicks, so it won't save a dangerous GET.</li>
-<li><b>Origin checks</b>: reject POSTs that say they came from another site.</li>
-</ul>
-<div class="rp yes">Rails sets <code>SameSite=Lax</code> on cookies by default (since 6.1). Check older apps haven't turned it off.</div>
-<h3>Don't let other sites load your data as a script</h3>
-<p>If a URL returns private data as JavaScript, another site can load it with a <code>&lt;script&gt;</code> tag and read it. Return JSON instead, never JSONP.</p>
-<div class="rp yes">Rails already blocks this for <code>.js</code> responses.</div>
-<h3>Clear persistent cookies when a forgery is detected</h3>
-<p>When a forged request is caught, also clear any "remember me" cookie, or the user just gets logged straight back in.</p>
-<div class="rp partial">By default Rails raises and clears nothing. Add a <code>rescue_from ActionController::InvalidAuthenticityToken</code> that ends the session and deletes those cookies.</div>
-<div class="warn"><b>XSS beats all of this.</b> Injected script runs on our own site and can read the token. Stop XSS first (section 04).</div>
+
+<h3>3. Layer SameSite=Lax &amp; Origin checks</h3>
+<div class="rp yes">Rails defaults to <code>SameSite=Lax</code> (since 6.1) and checks the <code>Origin</code> header automatically. Verify legacy configs haven't disabled them.</div>
+<div class="code" data-label="Explicit cookie &amp; Origin config">
+<pre data-lang="rails"><span class="c"># config/initializers/session_store.rb</span>
+Rails.application.config.session_store :cookie_store,
+  key: "_app_session", same_site: :lax, secure: Rails.env.production?
+
+<span class="c"># config/application.rb (default: true)</span>
+config.action_controller.forgery_protection_origin_check = true</pre>
+<pre data-lang="node"><span class="c">// Express cookie + Origin check middleware</span>
+app.use(session({ cookie: { httpOnly: true, secure: true, sameSite: "lax" } }));
+app.use((req, res, next) =&gt; {
+  if (["POST","PUT","PATCH","DELETE"].includes(req.method) &amp;&amp;
+      req.get("origin") &amp;&amp; req.get("origin") !== "https://bank.test")
+    return res.sendStatus(403);
+  next();
+});</pre>
+</div>
+
+<div class="warn"><b>XSS beats all of this.</b> Injected JS runs on your origin and can read the CSRF token. Fix XSS first (section 04).</div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="1"><p>Your Rails API uses encrypted cookies for admin login, and inherits from <code>ActionController::API</code>. Is it safe from CSRF without extra checks?</p><div class="opts"><button type="button">Yes — JSON APIs are never affected by CSRF</button><button type="button">No — browsers attach cookies automatically on cross-site requests; you need a CSRF token or custom-header check (plus strict CORS)</button><button type="button">Yes — HTTPS encrypts the cookie in transit</button><button type="button">Yes — <code>HttpOnly</code> stops CSRF</button></div><p class="explain"><code>HttpOnly</code> stops JS reading cookies, not browsers sending them! Any endpoint authenticated by cookies needs CSRF protection.</p></div>
@@ -186,7 +224,7 @@ fetch("/transfer", { method: "POST", headers: {
   </main>
   <footer class="site">Based on the <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), the <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, the <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> and <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla's Web Security Guidelines</a>. Written for our dev team; code samples are illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/pages/07-csrf.js?v=e540d46b90"></script>
 </body>
 </html>

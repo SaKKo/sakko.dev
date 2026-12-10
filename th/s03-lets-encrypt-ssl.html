@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="s03-lets-encrypt-ssl">
@@ -55,31 +55,38 @@
 <a href="s02-ubuntu-server-folders.html" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" aria-current="page" title="ขอ SSL Certificate ด้วย Let's Encrypt">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="s02-ubuntu-server-folders.html" title="s02 โครงสร้างโฟลเดอร์ Ubuntu Server"><i>◀</i><span>s02 โครงสร้างโฟลเดอร์ Ubuntu Server</span></a><a class="tn-next" href="s04-how-ssl-works.html" title="s04 SSL / TLS ทำงานอย่างไร"><span>s04 SSL / TLS ทำงานอย่างไร</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man s03-lets-encrypt-ssl</b></p>
 <h1>ขอ SSL Certificate ด้วย Let's Encrypt</h1>
-<p class="lede">วิธีขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot โดยแยกเป็น 2 ส่วนชัดเจน: <b>แบบ 1 โดเมน</b> (<code>HTTP-01</code>) และ <b>แบบ Wildcard</b> (<code>*.example.com</code> ผ่าน <code>DNS-01</code>)</p>
-<div class="tldr">ติดตั้ง Certbot ผ่าน <code>snap</code> เพื่อให้ systemd timer ต่ออายุใบรับรองให้อัตโนมัติก่อนครบ 90 วัน ใช้ <b>ส่วนที่ 1 (HTTP-01 เปิดพอร์ต 80)</b> สำหรับโดเมนเดี่ยวอย่าง <code>api.example.com</code> และใช้ <b>ส่วนที่ 2 (DNS-01 ผ่านปลั๊กอิน API)</b> สำหรับ Wildcard (<code>-d example.com -d "*.example.com"</code>) เพื่อให้งานต่ออายุทำงานเองได้โดยไม่ต้องนั่งเฝ้า และทดสอบด้วย <code>sudo certbot renew --dry-run</code> เสมอ</div>
-<div class="note">อยากเข้าใจภาพรวมก่อนว่า Certificate, Private Key และ Certificate Authority (CA) ทำงานร่วมกันอย่างไรโดยไม่ต้องยุ่งกับสมการคณิตศาสตร์? อ่านได้ที่ <a href="s04-how-ssl-works.html">บทที่ s04 · SSL / TLS ทำงานอย่างไร</a></div>
+<p class="lede">ขอใบรับรอง TLS ฟรีและต่ออายุอัตโนมัติบน Ubuntu 24.04 ด้วย Certbot — แบบ 1 โดเมน (<code>HTTP-01</code>) หรือ Wildcard (<code>DNS-01</code>)</p>
+<div class="tldr">ลง Certbot ผ่าน <code>snap</code> เพื่อต่ออายุอัตโนมัติทุก 90 วัน ใช้ <b>HTTP-01</b> (พอร์ต 80) สำหรับโดเมนเดี่ยว หรือ <b>ปลั๊กอิน DNS-01</b> สำหรับ Wildcard (<code>-d example.com -d "*.example.com"</code>) แล้วเทสต์ด้วย <code>sudo certbot renew --dry-run</code></div>
+<div class="note">ยังไม่คุ้นกับ Certificate และ CA? อ่าน <a href="s04-how-ssl-works.html">s04 · SSL / TLS ทำงานอย่างไร</a> ก่อน</div>
 
 <h2 class="h-how" id="setup">เตรียมความพร้อม: เทียบแบบ 1 โดเมน กับ Wildcard และติดตั้ง Certbot</h2>
-<p>Let's Encrypt คือผู้ออกใบรับรอง (CA) ฟรีที่ใช้โปรโตคอลอัตโนมัติชื่อ <b>ACME</b> ก่อนจะออกใบรับรองให้ มันต้องพิสูจน์ว่าเราเป็นเจ้าของโดเมนนั้นจริง ซึ่งวิธีพิสูจน์จะต่างกันตามประเภทใบรับรองที่เราขอ:</p>
-<div class="tablewrap"><table><thead><tr><th>หัวข้อ</th><th>ส่วนที่ 1 · 1 โดเมน (Single Domain)</th><th>ส่วนที่ 2 · Wildcard (<code>*.example.com</code>)</th></tr></thead><tbody>
-<tr><td><b>ครอบคลุม</b></td><td>เฉพาะชื่อโฮสต์ที่ระบุ เช่น <code>api.example.com</code> (หรือ <code>example.com</code> + <code>www.example.com</code>)</td><td>ทุก subdomain ระดับที่หนึ่ง (<code>api.</code>, <code>admin.</code>, <code>cdn.</code>) + โดเมนหลัก <code>example.com</code> เมื่อขอคู่กัน</td></tr>
-<tr><td><b>วิธีพิสูจน์สิทธิ์</b></td><td><b>HTTP-01</b> — Let's Encrypt วิ่งมาดึงไฟล์ token ที่ <code>http://&lt;domain&gt;:80/.well-known/acme-challenge/…</code></td><td><b>DNS-01</b> — Let's Encrypt เช็กค่า <code>TXT</code> record ที่ชื่อ <code>_acme-challenge.example.com</code></td></tr>
-<tr><td><b>ต้องเปิดพอร์ต 80?</b></td><td><span class="pill meh">จำเป็น</span> อินเทอร์เน็ตภายนอกต้องเข้าพอร์ต 80 ของเครื่องนี้ได้</td><td><span class="pill safe">ไม่จำเป็น</span> ขอใช้กับเซิร์ฟเวอร์ภายในหรือหลัง VPN ได้</td></tr>
-<tr><td><b>การต่ออายุอัตโนมัติ</b></td><td>ทำงานอัตโนมัติทันทีเมื่อใช้ <code>--nginx</code> หรือ <code>--webroot</code></td><td>อัตโนมัติ<b>เฉพาะเมื่อใช้ปลั๊กอิน DNS API</b> (ถ้าใช้ <code>--manual</code> จะต่ออายุเองไม่ได้)</td></tr>
-<tr><td><b>เหมาะเมื่อไร</b></td><td>มี 1–3 เซิร์ฟเวอร์สาธารณะที่ชี้ DNS A record มาที่เครื่องตรงๆ</td><td>มีหลาย subdomain, ระบบ multi-tenant หรือเครื่องภายในที่ไม่เปิดพอร์ต 80 ออกเน็ต</td></tr>
+<p>Let's Encrypt ใช้โปรโตคอล <b>ACME</b> ตรวจความเป็นเจ้าของโดเมนก่อนออกใบรับรองอายุ 90 วัน</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🔐</span><b>1. ติดตั้ง</b><small>Certbot ผ่าน snap</small></div>
+  <div class="ig-s y"><span class="ig-i">✅</span><b>2. พิสูจน์สิทธิ์</b><small>HTTP-01 หรือ DNS-01</small></div>
+  <div class="ig-s g"><span class="ig-i">📜</span><b>3. ผูก Nginx</b><small>fullchain + privkey</small></div>
+  <div class="ig-s p"><span class="ig-i">🔄</span><b>4. ต่ออายุเอง</b><small>วันที่ 60 ผ่าน systemd</small></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>หัวข้อ</th><th>ส่วนที่ 1 · 1 โดเมน</th><th>ส่วนที่ 2 · Wildcard (<code>*.example.com</code>)</th></tr></thead><tbody>
+<tr><td><b>ครอบคลุม</b></td><td>ชื่อโฮสต์ที่ระบุ เช่น <code>api.example.com</code></td><td>ทุก subdomain ระดับแรก + <code>example.com</code> (ถ้าขอคู่กัน)</td></tr>
+<tr><td><b>วิธีตรวจ</b></td><td><b>HTTP-01</b> ผ่าน <code>http://&lt;domain&gt;:80/.well-known/acme-challenge/…</code></td><td><b>DNS-01</b> ผ่าน <code>TXT</code> ที่ <code>_acme-challenge.example.com</code></td></tr>
+<tr><td><b>พอร์ต 80?</b></td><td><span class="pill meh">จำเป็น</span> ต้องเข้าจากเน็ตได้</td><td><span class="pill safe">ไม่จำเป็น</span> ใช้หลังไฟร์วอลล์/VPN ได้</td></tr>
+<tr><td><b>ต่ออายุเอง</b></td><td>อัตโนมัติทันที (<code>--nginx</code> / <code>--webroot</code>)</td><td><b>เฉพาะเมื่อใช้ปลั๊กอิน DNS API</b> (<code>--manual</code> ไม่ต่อเอง)</td></tr>
 </tbody></table></div>
 
 <h3>ติดตั้ง Certbot ครั้งแรก (Ubuntu 24.04)</h3>
-<p>ทีมพัฒนา Certbot แนะนำให้ติดตั้งผ่าน <code>snap</code> แทนแพ็กเกจเก่าใน <code>apt</code> เพื่อให้ได้ตัวโปรแกรมและปลั๊กอิน DNS เวอร์ชันล่าสุดเสมอ:</p>
 <div class="term" data-title="ubuntu@my-server — ติดตั้ง certbot"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo apt remove -y certbot", "o": "Reading package lists... Done\nPackage 'certbot' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove.", "n": "ถอน certbot ตัวเก่าจาก <code>apt<\/code> ออกก่อน (ถ้ามี) เพื่อไม่ให้ timer สองตัวทำงานชนกัน"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo snap install --classic certbot && sudo ln -sf /snap/bin/certbot /usr/bin/certbot", "o": "certbot 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "ติดตั้ง Certbot ผูกคำสั่งเข้ากับ <code>/usr/bin/certbot<\/code> และสร้าง systemd timer เช็กต่ออายุวันละ 2 รอบให้อัตโนมัติ"},
-  {"p": "ubuntu@my-server:~$", "c": "certbot --version", "o": "certbot 3.0.1", "n": "พร้อมใช้งานทั้งส่วนที่ 1 (1 โดเมน) และส่วนที่ 2 (Wildcard)"}
+  {"p": "ubuntu@my-server:~$", "c": "sudo apt remove -y certbot", "o": "Package 'certbot' is not installed, so not removed", "n": "ถอน certbot เก่าจาก <code>apt<\/code> ก่อน กัน timer ชนกัน"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo snap install --classic certbot && sudo ln -sf /snap/bin/certbot /usr/bin/certbot", "o": "certbot 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "ลง Certbot และเปิด systemd timer ต่ออายุวันละ 2 รอบให้อัตโนมัติ"},
+  {"p": "ubuntu@my-server:~$", "c": "certbot --version", "o": "certbot 3.0.1", "n": "พร้อมขอใบรับรอง"}
 ]</script></div>
 
 <div class="demo" id="le-lab"><header><b>ห้องทดลอง: สร้างคำสั่ง Certbot &amp; ทดสอบขอบเขตโดเมน</b><span>สลับดูแบบ 1 โดเมน และ Wildcard</span></header><div class="body">
@@ -110,77 +117,69 @@
 </div></div>
 
 <h2 class="h-fix" id="single-domain">ส่วนที่ 1 · การขอแบบ 1 โดเมน (Single-Domain · HTTP-01)</h2>
-<p>ใช้วิธีนี้เมื่อมี Nginx (หรือ Apache/Caddy) รันอยู่บนเซิร์ฟเวอร์ และตั้ง DNS <code>A</code> record ของชื่อโฮสต์ เช่น <code>api.example.com</code> ชี้มายัง Public IP ของเครื่องนี้เรียบร้อยแล้ว</p>
+<p>ใช้เมื่อ DNS <code>A</code>/<code>AAAA</code> ชี้มาที่เครื่อง Nginx นี้แล้ว และเปิดพอร์ต <code>80</code> + <code>443</code> ไว้</p>
 
-<h3>1.1 ขั้นตอนการพิสูจน์สิทธิ์แบบ HTTP-01</h3>
 <div class="anim" data-actors="เรา (SSH)|เซิร์ฟเวอร์ Ubuntu (Nginx)|Let's Encrypt CA" data-title="ส่วนที่ 1: ลำดับการขอแบบ 1 โดเมน (HTTP-01)"><script type="application/json">[
-  {"f": 0, "t": 1, "l": "sudo certbot --nginx -d api.example.com", "c": "เรารันคำสั่ง Certbot บนเซิร์ฟเวอร์ Ubuntu"},
-  {"f": 1, "t": 2, "l": "ขอใบรับรองสำหรับ api.example.com", "c": "Certbot สร้าง Private Key เก็บไว้ในเครื่อง (ไม่เคยส่งออกนอกเครื่อง!) แล้วส่งคำขอไปที่ Let's Encrypt"},
-  {"f": 2, "t": 1, "l": "ส่งโจทย์ HTTP-01 token: x9Kp2…", "c": "Let's Encrypt บอกว่า: ถ้าคุณคุม api.example.com จริง ให้วางไฟล์รหัสสุ่มนี้ไว้ที่พอร์ต 80"},
-  {"n": 1, "l": "วางไฟล์ที่ /.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Certbot ตั้งค่า Nginx ชั่วคราวให้เสิร์ฟ path นั้นผ่าน HTTP"},
-  {"f": 2, "t": 1, "l": "GET http://api.example.com/.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Let's Encrypt สุ่มยิงเข้ามาตรวจผ่านพอร์ต 80 จากหลายประเทศพร้อมกัน"},
-  {"f": 1, "t": 2, "l": "200 OK (รหัสตรงกัน)", "k": "k", "c": "มีเฉพาะเครื่องที่ DNS ของ api.example.com ชี้มาเท่านั้นที่ตอบกลับได้ถูกต้อง"},
-  {"f": 2, "t": 1, "l": "ส่งมอบ fullchain.pem (อายุ 90 วัน)", "k": "k", "c": "Certbot เซฟไฟล์ไว้ใน /etc/letsencrypt/live/api.example.com/ แก้ตั้งค่า Nginx พอร์ต 443 + redirect 80→443 แล้ว reload Nginx ให้ทันที"}
+  {"f": 0, "t": 1, "l": "sudo certbot --nginx -d api.example.com", "c": "รัน Certbot บนเซิร์ฟเวอร์"},
+  {"f": 1, "t": 2, "l": "ขอใบรับรอง api.example.com", "c": "สร้าง Private Key ในเครื่อง ไม่เคยส่งออกไป"},
+  {"f": 2, "t": 1, "l": "โจทย์ HTTP-01 token: x9Kp2…", "c": "CA ให้วางไฟล์รหัสสุ่มบนพอร์ต 80"},
+  {"n": 1, "l": "เสิร์ฟ /.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Certbot ตั้ง Nginx ชั่วคราวให้เสิร์ฟ path นี้"},
+  {"f": 2, "t": 1, "l": "GET http://api.example.com/.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "CA สุ่มตรวจจากหลายประเทศ"},
+  {"f": 1, "t": 2, "l": "200 OK (รหัสตรงกัน)", "k": "k", "c": "ยืนยันว่าเครื่องนี้คุม IP ของโดเมนจริง"},
+  {"f": 2, "t": 1, "l": "ออก fullchain.pem (90 วัน)", "k": "k", "c": "เซฟไฟล์ เปิด HTTPS + 301 redirect แล้ว reload Nginx"}
 ]</script></div>
 
-<h3>1.2 คำสั่งทีละขั้น (สำหรับ 1 โดเมน)</h3>
-<p>ก่อนรัน Certbot ให้เช็ก 2 อย่างเสมอ: DNS ชี้มาตรง IP เครื่องแล้ว และไฟร์วอลล์ <code>ufw</code> (รวมถึง Security Group บนคลาวด์) เปิดพอร์ต <b>ทั้ง 80 และ 443</b> แล้ว</p>
 <div class="term" data-title="ubuntu@my-server — ขอใบรับรอง 1 โดเมน"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "dig +short A api.example.com", "o": "203.0.113.10", "n": "ตรวจว่า DNS ชี้มายัง IPv4 ของเครื่องนี้แล้ว (และถ้าเผลอใส่ <code>AAAA<\/code> ของ IPv6 ผิดไว้ ให้ลบหรือแก้ให้ถูก เพราะ Let's Encrypt จะเช็ก IPv6 ก่อนเสมอ)"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw status", "o": "Rule added\nRule added\nStatus: active\n\nTo                         Action      From\n--                         ------      ----\nOpenSSH                    ALLOW       Anywhere\n80/tcp                     ALLOW       Anywhere\n443/tcp                    ALLOW       Anywhere", "n": "เปิดพอร์ต 80 ทิ้งไว้ตลอด ห้ามปิดทีหลัง! เพราะตอนต่ออายุอัตโนมัติทุก 60 วันต้องใช้พอร์ต 80 และคนพิมพ์ <code>http://<\/code> ต้องพึ่งพอร์ต 80 เพื่อ redirect ไป <code>https://<\/code>"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot --nginx -d api.example.com -m ops@example.com --agree-tos --no-eff-email", "o": "Requesting a certificate for api.example.com\n\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/api.example.com/privkey.pem\nThis certificate expires on 2027-03-01.\nDeploying certificate\nSuccessfully deployed certificate for api.example.com to /etc/nginx/sites-enabled/api.conf\nCongratulations! You have successfully enabled HTTPS on https://api.example.com", "n": "<code>--nginx<\/code> จะหาบล็อก <code>server_name api.example.com;<\/code> เติมตั้งค่า SSL + redirect 301 จาก HTTP ไป HTTPS แล้วสั่ง reload Nginx ให้อัตโนมัติ"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Saving debug log to /var/log/letsencrypt/letsencrypt.log\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nProcessing /etc/letsencrypt/renewal/api.example.com.conf\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nSimulating renewal of an existing certificate for api.example.com\nCongratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "จำลองการต่ออายุกับเซิร์ฟเวอร์ทดสอบของ Let's Encrypt เพื่อให้มั่นใจว่าเมื่อถึงวันที่ 60 ระบบจะต่ออายุเองได้ไร้ปัญหา"}
+  {"p": "ubuntu@my-server:~$", "c": "dig +short A api.example.com", "o": "203.0.113.10", "n": "เช็ก DNS ว่าชี้มาถูก IP (เช็ก <code>AAAA<\/code> ด้วย — IPv6 ผิดทำให้ HTTP-01 พัง)"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp", "o": "Rule added\nRule added", "n": "เปิดพอร์ต 80 ทิ้งไว้ตลอด ใช้ต่ออายุวันที่ 60 และ redirect HTTP→HTTPS"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot --nginx -d api.example.com -m ops@example.com --agree-tos --no-eff-email", "o": "Successfully received certificate.\nCertificate: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey:         /etc/letsencrypt/live/api.example.com/privkey.pem\nSuccessfully deployed to /etc/nginx/sites-enabled/api.conf", "n": "<code>--nginx<\/code> เติม SSL + 301 redirect ในบล็อก <code>server_name<\/code> แล้ว reload Nginx ให้"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "จำลองการต่ออายุกับ Staging CA"}
 ]</script></div>
 
-<h3>1.3 รูปแบบเพิ่มเติม: ขอคู่ www, โหมด webroot หรือ standalone</h3>
-<div class="code" data-label="bash · ตัวเลือกเพิ่มเติมสำหรับ HTTP-01"><pre><span class="c"># ขอใบเดียวคลุมทั้งโดเมนหลักและ www (ทั้งสองชื่อต้องชี้ DNS มาที่เครื่องนี้)</span>
+<div class="code" data-label="bash · ตัวเลือกเพิ่มเติมสำหรับ HTTP-01"><pre><span class="c"># ขอใบเดียวคลุมทั้งโดเมนหลักและ www</span>
 sudo certbot --nginx -d example.com -d www.example.com
 
-<span class="c"># ไม่ให้ Certbot แก้ไฟล์ Nginx เอง (certonly --webroot) แล้วเราเขียนตั้งค่า Nginx เอง</span>
+<span class="c"># ไม่ให้ Certbot แก้ Nginx เอง (certonly --webroot)</span>
 sudo certbot certonly --webroot -w /var/www/html -d api.example.com \
   --deploy-hook "systemctl reload nginx"
 
-<span class="c"># กรณียังไม่ได้ลง Nginx: ให้ Certbot เปิดพอร์ต 80 รับการตรวจเองชั่วคราว</span>
+<span class="c"># ยังไม่ได้ลง Nginx (เปิดพอร์ต 80 ชั่วคราว)</span>
 sudo certbot certonly --standalone -d api.example.com</pre></div>
 
 <h2 class="h-fix" id="wildcard">ส่วนที่ 2 · การขอแบบ Wildcard (<code>*.example.com</code> · DNS-01)</h2>
-<p>ใบรับรองแบบ Wildcard (<code>*.example.com</code>) ใบเดียวใช้ได้กับทุก subdomain ระดับที่หนึ่ง เช่น <code>api.example.com</code>, <code>admin.example.com</code>, <code>staging.example.com</code> โดยไม่ต้องขอใหม่ทีละชื่อ ทั้งนี้ Let's Encrypt <b>ไม่อนุญาตให้ใช้ HTTP-01 กับ Wildcard</b> เพราะการมีเว็บเซิร์ฟเวอร์เครื่องเดียวไม่ได้แปลว่าคุณเป็นเจ้าของทั้งโดเมน จึงบังคับใช้การตรวจผ่าน DNS ที่เรียกว่า <b>DNS-01</b> เท่านั้น</p>
+<p>Wildcard (<code>*.example.com</code>) คลุมทุก subdomain ระดับแรก และ<b>บังคับใช้ DNS-01</b> เท่านั้น (ไม่รองรับ HTTP-01)</p>
 
-<div class="warn"><b>กฎเหล็ก 2 ข้อของ Wildcard ที่คนมักพลาด:</b><br>
-1. <code>*.example.com</code> <b>ไม่ครอบคลุม</b>โดเมนหลัก <code>example.com</code>! เวลาขอจึงควรระบุคู่กันเสมอเป็น <code>-d example.com -d "*.example.com"</code> (อย่าลืมใส่เครื่องหมายคำพูดครอบ <code>"*.example.com"</code> กัน shell ขยายเครื่องหมาย <code>*</code>)<br>
-2. เครื่องหมาย <code>*</code> แทนได้<b>แค่ 1 ระดับจุดเท่านั้น</b> เช่น คลุม <code>api.example.com</code> แต่<b>ไม่คลุม</b> <code>v1.api.example.com</code></div>
+<div class="warn"><b>กฎเหล็ก 2 ข้อของ Wildcard:</b><br>
+1. <code>*.example.com</code> <b>ไม่คลุม</b> <code>example.com</code> — ใส่คู่กันเสมอ: <code>-d example.com -d "*.example.com"</code> (ครอบเครื่องหมายคำพูดกัน shell ขยาย <code>*</code>)<br>
+2. <code>*</code> แทนได้<b>แค่ 1 ระดับจุด</b>: คลุม <code>api.example.com</code> แต่ไม่คลุม <code>v1.api.example.com</code></div>
 
-<h3>2.1 ขั้นตอนการพิสูจน์สิทธิ์แบบ DNS-01</h3>
 <div class="anim" data-actors="Certbot (Ubuntu)|ผู้ให้บริการ DNS|Let's Encrypt CA" data-title="ส่วนที่ 2: ลำดับการขอแบบ Wildcard (DNS-01)"><script type="application/json">[
-  {"f": 0, "t": 2, "l": "ขอใบรับรอง example.com + *.example.com", "c": "Certbot ส่งคำขอรวมทั้งโดเมนหลักและ wildcard ไว้ในใบเดียวกัน"},
-  {"f": 2, "t": 0, "l": "ส่งโจทย์ DNS-01 สำหรับ _acme-challenge.example.com", "c": "Let's Encrypt กำหนดค่าข้อความสำหรับนำไปสร้าง TXT record"},
-  {"f": 0, "t": 1, "l": "สร้าง TXT _acme-challenge.example.com", "k": "k", "c": "ใช้ปลั๊กอิน DNS ยิง API ไปสร้างให้อัตโนมัติ หรือเข้าไปวาง TXT record เองในหน้าเว็บจัดการ DNS"},
-  {"n": 1, "l": "รอ Nameserver อัปเดตข้อมูล (~10–30 วินาที)", "c": "รอครู่เดียวให้ Authoritative DNS ทุกตัวมองเห็นค่า TXT ล่าสุด"},
-  {"f": 2, "t": 1, "l": "ถาม DNS: TXT _acme-challenge.example.com คืออะไร?", "k": "k", "c": "Let's Encrypt สอบถามไปที่ Nameserver ของโดเมนโดยตรง (ไม่ต้องเปิดพอร์ต 80 ที่เซิร์ฟเวอร์เราเลย!)"},
-  {"f": 1, "t": 2, "l": "ตอบกลับ TXT \"LPs8vQx9…\"", "k": "k", "c": "ค่า TXT ตรงกัน พิสูจน์ได้ว่าเราเป็นเจ้าของโซน DNS ทั้งโดเมนจริง"},
-  {"f": 2, "t": 0, "l": "ออกใบรับรอง Wildcard + ลบ TXT ชั่วคราวทิ้ง", "k": "k", "c": "Certbot เซฟไฟล์ลง /etc/letsencrypt/live/example.com/ ลบ TXT ชั่วคราวออก และรัน deploy-hook เพื่อ reload Nginx"}
+  {"f": 0, "t": 2, "l": "ขอ example.com + *.example.com", "c": "ขอโดเมนหลักและ wildcard ในใบเดียว"},
+  {"f": 2, "t": 0, "l": "โจทย์ DNS-01 สำหรับ _acme-challenge.example.com", "c": "CA ส่งค่า TXT record มาให้"},
+  {"f": 0, "t": 1, "l": "สร้าง TXT _acme-challenge.example.com", "k": "k", "c": "ปลั๊กอิน DNS ยิง API (หรือวางเองด้วยมือ)"},
+  {"n": 1, "l": "Nameserver อัปเดต TXT (~10–30 วินาที)", "c": "รอค่ากระจายสักครู่"},
+  {"f": 2, "t": 1, "l": "ถาม DNS: TXT _acme-challenge.example.com", "k": "k", "c": "CA ถาม DNS โดยตรง (ไม่ต้องเปิดพอร์ต 80)"},
+  {"f": 1, "t": 2, "l": "TXT \"LPs8vQx9…\"", "k": "k", "c": "ยืนยันว่าคุมโซน DNS ทั้งโดเมนจริง"},
+  {"f": 2, "t": 0, "l": "ออก fullchain.pem + ลบ TXT ทิ้ง", "k": "k", "c": "เซฟไฟล์ ลบ TXT ชั่วคราว แล้วรัน deploy-hook"}
 ]</script></div>
 
-<h3>2.2 วิธีสำหรับใช้งานจริง (Production): ใช้ปลั๊กอิน DNS API อัตโนมัติ (ตัวอย่าง Cloudflare)</h3>
-<p>เพราะใบรับรองมีอายุ 90 วัน สำหรับระบบจริงจึงควรใช้ <b>ปลั๊กอิน DNS</b> (มีให้เลือกทั้ง Cloudflare, AWS Route 53, DigitalOcean, Google Cloud DNS ฯลฯ) คู่กับ <b>API Token ที่จำกัดสิทธิ์เฉพาะแก้ DNS ของโดเมนนั้น</b> เพื่อให้ Certbot ต่ออายุเองได้เงียบๆ ตลอดไป:</p>
+<h3>2.1 ใช้ปลั๊กอิน DNS API อัตโนมัติ (แนะนำ · ตัวอย่าง Cloudflare)</h3>
 <div class="term" data-title="ubuntu@my-server — ขอ Wildcard แบบอัตโนมัติ (DNS API)"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo snap set certbot trust-plugin-with-root=ok && sudo snap install certbot-dns-cloudflare", "o": "certbot-dns-cloudflare 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "เปลี่ยนชื่อแพ็กเกจตามผู้ให้บริการ DNS ที่ใช้อยู่ได้ เช่น <code>certbot-dns-route53<\/code> หรือ <code>certbot-dns-digitalocean<\/code>"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo install -m 600 /dev/null /etc/letsencrypt/cloudflare.ini", "o": "", "n": "สร้างไฟล์เปล่าที่กำหนดสิทธิ์ <code>600<\/code> (เฉพาะ root อ่านได้) <i>ก่อน<\/i>เขียน Token ลับลงไป"},
-  {"p": "ubuntu@my-server:~$", "c": "echo 'dns_cloudflare_api_token = cf_tok_ScopedToOneZoneEditDNSOnly' | sudo tee /etc/letsencrypt/cloudflare.ini >/dev/null", "o": "", "n": "ในหน้า Cloudflare → API Tokens ให้สร้าง Token ที่เปิดสิทธิ์เฉพาะ <b>Zone : DNS : Edit<\/b> ของ<b>โดเมนเดียว<\/b> — ห้ามใช้ Global API Key เด็ดขาด!"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini -d example.com -d \"*.example.com\" -m ops@example.com --agree-tos --no-eff-email --deploy-hook \"systemctl reload nginx\"", "o": "Requesting a certificate for example.com and *.example.com\nWaiting 10 seconds for DNS changes to propagate\n\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/example.com/privkey.pem\nThis certificate expires on 2027-03-01.", "n": "ใช้ <code>certonly<\/code> เพื่อขอเฉพาะไฟล์ใบรับรอง และใส่ <code>--deploy-hook<\/code> เพื่อสั่ง reload Nginx อัตโนมัติทุกครั้งที่มีการต่ออายุรอบถัดไป"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Simulating renewal of an existing certificate for example.com and *.example.com\nWaiting 10 seconds for DNS changes to propagate\nCongratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/example.com/fullchain.pem (success)", "n": "ยืนยันว่า API Token สร้างและลบ TXT record ได้จริง พร้อมสำหรับการต่ออายุอัตโนมัติทุก 60 วัน"}
+  {"p": "ubuntu@my-server:~$", "c": "sudo snap set certbot trust-plugin-with-root=ok && sudo snap install certbot-dns-cloudflare", "o": "certbot-dns-cloudflare 3.0.1 installed", "n": "เปลี่ยนเป็น <code>certbot-dns-route53<\/code>, <code>certbot-dns-digitalocean<\/code> ฯลฯ ตามผู้ให้บริการ"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo install -m 600 /dev/null /etc/letsencrypt/cloudflare.ini", "o": "", "n": "สร้างไฟล์สิทธิ์ <code>600<\/code> (เฉพาะ root) <i>ก่อน<\/i>ใส่ Token"},
+  {"p": "ubuntu@my-server:~$", "c": "echo 'dns_cloudflare_api_token = cf_tok_ScopedOneZone' | sudo tee /etc/letsencrypt/cloudflare.ini >/dev/null", "o": "", "n": "ให้สิทธิ์เฉพาะ <b>Zone : DNS : Edit<\/b> ของ<b>โดเมนเดียว<\/b> — ห้ามใช้ Global API Key"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini -d example.com -d \"*.example.com\" -m ops@example.com --agree-tos --no-eff-email --deploy-hook \"systemctl reload nginx\"", "o": "Waiting 10 seconds for DNS changes to propagate\nSuccessfully received certificate.\nCertificate: /etc/letsencrypt/live/example.com/fullchain.pem", "n": "<code>--deploy-hook<\/code> สั่ง reload Nginx อัตโนมัติทุกครั้งที่ต่ออายุ"},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded.", "n": "ยืนยันว่าต่ออายุอัตโนมัติทุก 60 วันได้จริง"}
 ]</script></div>
 
-<h3>2.3 วิธีทำมือ (Manual TXT): กรณีผู้ให้บริการ DNS ไม่มี API</h3>
-<p>ถ้าจดโดเมนกับผู้ให้บริการที่ไม่มี API ให้ใช้ <code>--manual --preferred-challenges dns</code> แล้วนำค่าที่ได้ไปสร้าง TXT record ในหน้าเว็บจัดการ DNS ด้วยตัวเอง <b>สำคัญมาก: ต้องเช็กด้วย <code>dig</code> ในอีกแท็บว่าค่าขึ้นแล้วก่อนกด Enter เสมอ:</b></p>
+<h3>2.2 วาง TXT เอง (ไม่มี DNS API — ไม่ต่ออายุอัตโนมัติ)</h3>
 <div class="term" data-title="ubuntu@my-server — ขอ Wildcard แบบวาง TXT เอง"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --manual --preferred-challenges dns -d example.com -d \"*.example.com\"", "o": "Requesting a certificate for example.com and *.example.com\n\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nPlease deploy a DNS TXT record under the name:\n\n_acme-challenge.example.com.\n\nwith the following value:\n\nLPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\n\nBefore continuing, verify the TXT record has been deployed.\nPress Enter to Continue", "n": "<b>อย่าเพิ่งกด Enter!<\/b> ไปเพิ่ม TXT record ในหน้าจัดการ DNS ก่อน (หลายเว็บเติม <code>.example.com<\/code> ต่อท้ายให้เอง ให้กรอกช่องชื่อแค่ <code>_acme-challenge<\/code>) และถ้าขอทั้งโดเมนหลักคู่กับ wildcard ระบบจะถามค่า TXT ชุดที่สอง ให้<b>กดเพิ่ม TXT อีกรายการ<\/b> ห้ามลบตัวแรกทับ"},
-  {"p": "laptop (tab 2) %", "c": "dig +short TXT _acme-challenge.example.com @1.1.1.1", "o": "\"LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\"", "n": "เปิดเทอร์มินัลแท็บที่ 2 เช็กจนกว่าจะเห็นค่า TXT ตรงกันเป๊ะ แล้วค่อยกลับไปกด Enter ในแท็บแรก"},
-  {"p": "ubuntu@my-server:~$", "c": "# [กด Enter ในแท็บที่ 1]", "o": "Successfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/example.com/privkey.pem\n\nNEXT STEPS:\n- This certificate will not be renewed automatically. Autorenewal of --manual certificates requires the use of an authentication hook script (--manual-auth-hook).", "n": "สังเกตคำเตือนจาก Certbot: ใบรับรองที่ขอด้วย <code>--manual<\/code> <b>จะไม่ต่ออายุอัตโนมัติ<\/b> ถ้าจะใช้ในระยะยาวควรย้าย Nameserver ไปผู้ให้บริการที่มี API (หรือตั้ง CNAME ของ <code>_acme-challenge<\/code> ไปที่ Cloudflare / <code>acme-dns<\/code>)"}
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --manual --preferred-challenges dns -d example.com -d \"*.example.com\"", "o": "Please deploy a DNS TXT record under:\n_acme-challenge.example.com.\nvalue: LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\nPress Enter to Continue", "n": "<b>อย่าเพิ่งกด Enter!<\/b> เพิ่มชื่อ <code>_acme-challenge<\/code> ในหน้า DNS ถ้าขอค่าที่ 2 ให้<b>เพิ่มรายการใหม่<\/b> ห้ามทับตัวแรก"},
+  {"p": "laptop (tab 2) %", "c": "dig +short TXT _acme-challenge.example.com @1.1.1.1", "o": "\"LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\"", "n": "เช็กในแท็บที่ 2 จนค่าขึ้น แล้วค่อยกลับไปกด Enter ในแท็บ 1"},
+  {"p": "ubuntu@my-server:~$", "c": "# [กด Enter ในแท็บที่ 1]", "o": "Successfully received certificate.\nNEXT STEPS: This certificate will not be renewed automatically.", "n": "<code>--manual<\/code> <b>ไม่ต่ออายุเอง<\/b> — ควรย้ายไป DNS API หรือ CNAME <code>_acme-challenge<\/code> ไป <code>acme-dns<\/code>"}
 ]</script></div>
 
-<h3>2.4 ผูกใบรับรอง Wildcard เข้ากับ Nginx</h3>
-<p>เนื่องจากส่วนที่ 2 เราใช้ <code>certonly</code> จึงต้องชี้ไฟล์ <code>fullchain.pem</code> และ <code>privkey.pem</code> ใน Nginx เองครั้งเดียว ซึ่งทุก subdomain สามารถชี้มาที่ไฟล์ชุดเดียวกันนี้ได้เลย:</p>
+<h3>2.3 ผูกใบรับรอง Wildcard เข้ากับ Nginx</h3>
 <div class="code" data-label="nginx · /etc/nginx/sites-available/apps.conf"><pre>server {
     listen 80;
     server_name example.com *.example.com;
@@ -202,26 +201,42 @@ server {
         proxy_set_header X-Forwarded-Proto https;
     }
 }</pre></div>
-<p>ตรวจความถูกต้องของไวยากรณ์ก่อนสั่ง reload ทุกครั้ง: <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></p>
+<p>เช็กไวยากรณ์แล้ว reload: <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></p>
+
+<h3>2.4 เช็กใบรับรองจริง &amp; ตัวตั้งเวลาต่ออายุ</h3>
+<div class="term" data-title="ubuntu@my-server — เช็กใบรับรองและ timer"><script type="application/json">[
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certificates", "o": "Certificate Name: example.com\n  Domains: example.com *.example.com\n  Expiry Date: 2027-03-01 (VALID: 89 days)", "n": "ดูรายชื่อใบรับรอง โดเมน และจำนวนวันที่เหลือ"},
+  {"p": "ubuntu@my-server:~$", "c": "systemctl list-timers snap.certbot.renew.timer", "o": "NEXT                        UNIT\nFri 2026-12-11 04:12:00 UTC snap.certbot.renew.timer", "n": "เช็กว่า systemd timer ต่ออายุวันละ 2 รอบทำงานอยู่"},
+  {"p": "ubuntu@my-server:~$", "c": "echo | openssl s_client -connect api.example.com:443 -servername api.example.com 2>/dev/null | openssl x509 -noout -dates -subject", "o": "notBefore=Dec  1 00:00:00 2026 GMT\nnotAfter=Mar  1 00:00:00 2027 GMT\nsubject=CN=example.com", "n": "ตรวจใบรับรองที่ Nginx เสิร์ฟจริงบนพอร์ต 443"}
+]</script></div>
 
 <h2 class="h-ref" id="files">ข้างใน <code>/etc/letsencrypt/</code> มีไฟล์อะไรบ้าง?</h2>
-<p>คลิกแต่ละชื่อไฟล์เพื่อดูหน้าที่และข้อควรระวัง:</p>
 <div class="demo"><header><b>สำรวจโฟลเดอร์: /etc/letsencrypt/</b><span>คลิกเลือกไฟล์</span></header><div class="body"><div class="pick"><script type="application/json">[
-  {"k": "live/<domain>/fullchain.pem", "d": "<p><b>ใช้ไฟล์นี้ตั้งค่า <code>ssl_certificate<\/code> ใน Nginx เสมอ<\/b> ข้างในรวมใบรับรองของโดเมนเราต่อท้ายด้วยใบรับรองตัวกลาง (Intermediate CA) ของ Let's Encrypt เป็นข้อมูลสาธารณะที่ส่งให้เบราว์เซอร์ทุกครั้งที่เชื่อมต่อ<\/p>"},
-  {"k": "live/<domain>/privkey.pem", "d": "<p><b>ใช้ไฟล์นี้ตั้งค่า <code>ssl_certificate_key<\/code> ใน Nginx<\/b> คือกุญแจลับ (Private Key) ของเซิร์ฟเวอร์เรา ถูกล็อกสิทธิ์ให้อ่านได้เฉพาะ <code>root<\/code> <b>ห้าม<\/b>เอาเข้า Git, ส่งในแชต หรือสั่ง <code>chmod 644<\/code> เด็ดขาด<\/p>"},
-  {"k": "live/<domain>/cert.pem", "d": "<p>มีเฉพาะใบรับรองของโดเมนเราล้วนๆ โดย<i>ไม่มี<\/i> Intermediate CA <b>ห้ามชี้ Nginx มาที่ไฟล์นี้!<\/b> เพราะ Chrome บนคอมอาจแอบช่วยดึงใบรับรองตัวกลางมาเติมเองจนดูเหมือนปกติ แต่ <code>curl<\/code>, แอปมือถือ, Ruby และ Node จะพังทันทีด้วย error <code>unable to verify the first certificate<\/code><\/p>"},
-  {"k": "live/<domain>/chain.pem", "d": "<p>มีเฉพาะใบรับรอง Intermediate CA ของ Let's Encrypt (ใช้ในตั้งค่าเฉพาะทางอย่าง OCSP stapling รุ่นเก่า)<\/p>"},
-  {"k": "archive/<domain>/", "dir": true, "d": "<p>ที่เก็บไฟล์จริงที่มีเลขรันตามรอบต่ออายุ (<code>fullchain1.pem<\/code>, <code>fullchain2.pem<\/code>…) ส่วนไฟล์ใน <code>live/<\/code> เป็นเพียง symlink ชี้มาหาตัวล่าสุดในนี้ — ห้ามชี้ Nginx เข้า <code>archive/<\/code> ตรงๆ มิฉะนั้นตอนต่ออายุจะยังอ่านไฟล์เก่า<\/p>"},
-  {"k": "renewal/<domain>.conf", "d": "<p>บันทึกวิธีที่ใช้ขอใบรับรองใบนี้ไว้ (ปลั๊กอินที่ใช้, path, deploy-hook) เพื่อให้คำสั่ง <code>certbot renew<\/code> ทำซ้ำขั้นตอนเดิมได้เองเมื่อเหลืออายุราว 30 วัน<\/p>"}
+  {"k": "live/<domain>/fullchain.pem", "d": "<p><b>ใช้กับ <code>ssl_certificate<\/code> ใน Nginx เสมอ<\/b> รวมใบรับรองโดเมน + Intermediate CA (สาธารณะ)<\/p>"},
+  {"k": "live/<domain>/privkey.pem", "d": "<p><b>ใช้กับ <code>ssl_certificate_key<\/code> ใน Nginx<\/b> กุญแจลับ (เฉพาะ root) ห้ามเข้า Git หรือ <code>chmod 644<\/code><\/p>"},
+  {"k": "live/<domain>/cert.pem", "d": "<p>ใบรับรองโดเมนล้วน ไม่มี Intermediate <b>ห้ามใช้ใน Nginx!<\/b> ทำให้ <code>curl<\/code>, Ruby <code>Net::HTTP<\/code>, Node และแอปมือถือพัง<\/p>"},
+  {"k": "live/<domain>/chain.pem", "d": "<p>เฉพาะ Intermediate CA (ใช้กับ OCSP stapling รุ่นเก่า)<\/p>"},
+  {"k": "archive/<domain>/", "dir": true, "d": "<p>ไฟล์จริงที่มีเลขรัน (<code>fullchain1.pem<\/code>…) <code>live/<\/code> ชี้ symlink มาที่นี่ — ห้ามชี้ Nginx เข้า <code>archive/<\/code> ตรงๆ<\/p>"},
+  {"k": "renewal/<domain>.conf", "d": "<p>เก็บค่าปลั๊กอิน, webroot และ deploy-hook ให้ <code>certbot renew<\/code> ใช้ซ้ำตอนวันที่ 60<\/p>"}
 ]</script></div></div></div>
 
 <h2 class="h-alert" id="pitfalls">จุดที่พบบ่อย &amp; โควตา Rate Limit</h2>
-<ul>
-  <li><b>ติดลิมิตขอซ้ำเกิน 5 ครั้งต่อสัปดาห์ตอนกำลังแก้สคริปต์:</b> เวลาทดสอบระบบอัตโนมัติหรือ Docker ให้เติม <code>--staging</code> (หรือ <code>--dry-run</code>) เสมอ พอมั่นใจว่าผ่านฉลุยแล้วค่อยรันจริงโดยถอด <code>--staging</code> ออกครั้งเดียว</li>
-  <li><b>เผลอปิดพอร์ต 80 หลังขอแบบ HTTP-01 เสร็จ:</b> เมื่อถึงวันที่ 60 ตัวตั้งเวลา <code>snap.certbot.renew.timer</code> จะต้องใช้พอร์ต 80 ยืนยันสิทธิ์อีกครั้ง ถ้าไปบล็อกพอร์ต 80 ใน <code>ufw</code> หรือ Cloud Firewall การต่ออายุจะพังเงียบๆ แล้วเว็บจะล่มในวันที่ 90</li>
-  <li><b>Cloudflare Redirect วนลูปไม่รู้จบ:</b> ถ้าเปิดเมฆสีส้มของ Cloudflare แต่ตั้งโหมด SSL เป็น "Flexible" (Cloudflare คุย HTTP กับเครื่องเรา) ในขณะที่ Nginx ของเราสั่ง redirect HTTP → HTTPS เว็บจะวนลูป `ERR_TOO_MANY_REDIRECTS` ให้ปรับโหมด SSL/TLS ใน Cloudflare เป็น <b>Full (strict)</b> ทันทีที่ติดตั้ง Let's Encrypt เสร็จ</li>
-  <li><b>ล้างเครื่องใหม่ ไม่จำเป็นต้อง revoke:</b> สั่ง <code>certbot revoke</code> เฉพาะกรณีที่กุญแจลับ <code>privkey.pem</code> รั่วไหลเท่านั้น ถ้าแค่ย้ายหรือสร้างเซิร์ฟเวอร์ใหม่สามารถสำรองโฟลเดอร์ <code>/etc/letsencrypt</code> ไปใช้ต่อได้เลย</li>
-</ul>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ อย่าทำ</b><ul>
+    <li>เทสต์สคริปต์กับ CA จริง (ลิมิตซ้ำ 5 ใบ/สัปดาห์)</li>
+    <li>ปิดพอร์ต 80 หลังขอ HTTP-01 (ต่ออายุวันที่ 60 พัง)</li>
+    <li>ชี้ Nginx ไปที่ <code>cert.pem</code> หรือ <code>archive/</code></li>
+    <li>ใช้ Cloudflare โหมด "Flexible" คู่ HTTPS redirect (วนลูป)</li>
+    <li>รัน <code>certbot revoke</code> แค่เพราะจะลบ VM</li>
+  </ul></div>
+  <div class="ok"><b>✓ ควรทำ</b><ul>
+    <li>ใส่ <code>--staging</code> หรือ <code>--dry-run</code> ตอนเทสต์</li>
+    <li>เปิดพอร์ต 80 ทิ้งไว้ให้ HTTP-01 และ 301 redirect</li>
+    <li>ชี้ Nginx ไปที่ <code>live/&lt;domain&gt;/fullchain.pem</code> เสมอ</li>
+    <li>ตั้ง Cloudflare SSL/TLS เป็น <b>Full (strict)</b></li>
+    <li>revoke เฉพาะตอน <code>privkey.pem</code> รั่ว; แบ็กอัป <code>/etc/letsencrypt</code></li>
+  </ul></div>
+</div>
 
 <h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
 <div class="quiz" data-a="2"><p>ต้องการใบรับรอง Let's Encrypt ใบเดียวที่ใช้ได้กับทั้ง <code>example.com</code>, <code>api.example.com</code>, <code>admin.example.com</code> รวมถึง subdomain ระดับแรกที่จะเพิ่มในอนาคต และต่ออายุอัตโนมัติได้ ต้องขออย่างไร?</p><div class="opts"><button type="button"><code>sudo certbot --nginx -d "*.example.com"</code> ผ่านพอร์ต 80</button><button type="button"><code>sudo certbot certonly --manual --preferred-challenges http -d "*.example.com"</code></button><button type="button">ใช้ปลั๊กอิน DNS-01 โดยระบุทั้ง <code>-d example.com -d "*.example.com"</code> พร้อมใส่ <code>--deploy-hook</code> สั่ง reload Nginx</button><button type="button">ระบุ <code>-d "*.*.example.com"</code> เพื่อให้คลุมทุกระดับย่อย</button></div><p class="explain">ใบรับรองแบบ Wildcard บังคับใช้ <code>DNS-01</code> เท่านั้น, <code>*.example.com</code> ไม่รวมโดเมนหลักจึงต้องใส่ <code>-d example.com</code> คู่กัน และการใช้ปลั๊กอิน DNS API ทำให้ระบบต่ออายุเองได้โดยไม่ต้องคอยวาง TXT ใหม่ด้วยมือ</p></div>
@@ -233,7 +248,7 @@ server {
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://letsencrypt.org/docs/">เอกสารทางการของ Let's Encrypt</a>, <a href="https://eff-certbot.readthedocs.io/">คู่มือ Certbot</a> และ <a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a> ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างเพื่อการเรียนรู้</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script src="../assets/widgets.js?v=3fa516c92d"></script>
 <script src="../assets/pages/s03-lets-encrypt-ssl.js?v=250713ecec"></script>
 </body>

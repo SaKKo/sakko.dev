@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="22-additional-resources">
@@ -81,52 +81,64 @@
 <a href="22-additional-resources.html" aria-current="page" title="แหล่งข้อมูลเพิ่มเติม">22·แหล่งข้อมูล</a>
 <span class="grp">| แบบสอบถาม:</span>
 <a href="q1-developer-survey.html" title="แบบสำรวจความปลอดภัยสำหรับนักพัฒนา">Q1·dev</a>
-<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav></header>
+<a href="q2-awareness-survey.html" title="แบบสำรวจความตระหนักรู้ภัยไซเบอร์">Q2·ทุกคน</a></nav>
+<div class="topnav"><a class="tn-prev" href="21-logging-and-incident-response.html" title="21 Logging การแจ้งเตือน และการรับมือเหตุการณ์"><i>◀</i><span>21 Logging การแจ้งเตือน และการรับมือเหตุการณ์</span></a><a class="tn-next" href="q1-developer-survey.html" title="Q1 แบบสำรวจความปลอดภัยสำหรับนักพัฒนา"><span>Q1 แบบสำรวจความปลอดภัยสำหรับนักพัฒนา</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man 22-additional-resources</b></p>
 <h1>22 · แหล่งข้อมูลเพิ่มเติม</h1>
-<p class="lede">ความรู้ด้านความปลอดภัยล้าสมัยเร็ว แหล่งข้อมูลดีๆ ไม่กี่แห่งช่วยให้เราทันอยู่เสมอ</p>
-<div class="tldr">ความปลอดภัยคือการดูแลต่อเนื่อง กดติดตามประกาศช่องโหว่ของ Rails เปิดดู OWASP Cheat Sheet เมื่อต้องทำฟีเจอร์สำคัญ และลองทำแบบทดสอบ Q1 / Q2 ถัดจากหน้านี้เพื่อทบทวนความเข้าใจ</div>
-<h2 class="h-ref">ติดตามข่าวสารของ stack เรา</h2>
+<p class="lede">ความรู้ด้านความปลอดภัยล้าสมัยเร็ว บุ๊กมาร์กแหล่งข้อมูลคุณภาพไม่กี่แห่งและสแกนทุกสัปดาห์</p>
+<div class="tldr">กดติดตามประกาศ CVE ของ Rails เปิดดู OWASP Cheat Sheet ตอนทำฟีเจอร์สำคัญ และรันสแกนอัตโนมัติทุกสัปดาห์</div>
+
+<div class="ig ig-grid">
+  <div class="ig-c r"><span class="ig-i">🔔</span><b>แจ้งเตือน CVE</b><small>Rails &amp; Dependabot alerts</small></div>
+  <div class="ig-c c"><span class="ig-i">📖</span><b>Cheat Sheets</b><small>เช็กลิสต์ OWASP &amp; Mozilla</small></div>
+  <div class="ig-c g"><span class="ig-i">🧪</span><b>สแกนทุกสัปดาห์</b><small>Brakeman + bundler-audit</small></div>
+  <div class="ig-c p"><span class="ig-i">⚔️</span><b>แล็บฝึกโจมตี</b><small>PortSwigger &amp; Juice Shop</small></div>
+</div>
+<p class="ig-cap">4 นิสัยที่ช่วยให้ความรู้และแอปของเราปลอดภัยทันสมัยเสมอ</p>
+
+<h2 class="h-ref">Stack ของเรา (Ruby / Rails)</h2>
 <ul>
-<li><a href="https://discuss.rubyonrails.org/c/security-announcements/9">ประกาศความปลอดภัยของ Rails</a>: กดติดตามไว้ นี่คือที่ที่ CVE ของ Rails ปรากฏเป็นที่แรก</li>
-<li><a href="https://guides.rubyonrails.org/security.html">Rails Security Guide</a> (พื้นฐานของคู่มือนี้ส่วนใหญ่) และ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Ruby_on_Rails_Cheat_Sheet.html">OWASP Ruby on Rails Cheat Sheet</a></li>
-<li><a href="https://github.com/rubysec/ruby-advisory-db">ruby-advisory-db</a> (สิ่งที่ bundler-audit ตรวจ) และการแจ้งเตือน Dependabot ของ GitHub บน repo ของเรา</li>
-<li><a href="https://brakemanscanner.org/docs/warning_types/">ประเภทคำเตือนของ Brakeman</a>: แต่ละคำเตือนหมายถึงอะไร และแก้อย่างไร</li>
+<li><a href="https://discuss.rubyonrails.org/c/security-announcements/9">ประกาศความปลอดภัยของ Rails</a> — กดติดตามไว้ CVE ของ Rails ออกที่นี่ที่แรก</li>
+<li><a href="https://guides.rubyonrails.org/security.html">Rails Security Guide</a> &amp; <a href="https://cheatsheetseries.owasp.org/cheatsheets/Ruby_on_Rails_Cheat_Sheet.html">OWASP Rails Cheat Sheet</a></li>
+<li><a href="https://github.com/rubysec/ruby-advisory-db">ruby-advisory-db</a> (ที่ <code>bundler-audit</code> ใช้) &amp; GitHub Dependabot alerts</li>
+<li><a href="https://brakemanscanner.org/docs/warning_types/">ประเภทคำเตือนของ Brakeman</a> — ความหมายและวิธีแก้แต่ละรายการ</li>
 </ul>
-<h2 class="h-ref">OWASP</h2>
+
+<h2 class="h-ref">OWASP, Mozilla และมาตรฐาน</h2>
+<div class="tablewrap"><table><thead><tr><th>แหล่งข้อมูล</th><th>เอาไว้ใช้ทำอะไร</th></tr></thead><tbody>
+<tr><td><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a></td><td>ความเสี่ยงเว็บที่ร้ายแรงในปัจจุบัน</td></tr>
+<tr><td><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheets</a></td><td>คู่มือใช้งานจริง (<a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS</a>, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authz</a>, <a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">ดัชนี Top 10</a>)</td></tr>
+<tr><td><a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security</a></td><td>เช็กลิสต์ TLS, คุกกี้, CSP, SRI, header</td></tr>
+<tr><td><a href="https://ssl-config.mozilla.org/">Mozilla SSL Generator</a></td><td>สร้าง config TLS ปลอดภัยสำหรับ nginx / proxy</td></tr>
+<tr><td><a href="https://developer.mozilla.org/en-US/observatory">MDN HTTP Observatory</a></td><td>สแกนและให้เกรด security header ของเว็บเรา</td></tr>
+<tr><td><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B</a></td><td>มาตรฐานรหัสผ่านและการยืนยันตัวตน</td></tr>
+<tr><td><a href="https://osv.dev/">OSV.dev</a></td><td>ฐานข้อมูล CVE แบบเปิดข้ามทุก ecosystem</td></tr>
+</tbody></table></div>
+
+<h2 class="h-try">ฝึกปฏิบัติและสแกนประจำสัปดาห์</h2>
 <ul>
-<li><a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a>: รายการความเสี่ยงเว็บที่ร้ายแรงในปัจจุบัน (มีแผนที่ในหน้าแรก)</li>
-<li><a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>: คู่มือสั้นๆ ใช้งานได้จริงในแต่ละหัวข้อ เริ่มจาก <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html">XSS</a> และ <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">Authorization</a></li>
-<li><a href="https://cheatsheetseries.owasp.org/IndexTopTen.html">Cheat sheet จัดตามหมวด Top 10</a> (จัดตามฉบับปี 2021)</li>
+<li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a> — แล็บลงมือทำฟรีครบเกือบทุกการโจมตีในคู่มือนี้</li>
+<li><b>OWASP Juice Shop</b> — แอปที่จงใจให้มีช่องโหว่ เอาไว้ฝึกโจมตีในเครื่อง</li>
 </ul>
-<h2 class="h-ref">Mozilla และเบราว์เซอร์</h2>
-<ul>
-<li><a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a>: เช็กลิสต์เบื้องหลังหัวข้อ 12 (TLS, คุกกี้, CSP, SRI, header)</li>
-<li><a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a> สำหรับการตั้งค่า load balancer และ proxy ของเรา</li>
-<li><a href="https://developer.mozilla.org/en-US/observatory">MDN HTTP Observatory</a>: สแกน header ของเว็บเราและได้เกรด</li>
-</ul>
-<h2 class="h-ref">มาตรฐานและข้อมูล</h2>
-<ul>
-<li><a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B</a>: รหัสผ่านและการยืนยันตัวตน</li>
-<li><a href="https://osv.dev/">OSV.dev</a>: ฐานข้อมูลช่องโหว่แบบเปิดที่ครอบคลุมทุก ecosystem</li>
-</ul>
-<h2 class="h-try">ฝึกปฏิบัติ</h2>
-<ul>
-<li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a>: แล็บลงมือทำฟรีสำหรับการโจมตีเกือบทุกแบบในคู่มือนี้</li>
-<li>OWASP Juice Shop: แอปที่จงใจให้มีช่องโหว่ เอาไว้ลองโจมตีในเครื่อง</li>
-<li>รัน <code>bin/brakeman</code> และ <code>bundle exec bundler-audit check --update</code> กับแอปของเรา และแก้สัปดาห์ละหนึ่งรายการ</li>
-</ul>
+<div class="code" data-label="สแกนความปลอดภัยประจำสัปดาห์ (Rails 8)"><pre>bin/brakeman --no-pager
+bundle exec bundler-audit check --update
+bin/importmap audit</pre></div>
+<div class="code" data-label="รัน OWASP Juice Shop ในเครื่อง (localhost เท่านั้น)"><pre>docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+# เปิด http://127.0.0.1:3000</pre></div>
+
 <h2 class="h-try">ทดสอบความรู้</h2>
-<p>อ่านจบแล้ว? ลองทำ <a href="q1-developer-survey.html">แบบทดสอบนักพัฒนา</a> และแชร์ <a href="q2-awareness-survey.html">แบบสำรวจความตระหนักรู้</a> ให้เพื่อนที่ไม่ใช่สายเทคนิค</p>
+<p>ลองทำ <a href="q1-developer-survey.html">แบบทดสอบนักพัฒนา</a> และแชร์ <a href="q2-awareness-survey.html">แบบสำรวจความตระหนักรู้</a> ให้เพื่อนที่ไม่ใช่สายเทคนิค</p>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-22-additional-resources"> ทำเครื่องหมายว่าอ่านหัวข้อ 22 แล้ว</label><div class="pager"><a href="21-logging-and-incident-response.html">◀ 21 Logging การแจ้งเตือน และการรับมือเหตุการณ์</a><a href="q1-developer-survey.html">Q1 แบบสำรวจความปลอดภัยสำหรับนักพัฒนา ▶</a></div></div>
   </main>
   <footer class="site">อ้างอิงจาก <a href="https://guides.rubyonrails.org/security.html">Ruby on Rails Security Guide</a> (CC BY-SA 4.0), <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheet Series</a>, <a href="https://owasp.org/Top10/2025/">OWASP Top 10:2025</a> และ <a href="https://infosec.mozilla.org/guidelines/web_security.html">Mozilla Web Security Guidelines</a> เขียนสำหรับทีมพัฒนาของเรา ตัวอย่างโค้ดเพื่อการอธิบาย ข้อความในผลการจำลองบางส่วนยังเป็นภาษาอังกฤษ</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 
 </body>
 </html>

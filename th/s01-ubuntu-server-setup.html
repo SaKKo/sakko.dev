@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="../assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="../assets/site.css?v=87ace4bf5b">
 <script src="../assets/consent.js?v=037bb4728c"></script>
 <link rel="stylesheet" href="../assets/server.css?v=3b25c542cb">
 </head>
@@ -56,7 +56,10 @@
 <a href="s02-ubuntu-server-folders.html" title="โครงสร้างโฟลเดอร์ Ubuntu Server">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" title="ขอ SSL Certificate ด้วย Let's Encrypt">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="SSL / TLS ทำงานอย่างไร">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="index.html#server" title="~/ หน้าแรก"><i>◀</i><span>~/ หน้าแรก</span></a><a class="tn-next" href="s02-ubuntu-server-folders.html" title="s02 โครงสร้างโฟลเดอร์ Ubuntu Server"><span>s02 โครงสร้างโฟลเดอร์ Ubuntu Server</span><i>▶</i></a></div>
+
+</header>
   <main class="sv-main">
 <div class="sv">
   <div class="sv-left">
@@ -77,8 +80,8 @@
   <div class="sv-intro">
   <p class="prompt">guest@websec ~ % <b>man s01-ubuntu-server-setup</b></p>
   <h1>ตั้งค่า Ubuntu Server</h1>
-  <p class="lede">เปลี่ยนเซิร์ฟเวอร์ Ubuntu 24.04 เครื่องใหม่ให้ปลอดภัยพร้อมใช้งาน: ล็อกอินด้วย key, ปิดการใช้ root, เปิดไฟร์วอลล์ และติดตั้ง Docker, Node, Ruby และ Python เลือกหัวข้อด้านล่าง หรือกด ▶ เล่น เพื่อรันดูทีละขั้น</p>
-  <div class="tldr">อัปเดตแพ็กเกจก่อนเป็นอันดับแรก สร้างผู้ใช้ทั่วไปที่มีสิทธิ์ <code>sudo</code> พร้อมผูก SSH key แบบ Ed25519 ทดสอบล็อกอินใน<b>แท็บเทอร์มินัลที่สอง</b>ก่อนปิด root และการล็อกอินด้วยรหัสผ่าน เปิด OpenSSH <i>ก่อน</i>สั่งเปิด <code>ufw</code> และผูกฐานข้อมูลใน Docker ไว้ที่ <code>127.0.0.1</code> เพื่อไม่ให้ข้ามไฟร์วอลล์ออกไปได้</div>
+  <p class="lede">ตั้งค่า Ubuntu 24.04 เครื่องใหม่ให้ปลอดภัย—SSH key, ปิด root, ไฟร์วอลล์, Docker, Node, Ruby, Python—ผ่านตัวจำลองด้านซ้าย</p>
+  <div class="tldr">อัปเดตแพ็กเกจก่อน สร้างผู้ใช้ <code>sudo</code> พร้อม Ed25519 key ทดสอบล็อกอินใน<b>แท็บที่สอง</b>ก่อนปิด root/รหัสผ่าน เปิด OpenSSH ก่อน <code>ufw enable</code> และผูก Docker DB ไว้ที่ <code>127.0.0.1</code></div>
   <div class="sv-setup">
     <span class="d">เซิร์ฟเวอร์ของฉันเริ่มต้นด้วย:</span>
     <div class="sv-seg" role="group" aria-label="จุดเริ่มต้น" id="sv-mode">
@@ -109,24 +112,58 @@
       <ul class="sv-hist" id="sv-hist"></ul>
     </section>
 
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🔄</span><b>1. อัปเดต</b><small>apt update &amp; upgrade</small></div>
+  <div class="ig-s g"><span class="ig-i">👤</span><b>2. ผู้ใช้ Sudo</b><small>adduser + Ed25519 key</small></div>
+  <div class="ig-s y"><span class="ig-i">🧪</span><b>3. ทดสอบแท็บ 2</b><small>เช็ก SSH ก่อนล็อก</small></div>
+  <div class="ig-s r"><span class="ig-i">🔒</span><b>4. ล็อกระบบ</b><small>ปิด root/รหัสผ่าน + ufw</small></div>
+  <div class="ig-s p"><span class="ig-i">🐳</span><b>5. เครื่องมือ</b><small>Docker, nvm, rvm, pyenv</small></div>
+</div>
+<p class="ig-cap">ทำตามลำดับนี้เพื่อไม่ให้เผลอล็อกตัวเองเข้าเครื่องไม่ได้</p>
+
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ อย่าทำ</b><ul>
+    <li>รัน <code>ufw enable</code> ก่อน <code>ufw allow OpenSSH</code></li>
+    <li>เปิด DB แบบ <code>-p 5432:5432</code> (ข้าม ufw!)</li>
+    <li>ปิดแท็บ SSH แรกก่อนทดสอบล็อกอินด้วย key</li>
+  </ul></div>
+  <div class="ok"><b>✓ ควรทำ</b><ul>
+    <li>อนุญาต OpenSSH ก่อน แล้วค่อย <code>80/tcp</code>, <code>443/tcp</code></li>
+    <li>ผูกพอร์ตภายในไว้ที่ <code>-p 127.0.0.1:5432:5432</code></li>
+    <li>เปิดแท็บ 1 ค้างไว้ แล้วทดสอบในแท็บ 2</li>
+  </ul></div>
+</div>
+
+<h2 class="h-ref">ตัวอย่าง Config และคำสั่งสำคัญ</h2>
+<div class="code" data-label="/etc/ssh/sshd_config.d/00-hardening.conf"><pre>sudo tee /etc/ssh/sshd_config.d/00-hardening.conf &lt;&lt;'EOF'
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+EOF
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh</pre></div>
+
+<div class="code" data-label="รัน Docker Postgres อย่างปลอดภัย + SSH tunnel"><pre># บนเซิร์ฟเวอร์: ผูกเฉพาะ localhost (เพราะ Docker ข้าม ufw)
+docker run -d --name db -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=secret postgres:17
+
+# บนเครื่องเรา: เชื่อมต่อ Postgres ผ่าน SSH tunnel
+ssh -L 5432:127.0.0.1:5432 ubuntu@IP</pre></div>
+
 <h2 class="h-alert">ถ้าเผลอล็อกตัวเองเข้าเซิร์ฟเวอร์ไม่ได้</h2>
-<div class="warn">เปิด <b>web console</b> บนหน้าเว็บของผู้ให้บริการ (ใช้งานได้แม้ไม่มี SSH) ล็อกอินด้วยรหัสผ่านของผู้ใช้ แล้วสั่งยกเลิก: <code>sudo ufw disable</code> หรือ <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code></div>
+<div class="warn">เปิด <b>web console</b> ของผู้ให้บริการ (ใช้ได้แม้ไม่มี SSH) ล็อกอินแล้วยกเลิก: <code>sudo ufw disable</code> หรือ <code>sudo rm /etc/ssh/sshd_config.d/00-hardening.conf &amp;&amp; sudo systemctl restart ssh</code></div>
 
 <h2 class="h-ref">สรุปคำสั่ง</h2>
 <div class="tablewrap"><table><thead><tr><th>ขั้นตอน</th><th>คำสั่ง</th></tr></thead><tbody>
-<tr><td>เชื่อมต่อ</td><td><code>ssh -i key.pem user@IP</code> (ไฟล์ key ต้องตั้งสิทธิ์ <code>chmod 600</code>)</td></tr>
-<tr><td>อัปเดตแพ็กเกจ</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td></tr>
-<tr><td>สร้างผู้ใช้ sudo</td><td><code>adduser ubuntu &amp;&amp; usermod -aG sudo ubuntu</code></td></tr>
-<tr><td>สลับผู้ใช้</td><td><code>su - ubuntu</code> · กลับไปเป็น root: <code>exit</code> · เปิด root shell: <code>sudo -i</code></td></tr>
-<tr><td>เพิ่ม SSH key</td><td><code>~/.ssh</code> = 700, <code>~/.ssh/authorized_keys</code> = 600, หนึ่ง key ต่อบรรทัด ต่อท้ายด้วย <code>&gt;&gt;</code></td></tr>
-<tr><td>ล็อกค่า sshd</td><td><code>/etc/ssh/sshd_config.d/00-hardening.conf</code> → <code>sudo sshd -t</code> → <code>sudo systemctl restart ssh</code></td></tr>
-<tr><td>ปิดรหัสผ่าน sudo</td><td><code>/etc/sudoers.d/90-ubuntu</code> ใส่ <code>ubuntu ALL=(ALL) NOPASSWD:ALL</code> แล้วตรวจด้วย <code>sudo visudo -c</code></td></tr>
-<tr><td>ไฟร์วอลล์</td><td><code>sudo ufw allow OpenSSH</code> <b>ก่อนเสมอ</b> ตามด้วย <code>80/tcp</code>, <code>443/tcp</code> แล้วค่อย <code>sudo ufw enable</code></td></tr>
-<tr><td>จัดการกฎไฟร์วอลล์</td><td><code>ufw status numbered</code> · <code>ufw delete N</code> · <code>ufw allow from IP to any port P proto tcp</code></td></tr>
-<tr><td>docker</td><td><code>curl -fsSL https://get.docker.com | sudo sh</code> · <code>sudo usermod -aG docker $USER</code> · เปิด port แบบ <code>-p 127.0.0.1:P:P</code></td></tr>
-<tr><td>node</td><td><code>nvm install --lts</code> · <code>nvm use 22</code> · <code>nvm alias default 22</code></td></tr>
-<tr><td>ruby</td><td><code>rvm install 3.4</code> · <code>rvm use 3.4 --default</code> · <code>rvm list</code></td></tr>
-<tr><td>python</td><td><code>pyenv install 3.13</code> · <code>pyenv global 3.13</code> · <code>pyenv local 3.12</code> (เฉพาะโฟลเดอร์)</td></tr>
+<tr><td>เชื่อมต่อ</td><td><code>ssh -i key.pem user@IP</code> (key = <code>chmod 600</code>)</td></tr>
+<tr><td>อัปเดต</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade -y</code></td></tr>
+<tr><td>ผู้ใช้ sudo</td><td><code>adduser ubuntu &amp;&amp; usermod -aG sudo ubuntu</code></td></tr>
+<tr><td>สลับผู้ใช้</td><td><code>su - ubuntu</code> · ออก: <code>exit</code> · root: <code>sudo -i</code></td></tr>
+<tr><td>เพิ่ม key</td><td><code>~/.ssh</code> = 700, <code>authorized_keys</code> = 600, ต่อท้าย <code>&gt;&gt;</code></td></tr>
+<tr><td>ล็อก sshd</td><td><code>00-hardening.conf</code> → <code>sudo sshd -t</code> → <code>restart ssh</code></td></tr>
+<tr><td>ปิดรหัส sudo</td><td><code>/etc/sudoers.d/90-ubuntu</code> (<code>440</code>) → <code>sudo visudo -c</code></td></tr>
+<tr><td>ไฟร์วอลล์</td><td><code>ufw allow OpenSSH</code> <b>ก่อน</b> → <code>80/tcp</code>, <code>443/tcp</code> → <code>ufw enable</code></td></tr>
+<tr><td>กฎไฟร์วอลล์</td><td><code>ufw status numbered</code> · <code>ufw delete N</code> · <code>ufw allow from IP to any port P proto tcp</code></td></tr>
+<tr><td>docker</td><td><code>curl -fsSL https://get.docker.com | sudo sh</code> · <code>usermod -aG docker $USER</code></td></tr>
+<tr><td>node / ruby / py</td><td><code>nvm install --lts</code> · <code>rvm install 3.4 --default</code> · <code>pyenv install 3.13</code></td></tr>
 </tbody></table></div>
 
 <label class="readmark"><input type="checkbox" id="read-s01-ubuntu-server-setup"> ทำเครื่องหมายว่าอ่านบท s01 แล้ว</label><div class="pager"><a href="index.html#server">◀ ~/ หน้าแรก</a><a href="s02-ubuntu-server-folders.html">s02 โครงสร้างโฟลเดอร์ Ubuntu Server ▶</a></div>
@@ -136,7 +173,7 @@
   </main>
   <footer class="site">คำสั่งอ้างอิงตามเอกสารทางการของ <a href="https://ubuntu.com/server/docs">Ubuntu Server</a>, <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>, <a href="https://github.com/nvm-sh/nvm">nvm</a>, <a href="https://rvm.io/rvm/install">RVM</a> และ <a href="https://github.com/pyenv/pyenv">pyenv</a> ผลลัพธ์ในเทอร์มินัลเป็นตัวอย่างประกอบการเรียนรู้ เลขเวอร์ชันจริงบนเซิร์ฟเวอร์ของคุณจะใหม่กว่านี้</footer>
 </div>
-<script src="../assets/site.js?v=3679aafbd8"></script>
+<script src="../assets/site.js?v=c2576142b5"></script>
 <script>
 (() => {
 // ---------- data ----------

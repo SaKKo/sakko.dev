@@ -36,7 +36,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#f6f5f1">
-<link rel="stylesheet" href="assets/site.css?v=9e0b4112e4">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
 <body data-slug="s03-lets-encrypt-ssl">
@@ -55,31 +55,38 @@
 <a href="s02-ubuntu-server-folders.html" title="Ubuntu Server Folders">s02·folders</a>
 <span class="grp">| ssl:</span>
 <a href="s03-lets-encrypt-ssl.html" aria-current="page" title="Let's Encrypt SSL Certificates">s03·lets-encrypt</a>
-<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav></header>
+<a href="s04-how-ssl-works.html" title="How SSL / TLS Works">s04·how-ssl-works</a></nav>
+<div class="topnav"><a class="tn-prev" href="s02-ubuntu-server-folders.html" title="s02 Ubuntu Server Folders"><i>◀</i><span>s02 Ubuntu Server Folders</span></a><a class="tn-next" href="s04-how-ssl-works.html" title="s04 How SSL / TLS Works"><span>s04 How SSL / TLS Works</span><i>▶</i></a></div>
+
+</header>
   <main>
 <div class="col">
 <p class="prompt">guest@websec ~ % <b>man s03-lets-encrypt-ssl</b></p>
 <h1>Let's Encrypt SSL Certificates</h1>
-<p class="lede">Issue free, automated TLS certificates on Ubuntu 24.04 using Certbot — separated into <b>single-domain</b> requests (<code>HTTP-01</code>) and <b>wildcard</b> requests (<code>*.example.com</code> via <code>DNS-01</code>).</p>
-<div class="tldr">Install Certbot via <code>snap</code> so Ubuntu's systemd timer auto-renews certificates before their 90-day expiry. Use <b>Section 1 (HTTP-01, port 80)</b> for a single host like <code>api.example.com</code>, and <b>Section 2 (DNS-01 API plugin)</b> for wildcards (<code>-d example.com -d "*.example.com"</code>) so renewals run unattended. Always verify with <code>sudo certbot renew --dry-run</code>.</div>
-<div class="note">Want to understand what a certificate, private key, and Certificate Authority actually do under the hood? Read <a href="s04-how-ssl-works.html">lesson s04 · How SSL / TLS Works</a> (pure concepts, zero math).</div>
+<p class="lede">Issue free, auto-renewing TLS certificates on Ubuntu 24.04 with Certbot — single-domain (<code>HTTP-01</code>) or wildcard (<code>DNS-01</code>).</p>
+<div class="tldr">Install Certbot via <code>snap</code> for automatic 90-day renewals. Use <b>HTTP-01</b> (port 80) for single hosts, or a <b>DNS-01 API plugin</b> for wildcards (<code>-d example.com -d "*.example.com"</code>), then test with <code>sudo certbot renew --dry-run</code>.</div>
+<div class="note">New to certificates and CAs? Read <a href="s04-how-ssl-works.html">s04 · How SSL / TLS Works</a> first.</div>
 
 <h2 class="h-how" id="setup">Shared setup: 1 domain vs wildcard &amp; installing Certbot</h2>
-<p>Let's Encrypt is a free, automated Certificate Authority (CA) speaking the <b>ACME</b> protocol. Before issuing a certificate, Let's Encrypt demands proof that you really control the domain. Which proof it accepts depends on whether you ask for a specific hostname or a wildcard:</p>
+<p>Let's Encrypt uses the <b>ACME</b> protocol to verify domain ownership before issuing a 90-day cert.</p>
+<div class="ig ig-flow">
+  <div class="ig-s c"><span class="ig-i">🔐</span><b>1. Install</b><small>Certbot via snap</small></div>
+  <div class="ig-s y"><span class="ig-i">✅</span><b>2. Prove</b><small>HTTP-01 or DNS-01</small></div>
+  <div class="ig-s g"><span class="ig-i">📜</span><b>3. Deploy</b><small>fullchain + privkey</small></div>
+  <div class="ig-s p"><span class="ig-i">🔄</span><b>4. Auto-renew</b><small>Day 60 via systemd</small></div>
+</div>
 <div class="tablewrap"><table><thead><tr><th>feature</th><th>Section 1 · Single Domain</th><th>Section 2 · Wildcard (<code>*.example.com</code>)</th></tr></thead><tbody>
-<tr><td><b>Covers</b></td><td>Exact host(s) listed, e.g. <code>api.example.com</code> (or <code>example.com</code> + <code>www.example.com</code>)</td><td>Every one-level subdomain (<code>api.</code>, <code>admin.</code>, <code>cdn.</code>) + bare <code>example.com</code> if requested together</td></tr>
-<tr><td><b>ACME challenge</b></td><td><b>HTTP-01</b> — Let's Encrypt fetches a token file over <code>http://&lt;domain&gt;:80/.well-known/acme-challenge/…</code></td><td><b>DNS-01</b> — Let's Encrypt queries a <code>TXT</code> record at <code>_acme-challenge.example.com</code></td></tr>
-<tr><td><b>Port 80 open?</b></td><td><span class="pill meh">required</span> must reach this server from the internet</td><td><span class="pill safe">not needed</span> works even on internal/VPN-only servers</td></tr>
-<tr><td><b>Auto-renewal</b></td><td>Automatic out of the box with <code>--nginx</code> or <code>--webroot</code></td><td>Automatic <b>only</b> with a DNS API plugin; <code>--manual</code> cannot auto-renew</td></tr>
-<tr><td><b>Best for</b></td><td>1–3 public servers where DNS points straight to the box</td><td>Many subdomains, multi-tenant apps, or internal servers behind a firewall</td></tr>
+<tr><td><b>Covers</b></td><td>Exact host(s), e.g. <code>api.example.com</code></td><td>All 1-level subdomains + bare <code>example.com</code> (if listed)</td></tr>
+<tr><td><b>Challenge</b></td><td><b>HTTP-01</b> over <code>http://&lt;domain&gt;:80/.well-known/acme-challenge/…</code></td><td><b>DNS-01</b> via <code>TXT</code> at <code>_acme-challenge.example.com</code></td></tr>
+<tr><td><b>Port 80?</b></td><td><span class="pill meh">required</span> public access to this server</td><td><span class="pill safe">not needed</span> works behind firewalls/VPN</td></tr>
+<tr><td><b>Auto-renew</b></td><td>Out of the box (<code>--nginx</code> / <code>--webroot</code>)</td><td><b>Only</b> with a DNS API plugin (not <code>--manual</code>)</td></tr>
 </tbody></table></div>
 
 <h3>Install Certbot once (Ubuntu 24.04)</h3>
-<p>The Certbot team recommends the official <code>snap</code> package over Ubuntu's older <code>apt</code> package so ACME protocol updates and DNS plugins stay current:</p>
 <div class="term" data-title="ubuntu@my-server — install certbot"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo apt remove -y certbot", "o": "Reading package lists... Done\nPackage 'certbot' is not installed, so not removed\n0 upgraded, 0 newly installed, 0 to remove.", "n": "Remove any old <code>apt<\/code> certbot first so two renewal timers never fight each other."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo snap install --classic certbot && sudo ln -sf /snap/bin/certbot /usr/bin/certbot", "o": "certbot 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "Installs Certbot and links <code>/usr/bin/certbot<\/code> into <code>PATH<\/code>, plus sets up a twice-daily systemd renewal timer automatically."},
-  {"p": "ubuntu@my-server:~$", "c": "certbot --version", "o": "certbot 3.0.1", "n": "Ready for either Section 1 (single domain) or Section 2 (wildcard)."}
+  {"p": "ubuntu@my-server:~$", "c": "sudo apt remove -y certbot", "o": "Package 'certbot' is not installed, so not removed", "n": "Remove any old <code>apt<\/code> certbot so timers never conflict."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo snap install --classic certbot && sudo ln -sf /snap/bin/certbot /usr/bin/certbot", "o": "certbot 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "Installs Certbot and enables a twice-daily systemd renewal timer."},
+  {"p": "ubuntu@my-server:~$", "c": "certbot --version", "o": "certbot 3.0.1", "n": "Ready to issue certs."}
 ]</script></div>
 
 <div class="demo" id="le-lab"><header><b>interactive: Certbot command builder &amp; coverage tester</b><span>switch between 1 domain and wildcard</span></header><div class="body">
@@ -110,77 +117,69 @@
 </div></div>
 
 <h2 class="h-fix" id="single-domain">Section 1 · Single-Domain Request (HTTP-01)</h2>
-<p>Use this when you have a server running Nginx (or Caddy/Apache) and a DNS <code>A</code> / <code>AAAA</code> record pointing a hostname like <code>api.example.com</code> straight to that server's public IP.</p>
+<p>Use when DNS <code>A</code>/<code>AAAA</code> points straight to your Nginx server and ports <code>80</code> + <code>443</code> are open.</p>
 
-<h3>1.1 How HTTP-01 validation works</h3>
 <div class="anim" data-actors="You (SSH)|Your Ubuntu Server (Nginx)|Let's Encrypt CA" data-title="Section 1: HTTP-01 single-domain flow"><script type="application/json">[
-  {"f": 0, "t": 1, "l": "sudo certbot --nginx -d api.example.com", "c": "You run Certbot on the Ubuntu server."},
-  {"f": 1, "t": 2, "l": "Order certificate for api.example.com", "c": "Certbot creates an account key + domain private key locally (never sent!) and asks Let's Encrypt for a cert."},
-  {"f": 2, "t": 1, "l": "HTTP-01 challenge token: x9Kp2…", "c": "Let's Encrypt says: prove you control api.example.com by serving this random token on port 80."},
-  {"n": 1, "l": "places file at /.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Certbot temporarily configures Nginx to serve that exact path over HTTP."},
-  {"f": 2, "t": 1, "l": "GET http://api.example.com/.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Let's Encrypt checks from multiple global vantage points over TCP port 80."},
-  {"f": 1, "t": 2, "l": "200 OK (signed token response)", "k": "k", "c": "Only the server at api.example.com's DNS IP could answer with the right key signature."},
-  {"f": 2, "t": 1, "l": "Issued fullchain.pem (valid 90 days)", "k": "k", "c": "Certbot saves the cert in /etc/letsencrypt/live/api.example.com/, configures Nginx 443 + HTTP→HTTPS redirect, and reloads Nginx."}
+  {"f": 0, "t": 1, "l": "sudo certbot --nginx -d api.example.com", "c": "Run Certbot on the server."},
+  {"f": 1, "t": 2, "l": "Order cert for api.example.com", "c": "Private key is generated locally and never leaves the server."},
+  {"f": 2, "t": 1, "l": "HTTP-01 token: x9Kp2…", "c": "CA asks you to serve a random token on port 80."},
+  {"n": 1, "l": "serves /.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "Certbot temporarily configures Nginx for that path."},
+  {"f": 2, "t": 1, "l": "GET http://api.example.com/.well-known/acme-challenge/x9Kp2…", "k": "k", "c": "CA verifies from multiple global vantage points."},
+  {"f": 1, "t": 2, "l": "200 OK (signed token)", "k": "k", "c": "Proves this server controls the DNS IP."},
+  {"f": 2, "t": 1, "l": "Issued fullchain.pem (90 days)", "k": "k", "c": "Certbot saves files, enables HTTPS + 301 redirect, and reloads Nginx."}
 ]</script></div>
 
-<h3>1.2 Step-by-step commands (1 domain)</h3>
-<p>Before running Certbot, verify two things: DNS resolves to your server IP, and <code>ufw</code> (plus your cloud security group) allows <b>both</b> port <code>80</code> and <code>443</code>.</p>
 <div class="term" data-title="ubuntu@my-server — single-domain certificate"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "dig +short A api.example.com", "o": "203.0.113.10", "n": "Confirm DNS already points to this server's public IPv4 address (and check <code>AAAA<\/code> if you enabled IPv6 — a wrong IPv6 record is the #1 cause of failed HTTP-01 checks)."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw status", "o": "Rule added\nRule added\nStatus: active\n\nTo                         Action      From\n--                         ------      ----\nOpenSSH                    ALLOW       Anywhere\n80/tcp                     ALLOW       Anywhere\n443/tcp                    ALLOW       Anywhere", "n": "Keep port 80 open permanently: HTTP-01 renewals need it every 60 days, and users typing <code>http://<\/code> need port 80 to get redirected to <code>https://<\/code>."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot --nginx -d api.example.com -m ops@example.com --agree-tos --no-eff-email", "o": "Requesting a certificate for api.example.com\n\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/api.example.com/privkey.pem\nThis certificate expires on 2027-03-01.\nDeploying certificate\nSuccessfully deployed certificate for api.example.com to /etc/nginx/sites-enabled/api.conf\nCongratulations! You have successfully enabled HTTPS on https://api.example.com", "n": "<code>--nginx<\/code> edits your matching <code>server_name api.example.com;<\/code> block, adds TLS settings + a 301 HTTP→HTTPS redirect, and reloads Nginx cleanly."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Saving debug log to /var/log/letsencrypt/letsencrypt.log\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nProcessing /etc/letsencrypt/renewal/api.example.com.conf\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nSimulating renewal of an existing certificate for api.example.com\nCongratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "Simulates renewal against Let's Encrypt's staging server so you know day-60 auto-renewal won't surprise you."}
+  {"p": "ubuntu@my-server:~$", "c": "dig +short A api.example.com", "o": "203.0.113.10", "n": "Verify DNS points here (also check <code>AAAA<\/code> — a stale IPv6 record breaks HTTP-01)."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo ufw allow 80/tcp && sudo ufw allow 443/tcp", "o": "Rule added\nRule added", "n": "Keep port 80 open permanently for day-60 renewals and HTTP→HTTPS redirects."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot --nginx -d api.example.com -m ops@example.com --agree-tos --no-eff-email", "o": "Successfully received certificate.\nCertificate: /etc/letsencrypt/live/api.example.com/fullchain.pem\nKey:         /etc/letsencrypt/live/api.example.com/privkey.pem\nSuccessfully deployed to /etc/nginx/sites-enabled/api.conf", "n": "<code>--nginx<\/code> adds TLS + 301 redirect to your matching <code>server_name<\/code> block and reloads Nginx."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/api.example.com/fullchain.pem (success)", "n": "Tests auto-renewal against the staging CA."}
 ]</script></div>
 
-<h3>1.3 Variations: multiple explicit names, webroot, or standalone</h3>
-<div class="code" data-label="bash · single-domain variations"><pre><span class="c"># Cover bare domain + www on one HTTP-01 cert (both A records must point to this server)</span>
+<div class="code" data-label="bash · single-domain variations"><pre><span class="c"># Bare domain + www on one cert</span>
 sudo certbot --nginx -d example.com -d www.example.com
 
-<span class="c"># Keep Nginx untouched (certonly --webroot): you write the Nginx ssl config yourself</span>
+<span class="c"># Leave Nginx config untouched (certonly --webroot)</span>
 sudo certbot certonly --webroot -w /var/www/html -d api.example.com \
   --deploy-hook "systemctl reload nginx"
 
-<span class="c"># No web server installed yet: Certbot spins up a temporary listener on port 80</span>
+<span class="c"># No web server installed yet (temporary port 80 listener)</span>
 sudo certbot certonly --standalone -d api.example.com</pre></div>
 
 <h2 class="h-fix" id="wildcard">Section 2 · Wildcard Certificate Request (DNS-01)</h2>
-<p>A wildcard certificate (<code>*.example.com</code>) secures every one-level subdomain — <code>api.example.com</code>, <code>admin.example.com</code>, <code>staging.example.com</code> — with a single certificate. Let's Encrypt <b>refuses HTTP-01 for wildcards</b> because proving you run one web server doesn't prove you own the entire DNS zone. You must use a <b>DNS-01</b> challenge instead.</p>
+<p>Wildcards (<code>*.example.com</code>) cover every one-level subdomain and <b>require DNS-01</b> (HTTP-01 is disallowed).</p>
 
-<div class="warn"><b>Two wildcard rules everyone trips on:</b><br>
-1. <code>*.example.com</code> does <b>not</b> cover bare <code>example.com</code>! Almost always pass both: <code>-d example.com -d "*.example.com"</code> (wrap <code>"*.example.com"</code> in quotes so your shell doesn't expand <code>*</code>).<br>
-2. The <code>*</code> matches <b>only one dot level</b>: it covers <code>api.example.com</code>, never <code>v1.api.example.com</code>.</div>
+<div class="warn"><b>Two wildcard rules:</b><br>
+1. <code>*.example.com</code> does <b>not</b> cover bare <code>example.com</code> — pass both: <code>-d example.com -d "*.example.com"</code> (quote the <code>*</code>).<br>
+2. <code>*</code> matches <b>one dot level only</b>: covers <code>api.example.com</code>, not <code>v1.api.example.com</code>.</div>
 
-<h3>2.1 How DNS-01 validation works</h3>
 <div class="anim" data-actors="Certbot (Ubuntu)|DNS Provider (Zone)|Let's Encrypt CA" data-title="Section 2: DNS-01 wildcard flow"><script type="application/json">[
-  {"f": 0, "t": 2, "l": "Order example.com + *.example.com", "c": "Certbot requests both the bare apex and the wildcard on one certificate."},
-  {"f": 2, "t": 0, "l": "DNS-01 tokens for _acme-challenge.example.com", "c": "Let's Encrypt asks for TXT record value(s) at _acme-challenge.example.com."},
-  {"f": 0, "t": 1, "l": "Create TXT _acme-challenge.example.com", "k": "k", "c": "Either a Certbot DNS plugin calls your DNS API automatically, or you paste the TXT record in your DNS dashboard."},
-  {"n": 1, "l": "authoritative nameservers publish TXT (~10–30s)", "c": "Wait briefly so every authoritative nameserver serves the new TXT record."},
-  {"f": 2, "t": 1, "l": "DNS query: TXT _acme-challenge.example.com?", "k": "k", "c": "Let's Encrypt queries your domain's authoritative nameservers directly (no port 80 needed on your server!)."},
-  {"f": 1, "t": 2, "l": "TXT \"LPs8vQx9…\"", "k": "k", "c": "Matching TXT proves control over the entire DNS zone."},
-  {"f": 2, "t": 0, "l": "Issued wildcard fullchain.pem + cleanup TXT", "k": "k", "c": "Certbot writes /etc/letsencrypt/live/example.com/, removes the temporary TXT record, and runs your deploy hook."}
+  {"f": 0, "t": 2, "l": "Order example.com + *.example.com", "c": "Request bare apex + wildcard together."},
+  {"f": 2, "t": 0, "l": "DNS-01 tokens for _acme-challenge.example.com", "c": "CA sends TXT record value(s)."},
+  {"f": 0, "t": 1, "l": "Create TXT _acme-challenge.example.com", "k": "k", "c": "DNS plugin calls API (or you paste it manually)."},
+  {"n": 1, "l": "nameservers publish TXT (~10–30s)", "c": "Wait briefly for propagation."},
+  {"f": 2, "t": 1, "l": "Query TXT _acme-challenge.example.com", "k": "k", "c": "CA queries authoritative DNS directly (no port 80 needed)."},
+  {"f": 1, "t": 2, "l": "TXT \"LPs8vQx9…\"", "k": "k", "c": "Proves control of the entire DNS zone."},
+  {"f": 2, "t": 0, "l": "Issued fullchain.pem + cleanup TXT", "k": "k", "c": "Saves cert, deletes TXT, runs deploy hook."}
 ]</script></div>
 
-<h3>2.2 Production method: Automated DNS plugin (Cloudflare example)</h3>
-<p>Because Let's Encrypt certificates expire every 90 days, production wildcards should use a <b>DNS plugin</b> (available for Cloudflare, AWS Route 53, DigitalOcean, Google Cloud DNS, Porkbun, etc.) with a <b>narrowly scoped API token</b> so Certbot can create and delete the <code>_acme-challenge</code> TXT record unattended:</p>
+<h3>2.1 Automated DNS plugin (recommended · Cloudflare example)</h3>
 <div class="term" data-title="ubuntu@my-server — automated wildcard (DNS API)"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo snap set certbot trust-plugin-with-root=ok && sudo snap install certbot-dns-cloudflare", "o": "certbot-dns-cloudflare 3.0.1 from Certbot Project (certbot-eff✓) installed", "n": "Swap <code>certbot-dns-cloudflare<\/code> for <code>certbot-dns-route53<\/code>, <code>certbot-dns-digitalocean<\/code>, etc. to match your DNS host."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo install -m 600 /dev/null /etc/letsencrypt/cloudflare.ini", "o": "", "n": "Creates an empty root-only file with mode <code>600<\/code> <i>before<\/i> writing the secret token into it."},
-  {"p": "ubuntu@my-server:~$", "c": "echo 'dns_cloudflare_api_token = cf_tok_ScopedToOneZoneEditDNSOnly' | sudo tee /etc/letsencrypt/cloudflare.ini >/dev/null", "o": "", "n": "In Cloudflare → My Profile → API Tokens, grant <b>Zone : DNS : Edit<\/b> on <b>one specific zone<\/b> only — never use your Global API Key!"},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini -d example.com -d \"*.example.com\" -m ops@example.com --agree-tos --no-eff-email --deploy-hook \"systemctl reload nginx\"", "o": "Requesting a certificate for example.com and *.example.com\nWaiting 10 seconds for DNS changes to propagate\n\nSuccessfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/example.com/privkey.pem\nThis certificate expires on 2027-03-01.", "n": "<code>certonly<\/code> fetches the cert without guessing which Nginx vhosts you want it on; <code>--deploy-hook<\/code> reloads Nginx automatically after every future renewal."},
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Simulating renewal of an existing certificate for example.com and *.example.com\nWaiting 10 seconds for DNS changes to propagate\nCongratulations, all simulated renewals succeeded:\n  /etc/letsencrypt/live/example.com/fullchain.pem (success)", "n": "Confirms your API token works end-to-end for automatic 60-day renewals."}
+  {"p": "ubuntu@my-server:~$", "c": "sudo snap set certbot trust-plugin-with-root=ok && sudo snap install certbot-dns-cloudflare", "o": "certbot-dns-cloudflare 3.0.1 installed", "n": "Swap for <code>certbot-dns-route53<\/code>, <code>certbot-dns-digitalocean<\/code>, etc."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo install -m 600 /dev/null /etc/letsencrypt/cloudflare.ini", "o": "", "n": "Create root-only (<code>600<\/code>) file <i>before<\/i> writing the token."},
+  {"p": "ubuntu@my-server:~$", "c": "echo 'dns_cloudflare_api_token = cf_tok_ScopedOneZone' | sudo tee /etc/letsencrypt/cloudflare.ini >/dev/null", "o": "", "n": "Grant <b>Zone : DNS : Edit<\/b> on <b>one zone<\/b> only — never the Global API Key."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini -d example.com -d \"*.example.com\" -m ops@example.com --agree-tos --no-eff-email --deploy-hook \"systemctl reload nginx\"", "o": "Waiting 10 seconds for DNS changes to propagate\nSuccessfully received certificate.\nCertificate: /etc/letsencrypt/live/example.com/fullchain.pem", "n": "<code>--deploy-hook<\/code> reloads Nginx automatically on every renewal."},
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot renew --dry-run", "o": "Congratulations, all simulated renewals succeeded.", "n": "Confirms unattended 60-day renewals work."}
 ]</script></div>
 
-<h3>2.3 Manual method: Any DNS provider without an API</h3>
-<p>If your domain registrar has no DNS API, you can pass <code>--manual --preferred-challenges dns</code> and paste the TXT record into your DNS web panel yourself. <b>Always verify propagation in a second terminal before pressing Enter:</b></p>
+<h3>2.2 Manual TXT (no DNS API — does not auto-renew)</h3>
 <div class="term" data-title="ubuntu@my-server — manual wildcard (TXT record)"><script type="application/json">[
-  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --manual --preferred-challenges dns -d example.com -d \"*.example.com\"", "o": "Requesting a certificate for example.com and *.example.com\n\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nPlease deploy a DNS TXT record under the name:\n\n_acme-challenge.example.com.\n\nwith the following value:\n\nLPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\n\nBefore continuing, verify the TXT record has been deployed.\nPress Enter to Continue", "n": "<b>Wait — don't press Enter yet!<\/b> Add the TXT record in your DNS dashboard (note: most dashboards automatically append <code>.example.com<\/code>, so enter host <code>_acme-challenge<\/code>). If asked for a second TXT value for the second <code>-d<\/code>, <b>add a second TXT record<\/b> rather than overwriting the first."},
-  {"p": "laptop (tab 2) %", "c": "dig +short TXT _acme-challenge.example.com @1.1.1.1", "o": "\"LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\"", "n": "Check in another tab until the exact TXT value appears. Only then go back to Tab 1 and press Enter."},
-  {"p": "ubuntu@my-server:~$", "c": "# [Pressed Enter in Tab 1]", "o": "Successfully received certificate.\nCertificate is saved at: /etc/letsencrypt/live/example.com/fullchain.pem\nKey is saved at:         /etc/letsencrypt/live/example.com/privkey.pem\n\nNEXT STEPS:\n- This certificate will not be renewed automatically. Autorenewal of --manual certificates requires the use of an authentication hook script (--manual-auth-hook).", "n": "Notice Certbot's own warning: <code>--manual<\/code> certificates <b>do not auto-renew<\/b>. Put a calendar reminder or migrate DNS (or CNAME <code>_acme-challenge<\/code> to Cloudflare / <code>acme-dns<\/code>) before day 90."}
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certonly --manual --preferred-challenges dns -d example.com -d \"*.example.com\"", "o": "Please deploy a DNS TXT record under:\n_acme-challenge.example.com.\nvalue: LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\nPress Enter to Continue", "n": "<b>Don't press Enter yet!<\/b> Add host <code>_acme-challenge<\/code> in your DNS panel. If asked for a 2nd value, <b>add a 2nd TXT record<\/b> (don't overwrite)."},
+  {"p": "laptop (tab 2) %", "c": "dig +short TXT _acme-challenge.example.com @1.1.1.1", "o": "\"LPs8vQx91mK4nT7wR2zF5pY8cB0dG3hJ6kL9mN2qP4s\"", "n": "Verify propagation in tab 2, then press Enter in tab 1."},
+  {"p": "ubuntu@my-server:~$", "c": "# [Pressed Enter in Tab 1]", "o": "Successfully received certificate.\nNEXT STEPS: This certificate will not be renewed automatically.", "n": "<code>--manual<\/code> certs <b>never auto-renew<\/b> — migrate to a DNS API or CNAME <code>_acme-challenge<\/code> to <code>acme-dns<\/code>."}
 ]</script></div>
 
-<h3>2.4 Wiring a wildcard certificate into Nginx</h3>
-<p>Because Section 2 used <code>certonly</code>, point your Nginx server blocks at <code>fullchain.pem</code> and <code>privkey.pem</code> once — every subdomain can share the exact same two lines:</p>
+<h3>2.3 Wire the wildcard cert into Nginx</h3>
 <div class="code" data-label="nginx · /etc/nginx/sites-available/apps.conf"><pre>server {
     listen 80;
     server_name example.com *.example.com;
@@ -202,26 +201,42 @@ server {
         proxy_set_header X-Forwarded-Proto https;
     }
 }</pre></div>
-<p>Always test the syntax before reloading: <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>.</p>
+<p>Test and reload: <code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code>.</p>
+
+<h3>2.4 Verify live TLS &amp; auto-renewal timer</h3>
+<div class="term" data-title="ubuntu@my-server — inspect cert &amp; timer"><script type="application/json">[
+  {"p": "ubuntu@my-server:~$", "c": "sudo certbot certificates", "o": "Certificate Name: example.com\n  Domains: example.com *.example.com\n  Expiry Date: 2027-03-01 (VALID: 89 days)", "n": "Lists all managed certs, domains, and days remaining."},
+  {"p": "ubuntu@my-server:~$", "c": "systemctl list-timers snap.certbot.renew.timer", "o": "NEXT                        UNIT\nFri 2026-12-11 04:12:00 UTC snap.certbot.renew.timer", "n": "Confirms the twice-daily systemd auto-renewal timer is active."},
+  {"p": "ubuntu@my-server:~$", "c": "echo | openssl s_client -connect api.example.com:443 -servername api.example.com 2>/dev/null | openssl x509 -noout -dates -subject", "o": "notBefore=Dec  1 00:00:00 2026 GMT\nnotAfter=Mar  1 00:00:00 2027 GMT\nsubject=CN=example.com", "n": "Verifies what Nginx is actually serving over port 443."}
+]</script></div>
 
 <h2 class="h-ref" id="files">What lives inside <code>/etc/letsencrypt/</code></h2>
-<p>Click each path to see what Certbot creates and which files your web server actually uses:</p>
 <div class="demo"><header><b>explorer: /etc/letsencrypt/</b><span>click a file</span></header><div class="body"><div class="pick"><script type="application/json">[
-  {"k": "live/<domain>/fullchain.pem", "d": "<p><b>Use this for Nginx <code>ssl_certificate<\/code>.<\/b> Contains your domain's certificate followed by Let's Encrypt's intermediate CA certificate (e.g. R10/R11 or E5/E6). Public — safe for Nginx workers to read, and sent to every browser during the TLS handshake.<\/p>"},
-  {"k": "live/<domain>/privkey.pem", "d": "<p><b>Use this for Nginx <code>ssl_certificate_key<\/code>.<\/b> Your secret private key. Symlink into <code>archive/<\/code> where permissions stay locked down to <code>root<\/code>. <b>Never<\/b> copy it into Git, Slack, or <code>chmod 644<\/code> it. Nginx reads it as root at startup/reload before dropping privileges.<\/p>"},
-  {"k": "live/<domain>/cert.pem", "d": "<p>Your leaf certificate <i>alone<\/i>, without the intermediate CA chain. <b>Don't point Nginx here!<\/b> Desktop Chrome may silently fetch the missing intermediate, making it look fine on your laptop while <code>curl<\/code>, Ruby <code>Net::HTTP<\/code>, Node, and mobile apps fail with <code>unable to verify the first certificate<\/code>.<\/p>"},
-  {"k": "live/<domain>/chain.pem", "d": "<p>Only Let's Encrypt's intermediate CA certificate (used by older OCSP stapling configs like <code>ssl_trusted_certificate<\/code>).<\/p>"},
-  {"k": "archive/<domain>/", "dir": true, "d": "<p>Where the real numbered files (<code>fullchain1.pem<\/code>, <code>fullchain2.pem<\/code>…) live. Files in <code>live/<\/code> are symlinks pointing to the newest generation here — never hardcode <code>archive/<\/code> paths in Nginx, or renewals won't take effect!<\/p>"},
-  {"k": "renewal/<domain>.conf", "d": "<p>Stores how you obtained this certificate (plugin, webroot, deploy-hook) so <code>certbot renew<\/code> knows how to repeat the exact same steps automatically around 30 days before expiry.<\/p>"}
+  {"k": "live/<domain>/fullchain.pem", "d": "<p><b>Use for Nginx <code>ssl_certificate<\/code>.<\/b> Leaf cert + intermediate CA chain. Public.<\/p>"},
+  {"k": "live/<domain>/privkey.pem", "d": "<p><b>Use for Nginx <code>ssl_certificate_key<\/code>.<\/b> Secret private key (root-only). Never commit to Git or <code>chmod 644<\/code>.<\/p>"},
+  {"k": "live/<domain>/cert.pem", "d": "<p>Leaf cert only (no intermediate). <b>Don't use in Nginx!<\/b> Breaks <code>curl<\/code>, Ruby <code>Net::HTTP<\/code>, Node, and mobile apps.<\/p>"},
+  {"k": "live/<domain>/chain.pem", "d": "<p>Intermediate CA cert only (for legacy OCSP stapling).<\/p>"},
+  {"k": "archive/<domain>/", "dir": true, "d": "<p>Numbered files (<code>fullchain1.pem<\/code>…). <code>live/<\/code> symlinks here — never point Nginx directly to <code>archive/<\/code>.<\/p>"},
+  {"k": "renewal/<domain>.conf", "d": "<p>Saved plugin, webroot, and deploy-hook used by <code>certbot renew<\/code> at day 60.<\/p>"}
 ]</script></div></div></div>
 
 <h2 class="h-alert" id="pitfalls">Common pitfalls &amp; rate limits</h2>
-<ul>
-  <li><b>Hitting the 5-per-week duplicate cert limit while debugging:</b> Add <code>--staging</code> (or <code>--dry-run</code>) whenever testing scripts or Docker entrypoints. Once everything succeeds, run once without <code>--staging</code>.</li>
-  <li><b>Closing port 80 after getting an HTTP-01 cert:</b> Around day 60, <code>snap.certbot.renew.timer</code> runs HTTP-01 over port 80 again. If you blocked port 80 in <code>ufw</code> or AWS Security Groups, silent renewal fails and your site goes down on day 90.</li>
-  <li><b>Cloudflare orange-cloud proxy loop:</b> If Cloudflare SSL mode is set to "Flexible" (Cloudflare → HTTP → your server) and your Nginx redirects HTTP → HTTPS, visitors get an infinite redirect loop. Set Cloudflare SSL/TLS to <b>Full (strict)</b> once Let's Encrypt is installed.</li>
-  <li><b>Revoking vs deleting:</b> Rebuilding a server? Only run <code>certbot revoke</code> if <code>privkey.pem</code> was leaked. Deleting a VM without revoking is normal (just back up <code>/etc/letsencrypt</code> if rebuilding the same domain repeatedly so you don't burn rate limits).</li>
-</ul>
+<div class="ig ig-vs">
+  <div class="bad"><b>✗ Don't</b><ul>
+    <li>Test scripts against prod CA (5 duplicate certs/week limit)</li>
+    <li>Close port 80 after HTTP-01 (breaks day-60 renewal)</li>
+    <li>Point Nginx at <code>cert.pem</code> or <code>archive/</code></li>
+    <li>Use Cloudflare "Flexible" SSL with HTTPS redirect (loop)</li>
+    <li>Run <code>certbot revoke</code> just to delete a VM</li>
+  </ul></div>
+  <div class="ok"><b>✓ Do</b><ul>
+    <li>Use <code>--staging</code> or <code>--dry-run</code> while debugging</li>
+    <li>Keep port 80 open for HTTP-01 + 301 redirects</li>
+    <li>Always point Nginx at <code>live/&lt;domain&gt;/fullchain.pem</code></li>
+    <li>Set Cloudflare SSL/TLS to <b>Full (strict)</b></li>
+    <li>Only revoke if <code>privkey.pem</code> leaked; back up <code>/etc/letsencrypt</code></li>
+  </ul></div>
+</div>
 
 <h2 class="h-try" id="check">Check yourself</h2>
 <div class="quiz" data-a="2"><p>You want one Let's Encrypt certificate that works for <code>example.com</code>, <code>api.example.com</code>, and <code>admin.example.com</code>, plus any new one-level subdomain you add next month. How should you request it?</p><div class="opts"><button type="button"><code>sudo certbot --nginx -d "*.example.com"</code> over port 80</button><button type="button"><code>sudo certbot certonly --manual --preferred-challenges http -d "*.example.com"</code></button><button type="button">Use a DNS-01 plugin with both <code>-d example.com -d "*.example.com"</code> and a <code>--deploy-hook</code> to reload Nginx</button><button type="button">Request <code>-d "*.*.example.com"</code> so nested subdomains work too</button></div><p class="explain">Wildcards require <code>DNS-01</code> (never HTTP-01), <code>*.example.com</code> does not cover bare <code>example.com</code> unless both <code>-d</code> flags are included, and a DNS API plugin lets renewals succeed automatically.</p></div>
@@ -233,7 +248,7 @@ server {
   </main>
   <footer class="site">Based on the official <a href="https://letsencrypt.org/docs/">Let's Encrypt Documentation</a>, <a href="https://eff-certbot.readthedocs.io/">Certbot Docs</a>, and <a href="https://ssl-config.mozilla.org/">Mozilla SSL Configuration Generator</a>. Terminal output is illustrative.</footer>
 </div>
-<script src="assets/site.js?v=3679aafbd8"></script>
+<script src="assets/site.js?v=c2576142b5"></script>
 <script src="assets/widgets.js?v=3fa516c92d"></script>
 <script src="assets/pages/s03-lets-encrypt-ssl.js?v=250713ecec"></script>
 </body>
