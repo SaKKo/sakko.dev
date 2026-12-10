@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Omarchy-style Neovim (LazyVim) on Omarchy, macOS &amp; Ubuntu | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Get the Neovim setup that ships with Omarchy — LazyVim with Tokyo Night — on Omarchy, macOS or Ubuntu: requirements, Nerd Font, LazyVim starter, first launch and health check.">
+<meta name="keywords" content="omarchy neovim, lazyvim install, neovim macos, neovim ubuntu 24.04, tokyonight, nerd font, lazyvim starter">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/v02-omarchy-install.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/v02-omarchy-install.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/v02-omarchy-install.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/v02-omarchy-install.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Install Omarchy-style Neovim (LazyVim) | SaKKo">
+<meta property="og:description" content="LazyVim + Tokyo Night, the Omarchy way, on Omarchy, macOS or Ubuntu.">
+<meta property="og:url" content="https://www.sakko.dev/v02-omarchy-install.html">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
+<script src="assets/consent.js?v=037bb4728c"></script>
+</head>
+<body data-slug="v02-omarchy-install">
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/v02-omarchy-install — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="v02-omarchy-install.html" aria-current="true" data-setlang="en">EN</a><a href="th/v02-omarchy-install.html" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#neovim" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<a class="trk on" href="v01-neovim.html">#5 neovim</a>
+<span class="grp">| neovim:</span>
+<a href="v01-neovim.html" title="Learn Neovim Interactively">v01·basics</a>
+<a href="v02-omarchy-install.html" aria-current="page" title="Install Omarchy-style Neovim">v02·install</a>
+<a href="v03-omarchy-neovim.html" title="Omarchy Neovim Trainer">v03·omarchy</a></nav>
+<div class="topnav"><a class="tn-prev" href="v01-neovim.html" title="v01 Learn Neovim"><i>◀</i><span>v01 Learn Neovim</span></a><a class="tn-next" href="v03-omarchy-neovim.html" title="v03 Omarchy Neovim Trainer"><span>v03 Omarchy Neovim Trainer</span><i>▶</i></a></div>
+
+</header>
+  <main>
+<div class="col">
+<p class="prompt">guest@websec ~ % <b>man v02-omarchy-install</b></p>
+<h1>Install Omarchy-style Neovim</h1>
+<p class="lede"><a href="https://omarchy.org/" target="_blank" rel="noopener">Omarchy</a> is DHH's opinionated Arch Linux + Hyprland setup. Its editor is Neovim configured with <b>LazyVim</b> and the <b>Tokyo Night</b> theme. Here's how to get the same editor on Omarchy, macOS or Ubuntu.</p>
+<div class="tldr">On Omarchy it's already installed: press <code>Super+Shift+N</code>. Anywhere else: install a recent Neovim (0.11.2+), <code>git</code>, <code>ripgrep</code>, <code>fd</code>, <code>lazygit</code> and a Nerd Font, then clone the <a href="https://github.com/LazyVim/starter" target="_blank" rel="noopener">LazyVim starter</a> into <code>~/.config/nvim</code> and run <code>nvim</code>.</div>
+<div class="note">New to Vim keys? Do <a href="v01-neovim.html">v01 · Learn Neovim</a> first — LazyVim adds shortcuts on top of the same motions.</div>
+
+<h2 class="h-how" id="what">What you get</h2>
+<div class="tablewrap"><table><thead><tr><th>piece</th><th>what it does</th></tr></thead><tbody>
+<tr><td><b>Neovim</b></td><td>The editor itself.</td></tr>
+<tr><td><b>LazyVim</b></td><td>A ready-made config: file picker, file tree, git, LSP (go to definition, errors), autocompletion, formatting — with <code>Space</code> as the leader key.</td></tr>
+<tr><td><b>Tokyo Night</b></td><td>Omarchy's default theme, and LazyVim's default colorscheme too.</td></tr>
+<tr><td><b>ripgrep · fd · lazygit</b></td><td>Fast text search, fast file search, and a terminal git UI used by <code>Space g g</code>.</td></tr>
+<tr><td><b>Nerd Font</b></td><td>A font with icons, so the file tree and status line render properly.</td></tr>
+</tbody></table></div>
+
+<h2 class="h-fix" id="omarchy">Option A · You're on Omarchy</h2>
+<p>Nothing to install. Omarchy ships Neovim + LazyVim and switches the editor theme whenever you change the system theme.</p>
+<div class="term" data-title="omarchy — open neovim"><script type="application/json">[
+  {"p": "~ ❯", "c": "nvim --version | head -1", "o": "NVIM v0.11.x", "n": "Already installed. You can also press <code>Super+Shift+N</code>."},
+  {"p": "~ ❯", "c": "ls ~/.config/nvim", "o": "init.lua  lazy-lock.json  lazyvim.json  lua", "n": "The config is a LazyVim starter. Your own tweaks go in <code>lua/plugins/<\/code> and <code>lua/config/<\/code>."},
+  {"p": "~ ❯", "c": "nvim .", "o": "(LazyVim opens with the file tree)", "n": "Open the current folder as a project."}
+]</script></div>
+
+<h2 class="h-fix" id="macos">Option B · macOS (Homebrew)</h2>
+<div class="term" data-title="mac — install neovim + tools"><script type="application/json">[
+  {"p": "~ %", "c": "brew install neovim git ripgrep fd fzf lazygit", "o": "==> Pouring neovim…\n==> Pouring ripgrep…\n==> Pouring lazygit…", "n": "Homebrew always has a recent Neovim."},
+  {"p": "~ %", "c": "brew install --cask font-jetbrains-mono-nerd-font", "o": "🍺  font-jetbrains-mono-nerd-font was successfully installed!", "n": "Then set your terminal's font to <b>JetBrainsMono Nerd Font<\/b> (Omarchy's default font)."},
+  {"p": "~ %", "c": "nvim --version | head -1", "o": "NVIM v0.11.x", "n": "Must be 0.11.2 or newer for current LazyVim."}
+]</script></div>
+
+<h2 class="h-fix" id="ubuntu">Option C · Ubuntu 24.04</h2>
+<p><code>apt install neovim</code> on 24.04 gives 0.9.x — <b>too old</b> for LazyVim. Use the official release tarball instead.</p>
+<div class="term" data-title="ubuntu — install neovim + tools"><script type="application/json">[
+  {"p": "~$", "c": "sudo apt install -y git ripgrep fd-find fzf build-essential unzip curl", "o": "Setting up ripgrep…\nSetting up fd-find…", "n": "On Ubuntu the <code>fd<\/code> command is called <code>fdfind<\/code>; LazyVim finds either. <code>build-essential<\/code> lets Treesitter compile parsers."},
+  {"p": "~$", "c": "curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz", "o": "100 11.2M  100 11.2M", "n": "Use <code>nvim-linux-arm64.tar.gz<\/code> on ARM machines."},
+  {"p": "~$", "c": "sudo rm -rf /opt/nvim-linux-x86_64 && sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz", "o": "", "n": "Unpacks to <code>/opt/nvim-linux-x86_64<\/code>."},
+  {"p": "~$", "c": "echo 'export PATH=\"$PATH:/opt/nvim-linux-x86_64/bin\"' >> ~/.bashrc && source ~/.bashrc", "o": "", "n": "Put <code>nvim<\/code> on your PATH."},
+  {"p": "~$", "c": "nvim --version | head -1", "o": "NVIM v0.11.x", "n": "Good. For <code>lazygit<\/code> follow its README (it is in apt only on newer Ubuntu), and install a Nerd Font from nerdfonts.com."}
+]</script></div>
+
+<h2 class="h-how" id="lazyvim">Install the LazyVim config (macOS &amp; Ubuntu)</h2>
+<p>Back up any old config first, then clone the starter. Removing its <code>.git</code> folder makes it <b>your</b> config, ready to commit to your dotfiles.</p>
+<div class="term" data-title="install lazyvim starter"><script type="application/json">[
+  {"p": "~$", "c": "mv ~/.config/nvim{,.bak}", "o": "", "n": "Skip if you never configured Neovim. Also back up <code>~/.local/share/nvim<\/code> if it exists."},
+  {"p": "~$", "c": "git clone https://github.com/LazyVim/starter ~/.config/nvim", "o": "Cloning into '/home/you/.config/nvim'…", "n": "The same starter Omarchy builds on."},
+  {"p": "~$", "c": "rm -rf ~/.config/nvim/.git", "o": "", "n": "Detach it from the starter repo."},
+  {"p": "~$", "c": "nvim", "o": "lazy.nvim: installing 40 plugins…\n● snacks.nvim  ● blink.cmp  ● tokyonight.nvim …", "n": "First launch downloads every plugin. Wait for it to finish, press <code>q<\/code>, then restart <code>nvim<\/code>."}
+]</script></div>
+
+<h2 class="h-how" id="check">First launch checklist</h2>
+<div class="tablewrap"><table><thead><tr><th>run inside nvim</th><th>why</th></tr></thead><tbody>
+<tr><td><code>:checkhealth</code></td><td>Reports missing tools (ripgrep, fd, lazygit, compiler). Fix anything red.</td></tr>
+<tr><td><code>:LazyExtras</code></td><td>Turn on language packs: move to <code>lang.ruby</code>, <code>lang.typescript</code>… press <code>x</code>, restart.</td></tr>
+<tr><td><code>:Mason</code></td><td>Shows language servers / formatters installed by those extras.</td></tr>
+<tr><td><code>:Lazy</code> (or <code>Space l</code>)</td><td>Plugin manager. <code>U</code> updates everything.</td></tr>
+</tbody></table></div>
+
+<h2 class="h-how" id="theme">Make it look like Omarchy</h2>
+<p>Tokyo Night is already LazyVim's default. To pin it (or switch to another Omarchy theme), create a plugin file:</p>
+<pre class="plain">-- ~/.config/nvim/lua/plugins/theme.lua
+return {
+  { "folke/tokyonight.nvim", priority = 1000, opts = { style = "night" } },
+  { "LazyVim/LazyVim", opts = { colorscheme = "tokyonight" } },
+}</pre>
+<p>Other Omarchy themes map to popular plugins, e.g. <code>catppuccin/nvim</code>, <code>ellisonleao/gruvbox.nvim</code>, <code>rebelot/kanagawa.nvim</code>, <code>rose-pine/neovim</code> — swap the plugin and the <code>colorscheme</code> name.</p>
+<div class="note">Ready? Head to <a href="v03-omarchy-neovim.html">v03 · Omarchy Neovim Trainer</a> to learn the shortcuts with a live keyboard.</div>
+</div>
+
+<div class="col"><div class="pager"><a href="v01-neovim.html">◀ v01 Learn Neovim</a><a href="v03-omarchy-neovim.html">v03 Omarchy Neovim Trainer ▶</a></div></div>
+  </main>
+  <footer class="site">Developer Field Guide · Track #5 Neovim · Omarchy is a project by DHH / Basecamp; LazyVim by folke.</footer>
+</div>
+<script src="assets/site.js?v=c2576142b6"></script>
+<script src="assets/widgets.js?v=3fa516c92d"></script>
+</body>
+</html>

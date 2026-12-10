@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="rails">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omarchy Neovim Trainer — Learn LazyVim Shortcuts Interactively | SaKKo</title>
+<!-- seo:start -->
+<meta name="description" content="Interactive trainer for Omarchy-style Neovim (LazyVim): leader key, which-key, finding files and text, the explorer, buffers, code navigation, lazygit and the terminal.">
+<meta name="keywords" content="omarchy neovim, lazyvim tutorial, lazyvim keymaps, which-key, snacks explorer, lazygit neovim">
+<meta name="author" content="Tanasak Tantitarntong (SaKKo)">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://www.sakko.dev/v03-omarchy-neovim.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/v03-omarchy-neovim.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/v03-omarchy-neovim.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/v03-omarchy-neovim.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Developer Field Guide · SaKKo">
+<meta property="og:title" content="Omarchy Neovim Trainer — Learn LazyVim Shortcuts Interactively | SaKKo">
+<meta property="og:description" content="Interactive trainer for Omarchy-style Neovim (LazyVim): leader key, which-key, finding files and text, the explorer, buffers, code navigation, lazygit and the terminal.">
+<meta property="og:url" content="https://www.sakko.dev/v03-omarchy-neovim.html">
+<meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- seo:end -->
+
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
+<link rel="stylesheet" href="assets/typing.css?v=49d29fa7e5">
+<script src="assets/consent.js?v=037bb4728c"></script>
+<link rel="stylesheet" href="assets/nvim.css?v=1">
+</head>
+<body data-slug="v03-omarchy-neovim" data-noslash>
+<div class="win">
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/v03-omarchy-neovim — zsh — 100×40</span>
+    <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
+    <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
+    <span class="lsw" role="group" aria-label="Language"><a href="v03-omarchy-neovim.html" aria-current="true" data-setlang="en">EN</a><a href="th/v03-omarchy-neovim.html" data-setlang="th">TH</a></span></div>
+  <nav class="top" aria-label="Lessons"><a href="index.html#neovim" title="Home">~/</a>
+<a class="trk" href="index.html#security">#1 security</a>
+<a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
+<a class="trk" href="r001-why-rails.html">#3 rails</a>
+<a class="trk" href="t01-touch-typing.html">#4 typing</a>
+<a class="trk on" href="v03-omarchy-neovim.html">#5 neovim</a>
+<span class="grp">| neovim:</span>
+<a href="v01-neovim.html" title="Learn Neovim Interactively">v01·basics</a>
+<a href="v02-omarchy-install.html" title="Install Omarchy-style Neovim">v02·install</a>
+<a href="v03-omarchy-neovim.html" aria-current="page" title="Omarchy Neovim Trainer">v03·omarchy</a></nav>
+<div class="topnav"><a class="tn-prev" href="v02-omarchy-install.html" title="v02 Install Omarchy-style Neovim"><i>◀</i><span>v02 Install Omarchy-style Neovim</span></a></div>
+
+</header>
+  <main>
+<div class="col"><p class="lede" style="margin:4px auto 14px">Every shortcut here is a <b>LazyVim</b> default, which is what Omarchy uses. Not installed yet? See <a href="v02-omarchy-install.html">v02 · Install</a>. <code>Space</code> = leader key.</p></div>
+<div class="ty-game-shell">
+  <div class="ty-arena" id="nv-arena">
+    <div class="ty-hdr">
+      <div class="ty-hdr-title"><span class="ty-hdr-dot" id="nv-dot"></span><span>tty://omarchy-lazyvim</span></div>
+      <div class="ty-hdr-actions">
+        <button type="button" class="ty-chip on" id="nv-btn-kb">[keyboard]</button>
+        <button type="button" class="ty-chip" id="nv-btn-sound">[sound:off]</button>
+        <button type="button" class="ty-chip" id="nv-btn-skip">[skip step]</button>
+        <button type="button" class="ty-chip on" id="nv-btn-reset">[restart lesson]</button>
+      </div>
+    </div>
+    <div class="nv-wrap">
+      <div class="nv-lessons" id="nv-lessons" role="tablist" aria-label="Lessons"></div>
+      <div class="nv-main">
+        <div class="nv-say" id="nv-say"></div>
+        <div class="nv-keys" id="nv-keys"></div>
+        <div class="nv-screen" id="nv-screen" tabindex="0" aria-label="Neovim simulator — click and type">
+          <div class="nv-tab"><span id="nv-title">nvim</span><span id="nv-step">1/1</span></div>
+          <div class="nv-body" id="nv-body"></div>
+          <div class="nv-status"><span class="nv-mode" id="nv-mode">NORMAL</span><span class="nv-file" id="nv-file"></span><span class="nv-pos" id="nv-pos"></span></div>
+          <div class="nv-cmd" id="nv-cmd"></div>
+        </div>
+        <div class="nv-focus">click the editor, then type the highlighted keys · Esc also accepts <code>Ctrl+[</code></div>
+        <div id="nv-done"></div>
+      </div>
+    </div>
+    <div id="nv-kb-drawer" style="padding:0 14px 12px;position:relative;z-index:6">
+      <div class="ty-kb-wrap"><div id="nv-kb"></div></div>
+    </div>
+    <div class="ty-subbar"><div class="ty-finger-pill" id="nv-hint"></div></div>
+  </div>
+
+  <div class="ty-tui-panel">
+    <div class="ty-tui-bar"><b>┌─ [ CHEATSHEET ]</b><span>LazyVim shortcuts you'll use daily</span></div>
+    <div class="ty-tui-body">
+      <div class="ty-tui-tablewrap"><table class="ty-tui-table">
+        <thead><tr><th>keys</th><th>does</th><th>keys</th><th>does</th></tr></thead>
+        <tbody>
+          <tr><td><code>Space</code> (wait)</td><td>which-key menu</td><td><code>Space s k</code></td><td>search all keymaps</td></tr>
+          <tr><td><code>Space Space</code></td><td>find files</td><td><code>Space /</code></td><td>grep the project</td></tr>
+          <tr><td><code>Space ,</code></td><td>switch buffer</td><td><code>Space f r</code></td><td>recent files</td></tr>
+          <tr><td><code>Space e</code></td><td>file explorer</td><td><code>Ctrl+h/j/k/l</code></td><td>move between windows</td></tr>
+          <tr><td><code>Shift+h / Shift+l</code></td><td>prev / next buffer</td><td><code>Space b d</code> / <code>Space b o</code></td><td>close buffer / close others</td></tr>
+          <tr><td><code>Space |</code> / <code>Space -</code></td><td>split right / below</td><td><code>gcc</code> / <code>gc</code>+motion</td><td>toggle comment</td></tr>
+          <tr><td><code>gd</code> / <code>gr</code></td><td>go to definition / references</td><td><code>K</code></td><td>hover docs</td></tr>
+          <tr><td><code>Ctrl+o</code> / <code>Ctrl+i</code></td><td>jump back / forward</td><td><code>Space c a</code> / <code>Space c f</code></td><td>code action / format</td></tr>
+          <tr><td><code>]d</code> / <code>[d</code></td><td>next / prev diagnostic</td><td><code>Space g g</code></td><td>lazygit</td></tr>
+          <tr><td><code>Ctrl+/</code></td><td>terminal</td><td><code>Space l</code> / <code>:LazyExtras</code></td><td>plugins / language packs</td></tr>
+          <tr><td><code>Space q q</code></td><td>quit all</td><td><code>Super+Shift+N</code></td><td>open Neovim (Omarchy)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="col"><div class="pager"><a href="v02-omarchy-install.html">◀ v02 Install Omarchy-style Neovim</a></div></div>
+  </main>
+  <footer class="site">Developer Field Guide · Track #5 Neovim · Neovim trainer runs entirely in your browser.</footer>
+</div>
+<script src="assets/site.js?v=c2576142b6"></script>
+<script src="assets/typing-core.js?v=57ba1926ba"></script>
+<script src="assets/nvim-trainer.js?v=2"></script>
+<script src="assets/pages/v03-omarchy-neovim.js?v=1"></script>
+</body>
+</html>
