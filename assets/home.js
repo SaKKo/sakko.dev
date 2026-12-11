@@ -47,19 +47,23 @@ $$(".card[data-slug]").forEach(c => {
 })();
 
 // Interactive threat-model layers: auto-select first layer and link each topic to its lesson
-$("#layers").innerHTML = Object.keys(LAYERS).map(k => `<button class="btn" type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("");
-$$("#layers button").forEach((b, idx) => {
-  const showLayer = () => {
-    $$("#layers button").forEach(x => x.classList.toggle("on", x === b));
-    const [d, s] = LAYERS[b.dataset.k];
-    const links = s.map(x => {
-      const m = /^(\d\d b?|\d\d)/.exec(x.trim()), key = m && m[0].replace(/\s+/g, "");
-      const slug = SEC_SLUGS[key];
-      return slug ? `<a href="${slug}.html" style="color:var(--cyan);font-weight:600">${esc(x)}</a>` : `<span class="k">${esc(x)}</span>`;
-    }).join(" · ");
-    $("#layer-out").innerHTML = `<b>${esc(b.dataset.k)}</b> — ${esc(d)}\n<span class="d">${esc(HOME.covered)}</span> ${links}`;
-  };
-  b.addEventListener("click", showLayer);
-  b.addEventListener("mouseenter", showLayer);
-  if (idx === 0) showLayer();
-});
+const layersEl = $("#layers");
+if (layersEl && typeof LAYERS !== "undefined") {
+  layersEl.innerHTML = Object.keys(LAYERS).map(k => `<button class="btn" type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("");
+  $$("#layers button").forEach((b, idx) => {
+    const showLayer = () => {
+      $$("#layers button").forEach(x => x.classList.toggle("on", x === b));
+      const [d, s] = LAYERS[b.dataset.k];
+      const links = s.map(x => {
+        const m = /^(\d\d b?|\d\d)/.exec(x.trim()), key = m && m[0].replace(/\s+/g, "");
+        const slug = SEC_SLUGS[key];
+        return slug ? `<a href="${slug}.html" style="color:var(--cyan);font-weight:600">${esc(x)}</a>` : `<span class="k">${esc(x)}</span>`;
+      }).join(" · ");
+      const layerOut = $("#layer-out");
+      if (layerOut) layerOut.innerHTML = `<b>${esc(b.dataset.k)}</b> — ${esc(d)}\n<span class="d">${esc(HOME.covered)}</span> ${links}`;
+    };
+    b.addEventListener("click", showLayer);
+    b.addEventListener("mouseenter", showLayer);
+    if (idx === 0) showLayer();
+  });
+}
