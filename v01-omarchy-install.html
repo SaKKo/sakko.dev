@@ -9,15 +9,15 @@
 <meta name="keywords" content="omarchy neovim, lazyvim install, neovim macos, neovim ubuntu 24.04, tokyonight, nerd font, lazyvim starter">
 <meta name="author" content="Tanasak Tantitarntong (SaKKo)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<link rel="canonical" href="https://www.sakko.dev/v02-omarchy-install.html">
-<link rel="alternate" hreflang="en" href="https://www.sakko.dev/v02-omarchy-install.html">
-<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/v02-omarchy-install.html">
-<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/v02-omarchy-install.html">
+<link rel="canonical" href="https://www.sakko.dev/v01-omarchy-install.html">
+<link rel="alternate" hreflang="en" href="https://www.sakko.dev/v01-omarchy-install.html">
+<link rel="alternate" hreflang="th" href="https://www.sakko.dev/th/v01-omarchy-install.html">
+<link rel="alternate" hreflang="x-default" href="https://www.sakko.dev/v01-omarchy-install.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Developer Field Guide · SaKKo">
 <meta property="og:title" content="Install Omarchy-style Neovim (LazyVim) | SaKKo">
 <meta property="og:description" content="LazyVim + Tokyo Night, the Omarchy way, on Omarchy, macOS or Ubuntu.">
-<meta property="og:url" content="https://www.sakko.dev/v02-omarchy-install.html">
+<meta property="og:url" content="https://www.sakko.dev/v01-omarchy-install.html">
 <meta property="og:image" content="https://www.sakko.dev/assets/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <!-- seo:end -->
@@ -30,32 +30,32 @@
 <link rel="stylesheet" href="assets/site.css?v=87ace4bf5b">
 <script src="assets/consent.js?v=037bb4728c"></script>
 </head>
-<body data-slug="v02-omarchy-install">
+<body data-slug="v01-omarchy-install">
 <div class="win">
-  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/v02-omarchy-install — zsh — 100×40</span>
+  <header class="hdr"><div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><span class="t">guest@websec: ~/websec/v01-omarchy-install — zsh — 100×40</span>
     <a class="by" href="about.html" title="About the author"><span class="w0">by </span>SaKKo</a>
     <a class="yt" href="https://www.youtube.com/sakkosama" target="_blank" rel="noopener" title="SaKKo on YouTube"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg><span>YouTube</span></a>
-    <span class="lsw" role="group" aria-label="Language"><a href="v02-omarchy-install.html" aria-current="true" data-setlang="en">EN</a><a href="th/v02-omarchy-install.html" data-setlang="th">TH</a></span></div>
+    <span class="lsw" role="group" aria-label="Language"><a href="v01-omarchy-install.html" aria-current="true" data-setlang="en">EN</a><a href="th/v01-omarchy-install.html" data-setlang="th">TH</a></span></div>
   <nav class="top" aria-label="Lessons"><a href="index.html#neovim" title="Home">~/</a>
 <a class="trk" href="index.html#security">#1 security</a>
 <a class="trk" href="s01-ubuntu-server-setup.html">#2 server</a>
 <a class="trk" href="r001-why-rails.html">#3 rails</a>
 <a class="trk" href="t01-touch-typing.html">#4 typing</a>
-<a class="trk on" href="v01-neovim.html">#5 neovim</a>
+<a class="trk on" href="v01-omarchy-install.html">#5 neovim</a>
 <span class="grp">| neovim:</span>
-<a href="v01-neovim.html" title="Learn Neovim Interactively">v01·basics</a>
-<a href="v02-omarchy-install.html" aria-current="page" title="Install Omarchy-style Neovim">v02·install</a>
+<a href="v01-omarchy-install.html" aria-current="page" title="Install Omarchy-style Neovim">v01·install</a>
+<a href="v02-neovim.html" title="Learn Neovim Interactively">v02·basics</a>
 <a href="v03-omarchy-neovim.html" title="Omarchy Neovim Trainer">v03·omarchy</a></nav>
-<div class="topnav"><a class="tn-prev" href="v01-neovim.html" title="v01 Learn Neovim"><i>◀</i><span>v01 Learn Neovim</span></a><a class="tn-next" href="v03-omarchy-neovim.html" title="v03 Omarchy Neovim Trainer"><span>v03 Omarchy Neovim Trainer</span><i>▶</i></a></div>
+<div class="topnav"><a class="tn-prev" href="index.html#neovim" title="~/"><i>◀</i><span>~/</span></a><a class="tn-next" href="v02-neovim.html" title="v02 Learn Neovim"><span>v02 Learn Neovim</span><i>▶</i></a></div>
 
 </header>
   <main>
 <div class="col">
-<p class="prompt">guest@websec ~ % <b>man v02-omarchy-install</b></p>
+<p class="prompt">guest@websec ~ % <b>man v01-omarchy-install</b></p>
 <h1>Install Omarchy-style Neovim</h1>
 <p class="lede"><a href="https://omarchy.org/" target="_blank" rel="noopener">Omarchy</a> is DHH's opinionated Arch Linux + Hyprland setup. Its editor is Neovim configured with <b>LazyVim</b> and the <b>Tokyo Night</b> theme. Here's how to get the same editor on Omarchy, macOS or Ubuntu.</p>
 <div class="tldr">On Omarchy it's already installed: press <code>Super+Shift+N</code>. Anywhere else: install a recent Neovim (0.11.2+), <code>git</code>, <code>ripgrep</code>, <code>fd</code>, <code>lazygit</code> and a Nerd Font, then clone the <a href="https://github.com/LazyVim/starter" target="_blank" rel="noopener">LazyVim starter</a> into <code>~/.config/nvim</code> and run <code>nvim</code>.</div>
-<div class="note">New to Vim keys? Do <a href="v01-neovim.html">v01 · Learn Neovim</a> first — LazyVim adds shortcuts on top of the same motions.</div>
+<div class="note">New to Vim keys? Practice the basics in <a href="v02-neovim.html">v02 · Learn Neovim</a> next — LazyVim adds shortcuts on top of the same motions.</div>
 
 <h2 class="h-how" id="what">What you get</h2>
 <div class="tablewrap"><table><thead><tr><th>piece</th><th>what it does</th></tr></thead><tbody>
@@ -116,10 +116,10 @@ return {
   { "LazyVim/LazyVim", opts = { colorscheme = "tokyonight" } },
 }</pre>
 <p>Other Omarchy themes map to popular plugins, e.g. <code>catppuccin/nvim</code>, <code>ellisonleao/gruvbox.nvim</code>, <code>rebelot/kanagawa.nvim</code>, <code>rose-pine/neovim</code> — swap the plugin and the <code>colorscheme</code> name.</p>
-<div class="note">Ready? Head to <a href="v03-omarchy-neovim.html">v03 · Omarchy Neovim Trainer</a> to learn the shortcuts with a live keyboard.</div>
+<div class="note">Ready? Head to <a href="v02-neovim.html">v02 · Learn Neovim</a> for the Vim basics, then <a href="v03-omarchy-neovim.html">v03 · Omarchy Neovim Trainer</a> for LazyVim shortcuts.</div>
 </div>
 
-<div class="col"><div class="pager"><a href="v01-neovim.html">◀ v01 Learn Neovim</a><a href="v03-omarchy-neovim.html">v03 Omarchy Neovim Trainer ▶</a></div></div>
+<div class="col"><div class="pager"><a href="index.html#neovim">◀ ~/</a><a href="v02-neovim.html">v02 Learn Neovim ▶</a></div></div>
   </main>
   <footer class="site">Developer Field Guide · Track #5 Neovim · Omarchy is a project by DHH / Basecamp; LazyVim by folke.</footer>
 </div>

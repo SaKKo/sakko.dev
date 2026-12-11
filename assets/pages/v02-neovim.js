@@ -1,4 +1,4 @@
-// v01-neovim: vanilla Neovim lesson data (engine: assets/nvim-trainer.js)
+// v02-neovim: vanilla Neovim lesson data (engine: assets/nvim-trainer.js)
 (() => {
 
   // ---------- sample project ----------
@@ -231,6 +231,6 @@
     lessons: LESSONS,
     files: FILES,
     storeKey: "nv-done",
-    fin: TH ? "จบทุกบทแล้ว — ต่อด้วย <a href=\"v02-omarchy-install.html\">v02 ติดตั้ง Neovim แบบ Omarchy</a>" : "You finished every lesson — next: <a href=\"v02-omarchy-install.html\">v02 Install Omarchy-style Neovim</a>"
+    fin: TH ? "จบทุกบทแล้ว — ต่อด้วย <a href=\"v03-omarchy-neovim.html\">v03 ฝึก Neovim แบบ Omarchy</a>" : "You finished every lesson — next: <a href=\"v03-omarchy-neovim.html\">v03 Omarchy Neovim Trainer</a>"
   });
 })();
