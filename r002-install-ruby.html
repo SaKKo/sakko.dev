@@ -82,13 +82,13 @@
 <p>Open Terminal, install <b>rvm</b>, restart your terminal, then install Ruby 4:</p>
 <div class="term" data-title="zsh — install rvm and Ruby 4" data-prompt="~ %"><script type="application/json">[
   {"c": "\\curl -sSL https://get.rvm.io | bash -s stable", "o": "Downloading https://github.com/rvm/rvm/archive/1.29.12.tar.gz\nInstalling RVM to /Users/you/.rvm/\nInstallation of RVM in /Users/you/.rvm/ is almost complete.", "n": "<code>\\curl</code> skips aliases. <b>Restart your terminal</b> after this finishes."},
-  {"c": "rvm install 4.0.0", "o": "ruby-4.0.0 - #configuring\nruby-4.0.0 - #compiling\nruby-4.0.0 - #installing\nInstall of ruby-4.0.0 - #complete", "n": "Installs Ruby 4.0.0 into <code>~/.rvm/rubies/</code>."},
-  {"c": "rvm --default use 4.0.0", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0", "n": "Sets Ruby 4.0.0 as default for new shells."},
-  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "Confirm Ruby 4.x is active."}
+  {"c": "rvm install 4.0.10", "o": "ruby-4.0.10 - #configuring\nruby-4.0.10 - #compiling\nruby-4.0.10 - #installing\nInstall of ruby-4.0.10 - #complete", "n": "Installs Ruby 4.0.10 into <code>~/.rvm/rubies/</code>."},
+  {"c": "rvm --default use 4.0.10", "o": "Using /Users/you/.rvm/gems/ruby-4.0.10", "n": "Sets Ruby 4.0.10 as default for new shells."},
+  {"c": "ruby --version", "o": "ruby 4.0.10 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "Confirm Ruby 4.x is active."}
 ]</script></div>
 
 <div class="code" data-label="verify ruby path"><pre>$ which ruby
-/Users/you/.rvm/rubies/ruby-4.0.0/bin/ruby   # ✓ home dir (good)
+/Users/you/.rvm/rubies/ruby-4.0.10/bin/ruby   # ✓ home dir (good)
 # /usr/bin/ruby                              # ✗ system Ruby (wrong!)</pre></div>
 
 <div class="note"><b>Mac:</b> rvm installs <b>Homebrew</b> automatically if missing (check with <code>brew --version</code>).</div>
@@ -99,7 +99,7 @@
   <tbody>
     <tr><td><code>rvm list</code></td><td>List installed Ruby versions.</td></tr>
     <tr><td><code>rvm list known</code></td><td>List available Ruby versions.</td></tr>
-    <tr><td><code>rvm --default use 4.0.0</code></td><td>Switch to 4.0.0 and set as default.</td></tr>
+    <tr><td><code>rvm --default use 4.0.10</code></td><td>Switch to 4.0.10 and set as default.</td></tr>
     <tr><td><code>rvm get stable</code></td><td>Update rvm.</td></tr>
     <tr><td><code>rvm --help</code></td><td>Show all rvm subcommands.</td></tr>
   </tbody>
@@ -113,7 +113,7 @@ mise use --global ruby@4.0
 
 # Option B: rbenv (Ruby-only, popular on macOS via Homebrew)
 brew install rbenv
-rbenv install 4.0.0 &amp;&amp; rbenv global 4.0.0</pre></div>
+rbenv install 4.0.10 &amp;&amp; rbenv global 4.0.10</pre></div>
 
 </div>
 

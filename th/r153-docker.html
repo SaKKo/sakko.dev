@@ -77,7 +77,7 @@
 <p><code>rails new --api</code> สร้าง <code>Dockerfile</code> 3 stage นี้ไว้ที่รากของโปรเจกต์:</p>
 
 <div class="code" data-label="dockerfile · Dockerfile"><pre><span class="c"># Stage 1: Base (ใช้ร่วมกันทั้ง build และ runtime)</span>
-ARG RUBY_VERSION=4.0.0
+ARG RUBY_VERSION=4.0.10
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 WORKDIR /rails
 

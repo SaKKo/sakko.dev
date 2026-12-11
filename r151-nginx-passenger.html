@@ -73,7 +73,7 @@
 <h2 class="h-how">Writing the Nginx + Passenger server block</h2>
 <p>First, grab the real Ruby binary path for your <code>deploy</code> user:</p>
 <div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
-  {"c": "mise which ruby", "o": "/home/deploy/.local/share/mise/installs/ruby/4.0.0/bin/ruby", "n": "Use this exact path for <code>passenger_ruby</code> (not a shell alias)."}
+  {"c": "mise which ruby", "o": "/home/deploy/.local/share/mise/installs/ruby/4.0.10/bin/ruby", "n": "Use this exact path for <code>passenger_ruby</code> (not a shell alias)."}
 ]</script></div>
 
 <p>Create the site config in <code>/etc/nginx/sites-available/</code>:</p>
@@ -86,7 +86,7 @@
 
     passenger_enabled on;
     passenger_app_env production;
-    passenger_ruby /home/deploy/.local/share/mise/installs/ruby/4.0.0/bin/ruby;
+    passenger_ruby /home/deploy/.local/share/mise/installs/ruby/4.0.10/bin/ruby;
 
     <span class="c"># Allow file uploads up to 10 MB (default is 1 MB)</span>
     client_max_body_size 10M;

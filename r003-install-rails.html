@@ -66,7 +66,7 @@
 <h2 class="h-how">Install Rails with <code>gem</code></h2>
 <p><b>RubyGems</b> is Ruby's package registry (like npm or PyPI). Check that Ruby 4 from <a href="r002-install-ruby.html">r002</a> is active, then install Rails:</p>
 <div class="term" data-title="zsh — install Rails 8" data-prompt="~ %"><script type="application/json">[
-  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "Check active Ruby before installing global gems."},
+  {"c": "ruby --version", "o": "ruby 4.0.10 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "Check active Ruby before installing global gems."},
   {"c": "gem install rails", "o": "Fetching rails-8.1.4.1.gem\nSuccessfully installed rails-8.1.4.1\n1 gem installed", "n": "Installs latest Rails 8 into the active Ruby's gem folder."},
   {"c": "rails --version", "o": "Rails 8.1.4.1", "n": "Confirms <code>rails</code> CLI is ready."}
 ]</script></div>
@@ -81,7 +81,7 @@ gem list ^rails$
 <h2 class="h-danger">Why <code>rails</code> disappears when you switch Ruby</h2>
 <p>Each Ruby version keeps its own isolated <b>gemset</b> — gems are never shared across Ruby versions.</p>
 <div class="ig ig-grid">
-  <div class="ig-c g"><span class="ig-i">💎</span><b>Ruby 4.0.0</b><small>Has rails 8.1.4.1 installed</small></div>
+  <div class="ig-c g"><span class="ig-i">💎</span><b>Ruby 4.0.10</b><small>Has rails 8.1.4.1 installed</small></div>
   <div class="ig-c r"><span class="ig-i">📦</span><b>Ruby 3.4.0</b><small>Separate gemset · no rails</small></div>
   <div class="ig-c c"><span class="ig-i">🔍</span><b>Fix command not found</b><small>Check ruby --version first</small></div>
 </div>
@@ -89,7 +89,7 @@ gem list ^rails$
 <div class="term" data-title="zsh — gemsets in action" data-prompt="~ %"><script type="application/json">[
   {"c": "rvm use 3.4.0", "o": "Using /Users/you/.rvm/gems/ruby-3.4.0", "n": "Switch Ruby version."},
   {"c": "rails --version", "o": "zsh: command not found: rails", "n": "Not installed in Ruby 3.4.0's gemset."},
-  {"c": "rvm use 4.0.0 && rails --version", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0\nRails 8.1.4.1", "n": "Switch back and <code>rails</code> returns."}
+  {"c": "rvm use 4.0.10 && rails --version", "o": "Using /Users/you/.rvm/gems/ruby-4.0.10\nRails 8.1.4.1", "n": "Switch back and <code>rails</code> returns."}
 ]</script></div>
 <div class="warn">Got <code>command not found: rails</code>? Run <code>ruby --version</code> first — you are almost certainly on a different Ruby version.</div>
 

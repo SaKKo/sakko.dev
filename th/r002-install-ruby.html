@@ -83,13 +83,13 @@
 <p>เปิด Terminal ติดตั้ง <b>rvm</b> ปิด-เปิด terminal ใหม่ แล้วติดตั้ง Ruby 4:</p>
 <div class="term" data-title="zsh — ติดตั้ง rvm และ Ruby 4" data-prompt="~ %"><script type="application/json">[
   {"c": "\\curl -sSL https://get.rvm.io | bash -s stable", "o": "Downloading https://github.com/rvm/rvm/archive/1.29.12.tar.gz\nInstalling RVM to /Users/you/.rvm/\nInstallation of RVM in /Users/you/.rvm/ is almost complete.", "n": "<code>\\curl</code> ใช้ข้าม alias เสร็จแล้ว<b>ปิด-เปิด terminal ใหม่</b>"},
-  {"c": "rvm install 4.0.0", "o": "ruby-4.0.0 - #configuring\nruby-4.0.0 - #compiling\nruby-4.0.0 - #installing\nInstall of ruby-4.0.0 - #complete", "n": "ติดตั้ง Ruby 4.0.0 ลงใน <code>~/.rvm/rubies/</code>"},
-  {"c": "rvm --default use 4.0.0", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0", "n": "ตั้ง Ruby 4.0.0 เป็นค่าเริ่มต้นของทุก shell ใหม่"},
-  {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "ยืนยันว่าใช้งาน Ruby 4.x อยู่"}
+  {"c": "rvm install 4.0.10", "o": "ruby-4.0.10 - #configuring\nruby-4.0.10 - #compiling\nruby-4.0.10 - #installing\nInstall of ruby-4.0.10 - #complete", "n": "ติดตั้ง Ruby 4.0.10 ลงใน <code>~/.rvm/rubies/</code>"},
+  {"c": "rvm --default use 4.0.10", "o": "Using /Users/you/.rvm/gems/ruby-4.0.10", "n": "ตั้ง Ruby 4.0.10 เป็นค่าเริ่มต้นของทุก shell ใหม่"},
+  {"c": "ruby --version", "o": "ruby 4.0.10 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "ยืนยันว่าใช้งาน Ruby 4.x อยู่"}
 ]</script></div>
 
 <div class="code" data-label="ตรวจสอบ path ของ ruby"><pre>$ which ruby
-/Users/you/.rvm/rubies/ruby-4.0.0/bin/ruby   # ✓ อยู่ใน home dir (ถูกต้อง)
+/Users/you/.rvm/rubies/ruby-4.0.10/bin/ruby   # ✓ อยู่ใน home dir (ถูกต้อง)
 # /usr/bin/ruby                              # ✗ system Ruby (ผิด!)</pre></div>
 
 <div class="note"><b>Mac:</b> rvm จะติดตั้ง <b>Homebrew</b> ให้อัตโนมัติถ้ายังไม่มี (เช็กด้วย <code>brew --version</code>)</div>
@@ -100,7 +100,7 @@
   <tbody>
     <tr><td><code>rvm list</code></td><td>ดู Ruby ทุกเวอร์ชันที่ติดตั้งไว้</td></tr>
     <tr><td><code>rvm list known</code></td><td>ดู Ruby ทุกเวอร์ชันที่มีให้ติดตั้ง</td></tr>
-    <tr><td><code>rvm --default use 4.0.0</code></td><td>สลับเป็น 4.0.0 และตั้งเป็นค่าเริ่มต้น</td></tr>
+    <tr><td><code>rvm --default use 4.0.10</code></td><td>สลับเป็น 4.0.10 และตั้งเป็นค่าเริ่มต้น</td></tr>
     <tr><td><code>rvm get stable</code></td><td>อัปเดต rvm</td></tr>
     <tr><td><code>rvm --help</code></td><td>ดูคำสั่งย่อยทั้งหมดของ rvm</td></tr>
   </tbody>
@@ -114,7 +114,7 @@ mise use --global ruby@4.0
 
 # ตัวเลือก B: rbenv (เฉพาะ Ruby นิยมบน macOS ผ่าน Homebrew)
 brew install rbenv
-rbenv install 4.0.0 &amp;&amp; rbenv global 4.0.0</pre></div>
+rbenv install 4.0.10 &amp;&amp; rbenv global 4.0.10</pre></div>
 
 </div>
 
