@@ -82,7 +82,7 @@
 <h2 class="h-how">Immediate, delayed, and scheduled mail</h2>
 <div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
  {"p": "~/project6 %", "c": "bin/rails g mailer TestMailer test", "o": "      create  app/mailers/test_mailer.rb\n      create  test/mailers/test_mailer_test.rb\n      create  test/mailers/previews/test_mailer_preview.rb"},
- {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "TestMailer.test.deliver_now", "o": "Delivered mail 6756a1@macbook.local (412.8ms)", "n": "Sends synchronously; bypasses Active Job."},
  {"c": "TestMailer.test.deliver_later", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 4a1f9c22-...) to SolidQueue(default) with arguments: \"TestMailer\", \"test\", \"deliver_now\", {:args=>[]}", "n": "Enqueues immediately for a worker."},
  {"c": "TestMailer.test.deliver_later(wait: 10.seconds)", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 8b2e10a4-...) to SolidQueue(default) at 2026-12-09 03:45:10 UTC ...", "n": "Runs 10 seconds later."},
@@ -129,12 +129,6 @@ end</pre></div>
 end
 assert_equal 1, ActionMailer::Base.deliveries.size</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What does <code>UserMailer.with(user: @user).welcome.deliver_later</code> enqueue?</p><div class="opts"><button type="button">A raw SMTP packet stored in the database</button><button type="button">An <code>ActionMailer::MailDeliveryJob</code> with the mailer name, action, and serialized params</button><button type="button">A custom <code>UserMailerJob</code> class you must generate yourself</button></div><p class="explain">Action Mailer ships with <code>ActionMailer::MailDeliveryJob</code>, so you get background email delivery without writing a separate job class.</p></div>
-
-<div class="quiz" data-a="0"><p>Which call sends an email 10 seconds from now in a background worker?</p><div class="opts"><button type="button"><code>TestMailer.test.deliver_later(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.test.deliver_now(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.set(wait: 10.seconds).test.deliver_later</code></button></div><p class="explain">Action Mailer accepts <code>wait:</code>, <code>wait_until:</code>, and <code>queue:</code> directly as keyword arguments on <code>deliver_later</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>In a Rails integration test, which assertion checks that a controller action enqueued one email?</p><div class="opts"><button type="button"><code>assert_emails 1</code></button><button type="button"><code>assert_sent_mail 1</code></button><button type="button"><code>assert_enqueued_emails 1</code></button></div><p class="explain"><code>assert_emails</code> checks emails delivered immediately (<code>deliver_now</code>). For <code>deliver_later</code>, use <code>assert_enqueued_emails</code> or <code>assert_enqueued_email_with</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r124-jobs-with-mailer"> Mark lesson r124 as read</label><div class="pager"><a href="r123-queue-backends.html">◀ r123 Queue backends</a><a href="r125-job-retries.html">r125 Retries, errors and idempotency ▶</a></div></div>

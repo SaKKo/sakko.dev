@@ -136,10 +136,6 @@ end</pre></div>
 
 <p>ต้องการ faceting หนัก ๆ หรือแยกโหลดการค้นหา? ไปต่อที่ <a href="r143-elasticsearch.html">Elasticsearch และ Searchkick</a></p>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไมควรครอบ input จากผู้ใช้ด้วย <code>sanitize_sql_like(term)</code> ก่อนสร้าง pattern แบบ <code>"%#{...}%"</code>?</p><div class="opts"><button type="button">เพื่อป้องกัน SQL injection ในกรณีที่ลืมใช้ bind parameter</button><button type="button">เพื่อ escape <code>%</code> และ <code>_</code> ให้จับคู่ตัวอักษรตรง ๆ แทนที่จะทำงานเป็น SQL wildcard</button><button type="button">เพื่อแปลงข้อความเป็นตัวพิมพ์เล็กสำหรับ <code>ILIKE</code></button></div><p class="explain">Bind parameter เป็นตัวกัน SQL injection ส่วน <code>sanitize_sql_like</code> ทำหน้าที่ escape wildcard ของ <code>LIKE</code> (<code>%</code>, <code>_</code>, <code>\</code>) เพื่อไม่ให้การค้นหาคำว่า <code>100%</code> ไปจับคู่กับทุกอย่างที่ขึ้นต้นด้วย <code>100</code></p></div>
-
-<div class="quiz" data-a="2"><p>ทำไม <code>WHERE name ILIKE '%and%'</code> ถึงช้าลงบนตารางขนาดใหญ่ แม้ว่าคอลัมน์ <code>name</code> จะมี B-tree index ปกติอยู่แล้ว?</p><div class="opts"><button type="button">PostgreSQL จะไม่ใช้ index ทุกครั้งที่มีการใช้ <code>OR</code></button><button type="button"><code>ILIKE</code> รองรับเฉพาะบน SQLite เท่านั้น</button><button type="button">wildcard <code>%</code> ที่นำหน้าทำให้ B-tree index ไม่สามารถจำกัดขอบเขตการค้นหาได้ จึงต้องสแกนทั้งตาราง (full table scan)</button></div><p class="explain">B-tree index เรียงลำดับจากตัวอักษรแรกของข้อความ พอมี <code>%</code> นำหน้า ฐานข้อมูลเลยต้องไล่ตรวจทุกแถว เว้นแต่จะใช้ trigram หรือ full-text GIN index</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r142-multi-column-search"> ทำเครื่องหมายว่าอ่านบท r142 แล้ว</label><div class="pager"><a href="r141-ransack.html">◀ r141 ค้นหาด้วย SQL ผ่าน Ransack</a><a href="r143-elasticsearch.html">r143 Elasticsearch และ Searchkick ▶</a></div></div>

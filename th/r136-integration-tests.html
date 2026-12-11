@@ -161,27 +161,6 @@ end</pre></div>
 
 <p>บทต่อไป: แยกเรื่อง authentication และ header ออกไปไว้ใน base class ที่ใช้ร่วมกันใน <a href="r137-test-helpers.html">Test helpers และการ sign in</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไม controller test ของเราถึงเรียก <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> แทนที่จะเขียน <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p>
-  <div class="opts">
-    <button type="button">สตริงใช้ใน integration test ไม่ได้</button>
-    <button type="button">Helper จะแจ้งพังชัดเจนถ้า route เปลี่ยนหรือใส่ segment ไม่ครบ</button>
-    <button type="button">Helper ทำงานเร็วกว่า</button>
-    <button type="button">สตริงจะข้าม router ไปเลย</button>
-  </div>
-  <p class="explain">ถ้าพิมพ์สตริงผิดมันจะกลายเป็น 404 แบบเงียบ ๆ แต่ถ้าใช้ helper มันจะ raise <code>NoMethodError</code> หรือ <code>UrlGenerationError</code> ทันที</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p><code>as: :json</code> ในการเรียก <code>post</code> ของ Rails integration test ทำหน้าที่อะไร?</p>
-  <div class="opts">
-    <button type="button">ตรวจสอบ response กับ JSON Schema</button>
-    <button type="button">ข้าม controller filters ทั้งหมด</button>
-    <button type="button">แปลง <code>params</code> เป็น JSON body และตั้งค่า header <code>Content-Type</code> กับ <code>Accept</code> เป็น JSON</button>
-  </div>
-  <p class="explain">ถ้าไม่ใส่ <code>as: :json</code> ตัว Rails จะส่งแบบ form-encoded params ซึ่งอาจซ่อนความต่างตอน parse JSON ได้ (เช่น ชนิดข้อมูลของ boolean หรือ array ว่าง)</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r136-integration-tests"> ทำเครื่องหมายว่าอ่านบท r136 แล้ว</label><div class="pager"><a href="r135-model-tests.html">◀ r135 การทดสอบ Models</a><a href="r137-test-helpers.html">r137 Test helpers และการ sign in ▶</a></div></div>

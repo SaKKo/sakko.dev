@@ -100,7 +100,7 @@
 
 <div class="code" data-label="Gemfile — adding a gem"><pre>source "https://rubygems.org"
 
-gem "rails", "~&gt; 8.0.1"
+gem "rails", "~&gt; 8.1.4"
 gem "pg", "~&gt; 1.5"
 gem "rack-cors"          # added by hand, then run: bundle install
 
@@ -116,12 +116,6 @@ end</pre></div>
 
 <p>Extra Rails 8 root files (<code>Dockerfile</code>, <code>.rubocop.yml</code>, <code>.github/</code>) are covered in <a href="r010-other-files.html">Other files you will meet</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>You want to add a new Ruby gem to your project. Which file do you edit?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>Rakefile</code></button><button type="button"><code>Gemfile</code></button><button type="button"><code>config.ru</code></button></div><p class="explain">Edit <code>Gemfile</code>, then run <code>bundle install</code>. Bundler updates <code>Gemfile.lock</code> for you.</p></div>
-
-<div class="quiz" data-a="0"><p>Why should <code>Gemfile.lock</code> be committed to Git instead of ignored?</p><div class="opts"><button type="button">So every teammate and server installs the exact same gem versions</button><button type="button">Because Ruby cannot boot without a lockfile</button><button type="button">Because it stores your database password</button></div><p class="explain"><code>Gemfile.lock</code> pins exact versions of every gem and sub-dependency, preventing "works on my machine" bugs.</p></div>
-
-<div class="quiz" data-a="1"><p>You ran <code>ls</code> in your project root and cannot see <code>.ruby-version</code>. Why?</p><div class="opts"><button type="button">Rails 8 deleted it after setup</button><button type="button">Files starting with a dot are hidden by default; run <code>ls -la</code></button><button type="button">It lives inside <code>config/</code></button></div><p class="explain">On macOS and Linux, dotfiles are hidden from plain <code>ls</code>. Pass <code>-la</code> to list them.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r007-root-folder"> Mark lesson r007 as read</label><div class="pager"><a href="r006-first-run.html">◀ r006 Run it and see it respond</a><a href="r008-config-folder.html">r008 The config folder ▶</a></div></div>

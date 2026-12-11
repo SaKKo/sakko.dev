@@ -127,12 +127,6 @@ end</pre></div>
   {"t":"เก็บ image/svg+xml ไว้ใน content_types_to_serve_as_binary","a":"safe","why":"บังคับให้เบราว์เซอร์ดาวน์โหลดไฟล์แทนที่จะรันสคริปต์ที่ฝังอยู่ข้างใน"}
  ]}</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไมการเช็ก <code>avatar.filename.to_s.end_with?(".jpg")</code> จึงไม่เพียงพอสำหรับการตรวจสอบไฟล์อัปโหลด?</p><div class="opts"><button type="button">Rails จะตัดนามสกุลไฟล์ออกก่อนบันทึก</button><button type="button">ไฟล์ JPEG สามารถลงท้ายด้วย <code>.png</code> ได้ด้วย</button><button type="button">Client สามารถเปลี่ยนชื่อไฟล์อันตรายใดๆ ให้ลงท้ายด้วย <code>.jpg</code> ได้</button></div><p class="explain">ชื่อไฟล์และ HTTP <code>Content-Type</code> header ถูกควบคุมโดย client ได้ Active Storage จึงตรวจ magic bytes ของไฟล์ด้วย Marcel เพื่อหาชนิดไฟล์จริง</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม avatar ที่ผู้ใช้อัปโหลดจึงไม่ควรอนุญาต <code>image/svg+xml</code>?</p><div class="opts"><button type="button">SVG เป็น XML ที่สามารถฝัง JavaScript ทำให้เกิดความเสี่ยง Stored XSS</button><button type="button">Active Storage ไม่สามารถเก็บไฟล์ SVG ได้</button><button type="button">ไฟล์ SVG มีขนาดใหญ่กว่า 5 MB เสมอ</button></div><p class="explain">SVG สามารถมีแท็ก <code>&lt;script&gt;</code> และ event handler อย่าง <code>onload</code> ได้ ให้ใช้เฉพาะรูป raster (JPEG, PNG, WebP) สำหรับไฟล์ที่ผู้ใช้อัปโหลด</p></div>
-
-<div class="quiz" data-a="1"><p>ใน custom validation ของ Active Storage จะเกิดอะไรขึ้นถ้าลืมเขียน <code>return unless avatar.attached?</code>?</p><div class="opts"><button type="button">Rails จะข้าม validation ให้อัตโนมัติ</button><button type="button">Record ที่ไม่มี avatar จะไม่ผ่าน validation หรือเกิด error ตอนเช็ก <code>content_type</code>/<code>byte_size</code></button><button type="button">Active Storage จะแนบรูปว่างเริ่มต้นให้เอง</button></div><p class="explain">เมื่อไม่มีไฟล์แนบ <code>avatar.content_type</code> และ <code>avatar.byte_size</code> จะเป็น <code>nil</code> ทำให้การตรวจสอบล้มเหลวหรือเกิด <code>NoMethodError</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r130-file-validation"> ทำเครื่องหมายว่าอ่านบท r130 แล้ว</label><div class="pager"><a href="r129-image-variants.html">◀ r129 ย่อรูปภาพด้วย variants</a><a href="r131-storage-config.html">r131 การตั้งค่า Storage Service ▶</a></div></div>

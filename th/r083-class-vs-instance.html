@@ -115,10 +115,6 @@ end</pre></div>
   {"t":"เช็กว่า user มีสิทธิ์ (permission) ที่กำหนดหรือไม่","a":"inst","why":"ถามคำถามเกี่ยวกับ user คนใดคนหนึ่งโดยเฉพาะ (เช่น user.can?(:edit))"}
 ]}</script></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p>คุณต้องการเมธอด <code>find_by_api_key(raw_key)</code> ที่นำ <code>raw_key</code> มา hash แล้วค้นหา <code>ClientApplication</code> ที่ตรงกัน ควรเป็น class method หรือ instance method?</p><div class="opts"><button type="button">Class method (<code>def self.find_by_api_key</code>)</button><button type="button">Instance method (<code>def find_by_api_key</code>)</button><button type="button">Private instance method</button></div><p class="explain">คุณยังไม่มี instance ของ <code>ClientApplication</code> อยู่ในมือ — คุณกำลังค้นหามันจากตาราง ดังนั้นควรอยู่บนคลาส</p></div>
-
-<div class="quiz" data-a="2"><p>เครื่องหมาย <code>!</code> ต่อท้ายชื่อเมธอดใน model เช่น <code>sync_from_directory!</code> สื่ออะไรให้คนเรียกใช้รู้?</p><div class="opts"><button type="button">มันทำงานใน background job</button><button type="button">มันข้าม validation ของ database ทั้งหมด</button><button type="button">มันจะโยน exception เมื่อล้มเหลว หรือมีการเปลี่ยน state</button><button type="button">มันคืนค่าเป็น boolean</button></div><p class="explain">ใน Ruby และ Rails เครื่องหมาย <code>!</code> สื่อถึงเมธอดที่ "อันตราย" หรือเปลี่ยน state (เช่น <code>save!</code> ที่โยน error เมื่อข้อมูลไม่ผ่าน validation หรือ <code>toggle_admin!</code> ที่อัปเดต record)</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r083-class-vs-instance"> ทำเครื่องหมายว่าอ่านบท r083 แล้ว</label><div class="pager"><a href="r082-json-shapes.html">◀ r082 รูปแบบ JSON และ Serializers</a><a href="r084-callbacks-intro.html">r084 Model Callbacks: ลำดับการทำงาน ▶</a></div></div>

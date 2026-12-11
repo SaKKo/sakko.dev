@@ -147,12 +147,6 @@ end</pre></div>
 
 <div class="warn"><b>ห้ามเปิด job dashboard เป็นสาธารณะ</b> เพราะเปิดเผย arguments (อีเมล, ID) และให้ใครก็ได้ล้างหรือ retry คิว ล็อกไว้หลัง admin auth เสมอ — ดู <a href="19-misconfiguration-and-errors.html">Security Misconfiguration</a></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไม <code>wait: :polynomially_longer</code> ถึงดีกว่าการ retry แบบคงที่ทุก 1 วินาทีเมื่อเจอ external API timeout?</p><div class="opts"><button type="button">มันข้ามการ retry เมื่อเจอ error 503</button><button type="button">มันรันการ retry แบบขนานพร้อมกัน</button><button type="button">มันค่อยๆ เพิ่มระยะเวลารอพร้อม jitter เพื่อไม่ให้ยิงถล่มเซิร์ฟเวอร์ที่กำลังฟื้นตัว</button></div><p class="explain">Polynomial backoff จะกระจายการ retry ออกไปตามเวลาพร้อม jitter เพื่อให้เซิร์ฟเวอร์ปลายทางมีเวลาฟื้นตัว</p></div>
-
-<div class="quiz" data-a="0"><p>ผู้ใช้ลบบัญชีไปก่อนที่ job ที่ตั้งเวลาไว้จะรัน ทำให้เกิด <code>ActiveJob::DeserializationError</code> job ควรทำอย่างไร?</p><div class="opts"><button type="button">ทิ้ง job นั้นไปด้วย <code>discard_on ActiveJob::DeserializationError</code></button><button type="button">ลองใหม่ 10 ครั้งด้วย <code>retry_on</code></button><button type="button">เปลี่ยน queue adapter เป็น <code>:inline</code></button></div><p class="explain">Record ที่ถูกลบไปแล้วจะไม่กลับมาอีก การ retry จึงเสียเวลา worker เปล่าๆ การทิ้ง (discard) คือวิธีที่ถูกต้อง</p></div>
-
-<div class="quiz" data-a="1"><p>อะไรที่ทำให้ background job เป็น <em>idempotent</em>?</p><div class="opts"><button type="button">ทำงานเสร็จภายในไม่เกิน 100 มิลลิวินาที</button><button type="button">รันมากกว่าหนึ่งครั้งก็ยังได้ผลลัพธ์เดิมโดยไม่เกิด side effect ซ้ำซ้อน</button><button type="button">ไม่เคยโยน exception ออกมาเลย</button></div><p class="explain">ระบบ queue ให้การันตีแบบ at-least-once delivery ดังนั้น job ที่เป็น idempotent จะเช็กสถานะหรือใช้ unique key เพื่อไม่ให้การ retry ไปตัดเงินซ้ำหรือส่งซ้ำ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r125-job-retries"> ทำเครื่องหมายว่าอ่านบท r125 แล้ว</label><div class="pager"><a href="r124-jobs-with-mailer.html">◀ r124 ส่งอีเมลใน background ด้วย Mailer</a><a href="r126-activestorage-setup.html">r126 ติดตั้ง Active Storage ▶</a></div></div>

@@ -124,26 +124,6 @@ end</pre></div>
 
 <p>Save HTTP status codes, auth headers, and JSON shapes for <a href="r136-integration-tests.html">Integration tests for endpoints</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why should a validation test check <code>role.errors[:permissions]</code> in addition to <code>assert_not role.valid?</code>?</p>
-  <div class="opts">
-    <button type="button"><code>role.valid?</code> does not populate <code>errors</code> unless you read it</button>
-    <button type="button">To prove the record failed for the specific validation under test, not an unrelated missing field</button>
-    <button type="button">Minitest requires at least two assertions per test</button>
-  </div>
-  <p class="explain">If another required field is accidentally blank, <code>assert_not role.valid?</code> would still pass even if your custom validation was broken.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>When testing a scope like <code>Role.active</code>, why assert both <code>assert_includes</code> and <code>assert_not_includes</code>?</p>
-  <div class="opts">
-    <button type="button">To prove the scope keeps matching rows AND filters out non-matching rows</button>
-    <button type="button">Because <code>assert_includes</code> only checks the first row</button>
-    <button type="button">To force ActiveRecord to run the SQL query twice</button>
-  </div>
-  <p class="explain">Without <code>assert_not_includes</code>, a broken scope that simply returned <code>Role.all</code> would still pass.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r135-model-tests"> Mark lesson r135 as read</label><div class="pager"><a href="r134-fixtures.html">◀ r134 Fixtures</a><a href="r136-integration-tests.html">r136 Integration tests for endpoints ▶</a></div></div>

@@ -136,38 +136,6 @@ end</pre></div>
 
 <p>Next: <a href="r133-tdd.html">Test-driven development</a> or <a href="r138-parallel-tests.html">Running tests and parallelizing</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>What is the difference between <code>F</code> and <code>E</code> in Minitest output?</p>
-  <div class="opts">
-    <button type="button"><code>F</code> is a fast test; <code>E</code> is a slow test</button>
-    <button type="button"><code>F</code> is a fixture error; <code>E</code> is an endpoint error</button>
-    <button type="button"><code>F</code> means an assertion failed; <code>E</code> means an unhandled exception was raised</button>
-    <button type="button">They mean the same thing</button>
-  </div>
-  <p class="explain">A Failure (<code>F</code>) happens when an <code>assert_*</code> check returns false. An Error (<code>E</code>) happens when Ruby raises an exception the test did not expect.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>How do you run only the single test defined at line 18 of <code>test/models/user_test.rb</code>?</p>
-  <div class="opts">
-    <button type="button"><code>bin/rails test test/models/user_test.rb:18</code></button>
-    <button type="button"><code>bin/rails test --line 18 test/models/user_test.rb</code></button>
-    <button type="button"><code>bin/rails test user_test#18</code></button>
-    <button type="button">You can only run a whole file at a time</button>
-  </div>
-  <p class="explain">Appending <code>:LINE</code> to the file path runs only the test at that line — Minitest even prints that exact command whenever a test fails.</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>Why does <code>assert_equal expected, actual</code> put the expected value first?</p>
-  <div class="opts">
-    <button type="button">Ruby raises a syntax error if you swap them</button>
-    <button type="button">Minitest prints "Expected X, actual Y" in failure messages</button>
-    <button type="button">It only evaluates the first argument</button>
-  </div>
-  <p class="explain">Swapping the arguments still compares them with <code>==</code>, but the failure message will be backwards ("Expected actual, actual expected"), which is confusing when debugging.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r132-test-basics"> Mark lesson r132 as read</label><div class="pager"><a href="r131-storage-config.html">◀ r131 Storage services and config</a><a href="r133-tdd.html">r133 Test-driven development ▶</a></div></div>

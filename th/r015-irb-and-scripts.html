@@ -82,7 +82,7 @@
 ]</script></div>
 
 <div class="term" data-title="rails console — ในโปรเจกต์ Rails" data-prompt="app %"><script type="application/json">[
- {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.0)\napp(dev)> ", "n": "irb ตัวเดิม แต่โหลดแอป Rails และ DB ให้แล้ว"},
+ {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.4.1)\napp(dev)> ", "n": "irb ตัวเดิม แต่โหลดแอป Rails และ DB ให้แล้ว"},
  {"p": "app(dev)>", "c": "User.count", "o": "=> 12", "n": "query Active Record model ได้ทันที"}
 ]</script></div>
 
@@ -129,32 +129,6 @@ x = 10 # End-of-line comment</pre></div>
 
 <p>บทถัดไป: <a href="r016-numbers.html">ตัวเลข (Numbers)</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="2"><p><code>puts "hi"</code> กับ <code>print "hi"</code> ต่างกันอย่างไร?</p>
-<div class="opts">
-<button type="button"><code>print</code> ใช้ได้เฉพาะในไฟล์ script ส่วน <code>puts</code> ใช้ได้เฉพาะใน <code>irb</code></button>
-<button type="button"><code>print</code> ขึ้นบรรทัดใหม่ให้ตอนท้าย ส่วน <code>puts</code> ไม่ขึ้น</button>
-<button type="button"><code>puts</code> ขึ้นบรรทัดใหม่ให้ตอนท้าย ส่วน <code>print</code> ไม่ขึ้น</button>
-<button type="button"><code>puts</code> พิมพ์เครื่องหมายคำพูดรอบ string ส่วน <code>print</code> ซ่อนไว้</button>
-</div>
-<p class="explain"><code>puts</code> ("put string") จะต่อท้ายด้วย newline (<code>\n</code>) เสมอถ้า string ยังไม่ได้ลงท้ายด้วย newline ส่วน <code>print</code> จะพิมพ์ตัวอักษรออกมาตรงๆ โดยไม่ขึ้นบรรทัดใหม่</p></div>
-
-<div class="quiz" data-a="0"><p>คุณอยากเช็กว่าตัวแปรเก็บ string <code>"42"</code>, integer <code>42</code> หรือ <code>nil</code> อยู่ ควรใช้ method ไหนถึงจะเห็นความต่างชัดเจน?</p>
-<div class="opts">
-<button type="button"><code>p value</code></button>
-<button type="button"><code>puts value</code></button>
-<button type="button"><code>print value</code></button>
-</div>
-<p class="explain"><code>p</code> เรียก <code>inspect</code> จึงพิมพ์ออกมาเป็น <code>"42"</code>, <code>42</code> หรือ <code>nil</code> ส่วน <code>puts</code> และ <code>print</code> เรียก <code>to_s</code> ซึ่งจะพิมพ์ <code>42</code> เหมือนกันทั้ง string และ integer และไม่พิมพ์อะไรเลยสำหรับ <code>nil</code></p></div>
-
-<div class="quiz" data-a="1"><p><code>bin/rails console</code> เกี่ยวข้องกับ <code>irb</code> อย่างไร?</p>
-<div class="opts">
-<button type="button">เป็น shell คนละภาษาสำหรับรัน SQL โดยเฉพาะ</button>
-<button type="button">เป็น session ของ <code>irb</code> ที่โหลดแอป Rails และ model ทั้งหมดไว้ให้แล้ว</button>
-<button type="button">ใช้รันไฟล์ script <code>.rb</code> ได้อย่างเดียว ไม่สามารถพิมพ์โต้ตอบได้</button>
-</div>
-<p class="explain"><code>bin/rails console</code> เปิด <code>irb</code> ภายใน environment ของ Rails ทำให้คุณ query model และลองรัน helper แบบโต้ตอบได้ทันที</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r015-irb-and-scripts"> ทำเครื่องหมายว่าอ่านบท r015 แล้ว</label><div class="pager"><a href="r014-boot-conventions.html">◀ r014 ข้อตกลงที่ตั้งไว้ตอนบูต</a><a href="r016-numbers.html">r016 ตัวเลข (Numbers) ▶</a></div></div>

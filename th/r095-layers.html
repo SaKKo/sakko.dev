@@ -165,26 +165,6 @@ end</pre></div>
 <h2 class="h-try">ลองฝึก: โค้ดนี้อยู่เลเยอร์ไหน?</h2>
 <div class="demo"><header><b>จัดกลุ่มโค้ด</b><span>เลือกเลเยอร์ให้แต่ละข้อ</span></header><div class="body"><div class="sorter"><script type="application/json">{"buckets": [{"id": "controller", "label": "controller"}, {"id": "model", "label": "model"}, {"id": "service", "label": "service"}, {"id": "job", "label": "job"}], "items": [{"t": "อ่าน <code>X-App-Key<\/code> จาก headers แล้วตั้งค่า <code>current_client_application<\/code>", "a": "controller", "why": "เป็นการอ่านข้อมูลจาก request จึงอยู่ที่ controller (<code>before_action<\/code> ใน <code>Client::AppController<\/code>)"}, {"t": "เช็คว่า permissions ทั้งหมดของ role มีอยู่จริงใน client application ของมัน", "a": "model", "why": "เป็นกฎของข้อมูล จึงเป็น validation ใน model (<code>validate_permissions_inclusion<\/code>)"}, {"t": "เช็ค username และ password กับ company directory", "a": "service", "why": "ระบบภายนอก: <code>DirectoryService<\/code>"}, {"t": "ยิง POST event ที่เซ็นชื่อแล้วไปยัง webhook URL ของ client พร้อม retry เมื่อล้มเหลว", "a": "job", "why": "ช้า มีโอกาสล้มเหลว และต้อง retry: ใช้ job"}, {"t": "ตัดสินใจว่าแอดมินควรเห็นฟิลด์ไหนบ้างของ client application", "a": "model", "why": "รูปทรง JSON เป็นหน้าที่ของ model: <code>as_admin_json<\/code>"}, {"t": "อนุญาตเฉพาะ <code>name<\/code>, <code>webhook_url<\/code> และ <code>allowed_hosts<\/code> จาก request body", "a": "controller", "why": "Strong params เป็นเรื่องของ HTTP: <code>client_application_params<\/code>"}, {"t": "เซ็นและตรวจสอบ HS256 JWT", "a": "service", "why": "อัลกอริทึมแบบ stateless ที่เรียกใช้จากหลายที่: <code>TokenService<\/code>"}, {"t": "สร้าง <code>app_key<\/code> และ <code>api_secret<\/code> ตอนสร้าง client application ใหม่", "a": "model", "why": "ค่าเริ่มต้นของเรคอร์ดนี้: <code>before_validation<\/code> callback ใน model"}, {"t": "เช็คว่า host ของ URL <code>return_to<\/code> อยู่ใน <code>allowed_hosts<\/code> ของแอปหรือไม่", "a": "model", "why": "เป็นคำถามเกี่ยวกับข้อมูลของแอปเอง: <code>ClientApplication#safe_return_url<\/code> โดย controller แค่เรียกใช้"}, {"t": "sync ชื่อแผนกทั้งหมดจาก directory ลงตาราง <code>departments<\/code> ทุกคืน", "a": "job", "why": "งานเบื้องหลังตามตารางเวลา: job ที่เรียก directory service อีกที"}]}</script></div></div></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>คุณต้องเช็คว่า URL <code>return_to</code> ของผู้ใช้อยู่ใน <code>allowed_hosts</code> ที่เก็บไว้บนเรคอร์ด <code>ClientApplication</code> หรือไม่ โค้ดส่วนนี้ควรอยู่ที่ไหน?</p>
-  <div class="opts">
-    <button type="button">ใน <code>before_action</code> ของ controller โดยวนลูปเช็ค <code>allowed_hosts</code> โดยตรง</button>
-    <button type="button">บน model <code>ClientApplication</code> แล้วให้ controller เป็นคนเรียกใช้</button>
-    <button type="button">ใน background job เพื่อไม่ให้ request ช้าลง</button>
-  </div>
-  <p class="explain">นี่คือกฎที่เกี่ยวกับข้อมูลของเรคอร์ดเอง จึงควรอยู่บน <code>ClientApplication</code> (เช่น <code>safe_return_url?</code>) ส่วน controller แค่อ่าน param แล้วเรียกเมธอดของ model</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ข้อใดเป็นสัญญาณว่า concern กำลังถูกใช้งานผิดวิธี?</p>
-  <div class="opts">
-    <button type="button">ถูก include โดย model เดียว เพียงเพื่อให้ไฟล์ของ model นั้นสั้นลง</button>
-    <button type="button">เพิ่ม scope และเมธอดสำหรับ <code>deleted_at</code> ที่ใช้ร่วมกันใน 6 model</button>
-    <button type="button">ถูกเก็บไว้ใน <code>app/models/concerns/</code></button>
-  </div>
-  <p class="explain">Concern มีไว้สำหรับพฤติกรรมที่ใช้ร่วมกันจริงๆ ในหลาย model หรือหลาย controller การหั่น model เดียวออกเป็น concern ที่ใช้ครั้งเดียวมีแต่จะซ่อนความซับซ้อนไว้ในหลายไฟล์มากขึ้น</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r095-layers"> ทำเครื่องหมายว่าอ่านบท r095 แล้ว</label><div class="pager"><a href="r094-around-after.html">◀ r094 around_action และ after_action</a><a href="r096-services.html">r096 Service Object และ Background Job ▶</a></div></div>

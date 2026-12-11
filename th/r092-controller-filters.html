@@ -114,10 +114,6 @@ end</pre></div>
 
 <p>ต่อไปเราจะเจาะลึกว่า <a href="r093-auth-chain.html">สายโซ่การยืนยันตัวตนและสิทธิ์</a> ถูกสร้างขึ้นจาก filter เหล่านี้อย่างไร และควรใช้ <a href="r094-around-after.html"><code>around_action</code> และ <code>after_action</code></a> เมื่อไร</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p><code>Api::V1::Admin::AppController</code> ประกาศ <code>before_action :set_current_user</code> ส่วน <code>RolesController</code> ประกาศ <code>before_action :set_client_application</code> ตัวไหนรันก่อน?</p><div class="opts"><button type="button">set_current_user</button><button type="button">set_client_application</button><button type="button">สุ่ม</button><button type="button">เรียงตามตัวอักษร</button></div><p class="explain">callback ของ class แม่จะรันก่อนตามลำดับที่ประกาศ นั่นคือเหตุผลที่การโหลด record สามารถใช้ <code>current_user</code> ได้ทันที</p></div>
-
-<div class="quiz" data-a="2"><p>คุณต้องการให้ <code>before_action</code> ใน class ลูกรัน<em>ก่อน</em> <code>before_action</code> ที่สืบทอดมาจาก class แม่ ต้องใช้เมธอดไหน?</p><div class="opts"><button type="button"><code>before_action</code> คู่กับ <code>first: true</code></button><button type="button"><code>around_action</code></button><button type="button"><code>prepend_before_action</code></button><button type="button"><code>skip_before_action</code></button></div><p class="explain"><code>prepend_before_action</code> จะแทรก callback ไปไว้หน้าสุดของสายโซ่ ก่อน callback ทุกตัวที่ประกาศไว้ใน class แม่</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r092-controller-filters"> ทำเครื่องหมายว่าอ่านบท r092 แล้ว</label><div class="pager"><a href="r091-controller-anatomy.html">◀ r091 โครงสร้างของ Resource Controller</a><a href="r093-auth-chain.html">r093 สายโซ่การยืนยันตัวตนและสิทธิ์ ▶</a></div></div>

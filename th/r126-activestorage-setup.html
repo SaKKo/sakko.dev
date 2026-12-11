@@ -101,7 +101,7 @@ users.map { |u| u.avatar.attached? ? u.avatar.filename.to_s : nil }</pre></div>
 
 <h2 class="h-how">ทดสอบใน Rails console</h2>
 <div class="term" data-title="rails console — ~/project7" data-prompt="irb(main):001>"><script type="application/json">[
- {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"p": "irb(main):001>", "c": "user = User.first", "o": "=> #&lt;User id: 1, name: \"Alice\"&gt;"},
  {"p": "irb(main):002>", "c": "user.avatar.attach(io: File.open(\"test.png\"), filename: \"test.png\", content_type: \"image/png\")", "o": "=> #&lt;ActiveStorage::Attached::One ...&gt;", "n": "เขียนไฟล์ลง <code>storage/</code> และเพิ่มแถว blob + attachment"},
  {"p": "irb(main):003>", "c": "user.avatar.attached?", "o": "=> true"},
@@ -116,12 +116,6 @@ users.map { |u| u.avatar.attached? ? u.avatar.filename.to_s : nil }</pre></div>
   <li><b>Local disk ใน dev</b> — ไฟล์เก็บใน <code>storage/</code> (ใส่ไว้ใน <code>.gitignore</code>) เปลี่ยนเป็น S3/GCS ได้ใน<a href="r131-storage-config.html">การตั้งค่า storage</a></li>
 </ul>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>หลังจากเพิ่ม <code>has_one_attached :avatar</code> ลงใน <code>User</code> แล้ว ต้องสร้าง migration อะไรเพิ่มบนตาราง <code>users</code>?</p><div class="opts"><button type="button">เพิ่มคอลัมน์ <code>avatar:binary</code> ลงใน <code>users</code></button><button type="button">ไม่ต้องเพิ่ม — Active Storage เชื่อมไฟล์ผ่านตาราง <code>active_storage_attachments</code></button><button type="button">เพิ่มคอลัมน์ <code>avatar_url:string</code> ลงใน <code>users</code></button></div><p class="explain"><code>active_storage_attachments</code> เป็น polymorphic join table ที่ชี้ไปยัง model และ record ID ใดก็ได้ ตารางของ model เราจึงไม่ต้องแก้ไขอะไรเลย</p></div>
-
-<div class="quiz" data-a="2"><p>ข้อมูล byte จริงๆ ของไฟล์ที่อัปโหลดถูกเก็บไว้ที่ไหน?</p><div class="opts"><button type="button">ในตารางฐานข้อมูล <code>active_storage_blobs</code></button><button type="button">ในโฟลเดอร์ <code>public/uploads/</code></button><button type="button">ใน storage service ที่ตั้งค่าไว้ (local disk <code>storage/</code> ตอน dev หรือ S3/GCS บน production)</button></div><p class="explain"><code>active_storage_blobs</code> เก็บแค่ metadata (ชื่อไฟล์, content type, ขนาดไฟล์, checksum, key) ส่วนข้อมูลไฟล์จริงอยู่ใน storage service ที่ตั้งค่าไว้ใน <code>config/storage.yml</code></p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมใน controller action ถึงควรใช้ <code>user.avatar.purge_later</code> แทน <code>user.avatar.purge</code>?</p><div class="opts"><button type="button"><code>purge_later</code> ลบไฟล์ใน background job ทำให้ HTTP request ไม่ต้องรอ I/O ของ disk หรือ S3</button><button type="button"><code>purge</code> ลบแค่แถวในฐานข้อมูลแต่ไม่ลบไฟล์จริง</button><button type="button"><code>purge</code> ใช้งานไม่ได้ในโหมด API-only</button></div><p class="explain">ทั้งสองแบบลบทั้งแถวในฐานข้อมูลและไฟล์ที่เก็บไว้ แต่ <code>purge_later</code> ส่งงานเข้า Active Job ทำให้ API ตอบกลับได้ทันที</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r126-activestorage-setup"> ทำเครื่องหมายว่าอ่านบท r126 แล้ว</label><div class="pager"><a href="r125-job-retries.html">◀ r125 การ Retry, จัดการ Error และ Idempotency</a><a href="r127-upload-image-api.html">r127 API อัปโหลดรูปภาพ ▶</a></div></div>

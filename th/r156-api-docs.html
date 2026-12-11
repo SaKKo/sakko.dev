@@ -182,12 +182,6 @@ class Api::V1::UsersTest &lt; ActionDispatch::IntegrationTest
 end</pre></div>
 <div class="rs">ปฏิบัติต่อ <code>openapi.yml</code> เหมือน <code>db/schema.rb</code>: commit ลง Git รีวิว diff ในทุก PR และให้ CI fail ทันทีถ้าไม่ตรงกัน</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไม OpenAPI ถึงดีกว่าหน้า wiki ที่เขียนด้วยมือสำหรับทำเอกสาร API?</p><div class="opts"><button type="button">Rails จะซ่อน route ที่ไม่ได้เขียนเอกสารให้อัตโนมัติ</button><button type="button">เป็นรูปแบบที่เครื่องอ่านได้ ทำให้เทสต์และ CI ตรวจได้ว่า response จริงยังตรงกับเอกสารอยู่</button><button type="button">ใช้แทน strong parameters ได้เลย</button></div><p class="explain">OpenAPI เป็น contract ที่มีโครงสร้าง ตัวแสดงผลแบบโต้ตอบอ่านไปแสดงได้ทันที และเทสต์ตรวจ schema ก็จับความคลาดเคลื่อนระหว่างเอกสารกับ response จริงได้</p></div>
-
-<div class="quiz" data-a="0"><p>คำสั่ง <code>bin/rails rswag:specs:swaggerize</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">รัน rswag request spec แล้วสร้างไฟล์ OpenAPI YAML</button><button type="button">เปิดเซิร์ฟเวอร์เอกสารแยกต่างหากบนพอร์ต 4000</button><button type="button">สร้าง Rails controller จากไฟล์ YAML ที่มีอยู่</button></div><p class="explain"><code>rswag:specs:swaggerize</code> จะรัน spec example แล้วเขียนเอกสาร OpenAPI ออกมา (เช่น <code>swagger/v1/swagger.yaml</code>)</p></div>
-
-<div class="quiz" data-a="2"><p>เมื่อไหร่ที่คุณควรจำกัดการเข้าถึงหน้า <code>/api-docs</code> บน production?</p><div class="opts"><button type="button">ไม่ต้องเลย &mdash; สเปก OpenAPI ต้องเปิดเป็นสาธารณะเสมอ</button><button type="button">เฉพาะตอนที่ใช้ PostgreSQL เท่านั้น</button><button type="button">เมื่อ API ใช้ภายใน หรือมีเอกสารของ endpoint ส่วนตัว/admin</button></div><p class="explain">API สาธารณะสำหรับนักพัฒนาตั้งใจเปิดเอกสารอยู่แล้ว แต่เอกสารของ API ภายในหรือ admin จะกลายเป็นแผนที่ครบชุดของ endpoint และ parameter ให้ผู้โจมตี</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r156-api-docs"> ทำเครื่องหมายว่าอ่านบท r156 แล้ว</label><div class="pager"><a href="r155-api-versioning.html">◀ r155 การทำเวอร์ชันให้ API</a><a href="r157-throttling.html">r157 การจำกัดอัตราและป้องกันการใช้งานเกินควร ▶</a></div></div>

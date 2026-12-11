@@ -148,12 +148,6 @@ JSON.parse(body, symbolize_names: true) <span class="c"># =&gt; { success: true,
 
 <div class="note">ใน Rails คำสั่ง <code>render json: { ok: true }</code> แปลง JSON ให้อัตโนมัติ และ <code>params</code> อ่านได้ทั้ง string และ symbol key ผ่าน <code>HashWithIndifferentAccess</code></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>กำหนดให้ <code>h = { status: 200 }</code> แล้ว <code>h["status"]</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button">200</button><button type="button">KeyError</button><button type="button">nil</button><button type="button">false</button></div><p class="explain">รูปแบบ colon จะสร้าง Symbol key (<code>:status</code>) การค้นหา String key <code>"status"</code> ด้วย <code>[]</code> จึงหาไม่เจอและคืนค่า <code>nil</code></p></div>
-
-<div class="quiz" data-a="0"><p>คุณมี API response ที่ซ้อนกันหลายชั้นชื่อ <code>res</code> และต้องการอ่าน <code>res[:data][:user][:email]</code> โดยไม่ให้พังถ้า <code>:user</code> ไม่มีอยู่ ควรใช้เมธอดใด?</p><div class="opts"><button type="button">res.dig(:data, :user, :email)</button><button type="button">res.fetch(:data, :user, :email)</button><button type="button">res.merge(:data, :user, :email)</button><button type="button">res.select(:data, :user, :email)</button></div><p class="explain"><code>dig</code> จะไล่เข้า hash (และ array) ที่ซ้อนกันทีละชั้น และคืนค่า <code>nil</code> ทันทีที่เจอชั้นใดชั้นหนึ่งที่ไม่มีอยู่</p></div>
-
-<div class="quiz" data-a="1"><p><code>h[:role]</code> กับ <code>h.fetch(:role)</code> ต่างกันอย่างไรเมื่อไม่มี <code>:role</code> อยู่ใน <code>h</code>?</p><div class="opts"><button type="button">ทั้งคู่คืน nil</button><button type="button">[] คืน nil ส่วน fetch โยน KeyError</button><button type="button">[] โยน KeyError ส่วน fetch คืน nil</button><button type="button">ทั้งคู่คืน false</button></div><p class="explain"><code>fetch</code> ที่ไม่ใส่ค่า default จะ raise <code>KeyError</code> ซึ่งช่วยจับปัญหา key ที่จำเป็นหายไปได้ตั้งแต่เนิ่นๆ แทนที่จะปล่อยให้ <code>nil</code> ไหลผ่านโค้ดไปแบบเงียบๆ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r020-hashes"> ทำเครื่องหมายว่าอ่านบท r020 แล้ว</label><div class="pager"><a href="r019-arrays.html">◀ r019 Array</a><a href="r021-conditionals.html">r021 if / else / elsif / unless ▶</a></div></div>

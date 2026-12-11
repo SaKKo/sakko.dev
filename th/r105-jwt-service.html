@@ -123,19 +123,13 @@ end</pre></div>
 
 <h2 class="h-how">ทดสอบใน Rails console</h2>
 <div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
- {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "token = TokenService.encode(1)", "o": "=> \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTc0NDI4NDAwMCwiaWF0IjoxNzQ0MjgwNDAwLCJqdGkiOiI5ZjJjMWI4YS0...\"" },
  {"c": "TokenService.decode(token)", "o": "=> {\"sub\"=>1, \"exp\"=>1744284000, \"iat\"=>1744280400, \"jti\"=>\"9f2c1b8a-...\"}", "n": "token ที่ถูกต้องคืน payload ที่มี <code>sub</code>, <code>exp</code>, <code>iat</code>, <code>jti</code>"},
  {"c": "TokenService.decode(token + \"x\")", "o": "=> nil", "n": "token ที่ถูกแก้ raise <code>JWT::VerificationError</code> → rescue คืน <code>nil</code>"},
  {"c": "expired = TokenService.encode(1, exp: 1.second.ago); TokenService.decode(expired)", "o": "=> nil", "n": "token หมดอายุ raise <code>JWT::ExpiredSignature</code> → rescue คืน <code>nil</code>"}
 ]</script></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p><code>JWT.decode(token, secret, true, { algorithm: "HS256" })</code> คืนค่าอะไรเมื่อสำเร็จ?</p><div class="opts"><button type="button">อ็อบเจกต์ <code>User</code></button><button type="button">payload hash อย่างเดียว</button><button type="button">array 2 ช่อง: <code>[payload, header]</code></button></div><p class="explain"><code>JWT.decode</code> คืนค่า <code>[payload, header]</code> เราจึงแตกค่าด้วย <code>decoded, _header = JWT.decode(...)</code></p></div>
-
-<div class="quiz" data-a="1"><p>ใน <code>TokenService.decode</code> ทำไมต้องวาง <code>rescue JWT::ExpiredSignature</code> ไว้ก่อน <code>rescue JWT::DecodeError</code>?</p><div class="opts"><button type="button">เพราะ Ruby ไล่ rescue จากล่างขึ้นบน</button><button type="button">เพราะ <code>JWT::ExpiredSignature</code> เป็น subclass ของ <code>JWT::DecodeError</code> การวางไว้ก่อนจึงเปิดทางให้จัดการกรณีหมดอายุแยกต่างหากได้</button><button type="button">เพราะ <code>JWT::DecodeError</code> ไม่จับกรณี token หมดอายุ</button></div><p class="explain">ในบล็อก <code>begin/rescue</code> Ruby จะจับคู่กับ class แรกที่ตรงกันจากบนลงล่าง การวาง subclass ที่เฉพาะเจาะจงกว่าไว้ก่อนจึงช่วยให้เรา log หรือรายงานกรณีหมดอายุแยกได้ในอนาคต</p></div>
-
-<div class="quiz" data-a="0"><p>secret สำหรับเซ็น JWT ควรเก็บไว้ที่ไหนในแอป Rails 8?</p><div class="opts"><button type="button">ใน Rails encrypted credentials (เช่น <code>Rails.application.credentials.secret_key_base</code>)</button><button type="button">hardcode เป็นสตริงค่าคงที่ใน <code>TokenService</code></button><button type="button">ในคอลัมน์หนึ่งของตาราง <code>users</code></button></div><p class="explain">encrypted credentials ช่วยเก็บ secret ให้พ้นจากประวัติ Git แบบ plain text และทำให้เปลี่ยนคีย์แยกตาม environment ได้ง่าย</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r105-jwt-service"> ทำเครื่องหมายว่าอ่านบท r105 แล้ว</label><div class="pager"><a href="r104-jwt-explained.html">◀ r104 เข้าใจ JWT แบบชัดๆ</a><a href="r106-sign-up-api.html">r106 API สมัครสมาชิก (Sign up) ▶</a></div></div>

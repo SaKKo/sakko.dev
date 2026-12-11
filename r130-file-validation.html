@@ -126,12 +126,6 @@ end</pre></div>
   {"t":"Keep image/svg+xml in content_types_to_serve_as_binary","a":"safe","why":"Forces browsers to download instead of executing embedded scripts."}
  ]}</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why is checking <code>avatar.filename.to_s.end_with?(".jpg")</code> not enough to validate an upload?</p><div class="opts"><button type="button">Rails strips file extensions before saving</button><button type="button">JPEG files can also end in <code>.png</code></button><button type="button">A client can rename any malicious file to end in <code>.jpg</code></button></div><p class="explain">Filenames and HTTP <code>Content-Type</code> headers are controlled by the client. Active Storage inspects the file's magic bytes with Marcel to determine its real content type.</p></div>
-
-<div class="quiz" data-a="0"><p>Why should user-uploaded avatars exclude <code>image/svg+xml</code>?</p><div class="opts"><button type="button">SVG is XML and can embed JavaScript, creating a Stored XSS risk</button><button type="button">Active Storage cannot store SVG files</button><button type="button">SVG files are always larger than 5 MB</button></div><p class="explain">SVGs can contain <code>&lt;script&gt;</code> tags and event handlers like <code>onload</code>. Stick to raster formats (JPEG, PNG, WebP) for user uploads.</p></div>
-
-<div class="quiz" data-a="1"><p>In a custom Active Storage validation, what happens if you forget <code>return unless avatar.attached?</code>?</p><div class="opts"><button type="button">Rails automatically skips the validation</button><button type="button">Records without an avatar fail validation or raise an error when checking <code>content_type</code>/<code>byte_size</code></button><button type="button">Active Storage attaches a default blank image</button></div><p class="explain">When no file is attached, <code>avatar.content_type</code> and <code>avatar.byte_size</code> are <code>nil</code>, so your checks will fail or raise <code>NoMethodError</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r130-file-validation"> Mark lesson r130 as read</label><div class="pager"><a href="r129-image-variants.html">◀ r129 Resizing images with variants</a><a href="r131-storage-config.html">r131 Storage services and config ▶</a></div></div>

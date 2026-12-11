@@ -144,12 +144,6 @@ end</pre></div>
 
 <div class="warn"><b>ห้ามใส่ <code>public: true</code> กับ response ที่ต้องล็อกอินเด็ดขาด</b> CDN จะเก็บ JSON ของ Alice แล้วส่งให้ Bob แทน</div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>เมื่อ client ส่ง header <code>If-None-Match</code> ที่ตรงกันมายัง action ที่ใช้ <code>if stale?(@blog)</code> ตัว Rails จะคืนค่าอะไรกลับไป?</p><div class="opts"><button type="button"><code>200 OK</code> พร้อม JSON เต็มๆ</button><button type="button"><code>304 Not Modified</code> พร้อม body ว่าง</button><button type="button"><code>404 Not Found</code></button></div><p class="explain"><code>stale?</code> เห็นว่า ETag ตรงกัน จึงข้ามการทำงานใน block แล้วคืน <code>304 Not Modified</code> เพื่อให้ client ใช้ข้อมูลใน cache ของตัวเองต่อไป</p></div>
-
-<div class="quiz" data-a="2"><p>คุณใส่ <code>expires_in 5.minutes, public: true</code> ให้กับ <code>GET /api/me/profile</code> (ซึ่งต้องใช้ bearer token) ความเสี่ยงด้านความปลอดภัยคืออะไร?</p><div class="opts"><button type="button">endpoint จะคืนค่า 401 Unauthorized</button><button type="button"><code>ETag</code> จะหยุดทำงาน</button><button type="button">CDN หรือ proxy ที่ใช้ร่วมกันอาจ cache โปรไฟล์ส่วนตัวของผู้ใช้คนหนึ่งแล้วส่งให้ผู้ใช้คนอื่น</button></div><p class="explain"><code>public: true</code> อนุญาตให้ shared cache (CDN, reverse proxy) เก็บและส่ง response ซ้ำข้ามผู้ใช้ได้ ห้ามใช้กับ endpoint ที่ต้องยืนยันตัวตนเด็ดขาด</p></div>
-
-<div class="quiz" data-a="0"><p>client ส่ง HTTP header ตัวไหนกลับมาเพื่อตรวจสอบ <code>ETag</code> ที่เคยได้รับไปก่อนหน้า?</p><div class="opts"><button type="button"><code>If-None-Match</code></button><button type="button"><code>Cache-Control</code></button><button type="button"><code>Last-Modified</code></button></div><p class="explain">server ส่ง <code>ETag</code> ออกไป แล้ว client จะส่งกลับมาใน <code>If-None-Match</code> (ส่วน <code>Last-Modified</code> จะส่งกลับมาใน <code>If-Modified-Since</code>)</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r121-http-caching"> ทำเครื่องหมายว่าอ่านบท r121 แล้ว</label><div class="pager"><a href="r120-caching-models.html">◀ r120 การ Cache Model และ Query</a><a href="r122-activejob-basics.html">r122 พื้นฐาน Active Job ▶</a></div></div>

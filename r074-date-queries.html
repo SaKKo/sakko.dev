@@ -118,36 +118,6 @@ end</pre></div>
   <div class="ok"><b>✓ Do</b><ul><li><code>where(created_at: d.all_day)</code> (uses index)</li><li><code>Time.current</code> / <code>Date.current</code></li></ul></div>
 </div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why should you use <code>Time.current</code> instead of <code>Time.now</code> in a Rails app?</p>
-  <div class="opts">
-    <button type="button"><code>Time.now</code> was removed in Ruby 4</button>
-    <button type="button"><code>Time.current</code> respects Rails' configured <code>Time.zone</code>, whereas <code>Time.now</code> uses the server's OS timezone</button>
-    <button type="button"><code>Time.now</code> cannot be used inside a Ruby range</button>
-  </div>
-  <p class="explain">Servers usually run in UTC while your app may serve users in another time zone. <code>Time.current</code> always uses <code>Time.zone</code>.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>What SQL condition does <code>User.where(created_at: 7.days.ago..)</code> generate?</p>
-  <div class="opts">
-    <button type="button"><code>created_at &gt;= $1</code></button>
-    <button type="button"><code>created_at &lt;= $1</code></button>
-    <button type="button"><code>created_at BETWEEN $1 AND $2</code></button>
-  </div>
-  <p class="explain">An endless range (<code>start..</code>) has no upper bound, so ActiveRecord translates it to <code>&gt;=</code>.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Which query finds all orders created today while still allowing PostgreSQL to use an index on <code>created_at</code>?</p>
-  <div class="opts">
-    <button type="button"><code>Order.where("DATE(created_at) = ?", Date.current)</code></button>
-    <button type="button"><code>Order.where(created_at: Date.current)</code></button>
-    <button type="button"><code>Order.where(created_at: Time.current.all_day)</code></button>
-  </div>
-  <p class="explain"><code>all_day</code> produces a <code>BETWEEN</code> range on the raw <code>created_at</code> column, so the database index is used.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r074-date-queries"> Mark lesson r074 as read</label><div class="pager"><a href="r073-find-where.html">◀ r073 find, find_by and where</a><a href="r075-scopes.html">r075 Scopes ▶</a></div></div>

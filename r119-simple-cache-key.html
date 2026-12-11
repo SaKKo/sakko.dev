@@ -72,7 +72,7 @@
 <p>Try all four in <code>bin/rails console</code> (with caching on from <a href="r118-configure-cache.html">r118</a>):</p>
 
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
   {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil", "n": "Cache miss."},
   {"p": "myapp(dev)>", "c": "Rails.cache.write(\"abc\", \"hello, world\")", "o": "=> true"},
   {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> \"hello, world\""},
@@ -129,12 +129,6 @@ end</pre></div>
   ]
 }</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>What happens if you put <code>return value</code> inside a <code>Rails.cache.fetch</code> block?</p><div class="opts"><button type="button">Rails caches <code>value</code> faster</button><button type="button">Rails raises a <code>SyntaxError</code></button><button type="button">Ruby exits the enclosing method before <code>fetch</code> can write <code>value</code> to the cache</button></div><p class="explain">In Ruby, <code>return</code> inside a block returns from the enclosing method, bypassing the rest of <code>fetch</code> — so the result is never cached.</p></div>
-
-<div class="quiz" data-a="0"><p>What problem does <code>race_condition_ttl: 10.seconds</code> prevent?</p><div class="opts"><button type="button">A cache stampede where many concurrent requests recompute the same expired key at once</button><button type="button">Redis running out of disk space</button><button type="button">Two different keys having the same name</button></div><p class="explain"><code>race_condition_ttl</code> lets one worker refresh the expired key while other concurrent requests continue receiving the slightly stale value for up to 10 seconds.</p></div>
-
-<div class="quiz" data-a="1"><p>You change the fields returned inside a cached hash for <code>"stats/v1/daily"</code>. What is the cleanest way to avoid serving the old shape after deploy?</p><div class="opts"><button type="button">Flush the entire Redis server on every deploy</button><button type="button">Bump the key version to <code>"stats/v2/daily"</code></button><button type="button">Remove <code>expires_in</code></button></div><p class="explain">Bumping the version in the key lets new code read and write <code>v2</code> immediately while old <code>v1</code> entries expire naturally.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r119-simple-cache-key"> Mark lesson r119 as read</label><div class="pager"><a href="r118-configure-cache.html">◀ r118 Configuring the Rails cache store</a><a href="r120-caching-models.html">r120 Caching models and queries ▶</a></div></div>

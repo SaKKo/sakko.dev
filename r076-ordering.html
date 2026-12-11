@@ -117,36 +117,6 @@ def index
   render json: Book.order(col =&gt; dir, id: :desc).limit(limit)
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why should you add <code>id: :desc</code> as a second sort column when paginating by <code>created_at: :desc</code>?</p>
-  <div class="opts">
-    <button type="button">Rails requires two columns in every <code>order</code> call</button>
-    <button type="button">It breaks ties deterministically so rows with the same timestamp do not duplicate or vanish across pages</button>
-    <button type="button">PostgreSQL cannot use <code>OFFSET</code> without sorting by <code>id</code></button>
-  </div>
-  <p class="explain">Without a unique tie-breaker, rows with identical <code>created_at</code> values have undefined relative order and can shift between pages.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>What does <code>Book.order(:name).reorder(:created_at)</code> do?</p>
-  <div class="opts">
-    <button type="button">Orders by <code>name</code>, then <code>created_at</code></button>
-    <button type="button">Raises an error because an order is already set</button>
-    <button type="button">Replaces <code>ORDER BY name</code> with <code>ORDER BY created_at</code></button>
-  </div>
-  <p class="explain"><code>reorder</code> discards any previous <code>order</code> clauses on the relation and replaces them with the new one.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>A client sends <code>?sort=price&amp;dir=asc</code>. How should you apply it safely?</p>
-  <div class="opts">
-    <button type="button">Check both values against a hardcoded allowlist of columns and directions, with safe defaults</button>
-    <button type="button">Pass <code>Book.order("#{params[:sort]} #{params[:dir]}")</code></button>
-    <button type="button">Pass <code>Book.order("? ?", params[:sort], params[:dir])</code></button>
-  </div>
-  <p class="explain">SQL placeholders only work for values, not column names or keywords like <code>ASC</code>/<code>DESC</code>. An allowlist guarantees only safe columns and directions reach SQL.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r076-ordering"> Mark lesson r076 as read</label><div class="pager"><a href="r075-scopes.html">◀ r075 Scopes</a><a href="r077-readonly-select.html">r077 Selecting fields and read-only records ▶</a></div></div>

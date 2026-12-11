@@ -150,38 +150,6 @@ end</pre></div>
   <li>การคืน validation errors (<code>422</code>) ดูต่อใน <a href="r072-validation-errors-api.html">การคืนค่า validation errors จาก API</a></li>
 </ul>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-
-<div class="quiz" data-a="1">
-  <p>ทำไม <code>user.title = params[:title]</code> ถึงเขียนทับ <code>title</code> เป็น <code>null</code> เมื่อ client ส่งมาแค่ <code>{"first_name": "Jibby"}</code>?</p>
-  <div class="opts">
-    <button type="button">เพราะ <code>PATCH</code> request จะรีเซ็ตคอลัมน์ที่ไม่ได้ระบุเสมอ</button>
-    <button type="button">เพราะ key ที่ไม่ได้ส่งมาใน <code>params</code> จะคืนค่า <code>nil</code> ซึ่งถูก assign ให้ <code>user.title</code></button>
-    <button type="button">เพราะ <code>User.find</code> ล้างค่า attribute ก่อนคืน record</button>
-  </div>
-  <p class="explain">การอ่าน key ที่ไม่มีอยู่ใน <code>params</code> จะได้ <code>nil</code> การ assign <code>user.title = nil</code> จึงเป็นการสั่งตั้งค่าคอลัมน์เป็น <code>NULL</code> ตอน save</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>นิพจน์ใดต่อไปนี้คืนค่า <code>true</code> ใน Rails?</p>
-  <div class="opts">
-    <button type="button"><code>"".present?</code></button>
-    <button type="button"><code>"   ".present?</code></button>
-    <button type="button"><code>"0".present?</code></button>
-    <button type="button"><code>[].present?</code></button>
-  </div>
-  <p class="explain"><code>nil</code>, string ว่างหรือมีแต่ช่องว่าง, และ array/hash ว่าง ถือว่า blank ทั้งหมด (<code>.present?</code> เป็น <code>false</code>) ส่วน string ที่ไม่ว่างอย่าง <code>"0"</code> ถือว่า present</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ทำไม <code>user.update(user_params)</code> ถึงดีกว่าการเขียน <code>if params[:x].present?</code> ให้ทุก field?</p>
-  <div class="opts">
-    <button type="button">มันอัปเดตเฉพาะ key ที่ส่งมาจริงใน request, whitelist attribute ที่อนุญาต, และโค้ดยังสั้นแม้คอลัมน์จะเพิ่มขึ้น</button>
-    <button type="button">มันข้าม database validation ทำให้ update เร็วขึ้น</button>
-    <button type="button">มันดัก <code>RecordNotFound</code> และคืน 404 ให้อัตโนมัติ</button>
-  </div>
-  <p class="explain"><code>user_params</code> จะมีเฉพาะ key ที่อนุญาตและถูกส่งมาจริง ดังนั้น field ที่ไม่ได้ส่งจะไม่ถูกแตะต้อง และ field ที่ไม่ได้รับอนุญาตจะถูกกรองทิ้ง</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r057-users-update"> ทำเครื่องหมายว่าอ่านบท r057 แล้ว</label><div class="pager"><a href="r056-users-show.html">◀ r056 GET /users/:id (show)</a><a href="r058-users-destroy.html">r058 DELETE /users/:id (destroy) ▶</a></div></div>

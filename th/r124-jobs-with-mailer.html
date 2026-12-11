@@ -83,7 +83,7 @@
 <h2 class="h-how">ส่งทันที ส่งแบบหน่วงเวลา และตั้งเวลาส่ง</h2>
 <div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
  {"p": "~/project6 %", "c": "bin/rails g mailer TestMailer test", "o": "      create  app/mailers/test_mailer.rb\n      create  test/mailers/test_mailer_test.rb\n      create  test/mailers/previews/test_mailer_preview.rb"},
- {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "TestMailer.test.deliver_now", "o": "Delivered mail 6756a1@macbook.local (412.8ms)", "n": "ส่งทันทีใน process นี้ ข้าม Active Job"},
  {"c": "TestMailer.test.deliver_later", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 4a1f9c22-...) to SolidQueue(default) with arguments: \"TestMailer\", \"test\", \"deliver_now\", {:args=>[]}", "n": "ส่งเข้าคิวให้ worker หยิบไปทำ"},
  {"c": "TestMailer.test.deliver_later(wait: 10.seconds)", "o": "Enqueued ActionMailer::MailDeliveryJob (Job ID: 8b2e10a4-...) to SolidQueue(default) at 2026-12-09 03:45:10 UTC ...", "n": "รันในอีก 10 วินาที"},
@@ -130,12 +130,6 @@ end</pre></div>
 end
 assert_equal 1, ActionMailer::Base.deliveries.size</pre></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คำสั่ง <code>UserMailer.with(user: @user).welcome.deliver_later</code> ส่งอะไรเข้า queue?</p><div class="opts"><button type="button">SMTP packet ดิบที่เก็บไว้ในฐานข้อมูล</button><button type="button"><code>ActionMailer::MailDeliveryJob</code> พร้อมชื่อ mailer, action และ params ที่ถูก serialize แล้ว</button><button type="button">คลาส <code>UserMailerJob</code> ที่คุณต้องสร้างเอง</button></div><p class="explain">Action Mailer มี <code>ActionMailer::MailDeliveryJob</code> มาให้ในตัว ทำให้คุณส่งอีเมลใน background ได้โดยไม่ต้องเขียนคลาส job แยกเอง</p></div>
-
-<div class="quiz" data-a="0"><p>คำสั่งใดส่งอีเมลในอีก 10 วินาทีข้างหน้าผ่าน background worker?</p><div class="opts"><button type="button"><code>TestMailer.test.deliver_later(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.test.deliver_now(wait: 10.seconds)</code></button><button type="button"><code>TestMailer.set(wait: 10.seconds).test.deliver_later</code></button></div><p class="explain">Action Mailer รับ <code>wait:</code>, <code>wait_until:</code> และ <code>queue:</code> เป็น keyword arguments ใน <code>deliver_later</code> ได้โดยตรง</p></div>
-
-<div class="quiz" data-a="2"><p>ใน Rails integration test ใช้ assertion ตัวไหนเพื่อตรวจว่า controller action ส่งอีเมลเข้า queue ไป 1 ฉบับ?</p><div class="opts"><button type="button"><code>assert_emails 1</code></button><button type="button"><code>assert_sent_mail 1</code></button><button type="button"><code>assert_enqueued_emails 1</code></button></div><p class="explain"><code>assert_emails</code> ใช้ตรวจอีเมลที่ส่งทันที (<code>deliver_now</code>) ส่วน <code>deliver_later</code> ให้ใช้ <code>assert_enqueued_emails</code> หรือ <code>assert_enqueued_email_with</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r124-jobs-with-mailer"> ทำเครื่องหมายว่าอ่านบท r124 แล้ว</label><div class="pager"><a href="r123-queue-backends.html">◀ r123 Queue backends</a><a href="r125-job-retries.html">r125 การ Retry, จัดการ Error และ Idempotency ▶</a></div></div>

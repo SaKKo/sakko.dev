@@ -118,13 +118,6 @@ Completed 201 Created in 14ms (Views: 0.4ms | ActiveRecord: 1.9ms)</pre></div>
 
 <div class="note">แม้จะเป็นโหมด API-only Rails ก็ยังเรียกเวลาแปลง JSON ว่า <code>Views</code></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="2"><p>ชั้นใดทำหน้าที่จับคู่ HTTP verb และ URL path กับ <code>controller#action</code>?</p><div class="opts"><button type="button">Active Record</button><button type="button"><code>before_action</code></button><button type="button">Router (<code>config/routes.rb</code>)</button><button type="button">Puma</button></div><p class="explain">router อ่าน <code>config/routes.rb</code> เพื่อจับคู่ HTTP verb และ path เข้ากับ controller และ action ที่ต้องการ</p></div>
-
-<div class="quiz" data-a="0"><p>ผู้ใช้พยายามสร้าง record โดยที่ยังไม่ได้ login ปกติแล้ว request จะหยุดที่ไหน?</p><div class="opts"><button type="button">ใน <code>before_action</code> filter ของ controller ก่อนที่ action หรือ model จะทำงาน</button><button type="button">ใน PostgreSQL เมื่อคำสั่ง <code>INSERT</code> ล้มเหลว</button><button type="button">หลังจาก model บันทึก record แล้ว ก่อนถึง <code>render json:</code></button></div><p class="explain">การตรวจตัวตนและสิทธิ์จะรันใน <code>before_action</code> callback ของ controller ซึ่งจะหยุด request ตั้งแต่ต้นก่อนจะมี business logic หรือการเขียนฐานข้อมูลเกิดขึ้น</p></div>
-
-<div class="quiz" data-a="1"><p>จะเกิดอะไรขึ้นถ้า validation ของ model ไม่ผ่านใน <code>save!</code> ระหว่าง request?</p><div class="opts"><button type="button">PostgreSQL จะ commit แถวว่างแล้วส่งกลับ <code>200 OK</code></button><button type="button">เกิด exception แล้ว <code>rescue_from</code> แปลงเป็น JSON error response</button><button type="button">Rack จะรีสตาร์ตเซิร์ฟเวอร์ Puma</button></div><p class="explain"><code>save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code> ไม่มีการ commit คำสั่ง SQL และ <code>rescue_from</code> ใน base controller จะ render JSON error ที่สะอาดกลับไป (โดยทั่วไปคือ <code>422 Unprocessable Content</code>)</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r012-request-lifecycle"> ทำเครื่องหมายว่าอ่านบท r012 แล้ว</label><div class="pager"><a href="r011-api-only-mode.html">◀ r011 โหมด API-only</a><a href="r013-project-tour.html">r013 สำรวจโครงสร้างโปรเจกต์จริง ▶</a></div></div>

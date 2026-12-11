@@ -129,9 +129,6 @@ end</pre></div>
    {"t":"เรียก activate บน role ที่ active อยู่แล้ว","a":"bad","why":"การเปลี่ยน state ไม่ถูกต้อง (AASM::InvalidTransition) → 400"}
  ]}</script></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไม controller test ของเราจึงเรียก <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> แทนที่จะใช้ <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p><div class="opts"><button type="button">String ใช้ใน integration test ไม่ได้</button><button type="button">Helper จะพังทันทีอย่างชัดเจนถ้า route เปลี่ยนหรือขาด segment</button><button type="button">Helper ทำงานเร็วกว่า</button><button type="button">String จะข้าม router</button></div><p class="explain">การพิมพ์ string ผิดจะกลายเป็น 404 แบบเงียบๆ แต่ helper จะโยน <code>NoMethodError</code> หรือ <code>UrlGenerationError</code> ทันที</p></div>
-<div class="quiz" data-a="2"><p>User A ขอ role id ที่มีอยู่จริงในฐานข้อมูล แต่เป็นของ Client Application B ตัว endpoint ควรคืนอะไร?</p><div class="opts"><button type="button"><code>200 OK</code> พร้อม JSON object ว่าง</button><button type="button"><code>400 Bad Request</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">การ scope query ผ่าน parent (<code>@client_application.roles.find(params[:id])</code>) จะคืน 404 สำหรับ id ของ parent อื่น ช่วยป้องกันการรั่วไหลแบบ IDOR</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r139-test-checklist"> ทำเครื่องหมายว่าอ่านบท r139 แล้ว</label><div class="pager"><a href="r138-parallel-tests.html">◀ r138 การรัน test และการรันแบบ parallel</a><a href="r140-seed-data.html">r140 เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data) ▶</a></div></div>

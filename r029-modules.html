@@ -155,12 +155,6 @@ class Post &lt; ApplicationRecord
   include Archivable  <span class="c"># gets scope, archive!, and Post.archive_all!</span>
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0"><p>What is the difference between <code>include MyMod</code> and <code>extend MyMod</code> inside a class?</p><div class="opts"><button type="button"><code>include</code> adds instance methods; <code>extend</code> adds class methods</button><button type="button"><code>include</code> copies code at compile time; <code>extend</code> uses inheritance</button><button type="button"><code>extend</code> adds instance methods; <code>include</code> adds class methods</button><button type="button">They are aliases</button></div><p class="explain"><code>include</code> mixes the module's methods into instances of the class; <code>extend</code> mixes them into the class object itself.</p></div>
-
-<div class="quiz" data-a="2"><p>Which single method must your class define to get <code>&lt;</code>, <code>&gt;</code>, and <code>between?</code> from <code>include Comparable</code>?</p><div class="opts"><button type="button"><code>==</code></button><button type="button"><code>each</code></button><button type="button"><code>&lt;=&gt;</code></button><button type="button"><code>compare</code></button></div><p class="explain"><code>Comparable</code> builds all comparison operators on top of the spaceship operator <code>&lt;=&gt;</code> (which returns <code>-1</code>, <code>0</code>, or <code>1</code>).</p></div>
-
-<div class="quiz" data-a="1"><p>Where do shared Rails model concerns live by convention?</p><div class="opts"><button type="button"><code>lib/mixins/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>config/concerns/</code></button></div><p class="explain">Rails generates <code>app/models/concerns/</code> and <code>app/controllers/concerns/</code> automatically and autoloads every module inside them.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r029-modules"> Mark lesson r029 as read</label><div class="pager"><a href="r028-inheritance.html">◀ r028 Subclasses and inheritance</a><a href="r030-open-classes.html">r030 Opening built-in classes ▶</a></div></div>

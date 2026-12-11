@@ -103,10 +103,6 @@ class Api::V1::Client::RolesController &lt; Api::V1::Client::AppController
 end</pre></div>
 <p>Next: <a href="r091-controller-anatomy.html">Anatomy of a resource controller</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>You run <code>bin/rails g controller Api::V1::Admin::AuditLogs</code> and leave its parent as <code>ApplicationController</code>. What is the problem?</p><div class="opts"><button type="button">Rails refuses to boot</button><button type="button">The routes will not match</button><button type="button">It skips admin login, permission checks, and JSON error handling</button><button type="button">It cannot render JSON</button></div><p class="explain"><code>ApplicationController</code> has no auth, no permission check, and none of <code>Api::AppController</code>'s <code>rescue_from</code> handlers. Always change the parent to <code>Api::V1::Admin::AppController</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why does <code>Api::V1::AppController</code> exist if it is empty today?</p><div class="opts"><button type="button">It is a version seam so <code>Api::V2::AppController</code> can change behavior without touching v1</button><button type="button">Rails requires one controller per folder</button><button type="button">ActiveRecord needs it to find models</button><button type="button">It is where public endpoints inherit from</button></div><p class="explain">Keeping a version-level base class costs nothing now and lets you change pagination, headers, or error envelopes in v2 without breaking v1 clients.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r090-controller-hierarchy"> Mark lesson r090 as read</label><div class="pager"><a href="r089-aasm-callbacks-guards.html">◀ r089 AASM callbacks, guards and persistence</a><a href="r091-controller-anatomy.html">r091 Anatomy of a resource controller ▶</a></div></div>

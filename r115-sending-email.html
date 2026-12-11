@@ -71,7 +71,7 @@
 <h2 class="h-how">Parameterized mailers and testing in the console</h2>
 <p><code>.with(...)</code> passes named args into <code>params</code> inside the mailer. Test quickly in <code>bin/rails console</code> with <code>deliver_now</code>:</p>
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
   {"p": "myapp(dev)>", "c": "UserMailer.with(user_id: 1).welcome_email.deliver_now", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n  Rendered layout layouts/mailer.html.erb (Duration: 1.2ms | GC: 0.0ms)\n  Rendered layout layouts/mailer.text.erb (Duration: 0.4ms | GC: 0.0ms)\nUserMailer#welcome_email: processed outbound mail in 18.4ms\nDelivered mail 6937a1c2b4_1234@myapp.mail (42.1ms)\nFrom: no-reply@example.com\nTo: alice@example.com\nSubject: Welcome to MyApp\nContent-Type: multipart/alternative; ...", "n": "Renders both <code>text/plain</code> and <code>text/html</code>. With Mailpit running, check <code>http://localhost:8025</code>."}
 ]</script></div>
 
@@ -128,10 +128,6 @@ rescue Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout =&gt; e
 end</pre></div>
 <div class="rs">Default to <code>deliver_later</code> everywhere in app code. Treat <code>deliver_now</code> as a debugging tool.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why should a sign-up endpoint call <code>deliver_later</code> instead of <code>deliver_now</code>?</p><div class="opts"><button type="button"><code>deliver_now</code> does not render HTML templates</button><button type="button"><code>deliver_later</code> skips SMTP authentication</button><button type="button"><code>deliver_later</code> returns the HTTP response immediately and lets a background worker handle slow networks or provider outages</button><button type="button"><code>deliver_now</code> only works in the test environment</button></div><p class="explain">Network calls to an SMTP server can take seconds or fail completely. Enqueuing with <code>deliver_later</code> keeps the API fast and resilient.</p></div>
-<div class="quiz" data-a="0"><p>Inside <code>UserMailer#welcome_email</code>, how do you read the value passed via <code>UserMailer.with(user_id: 42).welcome_email</code>?</p><div class="opts"><button type="button"><code>params[:user_id]</code></button><button type="button"><code>arguments[:user_id]</code></button><button type="button"><code>@user_id</code> automatically</button></div><p class="explain"><code>ActionMailer::Parameterized</code> exposes everything passed to <code>.with(...)</code> through the <code>params</code> hash.</p></div>
-<div class="quiz" data-a="1"><p>Why should <code>config.action_mailer.raise_delivery_errors</code> be <code>true</code> in production?</p><div class="opts"><button type="button">So users see the raw SMTP stack trace</button><button type="button">So failed deliveries raise an error that Active Job can log and retry instead of silently dropping mail</button><button type="button">Because Rails refuses to boot otherwise</button></div><p class="explain">If <code>raise_delivery_errors</code> is <code>false</code>, SMTP failures are ignored and your background job thinks the email succeeded.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r115-sending-email"> Mark lesson r115 as read</label><div class="pager"><a href="r114-actionmailer-basics.html">◀ r114 Action Mailer basics</a><a href="r116-mailer-previews-tests.html">r116 Mailer previews and tests ▶</a></div></div>

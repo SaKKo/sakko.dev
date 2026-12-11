@@ -95,10 +95,6 @@
   end
 end</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ข้อใด<b>ไม่มี</b>ใน <code>ActionController::API</code> ตั้งแต่แรก?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">cookie เป็นเรื่องของเบราว์เซอร์ โหมด API จึงตัดออก เราเพิ่ม <code>ActionController::Cookies</code> กลับใน <code>Api::AppController</code> สำหรับ cookie login ของ admin</p></div>
-
-<div class="quiz" data-a="2"><p>แอปแบบ API-only ของคุณต้องใช้ cookie ที่เข้ารหัสสำหรับ admin endpoint บางชุด วิธีเปิดใช้งานที่ถูกต้องคือข้อใด?</p><div class="opts"><button type="button">ตั้งค่า <code>config.api_only = false</code> ใน <code>config/application.rb</code></button><button type="button">เปลี่ยน <code>ApplicationController</code> ให้สืบทอดจาก <code>ActionController::Base</code></button><button type="button">ใช้ <code>ActionController::API</code> เหมือนเดิม แล้วเพิ่ม <code>include ActionController::Cookies</code> เฉพาะจุดที่ต้องใช้</button></div><p class="explain">เพิ่มกลับเฉพาะ module เดียวที่ต้องใช้ แทนที่จะดึง browser stack ทั้งหมดของ <code>ActionController::Base</code> เข้ามา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r011-api-only-mode"> ทำเครื่องหมายว่าอ่านบท r011 แล้ว</label><div class="pager"><a href="r010-other-files.html">◀ r010 ไฟล์อื่นๆ ที่คุณจะได้เจอ</a><a href="r012-request-lifecycle.html">r012 หนึ่ง request ตั้งแต่ต้นจนจบ ▶</a></div></div>

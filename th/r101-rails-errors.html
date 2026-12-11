@@ -152,10 +152,6 @@ end</pre></div>
   {"t":"JWT::ExpiredSignature","a":"401","why":"auth token หมดอายุ"}
 ]}</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>HTTP status ใดที่ตรงกับ <code>ActiveRecord::RecordNotUnique</code> มากที่สุด?</p><div class="opts"><button type="button"><code>401 Unauthorized</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>409 Conflict</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain"><code>409 Conflict</code> บอกว่า request ขัดแย้งกับสถานะที่มีอยู่แล้ว — เช่น การ insert อีเมลซ้ำลงใน unique index</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม <code>handle_internal_error</code> ควรคืน <code>"Internal server error"</code> แทนที่จะคืน <code>error.message</code>?</p><div class="opts"><button type="button">ข้อความดิบอาจทำ SQL, ชื่อ schema หรือ path ภายในรั่วไหลไปถึงผู้โจมตี</button><button type="button">JSON ไม่สามารถ encode <code>error.message</code> ได้</button><button type="button"><code>StandardError</code> ไม่มี method <code>message</code></button></div><p class="explain">เก็บข้อความจริงและ backtrace ไว้ใน log ภายในเพื่อใช้ debug และส่งข้อความทั่วไปออกไปภายนอก</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r101-rails-errors"> ทำเครื่องหมายว่าอ่านบท r101 แล้ว</label><div class="pager"><a href="r100-rescue-from.html">◀ r100 การดักจับ error ใน controller</a><a href="r102-auth-options.html">r102 เลือกแนวทางการทำ Authentication ▶</a></div></div>

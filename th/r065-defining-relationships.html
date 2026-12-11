@@ -121,37 +121,6 @@ t.references :assignee, null: true, foreign_key: { to_table: :users }
 belongs_to :assignee, class_name: "User", optional: true</pre></div>
 <div class="rs">ห้ามปล่อย <code>dependent:</code> ว่างบน <code>has_many</code> — กำหนดนโยบายการลบไว้ตั้งแต่แรกเสมอ</div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>คำสั่ง <code>rails g model Book title:string author:references</code> เพิ่มอะไรลงใน migration?</p>
-  <div class="opts">
-    <button type="button">แค่คอลัมน์ integer <code>author_id</code></button>
-    <button type="button">คอลัมน์ <code>author_id</code>, index บนคอลัมน์นั้น และ foreign key constraint</button>
-    <button type="button">บรรทัด <code>has_many :books</code> ใน <code>Author</code></button>
-    <button type="button">ตารางกลางแยกชื่อ <code>authors_books</code></button>
-  </div>
-  <p class="explain"><code>t.references :author, null: false, foreign_key: true</code> จะสร้างคอลัมน์, ใส่ index และเพิ่ม foreign key constraint ในฐานข้อมูลให้ครบ</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>คุณพยายามบันทึก <code>Book.create(title: "No Author")</code> โดยไม่มี <code>author</code> จะเกิดอะไรขึ้นเป็นค่าเริ่มต้นใน Rails 8?</p>
-  <div class="opts">
-    <button type="button">Validation ไม่ผ่าน พร้อมข้อความ <code>Author must exist</code></button>
-    <button type="button">บันทึกสำเร็จโดยมี <code>author_id: nil</code></button>
-    <button type="button">Rails สร้าง <code>Author</code> ว่างๆ ให้อัตโนมัติ</button>
-    <button type="button">โยน error <code>NameError</code></button>
-  </div>
-  <p class="explain"><code>belongs_to</code> บังคับให้ record ที่อ้างถึงต้องมีอยู่จริงเป็นค่าเริ่มต้น ใส่ <code>optional: true</code> เฉพาะกรณีที่ไม่มีแม่ได้จริงๆ เท่านั้น</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>option <code>dependent:</code> ตัวไหนที่ป้องกันไม่ให้ลบ <code>Author</code> หากยังมีหนังสืออยู่?</p>
-  <div class="opts">
-    <button type="button"><code>dependent: :destroy</code></button>
-    <button type="button"><code>dependent: :delete_all</code></button>
-    <button type="button"><code>dependent: :restrict_with_error</code></button>
-    <button type="button"><code>dependent: :nullify</code></button>
-  </div>
-  <p class="explain"><code>:restrict_with_error</code> จะป้องกันการลบและเพิ่ม error ให้กับ record แม่เมื่อยังมี record ลูกอยู่</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r065-defining-relationships"> ทำเครื่องหมายว่าอ่านบท r065 แล้ว</label><div class="pager"><a href="r064-relationship-project.html">◀ r064 โปรเจกต์ 3: หนังสือและผู้เขียน</a><a href="r066-relationship-apis.html">r066 API สำหรับ record ที่เกี่ยวข้องกัน ▶</a></div></div>

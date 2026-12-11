@@ -96,7 +96,7 @@ end</pre></div>
 <div class="term" data-title="zsh — ~/project2" data-prompt="~/project2 %"><script type="application/json">[
   {"c": "bin/rails g model User title:text first_name:text last_name:text", "o": "      invoke  active_record\n      create    db/migrate/20260401090000_create_users.rb\n      create    app/models/user.rb\n      invoke  test_unit\n      create    test/models/user_test.rb\n      create    test/fixtures/users.yml", "n": "Creates the migration, <code>User</code> model, and test files."},
   {"c": "bin/rails db:migrate", "o": "== 20260401090000 CreateUsers: migrating ======================================\n-- create_table(:users)\n   -> 0.0018s\n== 20260401090000 CreateUsers: migrated (0.0019s) =============================", "n": "Creates the <code>users</code> table and updates <code>db/schema.rb</code>."},
-  {"c": "bin/rails s", "o": "=> Booting Puma\n=> Rails 8.0.2 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Keep Puma running here; use a second tab for generators and <code>curl</code>."}
+  {"c": "bin/rails s", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Keep Puma running here; use a second tab for generators and <code>curl</code>."}
 ]</script></div>
 <div class="code" data-label="sh · verify server is up (second terminal)"><pre>curl -i http://127.0.0.1:3000/up   <span class="c"># HTTP/1.1 200 OK (built-in Rails 8 healthcheck)</span></pre></div>
 
@@ -113,27 +113,6 @@ end</pre></div>
 </table></div>
 <p>Next: <a href="r052-rest-principles.html">REST in one page</a> to map URLs and HTTP verbs.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>After running <code>bin/rails g model User title:text first_name:text last_name:text</code>, what must you run before the <code>users</code> table exists in the database?</p>
-  <div class="opts">
-    <button type="button"><code>bundle install</code></button>
-    <button type="button"><code>bin/rails s</code></button>
-    <button type="button"><code>bin/rails db:migrate</code></button>
-    <button type="button"><code>bin/rails routes</code></button>
-  </div>
-  <p class="explain">The generator only writes the migration file; <code>bin/rails db:migrate</code> executes it and creates the table.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>Why do we pass <code>--api</code> to <code>rails new project2 --api</code>?</p>
-  <div class="opts">
-    <button type="button">It skips HTML views, asset pipelines and browser middleware we don't need for a JSON API</button>
-    <button type="button">It installs PostgreSQL automatically</button>
-    <button type="button">It generates a <code>UsersController</code> for us</button>
-    <button type="button">It enables CORS for all origins</button>
-  </div>
-  <p class="explain">API-only mode trims Rails down to a lean JSON server built on <code>ActionController::API</code> (see <a href="r011-api-only-mode.html">API-only mode</a>).</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r051-crud-new-project"> Mark lesson r051 as read</label><div class="pager"><a href="r050-console-data.html">◀ r050 Writing data in the Rails console</a><a href="r052-rest-principles.html">r052 REST in one page ▶</a></div></div>

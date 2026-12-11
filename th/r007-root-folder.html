@@ -101,7 +101,7 @@
 
 <div class="code" data-label="Gemfile — การเพิ่ม gem"><pre>source "https://rubygems.org"
 
-gem "rails", "~&gt; 8.0.1"
+gem "rails", "~&gt; 8.1.4"
 gem "pg", "~&gt; 1.5"
 gem "rack-cors"          # เพิ่มเองแล้วรัน bundle install
 
@@ -117,12 +117,6 @@ end</pre></div>
 
 <p>ไฟล์เพิ่มเติมที่ Rails 8 สร้างไว้ที่ root (<code>Dockerfile</code>, <code>.rubocop.yml</code>, <code>.github/</code>) ดูต่อใน <a href="r010-other-files.html">ไฟล์อื่นๆ ที่คุณจะได้เจอ</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คุณต้องการเพิ่ม Ruby gem ตัวใหม่เข้าโปรเจกต์ ต้องแก้ไฟล์ไหน?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>Rakefile</code></button><button type="button"><code>Gemfile</code></button><button type="button"><code>config.ru</code></button></div><p class="explain">แก้ที่ <code>Gemfile</code> แล้วรัน <code>bundle install</code> จากนั้น Bundler จะอัปเดต <code>Gemfile.lock</code> ให้เอง</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมควร commit <code>Gemfile.lock</code> เข้า Git แทนที่จะ ignore?</p><div class="opts"><button type="button">เพื่อให้เพื่อนร่วมทีมทุกคนและทุก server ติดตั้ง gem เวอร์ชันเดียวกันเป๊ะ</button><button type="button">เพราะ Ruby บูตไม่ได้ถ้าไม่มี lockfile</button><button type="button">เพราะมันเก็บรหัสผ่านฐานข้อมูลของคุณ</button></div><p class="explain"><code>Gemfile.lock</code> ล็อกเวอร์ชันเป๊ะๆ ของทุก gem และ dependency ย่อย ช่วยป้องกันปัญหา "รันบนเครื่องฉันได้ แต่เครื่องอื่นพัง"</p></div>
-
-<div class="quiz" data-a="1"><p>คุณรัน <code>ls</code> ในโฟลเดอร์ root แล้วมองไม่เห็น <code>.ruby-version</code> เพราะอะไร?</p><div class="opts"><button type="button">Rails 8 ลบทิ้งหลังตั้งค่าเสร็จ</button><button type="button">ไฟล์ที่ขึ้นต้นด้วยจุดจะถูกซ่อนเป็นค่าเริ่มต้น ให้รัน <code>ls -la</code></button><button type="button">มันอยู่ในโฟลเดอร์ <code>config/</code></button></div><p class="explain">บน macOS และ Linux ไฟล์ dotfile จะถูกซ่อนจากคำสั่ง <code>ls</code> ปกติ ต้องใส่ <code>-la</code> เพื่อแสดงทั้งหมด</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r007-root-folder"> ทำเครื่องหมายว่าอ่านบท r007 แล้ว</label><div class="pager"><a href="r006-first-run.html">◀ r006 รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ</a><a href="r008-config-folder.html">r008 โฟลเดอร์ config ▶</a></div></div>

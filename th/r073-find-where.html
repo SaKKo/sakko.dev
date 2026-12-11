@@ -122,37 +122,6 @@ User.where(active: true).count                     <span class="c"># SELECT COUN
 
 <div class="warn">การแทรก <code>params</code> ลงใน SQL เปิดช่องให้โจมตีฐานข้อมูล ดูเพิ่มใน <a href="02-sql-injection.html">บทเรียนความปลอดภัย 02: SQL Injection</a></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>จะเกิดอะไรขึ้นเมื่อ <code>User.find_by(email: "nobody@example.com")</code> ไม่พบแถวที่ตรงเงื่อนไข?</p>
-  <div class="opts">
-    <button type="button">raise <code>ActiveRecord::RecordNotFound</code></button>
-    <button type="button">คืนค่า array ว่าง <code>[]</code></button>
-    <button type="button">คืนค่า <code>nil</code></button>
-    <button type="button">คืนค่า <code>User</code> ใหม่ที่ยังไม่ถูกบันทึก</button>
-  </div>
-  <p class="explain"><code>find_by</code> คืนค่า <code>nil</code> เมื่อไม่พบข้อมูล ใช้ <code>find_by!</code> (มีเครื่องหมายตกใจ) หรือ <code>find</code> หากต้องการให้ raise <code>ActiveRecord::RecordNotFound</code></p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>คุณต้องการรู้แค่ว่ามี admin ที่ active อยู่อย่างน้อยหนึ่งคนหรือไม่ query ไหนทำงานน้อยที่สุด?</p>
-  <div class="opts">
-    <button type="button"><code>User.where(role: "admin", active: true).exists?</code></button>
-    <button type="button"><code>User.where(role: "admin", active: true).to_a.any?</code></button>
-    <button type="button"><code>User.where(role: "admin", active: true).count &gt; 0</code></button>
-  </div>
-  <p class="explain"><code>exists?</code> รัน <code>SELECT 1 ... LIMIT 1</code> และหยุดทันทีที่เจอแถวแรก โดยไม่ต้องนับทุกแถวหรือโหลด Ruby object</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>การเรียก <code>where</code> ข้อใดปลอดภัยจาก SQL injection เมื่อ <code>params[:q]</code> มาจาก client?</p>
-  <div class="opts">
-    <button type="button"><code>User.where("first_name = '#{params[:q]}'")</code></button>
-    <button type="button"><code>User.where("first_name = ?", params[:q])</code></button>
-    <button type="button"><code>User.where("first_name = #{params[:q]}")</code></button>
-  </div>
-  <p class="explain">การส่ง <code>?</code> พร้อม argument แยกจะ bind parameter อย่างปลอดภัย ส่วน string interpolation (<code>#{}</code>) จะฝังค่าดิบจาก user ลงในคำสั่ง SQL โดยตรง</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r073-find-where"> ทำเครื่องหมายว่าอ่านบท r073 แล้ว</label><div class="pager"><a href="r072-validation-errors-api.html">◀ r072 การส่ง validation errors กลับจาก API</a><a href="r074-date-queries.html">r074 การ query ตามวันที่และช่วงเวลา ▶</a></div></div>

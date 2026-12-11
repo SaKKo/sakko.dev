@@ -128,12 +128,6 @@ raise AppError.new("Insufficient balance", code: "INSUFFICIENT_FUNDS", details: 
 <div class="code" data-label="ruby · app/errors/app_error.rb (Zeitwerk autoloaded)"><pre>class AppError &lt; StandardError
 end</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>custom error class ของคุณควรสืบทอดจาก class ใด?</p><div class="opts"><button type="button"><code>Exception</code></button><button type="button"><code>StandardError</code></button><button type="button"><code>Object</code></button><button type="button"><code>ApplicationRecord</code></button></div><p class="explain">การสืบทอดจาก <code>StandardError</code> ทำให้บล็อก <code>rescue</code> ปกติและเครื่องมือจัดการ error ของ Rails มอง class ของเราเป็น error ของแอป ไม่ใช่สัญญาณร้ายแรงของระบบ</p></div>
-
-<div class="quiz" data-a="2"><p>user ที่ login แล้วพยายามลบ invoice ของทีมอื่น error class ไหนเหมาะที่สุด?</p><div class="opts"><button type="button"><code>AppAuthenticationError</code> (401)</button><button type="button"><code>AppError</code> (400)</button><button type="button"><code>AppPermissionDenied</code> (403)</button></div><p class="explain">401 แปลว่า "คุณเป็นใคร?" ส่วน 403 แปลว่า "ฉันรู้ว่าคุณเป็นใคร แต่คุณไม่มีสิทธิ์ทำสิ่งนี้"</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมจึงครอบ error class ที่นิยามใน initializer ด้วย <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">เพื่อให้ reload ไปพร้อมกับ controller และ model ได้อย่างสะอาดในโหมด development</button><button type="button">เพราะ Ruby ห้ามนิยาม class ที่ระดับ top level</button><button type="button">เพื่อให้มันคืน 400 อัตโนมัติโดยไม่ต้องใช้ <code>rescue_from</code></button></div><p class="explain">ในโหมด development Rails จะ reload class ใต้ <code>app/</code> ทุกครั้งที่แก้ไฟล์ <code>to_prepare</code> ช่วยให้ error class ใน initializer ซิงก์ตามไปด้วย</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r099-custom-errors"> ทำเครื่องหมายว่าอ่านบท r099 แล้ว</label><div class="pager"><a href="r098-raising-errors.html">◀ r098 การ raise error</a><a href="r100-rescue-from.html">r100 การดักจับ error ใน controller ▶</a></div></div>

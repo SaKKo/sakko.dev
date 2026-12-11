@@ -142,10 +142,6 @@ end</pre></div>
   render json: current_user.as_admin_profile_json
 end</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไม <code>skip_before_action :set_current_user</code> จึงควรใส่ <code>only:</code> เสมอ?</p><div class="opts"><button type="button">Rails จะแจ้ง syntax error ถ้าไม่ใส่</button><button type="button">ถ้าไม่ใส่ <code>only:</code> ทุก action ทั้งในปัจจุบันและอนาคตของ controller นั้นจะไม่ต้องยืนยันตัวตน</button><button type="button">มันจะข้าม <code>rescue_from</code> ไปด้วย</button><button type="button">ไม่งั้นมันจะทำงานเฉพาะกับ <code>POST</code> request</button></div><p class="explain">การเขียน <code>skip_before_action</code> เปล่าๆ จะปิด filter ทั้ง controller ทำให้ action ใหม่ที่เพิ่มเข้ามาทีหลังเปิดโล่งโดยไม่รู้ตัว</p></div>
-
-<div class="quiz" data-a="0"><p>คุณเพิ่ม admin route ใหม่ <code>POST /api/v1/admin/invoices</code> ที่ชี้ไปที่ <code>api/v1/admin/invoices#create</code> ตัว <code>check_permissions</code> จะมองหา permission string ชื่ออะไร?</p><div class="opts"><button type="button"><code>"api/v1/admin/invoices#create"</code></button><button type="button"><code>"invoices:create"</code></button><button type="button"><code>"POST /api/v1/admin/invoices"</code></button><button type="button">ยังไม่มี จนกว่าจะไปลงทะเบียนใน migration</button></div><p class="explain"><code>check_permissions</code> สร้าง string <code>"#{params[:controller]}##{params[:action]}"</code> ซึ่งตรงกับ string ที่ <code>Permission.all_admin_permissions</code> สร้างขึ้นมา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r093-auth-chain"> ทำเครื่องหมายว่าอ่านบท r093 แล้ว</label><div class="pager"><a href="r092-controller-filters.html">◀ r092 Controller Callback (Filter)</a><a href="r094-around-after.html">r094 around_action และ after_action ▶</a></div></div>

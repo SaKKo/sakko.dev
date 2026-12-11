@@ -141,10 +141,6 @@ end</pre></div>
 ]</script></div>
 <div class="note"><code>normalizes</code> ข้าม <code>nil</code> เป็นค่าเริ่มต้น (ส่ง <code>apply_to_nil: true</code> ถ้ารวมด้วย) สำหรับข้อมูลซับซ้อน ให้ override writer: <code>def permissions=(v); super(Array(v).compact.map(&amp;:to_s).sort); end</code></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คุณต้องการส่งอีเมลให้ user หลังจากบัญชีของเขาถูกสร้างเสร็จแล้ว ควรใช้ callback ตัวไหน?</p><div class="opts"><button type="button"><code>before_create</code></button><button type="button"><code>after_save</code></button><button type="button"><code>after_create_commit</code></button><button type="button"><code>after_initialize</code></button></div><p class="explain">หลัง commit แล้วจะมั่นใจได้ว่าแถวข้อมูลของ user ถูกบันทึกลง DB จริงและ background mail job มองเห็นแน่นอน ให้ส่งเข้าคิวด้วย <code>deliver_later</code></p></div>
-
-<div class="quiz" data-a="1"><p>ทำไม <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> ถึงดีกว่า <code>before_save { self.email = email.strip.downcase }</code>?</p><div class="opts"><button type="button"><code>normalizes</code> ข้าม database transaction</button><button type="button"><code>normalizes</code> ทำความสะอาดค่าทันทีที่ assign และยัง normalize argument ที่ส่งให้ query อย่าง <code>find_by(email: ...)</code> ด้วย</button><button type="button"><code>before_save</code> ไม่สามารถแก้ไข attribute ที่เป็น string ได้</button></div><p class="explain"><code>normalizes</code> รันทันทีตอนกำหนดค่า (validation จึงเห็นค่าที่สะอาดแล้ว) และ normalize ค่าที่ส่งเข้าเมธอดค้นหาอย่าง <code>find_by</code> และ <code>where</code> ให้อัตโนมัติ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r085-callbacks-practice"> ทำเครื่องหมายว่าอ่านบท r085 แล้ว</label><div class="pager"><a href="r084-callbacks-intro.html">◀ r084 Model Callbacks: ลำดับการทำงาน</a><a href="r086-callbacks-halting.html">r086 การหยุด, การข้าม และหลักการเลือกใช้ Callback ▶</a></div></div>

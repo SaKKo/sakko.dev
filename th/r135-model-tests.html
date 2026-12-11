@@ -125,26 +125,6 @@ end</pre></div>
 
 <p>ส่วน HTTP status code, auth header และโครงสร้าง JSON เก็บไว้เทสต์ใน <a href="r136-integration-tests.html">Integration test สำหรับ endpoints</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไม validation test ควรเช็ก <code>role.errors[:permissions]</code> เพิ่มเติมจาก <code>assert_not role.valid?</code>?</p>
-  <div class="opts">
-    <button type="button"><code>role.valid?</code> จะไม่เติมค่าใน <code>errors</code> จนกว่าเราจะอ่านมัน</button>
-    <button type="button">เพื่อพิสูจน์ว่า record ไม่ผ่านเพราะ validation ตัวที่เรากำลังเทสต์จริง ไม่ใช่เพราะลืมใส่ฟิลด์อื่น</button>
-    <button type="button">Minitest บังคับให้มีอย่างน้อยสอง assertion ต่อหนึ่ง test</button>
-  </div>
-  <p class="explain">ถ้าเผลอปล่อยให้ฟิลด์จำเป็นตัวอื่นว่างอยู่ <code>assert_not role.valid?</code> ก็จะยังผ่านอยู่ดีแม้ custom validation ของเราจะพังก็ตาม</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>เวลาเทสต์ scope อย่าง <code>Role.active</code> ทำไมต้องเช็กทั้ง <code>assert_includes</code> และ <code>assert_not_includes</code>?</p>
-  <div class="opts">
-    <button type="button">เพื่อพิสูจน์ว่า scope เก็บแถวที่ตรงเงื่อนไขไว้ และกรองแถวที่ไม่ตรงเงื่อนไขออกจริง</button>
-    <button type="button">เพราะ <code>assert_includes</code> เช็กแค่แถวแรกเท่านั้น</button>
-    <button type="button">เพื่อบังคับให้ ActiveRecord รัน SQL query สองรอบ</button>
-  </div>
-  <p class="explain">ถ้าไม่มี <code>assert_not_includes</code> ตัว scope ที่พังแล้วเผลอคืน <code>Role.all</code> ก็จะยังผ่าน test ไปได้</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r135-model-tests"> ทำเครื่องหมายว่าอ่านบท r135 แล้ว</label><div class="pager"><a href="r134-fixtures.html">◀ r134 Fixtures</a><a href="r136-integration-tests.html">r136 Integration Tests สำหรับ Endpoints ▶</a></div></div>

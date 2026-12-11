@@ -135,37 +135,6 @@ end</pre></div>
 
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"p": "myapp(dev)>", "c": "role.soft_delete!", "o": "  Role Update All (0.6ms)  UPDATE \"roles\" SET \"deleted_at\" = $1, \"updated_at\" = $2 WHERE \"roles\".\"id\" = $3\n=> true"}, {"p": "myapp(dev)>", "c": "Role.find(role.id)", "o": "ActiveRecord::RecordNotFound: Couldn't find Role with 'id'=\"0193...\"", "n": "Hidden by <code>default_scope</code> — controllers return 404 automatically."}, {"p": "myapp(dev)>", "c": "Role.with_deleted.find(role.id).restore", "o": "=> true"}, {"p": "myapp(dev)>", "c": "role.destroy", "o": "AppSoftDeleteError: Direct call to #destroy is blocked on Role. Use #soft_delete! or #hard_destroy! instead."}]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why does <code>Role.find(id)</code> raise <code>RecordNotFound</code> for a soft-deleted role?</p>
-  <div class="opts">
-    <button type="button">Soft delete really deletes the row</button>
-    <button type="button">The <code>default_scope</code> adds <code>deleted_at IS NULL</code></button>
-    <button type="button">The ID changes when soft-deleted</button>
-    <button type="button"><code>find</code> ignores scopes</button>
-  </div>
-  <p class="explain"><code>default_scope { not_deleted }</code> hides rows where <code>deleted_at</code> is set. Use <code>Role.with_deleted</code> when you really need deleted rows (e.g. to restore).</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>What happens if a <code>scope</code> lambda returns <code>nil</code> (for example, <code>where(status: s) if s.present?</code> when <code>s</code> is blank)?</p>
-  <div class="opts">
-    <button type="button">ActiveRecord returns <code>all</code>, so chaining continues safely</button>
-    <button type="button">ActiveRecord raises <code>NoMethodError</code> on the next chained method</button>
-    <button type="button">ActiveRecord returns an empty array <code>[]</code></button>
-  </div>
-  <p class="explain">Scopes always return an <code>ActiveRecord::Relation</code>. If the lambda evaluates to <code>nil</code> or <code>false</code>, Rails falls back to <code>all</code>.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Why is <code>unscope(where: :deleted_at)</code> safer than <code>unscoped</code>?</p>
-  <div class="opts">
-    <button type="button"><code>unscoped</code> is deprecated in Rails 8</button>
-    <button type="button"><code>unscope</code> is faster in PostgreSQL</button>
-    <button type="button"><code>unscope</code> removes only the <code>deleted_at</code> filter, while <code>unscoped</code> strips every condition including association scopes</button>
-  </div>
-  <p class="explain">Calling <code>user.roles.unscoped</code> would drop the <code>user_id</code> filter too and return every role in the database.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r075-scopes"> Mark lesson r075 as read</label><div class="pager"><a href="r074-date-queries.html">◀ r074 Querying by date and range</a><a href="r076-ordering.html">r076 Ordering and limiting ▶</a></div></div>

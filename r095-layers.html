@@ -164,26 +164,6 @@ end</pre></div>
 <h2 class="h-try">Practice: where does it go?</h2>
 <div class="demo"><header><b>sort the code</b><span>pick a layer for each</span></header><div class="body"><div class="sorter"><script type="application/json">{"buckets": [{"id": "controller", "label": "controller"}, {"id": "model", "label": "model"}, {"id": "service", "label": "service"}, {"id": "job", "label": "job"}], "items": [{"t": "Read <code>X-App-Key<\/code> from headers and set <code>current_client_application<\/code>", "a": "controller", "why": "It reads the request: controller (a <code>before_action<\/code> in <code>Client::AppController<\/code>)."}, {"t": "Check that a role's permissions all exist on its client application", "a": "model", "why": "A rule about the data: a model validation (<code>validate_permissions_inclusion<\/code>)."}, {"t": "Check a username and password against the company directory", "a": "service", "why": "External system: <code>DirectoryService<\/code>."}, {"t": "POST a signed event to a client's webhook URL, retrying on failure", "a": "job", "why": "Slow, can fail, must retry: a job."}, {"t": "Decide which fields an admin sees for a client application", "a": "model", "why": "JSON shape belongs to the model: <code>as_admin_json<\/code>."}, {"t": "Whitelist <code>name<\/code>, <code>webhook_url<\/code> and <code>allowed_hosts<\/code> from the request body", "a": "controller", "why": "Strong params are an HTTP concern: <code>client_application_params<\/code>."}, {"t": "Sign and verify HS256 JWTs", "a": "service", "why": "Stateless algorithm used from several places: <code>TokenService<\/code>."}, {"t": "Generate <code>app_key<\/code> and <code>api_secret<\/code> when a client application is created", "a": "model", "why": "A default for this record: <code>before_validation<\/code> callback in the model."}, {"t": "Check whether a <code>return_to<\/code> URL's host is in the app's <code>allowed_hosts<\/code>", "a": "model", "why": "It's a question about this app's own data: <code>ClientApplication#safe_return_url<\/code>. The controller just calls it."}, {"t": "Sync every department name from the directory into the <code>departments<\/code> table, nightly", "a": "job", "why": "Scheduled background work: a job that calls the directory service."}]}</script></div></div></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>You need to check whether a user's <code>return_to</code> URL belongs to one of the <code>allowed_hosts</code> stored on a <code>ClientApplication</code> record. Where should that check live?</p>
-  <div class="opts">
-    <button type="button">In a <code>before_action</code> in the controller, looping over <code>allowed_hosts</code> directly</button>
-    <button type="button">On the <code>ClientApplication</code> model, with the controller calling it</button>
-    <button type="button">In a background job so it does not slow down the request</button>
-  </div>
-  <p class="explain">It is a rule about a record's own data, so it belongs on <code>ClientApplication</code> (e.g. <code>safe_return_url?</code>). The controller reads the param and calls the model method.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>Which of these is a sign that a concern is being misused?</p>
-  <div class="opts">
-    <button type="button">It is only included by one model, just to make that model's file shorter</button>
-    <button type="button">It adds <code>deleted_at</code> scopes and methods shared by six different models</button>
-    <button type="button">It lives in <code>app/models/concerns/</code></button>
-  </div>
-  <p class="explain">Concerns are for behaviour genuinely shared across several models or controllers. Splitting one model into single-use concerns just hides complexity across more files.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r095-layers"> Mark lesson r095 as read</label><div class="pager"><a href="r094-around-after.html">◀ r094 around_action and after_action</a><a href="r096-services.html">r096 Service objects and jobs ▶</a></div></div>

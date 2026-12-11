@@ -162,36 +162,6 @@ end</pre></div>
 </ul>
 <p>Next: use <a href="r134-fixtures.html">Fixtures</a> for clean, reusable starting rows.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why do you run a new test and watch it fail (Red) before writing the implementation?</p>
-  <div class="opts">
-    <button type="button">Because Rails will not load the model until a test fails</button>
-    <button type="button">To prove the test actually catches the missing behaviour and is not passing by accident</button>
-    <button type="button">To warm up the test database</button>
-  </div>
-  <p class="explain">If a test passes before you write the feature, it is either testing the wrong thing or the assertion is too weak.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Why did the lowercase test call <code>user.reload</code> before asserting <code>user.email</code>?</p>
-  <div class="opts">
-    <button type="button"><code>user.email</code> is nil until you call <code>reload</code></button>
-    <button type="button">Minitest requires <code>reload</code> after every <code>save</code></button>
-    <button type="button">To confirm the lowercased value was actually written to the database, not just changed in memory</button>
-  </div>
-  <p class="explain"><code>reload</code> fetches the row back from the database, proving the persisted value is lowercase.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>In Rails 8, what is the cleanest replacement for a <code>before_validation</code> callback that downcases an email?</p>
-  <div class="opts">
-    <button type="button"><code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code></button>
-    <button type="button"><code>after_save :downcase_email</code></button>
-    <button type="button"><code>validates :email, lowercase: true</code></button>
-  </div>
-  <p class="explain"><code>normalizes</code> is built into ActiveRecord in Rails 7.1+/8 and normalizes values both when writing records and when querying with <code>find_by</code>.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r133-tdd"> Mark lesson r133 as read</label><div class="pager"><a href="r132-test-basics.html">◀ r132 Your first Rails test</a><a href="r134-fixtures.html">r134 Fixtures ▶</a></div></div>

@@ -94,10 +94,6 @@
   end
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Which of these is <b>not</b> available in <code>ActionController::API</code> out of the box?</p><div class="opts"><button type="button"><code>rescue_from</code></button><button type="button"><code>cookies</code></button><button type="button"><code>params.require(...).permit(...)</code></button><button type="button"><code>render json:</code></button></div><p class="explain">Cookies are a browser concern, so API mode leaves them out. We add <code>ActionController::Cookies</code> back in <code>Api::AppController</code> for the admin login cookie.</p></div>
-
-<div class="quiz" data-a="2"><p>Your API-only app needs encrypted cookies for one set of admin endpoints. What is the right way to enable them?</p><div class="opts"><button type="button">Set <code>config.api_only = false</code> in <code>config/application.rb</code></button><button type="button">Change <code>ApplicationController</code> to inherit from <code>ActionController::Base</code></button><button type="button">Keep <code>ActionController::API</code> and add <code>include ActionController::Cookies</code> where needed</button></div><p class="explain">Add back only the single module you need instead of pulling in the entire browser stack of <code>ActionController::Base</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r011-api-only-mode"> Mark lesson r011 as read</label><div class="pager"><a href="r010-other-files.html">◀ r010 Other files you will meet</a><a href="r012-request-lifecycle.html">r012 One request, start to finish ▶</a></div></div>

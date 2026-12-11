@@ -180,10 +180,6 @@ end</pre></div>
  {"k": "7. Private helpers", "dir": false, "d": "โค้ด callback และ helper ภายในเก็บไว้ใต้ <code>private</code>"}
 ]</script></div></div></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไม <code>ApplicationRecord</code> ถึงต้องเรียก <code>primary_abstract_class</code>?</p><div class="opts"><button type="button">เพื่อทำให้ทุก model เป็นแบบ read-only</button><button type="button">เพื่อสร้างตาราง <code>application_records</code></button><button type="button">เพื่อบอก Active Record ว่าคลาสนี้ไม่มีตารางของตัวเอง และเป็น base class สำหรับ primary DB</button><button type="button">เพื่อปิดการทำงานของ validation ใน child model</button></div><p class="explain"><code>ApplicationRecord</code> เป็น abstract parent class สำหรับแชร์พฤติกรรมข้าม model โดยไม่ได้ผูกกับตารางใดใน database</p></div>
-
-<div class="quiz" data-a="0"><p>คุณต้องการให้ทุก model ในแอปตัดคอลัมน์ที่ลงท้ายด้วย <code>_token</code> ออกหากมีใครเผลอเรียก <code>as_json</code> ควรใส่โค้ดนี้ไว้ที่ไหน?</p><div class="opts"><button type="button">ใน <code>ApplicationRecord</code> (หรือ concern ที่มัน include)</button><button type="button">ก๊อปปี้ไปใส่ในไฟล์ model ทุกไฟล์</button><button type="button">ใน <code>db/schema.rb</code></button><button type="button">ใน <code>config/routes.rb</code></button></div><p class="explain">safety net ที่ใช้ร่วมกันทั้งแอปควรอยู่ครั้งเดียวใน <code>ApplicationRecord</code> เพื่อให้ทั้ง model ปัจจุบันและที่จะสร้างในอนาคตสืบทอดไปใช้โดยอัตโนมัติ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r081-application-record"> ทำเครื่องหมายว่าอ่านบท r081 แล้ว</label><div class="pager"><a href="r080-pagination.html">◀ r080 Pagination</a><a href="r082-json-shapes.html">r082 รูปแบบ JSON และ Serializers ▶</a></div></div>

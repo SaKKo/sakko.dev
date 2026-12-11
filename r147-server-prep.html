@@ -108,34 +108,6 @@ ufw status numbered
   <li><a href="s02-ubuntu-server-folders.html">s02 · Ubuntu Server Folders</a> — <code>/etc</code>, <code>/var/log</code>, <code>/home</code>, <code>/srv</code> layout.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why should you run <code>ufw allow OpenSSH</code> <i>before</i> <code>ufw enable</code>?</p>
-  <div class="opts">
-    <button type="button">Because <code>ufw</code> cannot open port 22 after it is enabled</button>
-    <button type="button">Because enabling the firewall with default-deny drops new SSH connections and can lock you out</button>
-    <button type="button">Because Nginx requires port 22 to talk to Passenger</button>
-  </div>
-  <p class="explain">UFW defaults to denying incoming traffic. Adding the OpenSSH rule first guarantees you can still reconnect over SSH after the firewall turns on.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>Which three inbound TCP ports does a standard Rails + Nginx production VM need open to the internet?</p>
-  <div class="opts">
-    <button type="button">22 (SSH), 80 (HTTP), and 443 (HTTPS)</button>
-    <button type="button">22 (SSH), 3000 (Puma), and 5432 (PostgreSQL)</button>
-    <button type="button">80 (HTTP), 443 (HTTPS), and 5432 (PostgreSQL)</button>
-  </div>
-  <p class="explain">Only SSH, HTTP, and HTTPS should be public. PostgreSQL (5432) and internal app ports stay bound to localhost or a private network.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Why is 2 GB RAM recommended as the minimum for a Rails VM instead of 512 MB or 1 GB?</p>
-  <div class="opts">
-    <button type="button">Ubuntu 24.04 refuses to boot with less than 2 GB RAM</button>
-    <button type="button">Nginx alone uses 1.5 GB of RAM at idle</button>
-    <button type="button">Compiling Ruby and native gems during <code>bundle install</code> can exhaust 1 GB and get killed by the OOM killer</button>
-  </div>
-  <p class="explain">Ruby and C-extension gems need memory headroom during compilation and while running multiple Rails workers.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r147-server-prep"> Mark lesson r147 as read</label><div class="pager"><a href="r146-env-vars.html">◀ r146 Environment variables and settings</a><a href="r148-deploy-user.html">r148 A deploy user ▶</a></div></div>

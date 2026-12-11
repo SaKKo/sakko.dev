@@ -140,10 +140,6 @@ end</pre></div>
 ]</script></div>
 <div class="note"><code>normalizes</code> ignores <code>nil</code> by default (pass <code>apply_to_nil: true</code> to include it). For complex types, override the writer: <code>def permissions=(v); super(Array(v).compact.map(&amp;:to_s).sort); end</code>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>You need to email the user after their account is created. Which callback should you use?</p><div class="opts"><button type="button"><code>before_create</code></button><button type="button"><code>after_save</code></button><button type="button"><code>after_create_commit</code></button><button type="button"><code>after_initialize</code></button></div><p class="explain">After commit, the user row is guaranteed to be persisted and visible to the background mail job. Enqueue with <code>deliver_later</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>Why is <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> better than <code>before_save { self.email = email.strip.downcase }</code>?</p><div class="opts"><button type="button"><code>normalizes</code> skips database transactions</button><button type="button"><code>normalizes</code> cleans the value on assignment and also normalizes query arguments like <code>find_by(email: ...)</code></button><button type="button"><code>before_save</code> cannot modify string attributes</button></div><p class="explain"><code>normalizes</code> runs immediately on assignment (so validations see the clean value) and automatically normalizes values passed to finder methods like <code>find_by</code> and <code>where</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r085-callbacks-practice"> Mark lesson r085 as read</label><div class="pager"><a href="r084-callbacks-intro.html">◀ r084 Model callbacks: the order</a><a href="r086-callbacks-halting.html">r086 Halting, skipping and rules of thumb ▶</a></div></div>

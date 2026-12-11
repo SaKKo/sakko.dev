@@ -136,27 +136,6 @@ POST   /api/v1/admin/users/:id/toggle_admin</pre></div>
 
 <p>ต่อไป: <a href="r053-generate-controller.html">สร้าง <code>UsersController</code></a> (และดูวิธีเขียน route บรรทัดเดียวใน <a href="r061-resourceful-routing.html">Resourceful routing</a>)</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>การที่ REST API เป็นแบบ <em>stateless</em> หมายความว่าอย่างไร?</p>
-  <div class="opts">
-    <button type="button">API ไม่สามารถใช้ฐานข้อมูลได้</button>
-    <button type="button">แต่ละ request มีข้อมูลครบทุกอย่างที่ต้องใช้ในการประมวลผล และ server ไม่จำสถานะหน้าจอของ client ข้ามระหว่าง request</button>
-    <button type="button">ทุก endpoint ต้องใช้ <code>GET</code></button>
-    <button type="button">response ต้องเป็นค่าว่างเสมอ</button>
-  </div>
-  <p class="explain">stateless หมายถึงไม่มี session/screen state ที่ซ่อนอยู่บน server ระหว่าง request — ส่วนฐานข้อมูลยังคงเก็บข้อมูลถาวรตามปกติ</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>ทำไม <code>GET /users/delete?id=7</code> จึงเป็นการออกแบบ endpoint ที่ไม่ดี?</p>
-  <div class="opts">
-    <button type="button">Rails อ่าน query string ไม่ได้</button>
-    <button type="button"><code>id</code> ต้องเป็น string เสมอ</button>
-    <button type="button"><code>GET</code> ต้องไม่เปลี่ยนแปลงข้อมูล และคำกริยาควรอยู่ใน HTTP method (<code>DELETE /users/7</code>)</button>
-    <button type="button"><code>DELETE</code> request ใส่ ID ไม่ได้</button>
-  </div>
-  <p class="explain">เบราว์เซอร์, proxy และ link prefetcher สามารถยิง <code>GET</code> ซ้ำอัตโนมัติได้ ให้ใช้ <code>DELETE /users/7</code> แทน</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r052-rest-principles"> ทำเครื่องหมายว่าอ่านบท r052 แล้ว</label><div class="pager"><a href="r051-crud-new-project.html">◀ r051 เริ่มต้นโปรเจกต์ CRUD</a><a href="r053-generate-controller.html">r053 สร้าง Controller ▶</a></div></div>

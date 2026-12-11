@@ -113,10 +113,6 @@ end</pre></div>
 
 <p>Next, we will look closely at how <a href="r093-auth-chain.html">authentication and permission chains</a> are built with these filters, and when to use <a href="r094-around-after.html"><code>around_action</code> and <code>after_action</code></a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0"><p><code>Api::V1::Admin::AppController</code> declares <code>before_action :set_current_user</code>. <code>RolesController</code> declares <code>before_action :set_client_application</code>. Which runs first?</p><div class="opts"><button type="button">set_current_user</button><button type="button">set_client_application</button><button type="button">Random</button><button type="button">Alphabetical</button></div><p class="explain">Parent callbacks run first, in declaration order. That is why the record lookup can rely on <code>current_user</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>You want a child controller's <code>before_action</code> to run <em>before</em> an inherited <code>before_action</code> from its parent. Which method do you use?</p><div class="opts"><button type="button"><code>before_action</code> with <code>first: true</code></button><button type="button"><code>around_action</code></button><button type="button"><code>prepend_before_action</code></button><button type="button"><code>skip_before_action</code></button></div><p class="explain"><code>prepend_before_action</code> inserts the callback at the front of the chain, ahead of any callbacks declared in parent classes.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r092-controller-filters"> Mark lesson r092 as read</label><div class="pager"><a href="r091-controller-anatomy.html">◀ r091 Anatomy of a resource controller</a><a href="r093-auth-chain.html">r093 Authentication and permission chains ▶</a></div></div>

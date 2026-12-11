@@ -147,12 +147,6 @@ JSON.parse(body, symbolize_names: true) <span class="c"># =&gt; { success: true,
 
 <div class="note">Rails's <code>render json: { ok: true }</code> serializes automatically, and <code>params</code> accepts both string and symbol keys via <code>HashWithIndifferentAccess</code>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Given <code>h = { status: 200 }</code>, what does <code>h["status"]</code> return?</p><div class="opts"><button type="button">200</button><button type="button">KeyError</button><button type="button">nil</button><button type="button">false</button></div><p class="explain">Colon syntax creates a Symbol key (<code>:status</code>). Looking up the String key <code>"status"</code> with <code>[]</code> misses and returns <code>nil</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>You have a deeply nested API response <code>res</code> and want <code>res[:data][:user][:email]</code> without crashing if <code>:user</code> is missing. Which method should you use?</p><div class="opts"><button type="button">res.dig(:data, :user, :email)</button><button type="button">res.fetch(:data, :user, :email)</button><button type="button">res.merge(:data, :user, :email)</button><button type="button">res.select(:data, :user, :email)</button></div><p class="explain"><code>dig</code> walks nested hashes (and arrays) step by step and returns <code>nil</code> as soon as any level is missing.</p></div>
-
-<div class="quiz" data-a="1"><p>What is the difference between <code>h[:role]</code> and <code>h.fetch(:role)</code> when <code>:role</code> is not in <code>h</code>?</p><div class="opts"><button type="button">Both return nil</button><button type="button">[] returns nil; fetch raises KeyError</button><button type="button">[] raises KeyError; fetch returns nil</button><button type="button">Both return false</button></div><p class="explain"><code>fetch</code> without a default raises <code>KeyError</code>, which catches missing required keys early instead of letting <code>nil</code> silently flow through your code.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r020-hashes"> Mark lesson r020 as read</label><div class="pager"><a href="r019-arrays.html">◀ r019 Arrays</a><a href="r021-conditionals.html">r021 if / else / elsif / unless ▶</a></div></div>

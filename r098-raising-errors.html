@@ -134,12 +134,6 @@ end</pre></div>
 
 <p>Next: <a href="r099-custom-errors.html">Custom error classes</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What exception class does <code>raise "something broke"</code> raise?</p><div class="opts"><button type="button"><code>StandardError</code></button><button type="button"><code>RuntimeError</code></button><button type="button"><code>ArgumentError</code></button><button type="button"><code>Exception</code></button></div><p class="explain">Passing a bare string to <code>raise</code> defaults to <code>RuntimeError</code>, which is a direct subclass of <code>StandardError</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>What is the difference between <code>@user.save</code> and <code>@user.save!</code> when a validation fails?</p><div class="opts"><button type="button"><code>save!</code> skips validations</button><button type="button"><code>save</code> raises and <code>save!</code> returns <code>false</code></button><button type="button"><code>save</code> returns <code>false</code> and <code>save!</code> raises <code>ActiveRecord::RecordInvalid</code></button></div><p class="explain">Bang methods in Active Record raise on failure so a controller's <code>rescue_from</code> can catch them automatically.</p></div>
-
-<div class="quiz" data-a="0"><p>If <code>raise</code> is called inside a method that has an <code>ensure</code> block, what happens?</p><div class="opts"><button type="button">The <code>ensure</code> block runs, then the exception continues bubbling up</button><button type="button">The <code>ensure</code> block is skipped</button><button type="button">The <code>ensure</code> block swallows the exception</button></div><p class="explain"><code>ensure</code> always runs before the method exits, and it does not swallow the exception — the caller still receives it.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r098-raising-errors"> Mark lesson r098 as read</label><div class="pager"><a href="r097-rescue.html">◀ r097 rescue: handling an error</a><a href="r099-custom-errors.html">r099 Custom error classes ▶</a></div></div>

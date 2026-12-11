@@ -114,10 +114,6 @@ end</pre></div>
   {"t":"Check whether a user has a given permission","a":"inst","why":"Asks a question about one specific user (e.g. user.can?(:edit))."}
 ]}</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0"><p>You need a method <code>find_by_api_key(raw_key)</code> that hashes <code>raw_key</code> and looks up the matching <code>ClientApplication</code>. Should it be a class method or an instance method?</p><div class="opts"><button type="button">Class method (<code>def self.find_by_api_key</code>)</button><button type="button">Instance method (<code>def find_by_api_key</code>)</button><button type="button">A private instance method</button></div><p class="explain">You don't have a <code>ClientApplication</code> instance yet — you're looking one up from the table, so it belongs on the class.</p></div>
-
-<div class="quiz" data-a="2"><p>What does a trailing <code>!</code> on a model method like <code>sync_from_directory!</code> signal to callers?</p><div class="opts"><button type="button">It runs in a background job</button><button type="button">It skips all database validations</button><button type="button">It raises an exception on failure or mutates state</button><button type="button">It returns a boolean</button></div><p class="explain">In Ruby and Rails, <code>!</code> signals a "dangerous" or state-changing method (like <code>save!</code> raising on invalid data, or <code>toggle_admin!</code> updating the record).</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r083-class-vs-instance"> Mark lesson r083 as read</label><div class="pager"><a href="r082-json-shapes.html">◀ r082 JSON shapes and serializers</a><a href="r084-callbacks-intro.html">r084 Model callbacks: the order ▶</a></div></div>

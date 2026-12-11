@@ -124,13 +124,6 @@ ENV.fetch("DEBUG", false).to_bool <span class="c"># false</span></pre></div>
 
 <div class="rs">ขึ้นต้นทุกไฟล์ Ruby ด้วย <code># frozen_string_literal: true</code> เพื่อทำให้ string literal แก้ไขไม่ได้ ประหยัดหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ (<a href="r017-strings.html">String</a>)</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="1"><p>ทำไมเราจึงเลือกใช้ UUIDv7 แทน ID ตัวเลขแบบเพิ่มทีละหนึ่ง (auto-increment) ใน API?</p><div class="opts"><button type="button">UUID ใช้พื้นที่ดิสก์น้อยกว่าตัวเลข integer</button><button type="button">เดาไม่ได้ด้วยการนับ และ v7 ยังเรียงตามเวลาที่สร้างเพื่อให้ index ทำงานได้ดี</button><button type="button">Rails 8 ไม่รองรับ primary key แบบ integer แล้ว</button></div><p class="explain">ตัวเลขเรียงลำดับทำให้คนเดาจำนวน record และไล่สุ่ม ID ได้ง่าย ส่วน UUIDv7 เลี่ยง ID ที่เดาได้พร้อมยังคงการเรียงตามเวลาให้ B-tree index ทำงานได้ดี</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม custom error class ใน <code>config/initializers/app_error.rb</code> ถึงต้องห่อไว้ใน <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">เพื่อให้ถูกรันใหม่หลังโค้ด reload ในโหมด development และไม่ค้างเป็นเวอร์ชันเก่า</button><button type="button">เพราะ Ruby ไม่สามารถนิยาม subclass ของ <code>StandardError</code> นอก block ได้</button><button type="button">เพื่อป้องกันไม่ให้ถูก raise บน production</button></div><p class="explain">initializer ปกติจะรันแค่ครั้งเดียวตอนบูต ขณะที่โหมด development จะ reload class ของแอปทุกครั้งที่แก้โค้ด <code>to_prepare</code> จึงรันทั้งตอนบูตและทุกครั้งที่มีการ reload</p></div>
-
-<div class="quiz" data-a="2"><p><code># frozen_string_literal: true</code> ที่ด้านบนของไฟล์ Ruby ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ห้ามไม่ให้แก้ไฟล์นี้ระหว่าง development</button><button type="button">แปลง string ทั้งหมดในไฟล์ให้เป็น symbol</button><button type="button">ทำให้ string literal แก้ไขไม่ได้ ช่วยลดการจองหน่วยความจำและจับการแก้ค่าโดยไม่ตั้งใจ</button></div><p class="explain">เมื่อเปิดใช้ frozen string literal Ruby จะใช้ object string เดิมซ้ำสำหรับ literal เดิม แทนที่จะจองหน่วยความจำใหม่ทุกครั้งที่บรรทัดนั้นทำงาน</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r014-boot-conventions"> ทำเครื่องหมายว่าอ่านบท r014 แล้ว</label><div class="pager"><a href="r013-project-tour.html">◀ r013 สำรวจโครงสร้างโปรเจกต์จริง</a><a href="r015-irb-and-scripts.html">r015 รัน Ruby: irb, script, puts และ comment ▶</a></div></div>

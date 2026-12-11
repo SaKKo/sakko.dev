@@ -93,7 +93,7 @@ end</pre></div>
 end</pre></div>
 <div class="code" data-label="bash · สร้างและเรียกใช้งาน"><pre>rails new my_api --api
 curl -s http://localhost:3000/health
-# =&gt; {"status":"ok","rails":"8.0.0"}</pre></div>
+# =&gt; {"status":"ok","rails":"8.1.4.1"}</pre></div>
 
 <h2 class="h-ref">สเปกเครื่องที่ต้องใช้</h2>
 <div class="tablewrap"><table>
@@ -113,34 +113,6 @@ curl -s http://localhost:3000/health
   {"c": "curl -s http://localhost:3000/users", "o": "[{\"id\":1,\"name\":\"Ada\",\"email\":\"ada@example.com\"}]", "n": "endpoint ของเราส่งกลับเป็น JSON ที่สะอาดเรียบร้อย"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>วิธีที่ดีที่สุดในการรัน Rails บนเครื่อง Windows สำหรับ track นี้คืออะไร?</p>
-  <div class="opts">
-    <button type="button">ติดตั้ง Ruby และ Rails ลงใน Windows Command Prompt โดยตรง</button>
-    <button type="button">ติดตั้ง WSL (Windows Subsystem for Linux) พร้อม Ubuntu แล้วทำงานข้างในนั้น</button>
-    <button type="button">ใช้ Windows ไม่ได้เลย ต้องซื้อ Mac เท่านั้น</button>
-  </div>
-  <p class="explain">WSL ให้สภาพแวดล้อม Ubuntu Linux จริงๆ บน Windows ช่วยเลี่ยงปัญหาปวดหัวเรื่องการ compile gem บน Windows โดยตรง</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>"Convention over configuration" ใน Rails หมายความว่าอย่างไร?</p>
-  <div class="opts">
-    <button type="button">ห้ามแก้ไขค่าตั้งต้นใดๆ ในแอป Rails</button>
-    <button type="button">Rails บังคับให้เขียนไฟล์ config แบบ XML สำหรับทุก route และ model</button>
-    <button type="button">Rails กำหนดตำแหน่งและชื่อมาตรฐานที่สมเหตุสมผลไว้ให้ ทำให้เขียนโค้ด boilerplate น้อยลง</button>
-  </div>
-  <p class="explain">เมื่อทำตามโครงสร้างโฟลเดอร์และการตั้งชื่อมาตรฐานของ Rails ส่วนต่างๆ ของแอปจะเชื่อมกันเองอัตโนมัติโดยไม่ต้องเขียน config เอง</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>เราจะทดสอบ API ที่สร้างใน track นี้อย่างไร?</p>
-  <div class="opts">
-    <button type="button">ส่ง HTTP request ด้วย curl, Postman หรือ Hoppscotch (และเขียน automated test ของ Rails ในบทหลังๆ)</button>
-    <button type="button">สร้างหน้า frontend ด้วย HTML และ CSS สำหรับทุก endpoint</button>
-    <button type="button">เปิดดูไฟล์ฐานข้อมูลดิบๆ ด้วย text editor</button>
-  </div>
-  <p class="explain">Track นี้เป็น API-only — ไม่มี frontend ที่เป็น HTML/CSS/JS เราเรียก endpoint โดยตรงด้วย HTTP client</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r001-why-rails"> ทำเครื่องหมายว่าอ่านบท r001 แล้ว</label><div class="pager"><a href="index.html#rails">◀ ~/</a><a href="r002-install-ruby.html">r002 ติดตั้ง Ruby ด้วย version manager ▶</a></div></div>

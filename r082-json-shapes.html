@@ -145,10 +145,6 @@ render json: RoleResource.new(@role).serialize</pre></div>
 
 <div class="note">Avoid <b>ActiveModel::Serializers</b> (AMS) in new Rails 8 apps — it is largely unmaintained.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>You add a <code>salary</code> column to <code>users</code>. Which endpoints now expose it when using explicit <code>as_*_json</code> methods?</p><div class="opts"><button type="button">All of them, automatically</button><button type="button">None, until you add it to an <code>as_*_json</code> method</button><button type="button">Only admin endpoints</button><button type="button">Only if it's not encrypted</button></div><p class="explain">Explicit allowlists keep new columns private by default until you deliberately expose them.</p></div>
-
-<div class="quiz" data-a="2"><p>Why do our <code>as_admin_json</code> methods take optional flags like <code>with_client_application: false</code>?</p><div class="opts"><button type="button">Because Ruby doesn't support nested hashes by default</button><button type="button">To make the JSON invalid unless the flag is passed</button><button type="button">So list endpoints don't load or serialize nested associations they don't need</button><button type="button">Because PostgreSQL cannot join tables</button></div><p class="explain">Skipping unused associations keeps list responses small and avoids accidental N+1 database queries.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r082-json-shapes"> Mark lesson r082 as read</label><div class="pager"><a href="r081-application-record.html">◀ r081 ApplicationRecord and the shape of a model</a><a href="r083-class-vs-instance.html">r083 Class methods vs instance methods ▶</a></div></div>

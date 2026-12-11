@@ -140,27 +140,6 @@ end</pre></div>
  {"c": "# GOOD: Author.includes(:books) -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.6ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" IN (1, 2, 3)", "n": "Always 2 queries total via batched <code>IN (...)</code>."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why is <code>@author.books.new(book_params)</code> better than <code>Book.new(book_params)</code> on <code>POST /authors/:author_id/books</code>?</p>
-  <div class="opts">
-    <button type="button">It skips validations so saves are faster</button>
-    <button type="button">It sets <code>author_id</code> from the URL's <code>@author</code> so the client cannot forge another author's ID</button>
-    <button type="button">It automatically renders the author in the JSON response</button>
-    <button type="button"><code>Book.new</code> does not work on nested routes</button>
-  </div>
-  <p class="explain">Building through <code>@author.books</code> binds the new book to the loaded parent and removes <code>author_id</code> from permitted params.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Your <code>GET /authors</code> endpoint returns 30 authors and includes each author's books. Without <code>includes(:books)</code>, how many SQL queries does it run?</p>
-  <div class="opts">
-    <button type="button">1</button>
-    <button type="button">2</button>
-    <button type="button">31 (1 for authors + 30 for books)</button>
-    <button type="button">60</button>
-  </div>
-  <p class="explain">That is the classic N+1 problem: 1 query for the 30 authors plus 1 query per author for their books. Adding <code>Author.includes(:books)</code> drops it to 2 queries.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r066-relationship-apis"> Mark lesson r066 as read</label><div class="pager"><a href="r065-defining-relationships.html">◀ r065 belongs_to and has_many</a><a href="r067-has-many-through.html">r067 has_one and has_many :through ▶</a></div></div>

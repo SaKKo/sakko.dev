@@ -135,10 +135,6 @@ end</pre></div>
 
 <p>Need heavy faceting or dedicated search scaling? Continue to <a href="r143-elasticsearch.html">Elasticsearch and Searchkick</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why should you wrap user input in <code>sanitize_sql_like(term)</code> before building a <code>"%#{...}%"</code> pattern?</p><div class="opts"><button type="button">It prevents SQL injection when you forget to use bind parameters.</button><button type="button">It escapes <code>%</code> and <code>_</code> so user input is matched literally instead of acting as SQL wildcards.</button><button type="button">It converts the string to lowercase for <code>ILIKE</code>.</button></div><p class="explain">Bind parameters prevent SQL injection; <code>sanitize_sql_like</code> escapes <code>LIKE</code> wildcards (<code>%</code>, <code>_</code>, <code>\</code>) so a search for <code>100%</code> does not match everything starting with <code>100</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>Why does <code>WHERE name ILIKE '%and%'</code> slow down on large tables even if <code>name</code> has a standard B-tree index?</p><div class="opts"><button type="button">PostgreSQL ignores indexes whenever <code>OR</code> is used.</button><button type="button"><code>ILIKE</code> is only supported on SQLite.</button><button type="button">A leading <code>%</code> wildcard prevents a B-tree index from narrowing the scan, forcing a full table scan.</button></div><p class="explain">B-tree indexes are sorted from the start of the string. With a leading <code>%</code>, the database has to inspect every row unless you use a trigram or full-text GIN index.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r142-multi-column-search"> Mark lesson r142 as read</label><div class="pager"><a href="r141-ransack.html">◀ r141 SQL search with Ransack</a><a href="r143-elasticsearch.html">r143 Elasticsearch and Searchkick ▶</a></div></div>

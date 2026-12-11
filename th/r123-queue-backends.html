@@ -126,17 +126,11 @@ config.active_job.queue_adapter = :sidekiq</pre></div>
 
 <div class="term" data-title="zsh — ~/project6" data-prompt="~/project6 %"><script type="application/json">[
  {"c": "bin/jobs", "o": "SolidQueue-1.1.0 Started Supervisor (12.4ms)  pid: 48210, hostname: \"macbook.local\"\nSolidQueue-1.1.0 Started Dispatcher (4.1ms)   pid: 48212, polling_interval: 1\nSolidQueue-1.1.0 Started Worker (3.8ms)       pid: 48213, queues: \"*\", threads: 3", "n": "เปิด supervisor, dispatcher และ worker threads ของ Solid Queue"},
- {"c": "bundle exec sidekiq", "o": "2026-12-09T03:40:12.110Z pid=48305 tid=18p INFO: Booted Rails 8.0.2 application in development environment\n2026-12-09T03:40:12.115Z pid=48305 tid=18p INFO: Booting Sidekiq 7.3 with Redis at redis://localhost:6379/0\n2026-12-09T03:40:12.120Z pid=48305 tid=18p INFO: Starting processing, hit Ctrl-C to stop", "n": "รัน Sidekiq worker process"}
+ {"c": "bundle exec sidekiq", "o": "2026-12-09T03:40:12.110Z pid=48305 tid=18p INFO: Booted Rails 8.1.4.1 application in development environment\n2026-12-09T03:40:12.115Z pid=48305 tid=18p INFO: Booting Sidekiq 7.3 with Redis at redis://localhost:6379/0\n2026-12-09T03:40:12.120Z pid=48305 tid=18p INFO: Starting processing, hit Ctrl-C to stop", "n": "รัน Sidekiq worker process"}
 ]</script></div>
 
 <p>บนเซิร์ฟเวอร์เครื่องเดียว (เช่น <a href="r154-kamal.html">Kamal</a>) รัน Solid Queue ใน Puma ด้วย <code>SOLID_QUEUE_IN_PUMA=1</code> หรือแยก container ด้วย <code>bin/jobs</code></p>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>production queue adapter ค่าเริ่มต้นใน Rails 8 คือตัวไหน?</p><div class="opts"><button type="button"><code>:sidekiq</code></button><button type="button"><code>:solid_queue</code></button><button type="button"><code>:async</code></button></div><p class="explain">Rails 8 ใช้ Solid Queue เป็นค่าเริ่มต้น โดยเก็บ job ในฐานข้อมูล SQL โดยไม่ต้องพึ่ง Redis</p></div>
-
-<div class="quiz" data-a="2"><p>ทำไมถึงไม่ควรใช้ <code>:async</code> adapter ใน production?</p><div class="opts"><button type="button">มันใช้ได้กับ SQLite เท่านั้น</button><button type="button">มันรัน mailer job ไม่ได้</button><button type="button">job อยู่ในหน่วยความจำของ process และจะหายหมดทุกครั้งที่รีสตาร์ทหรือแครช</button></div><p class="explain"><code>:async</code> ใช้ thread pool ภายใน process ดังนั้นการ deploy, รีสตาร์ท หรือแครช จะทำให้ job ที่ค้างคิวและที่ตั้งเวลาไว้หายทั้งหมด</p></div>
-
-<div class="quiz" data-a="0"><p>ถ้าเปลี่ยนจาก Solid Queue ไปใช้ Sidekiq คุณต้องแก้อะไรในคลาสของ job บ้าง?</p><div class="opts"><button type="button">ไม่ต้องแก้อะไรเลย — Active Job ใช้ API เดิมทั้งหมด</button><button type="button">เปลี่ยน <code>perform_later</code> เป็น <code>perform_async</code> ทุกจุด</button><button type="button">เขียนทุก job ใหม่ให้สืบทอดจาก <code>Sidekiq::Job</code></button></div><p class="explain">Active Job แยกโค้ดของแอปออกจาก queue backend แค่เปลี่ยน <code>config.active_job.queue_adapter</code> ก็พอแล้ว</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r123-queue-backends"> ทำเครื่องหมายว่าอ่านบท r123 แล้ว</label><div class="pager"><a href="r122-activejob-basics.html">◀ r122 พื้นฐาน Active Job</a><a href="r124-jobs-with-mailer.html">r124 ส่งอีเมลใน background ด้วย Mailer ▶</a></div></div>

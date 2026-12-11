@@ -123,28 +123,6 @@ end</pre></div>
 
 <p>เราจะจัดการ error แบบรวมศูนย์ใน <a href="r100-rescue-from.html">ดักจับ error ใน controller</a> และ <a href="r101-rails-errors.html">Error อื่น ๆ ที่ควร rescue</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-
-<div class="quiz" data-a="2">
-  <p>ใน <code>GET /users/42</code> ค่า <code>params[:id]</code> มาจากไหน?</p>
-  <div class="opts">
-    <button type="button">JSON request body</button>
-    <button type="button">HTTP header ที่ curl ส่งมา</button>
-    <button type="button">ส่วน <code>:id</code> ใน URL path</button>
-    <button type="button">ตัวนับ auto-increment ของฐานข้อมูล</button>
-  </div>
-  <p class="explain">route <code>get "users/:id"</code> บอกให้ Rails จับค่าหลัง <code>/users/</code> มาเก็บไว้ใน <code>params[:id]</code> โดย <code>GET</code> request จะไม่มี body</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p><code>User.find(999)</code> จะทำอะไรถ้าไม่มี user ที่มี id 999?</p>
-  <div class="opts">
-    <button type="button">Raise <code>ActiveRecord::RecordNotFound</code> (ซึ่ง Rails แปลงเป็น 404)</button>
-    <button type="button">คืนค่า <code>nil</code> แล้ว render <code>200 OK</code> พร้อม <code>null</code></button>
-    <button type="button">คืนค่า array ว่าง <code>[]</code></button>
-  </div>
-  <p class="explain"><code>find</code> จะ raise <code>ActiveRecord::RecordNotFound</code> เมื่อไม่พบแถวที่ต้องการ (ตัวที่คืนค่า <code>nil</code> คือ <code>find_by</code>)</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r056-users-show"> ทำเครื่องหมายว่าอ่านบท r056 แล้ว</label><div class="pager"><a href="r055-users-create.html">◀ r055 POST /users (create)</a><a href="r057-users-update.html">r057 PUT/PATCH /users/:id (update) ▶</a></div></div>

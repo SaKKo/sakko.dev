@@ -108,25 +108,6 @@ PubkeyAuthentication yes</pre></div>
 ]</script></div>
 <p>ดูการเสริมความปลอดภัย SSH เพิ่มเติมที่ <a href="s01-ubuntu-server-setup.html">s01 · ตั้งค่า Ubuntu Server</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>ทำไมเราควรเปิด SSH session เดิมค้างไว้ตอน reload <code>sshd</code> หลังปิดการล็อกอินด้วยรหัสผ่าน?</p>
-  <div class="opts">
-    <button type="button">เพราะ <code>sshd</code> จะไม่ยอม reload ถ้าไม่มีใครล็อกอินอยู่</button>
-    <button type="button">เพราะ SSH key จะเริ่มทำงานเมื่อมี 2 session พร้อมกันเท่านั้น</button>
-    <button type="button">เผื่อการทดสอบล็อกอินใหม่ล้มเหลว เราจะได้แก้ config กลับได้โดยไม่ถูกล็อกออกนอกเครื่อง</button>
-  </div>
-  <p class="explain">การ reload <code>sshd</code> ไม่ตัด session ที่เชื่อมต่ออยู่ การเปิดค้างไว้หนึ่งหน้าต่างช่วยให้เราแก้ config กลับได้หากล็อกอินด้วย key อย่างเดียวไม่ผ่าน</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>ทำไมเราควรใช้ <code>visudo</code> ในการแก้กฎ sudoers เสมอ?</p>
-  <div class="opts">
-    <button type="button">มันตรวจ syntax ก่อนบันทึก เพื่อไม่ให้การพิมพ์ผิดทำให้ <code>sudo</code> พัง</button>
-    <button type="button">มันปิดการล็อกอิน root ผ่าน SSH ให้อัตโนมัติพร้อมกัน</button>
-    <button type="button">มันเข้ารหัสไฟล์ sudoers ด้วย SSH key ของเรา</button>
-  </div>
-  <p class="explain">syntax error ใน <code>/etc/sudoers</code> หรือ <code>/etc/sudoers.d/*</code> อาจทำให้ใช้ <code>sudo</code> ไม่ได้เลยทั้งเครื่อง <code>visudo</code> จะตรวจสอบไฟล์ก่อนบันทึกจริง</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r148-deploy-user"> ทำเครื่องหมายว่าอ่านบท r148 แล้ว</label><div class="pager"><a href="r147-server-prep.html">◀ r147 เตรียม Ubuntu server</a><a href="r149-install-rails-nginx.html">r149 ติดตั้ง Ruby, Rails และ Nginx บน server ▶</a></div></div>

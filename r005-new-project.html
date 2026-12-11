@@ -72,7 +72,7 @@
 
 <h2 class="h-how">Check your versions</h2>
 <div class="code" data-label="bash · verify Ruby &amp; Rails"><pre>ruby --version          # ruby 4.0.0 ...
-rails --version         # Rails 8.0.2
+rails --version         # Rails 8.1.4.1
 rails new --help        # inspect all generator flags</pre></div>
 
 <h2 class="h-style">The two flags that matter: <code>--api</code> and <code>--database</code></h2>
@@ -104,34 +104,6 @@ rails new project2 --api --database=postgresql --skip-action-mailer --skip-kamal
 
 <p>Next: <a href="r006-first-run.html">run the server</a>, then tour <a href="r007-root-folder.html">the root folder</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>What does the <code>--api</code> flag do when you run <code>rails new</code>?</p>
-  <div class="opts">
-    <button type="button">It automatically deploys your app to the cloud</button>
-    <button type="button">It configures a leaner Rails stack for JSON APIs, skipping HTML views and browser-only middleware</button>
-    <button type="button">It disables the database completely</button>
-  </div>
-  <p class="explain"><code>--api</code> strips out frontend/HTML layers and inherits from <code>ActionController::API</code> while keeping ActiveRecord, routing, jobs, and everything else an API needs.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Why is it important to pass the right <code>--database</code> flag when running <code>rails new</code>?</p>
-  <div class="opts">
-    <button type="button">Rails refuses to start if you omit <code>--database</code></button>
-    <button type="button">Because SQLite cannot store JSON</button>
-    <button type="button">Rails preconfigures the database gem and <code>config/database.yml</code>; changing databases later requires manual edits</button>
-  </div>
-  <p class="explain">Passing <code>--database=postgresql</code> (or <code>sqlite3</code> / <code>mysql</code>) sets up both <code>Gemfile</code> and <code>config/database.yml</code> automatically.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>What does <code>bundle install</code> do at the end of <code>rails new</code>?</p>
-  <div class="opts">
-    <button type="button">Installs all gems listed in <code>Gemfile</code> and locks their exact versions in <code>Gemfile.lock</code></button>
-    <button type="button">Starts the Puma web server on port 3000</button>
-    <button type="button">Creates your first database table</button>
-  </div>
-  <p class="explain">Bundler resolves and installs the project's gem dependencies and writes <code>Gemfile.lock</code>.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r005-new-project"> Mark lesson r005 as read</label><div class="pager"><a href="r004-editor-and-clients.html">◀ r004 Editor and API clients</a><a href="r006-first-run.html">r006 Run it and see it respond ▶</a></div></div>

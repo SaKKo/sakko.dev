@@ -75,7 +75,7 @@
 <h2 class="h-how">rails server</h2>
 <p>Starts Puma on port 3000 and auto-reloads code in development (<a href="r006-first-run.html">first run</a>).</p>
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
-  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Shortcut: <code>bin/rails s</code>. Keep open in tab 1."},
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "Shortcut: <code>bin/rails s</code>. Keep open in tab 1."},
   {"p": "~/myapp (tab 2) %", "c": "curl -s localhost:3000/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "Rails 8 built-in health check (<code>/up</code>)."},
   {"p": "(tab 1 log)", "c": "", "o": "Started GET \"/up\" for 127.0.0.1\nProcessing by Rails::HealthController#show as */*\nCompleted 200 OK in 1ms (ActiveRecord: 0.0ms)", "n": "Server log shows <code>controller#action</code>, params, SQL, and status."},
   {"c": "bin/rails server -p 4000 -b 0.0.0.0", "o": "* Listening on http://0.0.0.0:4000", "n": "<code>-p</code> sets port; <code>-b 0.0.0.0</code> exposes to LAN."}
@@ -84,12 +84,12 @@
 <h2 class="h-how">rails console</h2>
 <p>Interactive Ruby session with your app loaded (<a href="r050-console-data.html">console data</a>).</p>
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)", "n": "Shortcut: <code>bin/rails c</code>."},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)", "n": "Shortcut: <code>bin/rails c</code>."},
   {"p": "myapp(dev)>", "c": "Role.count", "o": "  Role Count (0.6ms)  SELECT COUNT(*) FROM \"roles\" WHERE \"roles\".\"deleted_at\" IS NULL\n=> 4", "n": "Prints the exact SQL ActiveRecord ran."},
   {"p": "myapp(dev)>", "c": "app = ClientApplication.create!(name: \"HR Portal\")", "o": "  ClientApplication Create (0.9ms)  INSERT INTO \"client_applications\" ...\n=> #<ClientApplication id: \"0193a6f2-...\", name: \"HR Portal\">", "n": "<code>create!</code> raises on validation error; <code>create</code> returns unsaved."},
   {"p": "myapp(dev)>", "c": "app.roles.where(status: \"active\").to_sql", "o": "=> \"SELECT \\\"roles\\\".* FROM \\\"roles\\\" WHERE ... AND \\\"roles\\\".\\\"status\\\" = 'active'\"", "n": "<code>to_sql</code> previews SQL without running it."},
   {"p": "myapp(dev)>", "c": "exit", "o": ""},
-  {"c": "bin/rails console --sandbox", "o": "Loading development environment in sandbox (Rails 8.1.0)\nAny modifications you make will be rolled back on exit"},
+  {"c": "bin/rails console --sandbox", "o": "Loading development environment in sandbox (Rails 8.1.4.1)\nAny modifications you make will be rolled back on exit"},
   {"p": "myapp(dev)*>", "c": "User.find_by(username: \"alice\").soft_delete!", "o": "=> true"},
   {"p": "myapp(dev)*>", "c": "exit", "o": "  TRANSACTION (0.3ms)  ROLLBACK", "n": "<code>--sandbox</code> rolls back all DB changes on exit. Always use on real data."}
 ]</script></div>
@@ -143,27 +143,6 @@ end</pre></div>
 <div class="code" data-label="If you already ran db:migrate"><pre>bin/rails db:rollback
 bin/rails d model Department</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>You want to try deleting some real records in the console to see what happens, without keeping the change. What do you run?</p>
-  <div class="opts">
-    <button type="button">bin/rails c</button>
-    <button type="button">bin/rails c --sandbox</button>
-    <button type="button">bin/rails s</button>
-    <button type="button">bin/rails db:rollback</button>
-  </div>
-  <p class="explain"><code>--sandbox</code> wraps your entire console session in a database transaction and rolls it back when you exit.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>You just ran <code>bin/rails g model Invoice total:decimal</code> and realized you misspelled the model name. You have NOT run <code>db:migrate</code> yet. What is the cleanest way to undo it?</p>
-  <div class="opts">
-    <button type="button">Delete only <code>app/models/invoice.rb</code></button>
-    <button type="button">Run <code>bin/rails db:reset</code></button>
-    <button type="button">Run <code>bin/rails destroy model Invoice</code></button>
-    <button type="button">Generate a second model with the right name and leave both</button>
-  </div>
-  <p class="explain"><code>bin/rails destroy model Invoice</code> cleanly removes all four files the generator created: the model, migration, test, and fixture.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r032-commands-daily"> Mark lesson r032 as read</label><div class="pager"><a href="r031-modern-ruby.html">◀ r031 Modern Ruby you will see in Rails 8</a><a href="r033-commands-more.html">r033 More Rails commands ▶</a></div></div>

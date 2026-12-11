@@ -112,12 +112,6 @@ await fetch("http://localhost:3000/users/1", { method: "PATCH", body });</pre></
 
 <div class="warn">Never set <code>Content-Type: multipart/form-data</code> manually without <code>boundary=...</code> — Rack will fail to split the parts.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>In <code>curl -F "user[avatar]=@./avatar.png"</code>, what does the <code>@</code> symbol do?</p><div class="opts"><button type="button">Marks the field as an email address</button><button type="button">Tells <code>curl</code> to read the file contents from disk instead of sending the literal string <code>"./avatar.png"</code></button><button type="button">Base64-encodes the file into JSON</button></div><p class="explain">Without <code>@</code>, <code>curl -F</code> sends the plain text <code>"./avatar.png"</code> as a string field instead of uploading the file.</p></div>
-
-<div class="quiz" data-a="0"><p>Why do we use <code>book[cover]</code> instead of <code>cover</code> in Postman's form-data keys when the controller uses <code>params.expect(book: [:title, :cover])</code>?</p><div class="opts"><button type="button">Bracket notation nests the field under <code>params[:book]</code>, matching what strong parameters expect</button><button type="button">Postman requires brackets on all file fields</button><button type="button">Active Storage only accepts keys with brackets</button></div><p class="explain">Rack parses <code>book[cover]</code> into <code>params[:book][:cover]</code>, giving the same nested structure as a JSON body <code>{"book": {"cover": ...}}</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>What is the main downside of Base64-encoding a large image inside a JSON request?</p><div class="opts"><button type="button">JSON does not allow strings longer than 1 MB</button><button type="button">Browsers cannot encode Base64</button><button type="button">It inflates the payload by ~33% and forces the server to decode the whole file in memory</button></div><p class="explain">Multipart uploads stream raw binary bytes to a temp file without the 33% size overhead or RAM spike of Base64.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r128-multipart"> Mark lesson r128 as read</label><div class="pager"><a href="r127-upload-image-api.html">◀ r127 Upload image API</a><a href="r129-image-variants.html">r129 Resizing images with variants ▶</a></div></div>

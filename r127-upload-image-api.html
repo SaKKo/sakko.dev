@@ -137,10 +137,6 @@ end</pre></div>
  {"f": 0, "t": 2, "l": "GET /rails/active_storage/blobs/redirect/...", "c": "Verifies signed ID and redirects (302) to file."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0"><p>You call <code>rails_blob_url(@user.avatar)</code> in a serializer and Rails raises <code>Missing host to link to!</code>. What is missing?</p><div class="opts"><button type="button"><code>Rails.application.routes.default_url_options</code> is not configured for that environment</button><button type="button">You forgot to run <code>bin/rails active_storage:install</code></button><button type="button">The user does not have an avatar attached</button></div><p class="explain"><code>*_url</code> helpers need a host name to build a full URL. Set <code>Rails.application.routes.default_url_options = { host: ... }</code> in your environment config.</p></div>
-
-<div class="quiz" data-a="2"><p>What happens if you call <code>rails_blob_url(@user.avatar)</code> when <code>@user.avatar.attached?</code> is <code>false</code>?</p><div class="opts"><button type="button">It returns <code>nil</code></button><button type="button">It returns a placeholder image URL</button><button type="button">It raises an error — always check <code>attached?</code> first</button></div><p class="explain">Passing an unattached proxy to <code>rails_blob_url</code> fails when building the route. Guard it with <code>user.avatar.attached? ? rails_blob_url(user.avatar) : nil</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r127-upload-image-api"> Mark lesson r127 as read</label><div class="pager"><a href="r126-activestorage-setup.html">◀ r126 Active Storage setup</a><a href="r128-multipart.html">r128 multipart/form-data ▶</a></div></div>

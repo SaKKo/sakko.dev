@@ -129,33 +129,6 @@ head, *tail = %w[ruby python javascript golang]
 
 <p>Transform/filter elements in <a href="r024-map-select.html">map, select and friends</a>. Next: <a href="r020-hashes.html">Hashes</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1"><p>Given <code>books = %w[ruby python javascript golang]</code>, what does <code>books[-1]</code> return?</p>
-<div class="opts">
-<button type="button"><code>"ruby"</code></button>
-<button type="button"><code>"golang"</code></button>
-<button type="button"><code>nil</code></button>
-<button type="button">Raises <code>IndexError</code></button>
-</div>
-<p class="explain">Negative indexes count backwards from the end of the array, so <code>-1</code> is always the last element (<code>"golang"</code>).</p></div>
-
-<div class="quiz" data-a="2"><p>Which method removes all <code>nil</code> values from an array without mutating the original?</p>
-<div class="opts">
-<button type="button"><code>uniq</code></button>
-<button type="button"><code>flatten</code></button>
-<button type="button"><code>compact</code></button>
-<button type="button"><code>shift</code></button>
-</div>
-<p class="explain"><code>compact</code> returns a new array with all <code>nil</code> elements removed. <code>uniq</code> removes duplicates, and <code>flatten</code> un-nests sub-arrays.</p></div>
-
-<div class="quiz" data-a="0"><p>What does <code>head, *tail = [10, 20, 30, 40]</code> assign to <code>tail</code>?</p>
-<div class="opts">
-<button type="button"><code>[20, 30, 40]</code></button>
-<button type="button"><code>20</code></button>
-<button type="button"><code>40</code></button>
-</div>
-<p class="explain">The splat operator <code>*</code> collects all remaining elements into an array, so <code>head</code> is <code>10</code> and <code>tail</code> is <code>[20, 30, 40]</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r019-arrays"> Mark lesson r019 as read</label><div class="pager"><a href="r018-symbols-nil.html">◀ r018 Symbols and nil</a><a href="r020-hashes.html">r020 Hashes ▶</a></div></div>

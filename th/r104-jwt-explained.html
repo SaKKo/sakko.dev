@@ -109,12 +109,6 @@ Base64.urlsafe_decode64(payload)
 JWT.decode(token, secret, true, { algorithm: "HS256" })</pre></div>
 <p>อ่านเพิ่มเติมเรื่องการเก็บ token และการโจมตี session ที่ <a href="06-sessions.html">ความปลอดภัย 06: Sessions and tokens</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>client หรือผู้ดักฟังสามารถอ่านค่า <code>sub</code> และ <code>exp</code> ข้างใน JWT ทั่วไปได้หรือไม่?</p><div class="opts"><button type="button">ไม่ได้ เพราะ payload ถูกเข้ารหัสด้วย secret key ของ server</button><button type="button">ได้ เพราะ payload แค่ถูก encode ด้วย Base64URL ไม่ได้เข้ารหัส</button><button type="button">ได้เฉพาะเมื่อรู้ HS256 secret เท่านั้น</button></div><p class="explain">การเซ็นชื่อช่วยพิสูจน์ว่า payload ไม่ได้ถูกแก้ไข แต่ Base64URL ใครก็ decode กลับได้ง่ายๆ ห้ามใส่ความลับไว้ใน JWT payload</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมต้องส่ง <code>algorithm: "HS256"</code> ให้ <code>JWT.decode</code> อย่างชัดเจน?</p><div class="opts"><button type="button">เพื่อป้องกันผู้โจมตีเปลี่ยน header เป็น <code>alg: "none"</code> หรืออัลกอริทึมอื่น</button><button type="button">เพราะ gem <code>jwt</code> อ่าน header เองไม่ได้</button><button type="button">เพื่อทำให้สตริง token สั้นลง</button></div><p class="explain">การเชื่อใจฟิลด์ <code>alg</code> จาก token ที่ยังไม่น่าเชื่อถือเปิดช่องให้เกิดการโจมตีแบบ algorithm-confusion เช่น <code>alg: "none"</code> จึงต้องบังคับอัลกอริทึมที่คาดหวังไว้ฝั่ง server เสมอ</p></div>
-
-<div class="quiz" data-a="2"><p>standard JWT claim ตัวไหนที่ช่วยให้เพิกถอน token เฉพาะใบตอน sign-out ได้?</p><div class="opts"><button type="button"><code>sub</code></button><button type="button"><code>iat</code></button><button type="button"><code>jti</code></button></div><p class="explain"><code>jti</code> (JWT ID) คือรหัสเฉพาะของ token แต่ละใบ ทำให้เราบันทึกมันลง denylist ตอนผู้ใช้ sign-out ได้</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r104-jwt-explained"> ทำเครื่องหมายว่าอ่านบท r104 แล้ว</label><div class="pager"><a href="r103-user-model.html">◀ r103 Model User กับ has_secure_password</a><a href="r105-jwt-service.html">r105 สร้าง JWT Service ▶</a></div></div>

@@ -124,27 +124,6 @@
  {"c": "cd project3 && bin/rails db:create", "p": "~ %", "o": "Created database 'project3_development'\nCreated database 'project3_test'", "n": "บทหน้า: generate <code>Author</code> ก่อน แล้วสร้าง <code>Book</code> ด้วย <code>author:references</code>"}
 ]</script></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>ในความสัมพันธ์แบบ one-to-many ที่ <code>Author</code> หนึ่งคนมีได้หลาย <code>Book</code> ตารางไหนถือคอลัมน์ foreign key?</p>
-  <div class="opts">
-    <button type="button"><code>authors</code> ถือ <code>book_id</code></button>
-    <button type="button">ทั้งสองตารางถือ <code>_id</code> ของกันและกัน</button>
-    <button type="button"><code>books</code> ถือ <code>author_id</code></button>
-    <button type="button">ไม่มีตารางไหนถือ; Rails เก็บความเชื่อมโยงไว้ใน memory</button>
-  </div>
-  <p class="explain">ฝั่ง "many" (<code>books</code>) จะถือ foreign key (<code>author_id</code>) ที่ชี้ไปยัง primary key ของฝั่งแม่ (<code>authors.id</code>) เสมอ</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>ทำไมต้อง generate และ migrate <code>authors</code> ก่อน <code>books</code> เมื่อ <code>books</code> มี foreign key ชี้ไปยัง <code>authors</code>?</p>
-  <div class="opts">
-    <button type="button">ฐานข้อมูลไม่สามารถสร้าง foreign key constraint ไปยังตารางที่ยังไม่มีอยู่ได้</button>
-    <button type="button">Rails บังคับให้ generate model เรียงตามตัวอักษร</button>
-    <button type="button">PostgreSQL อนุญาตให้มีแค่หนึ่งตารางต่อหนึ่ง migration</button>
-    <button type="button"><code>author_id</code> จะถูกตั้งชื่อตามตารางแรกโดยอัตโนมัติ</button>
-  </div>
-  <p class="explain">foreign key constraint จะอ้างอิงไปยังตารางปลายทางตอนรัน migration หาก <code>authors</code> ยังไม่ถูกสร้าง migration ของ <code>books</code> จะล้มเหลว</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r064-relationship-project"> ทำเครื่องหมายว่าอ่านบท r064 แล้ว</label><div class="pager"><a href="r063-reading-routes.html">◀ r063 การอ่าน rails routes และ named helpers</a><a href="r065-defining-relationships.html">r065 belongs_to และ has_many ▶</a></div></div>

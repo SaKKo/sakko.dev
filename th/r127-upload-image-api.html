@@ -138,10 +138,6 @@ end</pre></div>
  {"f": 0, "t": 2, "l": "GET /rails/active_storage/blobs/redirect/...", "c": "ตรวจ signed ID แล้ว redirect (302) ไปยังไฟล์"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p>คุณเรียก <code>rails_blob_url(@user.avatar)</code> ใน serializer แล้ว Rails แจ้ง error <code>Missing host to link to!</code> อะไรที่ขาดไป?</p><div class="opts"><button type="button">ยังไม่ได้ตั้งค่า <code>Rails.application.routes.default_url_options</code> ใน environment นั้น</button><button type="button">ลืมรัน <code>bin/rails active_storage:install</code></button><button type="button">ผู้ใช้ยังไม่ได้แนบ avatar</button></div><p class="explain">helper ตระกูล <code>*_url</code> ต้องการ host name เพื่อสร้าง URL เต็ม ให้ตั้งค่า <code>Rails.application.routes.default_url_options = { host: ... }</code> ในไฟล์ config ของ environment</p></div>
-
-<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้าเรียก <code>rails_blob_url(@user.avatar)</code> ทั้งที่ <code>@user.avatar.attached?</code> เป็น <code>false</code>?</p><div class="opts"><button type="button">คืนค่า <code>nil</code></button><button type="button">คืนค่า URL รูป placeholder</button><button type="button">เกิด error — ต้องเช็ก <code>attached?</code> ก่อนเสมอ</button></div><p class="explain">การส่ง proxy ที่ยังไม่มีไฟล์แนบเข้า <code>rails_blob_url</code> จะพังตอนสร้าง route ให้กันไว้ด้วย <code>user.avatar.attached? ? rails_blob_url(user.avatar) : nil</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r127-upload-image-api"> ทำเครื่องหมายว่าอ่านบท r127 แล้ว</label><div class="pager"><a href="r126-activestorage-setup.html">◀ r126 ติดตั้ง Active Storage</a><a href="r128-multipart.html">r128 multipart/form-data ▶</a></div></div>

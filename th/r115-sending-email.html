@@ -72,7 +72,7 @@
 <h2 class="h-how">Parameterized mailer และการลองใน console</h2>
 <p><code>.with(...)</code> ส่งค่าเข้า <code>params</code> ใน mailer ทดสอบเร็วๆ ใน <code>bin/rails console</code> ด้วย <code>deliver_now</code>:</p>
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
   {"p": "myapp(dev)>", "c": "UserMailer.with(user_id: 1).welcome_email.deliver_now", "o": "  User Load (0.4ms)  SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $1 LIMIT $2  [[\"id\", 1], [\"LIMIT\", 1]]\n  Rendered layout layouts/mailer.html.erb (Duration: 1.2ms | GC: 0.0ms)\n  Rendered layout layouts/mailer.text.erb (Duration: 0.4ms | GC: 0.0ms)\nUserMailer#welcome_email: processed outbound mail in 18.4ms\nDelivered mail 6937a1c2b4_1234@myapp.mail (42.1ms)\nFrom: no-reply@example.com\nTo: alice@example.com\nSubject: Welcome to MyApp\nContent-Type: multipart/alternative; ...", "n": "render ทั้ง <code>text/plain</code> และ <code>text/html</code> ถ้าเปิด Mailpit อยู่ ดูได้ที่ <code>http://localhost:8025</code>"}
 ]</script></div>
 
@@ -129,10 +129,6 @@ rescue Net::SMTPError, Net::OpenTimeout, Net::ReadTimeout =&gt; e
 end</pre></div>
 <div class="rs">ใช้ <code>deliver_later</code> เป็นค่าเริ่มต้นทุกที่ในโค้ดแอป และมอง <code>deliver_now</code> เป็นแค่เครื่องมือ debug</div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไม endpoint สมัครสมาชิกควรเรียก <code>deliver_later</code> แทน <code>deliver_now</code>?</p><div class="opts"><button type="button"><code>deliver_now</code> ไม่ render HTML template</button><button type="button"><code>deliver_later</code> ข้ามการยืนยันตัวตน SMTP</button><button type="button"><code>deliver_later</code> ตอบกลับ HTTP response ทันทีและให้ background worker จัดการเน็ตเวิร์กที่ช้าหรือผู้ให้บริการที่ล่ม</button><button type="button"><code>deliver_now</code> ใช้ได้เฉพาะใน test environment เท่านั้น</button></div><p class="explain">การคุยผ่านเน็ตเวิร์กกับเซิร์ฟเวอร์ SMTP อาจใช้เวลาหลายวินาทีหรือล้มเหลวได้ การเข้าคิวด้วย <code>deliver_later</code> ช่วยให้ API เร็วและทนทาน</p></div>
-<div class="quiz" data-a="0"><p>ภายใน <code>UserMailer#welcome_email</code> เราอ่านค่าที่ส่งมาจาก <code>UserMailer.with(user_id: 42).welcome_email</code> ได้อย่างไร?</p><div class="opts"><button type="button"><code>params[:user_id]</code></button><button type="button"><code>arguments[:user_id]</code></button><button type="button"><code>@user_id</code> โดยอัตโนมัติ</button></div><p class="explain"><code>ActionMailer::Parameterized</code> เปิดให้เข้าถึงทุกอย่างที่ส่งเข้า <code>.with(...)</code> ผ่าน hash <code>params</code></p></div>
-<div class="quiz" data-a="1"><p>ทำไม <code>config.action_mailer.raise_delivery_errors</code> ควรเป็น <code>true</code> ใน production?</p><div class="opts"><button type="button">เพื่อให้ผู้ใช้เห็น SMTP stack trace ดิบๆ</button><button type="button">เพื่อให้การส่งที่ล้มเหลว raise error จน Active Job สามารถ log และ retry ได้ แทนที่จะทำอีเมลหายเงียบๆ</button><button type="button">เพราะไม่อย่างนั้น Rails จะบูตไม่ขึ้น</button></div><p class="explain">ถ้า <code>raise_delivery_errors</code> เป็น <code>false</code> ความล้มเหลวของ SMTP จะถูกมองข้ามและ background job จะเข้าใจว่าส่งอีเมลสำเร็จแล้ว</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r115-sending-email"> ทำเครื่องหมายว่าอ่านบท r115 แล้ว</label><div class="pager"><a href="r114-actionmailer-basics.html">◀ r114 พื้นฐาน Action Mailer</a><a href="r116-mailer-previews-tests.html">r116 Preview และทดสอบ Mailer ▶</a></div></div>

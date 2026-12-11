@@ -91,7 +91,7 @@ end</pre></div>
 <h2 class="h-how">ขั้นที่ 2: รัน server แล้วดู error</h2>
 <p>สตาร์ท server แล้วลองเรียก URL ก่อนสร้าง controller:</p>
 <div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
- {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "เปิดทิ้งไว้ในแท็บ 1 แล้วใช้แท็บ 2 รัน <code>curl</code>"},
+ {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "เปิดทิ้งไว้ในแท็บ 1 แล้วใช้แท็บ 2 รัน <code>curl</code>"},
  {"p": "~/project1 %", "c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 500 Internal Server Error\n... uninitialized constant StaticController ...", "n": "route จับคู่ได้แล้ว แต่ยังไม่มี <code>StaticController</code>"}
 ]</script></div>
 
@@ -136,10 +136,6 @@ end</pre></div>
 </div>
 <div class="warn">static endpoint เปิดเป็นสาธารณะ ห้ามใส่ secret หรือ address ภายในลงใน JSON (<a href="02-sql-injection.html">track ความปลอดภัย</a>)</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p><code>to: "static#home"</code> หมายความว่าอะไร?</p><div class="opts"><button type="button">รันไฟล์ <code>home.rb</code> ในโฟลเดอร์ <code>static</code></button><button type="button">เรียกเมธอด <code>home</code> ของ <code>StaticController</code></button><button type="button">redirect ผู้ใช้ไปที่หน้า <code>/static</code></button></div><p class="explain">ข้อความหน้า <code>#</code> คือชื่อ controller (snake_case ไม่มีคำว่า "Controller") และข้อความหลัง <code>#</code> คือชื่อเมธอด action</p></div>
-<div class="quiz" data-a="2"><p>คุณเพิ่ม route แล้วแต่ยังไม่ได้สร้าง controller เมื่อเรียก URL จะได้ error อะไร?</p><div class="opts"><button type="button">The action 'home' could not be found</button><button type="button">404 Not Found เพราะไม่มี route</button><button type="button"><code>uninitialized constant StaticController</code></button><button type="button">ไม่มี error แต่คืน JSON ว่างกลับมา</button></div><p class="explain">route จับคู่ได้แล้ว Rails จึงพยายามโหลด <code>StaticController</code> แต่ยังไม่มี class นี้ Ruby จึงแจ้ง uninitialized constant ส่วน "Action not found" จะเกิดทีหลังเมื่อมี class แล้วแต่ยังไม่มีเมธอด <code>home</code></p></div>
-<div class="quiz" data-a="0"><p>บรรทัดไหนที่ทำให้ action ตอบกลับเป็น JSON?</p><div class="opts"><button type="button"><code>render json: { message: "hi" }</code></button><button type="button"><code>return { message: "hi" }</code></button><button type="button"><code>puts({ message: "hi" })</code></button></div><p class="explain"><code>render json:</code> จะแปลง hash เป็น JSON และตั้งค่า content type ให้ ส่วน <code>return</code> หรือ <code>puts</code> เฉยๆ ไม่ได้สร้าง HTTP response body</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r034-static-endpoint"> ทำเครื่องหมายว่าอ่านบท r034 แล้ว</label><div class="pager"><a href="r033-commands-more.html">◀ r033 คำสั่ง Rails เพิ่มเติม</a><a href="r035-routes-basics.html">r035 Route แมปไปหา controller ยังไง ▶</a></div></div>

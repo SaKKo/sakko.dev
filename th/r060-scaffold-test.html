@@ -140,37 +140,6 @@
   <li>ตัด route ที่ไม่ใช้ด้วย <code>only:</code> และเขียน <a href="r136-integration-tests.html">integration tests</a> เพิ่ม</li>
 </ul>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-
-<div class="quiz" data-a="1">
-  <p><code>POST /books</code> ที่สร้างจาก scaffold คืน HTTP status code อะไรเมื่อสร้างหนังสือสำเร็จ?</p>
-  <div class="opts">
-    <button type="button"><code>200 OK</code></button>
-    <button type="button"><code>201 Created</code></button>
-    <button type="button"><code>204 No Content</code></button>
-  </div>
-  <p class="explain"><code>render json: @book, status: :created, location: @book</code> ส่ง <code>201 Created</code> พร้อม <code>Location</code> header</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไมการส่ง <code>{"book": {"name": ""}}</code> ไปที่ <code>POST /books</code> ที่เพิ่ง scaffold ใหม่ถึงได้ <code>201 Created</code> แทนที่จะเป็น <code>422</code>?</p>
-  <div class="opts">
-    <button type="button">เพราะ <code>curl</code> ปิดการทำงานของ Rails validation</button>
-    <button type="button">เพราะ controller ที่สร้างจาก scaffold ลืมเช็ก <code>if @book.save</code></button>
-    <button type="button">เพราะ model <code>Book</code> ที่สร้างขึ้นยังไม่มี validation ทำให้ <code>@book.save</code> ผ่าน</button>
-  </div>
-  <p class="explain">Controller เช็ก <code>if @book.save</code> อยู่แล้ว แต่เมื่อยังไม่มี <code>validates :name, presence: true</code> ใน <code>app/models/book.rb</code> ชื่อที่เป็นค่าว่างจึงถือว่าถูกต้อง</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>เมื่อส่ง <code>PATCH /books/1</code> พร้อม <code>{"book": {"description": "new"}}</code> จะเกิดอะไรขึ้นกับ <code>name</code> และ <code>pages</code>?</p>
-  <div class="opts">
-    <button type="button">ยังคงค่าเดิมไว้ เพราะ <code>book_params</code> มีเฉพาะ key ที่ถูกส่งมา</button>
-    <button type="button">ถูกเขียนทับด้วย <code>null</code></button>
-    <button type="button">Request ล้มเหลวด้วย <code>400 Bad Request</code></button>
-  </div>
-  <p class="explain"><code>book_params</code> คืนค่าเฉพาะ <code>{"description" =&gt; "new"}</code> ดังนั้น <code>@book.update(book_params)</code> จึงอัปเดตแค่ <code>description</code></p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r060-scaffold-test"> ทำเครื่องหมายว่าอ่านบท r060 แล้ว</label><div class="pager"><a href="r059-scaffold.html">◀ r059 rails g scaffold</a><a href="r061-resourceful-routing.html">r061 Resourceful routing ▶</a></div></div>

@@ -165,39 +165,6 @@ ruby --yjit -v   <span class="c"># แสดง "+YJIT" เมื่อเปิ
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="2">
-  <p>ใน Ruby 3.1+ โค้ด <code>{ id:, email: }</code> เป็นรูปย่อของอะไร?</p>
-  <div class="opts">
-    <button type="button">Hash ที่มีค่าเป็น <code>nil</code>: <code>{ id: nil, email: nil }</code></button>
-    <button type="button"><code>Set</code> ที่เก็บ <code>:id</code> และ <code>:email</code></button>
-    <button type="button">Hash ที่ดึงค่ามาจากตัวแปรหรือ method ที่ชื่อ <code>id</code> และ <code>email</code></button>
-    <button type="button">Syntax error ยกเว้นจะใช้ <code>=&gt;</code></button>
-  </div>
-  <p class="explain">Hash value omission จะดึงค่าจากตัวแปรหรือ method ที่มีชื่อเดียวกับ symbol key มาใช้ ดังนั้น <code>{ id:, email: }</code> จึงเท่ากับ <code>{ id: id, email: email }</code></p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ทำไมนักพัฒนา Rails ถึงเลือกใช้ <code>Data.define</code> แทน <code>Struct.new</code> สำหรับ object ที่คืนค่าจาก service?</p>
-  <div class="opts">
-    <button type="button"><code>Data</code> object แก้ไขค่าไม่ได้ (immutable) และจะ raise error ถ้าลืมส่งฟิลด์ที่จำเป็น</button>
-    <button type="button"><code>Data</code> object บันทึกลง PostgreSQL ให้อัตโนมัติ</button>
-    <button type="button"><code>Data</code> object ยอมให้แก้ค่าฟิลด์ได้ตลอดเวลาผ่าน setter</button>
-    <button type="button"><code>Struct</code> ถูกลบออกไปแล้วใน Ruby 4.0</button>
-  </div>
-  <p class="explain"><code>Data.define</code> สร้าง value object ที่เข้มงวด แก้ไขค่าไม่ได้ และไม่มี setter ทำให้ส่งต่อผลลัพธ์จาก service ได้ปลอดภัยกว่า</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>ใน Ruby 4.0 ตัว JIT compiler ตัวไหนที่แนะนำให้ใช้กับแอป Rails บน production?</p>
-  <div class="opts">
-    <button type="button">ZJIT เพราะ YJIT ถูกลบออกไปแล้วใน Ruby 4.0</button>
-    <button type="button">YJIT ส่วน ZJIT ยังอยู่ในขั้นทดลองใน Ruby 4.0</button>
-    <button type="button">ไม่แนะนำทั้งคู่ — JIT compiler ทำงานร่วมกับ Rails ไม่ได้</button>
-  </div>
-  <p class="explain">YJIT คือ JIT ที่พร้อมสำหรับ production ใน Ruby 4.0 ส่วน ZJIT เป็น JIT รุ่นถัดไปที่ยังอยู่ในขั้นทดลองเพื่อการทดสอบและเวอร์ชันในอนาคต</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r031-modern-ruby"> ทำเครื่องหมายว่าอ่านบท r031 แล้ว</label><div class="pager"><a href="r030-open-classes.html">◀ r030 การเปิดคลาสที่มีอยู่แล้วใน Ruby</a><a href="r032-commands-daily.html">r032 คำสั่ง Rails ที่ใช้ทุกวัน ▶</a></div></div>

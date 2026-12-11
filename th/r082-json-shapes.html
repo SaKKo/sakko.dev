@@ -146,10 +146,6 @@ render json: RoleResource.new(@role).serialize</pre></div>
 
 <div class="note">หลีกเลี่ยง <b>ActiveModel::Serializers</b> (AMS) ในแอป Rails 8 ใหม่ — ปัจจุบันแทบไม่ได้รับการดูแลแล้ว</div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คุณเพิ่มคอลัมน์ <code>salary</code> เข้าไปในตาราง <code>users</code> หากใช้เมธอด <code>as_*_json</code> แบบระบุฟิลด์ชัดเจน endpoint ไหนบ้างที่จะส่งคอลัมน์นี้ออกไป?</p><div class="opts"><button type="button">ทุก endpoint โดยอัตโนมัติ</button><button type="button">ไม่มีเลย จนกว่าคุณจะเพิ่มมันเข้าไปในเมธอด <code>as_*_json</code></button><button type="button">เฉพาะ admin endpoint</button><button type="button">เฉพาะกรณีที่ไม่ได้เข้ารหัสไว้</button></div><p class="explain">allowlist ที่ระบุฟิลด์ชัดเจนจะเก็บคอลัมน์ใหม่ไว้เป็นความลับโดยอัตโนมัติ จนกว่าคุณจะตั้งใจเปิดเผยมัน</p></div>
-
-<div class="quiz" data-a="2"><p>ทำไมเมธอด <code>as_admin_json</code> ของเราถึงรับแฟล็กเสริมอย่าง <code>with_client_application: false</code>?</p><div class="opts"><button type="button">เพราะ Ruby ไม่รองรับ nested hash เป็นค่าเริ่มต้น</button><button type="button">เพื่อทำให้ JSON พังถ้าไม่ได้ส่งแฟล็กนี้เข้ามา</button><button type="button">เพื่อให้ endpoint แบบ list ไม่ต้องโหลดหรือ serialize nested association ที่ไม่จำเป็น</button><button type="button">เพราะ PostgreSQL ไม่สามารถ join ตารางได้</button></div><p class="explain">การข้าม association ที่ไม่ได้ใช้ช่วยให้ response ของหน้า list มีขนาดเล็ก และหลีกเลี่ยง N+1 query ที่อาจเกิดขึ้นโดยไม่ตั้งใจ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r082-json-shapes"> ทำเครื่องหมายว่าอ่านบท r082 แล้ว</label><div class="pager"><a href="r081-application-record.html">◀ r081 ApplicationRecord และโครงสร้างของ Model</a><a href="r083-class-vs-instance.html">r083 Class Methods กับ Instance Methods ▶</a></div></div>

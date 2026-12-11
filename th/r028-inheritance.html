@@ -146,10 +146,6 @@ class UsersController &lt; ApplicationController; end</pre></div>
 
 <p>ถ้าอยากแชร์พฤติกรรมข้าม class ที่ไม่เกี่ยวข้องกันโดยไม่สร้าง tree ลึก ให้ใช้ <a href="r029-modules.html">Module และ Mixin</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ภายใน <code>def greet(name, loud)</code> ถ้า class แม่นิยาม <code>def greet()</code> (รับ 0 argument) class ลูกควรเรียก <code>greet</code> ของแม่อย่างไร?</p><div class="opts"><button type="button"><code>super</code></button><button type="button"><code>super()</code></button><button type="button"><code>parent.greet</code></button><button type="button"><code>super(name, loud)</code></button></div><p class="explain"><code>super</code> เปล่าๆ จะส่งต่อ argument ทั้งหมด (<code>name, loud</code>) ซึ่งจะ raise <code>ArgumentError</code> ต้องใช้ <code>super()</code> ที่มีวงเล็บว่างเพื่อส่ง 0 argument</p></div>
-
-<div class="quiz" data-a="2"><p>ถ้า <code>class UsersController &lt; ApplicationController</code> และ <code>class ApplicationController &lt; ActionController::API</code> แล้ว <code>UsersController.new.is_a?(ActionController::API)</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button"><code>false</code></button><button type="button"><code>nil</code></button><button type="button"><code>true</code></button><button type="button">โยน <code>TypeError</code></button></div><p class="explain"><code>is_a?</code> ตรวจสอบทั้งสายโซ่ <code>ancestors</code> ไม่ใช่แค่ class ตัวมันเอง</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r028-inheritance"> ทำเครื่องหมายว่าอ่านบท r028 แล้ว</label><div class="pager"><a href="r027-classes-objects.html">◀ r027 Class และ Object</a><a href="r029-modules.html">r029 Module และ Mixin ▶</a></div></div>

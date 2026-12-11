@@ -130,33 +130,6 @@ head, *tail = %w[ruby python javascript golang]
 
 <p>แปลงหรือกรองสมาชิกดูใน <a href="r024-map-select.html">map, select และเพื่อนๆ</a> บทถัดไป: <a href="r020-hashes.html">Hash</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="1"><p>กำหนด <code>books = %w[ruby python javascript golang]</code> คำสั่ง <code>books[-1]</code> จะคืนค่าอะไร?</p>
-<div class="opts">
-<button type="button"><code>"ruby"</code></button>
-<button type="button"><code>"golang"</code></button>
-<button type="button"><code>nil</code></button>
-<button type="button">เกิด <code>IndexError</code></button>
-</div>
-<p class="explain">index ติดลบจะนับย้อนจากท้าย array ดังนั้น <code>-1</code> จึงเป็นสมาชิกตัวสุดท้ายเสมอ (<code>"golang"</code>)</p></div>
-
-<div class="quiz" data-a="2"><p>method ใดที่ลบค่า <code>nil</code> ทั้งหมดออกจาก array โดยไม่แก้ไข array ต้นฉบับ?</p>
-<div class="opts">
-<button type="button"><code>uniq</code></button>
-<button type="button"><code>flatten</code></button>
-<button type="button"><code>compact</code></button>
-<button type="button"><code>shift</code></button>
-</div>
-<p class="explain"><code>compact</code> คืน array ใหม่ที่ลบสมาชิก <code>nil</code> ออกทั้งหมด ส่วน <code>uniq</code> ลบค่าซ้ำ และ <code>flatten</code> แผ่ array ที่ซ้อนกันให้แบนราบ</p></div>
-
-<div class="quiz" data-a="0"><p><code>head, *tail = [10, 20, 30, 40]</code> จะกำหนดค่าอะไรให้ <code>tail</code>?</p>
-<div class="opts">
-<button type="button"><code>[20, 30, 40]</code></button>
-<button type="button"><code>20</code></button>
-<button type="button"><code>40</code></button>
-</div>
-<p class="explain">splat operator <code>*</code> จะรวบสมาชิกที่เหลือทั้งหมดเป็น array ดังนั้น <code>head</code> จึงเป็น <code>10</code> และ <code>tail</code> เป็น <code>[20, 30, 40]</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r019-arrays"> ทำเครื่องหมายว่าอ่านบท r019 แล้ว</label><div class="pager"><a href="r018-symbols-nil.html">◀ r018 Symbol และ nil</a><a href="r020-hashes.html">r020 Hash ▶</a></div></div>

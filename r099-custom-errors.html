@@ -127,12 +127,6 @@ raise AppError.new("Insufficient balance", code: "INSUFFICIENT_FUNDS", details: 
 <div class="code" data-label="ruby · app/errors/app_error.rb (Zeitwerk autoloaded)"><pre>class AppError &lt; StandardError
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Which class should your custom error classes inherit from?</p><div class="opts"><button type="button"><code>Exception</code></button><button type="button"><code>StandardError</code></button><button type="button"><code>Object</code></button><button type="button"><code>ApplicationRecord</code></button></div><p class="explain">Subclassing <code>StandardError</code> ensures normal <code>rescue</code> blocks and Rails error-handling tools treat your class as an application error, not a fatal system signal.</p></div>
-
-<div class="quiz" data-a="2"><p>A logged-in user tries to delete another team's invoice. Which error class fits best?</p><div class="opts"><button type="button"><code>AppAuthenticationError</code> (401)</button><button type="button"><code>AppError</code> (400)</button><button type="button"><code>AppPermissionDenied</code> (403)</button></div><p class="explain">401 means "who are you?"; 403 means "I know who you are, and you are not allowed to do this."</p></div>
-
-<div class="quiz" data-a="0"><p>Why wrap initializer-defined error classes in <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">So they reload cleanly alongside your controllers and models in development</button><button type="button">Because Ruby forbids defining classes at the top level</button><button type="button">To make them return 400 automatically without <code>rescue_from</code></button></div><p class="explain">In development, Rails reloads classes under <code>app/</code> on every change; <code>to_prepare</code> keeps your initializer-defined error classes in sync.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r099-custom-errors"> Mark lesson r099 as read</label><div class="pager"><a href="r098-raising-errors.html">◀ r098 Raising errors</a><a href="r100-rescue-from.html">r100 Catching errors in the controller ▶</a></div></div>

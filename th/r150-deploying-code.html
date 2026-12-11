@@ -114,34 +114,6 @@ ssh deploy@203.0.113.10 'cd ~/apps/my-api &amp;&amp; RAILS_ENV=production bin/ra
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>การใส่ <code>RAILS_ENV=production</code> เปลี่ยนอะไรตอนเรารัน <code>bin/rails db:migrate</code>?</p>
-  <div class="opts">
-    <button type="button">ข้าม validation ใน model เพื่อให้ migration รันเร็วขึ้น</button>
-    <button type="button">โหลด <code>config/environments/production.rb</code> และเชื่อมต่อกับฐานข้อมูล <code>production</code> ใน <code>config/database.yml</code></button>
-    <button type="button">สตาร์ต Nginx และ Passenger ให้อัตโนมัติหลัง migrate เสร็จ</button>
-  </div>
-  <p class="explain">ถ้าไม่ใส่ <code>RAILS_ENV=production</code> Rails จะใช้ค่าเริ่มต้นเป็น <code>development</code> และไป migrate ฐานข้อมูลผิดตัว</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>ทำไมเราถึงตั้งค่า Bundler เป็น <code>deployment 'true'</code> บน production server?</p>
-  <div class="opts">
-    <button type="button">เพื่อให้มันคอมไพล์ Ruby จากซอร์สโค้ดให้อัตโนมัติ</button>
-    <button type="button">เพื่อให้ Bundler อัปเกรด gem เป็นเวอร์ชันที่ใหม่กว่า <code>Gemfile.lock</code> ได้</button>
-    <button type="button">เพื่อติดตั้ง gem ตาม <code>Gemfile.lock</code> อย่างเคร่งครัดลงใน <code>vendor/bundle</code> และแจ้ง error ถ้า lockfile ไม่ตรง</button>
-  </div>
-  <p class="explain">โหมด deployment รับประกันว่า production จะรัน gem เวอร์ชันเดียวกับที่เราทดสอบบนเครื่องเป๊ะๆ โดยไม่ไปแก้ <code>Gemfile.lock</code> บน server</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>ทำไม <code>config/master.key</code> ต้องมี permission เป็น <code>600</code> และห้าม commit เข้า Git?</p>
-  <div class="opts">
-    <button type="button">ใครก็ตามที่มี master key จะสามารถถอดรหัสความลับบน production ทั้งหมดใน <code>config/credentials.yml.enc</code> ได้</button>
-    <button type="button">Git ไม่ยอมให้ push ไฟล์ที่ชื่อ <code>master.key</code></button>
-    <button type="button">Passenger จะลบไฟล์ทิ้งถ้าคนอื่นอ่านได้</button>
-  </div>
-  <p class="explain"><code>credentials.yml.enc</code> เก็บใน Git ได้อย่างปลอดภัยก็เพราะ key ที่ใช้ถอดรหัสไม่ได้อยู่ใน repo และมีแค่ user <code>deploy</code> ที่อ่านได้</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r150-deploying-code"> ทำเครื่องหมายว่าอ่านบท r150 แล้ว</label><div class="pager"><a href="r149-install-rails-nginx.html">◀ r149 ติดตั้ง Ruby, Rails และ Nginx บน server</a><a href="r151-nginx-passenger.html">r151 ตั้งค่า Nginx และ Passenger ▶</a></div></div>

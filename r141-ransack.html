@@ -142,12 +142,6 @@ end</pre></div>
 
 <p>Next: search across multiple columns in <a href="r142-multi-column-search.html">Searching several columns</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Which query parameter searches for books whose <code>name</code> contains <code>ruby</code> and sorts them newest first?</p><div class="opts"><button type="button"><code>?name=ruby&amp;sort=desc</code></button><button type="button"><code>?q[name_cont]=ruby&amp;q[s]=created_at+desc</code></button><button type="button"><code>?q[name_start]=ruby&amp;q[order]=created_at</code></button></div><p class="explain">Ransack reads predicates from <code>q[...]</code> (<code>_cont</code> for contains) and sort order from <code>q[s]</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why does Ransack 4 require <code>self.ransackable_attributes</code> on every searchable model?</p><div class="opts"><button type="button">To stop attackers from filtering on sensitive columns like <code>password_digest</code> or tokens to guess their values.</button><button type="button">To make PostgreSQL automatically add B-tree indexes to those columns.</button><button type="button">To prevent SQL injection in the <code>LIKE</code> clause.</button></div><p class="explain">Ransack already parameterizes values against SQL injection, but without an attribute allowlist a client can probe sensitive columns via <code>_start</code> or <code>_cont</code> matchers.</p></div>
-
-<div class="quiz" data-a="2"><p>What does <code>Book.ransack(params[:q]).result</code> return?</p><div class="opts"><button type="button">A JSON string ready for the response body.</button><button type="button">A plain Ruby <code>Array</code> of hashes.</button><button type="button">An <code>ActiveRecord::Relation</code> you can chain with <code>.limit</code>, <code>.where</code>, or <code>.order</code>.</button></div><p class="explain"><code>.result</code> returns an <code>ActiveRecord::Relation</code>, so it stays lazy and composes cleanly with pagination and other scopes.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r141-ransack"> Mark lesson r141 as read</label><div class="pager"><a href="r140-seed-data.html">◀ r140 Seeding the database</a><a href="r142-multi-column-search.html">r142 Searching several columns ▶</a></div></div>

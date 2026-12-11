@@ -130,37 +130,6 @@ class Book &lt; ApplicationRecord
   belongs_to :writer, class_name: "Author", inverse_of: :written_books
 end</pre></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมเราถึงเลือก <code>has_many :through</code> มากกว่า <code>has_and_belongs_to_many</code> (HABTM)?</p>
-  <div class="opts">
-    <button type="button">HABTM ถูกถอดออกไปแล้วใน Rails 8</button>
-    <button type="button">การมี join model จริงๆ ทำให้เพิ่มคอลัมน์, validation, callback และ soft delete บนตัวความเชื่อมโยงได้</button>
-    <button type="button">HABTM ไม่รองรับ PostgreSQL</button>
-    <button type="button"><code>has_many :through</code> ไม่ต้องใช้ join table</button>
-  </div>
-  <p class="explain">join table แทบทุกตัวมักจะมีข้อมูลเพิ่มเข้ามาภายหลัง (<code>status</code>, <code>created_at</code>, <code>deleted_at</code>) การเริ่มด้วย join model ตั้งแต่แรกช่วยเลี่ยงการ migrate รื้อระบบทีหลัง</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>ในความสัมพันธ์ <code>User has_one :profile</code> / <code>Profile belongs_to :user</code> ตารางไหนถือ foreign key?</p>
-  <div class="opts">
-    <button type="button"><code>profiles</code> ถือ <code>user_id</code> (และควรมี unique index ด้วย)</button>
-    <button type="button"><code>users</code> ถือ <code>profile_id</code></button>
-    <button type="button">ทั้งสองตารางถือ foreign key</button>
-    <button type="button">ตารางแยกชื่อ <code>user_profiles</code></button>
-  </div>
-  <p class="explain">model ที่มี <code>belongs_to</code> เป็นเจ้าของคอลัมน์ foreign key เสมอ การเพิ่ม unique index บน <code>profiles.user_id</code> จะบังคับความเป็น one-to-one ในระดับฐานข้อมูลจริงๆ</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>เมื่อไหร่ที่คุณต้องระบุ <code>inverse_of:</code> เองบน association?</p>
-  <div class="opts">
-    <button type="button">บน <code>belongs_to</code> และ <code>has_many</code> ทุกตัวใน Rails 8</button>
-    <button type="button">เฉพาะตอนใช้ SQLite เท่านั้น</button>
-    <button type="button">เมื่อใช้ option แบบกำหนดเองอย่าง <code>class_name:</code>, <code>foreign_key:</code> หรือ scope จน Rails เดา inverse เองไม่ได้</button>
-    <button type="button">ไม่ต้องเลย; Rails ไม่สนใจ <code>inverse_of:</code></button>
-  </div>
-  <p class="explain">Rails เดา inverse มาตรฐานให้อัตโนมัติ แต่ถ้ามีการตั้งชื่อเอง กำหนด foreign key เอง หรือใส่ scope จำเป็นต้องระบุ <code>inverse_of:</code> เพื่อให้ object ใน memory ซิงก์กัน</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r067-has-many-through"> ทำเครื่องหมายว่าอ่านบท r067 แล้ว</label><div class="pager"><a href="r066-relationship-apis.html">◀ r066 API สำหรับ record ที่เกี่ยวข้องกัน</a><a href="r068-associations-in-practice.html">r068 Association ที่เราใช้จริงบน production ▶</a></div></div>

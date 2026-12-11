@@ -145,10 +145,6 @@ class UsersController &lt; ApplicationController; end</pre></div>
 
 <p>To share behaviour across unrelated classes without deep trees, use <a href="r029-modules.html">Modules and mixins</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Inside <code>def greet(name, loud)</code>, the parent class defines <code>def greet()</code> (zero arguments). How should the child call the parent's <code>greet</code>?</p><div class="opts"><button type="button"><code>super</code></button><button type="button"><code>super()</code></button><button type="button"><code>parent.greet</code></button><button type="button"><code>super(name, loud)</code></button></div><p class="explain">Bare <code>super</code> forwards all arguments (<code>name, loud</code>), which would raise <code>ArgumentError</code>. Use <code>super()</code> with empty parentheses to pass zero arguments.</p></div>
-
-<div class="quiz" data-a="2"><p>If <code>class UsersController &lt; ApplicationController</code> and <code>class ApplicationController &lt; ActionController::API</code>, what does <code>UsersController.new.is_a?(ActionController::API)</code> return?</p><div class="opts"><button type="button"><code>false</code></button><button type="button"><code>nil</code></button><button type="button"><code>true</code></button><button type="button">Raises <code>TypeError</code></button></div><p class="explain"><code>is_a?</code> checks the entire <code>ancestors</code> chain, not just the immediate class.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r028-inheritance"> Mark lesson r028 as read</label><div class="pager"><a href="r027-classes-objects.html">◀ r027 Classes and objects</a><a href="r029-modules.html">r029 Modules and mixins ▶</a></div></div>

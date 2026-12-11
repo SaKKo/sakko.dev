@@ -122,28 +122,6 @@ end</pre></div>
 
 <p>We'll wire up global error handling in <a href="r100-rescue-from.html">Catching errors</a> and <a href="r101-rails-errors.html">Other errors worth rescuing</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="2">
-  <p>In <code>GET /users/42</code>, where does <code>params[:id]</code> come from?</p>
-  <div class="opts">
-    <button type="button">The JSON request body</button>
-    <button type="button">An HTTP header sent by curl</button>
-    <button type="button">The <code>:id</code> segment in the URL path</button>
-    <button type="button">The database auto-increment counter</button>
-  </div>
-  <p class="explain">The route <code>get "users/:id"</code> tells Rails to capture the segment after <code>/users/</code> and store it in <code>params[:id]</code>. <code>GET</code> requests do not carry a body.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>What does <code>User.find(999)</code> do if no user has id 999?</p>
-  <div class="opts">
-    <button type="button">Raises <code>ActiveRecord::RecordNotFound</code> (which Rails maps to 404)</button>
-    <button type="button">Returns <code>nil</code> and renders <code>200 OK</code> with <code>null</code></button>
-    <button type="button">Returns an empty array <code>[]</code></button>
-  </div>
-  <p class="explain"><code>find</code> raises <code>ActiveRecord::RecordNotFound</code> when the row is missing. (<code>find_by</code> is the one that returns <code>nil</code>.)</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r056-users-show"> Mark lesson r056 as read</label><div class="pager"><a href="r055-users-create.html">◀ r055 POST /users (create)</a><a href="r057-users-update.html">r057 PUT/PATCH /users/:id (update) ▶</a></div></div>

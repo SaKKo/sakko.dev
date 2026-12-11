@@ -73,7 +73,7 @@
 <p>ลองทั้ง 4 เมธอดใน <code>bin/rails console</code> (เปิด cache จาก <a href="r118-configure-cache.html">r118</a> แล้ว):</p>
 
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)"},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
   {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> nil", "n": "Cache miss"},
   {"p": "myapp(dev)>", "c": "Rails.cache.write(\"abc\", \"hello, world\")", "o": "=> true"},
   {"p": "myapp(dev)>", "c": "Rails.cache.read(\"abc\")", "o": "=> \"hello, world\""},
@@ -130,12 +130,6 @@ end</pre></div>
   ]
 }</script></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้าคุณใส่ <code>return value</code> ไว้ใน block ของ <code>Rails.cache.fetch</code>?</p><div class="opts"><button type="button">Rails จะ cache ค่า <code>value</code> ได้เร็วขึ้น</button><button type="button">Rails จะโยน <code>SyntaxError</code></button><button type="button">Ruby จะออกจากเมธอดที่ครอบอยู่ก่อนที่ <code>fetch</code> จะทันเขียน <code>value</code> ลง cache</button></div><p class="explain">ใน Ruby คำสั่ง <code>return</code> ใน block จะออกจากการทำงานของเมธอดที่ครอบอยู่ทันที ทำให้ข้ามขั้นตอนที่เหลือของ <code>fetch</code> — ผลลัพธ์จึงไม่ถูกบันทึกลง cache เลย</p></div>
-
-<div class="quiz" data-a="0"><p><code>race_condition_ttl: 10.seconds</code> ช่วยป้องกันปัญหาอะไร?</p><div class="opts"><button type="button">cache stampede ที่ request จำนวนมากเข้ามาคำนวณ key ที่หมดอายุพร้อมกัน</button><button type="button">Redis พื้นที่ดิสก์เต็ม</button><button type="button">key สองตัวมีชื่อซ้ำกัน</button></div><p class="explain"><code>race_condition_ttl</code> จะให้ worker แค่ตัวเดียวไปคำนวณค่าใหม่เมื่อ key หมดอายุ ส่วน request อื่นที่เข้ามาพร้อมกันจะได้ค่าเดิมที่เก่ากว่านิดหน่อยไปก่อนภายใน 10 วินาที</p></div>
-
-<div class="quiz" data-a="1"><p>คุณเปลี่ยนฟิลด์ที่คืนค่าใน hash ที่ถูก cache ไว้ใต้ key <code>"stats/v1/daily"</code> วิธีที่สะอาดที่สุดเพื่อไม่ให้ส่งโครงสร้างเก่าออกไปหลัง deploy คืออะไร?</p><div class="opts"><button type="button">ล้างข้อมูลใน Redis ทั้งหมดทุกครั้งที่ deploy</button><button type="button">ขยับ version ของ key เป็น <code>"stats/v2/daily"</code></button><button type="button">เอา <code>expires_in</code> ออก</button></div><p class="explain">การขยับ version ในชื่อ key ทำให้โค้ดใหม่อ่านและเขียน <code>v2</code> ได้ทันที ส่วนข้อมูล <code>v1</code> เก่าก็จะค่อยๆ หมดอายุหายไปเองตามธรรมชาติ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r119-simple-cache-key"> ทำเครื่องหมายว่าอ่านบท r119 แล้ว</label><div class="pager"><a href="r118-configure-cache.html">◀ r118 การตั้งค่า Rails Cache Store</a><a href="r120-caching-models.html">r120 การ Cache Model และ Query ▶</a></div></div>

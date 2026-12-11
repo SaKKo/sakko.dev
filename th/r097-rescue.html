@@ -141,12 +141,6 @@ end</pre></div>
 
 <p>บทต่อไป: <a href="r098-raising-errors.html">การ raise error</a> และ <a href="r100-rescue-from.html">การดักจับ error ใน controller</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไมเราจึงแทบไม่ควรเขียน <code>rescue Exception =&gt; e</code> เลย?</p><div class="opts"><button type="button">มันเป็น syntax error ใน Ruby 4</button><button type="button">มันจับได้เฉพาะ error ของฐานข้อมูล</button><button type="button">มันจับสัญญาณของระบบอย่าง Ctrl+C และ <code>NoMemoryError</code> ไปด้วย</button><button type="button">มันข้ามบล็อก <code>ensure</code></button></div><p class="explain"><code>Exception</code> อยู่เหนือ <code>StandardError</code> ในลำดับชั้นของ Ruby การ rescue มันจะไปดัก <code>Interrupt</code> (Ctrl+C), <code>SystemExit</code> และ error ร้ายแรงของ interpreter</p></div>
-
-<div class="quiz" data-a="0"><p>บล็อก <code>ensure</code> จะทำงานเมื่อไหร่?</p><div class="opts"><button type="button">ทำงานเสมอ — ไม่ว่าจะมี exception ถูก raise หรือไม่</button><button type="button">เฉพาะตอนที่ rescue exception ได้</button><button type="button">เฉพาะตอนที่ไม่มี exception ถูก raise</button><button type="button">เฉพาะตอนที่เรียก <code>retry</code></button></div><p class="explain"><code>ensure</code> รับประกันว่าจะทำงานก่อนออกจากบล็อกเสมอ จึงเหมาะกับการปิดไฟล์ ปล่อย lock หรือเคลียร์ไฟล์ชั่วคราว</p></div>
-
-<div class="quiz" data-a="1"><p>อันตรายของ <code>price = calc_price(item) rescue 0</code> คืออะไร?</p><div class="opts"><button type="button">มัน rescue เฉพาะ <code>ZeroDivisionError</code></button><button type="button">มันกลืน <code>StandardError</code> ทุกตัว — รวมถึงบั๊กอย่าง <code>NoMethodError</code> — แล้วคืนค่า <code>0</code> เงียบๆ</button><button type="button">มัน retry ไม่รู้จบ</button></div><p class="explain"><code>rescue</code> modifier แบบบรรทัดเดียวจับ <code>StandardError</code> ทุกตัวโดยระบุ class ไม่ได้ บั๊กจริงเลยถูกซ่อนไว้หลังค่า fallback</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r097-rescue"> ทำเครื่องหมายว่าอ่านบท r097 แล้ว</label><div class="pager"><a href="r096-services.html">◀ r096 Service Object และ Background Job</a><a href="r098-raising-errors.html">r098 การ raise error ▶</a></div></div>

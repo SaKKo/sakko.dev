@@ -129,12 +129,6 @@ user.save!   <span class="c"># โยน ActiveRecord::RecordInvalid</span></pre
 
 <div class="warn">อย่าเหมารวมว่า <code>!</code> แค่ mutate — ใน Rails <code>save!</code>, <code>create!</code> และ <code>find_by!</code> จะโยน exception เมื่อไม่สำเร็จ</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>method นี้จะ return ค่าอะไรเมื่อเรียก <code>double(5)</code>?<br><code>def double(n); n * 2; "done"; end</code></p><div class="opts"><button type="button"><code>10</code></button><button type="button"><code>nil</code></button><button type="button"><code>"done"</code></button><button type="button">เกิด syntax error</button></div><p class="explain">Ruby จะ return ค่าของนิพจน์สุดท้ายที่ถูกประเมิน ในที่นี้ <code>n * 2</code> ถูกคำนวณแล้วทิ้งไป และค่าที่ return คือ <code>"done"</code></p></div>
-
-<div class="quiz" data-a="0"><p>signature แบบไหนที่บังคับให้คนเรียกต้องส่ง keyword argument ชื่อ <code>role</code> โดยไม่มีค่า default?</p><div class="opts"><button type="button"><code>def invite(email, role:)</code></button><button type="button"><code>def invite(email, role: :member)</code></button><button type="button"><code>def invite(email, role = :member)</code></button><button type="button"><code>def invite(email, **role)</code></button></div><p class="explain">เครื่องหมาย colon ต่อท้ายโดยไม่มีค่าตามหลัง (<code>role:</code>) หมายถึง required keyword argument ถ้าไม่ส่งจะ raise <code>ArgumentError</code></p></div>
-
-<div class="quiz" data-a="1"><p>ใน Rails <code>user.save</code> กับ <code>user.save!</code> ต่างกันอย่างไรเมื่อ validation ไม่ผ่าน?</p><div class="opts"><button type="button"><code>save!</code> ข้าม validation</button><button type="button"><code>save</code> คืนค่า <code>false</code> ส่วน <code>save!</code> โยน exception</button><button type="button"><code>save!</code> แก้ค่า user ส่วน <code>save</code> ไม่แก้</button></div><p class="explain">ใน ActiveRecord method สำหรับบันทึกข้อมูลแบบมี bang (<code>save!</code>, <code>create!</code>, <code>update!</code>) จะ raise <code>ActiveRecord::RecordInvalid</code> แทนที่จะคืนค่า <code>false</code> เงียบๆ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r025-methods"> ทำเครื่องหมายว่าอ่านบท r025 แล้ว</label><div class="pager"><a href="r024-map-select.html">◀ r024 map, select และเพื่อนๆ</a><a href="r026-blocks.html">r026 Block, Proc และ yield ▶</a></div></div>

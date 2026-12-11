@@ -117,12 +117,6 @@ end</pre></div>
 ]</pre></div>
 <div class="rs">ห้าม log รหัสผ่าน token หรือเลขบัตร — อ่านเพิ่มใน <a href="21-logging-and-incident-response.html">การบันทึก log และการรับมือเหตุการณ์</a></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p><code>/up</code> ในตัวของ Rails 8 ต่างจาก endpoint <code>/ready</code> ที่เขียนเพิ่มอย่างไร?</p><div class="opts"><button type="button"><code>/up</code> ต้องยืนยันตัวตน ส่วน <code>/ready</code> เปิดสาธารณะ</button><button type="button"><code>/up</code> เช็กว่าแอป Rails บูตขึ้นแล้ว (liveness) ส่วน <code>/ready</code> เช็ก dependency อย่างฐานข้อมูลด้วย</button><button type="button"><code>/up</code> ใช้ได้เฉพาะตอน development</button></div><p class="explain"><code>rails/health#show</code> ของ Rails จงใจไม่ยิง query ฐานข้อมูลเพื่อไม่ให้ DB สะดุดแป๊บเดียวแล้ว orchestrator สั่งฆ่าและรีสตาร์ต container ที่ยังดีอยู่ ส่วน <code>/ready</code> เช็กว่าแอปพร้อมรับทราฟฟิกจริงไหม</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม API บน production ถึงใช้ Lograge แบบ JSON แทน log หลายบรรทัดที่เป็นค่าเริ่มต้นของ Rails?</p><div class="opts"><button type="button">JSON หนึ่งบรรทัดต่อหนึ่ง request ป้องกันบรรทัด log ปนกันและกรองหรือรวมข้อมูลตาม field ได้ง่าย</button><button type="button">Rails จะบูตไม่ขึ้นบน production ถ้าไม่มี Lograge</button><button type="button">JSON log เข้ารหัสรหัสผ่านผู้ใช้ให้อัตโนมัติ</button></div><p class="explain">structured JSON log บรรทัดเดียวช่วยให้เครื่องมือดู log ค้นหาด้วย <code>status</code>, <code>duration</code> หรือ <code>request_id</code> ได้โดยไม่ต้องเขียน regex ที่เปราะบาง</p></div>
-
-<div class="quiz" data-a="2"><p><code>X-Request-Id</code> ช่วยในการดีบัก error บน production ได้อย่างไร?</p><div class="opts"><button type="button">ช่วยให้ query บน PostgreSQL เร็วขึ้น</button><button type="button">ใช้ข้าม rate limit ของ Rack::Attack</button><button type="button">เชื่อมโยง log ทุกบรรทัดและ error report ที่เกิดจาก HTTP request เดียวกันเข้าด้วยกัน</button></div><p class="explain">การแท็ก log และ error report ด้วย UUID ของ request ทำให้คุณไล่ตามการเรียกที่พังหนึ่งครั้งได้ตั้งแต่ต้นจนจบ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r158-health-checks"> ทำเครื่องหมายว่าอ่านบท r158 แล้ว</label><div class="pager"><a href="r157-throttling.html">◀ r157 การจำกัดอัตราและป้องกันการใช้งานเกินควร</a><a href="r159-launch-checklist.html">r159 เช็กลิสต์ก่อนขึ้น Production ▶</a></div></div>

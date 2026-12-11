@@ -68,21 +68,21 @@
 <p><b>RubyGems</b> คือศูนย์รวมแพ็กเกจของ Ruby (เหมือน npm หรือ PyPI) เช็กว่า Ruby 4 จาก<a href="r002-install-ruby.html">บท r002</a> ทำงานอยู่ แล้วติดตั้ง Rails:</p>
 <div class="term" data-title="zsh — ติดตั้ง Rails 8" data-prompt="~ %"><script type="application/json">[
   {"c": "ruby --version", "o": "ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [arm64-darwin24]", "n": "เช็ก Ruby ที่ใช้งานอยู่ก่อนลง global gem"},
-  {"c": "gem install rails", "o": "Fetching rails-8.0.2.gem\nSuccessfully installed rails-8.0.2\n1 gem installed", "n": "ติดตั้ง Rails 8 ล่าสุดลงในโฟลเดอร์ gem ของ Ruby ปัจจุบัน"},
-  {"c": "rails --version", "o": "Rails 8.0.2", "n": "ยืนยันว่า CLI <code>rails</code> พร้อมใช้งาน"}
+  {"c": "gem install rails", "o": "Fetching rails-8.1.4.1.gem\nSuccessfully installed rails-8.1.4.1\n1 gem installed", "n": "ติดตั้ง Rails 8 ล่าสุดลงในโฟลเดอร์ gem ของ Ruby ปัจจุบัน"},
+  {"c": "rails --version", "o": "Rails 8.1.4.1", "n": "ยืนยันว่า CLI <code>rails</code> พร้อมใช้งาน"}
 ]</script></div>
 
 <div class="code" data-label="ระบุเวอร์ชันและเช็ก gem"><pre># ติดตั้ง Rails เวอร์ชันที่ระบุ
-gem install rails -v 8.0.2
+gem install rails -v 8.1.4.1
 
 # เช็ก gem ที่ติดตั้งไว้
 gem list ^rails$
-# rails (8.0.2)</pre></div>
+# rails (8.1.4.1)</pre></div>
 
 <h2 class="h-danger">ทำไม <code>rails</code> หายไปเมื่อสลับเวอร์ชัน Ruby</h2>
 <p>Ruby แต่ละเวอร์ชันมี <b>gemset</b> แยกขาดจากกัน — gem ไม่ถูกแชร์ข้ามเวอร์ชัน</p>
 <div class="ig ig-grid">
-  <div class="ig-c g"><span class="ig-i">💎</span><b>Ruby 4.0.0</b><small>มี rails 8.0.2 ติดตั้งอยู่</small></div>
+  <div class="ig-c g"><span class="ig-i">💎</span><b>Ruby 4.0.0</b><small>มี rails 8.1.4.1 ติดตั้งอยู่</small></div>
   <div class="ig-c r"><span class="ig-i">📦</span><b>Ruby 3.4.0</b><small>gemset แยกกัน · ไม่มี rails</small></div>
   <div class="ig-c c"><span class="ig-i">🔍</span><b>แก้ command not found</b><small>เช็ก ruby --version ก่อนเสมอ</small></div>
 </div>
@@ -90,7 +90,7 @@ gem list ^rails$
 <div class="term" data-title="zsh — ตัวอย่างการทำงานของ gemset" data-prompt="~ %"><script type="application/json">[
   {"c": "rvm use 3.4.0", "o": "Using /Users/you/.rvm/gems/ruby-3.4.0", "n": "สลับเวอร์ชัน Ruby"},
   {"c": "rails --version", "o": "zsh: command not found: rails", "n": "ไม่มีใน gemset ของ Ruby 3.4.0"},
-  {"c": "rvm use 4.0.0 && rails --version", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0\nRails 8.0.2", "n": "สลับกลับมา <code>rails</code> ก็อยู่เหมือนเดิม"}
+  {"c": "rvm use 4.0.0 && rails --version", "o": "Using /Users/you/.rvm/gems/ruby-4.0.0\nRails 8.1.4.1", "n": "สลับกลับมา <code>rails</code> ก็อยู่เหมือนเดิม"}
 ]</script></div>
 <div class="warn">เจอ <code>command not found: rails</code>? รัน <code>ruby --version</code> ดูก่อน — แทบทุกครั้งคือคุณอยู่คนละเวอร์ชัน Ruby</div>
 
@@ -103,25 +103,6 @@ gem list ^rails$
 <div class="code" data-label="bash · ติดตั้ง Node LTS ผ่าน nvm (ไม่บังคับ)"><pre>nvm install --lts
 node --version   # v22.x.x</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>เมื่อวานคุณรัน <code>gem install rails</code> แล้วใช้งานได้ แต่วันนี้เปิด terminal ขึ้นมา สลับไปใช้ Ruby เวอร์ชันอื่น แล้วรัน <code>rails --version</code> กลับขึ้น <code>command not found</code> เพราะอะไร?</p>
-  <div class="opts">
-    <button type="button">Rails ถอนการติดตั้งตัวเองหลังจากผ่านไป 24 ชั่วโมง</button>
-    <button type="button">Gem ถูกแยกตามเวอร์ชันของ Ruby (gemset) ทำให้ Ruby อีกเวอร์ชันไม่มี Rails ติดตั้งอยู่</button>
-    <button type="button">คุณลืมติดตั้ง Node.js</button>
-  </div>
-  <p class="explain">Ruby แต่ละเวอร์ชันเก็บ gem แยกกัน ให้สลับกลับไปเวอร์ชันที่ลง Rails ไว้ หรือรัน <code>gem install rails</code> ในเวอร์ชันใหม่</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>จำเป็นต้องมี Node.js เพื่อสร้างแอป Rails 8 โหมด API-only หรือไม่?</p>
-  <div class="opts">
-    <button type="button">จำเป็น Rails 8 จะบูตไม่ขึ้นถ้าไม่มี Node.js</button>
-    <button type="button">จำเป็น ActiveRecord ต้องใช้ Node.js ในการคุยกับ PostgreSQL</button>
-    <button type="button">ไม่จำเป็น สำหรับแอป Rails 8 แบบ API-only ถือเป็นทางเลือกเท่านั้น</button>
-  </div>
-  <p class="explain">แอป Rails 8 โหมด API-only ส่งข้อมูลเป็น JSON และไม่ได้ compile JavaScript ฝั่ง frontend ดังนั้น Node.js จึงไม่จำเป็น</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r003-install-rails"> ทำเครื่องหมายว่าอ่านบท r003 แล้ว</label><div class="pager"><a href="r002-install-ruby.html">◀ r002 ติดตั้ง Ruby ด้วย version manager</a><a href="r004-editor-and-clients.html">r004 Editor และ API client ▶</a></div></div>

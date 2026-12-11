@@ -109,34 +109,6 @@ ufw status numbered
   <li><a href="s02-ubuntu-server-folders.html">s02 · โฟลเดอร์บน Ubuntu Server</a> — โครงสร้าง <code>/etc</code>, <code>/var/log</code>, <code>/home</code>, <code>/srv</code></li>
 </ul>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมเราต้องรัน <code>ufw allow OpenSSH</code> <i>ก่อน</i> <code>ufw enable</code>?</p>
-  <div class="opts">
-    <button type="button">เพราะ <code>ufw</code> ไม่สามารถเปิดพอร์ต 22 ได้หลังจากเปิดใช้งานแล้ว</button>
-    <button type="button">เพราะการเปิด firewall ที่มีค่าเริ่มต้นแบบบล็อกทั้งหมดจะตัดการเชื่อมต่อ SSH ใหม่และอาจล็อกเราออกนอกเครื่อง</button>
-    <button type="button">เพราะ Nginx ต้องใช้พอร์ต 22 เพื่อคุยกับ Passenger</button>
-  </div>
-  <p class="explain">UFW ตั้งค่าเริ่มต้นให้ปฏิเสธ traffic ขาเข้าทั้งหมด การเพิ่มกฎ OpenSSH ก่อนช่วยให้มั่นใจว่าเราจะยัง SSH กลับเข้ามาได้หลังเปิด firewall</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>inbound TCP พอร์ตไหนบ้าง 3 พอร์ต ที่ production VM แบบ Rails + Nginx ทั่วไปต้องเปิดออกสู่อินเทอร์เน็ต?</p>
-  <div class="opts">
-    <button type="button">22 (SSH), 80 (HTTP) และ 443 (HTTPS)</button>
-    <button type="button">22 (SSH), 3000 (Puma) และ 5432 (PostgreSQL)</button>
-    <button type="button">80 (HTTP), 443 (HTTPS) และ 5432 (PostgreSQL)</button>
-  </div>
-  <p class="explain">ควรเปิดสู่สาธารณะเฉพาะ SSH, HTTP และ HTTPS เท่านั้น ส่วน PostgreSQL (5432) และพอร์ตภายในของแอปควรผูกไว้กับ localhost หรือเครือข่ายส่วนตัว</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>ทำไมถึงแนะนำ RAM ขั้นต่ำ 2 GB สำหรับ Rails VM แทนที่จะเป็น 512 MB หรือ 1 GB?</p>
-  <div class="opts">
-    <button type="button">Ubuntu 24.04 ไม่ยอมบูตถ้ามี RAM น้อยกว่า 2 GB</button>
-    <button type="button">แค่ Nginx ตัวเดียวก็กิน RAM 1.5 GB ตอนอยู่เฉยๆ</button>
-    <button type="button">การคอมไพล์ Ruby และ native gem ระหว่าง <code>bundle install</code> อาจใช้แรมเกิน 1 GB จนถูก OOM killer สั่งปิด</button>
-  </div>
-  <p class="explain">Ruby และ gem ที่เป็น C-extension ต้องการพื้นที่ RAM เผื่อไว้ตอนคอมไพล์และตอนรัน Rails worker หลายตัว</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r147-server-prep"> ทำเครื่องหมายว่าอ่านบท r147 แล้ว</label><div class="pager"><a href="r146-env-vars.html">◀ r146 Environment variables และการตั้งค่า</a><a href="r148-deploy-user.html">r148 สร้าง user สำหรับ deploy ▶</a></div></div>

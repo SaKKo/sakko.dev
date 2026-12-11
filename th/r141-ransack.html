@@ -143,12 +143,6 @@ end</pre></div>
 
 <p>บทต่อไป: ค้นหาข้ามหลายคอลัมน์พร้อมกันใน <a href="r142-multi-column-search.html">ค้นหาพร้อมกันหลายคอลัมน์</a></p>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>query parameter แบบไหนที่ใช้ค้นหาหนังสือที่ <code>name</code> มีคำว่า <code>ruby</code> และเรียงจากใหม่สุดไปเก่าสุด?</p><div class="opts"><button type="button"><code>?name=ruby&amp;sort=desc</code></button><button type="button"><code>?q[name_cont]=ruby&amp;q[s]=created_at+desc</code></button><button type="button"><code>?q[name_start]=ruby&amp;q[order]=created_at</code></button></div><p class="explain">Ransack อ่าน predicate จาก <code>q[...]</code> (<code>_cont</code> แปลว่ามีคำนี้อยู่ข้างใน) และอ่านลำดับการเรียงจาก <code>q[s]</code></p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม Ransack 4 ถึงบังคับให้มี <code>self.ransackable_attributes</code> บนทุก model ที่ค้นหาได้?</p><div class="opts"><button type="button">เพื่อกันไม่ให้ผู้โจมตีกรองข้อมูลบนคอลัมน์อ่อนไหวอย่าง <code>password_digest</code> หรือ token เพื่อเดาค่า</button><button type="button">เพื่อให้ PostgreSQL สร้าง B-tree index ให้คอลัมน์เหล่านั้นโดยอัตโนมัติ</button><button type="button">เพื่อป้องกัน SQL injection ในเงื่อนไข <code>LIKE</code></button></div><p class="explain">Ransack ทำ parameterize ค่าเพื่อกัน SQL injection อยู่แล้ว แต่ถ้าไม่มี attribute allowlist ทาง client จะสามารถแอบสุ่มเจาะคอลัมน์ลับผ่าน matcher อย่าง <code>_start</code> หรือ <code>_cont</code> ได้</p></div>
-
-<div class="quiz" data-a="2"><p><code>Book.ransack(params[:q]).result</code> คืนค่าอะไรกลับมา?</p><div class="opts"><button type="button">JSON string ที่พร้อมส่งเป็น response body</button><button type="button">Ruby <code>Array</code> ธรรมดาที่เก็บ hash</button><button type="button"><code>ActiveRecord::Relation</code> ที่เอาไปต่อ <code>.limit</code>, <code>.where</code> หรือ <code>.order</code> ได้อีก</button></div><p class="explain"><code>.result</code> คืนค่าเป็น <code>ActiveRecord::Relation</code> จึงยังคงเป็น lazy query และนำไปประกอบกับ pagination หรือ scope อื่น ๆ ได้อย่างสะอาดตา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r141-ransack"> ทำเครื่องหมายว่าอ่านบท r141 แล้ว</label><div class="pager"><a href="r140-seed-data.html">◀ r140 เติมข้อมูลเริ่มต้นในฐานข้อมูล (Seed Data)</a><a href="r142-multi-column-search.html">r142 ค้นหาพร้อมกันหลายคอลัมน์ ▶</a></div></div>

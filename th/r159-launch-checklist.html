@@ -133,12 +133,6 @@ end</pre></div>
   <li><a href="21-logging-and-incident-response.html">การบันทึก log และการรับมือเหตุการณ์</a> &mdash; สิ่งที่ควรเก็บใน log และวิธีรับมือ</li>
 </ul>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p><code>brakeman</code> กับ <code>bundler-audit</code> ใน CI ต่างกันอย่างไร?</p><div class="opts"><button type="button"><code>brakeman</code> รัน unit test ส่วน <code>bundler-audit</code> จัดฟอร์แมตโค้ด Ruby</button><button type="button"><code>brakeman</code> สแกนโค้ด Ruby ของแอปหาบั๊กความปลอดภัย ส่วน <code>bundler-audit</code> ตรวจ <code>Gemfile.lock</code> หา CVE ที่รู้จัก</button><button type="button">ทั้งสองตัวทำหน้าที่เหมือนกันทุกอย่าง</button></div><p class="explain">ควรใช้ทั้งคู่: Brakeman จับช่องโหว่ในโค้ดที่คุณเขียนเอง (เช่น SQL injection) ส่วน bundler-audit จับ gem จากภายนอกที่มีช่องโหว่</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมแค่ "เรามี backup ฐานข้อมูลทุกคืน" ถึงยังไม่พอสำหรับเช็กลิสต์ก่อนเปิดตัว?</p><div class="opts"><button type="button">เพราะยังไม่ได้พิสูจน์ว่าไฟล์ backup สามารถ restore กลับมาใช้งานได้จริง</button><button type="button">เพราะ PostgreSQL ไม่สามารถ backup ระหว่างที่รันอยู่ได้</button><button type="button">เพราะ Rails backup ฐานข้อมูลให้อัตโนมัติทุกครั้งที่ deploy</button></div><p class="explain">สคริปต์ backup พังเงียบๆ ได้บ่อยมาก (สิทธิ์ผิด ไฟล์ว่าง ลืมกุญแจถอดรหัส) ต้องทดสอบ restore ให้ผ่านก่อนเปิดใช้งานจริงเสมอ</p></div>
-
-<div class="quiz" data-a="2"><p>ควรตรวจการตั้งค่าใดใน <code>config/initializers/cors.rb</code> ก่อนปล่อย production API ที่ใช้ auth credentials?</p><div class="opts"><button type="button">เปิด <code>origins "*"</code> เพื่อให้ทุกโดเมนใช้งานได้</button><button type="button">ปิด CORS ทั้งหมดบน production</button><button type="button">จำกัด <code>origins</code> ให้ตรงกับโดเมน frontend ของคุณเท่านั้น</button></div><p class="explain">อนุญาตเฉพาะ origin ที่ต้องเรียก API จากเบราว์เซอร์จริงๆ และห้ามใช้ wildcard <code>*</code> ร่วมกับ credentials เด็ดขาด</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r159-launch-checklist"> ทำเครื่องหมายว่าอ่านบท r159 แล้ว</label><div class="pager"><a href="r158-health-checks.html">◀ r158 Health check และ observability</a><a href="index.html#rails">ทุกบทเรียน ▶</a></div></div>

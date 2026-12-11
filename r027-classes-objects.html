@@ -163,12 +163,6 @@ end</pre></div>
 
 <p>In <a href="r041-activerecord.html">What ActiveRecord is</a>, <code>User</code> inherits from <code>ApplicationRecord</code> and auto-generates getters/setters for every DB column.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Which method runs automatically when you call <code>User.new(name: "Ada", email: "a@b.com")</code>?</p><div class="opts"><button type="button"><code>constructor</code></button><button type="button"><code>self.new</code> only, nothing else</button><button type="button"><code>initialize</code></button><button type="button"><code>to_s</code></button></div><p class="explain"><code>Class#new</code> allocates the object and immediately calls <code>initialize</code> with the same arguments.</p></div>
-
-<div class="quiz" data-a="0"><p>You want callers to read <code>user.email</code> but not reassign <code>user.email = ...</code>. Which macro should you use?</p><div class="opts"><button type="button"><code>attr_reader :email</code></button><button type="button"><code>attr_writer :email</code></button><button type="button"><code>attr_accessor :email</code></button><button type="button"><code>private :email</code></button></div><p class="explain"><code>attr_reader</code> defines only the getter method, keeping the attribute read-only from outside.</p></div>
-
-<div class="quiz" data-a="1"><p>How do you define a class method (called as <code>User.from_hash(...)</code>)?</p><div class="opts"><button type="button"><code>def User::from_hash</code></button><button type="button"><code>def self.from_hash</code></button><button type="button"><code>static def from_hash</code></button></div><p class="explain">Inside a <code>class</code> body, <code>self</code> refers to the class itself, so <code>def self.method_name</code> defines a class method.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r027-classes-objects"> Mark lesson r027 as read</label><div class="pager"><a href="r026-blocks.html">◀ r026 Blocks, procs and yield</a><a href="r028-inheritance.html">r028 Subclasses and inheritance ▶</a></div></div>

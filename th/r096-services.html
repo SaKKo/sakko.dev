@@ -138,26 +138,6 @@ end</pre></div>
 end</pre></div>
 <p>API ตอบกลับได้ทันที ปลายทางที่ช้าไม่ทำให้ endpoint ค้าง (ดูเรื่องคิวและ<a href="r125-job-retries.html">การ retry</a> ในพาร์ท 16)</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>ทำไม <code>ClientApplicationWebhookJob#perform</code> จึงควรรับ <code>client_application_id</code> แทนที่จะรับออบเจกต์ <code>ClientApplication</code> ทั้งก้อน?</p>
-  <div class="opts">
-    <button type="button">Active Job ไม่สามารถ serialize ตัวเลขจำนวนเต็มได้</button>
-    <button type="button">การส่งออบเจกต์จะทำให้ข้าม <code>retry_on</code></button>
-    <button type="button">เรคอร์ดอาจถูกแก้ไขหรือลบไปแล้วก่อนที่ job จะรัน การโหลดใหม่จาก ID จึงปลอดภัยกว่าและทำให้ payload ในคิวมีขนาดเล็ก</button>
-  </div>
-  <p class="explain">กว่า background worker จะหยิบ job ไปรัน แถวข้อมูลนั้นอาจถูกอัปเดตหรือลบไปแล้ว การส่ง ID แล้วเรียก <code>find_by</code> ช่วยให้มั่นใจว่า job เห็นข้อมูลล่าสุดและจบการทำงานได้อย่างเรียบร้อยถ้าเรคอร์ดถูกลบไปแล้ว</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>ข้อใดควรอยู่ในคลาส service มากกว่าใน model?</p>
-  <div class="opts">
-    <button type="button">การ validate ว่าอีเมลของ user ไม่ซ้ำกัน</button>
-    <button type="button">การยืนยันตัวตนกับ LDAP / company directory ภายนอก</button>
-    <button type="button">การจัดรูปแบบชื่อเต็มของ user จาก <code>first_name</code> และ <code>last_name</code></button>
-  </div>
-  <p class="explain">ระบบภายนอกควรอยู่ใน service เพื่อให้ค่าเชื่อมต่อ, timeout และ error เฉพาะของ gem อยู่ที่เดียว ส่วน validation และฟิลด์ที่คำนวณจากข้อมูลของเรคอร์ดเองควรอยู่ใน model</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r096-services"> ทำเครื่องหมายว่าอ่านบท r096 แล้ว</label><div class="pager"><a href="r095-layers.html">◀ r095 Controller, Model หรือ Service?</a><a href="r097-rescue.html">r097 rescue: การจัดการ error ▶</a></div></div>

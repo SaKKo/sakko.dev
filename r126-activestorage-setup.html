@@ -100,7 +100,7 @@ users.map { |u| u.avatar.attached? ? u.avatar.filename.to_s : nil }</pre></div>
 
 <h2 class="h-how">Test in the Rails console</h2>
 <div class="term" data-title="rails console — ~/project7" data-prompt="irb(main):001>"><script type="application/json">[
- {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project7 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"p": "irb(main):001>", "c": "user = User.first", "o": "=> #&lt;User id: 1, name: \"Alice\"&gt;"},
  {"p": "irb(main):002>", "c": "user.avatar.attach(io: File.open(\"test.png\"), filename: \"test.png\", content_type: \"image/png\")", "o": "=> #&lt;ActiveStorage::Attached::One ...&gt;", "n": "Writes bytes to <code>storage/</code> and inserts blob + attachment rows."},
  {"p": "irb(main):003>", "c": "user.avatar.attached?", "o": "=> true"},
@@ -115,12 +115,6 @@ users.map { |u| u.avatar.attached? ? u.avatar.filename.to_s : nil }</pre></div>
   <li><b>Local disk in dev</b> — files go to <code>storage/</code> (keep in <code>.gitignore</code>); swap to S3/GCS in <a href="r131-storage-config.html">storage config</a>.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>After adding <code>has_one_attached :avatar</code> to <code>User</code>, what migration do you need on the <code>users</code> table?</p><div class="opts"><button type="button">Add an <code>avatar:binary</code> column to <code>users</code></button><button type="button">None — Active Storage links the file through <code>active_storage_attachments</code></button><button type="button">Add an <code>avatar_url:string</code> column to <code>users</code></button></div><p class="explain"><code>active_storage_attachments</code> is a polymorphic join table pointing to any model and record ID, so your model's table stays untouched.</p></div>
-
-<div class="quiz" data-a="2"><p>Where are the actual bytes of an uploaded file stored?</p><div class="opts"><button type="button">Inside the <code>active_storage_blobs</code> database table</button><button type="button">Inside <code>public/uploads/</code></button><button type="button">In the configured storage service (local <code>storage/</code> disk in dev, or S3/GCS in production)</button></div><p class="explain"><code>active_storage_blobs</code> only stores metadata (filename, content type, byte size, checksum, key). The file bytes live in the storage service configured in <code>config/storage.yml</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why should you prefer <code>user.avatar.purge_later</code> over <code>user.avatar.purge</code> inside a controller action?</p><div class="opts"><button type="button"><code>purge_later</code> deletes the file in a background job so the HTTP request does not wait on disk or S3 I/O</button><button type="button"><code>purge</code> only deletes the database row and leaves the file behind</button><button type="button"><code>purge</code> does not work in API-only mode</button></div><p class="explain">Both remove the database rows and the stored file, but <code>purge_later</code> enqueues an Active Job so your API responds immediately.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r126-activestorage-setup"> Mark lesson r126 as read</label><div class="pager"><a href="r125-job-retries.html">◀ r125 Retries, errors and idempotency</a><a href="r127-upload-image-api.html">r127 Upload image API ▶</a></div></div>

@@ -117,12 +117,6 @@ end</pre></div>
 
 <div class="note">ถ้าไม่ตรงและไม่มี <code>else</code>: <code>case / when</code> คืน <code>nil</code> แต่ <code>case / in</code> โยน <code>NoMatchingPatternError</code></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p>จะเกิดอะไรขึ้นถ้าบล็อก <code>case / when</code> ไม่มี <code>else</code> และไม่มี <code>when</code> ไหนตรงเลย?</p><div class="opts"><button type="button">คืนค่า nil</button><button type="button">โยน NoMatchingPatternError</button><button type="button">รันฝั่ง when สุดท้าย</button><button type="button">โยน SyntaxError</button></div><p class="explain"><code>case / when</code> จะให้ค่าเป็น <code>nil</code> เมื่อไม่มีเคสไหนตรง (ต่างจาก <code>case / in</code> ที่จะโยน <code>NoMatchingPatternError</code>)</p></div>
-
-<div class="quiz" data-a="2"><p>ตัวดำเนินการใดที่ Ruby เรียกใช้เบื้องหลังเพื่อทดสอบแต่ละฝั่ง <code>when</code>?</p><div class="opts"><button type="button">==</button><button type="button">&lt;=&gt;</button><button type="button">===</button><button type="button">eql?</button></div><p class="explain">Ruby เรียก <code>branch === target</code> ซึ่งเป็นเหตุผลที่ range, class และ regular expression ใช้งานใน <code>when</code> ได้อย่างเป็นธรรมชาติ</p></div>
-
-<div class="quiz" data-a="1"><p>ใน <code>case x; when 1, 2 then "low"; when 3..5 then "mid"; end</code> เมื่อ <code>x = 2</code> จะคืนค่าอะไร?</p><div class="opts"><button type="button">"mid"</button><button type="button">"low"</button><button type="button">nil</button><button type="button">ทั้ง "low" และ "mid"</button></div><p class="explain">ค่าที่คั่นด้วยจุลภาคจะถือว่าตรงถ้าตัวใดตัวหนึ่งเท่ากับ <code>x</code> และ Ruby ไม่มีวันไหลไปทำเคสถัดไป</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r022-case-when"> ทำเครื่องหมายว่าอ่านบท r022 แล้ว</label><div class="pager"><a href="r021-conditionals.html">◀ r021 if / else / elsif / unless</a><a href="r023-loops.html">r023 ลูป (Loops) ▶</a></div></div>

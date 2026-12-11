@@ -104,10 +104,6 @@ class Api::V1::Client::RolesController &lt; Api::V1::Client::AppController
 end</pre></div>
 <p>ต่อไป: <a href="r091-controller-anatomy.html">โครงสร้างของ Resource Controller</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คุณรัน <code>bin/rails g controller Api::V1::Admin::AuditLogs</code> แล้วปล่อยให้ class แม่เป็น <code>ApplicationController</code> ปัญหาคืออะไร?</p><div class="opts"><button type="button">Rails จะไม่ยอมบูต</button><button type="button">route จะจับคู่ไม่เจอ</button><button type="button">มันจะข้ามการตรวจ admin login, การตรวจสิทธิ์ และการจัดการ JSON error</button><button type="button">มันจะ render JSON ไม่ได้</button></div><p class="explain"><code>ApplicationController</code> ไม่มี auth ไม่มีการตรวจสิทธิ์ และไม่มี <code>rescue_from</code> ของ <code>Api::AppController</code> ให้เปลี่ยน class แม่เป็น <code>Api::V1::Admin::AppController</code> เสมอ</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมต้องมี <code>Api::V1::AppController</code> ทั้งที่ตอนนี้มันว่างเปล่า?</p><div class="opts"><button type="button">เป็นจุดแยกเวอร์ชัน เพื่อให้ <code>Api::V2::AppController</code> เปลี่ยนพฤติกรรมได้โดยไม่กระทบ v1</button><button type="button">Rails บังคับให้มีหนึ่ง controller ต่อหนึ่งโฟลเดอร์</button><button type="button">ActiveRecord ต้องใช้มันเพื่อหา model</button><button type="button">เป็น class แม่สำหรับ public endpoint</button></div><p class="explain">การมี base class ระดับเวอร์ชันแทบไม่มีต้นทุนในตอนนี้ และช่วยให้เราเปลี่ยน pagination, header หรือรูปแบบ error ใน v2 ได้โดยไม่ทำให้ client ของ v1 พัง</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r090-controller-hierarchy"> ทำเครื่องหมายว่าอ่านบท r090 แล้ว</label><div class="pager"><a href="r089-aasm-callbacks-guards.html">◀ r089 AASM callbacks, guards และ persistence</a><a href="r091-controller-anatomy.html">r091 โครงสร้างของ Resource Controller ▶</a></div></div>

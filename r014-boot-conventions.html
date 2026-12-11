@@ -123,13 +123,6 @@ ENV.fetch("DEBUG", false).to_bool <span class="c"># false</span></pre></div>
 
 <div class="rs">Start every Ruby file with <code># frozen_string_literal: true</code>: literals become immutable, saving allocations and catching accidental mutation (<a href="r017-strings.html">Strings</a>).</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1"><p>Why do we prefer UUIDv7 over plain auto-incrementing integer IDs in an API?</p><div class="opts"><button type="button">UUIDs take less disk space than integers</button><button type="button">They cannot be guessed by counting, and v7 still sorts by creation time for index performance</button><button type="button">Rails 8 no longer supports integer primary keys</button></div><p class="explain">Sequential integers leak record counts and make ID enumeration trivial. UUIDv7 avoids predictable IDs while keeping chronological ordering for B-tree indexes.</p></div>
-
-<div class="quiz" data-a="0"><p>Why are the custom error classes in <code>config/initializers/app_error.rb</code> wrapped in <code>Rails.configuration.to_prepare</code>?</p><div class="opts"><button type="button">So they are re-evaluated after code reloads in development and never go stale</button><button type="button">Because Ruby cannot define subclasses of <code>StandardError</code> outside a block</button><button type="button">To prevent them from being raised in production</button></div><p class="explain">Initializers only run once at boot, whereas development mode reloads your app classes on every edit. <code>to_prepare</code> runs at boot and again on every reload.</p></div>
-
-<div class="quiz" data-a="2"><p>What does <code># frozen_string_literal: true</code> at the top of a Ruby file do?</p><div class="opts"><button type="button">Stops the file from being edited in development</button><button type="button">Converts all strings in the file into symbols</button><button type="button">Makes string literals immutable, saving allocations and catching accidental mutation</button></div><p class="explain">With frozen string literals enabled, Ruby reuses the same immutable string object for each literal instead of allocating a new one every time the line runs.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r014-boot-conventions"> Mark lesson r014 as read</label><div class="pager"><a href="r013-project-tour.html">◀ r013 Tour of a production project</a><a href="r015-irb-and-scripts.html">r015 Running Ruby: irb, scripts, puts and comments ▶</a></div></div>

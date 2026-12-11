@@ -87,7 +87,7 @@ end</pre></div>
 end</pre></div>
 
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
- {"c": "bin/rails console", "o": "Loading development environment (Rails 8.0.1)"},
+ {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"p": "myapp(dev)>", "c": "user = User.new(email: \"demo@example.com\")", "o": "=> #<User id: nil, first_name: nil, email: \"demo@example.com\">"},
  {"p": "myapp(dev)>", "c": "user.valid?", "o": "=> false", "n": "รัน validation และเติม <code>errors</code> (ตรงข้ามคือ <code>invalid?</code>)"},
  {"p": "myapp(dev)>", "c": "user.errors.full_messages", "o": "=> [\"First name can't be blank\"]", "n": "ประโยคที่คนอ่านเข้าใจง่าย"},
@@ -131,12 +131,6 @@ end</pre></div>
 <tr><td><code>errors.as_json</code></td><td><code>{ first_name: ["can't be blank"] }</code></td><td>ไม่</td></tr>
 </tbody></table></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คุณรัน <code>user = User.new(first_name: "   ")</code> กับ model ที่มี <code>validates :first_name, presence: true</code> ค่าที่ <code>user.valid?</code> คืนกลับมาคืออะไร?</p><div class="opts"><button type="button"><code>true</code> เพราะสตริงที่มีช่องว่างไม่ใช่ <code>nil</code></button><button type="button">Raise <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>false</code> เพราะ <code>presence</code> เช็กด้วย <code>blank?</code> ซึ่งสตริงที่มีแต่ช่องว่างถือว่า blank</button><button type="button"><code>nil</code></button></div><p class="explain"><code>presence: true</code> ใช้ <code>blank?</code> ของ Rails ซึ่งนับว่า <code>nil</code>, <code>""</code> และสตริงที่มีแต่ช่องว่างล้วนเป็น blank</p></div>
-
-<div class="quiz" data-a="0"><p>ความต่างระหว่าง <code>user.save</code> กับ <code>user.save!</code> เมื่อ validation ไม่ผ่านคืออะไร?</p><div class="opts"><button type="button"><code>save</code> คืนค่า <code>false</code>; <code>save!</code> raise <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>save!</code> ข้าม validations แล้วบังคับเขียนลงฐานข้อมูล</button><button type="button"><code>save</code> raise exception; <code>save!</code> คืนค่า <code>false</code></button><button type="button">ไม่ต่างกัน <code>save!</code> เป็นแค่ alias</button></div><p class="explain">เมธอดที่มีเครื่องหมายตกใจ (<code>!</code>) ใน ActiveRecord จะ raise exception เมื่อล้มเหลวแทนที่จะคืนค่า <code>false</code></p></div>
-
-<div class="quiz" data-a="1"><p>ทำไมคุณยังควรเพิ่ม <code>null: false</code> ใน migration ทั้งที่มี <code>validates :first_name, presence: true</code> อยู่แล้ว?</p><div class="opts"><button type="button">Rails จะไม่สนใจ <code>presence: true</code> ถ้าไม่มี <code>null: false</code></button><button type="button">เมธอดอย่าง <code>update_columns</code>, <code>insert_all</code> และ raw SQL สามารถข้าม model validations ได้</button><button type="button"><code>null: false</code> ทำให้ <code>valid?</code> รันเร็วขึ้นสองเท่า</button><button type="button">ไม่จำเป็นต้องใส่ <code>null: false</code> ถ้า model มี presence validation แล้ว</button></div><p class="explain">Model validations จะรันเฉพาะผ่านเส้นทาง save ปกติของ ActiveRecord เท่านั้น database constraints ช่วยปกป้องข้อมูลจากทุกช่องทาง</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r069-validation-basics"> ทำเครื่องหมายว่าอ่านบท r069 แล้ว</label><div class="pager"><a href="r068-associations-in-practice.html">◀ r068 Association ที่เราใช้จริงบน production</a><a href="r070-inclusion-length.html">r070 Inclusion, length และ numericality ▶</a></div></div>

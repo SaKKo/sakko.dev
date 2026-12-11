@@ -161,12 +161,6 @@ end</pre></div>
 
 <p>อ่านเพิ่มเติม: <a href="15-environmental-security.html">Environmental Security</a> และ <a href="r144-credentials.html">Rails credentials</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไม <code>ENV.fetch("API_HOST")</code> ถึงปลอดภัยกว่า <code>ENV["API_HOST"]</code> สำหรับค่าตั้งค่าที่จำเป็นต้องมี?</p><div class="opts"><button type="button"><code>ENV.fetch</code> ถอดรหัสค่าให้อัตโนมัติ</button><button type="button"><code>ENV.fetch</code> โยน <code>KeyError</code> ทันทีถ้าตัวแปรหายไป แทนที่จะคืน <code>nil</code></button><button type="button"><code>ENV.fetch</code> แปลงค่าเป็น integer ให้</button></div><p class="explain"><code>ENV["API_HOST"]</code> จะคืน <code>nil</code> แบบเงียบๆ เมื่อไม่ได้ตั้งค่าไว้ ส่วน <code>ENV.fetch</code> ที่ไม่มีค่า default จะพังแบบชัดเจนด้วย <code>KeyError</code></p></div>
-
-<div class="quiz" data-a="0"><p>คุณตั้ง <code>FEATURE_X=false</code> ใน shell แล้วเขียน <code>if ENV["FEATURE_X"]</code> ใน Ruby จะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">โค้ดในบล็อก <code>if</code> จะทำงาน เพราะสตริง <code>"false"</code> เป็น truthy ใน Ruby</button><button type="button">โค้ดในบล็อก <code>if</code> จะถูกข้าม</button><button type="button">Ruby จะโยน <code>TypeError</code></button></div><p class="explain">ใน Ruby มีแค่ <code>nil</code> และ <code>false</code> เท่านั้นที่เป็น falsy สตริงทุกตัว—รวมถึง <code>"false"</code>—เป็น truthy หมด ให้แปลง boolean ด้วย <code>ActiveModel::Type::Boolean.new.cast</code></p></div>
-
-<div class="quiz" data-a="2"><p>ควรวาง gem <code>dotenv</code> ไว้ตรงไหนใน <code>Gemfile</code>?</p><div class="opts"><button type="button">ไว้ชั้นนอกสุดเพื่อให้ production อ่าน <code>.env</code> ได้ด้วย</button><button type="button">ไว้ใน <code>group :production</code> เท่านั้น</button><button type="button">ไว้ใน <code>group :development, :test</code> เท่านั้น</button></div><p class="explain"><code>dotenv</code> เป็นตัวช่วยอำนวยความสะดวกตอนพัฒนาบนเครื่องและรันเทสต์เท่านั้น บน production ควรรับ environment variable จริงจาก host, container หรือเครื่องมือ deploy</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r146-env-vars"> ทำเครื่องหมายว่าอ่านบท r146 แล้ว</label><div class="pager"><a href="r145-credentials-per-env.html">◀ r145 Credentials แยกตาม environment</a><a href="r147-server-prep.html">r147 เตรียม Ubuntu server ▶</a></div></div>

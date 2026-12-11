@@ -138,10 +138,6 @@ end
 
 scope :active, -&gt; { where(active: true) }</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What happens if a method calls <code>yield</code> without checking <code>block_given?</code>, and the caller does not pass a block?</p><div class="opts"><button type="button"><code>yield</code> returns <code>nil</code></button><button type="button">Ruby raises <code>LocalJumpError</code></button><button type="button">The method is skipped</button><button type="button">Ruby raises <code>ArgumentError</code></button></div><p class="explain"><code>yield</code> requires a block; without one, Ruby raises <code>LocalJumpError: no block given (yield)</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>How does a lambda (<code>-&gt;(x) { ... }</code>) differ from <code>Proc.new { |x| ... }</code>?</p><div class="opts"><button type="button">A lambda checks argument count strictly and <code>return</code> only exits the lambda</button><button type="button">A lambda cannot take arguments</button><button type="button">A Proc can only be used inside Rails models</button><button type="button">They behave identically</button></div><p class="explain">Lambdas behave like anonymous methods: strict arity and local <code>return</code>. That is why Rails scopes use stabby lambdas (<code>-&gt; { ... }</code>).</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r026-blocks"> Mark lesson r026 as read</label><div class="pager"><a href="r025-methods.html">◀ r025 Methods and return values</a><a href="r027-classes-objects.html">r027 Classes and objects ▶</a></div></div>

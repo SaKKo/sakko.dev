@@ -113,34 +113,6 @@ ssh deploy@203.0.113.10 'cd ~/apps/my-api &amp;&amp; RAILS_ENV=production bin/ra
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>What does <code>RAILS_ENV=production</code> change when you run <code>bin/rails db:migrate</code>?</p>
-  <div class="opts">
-    <button type="button">It skips validations in your models so migrations run faster</button>
-    <button type="button">It loads <code>config/environments/production.rb</code> and connects to the <code>production</code> database in <code>config/database.yml</code></button>
-    <button type="button">It automatically starts Nginx and Passenger after migrating</button>
-  </div>
-  <p class="explain">Without <code>RAILS_ENV=production</code>, Rails defaults to <code>development</code> and migrates the wrong database.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Why do we configure Bundler with <code>deployment 'true'</code> on a production server?</p>
-  <div class="opts">
-    <button type="button">It compiles Ruby from source automatically</button>
-    <button type="button">It allows Bundler to upgrade gems to newer versions than <code>Gemfile.lock</code></button>
-    <button type="button">It installs gems strictly from <code>Gemfile.lock</code> into <code>vendor/bundle</code> and fails if the lockfile is out of date</button>
-  </div>
-  <p class="explain">Deployment mode guarantees production runs the exact gem versions you tested locally, without modifying <code>Gemfile.lock</code> on the server.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>Why should <code>config/master.key</code> have permissions <code>600</code> and never be committed to Git?</p>
-  <div class="opts">
-    <button type="button">Anyone with the master key can decrypt all production secrets in <code>config/credentials.yml.enc</code></button>
-    <button type="button">Git refuses to push files named <code>master.key</code></button>
-    <button type="button">Passenger deletes the file if it is world-readable</button>
-  </div>
-  <p class="explain"><code>credentials.yml.enc</code> is safe in Git only because the key that decrypts it stays out of the repo and readable only by the <code>deploy</code> user.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r150-deploying-code"> Mark lesson r150 as read</label><div class="pager"><a href="r149-install-rails-nginx.html">◀ r149 Installing Ruby, Rails and Nginx on the server</a><a href="r151-nginx-passenger.html">r151 Nginx and Passenger config ▶</a></div></div>

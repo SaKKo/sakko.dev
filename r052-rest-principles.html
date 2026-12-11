@@ -135,27 +135,6 @@ POST   /api/v1/admin/users/:id/toggle_admin</pre></div>
 
 <p>Next: <a href="r053-generate-controller.html">generate <code>UsersController</code></a> (and see one-line routes later in <a href="r061-resourceful-routing.html">Resourceful routing</a>).</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>What does it mean that a REST API is <em>stateless</em>?</p>
-  <div class="opts">
-    <button type="button">The API cannot use a database</button>
-    <button type="button">Each request contains all information needed to handle it; the server does not track client screen state between requests</button>
-    <button type="button">Every endpoint must use <code>GET</code></button>
-    <button type="button">Responses must always be empty</button>
-  </div>
-  <p class="explain">Stateless means no hidden session/screen state on the server between requests — the database still stores your persistent data.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Why is <code>GET /users/delete?id=7</code> a bad endpoint design?</p>
-  <div class="opts">
-    <button type="button">Rails cannot read query strings</button>
-    <button type="button"><code>id</code> must always be a string</button>
-    <button type="button"><code>GET</code> must not mutate data, and the verb belongs in the HTTP method (<code>DELETE /users/7</code>)</button>
-    <button type="button"><code>DELETE</code> requests cannot include an ID</button>
-  </div>
-  <p class="explain">Browsers, proxies and link prefetchers can replay <code>GET</code> requests automatically. Use <code>DELETE /users/7</code> instead.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r052-rest-principles"> Mark lesson r052 as read</label><div class="pager"><a href="r051-crud-new-project.html">◀ r051 Starting the CRUD project</a><a href="r053-generate-controller.html">r053 Generating a controller ▶</a></div></div>

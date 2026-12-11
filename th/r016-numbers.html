@@ -124,32 +124,6 @@ total    = subtotal + vat                     # =&gt; 213.89</pre></div>
 
 <p>บทถัดไป: <a href="r017-strings.html">String</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="0"><p><code>7 / 2</code> ใน Ruby ได้ผลลัพธ์เป็นอะไร?</p>
-<div class="opts">
-<button type="button"><code>3</code></button>
-<button type="button"><code>3.5</code></button>
-<button type="button"><code>4</code></button>
-<button type="button">เกิด <code>ZeroDivisionError</code></button>
-</div>
-<p class="explain">ทั้ง <code>7</code> และ <code>2</code> เป็น <code>Integer</code> Ruby จึงหารแบบจำนวนเต็มแล้วตัดเศษทิ้ง คืนค่า <code>3</code> ถ้าอยากได้ <code>3.5</code> ให้ใช้ <code>7 / 2.0</code> หรือ <code>7.fdiv(2)</code></p></div>
-
-<div class="quiz" data-a="2"><p>ทำไมควรเก็บราคาเป็น <code>BigDecimal</code> แทน <code>Float</code>?</p>
-<div class="opts">
-<button type="button"><code>Float</code> เก็บค่าติดลบไม่ได้</button>
-<button type="button"><code>BigDecimal</code> เร็วกว่า <code>Float</code></button>
-<button type="button"><code>Float</code> มีความคลาดเคลื่อนจากการเก็บแบบฐานสอง เช่น <code>0.1 + 0.2 == 0.30000000000000004</code> ส่วน <code>BigDecimal</code> แม่นยำ</button>
-</div>
-<p class="explain">เลขทศนิยมฐานสองไม่สามารถแทนค่าทศนิยมฐานสิบหลายตัวได้ตรงเป๊ะ <code>BigDecimal</code> เก็บหลักทศนิยมฐานสิบแบบตรงตัว Rails จึงแมปคอลัมน์ SQL <code>decimal</code> เป็น <code>BigDecimal</code></p></div>
-
-<div class="quiz" data-a="1"><p><code>3.9.to_i</code> คืนค่าอะไร?</p>
-<div class="opts">
-<button type="button"><code>4</code></button>
-<button type="button"><code>3</code></button>
-<button type="button"><code>"3"</code></button>
-</div>
-<p class="explain"><code>to_i</code> ตัดส่วนทศนิยมทิ้งเข้าหาศูนย์โดยไม่ปัดเศษ ถ้าอยากได้ <code>4</code> ให้ใช้ <code>3.9.round</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r016-numbers"> ทำเครื่องหมายว่าอ่านบท r016 แล้ว</label><div class="pager"><a href="r015-irb-and-scripts.html">◀ r015 รัน Ruby: irb, script, puts และ comment</a><a href="r017-strings.html">r017 String ▶</a></div></div>

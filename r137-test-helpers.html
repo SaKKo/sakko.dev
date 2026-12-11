@@ -140,9 +140,6 @@ test "GET #index returns 401 when headers are missing" do
   assert_response :unauthorized
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>How do you test that a POST without <code>X-Requested-With</code> is rejected, using <code>AdminIntegrationTest</code>?</p><div class="opts"><button type="button">Pass <code>headers: {}</code></button><button type="button">Pass <code>skip_custom_header: true</code></button><button type="button">Use <code>get</code> instead</button><button type="button">It can't be tested</button></div><p class="explain">The overridden <code>post</code> adds the header unless you opt out with <code>skip_custom_header: true</code>.</p></div>
-<div class="quiz" data-a="2"><p>Why does <code>sign_in_as_admin</code> stub <code>User.find_by_jwt</code> instead of skipping <code>before_action :set_current_user</code>?</p><div class="opts"><button type="button">Minitest cannot skip controller callbacks</button><button type="button">Stubbing <code>User</code> is faster than skipping a callback</button><button type="button">The real <code>set_current_user</code> and <code>check_permissions</code> filters still run, so permission logic is tested for real</button><button type="button"><code>skip_before_action</code> only works in development</button></div><p class="explain">Stubbing only the external token/cookie lookup keeps the controller's real authentication and permission checks in the test path.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r137-test-helpers"> Mark lesson r137 as read</label><div class="pager"><a href="r136-integration-tests.html">◀ r136 Integration tests for endpoints</a><a href="r138-parallel-tests.html">r138 Running tests and parallelizing ▶</a></div></div>

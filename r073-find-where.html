@@ -121,37 +121,6 @@ User.where(active: true).count                     <span class="c"># SELECT COUN
 
 <div class="warn">Interpolating <code>params</code> lets attackers rewrite your SQL. See <a href="02-sql-injection.html">Security Lesson 02: SQL Injection</a>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>What happens when <code>User.find_by(email: "nobody@example.com")</code> finds no matching row?</p>
-  <div class="opts">
-    <button type="button">It raises <code>ActiveRecord::RecordNotFound</code></button>
-    <button type="button">It returns an empty array <code>[]</code></button>
-    <button type="button">It returns <code>nil</code></button>
-    <button type="button">It returns a new unsaved <code>User</code></button>
-  </div>
-  <p class="explain"><code>find_by</code> returns <code>nil</code> when no row matches. Use <code>find_by!</code> (with a bang) or <code>find</code> if you want <code>ActiveRecord::RecordNotFound</code>.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>You only need to know whether at least one active admin exists. Which query does the least work?</p>
-  <div class="opts">
-    <button type="button"><code>User.where(role: "admin", active: true).exists?</code></button>
-    <button type="button"><code>User.where(role: "admin", active: true).to_a.any?</code></button>
-    <button type="button"><code>User.where(role: "admin", active: true).count &gt; 0</code></button>
-  </div>
-  <p class="explain"><code>exists?</code> runs <code>SELECT 1 ... LIMIT 1</code> and stops at the first match without counting every row or loading Ruby objects.</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>Which <code>where</code> call is safe against SQL injection when <code>params[:q]</code> comes from the client?</p>
-  <div class="opts">
-    <button type="button"><code>User.where("first_name = '#{params[:q]}'")</code></button>
-    <button type="button"><code>User.where("first_name = ?", params[:q])</code></button>
-    <button type="button"><code>User.where("first_name = #{params[:q]}")</code></button>
-  </div>
-  <p class="explain">Passing <code>?</code> with a separate argument binds the parameter safely. String interpolation (<code>#{}</code>) embeds raw user input into the SQL statement.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r073-find-where"> Mark lesson r073 as read</label><div class="pager"><a href="r072-validation-errors-api.html">◀ r072 Returning validation errors from an API</a><a href="r074-date-queries.html">r074 Querying by date and range ▶</a></div></div>

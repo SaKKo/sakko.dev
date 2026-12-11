@@ -136,37 +136,6 @@ end</pre></div>
 
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[{"p": "myapp(dev)>", "c": "role.soft_delete!", "o": "  Role Update All (0.6ms)  UPDATE \"roles\" SET \"deleted_at\" = $1, \"updated_at\" = $2 WHERE \"roles\".\"id\" = $3\n=> true"}, {"p": "myapp(dev)>", "c": "Role.find(role.id)", "o": "ActiveRecord::RecordNotFound: Couldn't find Role with 'id'=\"0193...\"", "n": "ถูกซ่อนด้วย <code>default_scope</code> — controller คืน 404 อัตโนมัติ"}, {"p": "myapp(dev)>", "c": "Role.with_deleted.find(role.id).restore", "o": "=> true"}, {"p": "myapp(dev)>", "c": "role.destroy", "o": "AppSoftDeleteError: Direct call to #destroy is blocked on Role. Use #soft_delete! or #hard_destroy! instead."}]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไม <code>Role.find(id)</code> ถึง raise <code>RecordNotFound</code> สำหรับ role ที่ถูก soft-delete ไปแล้ว?</p>
-  <div class="opts">
-    <button type="button">soft delete ลบแถวออกจากฐานข้อมูลจริงๆ</button>
-    <button type="button"><code>default_scope</code> เพิ่มเงื่อนไข <code>deleted_at IS NULL</code> เข้าไป</button>
-    <button type="button">ID เปลี่ยนไปเมื่อถูก soft-delete</button>
-    <button type="button"><code>find</code> ไม่สนใจ scope</button>
-  </div>
-  <p class="explain"><code>default_scope { not_deleted }</code> จะซ่อนแถวที่มีค่า <code>deleted_at</code> อยู่ ใช้ <code>Role.with_deleted</code> เมื่อจำเป็นต้องดึงแถวที่ถูกลบ (เช่น เพื่อ restore)</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>จะเกิดอะไรขึ้นถ้า lambda ของ <code>scope</code> คืนค่า <code>nil</code> (เช่น <code>where(status: s) if s.present?</code> เมื่อ <code>s</code> เป็นค่าว่าง)?</p>
-  <div class="opts">
-    <button type="button">ActiveRecord คืนค่า <code>all</code> ทำให้ต่อ chain ต่อได้อย่างปลอดภัย</button>
-    <button type="button">ActiveRecord raise <code>NoMethodError</code> ใน method ถัดไปที่ต่อ chain</button>
-    <button type="button">ActiveRecord คืนค่า array ว่าง <code>[]</code></button>
-  </div>
-  <p class="explain">scope คืนค่าเป็น <code>ActiveRecord::Relation</code> เสมอ หาก lambda คืน <code>nil</code> หรือ <code>false</code> ตัว Rails จะ fallback ไปใช้ <code>all</code></p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไม <code>unscope(where: :deleted_at)</code> ถึงปลอดภัยกว่า <code>unscoped</code>?</p>
-  <div class="opts">
-    <button type="button"><code>unscoped</code> ถูก deprecate ใน Rails 8</button>
-    <button type="button"><code>unscope</code> ทำงานเร็วกว่าใน PostgreSQL</button>
-    <button type="button"><code>unscope</code> ถอดออกเฉพาะเงื่อนไข <code>deleted_at</code> ส่วน <code>unscoped</code> ล้างทุกเงื่อนไขรวมถึง scope ของ association</button>
-  </div>
-  <p class="explain">การเรียก <code>user.roles.unscoped</code> จะล้างเงื่อนไข <code>user_id</code> ทิ้งไปด้วย แล้วดึง role ทั้งหมดในฐานข้อมูลกลับมา</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r075-scopes"> ทำเครื่องหมายว่าอ่านบท r075 แล้ว</label><div class="pager"><a href="r074-date-queries.html">◀ r074 การ query ตามวันที่และช่วงเวลา</a><a href="r076-ordering.html">r076 การเรียงลำดับและจำกัดจำนวน ▶</a></div></div>

@@ -123,32 +123,6 @@ total    = subtotal + vat                     # =&gt; 213.89</pre></div>
 
 <p>Next up: <a href="r017-strings.html">Strings</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="0"><p>What does <code>7 / 2</code> evaluate to in Ruby?</p>
-<div class="opts">
-<button type="button"><code>3</code></button>
-<button type="button"><code>3.5</code></button>
-<button type="button"><code>4</code></button>
-<button type="button">A <code>ZeroDivisionError</code></button>
-</div>
-<p class="explain">Both <code>7</code> and <code>2</code> are <code>Integer</code>s, so Ruby performs integer division and drops the remainder, returning <code>3</code>. Use <code>7 / 2.0</code> or <code>7.fdiv(2)</code> to get <code>3.5</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>Why should you store prices as <code>BigDecimal</code> instead of <code>Float</code>?</p>
-<div class="opts">
-<button type="button"><code>Float</code> cannot hold negative numbers.</button>
-<button type="button"><code>BigDecimal</code> is faster than <code>Float</code>.</button>
-<button type="button"><code>Float</code> has binary rounding errors like <code>0.1 + 0.2 == 0.30000000000000004</code>, whereas <code>BigDecimal</code> is exact.</button>
-</div>
-<p class="explain">Binary floating-point numbers cannot represent many base-10 decimals exactly. <code>BigDecimal</code> stores exact decimal digits, which is why Rails maps SQL <code>decimal</code> columns to <code>BigDecimal</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>What does <code>3.9.to_i</code> return?</p>
-<div class="opts">
-<button type="button"><code>4</code></button>
-<button type="button"><code>3</code></button>
-<button type="button"><code>"3"</code></button>
-</div>
-<p class="explain"><code>to_i</code> truncates the decimal part toward zero without rounding. Use <code>3.9.round</code> if you want <code>4</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r016-numbers"> Mark lesson r016 as read</label><div class="pager"><a href="r015-irb-and-scripts.html">◀ r015 Running Ruby: irb, scripts, puts and comments</a><a href="r017-strings.html">r017 Strings ▶</a></div></div>

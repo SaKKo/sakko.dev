@@ -135,12 +135,6 @@ end</pre></div>
 
 <p>บทต่อไป: <a href="r099-custom-errors.html">สร้าง error class เอง</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คำสั่ง <code>raise "something broke"</code> จะ raise exception class ใด?</p><div class="opts"><button type="button"><code>StandardError</code></button><button type="button"><code>RuntimeError</code></button><button type="button"><code>ArgumentError</code></button><button type="button"><code>Exception</code></button></div><p class="explain">การส่ง string เปล่าๆ ให้ <code>raise</code> จะใช้ <code>RuntimeError</code> เป็นค่าเริ่มต้น ซึ่งเป็น subclass โดยตรงของ <code>StandardError</code></p></div>
-
-<div class="quiz" data-a="2"><p><code>@user.save</code> กับ <code>@user.save!</code> ต่างกันอย่างไรเมื่อ validation ไม่ผ่าน?</p><div class="opts"><button type="button"><code>save!</code> ข้าม validation</button><button type="button"><code>save</code> จะ raise ส่วน <code>save!</code> คืน <code>false</code></button><button type="button"><code>save</code> คืน <code>false</code> ส่วน <code>save!</code> จะ raise <code>ActiveRecord::RecordInvalid</code></button></div><p class="explain">bang method ใน Active Record จะ raise เมื่อบันทึกไม่สำเร็จ เพื่อให้ <code>rescue_from</code> ของ controller ดักจับได้อัตโนมัติ</p></div>
-
-<div class="quiz" data-a="0"><p>ถ้ามีการเรียก <code>raise</code> ใน method ที่มีบล็อก <code>ensure</code> จะเกิดอะไรขึ้น?</p><div class="opts"><button type="button">บล็อก <code>ensure</code> จะทำงาน จากนั้น exception จะไหลย้อนขึ้นไปต่อ</button><button type="button">บล็อก <code>ensure</code> จะถูกข้าม</button><button type="button">บล็อก <code>ensure</code> จะกลืน exception นั้นไว้</button></div><p class="explain"><code>ensure</code> ทำงานก่อนออกจาก method เสมอ และไม่ได้กลืน exception — ฝั่งที่เรียก method นี้จะยังคงได้รับ exception อยู่</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r098-raising-errors"> ทำเครื่องหมายว่าอ่านบท r098 แล้ว</label><div class="pager"><a href="r097-rescue.html">◀ r097 rescue: การจัดการ error</a><a href="r099-custom-errors.html">r099 สร้าง error class เอง ▶</a></div></div>

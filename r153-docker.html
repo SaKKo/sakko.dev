@@ -187,10 +187,6 @@ volumes:
 
 <p>Next: <a href="r154-kamal.html">Deploying with Kamal</a> ships this exact <code>Dockerfile</code> to production.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0"><p>Why does the Rails 8 <code>Dockerfile</code> use a multi-stage build?</p><div class="opts"><button type="button">To compile native gems in a build stage and leave compilers out of the smaller final runtime image</button><button type="button">Because Docker requires one stage per Ruby gem</button><button type="button">To run PostgreSQL and Rails inside the same container</button></div><p class="explain">Build tools like <code>gcc</code> and <code>libpq-dev</code> are only needed during <code>bundle install</code>. Copying only the compiled gems and app code into the final stage keeps the image lean and reduces attack surface.</p></div>
-
-<div class="quiz" data-a="2"><p>How should <code>RAILS_MASTER_KEY</code> be supplied to a Rails Docker container?</p><div class="opts"><button type="button">Copied into the image with <code>COPY config/master.key .</code></button><button type="button">Hardcoded in an <code>ENV</code> line inside the <code>Dockerfile</code></button><button type="button">Passed as an environment variable at container runtime, with <code>config/master.key</code> in <code>.dockerignore</code></button></div><p class="explain">Anyone who can pull an image can inspect its layers and <code>ENV</code> values. Secrets must stay out of the image and be injected at runtime.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r153-docker"> Mark lesson r153 as read</label><div class="pager"><a href="r152-ssl-config.html">◀ r152 SSL with Let&#x27;s Encrypt</a><a href="r154-kamal.html">r154 Deploying with Kamal ▶</a></div></div>

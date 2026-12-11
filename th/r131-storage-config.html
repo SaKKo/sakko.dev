@@ -182,37 +182,6 @@ invoice.pdf.url(expires_in: 1.hour)
 
 <div class="rs">ตั้ง <code>service_urls_expire_in</code> ให้สั้น (5–15 นาที) สำหรับไฟล์ส่วนตัว หากต้องการแคชระยะยาวให้แยกไปไว้ใน bucket ที่ตั้ง <code>public: true</code> หลัง CDN แทน</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="1">
-<p>คุณสลับ <code>config/environments/production.rb</code> จาก <code>:local</code> เป็น <code>:amazon</code> และตั้งค่า <code>amazon:</code> ใน <code>config/storage.yml</code> แล้ว ต้องแก้อะไรเพิ่มใน model <code>Book</code> อีกไหม?</p>
-<div class="opts">
-<button type="button">เปลี่ยน <code>has_one_attached :cover</code> เป็น <code>has_one_s3_file :cover</code></button>
-<button type="button">ไม่ต้องแก้อะไร — Active Storage ซ่อนรายละเอียดของ backend ออกจากโค้ด model ไว้แล้ว</button>
-<button type="button">เพิ่มบรรทัด <code>require</code> ของ <code>aws-sdk-s3</code> ไว้บนสุดของ <code>app/models/book.rb</code></button>
-</div>
-<p class="explain">นี่คือจุดประสงค์หลักของชั้น adapter ใน Active Storage: เมื่อตั้งค่า <code>config/storage.yml</code>, ลง gem และกำหนด <code>config.active_storage.service</code> (พร้อมรีสตาร์ต server) แล้ว โค้ดใน model และ controller จะยังเหมือนเดิมทุกประการ</p>
-</div>
-
-<div class="quiz" data-a="2">
-<p>ทำไมจึงควรคง <code>config.active_storage.service = :local</code> ไว้ใน <code>config/environments/development.rb</code>?</p>
-<div class="opts">
-<button type="button">Rails บล็อกการเชื่อมต่อ S3 ในโหมด development</button>
-<button type="button">Local disk จะเปิด <code>public: true</code> ให้ทุกไฟล์โดยอัตโนมัติ</button>
-<button type="button">ช่วยให้พัฒนาและทดสอบการอัปโหลดแบบออฟไลน์ได้โดยไม่ต้องใช้ cloud credential หรือรอ latency จากเครือข่าย</button>
-</div>
-<p class="explain">การใช้ <code>:local</code> ใน development ทำให้รอบการพัฒนาเร็ว ทำงานออฟไลน์ได้ และไม่ทำให้ cloud bucket ที่ใช้ร่วมกันมีไฟล์ขยะจากการเขียนโค้ดประจำวัน</p>
-</div>
-
-<div class="quiz" data-a="0">
-<p>การตั้งค่าใดควบคุมว่า pre-signed URL ของ S3 หรือ GCS แบบ private ที่สร้างจาก <code>blob.url</code> จะใช้งานได้นานเท่าไรโดยค่าเริ่มต้น?</p>
-<div class="opts">
-<button type="button"><code>config.active_storage.service_urls_expire_in</code></button>
-<button type="button"><code>config.active_storage.public = false</code></button>
-<button type="button"><code>config.active_storage.service = :signed</code></button>
-</div>
-<p class="explain"><code>config.active_storage.service_urls_expire_in</code> (ค่าเริ่มต้น 5 นาที) กำหนดวันหมดอายุของ URL ที่ชี้ตรงไปยัง cloud service ส่วน <code>public: true</code> ใน <code>config/storage.yml</code> ใช้เฉพาะกับ bucket ที่ตั้งใจให้เป็นสาธารณะถาวรเท่านั้น</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r131-storage-config"> ทำเครื่องหมายว่าอ่านบท r131 แล้ว</label><div class="pager"><a href="r130-file-validation.html">◀ r130 ตรวจสอบไฟล์ที่อัปโหลด</a><a href="r132-test-basics.html">r132 เขียน Test แรกใน Rails ▶</a></div></div>

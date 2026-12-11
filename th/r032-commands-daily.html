@@ -76,7 +76,7 @@
 <h2 class="h-how">rails server</h2>
 <p>สตาร์ท Puma พอร์ต 3000 และ auto-reload โค้ดในโหมด development (<a href="r006-first-run.html">รันครั้งแรก</a>)</p>
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
-  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "ตัวย่อ: <code>bin/rails s</code> เปิดทิ้งไว้ในแท็บ 1"},
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000\nUse Ctrl-C to stop", "n": "ตัวย่อ: <code>bin/rails s</code> เปิดทิ้งไว้ในแท็บ 1"},
   {"p": "~/myapp (tab 2) %", "c": "curl -s localhost:3000/up", "o": "<!DOCTYPE html><html><body style=\"background-color: green\"></body></html>", "n": "health check ที่มากับ Rails 8 (<code>/up</code>)"},
   {"p": "(tab 1 log)", "c": "", "o": "Started GET \"/up\" for 127.0.0.1\nProcessing by Rails::HealthController#show as */*\nCompleted 200 OK in 1ms (ActiveRecord: 0.0ms)", "n": "log บอก <code>controller#action</code>, params, SQL และ status"},
   {"c": "bin/rails server -p 4000 -b 0.0.0.0", "o": "* Listening on http://0.0.0.0:4000", "n": "<code>-p</code> เลือกพอร์ต; <code>-b 0.0.0.0</code> เปิดให้เครื่องอื่นใน LAN เรียกได้"}
@@ -85,12 +85,12 @@
 <h2 class="h-how">rails console</h2>
 <p>session Ruby แบบ interactive ที่โหลดแอปทั้งตัวไว้แล้ว (<a href="r050-console-data.html">เขียนข้อมูลใน console</a>)</p>
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
-  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.0)", "n": "ตัวย่อ: <code>bin/rails c</code>"},
+  {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)", "n": "ตัวย่อ: <code>bin/rails c</code>"},
   {"p": "myapp(dev)>", "c": "Role.count", "o": "  Role Count (0.6ms)  SELECT COUNT(*) FROM \"roles\" WHERE \"roles\".\"deleted_at\" IS NULL\n=> 4", "n": "พิมพ์ SQL ที่ ActiveRecord รันจริงให้เห็นทันที"},
   {"p": "myapp(dev)>", "c": "app = ClientApplication.create!(name: \"HR Portal\")", "o": "  ClientApplication Create (0.9ms)  INSERT INTO \"client_applications\" ...\n=> #<ClientApplication id: \"0193a6f2-...\", name: \"HR Portal\">", "n": "<code>create!</code> raise error เมื่อไม่ผ่าน validation; <code>create</code> คืน object ที่ยังไม่บันทึก"},
   {"p": "myapp(dev)>", "c": "app.roles.where(status: \"active\").to_sql", "o": "=> \"SELECT \\\"roles\\\".* FROM \\\"roles\\\" WHERE ... AND \\\"roles\\\".\\\"status\\\" = 'active'\"", "n": "<code>to_sql</code> ดู SQL โดยไม่รันจริง"},
   {"p": "myapp(dev)>", "c": "exit", "o": ""},
-  {"c": "bin/rails console --sandbox", "o": "Loading development environment in sandbox (Rails 8.1.0)\nAny modifications you make will be rolled back on exit"},
+  {"c": "bin/rails console --sandbox", "o": "Loading development environment in sandbox (Rails 8.1.4.1)\nAny modifications you make will be rolled back on exit"},
   {"p": "myapp(dev)*>", "c": "User.find_by(username: \"alice\").soft_delete!", "o": "=> true"},
   {"p": "myapp(dev)*>", "c": "exit", "o": "  TRANSACTION (0.3ms)  ROLLBACK", "n": "<code>--sandbox</code> rollback ทุกอย่างตอนออก ใช้เสมอเมื่อแตะข้อมูลจริง"}
 ]</script></div>
@@ -144,27 +144,6 @@ end</pre></div>
 <div class="code" data-label="ถ้ารัน db:migrate ไปแล้ว"><pre>bin/rails db:rollback
 bin/rails d model Department</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>คุณอยากลองลบ record จริงบางตัวใน console เพื่อดูว่าจะเกิดอะไรขึ้น โดยไม่เก็บการเปลี่ยนแปลงไว้ ต้องรันคำสั่งไหน?</p>
-  <div class="opts">
-    <button type="button">bin/rails c</button>
-    <button type="button">bin/rails c --sandbox</button>
-    <button type="button">bin/rails s</button>
-    <button type="button">bin/rails db:rollback</button>
-  </div>
-  <p class="explain"><code>--sandbox</code> ครอบทั้ง session ของ console ด้วย database transaction และ rollback ให้ตอนคุณออก</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>คุณเพิ่งรัน <code>bin/rails g model Invoice total:decimal</code> แล้วเพิ่งรู้ตัวว่าสะกดชื่อ model ผิด โดยยัง<b>ไม่ได้</b>รัน <code>db:migrate</code> วิธีที่สะอาดที่สุดในการยกเลิกคืออะไร?</p>
-  <div class="opts">
-    <button type="button">ลบแค่ไฟล์ <code>app/models/invoice.rb</code></button>
-    <button type="button">รัน <code>bin/rails db:reset</code></button>
-    <button type="button">รัน <code>bin/rails destroy model Invoice</code></button>
-    <button type="button">generate model ตัวที่สองด้วยชื่อที่ถูกแล้วปล่อยไว้ทั้งคู่</button>
-  </div>
-  <p class="explain"><code>bin/rails destroy model Invoice</code> จะลบไฟล์ทั้ง 4 ไฟล์ที่ generator สร้างไว้ให้สะอาดหมดจด: model, migration, test และ fixture</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r032-commands-daily"> ทำเครื่องหมายว่าอ่านบท r032 แล้ว</label><div class="pager"><a href="r031-modern-ruby.html">◀ r031 Ruby ยุคใหม่ที่จะเจอใน Rails 8</a><a href="r033-commands-more.html">r033 คำสั่ง Rails เพิ่มเติม ▶</a></div></div>

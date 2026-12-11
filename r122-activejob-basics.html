@@ -113,7 +113,7 @@ end</pre></div>
 </tbody></table></div>
 
 <div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
- {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "NotifyJob.perform_later(\"hello, world\")", "o": "Enqueued NotifyJob (Job ID: ebbe78d9-7ba2-4418-997c-7086284e16f0) to SolidQueue(default) with arguments: \"hello, world\"\n=> #&lt;NotifyJob:0x00007f @arguments=[\"hello, world\"], @job_id=\"ebbe78d9-7ba2-4418-997c-7086284e16f0\", @queue_name=\"default\"&gt;", "n": "Returns immediately; worker logs the message."},
  {"c": "NotifyJob.set(wait: 10.seconds).perform_later(\"10 seconds later\")", "o": "Enqueued NotifyJob (Job ID: 22d770be-ca0d-4653-b0e2-aca81d20c22e) to SolidQueue(default) at 2026-12-09 03:34:23 UTC with arguments: \"10 seconds later\"\n=> #&lt;NotifyJob:0x00007f @scheduled_at=2026-12-09 03:34:23 UTC ...&gt;", "n": "Held until scheduled time."},
  {"c": "NotifyJob.set(wait_until: 1.day.from_now).perform_later(\"tomorrow\")", "o": "Enqueued NotifyJob (Job ID: 91a4c210-1b2e-4f08-9e11-3c9a0d7f2a11) to SolidQueue(default) at 2026-12-10 03:34:30 UTC with arguments: \"tomorrow\""}
@@ -147,12 +147,6 @@ end</pre></div>
 
 <p>Next: <a href="r123-queue-backends.html">Queue backends</a> (Solid Queue, Sidekiq, and dev/test adapters).</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>What does <code>NotifyJob.perform_later(@user)</code> actually store in the queue for <code>@user</code>?</p><div class="opts"><button type="button">A full Marshal dump of the Ruby User object</button><button type="button">All of the user's database columns as JSON</button><button type="button">A GlobalID string (e.g. <code>gid://app/User/42</code>) that Rails reloads when the job runs</button></div><p class="explain">Active Job serializes Active Record models using GlobalID, then fetches a fresh copy from the database when the worker executes <code>perform</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>How do you schedule <code>DigestJob</code> to run 30 minutes from now?</p><div class="opts"><button type="button"><code>DigestJob.set(wait: 30.minutes).perform_later</code></button><button type="button"><code>DigestJob.perform_later(wait: 30.minutes)</code></button><button type="button"><code>DigestJob.perform_now(delay: 30.minutes)</code></button></div><p class="explain">Active Job uses <code>.set(wait: ...)</code> or <code>.set(wait_until: ...)</code> chained before <code>.perform_later</code>. Passing <code>wait:</code> directly to <code>perform_later</code> treats it as a job argument.</p></div>
-
-<div class="quiz" data-a="1"><p>Which task should stay in the HTTP request instead of moving to a background job?</p><div class="opts"><button type="button">Calling a third-party webhook URL</button><button type="button">Validating the request body and saving the order</button><button type="button">Generating a large CSV export</button></div><p class="explain">The client needs to know immediately whether its request was valid (201 vs 422). Slow or external work belongs in a job.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r122-activejob-basics"> Mark lesson r122 as read</label><div class="pager"><a href="r121-http-caching.html">◀ r121 HTTP caching: ETag and Last-Modified</a><a href="r123-queue-backends.html">r123 Queue backends ▶</a></div></div>

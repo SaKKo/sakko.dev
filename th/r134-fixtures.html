@@ -141,36 +141,6 @@ end</pre></div>
 <div class="rs"><b>หลักการ:</b> เริ่มจาก fixtures ก่อน ค่อยใช้ <code>factory_bot</code> เมื่อต้องการรูปแบบข้อมูลย่อยจำนวนมากในแต่ละ test</div>
 <p>บทต่อไป: นำ fixtures ไปใช้งานจริงใน <a href="r135-model-tests.html">การทดสอบ models</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ใน <code>test/fixtures/roles.yml</code> บรรทัด <code>client_application: one</code> ทำอะไร?</p>
-  <div class="opts">
-    <button type="button">กำหนดค่า <code>client_application_id</code> เป็นเลข <code>1</code></button>
-    <button type="button">เชื่อม role เข้ากับ fixture ชื่อ <code>one:</code> ใน <code>client_applications.yml</code> และเติม foreign key ให้อัตโนมัติ</button>
-    <button type="button">สร้าง <code>ClientApplication</code> ตัวใหม่ที่ชื่อ <code>"one"</code></button>
-  </div>
-  <p class="explain">Rails จะหา label ของ association จาก <code>client_applications.yml</code> แล้วเติม primary key ที่ตรงกันให้เอง (ไม่ว่าจะเป็น integer หรือ UUID)</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไมการแก้ไข <code>users(:one)</code> ใน test หนึ่งถึงไม่รั่วไหลไปกระทบ test ถัดไป?</p>
-  <div class="opts">
-    <button type="button">Fixtures เป็นแบบอ่านอย่างเดียวใน Ruby</button>
-    <button type="button">Rails ลบแล้วสร้างฐานข้อมูลใหม่ระหว่างแต่ละ test</button>
-    <button type="button">แต่ละ test รันอยู่ใน database transaction ที่จะถูก roll back เมื่อจบ test</button>
-  </div>
-  <p class="explain">Transactional tests จะ roll back คำสั่งเขียน SQL ทั้งหมดหลังจบแต่ละ test ทำให้แถว fixture กลับมาสะอาดเหมือนเดิมโดยไม่ต้องโหลดใหม่</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ข้อควรระวังสำคัญอย่างหนึ่งเวลาเขียน YAML fixtures คืออะไร?</p>
-  <div class="opts">
-    <button type="button">Fixtures ถูกแทรกลงฐานข้อมูลโดยตรง จึงข้าม model validations และ callbacks</button>
-    <button type="button">Fixtures ไม่สามารถใส่นิพจน์ ERB ได้</button>
-    <button type="button">Fixtures ใช้ได้กับ SQLite เท่านั้น ใช้กับ PostgreSQL ไม่ได้</button>
-  </div>
-  <p class="explain">เพราะ Rails แทรก fixture ด้วย raw SQL เพื่อความเร็ว แถวข้อมูลที่ไม่ถูกต้องจึงไม่แจ้ง validation error ตอนโหลด</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r134-fixtures"> ทำเครื่องหมายว่าอ่านบท r134 แล้ว</label><div class="pager"><a href="r133-tdd.html">◀ r133 การพัฒนาแบบ Test-Driven (TDD)</a><a href="r135-model-tests.html">r135 การทดสอบ Models ▶</a></div></div>

@@ -137,26 +137,6 @@ end</pre></div>
 end</pre></div>
 <p>The API responds immediately; slow receivers never block your endpoint (more on queues and <a href="r125-job-retries.html">retries</a> in Part 16).</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>Why should <code>ClientApplicationWebhookJob#perform</code> accept <code>client_application_id</code> instead of the whole <code>ClientApplication</code> object?</p>
-  <div class="opts">
-    <button type="button">Active Job cannot serialize integers</button>
-    <button type="button">Passing an object skips <code>retry_on</code></button>
-    <button type="button">The record may change or be deleted before the job runs, so loading fresh by ID is safer and keeps the queue payload small</button>
-  </div>
-  <p class="explain">By the time a background worker picks up the job, the row might have been updated or deleted. Passing the ID and calling <code>find_by</code> ensures the job sees current data and exits cleanly if the record is gone.</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>Which of these belongs in a service class rather than a model?</p>
-  <div class="opts">
-    <button type="button">Validating that a user's email is unique</button>
-    <button type="button">Authenticating credentials against an external LDAP / company directory</button>
-    <button type="button">Formatting a user's full name from <code>first_name</code> and <code>last_name</code></button>
-  </div>
-  <p class="explain">External systems belong in a service so connection settings, timeouts, and gem-specific errors stay in one place. Validations and derived fields on a record belong in the model.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r096-services"> Mark lesson r096 as read</label><div class="pager"><a href="r095-layers.html">◀ r095 Controllers, models or services?</a><a href="r097-rescue.html">r097 rescue: handling an error ▶</a></div></div>

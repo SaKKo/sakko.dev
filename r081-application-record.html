@@ -179,10 +179,6 @@ end</pre></div>
  {"k": "7. Private helpers", "dir": false, "d": "Callback and internal helpers stay under <code>private</code>."}
 ]</script></div></div></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why does <code>ApplicationRecord</code> call <code>primary_abstract_class</code>?</p><div class="opts"><button type="button">To make all models read-only</button><button type="button">To create an <code>application_records</code> table</button><button type="button">To tell Active Record it has no table of its own and serves as the base class for the primary DB</button><button type="button">To disable validations on child models</button></div><p class="explain"><code>ApplicationRecord</code> is an abstract parent class for sharing behaviour across models; it does not map to a database table.</p></div>
-
-<div class="quiz" data-a="0"><p>You want every model in the app to strip <code>_token</code> columns if someone accidentally calls <code>as_json</code>. Where should that live?</p><div class="opts"><button type="button">In <code>ApplicationRecord</code> (or a concern it includes)</button><button type="button">Copied into every model file</button><button type="button">In <code>db/schema.rb</code></button><button type="button">In <code>config/routes.rb</code></button></div><p class="explain">Cross-cutting safety nets belong once in <code>ApplicationRecord</code> so every current and future model inherits them automatically.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r081-application-record"> Mark lesson r081 as read</label><div class="pager"><a href="r080-pagination.html">◀ r080 Pagination</a><a href="r082-json-shapes.html">r082 JSON shapes and serializers ▶</a></div></div>

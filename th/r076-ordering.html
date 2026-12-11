@@ -118,36 +118,6 @@ def index
   render json: Book.order(col =&gt; dir, id: :desc).limit(limit)
 end</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมควรเพิ่ม <code>id: :desc</code> เป็นคอลัมน์เรียงลำดับตัวที่สองเมื่อทำ pagination ตาม <code>created_at: :desc</code>?</p>
-  <div class="opts">
-    <button type="button">Rails บังคับให้ใส่สองคอลัมน์ทุกครั้งที่เรียก <code>order</code></button>
-    <button type="button">ช่วยตัดสินลำดับอย่างแน่นอนเมื่อ timestamp ซ้ำกัน ทำให้ข้อมูลไม่โผล่ซ้ำหรือหายไประหว่างหน้า</button>
-    <button type="button">PostgreSQL ใช้ <code>OFFSET</code> ไม่ได้ถ้าไม่เรียงตาม <code>id</code></button>
-  </div>
-  <p class="explain">หากไม่มีตัวตัดสินค่าซ้ำที่เป็น unique แถวที่มี <code>created_at</code> เท่ากันจะไม่มีลำดับที่แน่นอนและอาจสลับข้ามหน้าได้</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p><code>Book.order(:name).reorder(:created_at)</code> ทำอะไร?</p>
-  <div class="opts">
-    <button type="button">เรียงตาม <code>name</code> แล้วตามด้วย <code>created_at</code></button>
-    <button type="button">raise error เพราะมีการตั้งค่า order ไว้แล้ว</button>
-    <button type="button">แทนที่ <code>ORDER BY name</code> ด้วย <code>ORDER BY created_at</code></button>
-  </div>
-  <p class="explain"><code>reorder</code> จะทิ้งเงื่อนไข <code>order</code> เดิมทั้งหมดบน relation แล้วแทนที่ด้วยอันใหม่</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>client ส่ง <code>?sort=price&amp;dir=asc</code> มา ควรนำไปใช้กับ query อย่างไรให้ปลอดภัย?</p>
-  <div class="opts">
-    <button type="button">ตรวจสอบทั้งสองค่ากับ allowlist ของคอลัมน์และทิศทางที่กำหนดไว้ชัดเจน พร้อมค่า default ที่ปลอดภัย</button>
-    <button type="button">ส่ง <code>Book.order("#{params[:sort]} #{params[:dir]}")</code></button>
-    <button type="button">ส่ง <code>Book.order("? ?", params[:sort], params[:dir])</code></button>
-  </div>
-  <p class="explain">placeholder ใน SQL ใช้ได้กับค่า (value) เท่านั้น ใช้กับชื่อคอลัมน์หรือคีย์เวิร์ดอย่าง <code>ASC</code>/<code>DESC</code> ไม่ได้ allowlist ช่วยรับประกันว่าจะมีเฉพาะคอลัมน์และทิศทางที่ปลอดภัยเท่านั้นที่ไปถึง SQL</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r076-ordering"> ทำเครื่องหมายว่าอ่านบท r076 แล้ว</label><div class="pager"><a href="r075-scopes.html">◀ r075 Scope</a><a href="r077-readonly-select.html">r077 การเลือกคอลัมน์และ record แบบอ่านอย่างเดียว ▶</a></div></div>

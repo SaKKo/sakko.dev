@@ -105,12 +105,6 @@ end</pre></div>
  {"c": "bin/rails zeitwerk:check", "o": "Hold on, I am eager loading the application.\nAll is good!", "n": "ตรวจว่าชื่อไฟล์ทุกไฟล์ตรงกับชื่อ class/module"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คุณต้องการส่งอีเมลต้อนรับโดยไม่ให้ผู้ใช้รอ SMTP server ระหว่างสมัครสมาชิก งานเบื้องหลังนี้ควรอยู่ที่ไหน?</p><div class="opts"><button type="button"><code>app/channels/</code></button><button type="button"><code>app/jobs/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>app/views/</code></button></div><p class="explain">งานเบื้องหลังที่รันนอกรอบ HTTP request ควรอยู่ใน <code>app/jobs/</code></p></div>
-
-<div class="quiz" data-a="2"><p>คุณสร้างโฟลเดอร์ใหม่ <code>app/services/</code> และเพิ่ม <code>app/services/invoice_builder.rb</code> ที่นิยาม <code>class InvoiceBuilder</code> ต้องแก้ config ตรงไหนเพื่อให้ Rails หาเจอ?</p><div class="opts"><button type="button">เพิ่ม <code>require "invoice_builder"</code> ใน <code>config/application.rb</code></button><button type="button">ลงทะเบียนโฟลเดอร์ใน <code>Gemfile</code></button><button type="button">ไม่ต้องทำอะไร — Rails autoload ทุกโฟลเดอร์ย่อยใต้ <code>app/</code> ให้อัตโนมัติ</button></div><p class="explain">Zeitwerk จะ autoload โฟลเดอร์ย่อยระดับบนสุดใต้ <code>app/</code> ให้อัตโนมัติ ตราบใดที่ชื่อไฟล์ตรงกับชื่อ class</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไม <code>app/views/</code> ถึงยังมีอยู่ในแอป Rails แบบ API-only?</p><div class="opts"><button type="button">เพื่อเก็บเทมเพลตอีเมล <code>.erb</code> ที่ใช้กับ <code>app/mailers/</code></button><button type="button">เพื่อเก็บ JSON response</button><button type="button">เพื่อเก็บ database migration</button></div><p class="explain">แม้แต่ API ก็ยังต้องส่งอีเมล (เช่น รีเซ็ตรหัสผ่าน หรือคำเชิญ) Action Mailer ใช้เทมเพลต <code>.erb</code> ใน <code>app/views/</code> เพื่อสร้างอีเมลแบบ HTML และ plain-text</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r009-app-folder"> ทำเครื่องหมายว่าอ่านบท r009 แล้ว</label><div class="pager"><a href="r008-config-folder.html">◀ r008 โฟลเดอร์ config</a><a href="r010-other-files.html">r010 ไฟล์อื่นๆ ที่คุณจะได้เจอ ▶</a></div></div>

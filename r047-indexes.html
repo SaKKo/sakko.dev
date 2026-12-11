@@ -123,9 +123,6 @@ end</pre></div>
   <li><b>NULL gotcha:</b> in Postgres, <code>NULL != NULL</code>; use <code>null: false</code> or <code>nulls_not_distinct: true</code>.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why do we need both a model <code>validates ..., uniqueness:</code> and a database unique index?</p><div class="opts"><button type="button">Rails ignores the database index unless a validation is present</button><button type="button">The validation makes queries faster and the index formats error messages</button><button type="button">The validation gives friendly errors; the index prevents race-condition duplicates</button><button type="button">PostgreSQL only enforces uniqueness on single columns</button></div><p class="explain">Two concurrent requests can both pass the Ruby validation check before either inserts. Only the database unique index guarantees no duplicate row is written.</p></div>
-<div class="quiz" data-a="0"><p>You have a composite index on <code>[:user_id, :role_id]</code>. Which query can <b>not</b> use this index efficiently on its own?</p><div class="opts"><button type="button"><code>WHERE role_id = ?</code></button><button type="button"><code>WHERE user_id = ?</code></button><button type="button"><code>WHERE user_id = ? AND role_id = ?</code></button></div><p class="explain">A composite index is sorted by its leading column first. Queries filtering only by the second column (<code>role_id</code>) need their own index.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r047-indexes"> Mark lesson r047 as read</label><div class="pager"><a href="r046-create-table-details.html">◀ r046 create_table in detail</a><a href="r048-soft-delete-indexes.html">r048 Partial indexes for soft delete ▶</a></div></div>

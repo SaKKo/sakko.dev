@@ -160,12 +160,6 @@ end</pre></div>
 
 <p>See also: <a href="15-environmental-security.html">Environmental Security</a> and <a href="r144-credentials.html">Rails credentials</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why is <code>ENV.fetch("API_HOST")</code> safer than <code>ENV["API_HOST"]</code> for a required setting?</p><div class="opts"><button type="button"><code>ENV.fetch</code> automatically decrypts the value</button><button type="button"><code>ENV.fetch</code> raises <code>KeyError</code> immediately if the variable is missing instead of returning <code>nil</code></button><button type="button"><code>ENV.fetch</code> converts the value to an integer</button></div><p class="explain"><code>ENV["API_HOST"]</code> returns <code>nil</code> silently when unset; <code>ENV.fetch</code> without a default fails loudly with <code>KeyError</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>You set <code>FEATURE_X=false</code> in your shell and write <code>if ENV["FEATURE_X"]</code> in Ruby. What happens?</p><div class="opts"><button type="button">The <code>if</code> branch runs, because the string <code>"false"</code> is truthy in Ruby</button><button type="button">The <code>if</code> branch is skipped</button><button type="button">Ruby raises a <code>TypeError</code></button></div><p class="explain">In Ruby, only <code>nil</code> and <code>false</code> are falsy. Any string—including <code>"false"</code>—is truthy. Cast booleans with <code>ActiveModel::Type::Boolean.new.cast</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>Where should the <code>dotenv</code> gem be placed in your <code>Gemfile</code>?</p><div class="opts"><button type="button">At the top level so production can read <code>.env</code> too</button><button type="button">In <code>group :production</code> only</button><button type="button">In <code>group :development, :test</code> only</button></div><p class="explain"><code>dotenv</code> is a convenience for local development and tests. Production should receive real environment variables from the host, container, or deploy tool.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r146-env-vars"> Mark lesson r146 as read</label><div class="pager"><a href="r145-credentials-per-env.html">◀ r145 Credentials per environment</a><a href="r147-server-prep.html">r147 Preparing the Ubuntu server ▶</a></div></div>

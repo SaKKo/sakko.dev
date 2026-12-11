@@ -95,7 +95,7 @@ end</pre></div>
 <div class="code" data-label="ruby · production origins from ENV"><pre>origins ENV.fetch("CORS_ORIGINS", "http://localhost:5173").split(",")</pre></div>
 <div class="term" data-title="zsh — ~/project1"><script type="application/json">[
   {"c": "bundle install", "o": "Fetching rack-cors 2.0.2\nInstalling rack-cors 2.0.2\nBundle complete! 14 Gemfile dependencies, 68 gems now installed.", "n": "Install the gem."},
-  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "Restart Rails after editing <code>Gemfile</code> or <code>config/</code>."}
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "Restart Rails after editing <code>Gemfile</code> or <code>config/</code>."}
 ]</script></div>
 <div class="note">Keep <code>Rack::Cors</code> in <code>config/initializers/cors.rb</code> (not <code>development.rb</code>) so all environments share one config.</div>
 
@@ -118,25 +118,6 @@ end</pre></div>
   <div class="ok"><b>✓ Do</b><ul><li>List explicit origins per environment</li><li>Read <a href="11-http-security-headers.html">HTTP Security Headers</a></li></ul></div>
 </div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<p>Sort each case into whether the browser enforces CORS or not:</p>
-<div class="sorter"><script type="application/json">{"buckets":[{"id":"yes","label":"Browser enforces CORS"},{"id":"no","label":"No CORS check"}],
- "items":[
-   {"t":"JavaScript on https://hoppscotch.io calling http://localhost:3000","a":"yes","why":"Different scheme, host, and port: cross-origin browser request."},
-   {"t":"curl http://localhost:3000/static/home in your terminal","a":"no","why":"curl is not a browser and does not enforce the Same-Origin Policy."},
-   {"t":"JavaScript on http://localhost:5173 calling http://localhost:3000","a":"yes","why":"Different port (5173 vs 3000) means a different origin."},
-   {"t":"Desktop Postman calling http://localhost:3000/static/home","a":"no","why":"Desktop API clients do not send a browser Origin check."}
- ]}</script></div>
-
-<div class="quiz" data-a="1">
-  <p>You uncommented <code>gem "rack-cors"</code>, ran <code>bundle install</code>, and edited <code>config/initializers/cors.rb</code>, but Hoppscotch still shows the exact same CORS error. What is the most likely reason?</p>
-  <div class="opts">
-    <button type="button">You need to run <code>bin/rails db:migrate</code></button>
-    <button type="button">You did not restart <code>bin/rails server</code> after editing <code>config/</code></button>
-    <button type="button">Hoppscotch only works with <code>POST</code> requests</button>
-  </div>
-  <p class="explain">Rails reloads <code>app/</code> automatically, but changes to <code>Gemfile</code> and <code>config/initializers/</code> only take effect after restarting the server.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r037-cors"> Mark lesson r037 as read</label><div class="pager"><a href="r036-curl.html">◀ r036 Calling the API with curl</a><a href="r038-http-verbs.html">r038 POST, PUT, PATCH and DELETE ▶</a></div></div>

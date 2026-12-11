@@ -118,27 +118,6 @@ end</pre></div>
 
 <p>Next: fetch one user by ID in <a href="r056-users-show.html"><code>GET /users/:id</code> (show)</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>Why do we pass <code>user_params</code> (using <code>params.permit(...)</code>) to <code>User.new</code> instead of raw <code>params</code>?</p>
-  <div class="opts">
-    <button type="button"><code>User.new</code> only accepts a private method</button>
-    <button type="button">It converts JSON into SQL automatically</button>
-    <button type="button">It whitelists allowed fields so clients cannot mass-assign unexpected columns</button>
-    <button type="button">It sets the HTTP status code to 201</button>
-  </div>
-  <p class="explain">Strong parameters prevent mass-assignment attacks by only allowing the exact attributes you list.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>There is exactly one user in the database. What is the top-level JSON type returned by <code>GET /users</code> vs <code>POST /users</code>?</p>
-  <div class="opts">
-    <button type="button"><code>GET /users</code> returns an array <code>[...]</code>; <code>POST /users</code> returns an object <code>{...}</code></button>
-    <button type="button">Both return an object <code>{...}</code> when there is only one user</button>
-    <button type="button">Both return an array <code>[...]</code></button>
-    <button type="button"><code>GET /users</code> returns an object; <code>POST /users</code> returns an array</button>
-  </div>
-  <p class="explain">Collection endpoints (<code>index</code>) always return a JSON array; single-record endpoints (<code>create</code>, <code>show</code>, <code>update</code>) return a JSON object.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r055-users-create"> Mark lesson r055 as read</label><div class="pager"><a href="r054-users-index.html">◀ r054 GET /users (index)</a><a href="r056-users-show.html">r056 GET /users/:id (show) ▶</a></div></div>

@@ -91,7 +91,7 @@
 
 <div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
  {"c": "bin/rubocop", "o": "Inspecting 28 files\n............................\n\n28 files inspected, no offenses detected", "n": "ตรวจสไตล์โค้ดตาม <code>.rubocop.yml</code>"},
- {"c": "bin/brakeman --no-pager", "o": "== Brakeman Report ==\nApplication Path: /Users/dev/project1\nRails Version: 8.0.1\nSecurity Warnings: 0", "n": "สแกนความปลอดภัยโดยไม่ต้องบูตแอป"}
+ {"c": "bin/brakeman --no-pager", "o": "== Brakeman Report ==\nApplication Path: /Users/dev/project1\nRails Version: 8.1.4.1\nSecurity Warnings: 0", "n": "สแกนความปลอดภัยโดยไม่ต้องบูตแอป"}
 ]</script></div>
 
 <h2 class="h-fix">อะไรควร commit vs. อะไรควร ignore</h2>
@@ -118,12 +118,6 @@
 
 <div class="warn">ห้ามลบ <code>config/master.key</code> หรือ <code>.env</code> ออกจาก <code>.gitignore</code> เด็ดขาด ถ้าความลับถูก push ขึ้น Git แล้ว ให้ถือว่าหลุดและ rotate ทันที</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>สคริปต์ตัวไหนใน <code>bin/</code> ที่สแกนโค้ด Rails หาช่องโหว่ความปลอดภัยอย่าง SQL injection?</p><div class="opts"><button type="button"><code>bin/rubocop</code></button><button type="button"><code>bin/brakeman</code></button><button type="button"><code>bin/setup</code></button><button type="button"><code>bin/dev</code></button></div><p class="explain">Brakeman เป็นตัวสแกนความปลอดภัยแบบ static analysis ที่มากับ Rails 8 ส่วน RuboCop ใช้ตรวจสไตล์โค้ด</p></div>
-
-<div class="quiz" data-a="0"><p>ไฟล์ไหนที่ Rails 8 สร้างให้เพื่อรัน test, RuboCop และ Brakeman อัตโนมัติบน GitHub?</p><div class="opts"><button type="button"><code>.github/workflows/ci.yml</code></button><button type="button"><code>.dockerignore</code></button><button type="button"><code>.kamal/secrets</code></button></div><p class="explain"><code>.github/workflows/ci.yml</code> กำหนด continuous integration pipeline ของ GitHub Actions</p></div>
-
-<div class="quiz" data-a="2"><p>ข้อใดควรให้ Git <b>ignore</b>?</p><div class="opts"><button type="button"><code>Gemfile.lock</code></button><button type="button"><code>db/schema.rb</code></button><button type="button"><code>log/development.log</code></button><button type="button"><code>.rubocop.yml</code></button></div><p class="explain">ไฟล์ log ถูกสร้างขึ้นตอนรันบนแต่ละเครื่องและโตขึ้นเรื่อยๆ จึงควรอยู่ใน <code>.gitignore</code></p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r010-other-files"> ทำเครื่องหมายว่าอ่านบท r010 แล้ว</label><div class="pager"><a href="r009-app-folder.html">◀ r009 โฟลเดอร์ app</a><a href="r011-api-only-mode.html">r011 โหมด API-only ▶</a></div></div>

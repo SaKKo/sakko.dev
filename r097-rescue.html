@@ -140,12 +140,6 @@ end</pre></div>
 
 <p>Next: <a href="r098-raising-errors.html">Raising errors</a> and <a href="r100-rescue-from.html">Catching errors in the controller</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why should you almost never write <code>rescue Exception =&gt; e</code>?</p><div class="opts"><button type="button">It is a syntax error in Ruby 4</button><button type="button">It only catches database errors</button><button type="button">It catches system signals like Ctrl+C and <code>NoMemoryError</code></button><button type="button">It skips the <code>ensure</code> block</button></div><p class="explain"><code>Exception</code> is above <code>StandardError</code> in Ruby's hierarchy. Rescuing it traps <code>Interrupt</code> (Ctrl+C), <code>SystemExit</code>, and fatal interpreter errors.</p></div>
-
-<div class="quiz" data-a="0"><p>When does the <code>ensure</code> block run?</p><div class="opts"><button type="button">Always — whether an exception was raised or not</button><button type="button">Only when an exception was rescued</button><button type="button">Only when no exception was raised</button><button type="button">Only when <code>retry</code> is called</button></div><p class="explain"><code>ensure</code> is guaranteed to run on exit from the block, making it the right place to close files, release locks, or clean up temp data.</p></div>
-
-<div class="quiz" data-a="1"><p>What is the danger of <code>price = calc_price(item) rescue 0</code>?</p><div class="opts"><button type="button">It only rescues <code>ZeroDivisionError</code></button><button type="button">It swallows any <code>StandardError</code> — including bugs like <code>NoMethodError</code> — and silently returns <code>0</code></button><button type="button">It retries forever</button></div><p class="explain">The one-line <code>rescue</code> modifier catches every <code>StandardError</code> with no way to specify a class, so real bugs disappear behind the fallback value.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r097-rescue"> Mark lesson r097 as read</label><div class="pager"><a href="r096-services.html">◀ r096 Service objects and jobs</a><a href="r098-raising-errors.html">r098 Raising errors ▶</a></div></div>

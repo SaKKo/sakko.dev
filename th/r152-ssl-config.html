@@ -134,10 +134,6 @@ config.ssl_options = { redirect: { exclude: -&gt;(request) { request.path == "/u
 <div class="warn">ตั้งค่า Certbot ให้เสร็จ<b>ก่อน</b>เปิด <code>config.force_ssl = true</code> ไม่งั้นทุก request จะถูก redirect ไป HTTPS ที่ยังใช้ไม่ได้</div>
 <p>ใช้ <a href="r154-kamal.html">Kamal</a>? <code>kamal-proxy</code> จัดการ Let's Encrypt ให้อัตโนมัติ — ยังคงเปิด <code>assume_ssl</code> และ <code>force_ssl</code> ใน Rails ไว้เหมือนเดิม</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไมต้องตั้งค่า <code>config.assume_ssl = true</code> เมื่อ Rails ทำงานอยู่หลัง Nginx หรือ load balancer?</p><div class="opts"><button type="button">เพื่อให้ Rails สร้างใบรับรอง Let's Encrypt ตอนบูตแอป</button><button type="button">เพื่อบอก Rails ว่า proxy ถอดรหัส SSL ให้เรียบร้อยแล้ว ป้องกันการเกิด HTTPS redirect loop</button><button type="button">เพื่อปิดการใช้งาน TLS 1.0 และ 1.1 ภายใน Puma</button></div><p class="explain">Nginx ถอดรหัส SSL ที่ด่านหน้าแล้วส่งต่อเป็น HTTP ธรรมดาภายใน <code>assume_ssl</code> บอก Rails ให้มอง request ที่ผ่าน proxy เหล่านั้นเป็น HTTPS เพื่อไม่ให้ <code>force_ssl</code> สั่ง redirect วนลูป</p></div>
-
-<div class="quiz" data-a="2"><p>ทำไม Rails 8 ถึงยกเว้น <code>/up</code> ไว้ใน <code>config.ssl_options</code>?</p><div class="opts"><button type="button">เพราะ <code>/up</code> ส่งข้อมูลสำคัญที่ไม่ควรแคช</button><button type="button">เพราะ Certbot ใช้ <code>/up</code> เพื่อยืนยันความเป็นเจ้าของโดเมน</button><button type="button">เพื่อให้ health check ผ่าน HTTP ภายในจาก proxy หรือ load balancer ได้รับ 200 OK แทนที่จะเป็น 301 redirect</button></div><p class="explain">Load balancer และ proxy มักยิง <code>GET /up</code> ผ่าน HTTP ภายใน การยกเว้นพาธนี้จะช่วยป้องกันไม่ให้ 301 redirect ถูกมองว่าแอปไม่พร้อมใช้งาน</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r152-ssl-config"> ทำเครื่องหมายว่าอ่านบท r152 แล้ว</label><div class="pager"><a href="r151-nginx-passenger.html">◀ r151 ตั้งค่า Nginx และ Passenger</a><a href="r153-docker.html">r153 Dockerfile สำหรับ Rails ▶</a></div></div>

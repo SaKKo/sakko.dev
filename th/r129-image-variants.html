@@ -118,12 +118,6 @@ end</pre></div>
 
 <div class="warn">ห้ามใช้โหมด proxy บน production โดยไม่มี CDN — การสตรีมรูปผ่าน Puma จะจอง worker thread ค้างไว้</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p><code>preprocessed: true</code> บน named variant ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ย่อรูปแบบ synchronous ใน controller ก่อนส่ง JSON กลับ</button><button type="button">ส่ง background job เข้าคิวเพื่อสร้าง variant ทันทีหลังอัปโหลด</button><button type="button">ข้ามการบันทึกไฟล์ต้นฉบับที่อัปโหลดมา</button></div><p class="explain"><code>preprocessed: true</code> ใช้ Active Job สร้าง variant ในเบื้องหลัง ทำให้ client คนแรกที่เรียกใช้ได้รูปจาก cache ทันทีโดยไม่ทำให้ request ตอนอัปโหลดช้าลง</p></div>
-
-<div class="quiz" data-a="2"><p>ควรใช้ URL helper ตัวไหนสำหรับ image variant?</p><div class="opts"><button type="button"><code>rails_blob_url(user.avatar.variant(:thumb))</code></button><button type="button"><code>user_avatar_url(user)</code></button><button type="button"><code>rails_representation_url(user.avatar.variant(:thumb))</code></button></div><p class="explain">variant คือ representation ของ blob จึงต้องสร้าง URL ด้วย <code>rails_representation_url</code> (หรือ <code>rails_storage_proxy_url</code> ในโหมด proxy)</p></div>
-
-<div class="quiz" data-a="0"><p>Rails 8 ใช้ image library ตัวไหนเป็นค่าเริ่มต้นสำหรับ Active Storage variants?</p><div class="opts"><button type="button"><code>libvips</code> (<code>:vips</code>)</button><button type="button">ImageMagick (<code>:mini_magick</code>)</button><button type="button">GD</button></div><p class="explain">Rails 8 ใช้ <code>:vips</code> เป็นค่าเริ่มต้น เพราะ libvips เร็วกว่าและใช้หน่วยความจำน้อยกว่า ImageMagick มาก</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r129-image-variants"> ทำเครื่องหมายว่าอ่านบท r129 แล้ว</label><div class="pager"><a href="r128-multipart.html">◀ r128 multipart/form-data</a><a href="r130-file-validation.html">r130 ตรวจสอบไฟล์ที่อัปโหลด ▶</a></div></div>

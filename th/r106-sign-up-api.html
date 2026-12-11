@@ -125,12 +125,6 @@ end</pre></div>
 <h2 class="h-fix">แล้วการยืนยันอีเมลล่ะ?</h2>
 <p>เพิ่มทีหลังตอนเรียน Action Mailer (<a href="r114-actionmailer-basics.html">r114</a>) ด้วย <code>generates_token_for :email_confirmation</code> บทถัดไป: <a href="r107-sign-in-api.html">Sign in API</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ทำไม <code>UsersController#create</code> จึงควรเลี่ยงการเขียน <code>render json: user, status: :created</code>?</p><div class="opts"><button type="button">Rails ไม่สามารถ serialize ActiveRecord model เป็น JSON ได้</button><button type="button"><code>as_json</code> ค่าเริ่มต้นจะรวมทุกคอลัมน์ ซึ่งจะทำให้ <code>password_digest</code> หลุดออกไป</button><button type="button">มันจะคืน HTTP 200 แทนที่จะเป็น 201</button></div><p class="explain">ถ้าไม่กำหนดรูปแบบ JSON เองหรือ override <code>as_json</code> เพื่อตัดคอลัมน์สำคัญออก การใช้ <code>render json: user</code> จะเปิดเผย <code>password_digest</code> ใน API response</p></div>
-
-<div class="quiz" data-a="0"><p>endpoint สมัครสมาชิกควรคืน HTTP status code ไหนเมื่อสร้างผู้ใช้ใหม่สำเร็จ?</p><div class="opts"><button type="button"><code>201 Created</code> (<code>:created</code>)</button><button type="button"><code>204 No Content</code> (<code>:no_content</code>)</button><button type="button"><code>401 Unauthorized</code> (<code>:unauthorized</code>)</button></div><p class="explain"><code>201 Created</code> สื่อว่า resource ใหม่ถูกสร้างขึ้นบน server เรียบร้อยแล้ว</p></div>
-
-<div class="quiz" data-a="2"><p>จะเกิดอะไรขึ้นถ้า client ส่ง <code>{"user": {"email": "a@b.com", "admin": true}}</code> มายัง action <code>create</code> ของเรา?</p><div class="opts"><button type="button">ผู้ใช้จะถูกสร้างเป็น admin</button><button type="button">Rails จะพังด้วย error 500</button><button type="button"><code>params.expect</code> จะตัด <code>:admin</code> ทิ้ง ทำให้ไม่ถูกส่งเข้า <code>User.new</code></button></div><p class="explain">Strong parameters (<code>params.expect</code>) อนุญาตเฉพาะ attribute ที่ระบุไว้ จึงป้องกันการทำ mass-assignment กับฟิลด์อย่าง <code>admin</code> ได้</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r106-sign-up-api"> ทำเครื่องหมายว่าอ่านบท r106 แล้ว</label><div class="pager"><a href="r105-jwt-service.html">◀ r105 สร้าง JWT Service</a><a href="r107-sign-in-api.html">r107 Sign in API ▶</a></div></div>

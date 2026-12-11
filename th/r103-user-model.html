@@ -112,7 +112,7 @@ user.update!(first_name: "Alicia")          # =&gt; true</pre></div>
 
 <h2 class="h-how">ทดสอบใน Rails console</h2>
 <div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
- {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "u = User.create!(email: \"  Alice@Example.COM \", password: \"secret123\", password_confirmation: \"secret123\", first_name: \"Alice\")", "o": "  TRANSACTION (0.1ms)  BEGIN\n  User Create (0.7ms)  INSERT INTO \"users\" (\"email\", \"password_digest\", \"first_name\", ...) VALUES ($1, $2, $3, ...)\n  TRANSACTION (0.4ms)  COMMIT\n=> #<User id: 1, email: \"alice@example.com\", password_digest: \"[FILTERED]\", first_name: \"Alice\", ...>", "n": "อีเมลถูก normalize และ <code>password_digest</code> เก็บ bcrypt hash"},
  {"c": "u.authenticate(\"wrong\")", "o": "=> false"},
  {"c": "u.authenticate(\"secret123\")", "o": "=> #<User id: 1, email: \"alice@example.com\", ...>", "n": "คืนค่า <code>User</code> เมื่อตรง และ <code>false</code> เมื่อไม่ตรง"},
@@ -124,12 +124,6 @@ user.update!(first_name: "Alicia")          # =&gt; true</pre></div>
   <div class="ok"><b>✓ User.authenticate_by</b><ul><li>รัน dummy bcrypt เมื่อไม่พบอีเมล</li><li>ใช้เวลาตอบกลับใกล้เคียงกัน (~200ms)</li><li>normalize อีเมลให้อัตโนมัติ</li></ul></div>
 </div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p><code>has_secure_password</code> ของ Rails คาดหวังชื่อคอลัมน์ในฐานข้อมูลว่าอะไรเป็นค่าเริ่มต้น?</p><div class="opts"><button type="button"><code>encrypted_password</code></button><button type="button"><code>password_digest</code></button><button type="button"><code>password_hash</code></button></div><p class="explain"><code>has_secure_password</code> เก็บ bcrypt hash ไว้ใน <code>password_digest</code> (ส่วน <code>encrypted_password</code> เป็นชื่อคอลัมน์ของ Devise)</p></div>
-
-<div class="quiz" data-a="2"><p>ทำไม <code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code> ถึงดีกว่า callback แบบ <code>before_validation</code>?</p><div class="opts"><button type="button">เพราะมันเข้ารหัสอีเมลในฐานข้อมูล</button><button type="button">เพราะมันข้ามการใช้ database index</button><button type="button">เพราะมัน normalize ค่าทั้งตอนเขียนข้อมูลและตอน query เช่น <code>User.find_by(email: ...)</code></button></div><p class="explain"><code>normalizes</code> แปลงค่าให้อัตโนมัติทั้งตอนกำหนดค่า attribute และตอนค้นหาด้วยคอลัมน์นั้น ทำให้การค้นหาไม่พลาดเพราะตัวพิมพ์เล็ก-ใหญ่หรือช่องว่างเกิน</p></div>
-
-<div class="quiz" data-a="0"><p><code>user.authenticate("secret123")</code> คืนค่าอะไรเมื่อรหัสผ่านถูกต้อง?</p><div class="opts"><button type="button">อ็อบเจกต์ <code>user</code> ตัวนั้นเอง</button><button type="button">ค่า boolean <code>true</code></button><button type="button">สตริง JWT</button></div><p class="explain"><code>authenticate</code> คืนค่า instance ของ <code>User</code> (ซึ่งเป็น truthy ใน Ruby) เมื่อสำเร็จ และคืน <code>false</code> เมื่อไม่ผ่าน</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r103-user-model"> ทำเครื่องหมายว่าอ่านบท r103 แล้ว</label><div class="pager"><a href="r102-auth-options.html">◀ r102 เลือกแนวทางการทำ Authentication</a><a href="r104-jwt-explained.html">r104 เข้าใจ JWT แบบชัดๆ ▶</a></div></div>

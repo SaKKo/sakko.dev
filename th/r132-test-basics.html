@@ -137,38 +137,6 @@ end</pre></div>
 
 <p>บทต่อไป: <a href="r133-tdd.html">Test-driven development</a> หรือ <a href="r138-parallel-tests.html">การรัน test และทำ parallel</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p><code>F</code> กับ <code>E</code> ในผลลัพธ์ของ Minitest ต่างกันอย่างไร?</p>
-  <div class="opts">
-    <button type="button"><code>F</code> คือ test ที่รันเร็ว ส่วน <code>E</code> คือ test ที่รันช้า</button>
-    <button type="button"><code>F</code> คือ fixture error ส่วน <code>E</code> คือ endpoint error</button>
-    <button type="button"><code>F</code> คือ assertion ไม่ผ่าน ส่วน <code>E</code> คือเกิด exception ที่ไม่ได้ดักไว้</button>
-    <button type="button">ความหมายเหมือนกัน</button>
-  </div>
-  <p class="explain">Failure (<code>F</code>) เกิดเมื่อ <code>assert_*</code> คืนค่าเป็น false ส่วน Error (<code>E</code>) เกิดเมื่อ Ruby โยน exception ที่ test ไม่ได้คาดคิดออกมา</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ถ้าอยากรันเฉพาะ test ที่อยู่บรรทัด 18 ของไฟล์ <code>test/models/user_test.rb</code> ต้องใช้คำสั่งไหน?</p>
-  <div class="opts">
-    <button type="button"><code>bin/rails test test/models/user_test.rb:18</code></button>
-    <button type="button"><code>bin/rails test --line 18 test/models/user_test.rb</code></button>
-    <button type="button"><code>bin/rails test user_test#18</code></button>
-    <button type="button">รันไม่ได้ ต้องรันทั้งไฟล์เท่านั้น</button>
-  </div>
-  <p class="explain">การต่อท้าย <code>:LINE</code> หลัง path ของไฟล์จะรันเฉพาะ test ที่บรรทัดนั้น ซึ่ง Minitest เองก็พิมพ์คำสั่งนี้มาให้ทุกครั้งที่ test พัง</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>ทำไม <code>assert_equal expected, actual</code> ถึงต้องใส่ค่าที่คาดหวัง (expected) ไว้ตัวแรก?</p>
-  <div class="opts">
-    <button type="button">ถ้าสลับที่ Ruby จะแจ้ง syntax error</button>
-    <button type="button">Minitest จะพิมพ์ข้อความ "Expected X, actual Y" เวลาพัง</button>
-    <button type="button">มันประเมินผลแค่ argument ตัวแรกเท่านั้น</button>
-  </div>
-  <p class="explain">ถึงจะสลับตำแหน่งกันมันก็ยังเทียบด้วย <code>==</code> ได้เหมือนเดิม แต่ข้อความแจ้งพังจะกลับด้าน ("Expected actual, actual expected") ซึ่งชวนงงเวลาดีบัก</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r132-test-basics"> ทำเครื่องหมายว่าอ่านบท r132 แล้ว</label><div class="pager"><a href="r131-storage-config.html">◀ r131 การตั้งค่า Storage Service</a><a href="r133-tdd.html">r133 การพัฒนาแบบ Test-Driven (TDD) ▶</a></div></div>

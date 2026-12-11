@@ -139,37 +139,6 @@
   <li>Trim unused routes with <code>only:</code> and expand <a href="r136-integration-tests.html">integration tests</a>.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1">
-  <p>What HTTP status code does the scaffolded <code>POST /books</code> return when a book is created?</p>
-  <div class="opts">
-    <button type="button"><code>200 OK</code></button>
-    <button type="button"><code>201 Created</code></button>
-    <button type="button"><code>204 No Content</code></button>
-  </div>
-  <p class="explain"><code>render json: @book, status: :created, location: @book</code> sends <code>201 Created</code> along with a <code>Location</code> header.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Why does sending <code>{"book": {"name": ""}}</code> to a freshly scaffolded <code>POST /books</code> return <code>201 Created</code> instead of <code>422</code>?</p>
-  <div class="opts">
-    <button type="button">Because <code>curl</code> disables Rails validations</button>
-    <button type="button">Because the scaffold controller forgot to check <code>if @book.save</code></button>
-    <button type="button">Because the generated <code>Book</code> model has no validations yet, so <code>@book.save</code> succeeds</button>
-  </div>
-  <p class="explain">The controller already checks <code>if @book.save</code>, but without <code>validates :name, presence: true</code> in <code>app/models/book.rb</code>, an empty name is considered valid.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>When you send <code>PATCH /books/1</code> with <code>{"book": {"description": "new"}}</code>, what happens to <code>name</code> and <code>pages</code>?</p>
-  <div class="opts">
-    <button type="button">They keep their existing values because <code>book_params</code> only includes keys that were sent</button>
-    <button type="button">They are overwritten with <code>null</code></button>
-    <button type="button">The request fails with <code>400 Bad Request</code></button>
-  </div>
-  <p class="explain"><code>book_params</code> returns only <code>{"description" =&gt; "new"}</code>, so <code>@book.update(book_params)</code> updates only <code>description</code>.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r060-scaffold-test"> Mark lesson r060 as read</label><div class="pager"><a href="r059-scaffold.html">◀ r059 rails g scaffold</a><a href="r061-resourceful-routing.html">r061 Resourceful routing ▶</a></div></div>

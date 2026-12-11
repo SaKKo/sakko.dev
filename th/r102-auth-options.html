@@ -128,12 +128,6 @@ gem "jwt",    "~&gt; 2.9"     # สร้างและตรวจสอบ JW
   <div class="ig-s r"><span class="ig-i">🔒</span><b>Revoke &amp; limit</b><small><a href="r110-sign-out-api.html">r110</a> · <a href="r112-auth-rate-limit.html">r112</a></small></div>
 </div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>ทำไม <code>bin/rails generate authentication</code> ของ Rails 8 ถึงยังไม่เหมาะจะใช้ตรงๆ กับแอปมือถือหรือ third-party JSON API ล้วนๆ?</p><div class="opts"><button type="button">เพราะมันไม่ได้ hash รหัสผ่านด้วย bcrypt</button><button type="button">เพราะมันใช้ได้กับฐานข้อมูล SQLite เท่านั้น</button><button type="button">เพราะมันพึ่งพา browser cookie และ HTML redirect แทนที่จะใช้ bearer token และ response JSON 401</button></div><p class="explain">generator ของ Rails 8 ใช้ <code>has_secure_password</code> (bcrypt) ซึ่งดีมาก แต่ controller concern ของมันอ่าน signed cookie และ redirect ไปหน้า login ซึ่งออกแบบมาสำหรับเว็บเบราว์เซอร์มากกว่า API แบบ bearer token</p></div>
-
-<div class="quiz" data-a="0"><p>แนวทาง authentication แบบไหนเหมาะที่สุดถ้า production Rails API ต้องการ MFA, passkey (WebAuthn) และรองรับ JSON/JWT เป็นมาตรฐานพร้อมใช้ทันที?</p><div class="opts"><button type="button">Rodauth (<code>rodauth-rails</code>)</button><button type="button"><code>bin/rails generate authentication</code></button><button type="button">เก็บรหัสผ่านแบบ plain text ในตาราง <code>users</code></button></div><p class="explain">Rodauth มาพร้อมโหมด JSON/JWT, MFA และ WebAuthn ในตัว ขณะที่ Rails 8 generator สร้างให้แค่ session อีเมล/รหัสผ่านพื้นฐาน</p></div>
-
-<div class="quiz" data-a="1"><p>ใน track นี้ เราใช้ชุดไหนในการสร้าง API authentication?</p><div class="opts"><button type="button">Devise พร้อมหน้า HTML และ session cookie</button><button type="button"><code>has_secure_password</code> ในตัวของ Rails คู่กับ <code>TokenService</code> เล็กๆ ที่ใช้ gem <code>jwt</code></button><button type="button">HTTP Basic Auth โดยใส่ credential ไว้ใน URL</button></div><p class="explain">การจับคู่ <code>has_secure_password</code> กับ JWT service เล็กๆ ทำให้เห็นโค้ดทุกบรรทัดชัดเจน และไม่ต้องคอยสู้กับค่า default แบบ HTML ของ gem</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r102-auth-options"> ทำเครื่องหมายว่าอ่านบท r102 แล้ว</label><div class="pager"><a href="r101-rails-errors.html">◀ r101 Error อื่นๆ ที่ควร rescue</a><a href="r103-user-model.html">r103 Model User กับ has_secure_password ▶</a></div></div>

@@ -164,39 +164,6 @@ ruby --yjit -v   <span class="c"># prints "+YJIT" when active</span></pre></div>
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="2">
-  <p>In Ruby 3.1+, what is <code>{ id:, email: }</code> shorthand for?</p>
-  <div class="opts">
-    <button type="button">A hash with <code>nil</code> values: <code>{ id: nil, email: nil }</code>.</button>
-    <button type="button">A <code>Set</code> containing <code>:id</code> and <code>:email</code>.</button>
-    <button type="button">A hash whose values come from the local variables or methods named <code>id</code> and <code>email</code>.</button>
-    <button type="button">A syntax error unless you use <code>=&gt;</code>.</button>
-  </div>
-  <p class="explain">Hash value omission reuses the local variable or method with the same name as the symbol key, so <code>{ id:, email: }</code> equals <code>{ id: id, email: email }</code>.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>Why might a Rails developer choose <code>Data.define</code> over <code>Struct.new</code> for a service result object?</p>
-  <div class="opts">
-    <button type="button"><code>Data</code> objects are immutable and raise an error if a required field is omitted.</button>
-    <button type="button"><code>Data</code> objects automatically save to PostgreSQL.</button>
-    <button type="button"><code>Data</code> objects allow mutating fields at any time with setters.</button>
-    <button type="button"><code>Struct</code> was removed in Ruby 4.0.</button>
-  </div>
-  <p class="explain"><code>Data.define</code> creates strict, immutable value objects with no setters, making service results safer to pass around.</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>In Ruby 4.0, which JIT compiler is recommended for production Rails apps?</p>
-  <div class="opts">
-    <button type="button">ZJIT, because YJIT was removed in Ruby 4.0.</button>
-    <button type="button">YJIT, while ZJIT is still experimental in Ruby 4.0.</button>
-    <button type="button">Neither — JIT compilers cannot run with Rails.</button>
-  </div>
-  <p class="explain">YJIT is the production-ready JIT in Ruby 4.0; ZJIT is an experimental next-generation JIT introduced in 4.0 for testing and future releases.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r031-modern-ruby"> Mark lesson r031 as read</label><div class="pager"><a href="r030-open-classes.html">◀ r030 Opening built-in classes</a><a href="r032-commands-daily.html">r032 Daily Rails commands ▶</a></div></div>

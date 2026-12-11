@@ -125,12 +125,6 @@ redis-cli FLUSHDB                           # ล้าง DB ปัจจุบ
 
 <div class="rs">เริ่มด้วย Solid Cache ใน Rails 8 เว้นแต่ต้องใช้ Redis ทั้งคู่ใช้ <code>Rails.cache</code> API เดียวกัน (<a href="r118-configure-cache.html">r118</a>, <a href="r119-simple-cache-key.html">r119</a>)</div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คำสั่ง <code>redis-cli ping</code> จะคืนค่าอะไรกลับมาเมื่อ Redis ทำงานปกติ?</p><div class="opts"><button type="button"><code>OK</code></button><button type="button"><code>6379</code></button><button type="button"><code>PONG</code></button><button type="button"><code>true</code></button></div><p class="explain"><code>PING</code> คือคำสั่งเช็กสุขภาพ (health check) ที่มีมาในตัวของ Redis และจะตอบกลับว่า <code>PONG</code></p></div>
-
-<div class="quiz" data-a="0"><p>คุณรัน <code>TTL mykey</code> ใน <code>redis-cli</code> แล้วได้ค่า <code>-1</code> กลับมา หมายความว่าอย่างไร?</p><div class="opts"><button type="button">มี key นี้อยู่และไม่ได้ตั้งเวลาหมดอายุไว้</button><button type="button">key นี้หมดอายุไปแล้ว</button><button type="button">Redis หน่วยความจำเต็ม</button></div><p class="explain"><code>-1</code> หมายถึงมี key นี้อยู่แต่ไม่ได้ตั้ง TTL ส่วน <code>-2</code> หมายถึงไม่มี key นี้อยู่ (หรือหมดอายุไปแล้ว)</p></div>
-
-<div class="quiz" data-a="1"><p>ทำไม Rails 8 ถึงเลือกใช้ Solid Cache เป็นค่าเริ่มต้นแทนที่จะบังคับให้ใช้ Redis?</p><div class="opts"><button type="button">Redis ใช้งานกับ Ruby 4 ไม่ได้แล้ว</button><button type="button">Solid Cache เก็บข้อมูล cache ในฐานข้อมูล SQL บน SSD ทำให้ไม่ต้องดูแล server เพิ่มอีกตัว</button><button type="button">Solid Cache เก็บข้อมูลแบบถาวรเหมือนฐานข้อมูลหลัก</button></div><p class="explain">Solid Cache ใช้ฐานข้อมูล SQL บน SSD ของคุณ ทำให้แอปส่วนใหญ่ไม่ต้องดูแล Redis แยกต่างหาก โดยที่ยังคงพฤติกรรมเป็น cache ปกติที่ลบข้อมูลเก่าออกได้เมื่อเต็ม</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r117-redis-install"> ทำเครื่องหมายว่าอ่านบท r117 แล้ว</label><div class="pager"><a href="r116-mailer-previews-tests.html">◀ r116 Preview และทดสอบ Mailer</a><a href="r118-configure-cache.html">r118 การตั้งค่า Rails Cache Store ▶</a></div></div>

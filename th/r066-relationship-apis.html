@@ -141,27 +141,6 @@ end</pre></div>
  {"c": "# GOOD: Author.includes(:books) -> render json: authors, include: :books", "o": "  Author Load (0.5ms)  SELECT \"authors\".* FROM \"authors\"\n  Book Load (0.6ms)    SELECT \"books\".* FROM \"books\" WHERE \"books\".\"author_id\" IN (1, 2, 3)", "n": "รวมแค่ 2 query เสมอด้วย <code>IN (...)</code>"}
 ]</script></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไม <code>@author.books.new(book_params)</code> จึงดีกว่า <code>Book.new(book_params)</code> ใน <code>POST /authors/:author_id/books</code>?</p>
-  <div class="opts">
-    <button type="button">มันข้าม validation ทำให้บันทึกเร็วขึ้น</button>
-    <button type="button">มันกำหนด <code>author_id</code> จาก <code>@author</code> ใน URL ทำให้ client ปลอม ID ของผู้เขียนคนอื่นไม่ได้</button>
-    <button type="button">มัน render ข้อมูลผู้เขียนลงใน JSON response ให้อัตโนมัติ</button>
-    <button type="button"><code>Book.new</code> ใช้กับ nested route ไม่ได้</button>
-  </div>
-  <p class="explain">การสร้างผ่าน <code>@author.books</code> จะผูกหนังสือเล่มใหม่เข้ากับแม่ที่โหลดมา และไม่ต้องเปิดรับ <code>author_id</code> ใน permitted params</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>endpoint <code>GET /authors</code> คืนค่าผู้เขียน 30 คนพร้อมหนังสือของแต่ละคน ถ้าไม่ใส่ <code>includes(:books)</code> จะรัน SQL กี่ query?</p>
-  <div class="opts">
-    <button type="button">1</button>
-    <button type="button">2</button>
-    <button type="button">31 (1 สำหรับผู้เขียน + 30 สำหรับหนังสือ)</button>
-    <button type="button">60</button>
-  </div>
-  <p class="explain">นี่คือปัญหา N+1 สุดคลาสสิก: 1 query สำหรับผู้เขียน 30 คน บวกอีกคนละ 1 query สำหรับหนังสือของเขา การเพิ่ม <code>Author.includes(:books)</code> จะลดเหลือแค่ 2 query</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r066-relationship-apis"> ทำเครื่องหมายว่าอ่านบท r066 แล้ว</label><div class="pager"><a href="r065-defining-relationships.html">◀ r065 belongs_to และ has_many</a><a href="r067-has-many-through.html">r067 has_one และ has_many :through ▶</a></div></div>

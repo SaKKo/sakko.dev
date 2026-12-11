@@ -96,7 +96,7 @@ end</pre></div>
 <div class="code" data-label="ruby · โหลด production origins จาก ENV"><pre>origins ENV.fetch("CORS_ORIGINS", "http://localhost:5173").split(",")</pre></div>
 <div class="term" data-title="zsh — ~/project1"><script type="application/json">[
   {"c": "bundle install", "o": "Fetching rack-cors 2.0.2\nInstalling rack-cors 2.0.2\nBundle complete! 14 Gemfile dependencies, 68 gems now installed.", "n": "ติดตั้ง gem"},
-  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "ต้อง restart Rails หลังแก้ <code>Gemfile</code> หรือ <code>config/</code>"}
+  {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "ต้อง restart Rails หลังแก้ <code>Gemfile</code> หรือ <code>config/</code>"}
 ]</script></div>
 <div class="note">เก็บ <code>Rack::Cors</code> ไว้ใน <code>config/initializers/cors.rb</code> (ไม่ใช่ <code>development.rb</code>) เพื่อรวม config ทุก environment ไว้ที่เดียว</div>
 
@@ -119,25 +119,6 @@ end</pre></div>
   <div class="ok"><b>✓ ควรทำ</b><ul><li>ระบุ origin อย่างชัดเจนตาม environment</li><li>อ่านเพิ่มใน <a href="11-http-security-headers.html">HTTP Security Headers</a></li></ul></div>
 </div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<p>จัดกลุ่มแต่ละกรณีว่าเบราว์เซอร์จะบังคับใช้ CORS หรือไม่:</p>
-<div class="sorter"><script type="application/json">{"buckets":[{"id":"yes","label":"เบราว์เซอร์บังคับใช้ CORS"},{"id":"no","label":"ไม่มีการเช็ก CORS"}],
- "items":[
-   {"t":"JavaScript บน https://hoppscotch.io เรียก http://localhost:3000","a":"yes","why":"ต่างกันทั้ง scheme, host และ port ถือเป็น cross-origin request บนเบราว์เซอร์"},
-   {"t":"รัน curl http://localhost:3000/static/home ใน terminal","a":"no","why":"curl ไม่ใช่เบราว์เซอร์ จึงไม่บังคับใช้ Same-Origin Policy"},
-   {"t":"JavaScript บน http://localhost:5173 เรียก http://localhost:3000","a":"yes","why":"port ต่างกัน (5173 กับ 3000) ก็ถือว่าเป็นคนละ origin"},
-   {"t":"Postman แบบ desktop เรียก http://localhost:3000/static/home","a":"no","why":"API client แบบ desktop ไม่ได้ทำ Origin check เหมือนเบราว์เซอร์"}
- ]}</script></div>
-
-<div class="quiz" data-a="1">
-  <p>คุณเอา comment หน้า <code>gem "rack-cors"</code> ออกแล้ว รัน <code>bundle install</code> แล้ว และแก้ <code>config/initializers/cors.rb</code> เรียบร้อย แต่ Hoppscotch ยังขึ้น CORS error เหมือนเดิม สาเหตุที่น่าจะเป็นไปได้มากที่สุดคืออะไร?</p>
-  <div class="opts">
-    <button type="button">ต้องรัน <code>bin/rails db:migrate</code> ก่อน</button>
-    <button type="button">ยังไม่ได้ restart <code>bin/rails server</code> หลังจากแก้ไฟล์ใน <code>config/</code></button>
-    <button type="button">Hoppscotch ใช้ได้กับ <code>POST</code> request เท่านั้น</button>
-  </div>
-  <p class="explain">Rails reload ไฟล์ใน <code>app/</code> ให้อัตโนมัติ แต่การเปลี่ยนแปลงใน <code>Gemfile</code> และ <code>config/initializers/</code> จะมีผลก็ต่อเมื่อ restart server แล้วเท่านั้น</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r037-cors"> ทำเครื่องหมายว่าอ่านบท r037 แล้ว</label><div class="pager"><a href="r036-curl.html">◀ r036 การเรียก API ด้วย curl</a><a href="r038-http-verbs.html">r038 POST, PUT, PATCH และ DELETE ▶</a></div></div>

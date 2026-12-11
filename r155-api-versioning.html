@@ -145,12 +145,6 @@ end</pre></div>
 </ul>
 <div class="warn">Never duplicate models or database tables per version. Version the <b>HTTP interface</b> only.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Which change requires a new API version (<code>v2</code>)?</p><div class="opts"><button type="button">Adding a new <code>avatar_url</code> key to the user JSON response</button><button type="button">Adding an optional <code>?role=admin</code> filter to <code>GET /api/v1/users</code></button><button type="button">Renaming <code>full_name</code> to <code>name</code> and removing <code>full_name</code></button></div><p class="explain">Removing or renaming an existing key breaks clients that read <code>full_name</code>. Additive fields and optional query parameters are backward-compatible.</p></div>
-
-<div class="quiz" data-a="0"><p>Where should <code>Api::V2::UsersController</code> live in a Rails project?</p><div class="opts"><button type="button"><code>app/controllers/api/v2/users_controller.rb</code></button><button type="button"><code>app/api/v2/users_controller.rb</code></button><button type="button"><code>app/models/v2/users_controller.rb</code></button></div><p class="explain">Rails autoloading maps <code>namespace :api { namespace :v2 }</code> directly to <code>app/controllers/api/v2/</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>Which HTTP header tells API clients the exact date a deprecated version will be shut down?</p><div class="opts"><button type="button"><code>Cache-Control</code></button><button type="button"><code>Sunset</code></button><button type="button"><code>Retry-After</code></button></div><p class="explain"><code>Sunset</code> carries an HTTP-date for when the endpoint will be removed, paired with <code>Deprecation</code> and an optional <code>Link</code> to the successor version.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r155-api-versioning"> Mark lesson r155 as read</label><div class="pager"><a href="r154-kamal.html">◀ r154 Deploying with Kamal</a><a href="r156-api-docs.html">r156 Documenting the API ▶</a></div></div>

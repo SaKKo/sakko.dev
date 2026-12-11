@@ -145,10 +145,6 @@ end</pre></div>
 
 <p>บทต่อไป: <a href="r101-rails-errors.html">Error อื่นๆ ที่ควร rescue</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>Rails จับคู่ <code>rescue_from</code> หลายบรรทัดตามลำดับใด?</p><div class="opts"><button type="button">บนลงล่าง (ตัวแรกที่ตรงชนะ)</button><button type="button">ล่างขึ้นบน (ตัวสุดท้ายที่ตรงชนะ)</button><button type="button">เรียงตามตัวอักษรของชื่อ class</button></div><p class="explain"><code>rescue_from</code> ถูกค้นหาจากล่างขึ้นบนเพื่อให้ controller ลูก override handler ที่ประกาศใน <code>ApplicationController</code> ได้ วาง class กว้างๆ (อย่าง <code>StandardError</code>) ไว้ด้านบนของ class ที่เฉพาะเจาะจงเสมอ</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมควรประกาศ <code>rescue_from</code> ใน <code>ApplicationController</code> (หรือ <code>Api::AppController</code>) แทนที่จะใส่แยกในแต่ละ resource controller?</p><div class="opts"><button type="button">ทุก controller ลูกจะสืบทอดการ map error และรูปแบบ JSON เดียวกันไปอัตโนมัติ</button><button type="button"><code>rescue_from</code> ใช้ได้เฉพาะใน <code>ApplicationController</code> เท่านั้น</button><button type="button">ทำให้ query ฐานข้อมูลเร็วขึ้น</button></div><p class="explain">การสืบทอดช่วยรับประกันว่าจะไม่มี controller ปลายทางตัวไหนลืมจัดรูปแบบ error ให้เหมือนกัน</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r100-rescue-from"> ทำเครื่องหมายว่าอ่านบท r100 แล้ว</label><div class="pager"><a href="r099-custom-errors.html">◀ r099 สร้าง error class เอง</a><a href="r101-rails-errors.html">r101 Error อื่นๆ ที่ควร rescue ▶</a></div></div>

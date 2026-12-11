@@ -119,36 +119,6 @@ end</pre></div>
   <div class="ok"><b>✓ ควรทำ</b><ul><li><code>where(created_at: d.all_day)</code> (ใช้ index ได้)</li><li><code>Time.current</code> / <code>Date.current</code></li></ul></div>
 </div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมควรใช้ <code>Time.current</code> แทน <code>Time.now</code> ในแอป Rails?</p>
-  <div class="opts">
-    <button type="button"><code>Time.now</code> ถูกถอดออกใน Ruby 4</button>
-    <button type="button"><code>Time.current</code> อิงตาม <code>Time.zone</code> ที่ตั้งค่าไว้ใน Rails ส่วน <code>Time.now</code> ใช้ timezone ของ OS บน server</button>
-    <button type="button"><code>Time.now</code> ใช้ใน Ruby range ไม่ได้</button>
-  </div>
-  <p class="explain">server มักรันด้วยเวลา UTC ขณะที่แอปอาจให้บริการผู้ใช้ใน time zone อื่น <code>Time.current</code> จะอิงตาม <code>Time.zone</code> เสมอ</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p><code>User.where(created_at: 7.days.ago..)</code> สร้างเงื่อนไข SQL แบบใด?</p>
-  <div class="opts">
-    <button type="button"><code>created_at &gt;= $1</code></button>
-    <button type="button"><code>created_at &lt;= $1</code></button>
-    <button type="button"><code>created_at BETWEEN $1 AND $2</code></button>
-  </div>
-  <p class="explain">Endless range (<code>start..</code>) ไม่มีขอบเขตบน ActiveRecord จึงแปลงเป็น <code>&gt;=</code></p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>query ใดค้นหา order ทั้งหมดที่สร้างวันนี้โดยยังให้ PostgreSQL ใช้ index บน <code>created_at</code> ได้?</p>
-  <div class="opts">
-    <button type="button"><code>Order.where("DATE(created_at) = ?", Date.current)</code></button>
-    <button type="button"><code>Order.where(created_at: Date.current)</code></button>
-    <button type="button"><code>Order.where(created_at: Time.current.all_day)</code></button>
-  </div>
-  <p class="explain"><code>all_day</code> สร้างช่วง <code>BETWEEN</code> บนคอลัมน์ <code>created_at</code> โดยตรง ทำให้ฐานข้อมูลใช้ index ได้</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r074-date-queries"> ทำเครื่องหมายว่าอ่านบท r074 แล้ว</label><div class="pager"><a href="r073-find-where.html">◀ r073 find, find_by และ where</a><a href="r075-scopes.html">r075 Scope ▶</a></div></div>

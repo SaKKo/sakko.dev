@@ -164,12 +164,6 @@ end</pre></div>
 
 <p>ใน <a href="r041-activerecord.html">ActiveRecord คืออะไร</a> <code>User</code> จะสืบทอดจาก <code>ApplicationRecord</code> และสร้าง getter/setter ให้ทุกคอลัมน์ใน DB อัตโนมัติ</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>method ไหนที่จะรันอัตโนมัติเมื่อคุณเรียก <code>User.new(name: "Ada", email: "a@b.com")</code>?</p><div class="opts"><button type="button"><code>constructor</code></button><button type="button"><code>self.new</code> อย่างเดียว ไม่มีอย่างอื่น</button><button type="button"><code>initialize</code></button><button type="button"><code>to_s</code></button></div><p class="explain"><code>Class#new</code> จะจอง object และเรียก <code>initialize</code> ทันทีพร้อมส่ง argument ชุดเดียวกันเข้าไป</p></div>
-
-<div class="quiz" data-a="0"><p>คุณอยากให้คนเรียกอ่าน <code>user.email</code> ได้ แต่ห้ามแก้ค่าด้วย <code>user.email = ...</code> ควรใช้ macro ตัวไหน?</p><div class="opts"><button type="button"><code>attr_reader :email</code></button><button type="button"><code>attr_writer :email</code></button><button type="button"><code>attr_accessor :email</code></button><button type="button"><code>private :email</code></button></div><p class="explain"><code>attr_reader</code> สร้างเฉพาะ getter method ทำให้ attribute นั้นอ่านได้อย่างเดียวจากภายนอก</p></div>
-
-<div class="quiz" data-a="1"><p>นิยาม class method (ที่เรียกเป็น <code>User.from_hash(...)</code>) อย่างไร?</p><div class="opts"><button type="button"><code>def User::from_hash</code></button><button type="button"><code>def self.from_hash</code></button><button type="button"><code>static def from_hash</code></button></div><p class="explain">ภายในตัว <code>class</code> <code>self</code> หมายถึงตัว class เอง ดังนั้น <code>def self.method_name</code> จึงเป็นการนิยาม class method</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r027-classes-objects"> ทำเครื่องหมายว่าอ่านบท r027 แล้ว</label><div class="pager"><a href="r026-blocks.html">◀ r026 Block, Proc และ yield</a><a href="r028-inheritance.html">r028 Subclass และการสืบทอด (Inheritance) ▶</a></div></div>

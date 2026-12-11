@@ -73,7 +73,7 @@
 
 <h2 class="h-how">เช็กเวอร์ชันก่อนเริ่ม</h2>
 <div class="code" data-label="bash · เช็ก Ruby และ Rails"><pre>ruby --version          # ruby 4.0.0 ...
-rails --version         # Rails 8.0.2
+rails --version         # Rails 8.1.4.1
 rails new --help        # ดู flag ทั้งหมดของ generator</pre></div>
 
 <h2 class="h-style">สอง flag ที่สำคัญ: <code>--api</code> และ <code>--database</code></h2>
@@ -105,34 +105,6 @@ rails new project2 --api --database=postgresql --skip-action-mailer --skip-kamal
 
 <p>ถัดไป: <a href="r006-first-run.html">รันเซิร์ฟเวอร์</a> แล้วสำรวจ <a href="r007-root-folder.html">โฟลเดอร์ root</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>Flag <code>--api</code> ทำอะไรตอนที่คุณรัน <code>rails new</code>?</p>
-  <div class="opts">
-    <button type="button">Deploy แอปขึ้น cloud ให้อัตโนมัติ</button>
-    <button type="button">ตั้งค่า stack ของ Rails ให้เบาลงสำหรับ JSON API โดยตัด HTML view และ middleware เฉพาะของเบราว์เซอร์ออก</button>
-    <button type="button">ปิดการใช้งานฐานข้อมูลทั้งหมด</button>
-  </div>
-  <p class="explain"><code>--api</code> ตัดชั้นของ frontend/HTML ออกและสืบทอดจาก <code>ActionController::API</code> โดยยังคง ActiveRecord, routing, job และทุกอย่างที่ API ต้องใช้ไว้ครบ</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>ทำไมการใส่ flag <code>--database</code> ให้ถูกต้องตั้งแต่ตอนรัน <code>rails new</code> จึงสำคัญ?</p>
-  <div class="opts">
-    <button type="button">Rails จะไม่ยอมรันถ้าไม่ได้ใส่ <code>--database</code></button>
-    <button type="button">เพราะ SQLite เก็บ JSON ไม่ได้</button>
-    <button type="button">Rails จะตั้งค่า gem ของฐานข้อมูลและ <code>config/database.yml</code> ให้ล่วงหน้า การเปลี่ยนฐานข้อมูลทีหลังต้องแก้เองหลายจุด</button>
-  </div>
-  <p class="explain">การใส่ <code>--database=postgresql</code> (หรือ <code>sqlite3</code> / <code>mysql</code>) จะตั้งค่าทั้ง <code>Gemfile</code> และ <code>config/database.yml</code> ให้อัตโนมัติ</p>
-</div>
-<div class="quiz" data-a="0">
-  <p><code>bundle install</code> ในตอนท้ายของ <code>rails new</code> ทำหน้าที่อะไร?</p>
-  <div class="opts">
-    <button type="button">ติดตั้ง gem ทั้งหมดที่ระบุใน <code>Gemfile</code> และล็อกเวอร์ชันที่แน่นอนไว้ใน <code>Gemfile.lock</code></button>
-    <button type="button">สตาร์ท Puma web server บนพอร์ต 3000</button>
-    <button type="button">สร้างตารางแรกในฐานข้อมูล</button>
-  </div>
-  <p class="explain">Bundler จะ resolve และติดตั้ง gem dependency ของโปรเจกต์ แล้วเขียนไฟล์ <code>Gemfile.lock</code></p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r005-new-project"> ทำเครื่องหมายว่าอ่านบท r005 แล้ว</label><div class="pager"><a href="r004-editor-and-clients.html">◀ r004 Editor และ API client</a><a href="r006-first-run.html">r006 รันเซิร์ฟเวอร์และทดสอบให้ตอบกลับ ▶</a></div></div>

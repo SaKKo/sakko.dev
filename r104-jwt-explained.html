@@ -108,12 +108,6 @@ Base64.urlsafe_decode64(payload)
 JWT.decode(token, secret, true, { algorithm: "HS256" })</pre></div>
 <p>For token storage and session attacks, see <a href="06-sessions.html">Security 06: Sessions and tokens</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Can a client or an eavesdropper read the <code>sub</code> and <code>exp</code> claims inside a standard JWT?</p><div class="opts"><button type="button">No, the payload is encrypted with the server's secret key</button><button type="button">Yes, the payload is only Base64URL-encoded, not encrypted</button><button type="button">Only if they know the HS256 secret</button></div><p class="explain">Signing proves the payload was not tampered with, but Base64URL is trivially reversible by anyone. Never put secrets in a JWT payload.</p></div>
-
-<div class="quiz" data-a="0"><p>Why must you pass <code>algorithm: "HS256"</code> explicitly to <code>JWT.decode</code>?</p><div class="opts"><button type="button">To stop attackers from switching the header to <code>alg: "none"</code> or another algorithm</button><button type="button">Because the <code>jwt</code> gem cannot read the header</button><button type="button">To make the token string shorter</button></div><p class="explain">Trusting the <code>alg</code> field inside an untrusted token opens algorithm-confusion attacks such as <code>alg: "none"</code>. Always enforce the expected algorithm on the server.</p></div>
-
-<div class="quiz" data-a="2"><p>Which standard JWT claim lets you revoke one specific token on sign-out?</p><div class="opts"><button type="button"><code>sub</code></button><button type="button"><code>iat</code></button><button type="button"><code>jti</code></button></div><p class="explain"><code>jti</code> (JWT ID) is a unique identifier per token, so you can record it in a denylist when the user signs out.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r104-jwt-explained"> Mark lesson r104 as read</label><div class="pager"><a href="r103-user-model.html">◀ r103 The User model with has_secure_password</a><a href="r105-jwt-service.html">r105 A JWT service ▶</a></div></div>

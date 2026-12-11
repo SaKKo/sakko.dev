@@ -118,26 +118,6 @@ get "about", to: "pages#company_info"</pre></div>
   {"c": "bin/rails routes -g POST", "o": "     Prefix Verb URI Pattern            Controller#Action\nstatic_echo POST /static/echo(.:format) static#echo", "n": "grep ตาม verb หรือกรองตาม controller (<code>-c static</code>) ได้"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>route เขียนว่า <code>get "about", to: "pages#company_info"</code> ไฟล์และเมธอดไหนที่ต้องมีอยู่?</p>
-  <div class="opts">
-    <button type="button"><code>app/controllers/about_controller.rb</code> พร้อม <code>def pages</code></button>
-    <button type="button"><code>app/controllers/page_controller.rb</code> พร้อม <code>def company_info</code></button>
-    <button type="button"><code>app/controllers/pages_controller.rb</code> พร้อม <code>def company_info</code></button>
-    <button type="button"><code>app/controllers/company_info_controller.rb</code> พร้อม <code>def about</code></button>
-  </div>
-  <p class="explain">URL path (<code>/about</code>) แยกจากปลายทางได้ <code>"pages#company_info"</code> แมปไปที่ <code>PagesController#company_info</code> ใน <code>app/controllers/pages_controller.rb</code></p>
-</div>
-<div class="quiz" data-a="0">
-  <p>มี route สองบรรทัดใน <code>config/routes.rb</code> ที่ตรงกับ <code>GET /items/new</code> ทั้งคู่ บรรทัดไหนชนะ?</p>
-  <div class="opts">
-    <button type="button">บรรทัดที่อยู่ด้านบนกว่าใน <code>config/routes.rb</code></button>
-    <button type="button">บรรทัดที่อยู่ด้านล่างกว่าใน <code>config/routes.rb</code></button>
-    <button type="button">Rails ไม่ยอมบูตและแจ้ง duplicate route error</button>
-  </div>
-  <p class="explain">Rails จับคู่ route จากบนลงล่างแล้วหยุดทันทีที่เจอบรรทัดแรกที่ตรง</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r035-routes-basics"> ทำเครื่องหมายว่าอ่านบท r035 แล้ว</label><div class="pager"><a href="r034-static-endpoint.html">◀ r034 API endpoint แบบ static ตัวแรกของคุณ</a><a href="r036-curl.html">r036 การเรียก API ด้วย curl ▶</a></div></div>

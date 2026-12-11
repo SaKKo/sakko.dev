@@ -187,37 +187,6 @@ end</pre></div>
 
 <p>Next: <a href="r060-scaffold-test.html">Testing the scaffolded API</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="2">
-  <p>Why does <code>rails g scaffold Book ...</code> NOT create any <code>.html.erb</code> view files in our project?</p>
-  <div class="opts">
-    <button type="button">Because <code>Book</code> has no string columns</button>
-    <button type="button">Because Rails 8 removed ERB views from all apps</button>
-    <button type="button">Because the app was generated with <code>--api</code></button>
-  </div>
-  <p class="explain">In API-only mode, Rails configures its scaffold generator to skip HTML views, helpers, and asset files.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>Why does <code>BooksController</code> use <code>before_action :set_book, only: %i[ show update destroy ]</code>?</p>
-  <div class="opts">
-    <button type="button">To load <code>@book</code> once in one place instead of repeating <code>Book.find</code> in three actions</button>
-    <button type="button">To make <code>index</code> and <code>create</code> run faster</button>
-    <button type="button">To skip strong parameters on <code>update</code></button>
-  </div>
-  <p class="explain"><code>show</code>, <code>update</code>, and <code>destroy</code> all operate on a single existing book, so <code>set_book</code> loads <code>@book</code> for all three.</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>If a client sends <code>{"book": {"name": "Ruby", "author": "sakko"}}</code> to <code>POST /books</code>, what happens to <code>author</code>?</p>
-  <div class="opts">
-    <button type="button">Rails adds an <code>author</code> column to the table automatically</button>
-    <button type="button"><code>book_params</code> strips <code>author</code> out because it is not in the permitted list</button>
-    <button type="button">The request fails with <code>500 Internal Server Error</code></button>
-  </div>
-  <p class="explain"><code>book_params</code> only allows <code>:name</code>, <code>:description</code>, and <code>:pages</code>; unpermitted keys are filtered out.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r059-scaffold"> Mark lesson r059 as read</label><div class="pager"><a href="r058-users-destroy.html">◀ r058 DELETE /users/:id (destroy)</a><a href="r060-scaffold-test.html">r060 Testing the scaffolded API ▶</a></div></div>

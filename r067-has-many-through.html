@@ -129,37 +129,6 @@ class Book &lt; ApplicationRecord
   belongs_to :writer, class_name: "Author", inverse_of: :written_books
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why do we prefer <code>has_many :through</code> over <code>has_and_belongs_to_many</code> (HABTM)?</p>
-  <div class="opts">
-    <button type="button">HABTM was removed in Rails 8</button>
-    <button type="button">A real join model lets you add columns, validations, callbacks, and soft delete to the link itself</button>
-    <button type="button">HABTM does not support PostgreSQL</button>
-    <button type="button"><code>has_many :through</code> does not need a join table</button>
-  </div>
-  <p class="explain">Join tables almost always grow extra data (<code>status</code>, <code>created_at</code>, <code>deleted_at</code>). Starting with a join model avoids a painful migration later.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>In a <code>User has_one :profile</code> / <code>Profile belongs_to :user</code> relationship, which table holds the foreign key?</p>
-  <div class="opts">
-    <button type="button"><code>profiles</code> holds <code>user_id</code> (ideally with a unique index)</button>
-    <button type="button"><code>users</code> holds <code>profile_id</code></button>
-    <button type="button">Both tables hold foreign keys</button>
-    <button type="button">A separate <code>user_profiles</code> table</button>
-  </div>
-  <p class="explain">The model with <code>belongs_to</code> always owns the foreign key column. Adding a unique index on <code>profiles.user_id</code> enforces true one-to-one at the database level.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>When do you need to specify <code>inverse_of:</code> manually on an association?</p>
-  <div class="opts">
-    <button type="button">On every <code>belongs_to</code> and <code>has_many</code> in Rails 8</button>
-    <button type="button">Only when using SQLite</button>
-    <button type="button">When custom options like <code>class_name:</code>, <code>foreign_key:</code>, or a scope prevent Rails from inferring the inverse</button>
-    <button type="button">Never; Rails ignores <code>inverse_of:</code></button>
-  </div>
-  <p class="explain">Rails infers standard inverses automatically, but custom names, foreign keys, or scopes require an explicit <code>inverse_of:</code> to keep in-memory objects in sync.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r067-has-many-through"> Mark lesson r067 as read</label><div class="pager"><a href="r066-relationship-apis.html">◀ r066 APIs over related records</a><a href="r068-associations-in-practice.html">r068 Associations we use in production ▶</a></div></div>

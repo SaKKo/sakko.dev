@@ -124,12 +124,6 @@ end</pre></div>
 <h2 class="h-fix">Email confirmation?</h2>
 <p>Add it later with Action Mailer (<a href="r114-actionmailer-basics.html">r114</a>) and Rails's <code>generates_token_for :email_confirmation</code>. Next: <a href="r107-sign-in-api.html">Sign in API</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why should <code>UsersController#create</code> avoid writing <code>render json: user, status: :created</code>?</p><div class="opts"><button type="button">Rails cannot serialize ActiveRecord models to JSON</button><button type="button">Default <code>as_json</code> includes every column, which would leak <code>password_digest</code></button><button type="button">It returns HTTP 200 instead of 201</button></div><p class="explain">Without an explicit JSON shape or an <code>as_json</code> override that strips sensitive columns, <code>render json: user</code> exposes <code>password_digest</code> in the API response.</p></div>
-
-<div class="quiz" data-a="0"><p>What HTTP status code should a sign-up endpoint return when a new user is created?</p><div class="opts"><button type="button"><code>201 Created</code> (<code>:created</code>)</button><button type="button"><code>204 No Content</code> (<code>:no_content</code>)</button><button type="button"><code>401 Unauthorized</code> (<code>:unauthorized</code>)</button></div><p class="explain"><code>201 Created</code> signals that a new resource was successfully created on the server.</p></div>
-
-<div class="quiz" data-a="2"><p>What happens if a client sends <code>{"user": {"email": "a@b.com", "admin": true}}</code> to our <code>create</code> action?</p><div class="opts"><button type="button">The user is created as an admin</button><button type="button">Rails crashes with a 500 error</button><button type="button"><code>params.expect</code> strips <code>:admin</code> so it is never passed to <code>User.new</code></button></div><p class="explain">Strong parameters (<code>params.expect</code>) only allow the listed attributes, blocking mass-assignment of fields like <code>admin</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r106-sign-up-api"> Mark lesson r106 as read</label><div class="pager"><a href="r105-jwt-service.html">◀ r105 A JWT service</a><a href="r107-sign-in-api.html">r107 Sign in API ▶</a></div></div>

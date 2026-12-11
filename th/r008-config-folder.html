@@ -109,12 +109,6 @@ end</pre></div>
 <h2 class="h-danger">ปกป้อง config/master.key</h2>
 <div class="warn"><strong>ห้าม commit หรือทำ <code>config/master.key</code> หายเด็ดขาด</strong> ให้ commit เฉพาะ <code>config/credentials.yml.enc</code> (ที่เข้ารหัสแล้ว) กัน <code>master.key</code> ไว้นอก Git และสำรองไว้ใน password manager ของทีม ดูต่อใน <a href="r144-credentials.html">Credentials</a></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คุณต้องการให้การตั้งค่าอย่าง <code>config.time_zone = "UTC"</code> มีผลทั้ง development, test และ production ควรใส่ไว้ที่ไหน?</p><div class="opts"><button type="button"><code>config/environments/production.rb</code></button><button type="button"><code>config/application.rb</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/boot.rb</code></button></div><p class="explain"><code>config/application.rb</code> เก็บการตั้งค่าระดับแอปที่ใช้ร่วมกันทุก environment ส่วนไฟล์ใน <code>config/environments/</code> ใช้ตั้งค่าทับเฉพาะ environment เดียว</p></div>
-
-<div class="quiz" data-a="2"><p>ไฟล์ไหนที่<b>ห้าม</b> commit เข้า Git เด็ดขาด?</p><div class="opts"><button type="button"><code>config/credentials.yml.enc</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/master.key</code></button><button type="button"><code>config/database.yml</code></button></div><p class="explain"><code>config/master.key</code> คือกุญแจถอดรหัสของ <code>credentials.yml.enc</code> ให้ commit เฉพาะไฟล์ที่เข้ารหัสแล้ว ห้าม commit กุญแจ</p></div>
-
-<div class="quiz" data-a="0"><p>โค้ดที่ต้องรันครั้งเดียวตอน Rails บูต เช่น กฎ CORS ควรวางไว้ที่ไหน?</p><div class="opts"><button type="button"><code>config/initializers/</code></button><button type="button"><code>config/locales/</code></button><button type="button"><code>config/puma.rb</code></button></div><p class="explain">ไฟล์ <code>.rb</code> ทุกไฟล์ใน <code>config/initializers/</code> จะถูกรันอัตโนมัติระหว่างที่แอปบูต</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r008-config-folder"> ทำเครื่องหมายว่าอ่านบท r008 แล้ว</label><div class="pager"><a href="r007-root-folder.html">◀ r007 โฟลเดอร์ root ของโปรเจกต์</a><a href="r009-app-folder.html">r009 โฟลเดอร์ app ▶</a></div></div>

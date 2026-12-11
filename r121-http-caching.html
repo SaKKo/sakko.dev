@@ -143,12 +143,6 @@ end</pre></div>
 
 <div class="warn"><b>Never set <code>public: true</code> on authenticated responses.</b> A CDN will cache Alice's JSON and serve it to Bob.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>When a client sends a matching <code>If-None-Match</code> header to an action using <code>if stale?(@blog)</code>, what does Rails return?</p><div class="opts"><button type="button"><code>200 OK</code> with the full JSON</button><button type="button"><code>304 Not Modified</code> with an empty body</button><button type="button"><code>404 Not Found</code></button></div><p class="explain"><code>stale?</code> sees that the ETag matches, skips the block, and returns <code>304 Not Modified</code> so the client reuses its cached copy.</p></div>
-
-<div class="quiz" data-a="2"><p>You add <code>expires_in 5.minutes, public: true</code> to <code>GET /api/me/profile</code> (which requires a bearer token). What is the security risk?</p><div class="opts"><button type="button">The endpoint will return 401 Unauthorized</button><button type="button"><code>ETag</code> will stop working</button><button type="button">A CDN or shared proxy can cache one user's private profile and serve it to other users</button></div><p class="explain"><code>public: true</code> permits shared caches (CDNs, reverse proxies) to store and reuse the response across different users. Never use it on authenticated endpoints.</p></div>
-
-<div class="quiz" data-a="0"><p>Which HTTP header does the client send back to validate a previously received <code>ETag</code>?</p><div class="opts"><button type="button"><code>If-None-Match</code></button><button type="button"><code>Cache-Control</code></button><button type="button"><code>Last-Modified</code></button></div><p class="explain">The server sends <code>ETag</code>; the client sends it back in <code>If-None-Match</code>. (For <code>Last-Modified</code>, the client sends <code>If-Modified-Since</code>.)</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r121-http-caching"> Mark lesson r121 as read</label><div class="pager"><a href="r120-caching-models.html">◀ r120 Caching models and queries</a><a href="r122-activejob-basics.html">r122 Active Job basics ▶</a></div></div>

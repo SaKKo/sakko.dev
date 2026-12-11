@@ -131,12 +131,6 @@ end</pre></div>
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>You add a new field to <code>search_data</code> in <code>Book</code>, but searching for it returns nothing. What did you forget?</p><div class="opts"><button type="button">Running <code>bin/rails db:migrate</code>.</button><button type="button">Running <code>Book.reindex</code> so Elasticsearch rebuilds the index with the new field.</button><button type="button">Adding <code>ransackable_attributes</code> to <code>Book</code>.</button></div><p class="explain">Changing <code>search_data</code> or <code>searchkick</code> options only takes effect in Elasticsearch after you run <code>Book.reindex</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why is <code>searchkick callbacks: :async</code> recommended in production?</p><div class="opts"><button type="button">It pushes index updates to a background job so slow or unreachable search servers do not block API writes.</button><button type="button">It makes <code>Book.search</code> return results faster.</button><button type="button">It automatically indexes rows created by <code>insert_all</code>.</button></div><p class="explain">With <code>callbacks: :async</code>, ActiveRecord saves finish immediately and a background job syncs the record to Elasticsearch.</p></div>
-
-<div class="quiz" data-a="2"><p>Should you store your only copy of user records in Elasticsearch?</p><div class="opts"><button type="button">Yes — it is faster than PostgreSQL for reads and writes.</button><button type="button">Yes, as long as you enable <code>text_middle</code>.</button><button type="button">No — keep PostgreSQL as your source of truth and treat Elasticsearch as a rebuildable search index.</button></div><p class="explain">Elasticsearch is built for search, not transactional durability. You should always be able to rebuild its index from your main database.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r143-elasticsearch"> Mark lesson r143 as read</label><div class="pager"><a href="r142-multi-column-search.html">◀ r142 Searching several columns</a><a href="r144-credentials.html">r144 Rails credentials ▶</a></div></div>

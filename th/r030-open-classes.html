@@ -128,40 +128,6 @@ TextHelper.palindrome?("kayak")  <span class="c"># =&gt; true (ไม่ต้�
 
 <div class="rs">ใช้ module ธรรมดาก่อน, refinement รองลงมา และ <code>lib/core_ext/</code> เป็นทางเลือกสุดท้าย — ห้ามเขียนทับ method เดิมของ Ruby/Rails</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-
-<div class="quiz" data-a="1">
-  <p>จะเกิดอะไรขึ้นเมื่อเราเขียน <code>class String; def palindrome?; self == reverse; end; end</code> ใน Ruby?</p>
-  <div class="opts">
-    <button type="button">Ruby จะ raise error เพราะ <code>String</code> ถูกประกาศไว้แล้ว</button>
-    <button type="button">Ruby จะเปิดคลาส <code>String</code> ขึ้นมาใหม่และเพิ่ม <code>palindrome?</code> ให้กับทุก string ใน process</button>
-    <button type="button">Ruby จะแทนที่ <code>String</code> ด้วยคลาสใหม่ที่มีแค่ <code>palindrome?</code></button>
-    <button type="button">Ruby จะสร้าง subclass ของ <code>String</code> ที่ใช้ชื่อเดียวกัน</button>
-  </div>
-  <p class="explain">คลาสใน Ruby เป็นแบบเปิด (open): การเปิด <code>String</code> ขึ้นมาใหม่จะเพิ่ม method ใหม่เข้าไปในคลาสเดิมแบบ global โดยไม่ลบ method พื้นฐานที่มีอยู่เดิมทิ้ง</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไม <b>refinement</b> ของ Ruby ถึงช่วยลดความเสี่ยงของ monkey patching ได้?</p>
-  <div class="opts">
-    <button type="button">เพราะมันทำงานเร็วกว่าการเรียก method ปกติ</button>
-    <button type="button">เพราะมันป้องกันไม่ให้เราตั้งชื่อ method ที่มี <code>?</code> โดยอัตโนมัติ</button>
-    <button type="button">เพราะมันทำงานเฉพาะในไฟล์หรือคลาสที่เรียก <code>using</code> อย่างชัดเจน ส่วนอื่นของแอปไม่ถูกกระทบ</button>
-    <button type="button">เพราะมันทำงานเฉพาะในโหมด development และถูกลบออกใน production</button>
-  </div>
-  <p class="explain">Refinement มีขอบเขตแบบ lexical scope: เฉพาะโค้ดที่เปิดใช้งานด้วย <code>using</code> เท่านั้นที่จะเห็น method ที่เพิ่มเข้ามา ดังนั้น gem และไฟล์อื่นที่ไม่เกี่ยวข้องจะไม่ได้รับผลกระทบ</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ถ้าทีมตัดสินใจเพิ่ม global extension เล็กๆ ให้กับ <code>String</code> ในแอป Rails ควรวางไฟล์ไว้ที่ไหน?</p>
-  <div class="opts">
-    <button type="button">ใน <code>lib/core_ext/string.rb</code> แล้ว require จาก <code>config/initializers/</code></button>
-    <button type="button">ข้างใน <code>app/controllers/application_controller.rb</code></button>
-    <button type="button">ที่ด้านล่างสุดของ <code>config/routes.rb</code></button>
-    <button type="button">แก้ตรงๆ ในโฟลเดอร์ gem ของ Ruby ที่ติดตั้งไว้</button>
-  </div>
-  <p class="explain">การเก็บ core extensions ไว้ใน <code>lib/core_ext/</code> และโหลดจาก <code>config/initializers/</code> ทำให้ค้นหาและตรวจสอบได้ง่าย</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r030-open-classes"> ทำเครื่องหมายว่าอ่านบท r030 แล้ว</label><div class="pager"><a href="r029-modules.html">◀ r029 Module และ Mixin</a><a href="r031-modern-ruby.html">r031 Ruby ยุคใหม่ที่จะเจอใน Rails 8 ▶</a></div></div>

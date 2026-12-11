@@ -81,7 +81,7 @@
 ]</script></div>
 
 <div class="term" data-title="rails console — inside a Rails app" data-prompt="app %"><script type="application/json">[
- {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.0)\napp(dev)> ", "n": "Same irb, with your Rails app &amp; DB loaded"},
+ {"c": "bin/rails c", "o": "Loading development environment (Rails 8.1.4.1)\napp(dev)> ", "n": "Same irb, with your Rails app &amp; DB loaded"},
  {"p": "app(dev)>", "c": "User.count", "o": "=> 12", "n": "Query Active Record models directly"}
 ]</script></div>
 
@@ -128,32 +128,6 @@ x = 10 # End-of-line comment</pre></div>
 
 <p>Next up: <a href="r016-numbers.html">Numbers</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="2"><p>What is the difference between <code>puts "hi"</code> and <code>print "hi"</code>?</p>
-<div class="opts">
-<button type="button"><code>print</code> only works in scripts, while <code>puts</code> only works in <code>irb</code>.</button>
-<button type="button"><code>print</code> adds a newline at the end; <code>puts</code> does not.</button>
-<button type="button"><code>puts</code> adds a newline at the end; <code>print</code> does not.</button>
-<button type="button"><code>puts</code> prints quotes around strings; <code>print</code> hides them.</button>
-</div>
-<p class="explain"><code>puts</code> ("put string") always appends a newline (<code>\n</code>) if the string does not already end with one. <code>print</code> writes the characters with no trailing newline.</p></div>
-
-<div class="quiz" data-a="0"><p>You want to check whether a variable holds the string <code>"42"</code>, the integer <code>42</code>, or <code>nil</code>. Which method makes the difference obvious?</p>
-<div class="opts">
-<button type="button"><code>p value</code></button>
-<button type="button"><code>puts value</code></button>
-<button type="button"><code>print value</code></button>
-</div>
-<p class="explain"><code>p</code> calls <code>inspect</code>, so it prints <code>"42"</code>, <code>42</code>, or <code>nil</code>. Both <code>puts</code> and <code>print</code> call <code>to_s</code>, which prints <code>42</code> for both the string and the integer and nothing for <code>nil</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>How is <code>bin/rails console</code> related to <code>irb</code>?</p>
-<div class="opts">
-<button type="button">It is a completely different language shell for SQL.</button>
-<button type="button">It is an <code>irb</code> session with your Rails app and models already loaded.</button>
-<button type="button">It only runs <code>.rb</code> script files and cannot be used interactively.</button>
-</div>
-<p class="explain"><code>bin/rails console</code> starts <code>irb</code> inside your Rails environment so you can query models and test helpers interactively.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r015-irb-and-scripts"> Mark lesson r015 as read</label><div class="pager"><a href="r014-boot-conventions.html">◀ r014 Boot-time conventions</a><a href="r016-numbers.html">r016 Numbers ▶</a></div></div>

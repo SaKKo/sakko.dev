@@ -132,12 +132,6 @@ end</pre></div>
   <li><a href="21-logging-and-incident-response.html">Logging and incident response</a> &mdash; what to log and how to respond.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What is the difference between <code>brakeman</code> and <code>bundler-audit</code> in CI?</p><div class="opts"><button type="button"><code>brakeman</code> runs unit tests; <code>bundler-audit</code> formats Ruby code</button><button type="button"><code>brakeman</code> scans your app's Ruby code for security bugs; <code>bundler-audit</code> checks <code>Gemfile.lock</code> for known CVEs</button><button type="button">They do the exact same thing</button></div><p class="explain">Use both: Brakeman catches vulnerabilities in your own code (like SQL injection), while bundler-audit catches vulnerable third-party gems.</p></div>
-
-<div class="quiz" data-a="0"><p>Why is "we have nightly database backups" not enough for a launch checklist?</p><div class="opts"><button type="button">Because you have not verified that a backup actually restores cleanly</button><button type="button">Because PostgreSQL cannot be backed up while running</button><button type="button">Because Rails automatically backs up the database on every deploy</button></div><p class="explain">Backup scripts fail silently all the time (wrong permissions, empty dumps, missing encryption keys). Always test a restore before launch.</p></div>
-
-<div class="quiz" data-a="2"><p>Which setting should be checked in <code>config/initializers/cors.rb</code> before launching a production API that uses auth credentials?</p><div class="opts"><button type="button">Allow <code>origins "*"</code> so every domain works</button><button type="button">Disable CORS completely in production</button><button type="button">Restrict <code>origins</code> to your exact frontend domain(s)</button></div><p class="explain">Only allow the specific origins that need browser access to your API, and never combine wildcard <code>*</code> with credentials.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r159-launch-checklist"> Mark lesson r159 as read</label><div class="pager"><a href="r158-health-checks.html">◀ r158 Health checks and observability</a><a href="index.html#rails">all lessons ▶</a></div></div>

@@ -86,7 +86,7 @@ end</pre></div>
 end</pre></div>
 
 <div class="term" data-title="zsh — ~/myapp" data-prompt="~/myapp %"><script type="application/json">[
- {"c": "bin/rails console", "o": "Loading development environment (Rails 8.0.1)"},
+ {"c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"p": "myapp(dev)>", "c": "user = User.new(email: \"demo@example.com\")", "o": "=> #<User id: nil, first_name: nil, email: \"demo@example.com\">"},
  {"p": "myapp(dev)>", "c": "user.valid?", "o": "=> false", "n": "Runs validations and fills <code>errors</code> (opposite: <code>invalid?</code>)."},
  {"p": "myapp(dev)>", "c": "user.errors.full_messages", "o": "=> [\"First name can't be blank\"]", "n": "Human-readable sentences."},
@@ -130,12 +130,6 @@ end</pre></div>
 <tr><td><code>errors.as_json</code></td><td><code>{ first_name: ["can't be blank"] }</code></td><td>no</td></tr>
 </tbody></table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>You run <code>user = User.new(first_name: "   ")</code> on a model with <code>validates :first_name, presence: true</code>. What does <code>user.valid?</code> return?</p><div class="opts"><button type="button"><code>true</code>, because a string of spaces is not <code>nil</code></button><button type="button">It raises <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>false</code>, because <code>presence</code> checks <code>blank?</code> and whitespace-only strings are blank</button><button type="button"><code>nil</code></button></div><p class="explain"><code>presence: true</code> uses Rails's <code>blank?</code>, which treats <code>nil</code>, <code>""</code>, and whitespace-only strings as blank.</p></div>
-
-<div class="quiz" data-a="0"><p>What is the difference between <code>user.save</code> and <code>user.save!</code> when a validation fails?</p><div class="opts"><button type="button"><code>save</code> returns <code>false</code>; <code>save!</code> raises <code>ActiveRecord::RecordInvalid</code></button><button type="button"><code>save!</code> skips validations and forces the write</button><button type="button"><code>save</code> raises an exception; <code>save!</code> returns <code>false</code></button><button type="button">There is no difference; <code>save!</code> is just an alias</button></div><p class="explain">Bang methods (<code>!</code>) in ActiveRecord raise an exception on failure instead of returning <code>false</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>Why should you still add <code>null: false</code> in your migration when you already have <code>validates :first_name, presence: true</code>?</p><div class="opts"><button type="button">Rails ignores <code>presence: true</code> unless <code>null: false</code> is present</button><button type="button">Methods like <code>update_columns</code>, <code>insert_all</code>, and raw SQL bypass model validations</button><button type="button"><code>null: false</code> makes <code>valid?</code> run twice as fast</button><button type="button">You do not need <code>null: false</code> if the model validates presence</button></div><p class="explain">Model validations only run through standard ActiveRecord save paths; database constraints protect your data from every path.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r069-validation-basics"> Mark lesson r069 as read</label><div class="pager"><a href="r068-associations-in-practice.html">◀ r068 Associations we use in production</a><a href="r070-inclusion-length.html">r070 Inclusion, length and numericality ▶</a></div></div>

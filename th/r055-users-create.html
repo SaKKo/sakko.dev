@@ -119,27 +119,6 @@ end</pre></div>
 
 <p>ต่อไป: ดึงข้อมูล user คนเดียวตาม ID ใน <a href="r056-users-show.html"><code>GET /users/:id</code> (show)</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>ทำไมเราจึงส่ง <code>user_params</code> (ที่ใช้ <code>params.permit(...)</code>) ให้ <code>User.new</code> แทนที่จะส่ง <code>params</code> ตรงๆ?</p>
-  <div class="opts">
-    <button type="button"><code>User.new</code> รับได้เฉพาะ private method</button>
-    <button type="button">มันแปลง JSON เป็น SQL ให้อัตโนมัติ</button>
-    <button type="button">มันคัดกรอง (whitelist) เฉพาะฟิลด์ที่อนุญาต เพื่อไม่ให้ client ทำ mass-assignment กับคอลัมน์ที่ไม่ต้องการได้</button>
-    <button type="button">มันตั้งค่า HTTP status code เป็น 201</button>
-  </div>
-  <p class="explain">strong parameters ป้องกันการโจมตีแบบ mass-assignment โดยอนุญาตเฉพาะ attribute ที่คุณระบุไว้เท่านั้น</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>ถ้ามี user อยู่ในฐานข้อมูลแค่คนเดียว ชนิดข้อมูล JSON ระดับบนสุดที่ <code>GET /users</code> และ <code>POST /users</code> คืนกลับมาคืออะไร?</p>
-  <div class="opts">
-    <button type="button"><code>GET /users</code> คืน array <code>[...]</code>; <code>POST /users</code> คืน object <code>{...}</code></button>
-    <button type="button">ทั้งคู่คืน object <code>{...}</code> เมื่อมี user แค่คนเดียว</button>
-    <button type="button">ทั้งคู่คืน array <code>[...]</code></button>
-    <button type="button"><code>GET /users</code> คืน object; <code>POST /users</code> คืน array</button>
-  </div>
-  <p class="explain">collection endpoint (<code>index</code>) คืน JSON array เสมอ ส่วน single-record endpoint (<code>create</code>, <code>show</code>, <code>update</code>) คืน JSON object</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r055-users-create"> ทำเครื่องหมายว่าอ่านบท r055 แล้ว</label><div class="pager"><a href="r054-users-index.html">◀ r054 GET /users (index)</a><a href="r056-users-show.html">r056 GET /users/:id (show) ▶</a></div></div>

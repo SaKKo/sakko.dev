@@ -132,12 +132,6 @@ end</pre></div>
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คุณเพิ่มฟิลด์ใหม่เข้าไปใน <code>search_data</code> ของ <code>Book</code> แต่พอค้นหาด้วยฟิลด์นั้นกลับไม่เจออะไรเลย คุณลืมทำอะไร?</p><div class="opts"><button type="button">รัน <code>bin/rails db:migrate</code></button><button type="button">รัน <code>Book.reindex</code> เพื่อให้ Elasticsearch สร้าง index ใหม่พร้อมฟิลด์ที่เพิ่มเข้ามา</button><button type="button">เพิ่ม <code>ransackable_attributes</code> ใน <code>Book</code></button></div><p class="explain">การแก้ไข <code>search_data</code> หรือตัวเลือกของ <code>searchkick</code> จะมีผลใน Elasticsearch ก็ต่อเมื่อคุณรัน <code>Book.reindex</code> แล้วเท่านั้น</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมถึงแนะนำให้ใช้ <code>searchkick callbacks: :async</code> บน production?</p><div class="opts"><button type="button">ช่วยส่งงานอัปเดต index ไปทำใน background job เพื่อไม่ให้ search server ที่ช้าหรือล่มมาบล็อกการเขียนข้อมูลผ่าน API</button><button type="button">ทำให้ <code>Book.search</code> คืนผลลัพธ์เร็วขึ้น</button><button type="button">ช่วย index แถวที่สร้างด้วย <code>insert_all</code> โดยอัตโนมัติ</button></div><p class="explain">เมื่อใช้ <code>callbacks: :async</code> การบันทึกข้อมูลของ ActiveRecord จะเสร็จสิ้นทันที แล้วค่อยให้ background job ซิงก์ข้อมูลไปยัง Elasticsearch ทีหลัง</p></div>
-
-<div class="quiz" data-a="2"><p>คุณควรเก็บข้อมูลผู้ใช้ชุดเดียวที่มีอยู่ไว้ใน Elasticsearch เพียงที่เดียวหรือไม่?</p><div class="opts"><button type="button">ควร — เพราะอ่านและเขียนเร็วกว่า PostgreSQL</button><button type="button">ควร ตราบใดที่เปิดใช้ <code>text_middle</code></button><button type="button">ไม่ควร — เก็บ PostgreSQL เป็นแหล่งข้อมูลหลัก (source of truth) และมอง Elasticsearch เป็น search index ที่สร้างใหม่ได้เสมอ</button></div><p class="explain">Elasticsearch ถูกออกแบบมาเพื่อการค้นหา ไม่ใช่เพื่อความทนทานแบบ transactional คุณควรสามารถสร้าง index ของมันขึ้นใหม่จากฐานข้อมูลหลักได้ตลอดเวลา</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r143-elasticsearch"> ทำเครื่องหมายว่าอ่านบท r143 แล้ว</label><div class="pager"><a href="r142-multi-column-search.html">◀ r142 ค้นหาพร้อมกันหลายคอลัมน์</a><a href="r144-credentials.html">r144 Rails credentials ▶</a></div></div>

@@ -151,10 +151,6 @@ end</pre></div>
   {"t":"JWT::ExpiredSignature","a":"401","why":"Auth token expired."}
 ]}</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Which HTTP status best matches <code>ActiveRecord::RecordNotUnique</code>?</p><div class="opts"><button type="button"><code>401 Unauthorized</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>409 Conflict</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain"><code>409 Conflict</code> signals that the request conflicts with existing state — such as inserting a duplicate email into a unique index.</p></div>
-
-<div class="quiz" data-a="0"><p>Why should <code>handle_internal_error</code> return <code>"Internal server error"</code> instead of <code>error.message</code>?</p><div class="opts"><button type="button">Raw messages can leak SQL, schema names, or internal file paths to attackers</button><button type="button">JSON cannot encode <code>error.message</code></button><button type="button"><code>StandardError</code> has no <code>message</code> method</button></div><p class="explain">Log the real message and backtrace internally for debugging, and keep the external response generic.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r101-rails-errors"> Mark lesson r101 as read</label><div class="pager"><a href="r100-rescue-from.html">◀ r100 Catching errors in the controller</a><a href="r102-auth-options.html">r102 Choosing an authentication approach ▶</a></div></div>

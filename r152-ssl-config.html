@@ -133,10 +133,6 @@ config.ssl_options = { redirect: { exclude: -&gt;(request) { request.path == "/u
 <div class="warn">Get Certbot working <b>before</b> enabling <code>config.force_ssl = true</code>, or every request redirects to a broken HTTPS URL.</div>
 <p>Using <a href="r154-kamal.html">Kamal</a>? <code>kamal-proxy</code> manages Let's Encrypt automatically — keep <code>assume_ssl</code> and <code>force_ssl</code> on in Rails.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why do you set <code>config.assume_ssl = true</code> when Rails sits behind Nginx or a load balancer?</p><div class="opts"><button type="button">It makes Rails generate a Let's Encrypt certificate on boot</button><button type="button">It tells Rails the proxy already terminated SSL, preventing HTTPS redirect loops</button><button type="button">It disables TLS 1.0 and 1.1 inside Puma</button></div><p class="explain">Nginx terminates SSL and forwards plain HTTP internally. <code>assume_ssl</code> tells Rails to treat those proxied requests as HTTPS so <code>force_ssl</code> does not redirect them in a loop.</p></div>
-
-<div class="quiz" data-a="2"><p>Why does Rails 8 exclude <code>/up</code> in <code>config.ssl_options</code>?</p><div class="opts"><button type="button">Because <code>/up</code> returns sensitive data that should not be cached</button><button type="button">Because Certbot uses <code>/up</code> to verify domain ownership</button><button type="button">So internal HTTP health checks from proxies or load balancers receive 200 OK instead of a 301 redirect</button></div><p class="explain">Load balancers and proxies often probe <code>GET /up</code> over internal HTTP; excluding it prevents a 301 redirect from being treated as an unhealthy app.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r152-ssl-config"> Mark lesson r152 as read</label><div class="pager"><a href="r151-nginx-passenger.html">◀ r151 Nginx and Passenger config</a><a href="r153-docker.html">r153 Dockerfile for Rails ▶</a></div></div>

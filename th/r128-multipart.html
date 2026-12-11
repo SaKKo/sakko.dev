@@ -113,12 +113,6 @@ await fetch("http://localhost:3000/users/1", { method: "PATCH", body });</pre></
 
 <div class="warn">ห้ามตั้ง <code>Content-Type: multipart/form-data</code> เองโดยไม่มี <code>boundary=...</code> — Rack จะแยกแต่ละ part ไม่ออก</div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>ใน <code>curl -F "user[avatar]=@./avatar.png"</code> สัญลักษณ์ <code>@</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">ระบุว่า field นี้เป็นอีเมล</button><button type="button">บอก <code>curl</code> ให้อ่านเนื้อไฟล์จาก disk แทนที่จะส่งข้อความตรงๆ ว่า <code>"./avatar.png"</code></button><button type="button">เข้ารหัสไฟล์เป็น Base64 ใส่ลงใน JSON</button></div><p class="explain">ถ้าไม่ใส่ <code>@</code> คำสั่ง <code>curl -F</code> จะส่งแค่ข้อความธรรมดา <code>"./avatar.png"</code> เป็น string field แทนที่จะอัปโหลดไฟล์</p></div>
-
-<div class="quiz" data-a="0"><p>ทำไมเราถึงใช้ <code>book[cover]</code> แทน <code>cover</code> ใน key ของ form-data บน Postman เมื่อ controller ใช้ <code>params.expect(book: [:title, :cover])</code>?</p><div class="opts"><button type="button">วงเล็บเหลี่ยมจะจัดกลุ่ม field ไว้ใต้ <code>params[:book]</code> ให้ตรงกับที่ strong parameters คาดหวัง</button><button type="button">Postman บังคับให้ใส่วงเล็บเหลี่ยมกับ file field ทุกตัว</button><button type="button">Active Storage รับเฉพาะ key ที่มีวงเล็บเหลี่ยมเท่านั้น</button></div><p class="explain">Rack จะแปลง <code>book[cover]</code> เป็น <code>params[:book][:cover]</code> ทำให้ได้โครงสร้างแบบซ้อนเหมือน JSON body <code>{"book": {"cover": ...}}</code></p></div>
-
-<div class="quiz" data-a="2"><p>ข้อเสียหลักของการเข้ารหัสรูปขนาดใหญ่เป็น Base64 ใน JSON request คืออะไร?</p><div class="opts"><button type="button">JSON ไม่อนุญาตให้ string ยาวเกิน 1 MB</button><button type="button">เบราว์เซอร์ไม่สามารถเข้ารหัส Base64 ได้</button><button type="button">ทำให้ payload ใหญ่ขึ้น ~33% และบังคับให้ server ต้อง decode ไฟล์ทั้งก้อนในหน่วยความจำ</button></div><p class="explain">การอัปโหลดแบบ multipart จะสตรีม binary ดิบลงไฟล์ชั่วคราวโดยไม่มีภาระขนาดที่เพิ่มขึ้น 33% หรือการใช้ RAM พุ่งสูงเหมือน Base64</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r128-multipart"> ทำเครื่องหมายว่าอ่านบท r128 แล้ว</label><div class="pager"><a href="r127-upload-image-api.html">◀ r127 API อัปโหลดรูปภาพ</a><a href="r129-image-variants.html">r129 ย่อรูปภาพด้วย variants ▶</a></div></div>

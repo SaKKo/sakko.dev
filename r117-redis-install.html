@@ -124,12 +124,6 @@ redis-cli FLUSHDB                           # clears current DB (local dev only!
 
 <div class="rs">Start with Solid Cache in Rails 8 unless you already need Redis. Both share the same <code>Rails.cache</code> API (<a href="r118-configure-cache.html">r118</a>, <a href="r119-simple-cache-key.html">r119</a>).</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>What does <code>redis-cli ping</code> return when Redis is running normally?</p><div class="opts"><button type="button"><code>OK</code></button><button type="button"><code>6379</code></button><button type="button"><code>PONG</code></button><button type="button"><code>true</code></button></div><p class="explain"><code>PING</code> is Redis's built-in health check and replies with <code>PONG</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>You run <code>TTL mykey</code> in <code>redis-cli</code> and it returns <code>-1</code>. What does that mean?</p><div class="opts"><button type="button">The key exists and has no expiration time</button><button type="button">The key has already expired</button><button type="button">Redis is out of memory</button></div><p class="explain"><code>-1</code> means the key exists with no TTL set. <code>-2</code> means the key does not exist (or already expired).</p></div>
-
-<div class="quiz" data-a="1"><p>Why does Rails 8 default to Solid Cache instead of requiring Redis?</p><div class="opts"><button type="button">Redis no longer works with Ruby 4</button><button type="button">Solid Cache stores cache entries in your SQL database on SSD, avoiding an extra server to run</button><button type="button">Solid Cache stores data permanently like a primary database</button></div><p class="explain">Solid Cache uses your SQL database on SSD so most apps do not need to operate a separate Redis service, while still behaving as a normal evictable cache.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r117-redis-install"> Mark lesson r117 as read</label><div class="pager"><a href="r116-mailer-previews-tests.html">◀ r116 Mailer previews and tests</a><a href="r118-configure-cache.html">r118 Configuring the Rails cache store ▶</a></div></div>

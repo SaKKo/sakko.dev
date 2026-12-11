@@ -114,7 +114,7 @@ end</pre></div>
 </tbody></table></div>
 
 <div class="term" data-title="zsh — ~/project6" data-prompt="irb(main):001>"><script type="application/json">[
- {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.0.2)"},
+ {"p": "~/project6 %", "c": "bin/rails console", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "NotifyJob.perform_later(\"hello, world\")", "o": "Enqueued NotifyJob (Job ID: ebbe78d9-7ba2-4418-997c-7086284e16f0) to SolidQueue(default) with arguments: \"hello, world\"\n=> #&lt;NotifyJob:0x00007f @arguments=[\"hello, world\"], @job_id=\"ebbe78d9-7ba2-4418-997c-7086284e16f0\", @queue_name=\"default\"&gt;", "n": "Return ทันที ส่วน worker จะ log ข้อความ"},
  {"c": "NotifyJob.set(wait: 10.seconds).perform_later(\"10 seconds later\")", "o": "Enqueued NotifyJob (Job ID: 22d770be-ca0d-4653-b0e2-aca81d20c22e) to SolidQueue(default) at 2026-12-09 03:34:23 UTC with arguments: \"10 seconds later\"\n=> #&lt;NotifyJob:0x00007f @scheduled_at=2026-12-09 03:34:23 UTC ...&gt;", "n": "เก็บไว้จนกว่าจะถึงเวลา"},
  {"c": "NotifyJob.set(wait_until: 1.day.from_now).perform_later(\"tomorrow\")", "o": "Enqueued NotifyJob (Job ID: 91a4c210-1b2e-4f08-9e11-3c9a0d7f2a11) to SolidQueue(default) at 2026-12-10 03:34:30 UTC with arguments: \"tomorrow\""}
@@ -148,12 +148,6 @@ end</pre></div>
 
 <p>บทถัดไป: <a href="r123-queue-backends.html">Queue backends</a> (Solid Queue, Sidekiq และ adapter สำหรับ dev/test)</p>
 
-<h2 class="h-try" id="check">ลองเช็กความเข้าใจ</h2>
-<div class="quiz" data-a="2"><p>คำสั่ง <code>NotifyJob.perform_later(@user)</code> เก็บอะไรลงใน queue สำหรับ <code>@user</code>?</p><div class="opts"><button type="button">Marshal dump ของ Ruby User object ทั้งก้อน</button><button type="button">คอลัมน์ทั้งหมดของ user ในฐานข้อมูลเป็น JSON</button><button type="button">สตริง GlobalID (เช่น <code>gid://app/User/42</code>) ที่ Rails จะนำไปโหลดข้อมูลใหม่ตอน job รัน</button></div><p class="explain">Active Job จะ serialize Active Record model ด้วย GlobalID แล้วดึงข้อมูลล่าสุดจากฐานข้อมูลตอนที่ worker รัน <code>perform</code></p></div>
-
-<div class="quiz" data-a="0"><p>จะตั้งเวลาให้ <code>DigestJob</code> รันในอีก 30 นาทีข้างหน้าได้อย่างไร?</p><div class="opts"><button type="button"><code>DigestJob.set(wait: 30.minutes).perform_later</code></button><button type="button"><code>DigestJob.perform_later(wait: 30.minutes)</code></button><button type="button"><code>DigestJob.perform_now(delay: 30.minutes)</code></button></div><p class="explain">Active Job ใช้ <code>.set(wait: ...)</code> หรือ <code>.set(wait_until: ...)</code> ต่อท้ายด้วย <code>.perform_later</code> หากส่ง <code>wait:</code> เข้าไปใน <code>perform_later</code> โดยตรง มันจะถูกมองเป็น argument ของ job แทน</p></div>
-
-<div class="quiz" data-a="1"><p>งานข้อใดควรทำใน HTTP request ต่อไป แทนที่จะย้ายไปเป็น background job?</p><div class="opts"><button type="button">ยิง request ไปยัง third-party webhook URL</button><button type="button">ตรวจสอบ request body และบันทึก order ลงฐานข้อมูล</button><button type="button">สร้างไฟล์ CSV export ขนาดใหญ่</button></div><p class="explain">Client ต้องรู้ทันทีว่า request ที่ส่งมาถูกต้องหรือไม่ (201 หรือ 422) ส่วนงานที่ช้าหรือพึ่งพาระบบภายนอกค่อยย้ายไปทำใน job</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r122-activejob-basics"> ทำเครื่องหมายว่าอ่านบท r122 แล้ว</label><div class="pager"><a href="r121-http-caching.html">◀ r121 HTTP Caching: ETag และ Last-Modified</a><a href="r123-queue-backends.html">r123 Queue backends ▶</a></div></div>

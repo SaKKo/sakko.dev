@@ -141,9 +141,6 @@ test "GET #index returns 401 when headers are missing" do
   assert_response :unauthorized
 end</pre></div>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>เมื่อใช้ <code>AdminIntegrationTest</code> จะทดสอบอย่างไรว่า POST ที่ไม่มี <code>X-Requested-With</code> ถูกปฏิเสธ?</p><div class="opts"><button type="button">ส่ง <code>headers: {}</code></button><button type="button">ส่ง <code>skip_custom_header: true</code></button><button type="button">ใช้ <code>get</code> แทน</button><button type="button">ทดสอบไม่ได้</button></div><p class="explain"><code>post</code> ที่ override ไว้จะเพิ่ม header ให้อัตโนมัติ เว้นแต่เราจะ opt out ด้วย <code>skip_custom_header: true</code></p></div>
-<div class="quiz" data-a="2"><p>ทำไม <code>sign_in_as_admin</code> ถึง stub <code>User.find_by_jwt</code> แทนที่จะข้าม <code>before_action :set_current_user</code>?</p><div class="opts"><button type="button">Minitest ข้าม controller callback ไม่ได้</button><button type="button">การ stub <code>User</code> เร็วกว่าการข้าม callback</button><button type="button">เพื่อให้ filter <code>set_current_user</code> และ <code>check_permissions</code> ยังคงทำงานจริง และได้ทดสอบ logic การตรวจสิทธิ์จริง</button><button type="button"><code>skip_before_action</code> ใช้ได้เฉพาะใน development</button></div><p class="explain">การ stub เฉพาะการดึง token/cookie จากภายนอกทำให้การตรวจสอบ authentication และ permission จริงของ controller ยังอยู่ในเส้นทางที่ถูกทดสอบ</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r137-test-helpers"> ทำเครื่องหมายว่าอ่านบท r137 แล้ว</label><div class="pager"><a href="r136-integration-tests.html">◀ r136 Integration Tests สำหรับ Endpoints</a><a href="r138-parallel-tests.html">r138 การรัน test และการรันแบบ parallel ▶</a></div></div>

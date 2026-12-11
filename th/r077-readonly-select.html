@@ -129,36 +129,6 @@ books = Book.readonly.where.not(name: nil)</pre></div>
   {"c": "book = Book.readonly.first; book.update(name: \"Oops\")", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\nActiveRecord::ReadOnlyRecord: Book is marked as readonly", "n": "<code>readonly</code> บล็อกการเขียนกลับลงฐานข้อมูลทั้งหมด"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ความแตกต่างหลักระหว่าง <code>User.select(:email)</code> กับ <code>User.pluck(:email)</code> คืออะไร?</p>
-  <div class="opts">
-    <button type="button"><code>select</code> รันทันที ส่วน <code>pluck</code> เป็นแบบ lazy</button>
-    <button type="button"><code>select</code> คืน lazy relation ของ <code>User</code> object ส่วน <code>pluck</code> รันทันทีและคืน Array ของ string ธรรมดา</button>
-    <button type="button"><code>pluck</code> ดึงทุกคอลัมน์แล้วค่อยมากรองใน Ruby</button>
-  </div>
-  <p class="explain"><code>pluck</code> ข้ามการสร้าง ActiveRecord object ไปเลย จึงเร็วกว่าและประหยัดหน่วยความจำกว่ามากเมื่อต้องการแค่ค่าดิบ</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>คุณรัน <code>u = User.select(:id, :first_name).first</code> แล้วไปอ่านค่า <code>u.email</code> จะเกิดอะไรขึ้น?</p>
-  <div class="opts">
-    <button type="button">Rails raise <code>ActiveModel::MissingAttributeError</code></button>
-    <button type="button">Rails รัน query ที่สองอัตโนมัติเพื่อดึง <code>email</code></button>
-    <button type="button">คืนค่า <code>nil</code> โดยไม่แจ้งเตือน</button>
-  </div>
-  <p class="explain">เพราะ <code>email</code> ไม่ได้อยู่ในรายการ <code>SELECT</code> ตัว attribute จึงไม่มีใน object ที่โหลดมา และการอ่านมันจะ raise <code>ActiveModel::MissingAttributeError</code></p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>จะเกิดอะไรขึ้นเมื่อเรียก <code>save</code> บน record ที่ดึงมาด้วย <code>Book.readonly.first</code>?</p>
-  <div class="opts">
-    <button type="button">คืนค่า <code>false</code> โดยไม่ raise error</button>
-    <button type="button">บันทึกเฉพาะคอลัมน์ที่มีการแก้ไข</button>
-    <button type="button">raise <code>ActiveRecord::ReadOnlyRecord</code></button>
-  </div>
-  <p class="explain">record ที่โหลดผ่าน <code>readonly</code> ไม่สามารถบันทึกหรือลบได้ หากพยายามทำจะ raise <code>ActiveRecord::ReadOnlyRecord</code></p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r077-readonly-select"> ทำเครื่องหมายว่าอ่านบท r077 แล้ว</label><div class="pager"><a href="r076-ordering.html">◀ r076 การเรียงลำดับและจำกัดจำนวน</a><a href="r078-joins-includes.html">r078 joins, includes และปัญหา N+1 ▶</a></div></div>

@@ -122,19 +122,13 @@ end</pre></div>
 
 <h2 class="h-how">Test in Rails console</h2>
 <div class="term" data-title="zsh — ~/myapp" data-prompt="myapp(dev)>"><script type="application/json">[
- {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.0.0)"},
+ {"p": "~/myapp %", "c": "bin/rails c", "o": "Loading development environment (Rails 8.1.4.1)"},
  {"c": "token = TokenService.encode(1)", "o": "=> \"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjEsImV4cCI6MTc0NDI4NDAwMCwiaWF0IjoxNzQ0MjgwNDAwLCJqdGkiOiI5ZjJjMWI4YS0...\"" },
  {"c": "TokenService.decode(token)", "o": "=> {\"sub\"=>1, \"exp\"=>1744284000, \"iat\"=>1744280400, \"jti\"=>\"9f2c1b8a-...\"}", "n": "Valid token returns payload with <code>sub</code>, <code>exp</code>, <code>iat</code>, <code>jti</code>."},
  {"c": "TokenService.decode(token + \"x\")", "o": "=> nil", "n": "Tampered token raises <code>JWT::VerificationError</code> → rescued as <code>nil</code>."},
  {"c": "expired = TokenService.encode(1, exp: 1.second.ago); TokenService.decode(expired)", "o": "=> nil", "n": "Expired token raises <code>JWT::ExpiredSignature</code> → rescued as <code>nil</code>."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>What does <code>JWT.decode(token, secret, true, { algorithm: "HS256" })</code> return on success?</p><div class="opts"><button type="button">A <code>User</code> object</button><button type="button">Just the payload hash</button><button type="button">A two-element array: <code>[payload, header]</code></button></div><p class="explain"><code>JWT.decode</code> returns <code>[payload, header]</code>, which is why we unpack it with <code>decoded, _header = JWT.decode(...)</code>.</p></div>
-
-<div class="quiz" data-a="1"><p>In <code>TokenService.decode</code>, why is <code>rescue JWT::ExpiredSignature</code> placed before <code>rescue JWT::DecodeError</code>?</p><div class="opts"><button type="button">Because Ruby rescues in reverse order</button><button type="button">Because <code>JWT::ExpiredSignature</code> is a subclass of <code>JWT::DecodeError</code>, so placing it first lets you handle expiry separately</button><button type="button">Because <code>JWT::DecodeError</code> does not catch expired tokens</button></div><p class="explain">In a <code>begin/rescue</code> block, Ruby matches the first matching class top-to-bottom. Putting the more specific subclass first keeps your option open to log or report expiry differently.</p></div>
-
-<div class="quiz" data-a="0"><p>Where should the JWT signing secret live in a Rails 8 app?</p><div class="opts"><button type="button">In Rails encrypted credentials (e.g. <code>Rails.application.credentials.secret_key_base</code>)</button><button type="button">Hardcoded as a string constant in <code>TokenService</code></button><button type="button">In a column on the <code>users</code> table</button></div><p class="explain">Encrypted credentials keep the secret out of plain-text Git history while making it easy to rotate per environment.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r105-jwt-service"> Mark lesson r105 as read</label><div class="pager"><a href="r104-jwt-explained.html">◀ r104 JWT explained</a><a href="r106-sign-up-api.html">r106 Sign up API ▶</a></div></div>

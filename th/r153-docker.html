@@ -188,10 +188,6 @@ volumes:
 
 <p>บทถัดไป: <a href="r154-kamal.html">Deploy ด้วย Kamal</a> นำ <code>Dockerfile</code> นี้ขึ้น production จริง</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p>ทำไม <code>Dockerfile</code> ของ Rails 8 ถึงใช้ multi-stage build?</p><div class="opts"><button type="button">เพื่อคอมไพล์ native gems ใน stage build และไม่เอา compiler ติดไปใน runtime image สุดท้ายที่มีขนาดเล็กกว่า</button><button type="button">เพราะ Docker บังคับให้มี 1 stage ต่อ 1 Ruby gem</button><button type="button">เพื่อรัน PostgreSQL และ Rails อยู่ใน container เดียวกัน</button></div><p class="explain">เครื่องมือ build อย่าง <code>gcc</code> และ <code>libpq-dev</code> จำเป็นเฉพาะตอน <code>bundle install</code> เท่านั้น การคัดลอกเฉพาะ gems ที่คอมไพล์แล้วและโค้ดแอปไปยัง stage สุดท้ายทำให้ image เล็กลงและลด attack surface</p></div>
-
-<div class="quiz" data-a="2"><p>ควรส่ง <code>RAILS_MASTER_KEY</code> ให้กับ Rails Docker container อย่างไร?</p><div class="opts"><button type="button">คัดลอกเข้าไปใน image ด้วย <code>COPY config/master.key .</code></button><button type="button">เขียนฝังไว้ในบรรทัด <code>ENV</code> ภายใน <code>Dockerfile</code></button><button type="button">ส่งผ่าน environment variable ตอนรัน container และใส่ <code>config/master.key</code> ไว้ใน <code>.dockerignore</code></button></div><p class="explain">ใครก็ตามที่ pull image ได้สามารถเปิดดู layer และค่า <code>ENV</code> ได้ทั้งหมด ค่าความลับจึงต้องไม่อยู่ใน image และควรถูกส่งเข้าไปตอนรันเท่านั้น</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r153-docker"> ทำเครื่องหมายว่าอ่านบท r153 แล้ว</label><div class="pager"><a href="r152-ssl-config.html">◀ r152 ตั้งค่า SSL ด้วย Let&#x27;s Encrypt</a><a href="r154-kamal.html">r154 Deploy ด้วย Kamal ▶</a></div></div>

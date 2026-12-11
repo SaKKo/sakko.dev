@@ -123,37 +123,6 @@ end</pre></div>
 
 <p>ดูรูปแบบการจัดการ association เพิ่มเติมใน <a href="r068-associations-in-practice.html">Associations ที่ใช้จริงใน production</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-
-<div class="quiz" data-a="1">
-  <p><code>head :no_content</code> ส่ง HTTP status code และ body แบบไหน?</p>
-  <div class="opts">
-    <button type="button"><code>200 OK</code> พร้อม <code>{"success": true}</code></button>
-    <button type="button"><code>204 No Content</code> พร้อม body ว่างเปล่า</button>
-    <button type="button"><code>404 Not Found</code> พร้อม body ว่างเปล่า</button>
-  </div>
-  <p class="explain"><code>head :no_content</code> ส่ง status <code>204</code> ที่มีเฉพาะ header ไม่มี response body</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไม controller ควรเรียก <code>user.destroy!</code> แทน <code>user.delete</code>?</p>
-  <div class="opts">
-    <button type="button"><code>delete</code> ไม่มีอยู่ใน ActiveRecord model</button>
-    <button type="button"><code>destroy!</code> เร็วกว่าเพราะข้าม SQL</button>
-    <button type="button"><code>destroy!</code> รัน callback และกฎ <code>dependent:</code> ของ association ส่วน <code>delete</code> ข้ามทั้งหมด</button>
-  </div>
-  <p class="explain"><code>delete</code> รัน SQL <code>DELETE</code> ตรง ๆ โดยข้าม callback และกฎ <code>dependent:</code> ซึ่งอาจทิ้ง child record ค้างไว้หรือติด foreign-key constraint</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>Soft delete คืออะไร?</p>
-  <div class="opts">
-    <button type="button">การทำเครื่องหมายว่าแถวถูกลบแล้ว (เช่น ตั้งค่า <code>deleted_at</code>) โดยยังเก็บแถวนั้นไว้ในฐานข้อมูล</button>
-    <button type="button">การลบแถวออกจากหน่วยความจำของ Rails เท่านั้นโดยไม่แตะ PostgreSQL</button>
-    <button type="button">การคืน <code>204</code> โดยไม่ได้สั่ง <code>destroy</code> จริง</button>
-  </div>
-  <p class="explain">Soft delete เก็บแถวไว้ในตารางพร้อม timestamp <code>deleted_at</code> เพื่อให้ audit log และ foreign key ยังสมบูรณ์ พร้อมซ่อนแถวนั้นจาก query ปกติ</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r058-users-destroy"> ทำเครื่องหมายว่าอ่านบท r058 แล้ว</label><div class="pager"><a href="r057-users-update.html">◀ r057 PUT/PATCH /users/:id (update)</a><a href="r059-scaffold.html">r059 rails g scaffold ▶</a></div></div>

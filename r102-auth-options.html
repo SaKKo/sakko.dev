@@ -127,12 +127,6 @@ gem "jwt",    "~&gt; 2.9"     # encodes and verifies JWTs</pre></div>
   <div class="ig-s r"><span class="ig-i">🔒</span><b>Revoke &amp; limit</b><small><a href="r110-sign-out-api.html">r110</a> · <a href="r112-auth-rate-limit.html">r112</a></small></div>
 </div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why is Rails 8's <code>bin/rails generate authentication</code> not ideal as-is for a pure mobile or third-party JSON API?</p><div class="opts"><button type="button">It does not hash passwords with bcrypt</button><button type="button">It only works with SQLite databases</button><button type="button">It relies on browser cookies and HTML redirects instead of bearer tokens and 401 JSON responses</button></div><p class="explain">The Rails 8 generator uses <code>has_secure_password</code> (bcrypt), which is great, but its controller concern reads signed cookies and redirects to a login page — tailored for browser apps rather than bearer-token APIs.</p></div>
-
-<div class="quiz" data-a="0"><p>Which authentication option is the best fit if a production Rails API needs MFA, passkeys (WebAuthn), and first-class JSON/JWT support out of the box?</p><div class="opts"><button type="button">Rodauth (<code>rodauth-rails</code>)</button><button type="button"><code>bin/rails generate authentication</code></button><button type="button">Storing plain passwords in a <code>users</code> table</button></div><p class="explain">Rodauth ships with first-class JSON/JWT mode, MFA, and WebAuthn built in, whereas the Rails 8 generator only scaffolds basic email/password sessions.</p></div>
-
-<div class="quiz" data-a="1"><p>In this track, what combination do we use to build API authentication?</p><div class="opts"><button type="button">Devise with HTML views and session cookies</button><button type="button">Rails's built-in <code>has_secure_password</code> plus a small <code>TokenService</code> using the <code>jwt</code> gem</button><button type="button">HTTP Basic Auth with credentials in the URL</button></div><p class="explain">Pairing <code>has_secure_password</code> with a small JWT service keeps every line visible and avoids fighting HTML-oriented gem defaults.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r102-auth-options"> Mark lesson r102 as read</label><div class="pager"><a href="r101-rails-errors.html">◀ r101 Other errors worth rescuing</a><a href="r103-user-model.html">r103 The User model with has_secure_password ▶</a></div></div>

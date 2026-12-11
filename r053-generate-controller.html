@@ -117,27 +117,6 @@ end</pre></div>
 
 <p>Next: implement <a href="r054-users-index.html"><code>GET /users</code> (index)</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why must you edit <code>config/routes.rb</code> right after running <code>bin/rails g controller Users index create show update destroy</code>?</p>
-  <div class="opts">
-    <button type="button">The generator does not touch <code>config/routes.rb</code></button>
-    <button type="button">The generator adds plain <code>get</code> routes for every action instead of REST verbs and <code>:id</code> paths</button>
-    <button type="button">The generator creates duplicate routes for <code>PUT</code> and <code>PATCH</code></button>
-    <button type="button">Rails 8 requires routes to be in <code>app/controllers/</code></button>
-  </div>
-  <p class="explain"><code>rails g controller</code> only knows the action names you passed, so it writes <code>get "users/create"</code>, etc. Replace them with proper REST routes.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>What file path does <code>bin/rails g controller Users</code> create?</p>
-  <div class="opts">
-    <button type="button"><code>app/controllers/users_controller.rb</code></button>
-    <button type="button"><code>app/controllers/user_controller.rb</code></button>
-    <button type="button"><code>app/models/users_controller.rb</code></button>
-    <button type="button"><code>config/controllers/users.rb</code></button>
-  </div>
-  <p class="explain">Controller files live in <code>app/controllers/</code>, use plural <code>snake_case</code>, and end with <code>_controller.rb</code>.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r053-generate-controller"> Mark lesson r053 as read</label><div class="pager"><a href="r052-rest-principles.html">◀ r052 REST in one page</a><a href="r054-users-index.html">r054 GET /users (index) ▶</a></div></div>

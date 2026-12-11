@@ -117,12 +117,6 @@ end</pre></div>
 
 <div class="warn">Never use proxy mode in production without a CDN — streaming images through Puma ties up worker threads.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What does <code>preprocessed: true</code> on a named variant do?</p><div class="opts"><button type="button">Resizes the image synchronously inside the controller before returning JSON</button><button type="button">Enqueues a background job to generate the variant right after upload</button><button type="button">Skips saving the original uploaded file</button></div><p class="explain"><code>preprocessed: true</code> uses Active Job to build the variant in the background so the first client to request it gets an instant cache hit without slowing down the upload request.</p></div>
-
-<div class="quiz" data-a="2"><p>Which URL helper should you use for an image variant?</p><div class="opts"><button type="button"><code>rails_blob_url(user.avatar.variant(:thumb))</code></button><button type="button"><code>user_avatar_url(user)</code></button><button type="button"><code>rails_representation_url(user.avatar.variant(:thumb))</code></button></div><p class="explain">A variant is a representation of a blob, so you generate its URL with <code>rails_representation_url</code> (or <code>rails_storage_proxy_url</code> in proxy mode).</p></div>
-
-<div class="quiz" data-a="0"><p>Which image library does Rails 8 use by default for Active Storage variants?</p><div class="opts"><button type="button"><code>libvips</code> (<code>:vips</code>)</button><button type="button">ImageMagick (<code>:mini_magick</code>)</button><button type="button">GD</button></div><p class="explain">Rails 8 defaults to <code>:vips</code> because libvips is significantly faster and uses much less memory than ImageMagick.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r129-image-variants"> Mark lesson r129 as read</label><div class="pager"><a href="r128-multipart.html">◀ r128 multipart/form-data</a><a href="r130-file-validation.html">r130 Validating uploaded files ▶</a></div></div>

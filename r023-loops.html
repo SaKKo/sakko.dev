@@ -107,12 +107,6 @@ loop do
   break :failed if attempts &gt;= 5
 end</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What does <code>3.times { |i| print i }</code> print?</p><div class="opts"><button type="button">123</button><button type="button">012</button><button type="button">0123</button><button type="button">321</button></div><p class="explain"><code>times</code> starts at <code>0</code> and runs 3 times, yielding <code>0</code>, <code>1</code>, and <code>2</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Which keyword skips the rest of the current iteration and moves to the next one?</p><div class="opts"><button type="button">next</button><button type="button">continue</button><button type="button">skip</button><button type="button">break</button></div><p class="explain">Ruby uses <code>next</code> (not <code>continue</code>) to jump to the next iteration, and <code>break</code> to exit the loop completely.</p></div>
-
-<div class="quiz" data-a="2"><p>Why do Rubyists prefer <code>items.each do |item|</code> over <code>for item in items</code>?</p><div class="opts"><button type="button">for does not work on arrays</button><button type="button">each is 10x faster</button><button type="button">each keeps the loop variable scoped to the block</button><button type="button">for was removed in Ruby 4</button></div><p class="explain">A <code>for</code> loop leaks its variable into the outer scope after the loop ends, whereas <code>each</code> keeps it cleanly inside the block.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r023-loops"> Mark lesson r023 as read</label><div class="pager"><a href="r022-case-when.html">◀ r022 case / when</a><a href="r024-map-select.html">r024 map, select and friends ▶</a></div></div>

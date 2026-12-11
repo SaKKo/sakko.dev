@@ -143,31 +143,6 @@ RAW</pre></div>
 
 <p>Next: <a href="r018-symbols-nil.html">Symbols and nil</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1"><p>What does <code>'Price: #{10 + 5}'</code> evaluate to?</p>
-<div class="opts">
-<button type="button"><code>"Price: 15"</code></button>
-<button type="button"><code>"Price: \#{10 + 5}"</code> (literal text, no interpolation)</button>
-<button type="button">A <code>SyntaxError</code></button>
-</div>
-<p class="explain">Single-quoted strings do not evaluate <code>#{}</code> interpolation. Use double quotes <code>"Price: #{10 + 5}"</code> when you want Ruby to run the expression inside.</p></div>
-
-<div class="quiz" data-a="2"><p>What is the difference between <code>sub</code> and <code>gsub</code>?</p>
-<div class="opts">
-<button type="button"><code>sub</code> mutates the string in place; <code>gsub</code> returns a copy.</button>
-<button type="button"><code>sub</code> is case-sensitive; <code>gsub</code> is case-insensitive.</button>
-<button type="button"><code>sub</code> replaces only the first match; <code>gsub</code> replaces all matches.</button>
-</div>
-<p class="explain"><code>sub</code> substitutes the first occurrence; <code>gsub</code> ("global sub") substitutes every occurrence. Neither mutates the receiver unless you use the bang versions <code>sub!</code> / <code>gsub!</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why do Ruby files start with <code># frozen_string_literal: true</code>?</p>
-<div class="opts">
-<button type="button">To make string literals immutable so Ruby reuses them instead of allocating new objects every time.</button>
-<button type="button">To disable <code>#{}</code> interpolation across the file.</button>
-<button type="button">To convert all strings into symbols automatically.</button>
-</div>
-<p class="explain">Freezing string literals avoids repeated allocations and catches accidental in-place mutation with a <code>FrozenError</code>.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r017-strings"> Mark lesson r017 as read</label><div class="pager"><a href="r016-numbers.html">◀ r016 Numbers</a><a href="r018-symbols-nil.html">r018 Symbols and nil ▶</a></div></div>

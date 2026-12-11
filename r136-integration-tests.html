@@ -160,27 +160,6 @@ end</pre></div>
 
 <p>Next: <a href="r137-test-helpers.html">Test helpers and signing in</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why do our controller tests call <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> rather than <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p>
-  <div class="opts">
-    <button type="button">Strings don't work in integration tests</button>
-    <button type="button">Helpers fail loudly if the route changes or a segment is missing</button>
-    <button type="button">Helpers are faster</button>
-    <button type="button">Strings skip the router</button>
-  </div>
-  <p class="explain">A typo in a string is a silent 404; a helper raises <code>NoMethodError</code> or <code>UrlGenerationError</code>.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>What does <code>as: :json</code> do on a <code>post</code> call in a Rails integration test?</p>
-  <div class="opts">
-    <button type="button">Validates the response against a JSON Schema</button>
-    <button type="button">Skips controller filters</button>
-    <button type="button">Encodes <code>params</code> as a JSON body and sets JSON <code>Content-Type</code> and <code>Accept</code> headers</button>
-  </div>
-  <p class="explain">Without <code>as: :json</code>, Rails sends form-encoded params, which can hide JSON-parsing differences (like types for booleans or empty arrays).</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r136-integration-tests"> Mark lesson r136 as read</label><div class="pager"><a href="r135-model-tests.html">◀ r135 Testing models</a><a href="r137-test-helpers.html">r137 Test helpers and signing in ▶</a></div></div>

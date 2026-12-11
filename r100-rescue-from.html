@@ -144,10 +144,6 @@ end</pre></div>
 
 <p>Next: <a href="r101-rails-errors.html">Other errors worth rescuing</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>In what order does Rails match multiple <code>rescue_from</code> declarations?</p><div class="opts"><button type="button">Top to bottom (first match wins)</button><button type="button">Bottom to top (last match wins)</button><button type="button">Alphabetically by class name</button></div><p class="explain"><code>rescue_from</code> is searched from the bottom up so child controllers can override handlers declared in <code>ApplicationController</code>. Always put more general classes (like <code>StandardError</code>) above specific ones.</p></div>
-
-<div class="quiz" data-a="0"><p>Why declare <code>rescue_from</code> in <code>ApplicationController</code> (or <code>Api::AppController</code>) instead of each resource controller?</p><div class="opts"><button type="button">Every child controller inherits the same error mapping and JSON shape automatically</button><button type="button"><code>rescue_from</code> is only allowed in <code>ApplicationController</code></button><button type="button">It makes database queries faster</button></div><p class="explain">Inheritance guarantees no leaf controller forgets to format errors consistently.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r100-rescue-from"> Mark lesson r100 as read</label><div class="pager"><a href="r099-custom-errors.html">◀ r099 Custom error classes</a><a href="r101-rails-errors.html">r101 Other errors worth rescuing ▶</a></div></div>

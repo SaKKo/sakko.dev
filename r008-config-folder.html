@@ -108,12 +108,6 @@ end</pre></div>
 <h2 class="h-danger">Protect config/master.key</h2>
 <div class="warn"><strong>Never commit or lose <code>config/master.key</code>.</strong> Commit <code>config/credentials.yml.enc</code> (encrypted), keep <code>master.key</code> out of Git, and back it up in your team password manager. See <a href="r144-credentials.html">Credentials</a>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>You want a setting—like <code>config.time_zone = "UTC"</code>—to apply to development, test, and production. Where should you put it?</p><div class="opts"><button type="button"><code>config/environments/production.rb</code></button><button type="button"><code>config/application.rb</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/boot.rb</code></button></div><p class="explain"><code>config/application.rb</code> holds global settings shared by all environments. Files in <code>config/environments/</code> override it for a single environment.</p></div>
-
-<div class="quiz" data-a="2"><p>Which file should <b>never</b> be committed to Git?</p><div class="opts"><button type="button"><code>config/credentials.yml.enc</code></button><button type="button"><code>config/routes.rb</code></button><button type="button"><code>config/master.key</code></button><button type="button"><code>config/database.yml</code></button></div><p class="explain"><code>config/master.key</code> is the decryption key for <code>credentials.yml.enc</code>. Commit the encrypted file, never the key.</p></div>
-
-<div class="quiz" data-a="0"><p>Where do you put code that must run once when Rails boots, such as CORS rules?</p><div class="opts"><button type="button"><code>config/initializers/</code></button><button type="button"><code>config/locales/</code></button><button type="button"><code>config/puma.rb</code></button></div><p class="explain">Every <code>.rb</code> file in <code>config/initializers/</code> is executed automatically during application boot.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r008-config-folder"> Mark lesson r008 as read</label><div class="pager"><a href="r007-root-folder.html">◀ r007 The root folder</a><a href="r009-app-folder.html">r009 The app folder ▶</a></div></div>

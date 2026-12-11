@@ -126,12 +126,6 @@
 
 <p>เพราะโค้ดแอปเรียกผ่าน <code>Rails.cache</code> เท่านั้น ทุกอย่างใน <a href="r119-simple-cache-key.html">r119</a> และ <a href="r120-caching-models.html">r120</a> จึงใช้ได้เหมือนกันทุก store</p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-<div class="quiz" data-a="1"><p>คุณเพิ่ม <code>config.cache_store = :redis_cache_store</code> ไว้บนสุดของ <code>development.rb</code> แต่ <code>Rails.cache.write</code> ยังไม่เก็บข้อมูลอะไรเลย สาเหตุที่เป็นไปได้มากที่สุดคืออะไร?</p><div class="opts"><button type="button">Redis บังคับให้ใช้ HTTPS ใน development</button><button type="button">บล็อก <code>caching-dev.txt</code> ค่าเริ่มต้นที่อยู่ด้านล่างของไฟล์ไปเขียนทับด้วย <code>:null_store</code></button><button type="button"><code>Rails.cache</code> ใช้งานได้เฉพาะบน production เท่านั้น</button></div><p class="explain">ไฟล์ <code>development.rb</code> ที่ Rails สร้างมาจะตั้งค่า <code>config.cache_store = :null_store</code> เมื่อไม่มีไฟล์ <code>tmp/caching-dev.txt</code> ซึ่งจะไปทับค่าที่กำหนดไว้ก่อนหน้า</p></div>
-
-<div class="quiz" data-a="2"><p>ทำไม <code>config/environments/test.rb</code> ถึงควรใช้ <code>:null_store</code> เป็นค่าเริ่มต้น?</p><div class="opts"><button type="button">เพราะมันเร็วกว่า Redis</button><button type="button">Minitest ไม่รองรับ <code>Rails.cache</code></button><button type="button">เพื่อไม่ให้ค่า cache จาก test หนึ่งรั่วไหลไปทำให้ test อื่นพัง</button></div><p class="explain">เมื่อใช้ <code>:null_store</code> ทุก test จะเริ่มต้นแบบสะอาดเสมอ ส่วน test ไหนที่ต้องการทดสอบพฤติกรรมของ cache โดยเฉพาะ ค่อยสลับ store ชั่วคราวภายใน test นั้นแทน</p></div>
-
-<div class="quiz" data-a="0"><p><code>error_handler</code> ใน <code>:redis_cache_store</code> ทำหน้าที่อะไร?</p><div class="opts"><button type="button">บันทึก log error เมื่อเชื่อมต่อ Redis ไม่ได้ แล้วให้แอป fallback เป็น cache miss แทนที่จะพัง</button><button type="button">restart Redis server ให้อัตโนมัติ</button><button type="button">ลองยิงคำสั่งไปที่ Redis ซ้ำไปเรื่อยๆ จนกว่าจะสำเร็จ</button></div><p class="explain">จำกฎจาก r117 ได้ไหมครับ: แอปของคุณต้องยังทำงานได้แม้ cache จะล่ม <code>error_handler</code> จะคอยดักจับ error ของ Redis เพื่อให้ request ทำงานต่อได้อย่างราบรื่น</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r118-configure-cache"> ทำเครื่องหมายว่าอ่านบท r118 แล้ว</label><div class="pager"><a href="r117-redis-install.html">◀ r117 การติดตั้ง Redis</a><a href="r119-simple-cache-key.html">r119 การทำ Cache แบบง่ายด้วย Key ▶</a></div></div>

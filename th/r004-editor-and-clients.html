@@ -62,7 +62,7 @@
 <p class="prompt">guest@websec ~ % <b>man r004-editor-and-clients</b></p>
 <h1>Editor และ API client</h1>
 <p class="lede">เลือก code editor ที่พร้อมสำหรับ Ruby และ API client ไว้ให้พร้อมก่อนสร้างโปรเจกต์แรก</p>
-<div class="tldr">เขียนโค้ดด้วย <b>VS Code + Ruby LSP</b> (หรือ Zed / RubyMine) และทดสอบ endpoint ด้วย <b>curl</b> คู่กับ GUI client (<b>Postman</b>, <b>Hoppscotch</b> หรือ <b>Bruno</b>)</div>
+<div class="tldr">เขียนโค้ดด้วย <b>VS Code + Ruby LSP</b> (หรือ Zed / Sublime Text 4) และทดสอบ endpoint ด้วย <b>curl</b> คู่กับ GUI client (<b>Postman</b>, <b>Hoppscotch</b> หรือ <b>Bruno</b>)</div>
 
 <div class="ig ig-grid">
   <div class="ig-c c"><span class="ig-i">📝</span><b>VS Code + Ruby LSP</b><small>Autocomplete, กระโดดไปโค้ด, format</small></div>
@@ -77,7 +77,7 @@
   <tbody>
     <tr><td><b>VS Code</b></td><td>ฟรี ใช้ได้ทุก OS ตัวเลือกเริ่มต้นที่ดีที่สุดคู่กับ <b>Ruby LSP</b></td></tr>
     <tr><td><b>Zed</b></td><td>Native editor เร็วมาก รองรับ Ruby LSP ในตัว</td></tr>
-    <tr><td><b>RubyMine</b></td><td>IDE เต็มรูปแบบสำหรับ Rails (เสียเงิน; ฟรีสำหรับนักศึกษา/OSS)</td></tr>
+    <tr><td><b>Sublime Text 4</b></td><td>editor ที่เร็วและเบา ติดตั้ง package LSP + LSP-ruby-lsp เพื่อรองรับ Ruby (license เสียเงิน ทดลองใช้ฟรีได้)</td></tr>
   </tbody>
 </table></div>
 
@@ -121,34 +121,6 @@ code --install-extension kaiwood.endwise</pre></div>
   -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{"name":"Ada Lovelace"}'</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมบางครั้งเราถึงทดสอบ API ด้วย Hoppscotch (client บนเบราว์เซอร์) นอกเหนือจาก Postman หรือ curl?</p>
-  <div class="opts">
-    <button type="button">Hoppscotch เป็นเครื่องมือเดียวที่รองรับ JSON</button>
-    <button type="button">เพราะมันรันในเบราว์เซอร์ จึงกระตุ้นการตรวจ CORS ทำให้เราเห็นการทำงานของ Cross-Origin Resource Sharing</button>
-    <button type="button">curl ส่ง POST request ไม่ได้</button>
-  </div>
-  <p class="explain">Desktop app อย่าง Postman และ CLI อย่าง curl ไม่สนกฎ CORS ของเบราว์เซอร์ แต่ web client อย่าง Hoppscotch รันบนเบราว์เซอร์จึงแสดงพฤติกรรมของ CORS ให้เห็น</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>Flag ใดของ <code>curl</code> ที่แสดง HTTP status code และ response header คู่กับ body?</p>
-  <div class="opts">
-    <button type="button"><code>-i</code></button>
-    <button type="button"><code>-d</code></button>
-    <button type="button"><code>-X</code></button>
-  </div>
-  <p class="explain"><code>-i</code> แสดง response header และ status line ส่วน <code>-d</code> ใช้ส่ง request body และ <code>-X</code> ใช้กำหนด HTTP method</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>เครื่องมือยุคใหม่ที่แนะนำให้ใช้แทน Atom.io (ซึ่งใช้ในหนังสือต้นฉบับ) คืออะไร?</p>
-  <div class="opts">
-    <button type="button">Microsoft Word</button>
-    <button type="button">Atom 2.0</button>
-    <button type="button">VS Code พร้อม extension Ruby LSP (หรือ Zed / RubyMine)</button>
-  </div>
-  <p class="explain">Atom ยุติการพัฒนาไปแล้วตั้งแต่ปี 2022 ส่วน VS Code + Ruby LSP ให้ autocomplete, การนำทางโค้ด และการจัดรูปแบบที่ทันสมัยสำหรับ Ruby 4 และ Rails 8</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r004-editor-and-clients"> ทำเครื่องหมายว่าอ่านบท r004 แล้ว</label><div class="pager"><a href="r003-install-rails.html">◀ r003 ติดตั้ง Rails และ Node</a><a href="r005-new-project.html">r005 สร้างโปรเจกต์ด้วย rails new ▶</a></div></div>

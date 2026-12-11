@@ -128,9 +128,6 @@ end</pre></div>
    {"t":"Calling activate on a role that is already active","a":"bad","why":"Invalid state transition (AASM::InvalidTransition) → 400."}
  ]}</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why do our controller tests call <code>api_v1_admin_client_application_roles_url(client_application_id: id)</code> rather than <code>"/api/v1/admin/client_applications/#{id}/roles"</code>?</p><div class="opts"><button type="button">Strings don't work in integration tests</button><button type="button">Helpers fail loudly if the route changes or a segment is missing</button><button type="button">Helpers are faster</button><button type="button">Strings skip the router</button></div><p class="explain">A typo in a string is a silent 404; a helper raises <code>NoMethodError</code> or <code>UrlGenerationError</code>.</p></div>
-<div class="quiz" data-a="2"><p>User A requests a role id that exists in the database, but belongs to Client Application B. What should the endpoint return?</p><div class="opts"><button type="button"><code>200 OK</code> with an empty JSON object</button><button type="button"><code>400 Bad Request</code></button><button type="button"><code>404 Not Found</code></button><button type="button"><code>500 Internal Server Error</code></button></div><p class="explain">Scoping queries through the parent (<code>@client_application.roles.find(params[:id])</code>) returns 404 for another parent's id, preventing IDOR leaks.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r139-test-checklist"> Mark lesson r139 as read</label><div class="pager"><a href="r138-parallel-tests.html">◀ r138 Running tests and parallelizing</a><a href="r140-seed-data.html">r140 Seeding the database ▶</a></div></div>

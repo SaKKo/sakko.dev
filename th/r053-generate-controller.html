@@ -118,27 +118,6 @@ end</pre></div>
 
 <p>ต่อไป: เขียน <a href="r054-users-index.html"><code>GET /users</code> (index)</a></p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมต้องแก้ <code>config/routes.rb</code> ทันทีหลังจากรัน <code>bin/rails g controller Users index create show update destroy</code>?</p>
-  <div class="opts">
-    <button type="button">generator ไม่ได้แก้ไฟล์ <code>config/routes.rb</code></button>
-    <button type="button">generator เพิ่ม route แบบ <code>get</code> ธรรมดาให้ทุก action แทนที่จะเป็น REST verb และ path ที่มี <code>:id</code></button>
-    <button type="button">generator สร้าง route ซ้ำสำหรับ <code>PUT</code> และ <code>PATCH</code></button>
-    <button type="button">Rails 8 บังคับให้ route อยู่ใน <code>app/controllers/</code></button>
-  </div>
-  <p class="explain"><code>rails g controller</code> รู้แค่ชื่อ action ที่เราส่งเข้าไป จึงเขียน <code>get "users/create"</code> เป็นต้น เราต้องแก้ให้เป็น REST route ที่ถูกต้อง</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>คำสั่ง <code>bin/rails g controller Users</code> สร้างไฟล์ที่ path ใด?</p>
-  <div class="opts">
-    <button type="button"><code>app/controllers/users_controller.rb</code></button>
-    <button type="button"><code>app/controllers/user_controller.rb</code></button>
-    <button type="button"><code>app/models/users_controller.rb</code></button>
-    <button type="button"><code>config/controllers/users.rb</code></button>
-  </div>
-  <p class="explain">ไฟล์ controller อยู่ใน <code>app/controllers/</code> ใช้ชื่อพหูพจน์แบบ <code>snake_case</code> และลงท้ายด้วย <code>_controller.rb</code></p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r053-generate-controller"> ทำเครื่องหมายว่าอ่านบท r053 แล้ว</label><div class="pager"><a href="r052-rest-principles.html">◀ r052 REST ในหน้าเดียว</a><a href="r054-users-index.html">r054 GET /users (index) ▶</a></div></div>

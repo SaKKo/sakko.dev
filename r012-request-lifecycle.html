@@ -117,13 +117,6 @@ Completed 201 Created in 14ms (Views: 0.4ms | ActiveRecord: 1.9ms)</pre></div>
 
 <div class="note">Even in API-only mode, Rails labels JSON serialization time as <code>Views</code>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="2"><p>Which layer matches an HTTP verb and URL path to a <code>controller#action</code>?</p><div class="opts"><button type="button">Active Record</button><button type="button"><code>before_action</code></button><button type="button">The Router (<code>config/routes.rb</code>)</button><button type="button">Puma</button></div><p class="explain">The router reads <code>config/routes.rb</code> to map the HTTP verb and path to a specific controller and action.</p></div>
-
-<div class="quiz" data-a="0"><p>A user tries to create a record without being logged in. Where does the request normally stop?</p><div class="opts"><button type="button">In a controller <code>before_action</code> filter, before the action or model runs</button><button type="button">Inside PostgreSQL when the <code>INSERT</code> fails</button><button type="button">After the model saves the record, right before <code>render json:</code></button></div><p class="explain">Authentication and permission checks run in controller <code>before_action</code> callbacks, halting the request early before any business logic or database writes happen.</p></div>
-
-<div class="quiz" data-a="1"><p>What happens if a model validation fails inside <code>save!</code> during a request?</p><div class="opts"><button type="button">PostgreSQL commits an empty row and returns <code>200 OK</code></button><button type="button">An exception is raised and <code>rescue_from</code> turns it into a JSON error response</button><button type="button">Rack restarts the Puma server</button></div><p class="explain"><code>save!</code> raises <code>ActiveRecord::RecordInvalid</code>, no SQL write is committed, and the base controller's <code>rescue_from</code> renders a clean JSON error (typically <code>422 Unprocessable Content</code>).</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r012-request-lifecycle"> Mark lesson r012 as read</label><div class="pager"><a href="r011-api-only-mode.html">◀ r011 API-only mode</a><a href="r013-project-tour.html">r013 Tour of a production project ▶</a></div></div>

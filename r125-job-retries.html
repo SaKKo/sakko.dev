@@ -146,12 +146,6 @@ end</pre></div>
 
 <div class="warn"><b>Never expose job dashboards publicly.</b> They leak serialized arguments (emails, IDs) and let anyone clear or retry queues. Lock them behind admin auth — see <a href="19-misconfiguration-and-errors.html">Security Misconfiguration</a>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2"><p>Why is <code>wait: :polynomially_longer</code> preferred over a fixed 1-second retry for external API timeouts?</p><div class="opts"><button type="button">It skips retries on 503 errors</button><button type="button">It runs retries in parallel</button><button type="button">It backs off with increasing delays and jitter so you do not flood a recovering service</button></div><p class="explain">Polynomial backoff spreads retries out over time with jitter, giving the remote service room to recover.</p></div>
-
-<div class="quiz" data-a="0"><p>A user deletes their account before a scheduled job runs, raising <code>ActiveJob::DeserializationError</code>. What should the job do?</p><div class="opts"><button type="button">Discard it with <code>discard_on ActiveJob::DeserializationError</code></button><button type="button">Retry it 10 times with <code>retry_on</code></button><button type="button">Switch the queue adapter to <code>:inline</code></button></div><p class="explain">A deleted record will never reappear, so retrying wastes worker time. Discarding is the right response.</p></div>
-
-<div class="quiz" data-a="1"><p>What makes a background job <em>idempotent</em>?</p><div class="opts"><button type="button">It finishes in under 100 milliseconds</button><button type="button">Running it more than once produces the same outcome without duplicate side effects</button><button type="button">It never raises an exception</button></div><p class="explain">Queues provide at-least-once delivery. An idempotent job checks state or uses unique keys so a retry does not double-charge or double-send.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r125-job-retries"> Mark lesson r125 as read</label><div class="pager"><a href="r124-jobs-with-mailer.html">◀ r124 Mailers in the background</a><a href="r126-activestorage-setup.html">r126 Active Storage setup ▶</a></div></div>

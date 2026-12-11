@@ -143,12 +143,6 @@ blog.comments.size
 <span class="c"># Backfill existing rows once</span>
 Blog.find_each { |b| Blog.reset_counters(b.id, :comments) }</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>Why is <code>cache_key_with_version</code> usually better than <code>cache_key</code> for caching model JSON?</p><div class="opts"><button type="button">It is shorter and uses less memory</button><button type="button">It includes <code>updated_at</code>, so updating the record automatically invalidates the cache</button><button type="button">It encrypts the cached JSON</button></div><p class="explain"><code>cache_key</code> is just <code>"blogs/1"</code> and never changes on update. <code>cache_key_with_version</code> appends <code>updated_at</code>, so edits automatically produce a new key.</p></div>
-
-<div class="quiz" data-a="2"><p><code>Blog</code> caches its JSON including its <code>comments</code>. A user posts a new comment, but the blog's cached JSON still shows the old list. What is missing?</p><div class="opts"><button type="button"><code>expires_in: 1.year</code></button><button type="button"><code>Rails.cache.clear</code></button><button type="button"><code>touch: true</code> on <code>Comment</code>'s <code>belongs_to :blog</code></button></div><p class="explain"><code>touch: true</code> bumps <code>blog.updated_at</code> whenever a comment is created, updated, or destroyed, rotating <code>blog.cache_key_with_version</code>.</p></div>
-
-<div class="quiz" data-a="0"><p>Why should you call <code>.map(&amp;:as_public_json)</code> or <code>.to_a</code> inside a <code>Rails.cache.fetch</code> block instead of returning a bare <code>Blog.where(...)</code>?</p><div class="opts"><button type="button"><code>Blog.where(...)</code> returns a lazy <code>ActiveRecord::Relation</code> rather than materialized data</button><button type="button"><code>Rails.cache.fetch</code> only accepts strings</button><button type="button"><code>where</code> cannot be used inside a block</button></div><p class="explain">Always materialize the query into plain hashes/arrays (or <code>.to_a</code>) inside the block so you cache the actual result, not an unevaluated query object.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r120-caching-models"> Mark lesson r120 as read</label><div class="pager"><a href="r119-simple-cache-key.html">◀ r119 Simple caching with keys</a><a href="r121-http-caching.html">r121 HTTP caching: ETag and Last-Modified ▶</a></div></div>

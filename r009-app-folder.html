@@ -104,12 +104,6 @@ end</pre></div>
  {"c": "bin/rails zeitwerk:check", "o": "Hold on, I am eager loading the application.\nAll is good!", "n": "Verifies every file name matches its class/module name."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>You want to send a welcome email without making the user wait for the SMTP server during signup. Where does the background task go?</p><div class="opts"><button type="button"><code>app/channels/</code></button><button type="button"><code>app/jobs/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>app/views/</code></button></div><p class="explain">Background work that runs outside the HTTP request cycle belongs in <code>app/jobs/</code>.</p></div>
-
-<div class="quiz" data-a="2"><p>You create a new folder <code>app/services/</code> and add <code>app/services/invoice_builder.rb</code> defining <code>class InvoiceBuilder</code>. What config change is needed so Rails can find it?</p><div class="opts"><button type="button">Add <code>require "invoice_builder"</code> to <code>config/application.rb</code></button><button type="button">Register the folder in <code>Gemfile</code></button><button type="button">None—Rails autoloads every subfolder under <code>app/</code> automatically</button></div><p class="explain">Zeitwerk automatically autoloads any top-level subfolder under <code>app/</code> as long as the file name matches the class name.</p></div>
-
-<div class="quiz" data-a="0"><p>Why does <code>app/views/</code> still exist in an API-only Rails app?</p><div class="opts"><button type="button">To hold <code>.erb</code> email templates used by <code>app/mailers/</code></button><button type="button">To store JSON responses</button><button type="button">To store database migrations</button></div><p class="explain">Even APIs send emails (password resets, invites). Action Mailer uses <code>.erb</code> templates in <code>app/views/</code> to render HTML and plain-text emails.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r009-app-folder"> Mark lesson r009 as read</label><div class="pager"><a href="r008-config-folder.html">◀ r008 The config folder</a><a href="r010-other-files.html">r010 Other files you will meet ▶</a></div></div>

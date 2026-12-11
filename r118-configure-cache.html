@@ -125,12 +125,6 @@
 
 <p>Because app code only calls <code>Rails.cache</code>, <a href="r119-simple-cache-key.html">r119</a> and <a href="r120-caching-models.html">r120</a> work identically on any store.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>You added <code>config.cache_store = :redis_cache_store</code> at the top of <code>development.rb</code>, but <code>Rails.cache.write</code> still does nothing. What is the most likely reason?</p><div class="opts"><button type="button">Redis requires HTTPS in development</button><button type="button">The default <code>caching-dev.txt</code> block lower in the file overwrote it with <code>:null_store</code></button><button type="button"><code>Rails.cache</code> only works in production</button></div><p class="explain">Rails' generated <code>development.rb</code> sets <code>config.cache_store = :null_store</code> when <code>tmp/caching-dev.txt</code> does not exist, overriding any earlier assignment.</p></div>
-
-<div class="quiz" data-a="2"><p>Why should <code>config/environments/test.rb</code> use <code>:null_store</code> by default?</p><div class="opts"><button type="button">It is faster than Redis</button><button type="button">Minitest does not support <code>Rails.cache</code></button><button type="button">So cached values from one test cannot leak into and break another test</button></div><p class="explain">With <code>:null_store</code>, every test starts clean. For a specific test that verifies caching behaviour, you can temporarily swap the store inside that test.</p></div>
-
-<div class="quiz" data-a="0"><p>What does <code>error_handler</code> on <code>:redis_cache_store</code> do?</p><div class="opts"><button type="button">Logs Redis connection errors and lets the app fall back to a cache miss instead of crashing</button><button type="button">Automatically restarts the Redis server</button><button type="button">Retries the Redis command forever until it succeeds</button></div><p class="explain">Remember the rule from r117: your app should keep working even when the cache is down. <code>error_handler</code> catches Redis errors so requests degrade gracefully.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r118-configure-cache"> Mark lesson r118 as read</label><div class="pager"><a href="r117-redis-install.html">◀ r117 Installing Redis</a><a href="r119-simple-cache-key.html">r119 Simple caching with keys ▶</a></div></div>

@@ -128,36 +128,6 @@ books = Book.readonly.where.not(name: nil)</pre></div>
   {"c": "book = Book.readonly.first; book.update(name: \"Oops\")", "o": "  Book Load (0.3ms)  SELECT \"books\".* FROM \"books\" ORDER BY \"books\".\"id\" ASC LIMIT $1  [[\"LIMIT\", 1]]\nActiveRecord::ReadOnlyRecord: Book is marked as readonly", "n": "<code>readonly</code> blocks any write back to the database."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>What is the main difference between <code>User.select(:email)</code> and <code>User.pluck(:email)</code>?</p>
-  <div class="opts">
-    <button type="button"><code>select</code> runs immediately; <code>pluck</code> is lazy</button>
-    <button type="button"><code>select</code> returns a lazy relation of <code>User</code> objects; <code>pluck</code> runs immediately and returns a plain Array of strings</button>
-    <button type="button"><code>pluck</code> fetches all columns and filters them in Ruby</button>
-  </div>
-  <p class="explain"><code>pluck</code> skips ActiveRecord object instantiation completely, making it much faster and lighter on memory when you only need raw values.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>You run <code>u = User.select(:id, :first_name).first</code> and then access <code>u.email</code>. What happens?</p>
-  <div class="opts">
-    <button type="button">Rails raises <code>ActiveModel::MissingAttributeError</code></button>
-    <button type="button">Rails automatically runs a second query to fetch <code>email</code></button>
-    <button type="button">It returns <code>nil</code> silently</button>
-  </div>
-  <p class="explain">Because <code>email</code> was not in the <code>SELECT</code> list, the attribute is missing from the loaded object and reading it raises <code>ActiveModel::MissingAttributeError</code>.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>What happens when you call <code>save</code> on a record fetched with <code>Book.readonly.first</code>?</p>
-  <div class="opts">
-    <button type="button">It returns <code>false</code> without raising</button>
-    <button type="button">It saves only the changed columns</button>
-    <button type="button">It raises <code>ActiveRecord::ReadOnlyRecord</code></button>
-  </div>
-  <p class="explain">Records loaded through <code>readonly</code> cannot be persisted or destroyed; attempting to do so raises <code>ActiveRecord::ReadOnlyRecord</code>.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r077-readonly-select"> Mark lesson r077 as read</label><div class="pager"><a href="r076-ordering.html">◀ r076 Ordering and limiting</a><a href="r078-joins-includes.html">r078 Joins, includes and the N+1 problem ▶</a></div></div>

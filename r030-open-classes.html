@@ -127,40 +127,6 @@ TextHelper.palindrome?("kayak")  <span class="c"># =&gt; true (no patching at al
 
 <div class="rs">Plain module first, refinement second, <code>lib/core_ext/</code> last — never override existing Ruby/Rails methods.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1">
-  <p>What happens when you write <code>class String; def palindrome?; self == reverse; end; end</code> in Ruby?</p>
-  <div class="opts">
-    <button type="button">Ruby raises an error because <code>String</code> is already defined.</button>
-    <button type="button">Ruby reopens <code>String</code> and adds <code>palindrome?</code> to every string in the process.</button>
-    <button type="button">Ruby replaces <code>String</code> with a brand-new class that only has <code>palindrome?</code>.</button>
-    <button type="button">Ruby creates a subclass of <code>String</code> with the same name.</button>
-  </div>
-  <p class="explain">Ruby classes are open: reopening <code>String</code> adds your new method to the existing class globally without erasing its built-in methods.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Why does a Ruby <b>refinement</b> reduce the risk of monkey patching?</p>
-  <div class="opts">
-    <button type="button">It runs faster than a normal method call.</button>
-    <button type="button">It automatically prevents you from naming a method with <code>?</code>.</button>
-    <button type="button">It only activates in files or classes that explicitly call <code>using</code>, leaving the rest of the app untouched.</button>
-    <button type="button">It only works in development mode and is removed in production.</button>
-  </div>
-  <p class="explain">Refinements are lexically scoped: only code that opts in with <code>using</code> sees the added method, so gems and unrelated files cannot be affected.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>If your team decides to add a small global extension to <code>String</code> in a Rails app, where should it live?</p>
-  <div class="opts">
-    <button type="button">In <code>lib/core_ext/string.rb</code>, required from <code>config/initializers/</code>.</button>
-    <button type="button">Inside <code>app/controllers/application_controller.rb</code>.</button>
-    <button type="button">At the bottom of <code>config/routes.rb</code>.</button>
-    <button type="button">Directly inside the installed Ruby gem folder.</button>
-  </div>
-  <p class="explain">Keeping core extensions in <code>lib/core_ext/</code> and loading them from <code>config/initializers/</code> makes them easy to find and audit.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r030-open-classes"> Mark lesson r030 as read</label><div class="pager"><a href="r029-modules.html">◀ r029 Modules and mixins</a><a href="r031-modern-ruby.html">r031 Modern Ruby you will see in Rails 8 ▶</a></div></div>

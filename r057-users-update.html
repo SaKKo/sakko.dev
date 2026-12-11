@@ -149,38 +149,6 @@ end</pre></div>
   <li>Validation failures (<code>422</code>) are covered in <a href="r072-validation-errors-api.html">Returning validation errors from an API</a>.</li>
 </ul>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-
-<div class="quiz" data-a="1">
-  <p>Why did <code>user.title = params[:title]</code> overwrite <code>title</code> with <code>null</code> when the client only sent <code>{"first_name": "Jibby"}</code>?</p>
-  <div class="opts">
-    <button type="button">Because <code>PATCH</code> requests always reset unspecified columns</button>
-    <button type="button">Because missing keys in <code>params</code> return <code>nil</code>, which was assigned to <code>user.title</code></button>
-    <button type="button">Because <code>User.find</code> clears attributes before returning the record</button>
-  </div>
-  <p class="explain">Reading a missing key from <code>params</code> returns <code>nil</code>. Assigning <code>user.title = nil</code> explicitly sets the column to <code>NULL</code> when saved.</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Which of these expressions returns <code>true</code> in Rails?</p>
-  <div class="opts">
-    <button type="button"><code>"".present?</code></button>
-    <button type="button"><code>"   ".present?</code></button>
-    <button type="button"><code>"0".present?</code></button>
-    <button type="button"><code>[].present?</code></button>
-  </div>
-  <p class="explain"><code>nil</code>, empty or whitespace-only strings, and empty arrays/hashes are all blank (<code>.present?</code> is <code>false</code>). A non-empty string like <code>"0"</code> is present.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>Why is <code>user.update(user_params)</code> better than writing <code>if params[:x].present?</code> for every field?</p>
-  <div class="opts">
-    <button type="button">It only updates keys actually sent in the request, whitelists allowed attributes, and stays short as columns grow</button>
-    <button type="button">It skips database validations so updates are faster</button>
-    <button type="button">It automatically catches <code>RecordNotFound</code> and returns 404</button>
-  </div>
-  <p class="explain"><code>user_params</code> includes only the permitted keys that were actually sent, so omitted fields are never touched and unpermitted fields are stripped.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r057-users-update"> Mark lesson r057 as read</label><div class="pager"><a href="r056-users-show.html">◀ r056 GET /users/:id (show)</a><a href="r058-users-destroy.html">r058 DELETE /users/:id (destroy) ▶</a></div></div>

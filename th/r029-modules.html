@@ -156,12 +156,6 @@ class Post &lt; ApplicationRecord
   include Archivable  <span class="c"># ได้ทั้ง scope, archive! และ Post.archive_all!</span>
 end</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="0"><p><code>include MyMod</code> กับ <code>extend MyMod</code> ภายใน class ต่างกันอย่างไร?</p><div class="opts"><button type="button"><code>include</code> เพิ่ม instance method ส่วน <code>extend</code> เพิ่ม class method</button><button type="button"><code>include</code> คัดลอกโค้ดตอน compile ส่วน <code>extend</code> ใช้ inheritance</button><button type="button"><code>extend</code> เพิ่ม instance method ส่วน <code>include</code> เพิ่ม class method</button><button type="button">เป็นชื่อเรียกแทนกันได้ (alias)</button></div><p class="explain"><code>include</code> ผสม method ของ module เข้าไปใน instance ของ class ส่วน <code>extend</code> ผสมเข้าไปในตัว class object เอง</p></div>
-
-<div class="quiz" data-a="2"><p>class ของคุณต้องนิยาม method ตัวไหนเพียงตัวเดียว เพื่อให้ได้ <code>&lt;</code>, <code>&gt;</code> และ <code>between?</code> จาก <code>include Comparable</code>?</p><div class="opts"><button type="button"><code>==</code></button><button type="button"><code>each</code></button><button type="button"><code>&lt;=&gt;</code></button><button type="button"><code>compare</code></button></div><p class="explain"><code>Comparable</code> สร้าง operator เปรียบเทียบทั้งหมดบน spaceship operator <code>&lt;=&gt;</code> (ซึ่งคืนค่า <code>-1</code>, <code>0</code> หรือ <code>1</code>)</p></div>
-
-<div class="quiz" data-a="1"><p>ตามธรรมเนียมของ Rails model concern ที่ใช้ร่วมกันจะเก็บไว้ที่ไหน?</p><div class="opts"><button type="button"><code>lib/mixins/</code></button><button type="button"><code>app/models/concerns/</code></button><button type="button"><code>config/concerns/</code></button></div><p class="explain">Rails สร้างโฟลเดอร์ <code>app/models/concerns/</code> และ <code>app/controllers/concerns/</code> ให้อัตโนมัติ พร้อม autoload ทุก module ที่อยู่ข้างใน</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r029-modules"> ทำเครื่องหมายว่าอ่านบท r029 แล้ว</label><div class="pager"><a href="r028-inheritance.html">◀ r028 Subclass และการสืบทอด (Inheritance)</a><a href="r030-open-classes.html">r030 การเปิดคลาสที่มีอยู่แล้วใน Ruby ▶</a></div></div>

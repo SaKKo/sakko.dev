@@ -119,25 +119,6 @@ systemctl is-active postgresql nginx
 # active
 # active</pre></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมเราต้องติดตั้ง <code>libpq-dev</code> คู่กับ <code>postgresql</code> บน server?</p>
-  <div class="opts">
-    <button type="button">Nginx จะไม่ยอมสตาร์ตถ้าไม่มีแพ็กเกจนี้</button>
-    <button type="button">Bundler ต้องการ PostgreSQL C header เพื่อคอมไพล์ native gem <code>pg</code></button>
-    <button type="button">Passenger ใช้มันสำหรับเก็บ HTTP session cookie</button>
-  </div>
-  <p class="explain">Ruby gem <code>pg</code> ต้องคอมไพล์ C extension กับ <code>libpq</code> ถ้าไม่มี <code>libpq-dev</code> คำสั่ง <code>bundle install</code> จะพังตอน build <code>pg</code></p>
-</div>
-<div class="quiz" data-a="0">
-  <p>จะเกิดอะไรขึ้นถ้าบน server ติดตั้ง Ruby 3.2 ไว้ แต่ <code>.ruby-version</code> และ <code>Gemfile</code> ใน repo ระบุ Ruby 4.0?</p>
-  <div class="opts">
-    <button type="button"><code>bundle install</code> จะล้มเหลวทันทีพร้อม error แจ้งว่าเวอร์ชัน Ruby ไม่ตรงกัน</button>
-    <button type="button">Rails จะลดเวอร์ชันตัวเองลงเงียบๆ เพื่อให้ตรงกับ Ruby 3.2</button>
-    <button type="button">Nginx จะดาวน์โหลด Ruby 4.0 ให้อัตโนมัติเมื่อมี request แรก</button>
-  </div>
-  <p class="explain">Bundler จะตรวจเวอร์ชัน Ruby ที่ต้องการใน <code>Gemfile</code> / <code>Gemfile.lock</code> และหยุดทำงานทันทีถ้า Ruby ที่ใช้อยู่ไม่ตรงกัน</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r149-install-rails-nginx"> ทำเครื่องหมายว่าอ่านบท r149 แล้ว</label><div class="pager"><a href="r148-deploy-user.html">◀ r148 สร้าง user สำหรับ deploy</a><a href="r150-deploying-code.html">r150 Deploy โค้ดขึ้น server ▶</a></div></div>

@@ -111,26 +111,6 @@
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>You want to see both the HTTP headers your request sent and the headers Rails returned, to debug a missing <code>Authorization</code> header. Which flag do you add?</p>
-  <div class="opts">
-    <button type="button"><code>-s</code></button>
-    <button type="button"><code>-v</code></button>
-    <button type="button"><code>-i</code></button>
-    <button type="button"><code>-w</code></button>
-  </div>
-  <p class="explain"><code>-i</code> only shows response headers. <code>-v</code> (verbose) shows both the outgoing request headers (<code>&gt;</code>) and the incoming response headers (<code>&lt;</code>).</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>What does <code>curl --json '{"name":"Alice"}' http://localhost:3000/users</code> set automatically?</p>
-  <div class="opts">
-    <button type="button">Only the request body; you still need <code>-H "Content-Type: application/json"</code></button>
-    <button type="button">A <code>GET</code> request with query parameters</button>
-    <button type="button"><code>POST</code>, <code>Content-Type: application/json</code>, and <code>Accept: application/json</code></button>
-  </div>
-  <p class="explain"><code>--json</code> is a modern curl shortcut that sets the body, uses <code>POST</code> (unless overridden with <code>-X</code>), and sends both JSON <code>Content-Type</code> and <code>Accept</code> headers.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r036-curl"> Mark lesson r036 as read</label><div class="pager"><a href="r035-routes-basics.html">◀ r035 How routes map to controllers</a><a href="r037-cors.html">r037 CORS and Hoppscotch ▶</a></div></div>

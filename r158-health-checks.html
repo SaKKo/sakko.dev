@@ -116,12 +116,6 @@ end</pre></div>
 ]</pre></div>
 <div class="rs">Never log passwords, tokens, or card numbers — see <a href="21-logging-and-incident-response.html">Logging and incident response</a>.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What is the difference between Rails 8's built-in <code>/up</code> and a custom <code>/ready</code> endpoint?</p><div class="opts"><button type="button"><code>/up</code> requires authentication while <code>/ready</code> is public</button><button type="button"><code>/up</code> checks that the Rails app booted (liveness), while <code>/ready</code> also verifies dependencies like the database</button><button type="button"><code>/up</code> only works in development</button></div><p class="explain">Rails' <code>rails/health#show</code> intentionally avoids database queries so a brief DB blip doesn't cause orchestrators to kill and restart healthy containers; <code>/ready</code> checks whether the app can serve traffic.</p></div>
-
-<div class="quiz" data-a="0"><p>Why do production APIs use Lograge with JSON output instead of Rails' default multi-line logs?</p><div class="opts"><button type="button">One JSON line per request prevents interleaved log lines and makes fields easy to filter and aggregate</button><button type="button">Rails refuses to boot in production without Lograge</button><button type="button">JSON logs automatically encrypt user passwords</button></div><p class="explain">Structured one-line JSON logs let log tools query by <code>status</code>, <code>duration</code>, or <code>request_id</code> without fragile regexes.</p></div>
-
-<div class="quiz" data-a="2"><p>How does <code>X-Request-Id</code> help when debugging a production error?</p><div class="opts"><button type="button">It speeds up PostgreSQL queries</button><button type="button">It bypasses Rack::Attack rate limits</button><button type="button">It ties together all log lines and error reports for one specific HTTP request</button></div><p class="explain">Tagging logs and error reports with the request's UUID lets you trace one failing call end to end.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r158-health-checks"> Mark lesson r158 as read</label><div class="pager"><a href="r157-throttling.html">◀ r157 Throttling and abuse protection</a><a href="r159-launch-checklist.html">r159 Launch checklist ▶</a></div></div>

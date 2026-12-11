@@ -118,25 +118,6 @@ systemctl is-active postgresql nginx
 # active
 # active</pre></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>Why do we install <code>libpq-dev</code> alongside <code>postgresql</code> on the server?</p>
-  <div class="opts">
-    <button type="button">Nginx refuses to start without it</button>
-    <button type="button">Bundler needs the PostgreSQL C headers to compile the native <code>pg</code> gem</button>
-    <button type="button">Passenger uses it to store HTTP session cookies</button>
-  </div>
-  <p class="explain">The <code>pg</code> Ruby gem compiles a C extension against <code>libpq</code>. Without <code>libpq-dev</code>, <code>bundle install</code> fails when building <code>pg</code>.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>What happens if your server has Ruby 3.2 installed, but your repo's <code>.ruby-version</code> and <code>Gemfile</code> specify Ruby 4.0?</p>
-  <div class="opts">
-    <button type="button"><code>bundle install</code> fails immediately with a Ruby version mismatch error</button>
-    <button type="button">Rails silently downgrades itself to match Ruby 3.2</button>
-    <button type="button">Nginx automatically downloads Ruby 4.0 on the first request</button>
-  </div>
-  <p class="explain">Bundler checks the required Ruby version in <code>Gemfile</code> / <code>Gemfile.lock</code> and aborts if the active Ruby does not match.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r149-install-rails-nginx"> Mark lesson r149 as read</label><div class="pager"><a href="r148-deploy-user.html">◀ r148 A deploy user</a><a href="r150-deploying-code.html">r150 Deploying the code ▶</a></div></div>

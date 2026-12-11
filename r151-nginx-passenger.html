@@ -132,37 +132,9 @@
 </table></div>
 <div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
   {"c": "sudo passenger-status", "o": "Version : 6.0.23\nProcesses: 1\nApp root: /home/deploy/apps/my-api", "n": "Confirms Passenger booted your app."},
-  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.0.1 application in production...", "n": "Follow live Nginx and Passenger errors."}
+  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.1.4.1 application in production...", "n": "Follow live Nginx and Passenger errors."}
 ]</script></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>Why must <code>root</code> in the Nginx server block end in <code>/public</code> instead of the Rails project root?</p>
-  <div class="opts">
-    <button type="button">Because Nginx needs read access to <code>config/master.key</code></button>
-    <button type="button">Because Rails stores its controllers inside <code>public/</code></button>
-    <button type="button">Because Passenger expects <code>root</code> to be <code>public/</code> so Nginx can serve static assets safely without exposing app source code</button>
-  </div>
-  <p class="explain">Pointing <code>root</code> at the project root would risk exposing source files and configs. Passenger automatically looks one directory up from <code>public/</code> to find <code>config.ru</code>.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>After pulling new code onto the server, what is the lightest way to make Passenger reload your Rails app?</p>
-  <div class="opts">
-    <button type="button">Run <code>touch tmp/restart.txt</code> inside the app directory</button>
-    <button type="button">Reboot the Ubuntu server</button>
-    <button type="button">Delete and recreate the symlink in <code>sites-enabled</code></button>
-  </div>
-  <p class="explain">Passenger checks the modification time of <code>tmp/restart.txt</code> and gracefully restarts your Rails workers without restarting Nginx.</p>
-</div>
-<div class="quiz" data-a="1">
-  <p>Your Rails app fails to boot under Passenger and <code>log/production.log</code> is empty. Where should you look next?</p>
-  <div class="opts">
-    <button type="button"><code>/etc/hosts</code></button>
-    <button type="button"><code>/var/log/nginx/error.log</code></button>
-    <button type="button"><code>~/.ssh/authorized_keys</code></button>
-  </div>
-  <p class="explain">If Rails crashes before it can initialize its own logger (e.g. wrong <code>passenger_ruby</code> or missing gem), Passenger writes the error to Nginx's error log.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r151-nginx-passenger"> Mark lesson r151 as read</label><div class="pager"><a href="r150-deploying-code.html">◀ r150 Deploying the code</a><a href="r152-ssl-config.html">r152 SSL with Let&#x27;s Encrypt ▶</a></div></div>

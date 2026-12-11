@@ -188,37 +188,6 @@ end</pre></div>
 
 <p>บทต่อไป: <a href="r060-scaffold-test.html">ทดสอบ API ที่สร้างจาก scaffold</a></p>
 
-<h2 class="h-try" id="check">เช็กความเข้าใจ</h2>
-
-<div class="quiz" data-a="2">
-  <p>ทำไม <code>rails g scaffold Book ...</code> ถึงไม่สร้างไฟล์ view แบบ <code>.html.erb</code> ในโปรเจกต์ของเรา?</p>
-  <div class="opts">
-    <button type="button">เพราะ <code>Book</code> ไม่มีคอลัมน์ชนิด string</button>
-    <button type="button">เพราะ Rails 8 ถอด ERB view ออกจากทุกแอปแล้ว</button>
-    <button type="button">เพราะแอปนี้ถูกสร้างด้วย <code>--api</code></button>
-  </div>
-  <p class="explain">ในโหมด API-only Rails จะตั้งค่า scaffold generator ให้ข้าม HTML view, helper และไฟล์ asset</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ทำไม <code>BooksController</code> ถึงใช้ <code>before_action :set_book, only: %i[ show update destroy ]</code>?</p>
-  <div class="opts">
-    <button type="button">เพื่อโหลด <code>@book</code> แค่ที่เดียว แทนที่จะเขียน <code>Book.find</code> ซ้ำใน 3 action</button>
-    <button type="button">เพื่อทำให้ <code>index</code> และ <code>create</code> ทำงานเร็วขึ้น</button>
-    <button type="button">เพื่อข้าม strong parameters ตอน <code>update</code></button>
-  </div>
-  <p class="explain">ทั้ง <code>show</code>, <code>update</code> และ <code>destroy</code> ต่างก็ทำงานกับหนังสือ 1 เล่มที่มีอยู่แล้ว <code>set_book</code> จึงโหลด <code>@book</code> ให้ทั้งสามตัว</p>
-</div>
-
-<div class="quiz" data-a="1">
-  <p>ถ้า client ส่ง <code>{"book": {"name": "Ruby", "author": "sakko"}}</code> ไปที่ <code>POST /books</code> จะเกิดอะไรขึ้นกับ <code>author</code>?</p>
-  <div class="opts">
-    <button type="button">Rails จะเพิ่มคอลัมน์ <code>author</code> ในตารางให้อัตโนมัติ</button>
-    <button type="button"><code>book_params</code> จะตัด <code>author</code> ทิ้งเพราะไม่อยู่ในรายการที่อนุญาต</button>
-    <button type="button">Request จะพังด้วย <code>500 Internal Server Error</code></button>
-  </div>
-  <p class="explain"><code>book_params</code> อนุญาตเฉพาะ <code>:name</code>, <code>:description</code> และ <code>:pages</code> ส่วน key อื่นที่ไม่ได้รับอนุญาตจะถูกกรองออก</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r059-scaffold"> ทำเครื่องหมายว่าอ่านบท r059 แล้ว</label><div class="pager"><a href="r058-users-destroy.html">◀ r058 DELETE /users/:id (destroy)</a><a href="r060-scaffold-test.html">r060 ทดสอบ API ที่สร้างจาก scaffold ▶</a></div></div>

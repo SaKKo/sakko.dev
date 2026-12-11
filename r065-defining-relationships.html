@@ -120,37 +120,6 @@ t.references :assignee, null: true, foreign_key: { to_table: :users }
 belongs_to :assignee, class_name: "User", optional: true</pre></div>
 <div class="rs">Never leave <code>dependent:</code> off a <code>has_many</code> — decide the deletion policy up front.</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>What does <code>rails g model Book title:string author:references</code> add to the migration?</p>
-  <div class="opts">
-    <button type="button">Only an integer <code>author_id</code> column</button>
-    <button type="button">An <code>author_id</code> column, an index on it, and a foreign key constraint</button>
-    <button type="button">A <code>has_many :books</code> line in <code>Author</code></button>
-    <button type="button">A separate join table called <code>authors_books</code></button>
-  </div>
-  <p class="explain"><code>t.references :author, null: false, foreign_key: true</code> creates the column, indexes it, and adds the database foreign key constraint.</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>You try to save <code>Book.create(title: "No Author")</code> without an <code>author</code>. What happens by default in Rails 8?</p>
-  <div class="opts">
-    <button type="button">Validation fails with <code>Author must exist</code></button>
-    <button type="button">It saves with <code>author_id: nil</code></button>
-    <button type="button">Rails creates a blank <code>Author</code> automatically</button>
-    <button type="button">It raises <code>NameError</code></button>
-  </div>
-  <p class="explain"><code>belongs_to</code> requires the associated record to exist by default. Pass <code>optional: true</code> only when a missing parent is valid.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>Which <code>dependent:</code> option blocks deleting an <code>Author</code> if they still have books?</p>
-  <div class="opts">
-    <button type="button"><code>dependent: :destroy</code></button>
-    <button type="button"><code>dependent: :delete_all</code></button>
-    <button type="button"><code>dependent: :restrict_with_error</code></button>
-    <button type="button"><code>dependent: :nullify</code></button>
-  </div>
-  <p class="explain"><code>:restrict_with_error</code> prevents deletion and adds an error to the parent record when child records exist.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r065-defining-relationships"> Mark lesson r065 as read</label><div class="pager"><a href="r064-relationship-project.html">◀ r064 Project 3: books and authors</a><a href="r066-relationship-apis.html">r066 APIs over related records ▶</a></div></div>

@@ -163,36 +163,6 @@ end</pre></div>
 </ul>
 <p>บทต่อไป: ใช้ <a href="r134-fixtures.html">Fixtures</a> เตรียมข้อมูลตั้งต้นที่สะอาดและใช้ซ้ำได้</p>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="1">
-  <p>ทำไมเราต้องรัน test ใหม่แล้วดูให้มันพัง (Red) ก่อนลงมือเขียนโค้ดจริง?</p>
-  <div class="opts">
-    <button type="button">เพราะ Rails จะไม่โหลด model จนกว่าจะมี test พัง</button>
-    <button type="button">เพื่อพิสูจน์ว่า test จับพฤติกรรมที่ยังขาดอยู่ได้จริง ไม่ได้ผ่านโดยบังเอิญ</button>
-    <button type="button">เพื่อวอร์มอัปฐานข้อมูล test</button>
-  </div>
-  <p class="explain">ถ้า test ผ่านตั้งแต่ก่อนที่เราจะเขียนฟีเจอร์ แปลว่าเรากำลังเทสต์ผิดจุดหรือไม่ก็ assertion อ่อนเกินไป</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>ทำไมเคสทดสอบตัวพิมพ์เล็กต้องเรียก <code>user.reload</code> ก่อนจะ assert ค่า <code>user.email</code>?</p>
-  <div class="opts">
-    <button type="button"><code>user.email</code> จะเป็น nil จนกว่าจะเรียก <code>reload</code></button>
-    <button type="button">Minitest บังคับให้เรียก <code>reload</code> หลัง <code>save</code> ทุกครั้ง</button>
-    <button type="button">เพื่อยืนยันว่าค่าที่เป็นตัวพิมพ์เล็กถูกบันทึกลงฐานข้อมูลจริง ไม่ใช่เปลี่ยนแค่ในหน่วยความจำ</button>
-  </div>
-  <p class="explain"><code>reload</code> จะดึงแถวข้อมูลกลับมาจากฐานข้อมูลอีกครั้ง เพื่อพิสูจน์ว่าค่าที่บันทึกไว้เป็นตัวพิมพ์เล็กจริง ๆ</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>ใน Rails 8 วิธีที่สะอาดที่สุดสำหรับแทนที่ callback <code>before_validation</code> ที่แปลงอีเมลเป็นตัวพิมพ์เล็กคือข้อไหน?</p>
-  <div class="opts">
-    <button type="button"><code>normalizes :email, with: -&gt;(e) { e.strip.downcase }</code></button>
-    <button type="button"><code>after_save :downcase_email</code></button>
-    <button type="button"><code>validates :email, lowercase: true</code></button>
-  </div>
-  <p class="explain"><code>normalizes</code> มีมาให้ใน ActiveRecord ตั้งแต่ Rails 7.1+/8 และจะจัดรูปแบบค่าให้ทั้งตอนบันทึกข้อมูลและตอน query ด้วย <code>find_by</code></p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r133-tdd"> ทำเครื่องหมายว่าอ่านบท r133 แล้ว</label><div class="pager"><a href="r132-test-basics.html">◀ r132 เขียน Test แรกใน Rails</a><a href="r134-fixtures.html">r134 Fixtures ▶</a></div></div>

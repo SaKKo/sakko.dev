@@ -90,7 +90,7 @@ end</pre></div>
 <h2 class="h-how">Step 2: boot and see the missing controller</h2>
 <p>Start the server and call the URL before creating the controller:</p>
 <div class="term" data-title="zsh — ~/project1" data-prompt="~/project1 %"><script type="application/json">[
- {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.0 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "Leave running in tab 1; use tab 2 for <code>curl</code>."},
+ {"c": "bin/rails server", "o": "=> Booting Puma\n=> Rails 8.1.4.1 application starting in development\n* Listening on http://127.0.0.1:3000", "n": "Leave running in tab 1; use tab 2 for <code>curl</code>."},
  {"p": "~/project1 %", "c": "curl -i http://localhost:3000/static/home", "o": "HTTP/1.1 500 Internal Server Error\n... uninitialized constant StaticController ...", "n": "Route matched, but <code>StaticController</code> does not exist yet."}
 ]</script></div>
 
@@ -135,10 +135,6 @@ end</pre></div>
 </div>
 <div class="warn">Static endpoints are public. Never expose keys or internal addresses in JSON (<a href="02-sql-injection.html">security track</a>).</div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1"><p>What does <code>to: "static#home"</code> mean?</p><div class="opts"><button type="button">Run <code>home.rb</code> in the folder <code>static</code></button><button type="button">Call the <code>home</code> method of <code>StaticController</code></button><button type="button">Redirect the user to the <code>/static</code> page</button></div><p class="explain">The text before <code>#</code> is the controller (snake_case, without "Controller"), and the text after is the action method.</p></div>
-<div class="quiz" data-a="2"><p>You added the route but no controller yet. What error do you get when you call the URL?</p><div class="opts"><button type="button">The action 'home' could not be found</button><button type="button">404 Not Found because the route is missing</button><button type="button"><code>uninitialized constant StaticController</code></button><button type="button">Nothing, it returns an empty JSON</button></div><p class="explain">The route matches, so Rails tries to load <code>StaticController</code>. The class does not exist, so Ruby reports an uninitialized constant. "Action not found" comes later, once the class exists but <code>home</code> does not.</p></div>
-<div class="quiz" data-a="0"><p>Which line makes the action answer with JSON?</p><div class="opts"><button type="button"><code>render json: { message: "hi" }</code></button><button type="button"><code>return { message: "hi" }</code></button><button type="button"><code>puts({ message: "hi" })</code></button></div><p class="explain"><code>render json:</code> converts the hash to JSON and sets the content type. A plain <code>return</code> or <code>puts</code> does not produce an HTTP response body.</p></div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r034-static-endpoint"> Mark lesson r034 as read</label><div class="pager"><a href="r033-commands-more.html">◀ r033 More Rails commands</a><a href="r035-routes-basics.html">r035 How routes map to controllers ▶</a></div></div>

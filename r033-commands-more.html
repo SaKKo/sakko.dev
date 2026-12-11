@@ -104,7 +104,7 @@
 <h2 class="h-how">Inspection commands: about, stats, notes, -T</h2>
 <p>Inspect versions, LOC, TODOs, and Rake tasks without opening a file.</p>
 <div class="term" data-title="zsh — ~/myapp"><script type="application/json">[
-  {"c": "bin/rails about", "o": "Rails version             8.1.0\nRuby version              ruby 4.0.0 (arm64-darwin24)\nRack version              3.1.12\nEnvironment               development\nDatabase adapter          postgresql", "n": "Prints Rails, Ruby, Rack, and DB versions."},
+  {"c": "bin/rails about", "o": "Rails version             8.1.4.1\nRuby version              ruby 4.0.0 (arm64-darwin24)\nRack version              3.1.12\nEnvironment               development\nDatabase adapter          postgresql", "n": "Prints Rails, Ruby, Rack, and DB versions."},
   {"c": "bin/rails stats", "o": "| Name        | Lines | LOC | Classes | Methods |\n| Controllers |   240 | 185 |       8 |      34 |\n| Models      |   190 | 142 |       6 |      22 |\n| Model tests |   310 | 245 |       6 |      41 |\nCode LOC: 327   Test LOC: 245   Ratio: 1:0.7", "n": "Counts LOC, classes, methods, and code-to-test ratio."},
   {"c": "bin/rails notes", "o": "app/controllers/users_controller.rb:\n  * [ 14] [TODO] add pagination\n  * [ 29] [FIXME] handle expired token", "n": "Scans for <code>TODO</code>, <code>FIXME</code>, and <code>OPTIMIZE</code> comments."},
   {"c": "bin/rails -T db", "o": "bin/rails db:migrate   # Migrate the database\nbin/rails db:rollback  # Roll back the schema", "n": "Lists Rails/Rake tasks; pass a word to filter."}
@@ -125,27 +125,6 @@
   </tbody>
 </table></div>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="0">
-  <p>You want to run a single failing test on line 58 of <code>test/models/user_test.rb</code>. Which command does that?</p>
-  <div class="opts">
-    <button type="button">bin/rails test test/models/user_test.rb:58</button>
-    <button type="button">bin/rails runner test/models/user_test.rb:58</button>
-    <button type="button">bin/rails test --line 58</button>
-    <button type="button">bin/rails -T user_test</button>
-  </div>
-  <p class="explain">Append <code>:LINE</code> directly to the test file path to run just that test.</p>
-</div>
-<div class="quiz" data-a="2">
-  <p>You want to find every <code># TODO</code> and <code># FIXME</code> comment left in your Rails codebase. Which command scans for them?</p>
-  <div class="opts">
-    <button type="button">bin/rails stats</button>
-    <button type="button">bin/rails about</button>
-    <button type="button">bin/rails notes</button>
-    <button type="button">bin/rails routes -g todo</button>
-  </div>
-  <p class="explain"><code>bin/rails notes</code> searches your app for <code>TODO</code>, <code>FIXME</code>, and <code>OPTIMIZE</code> annotations and prints their file and line numbers.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r033-commands-more"> Mark lesson r033 as read</label><div class="pager"><a href="r032-commands-daily.html">◀ r032 Daily Rails commands</a><a href="r034-static-endpoint.html">r034 Your first static API endpoint ▶</a></div></div>

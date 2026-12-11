@@ -140,36 +140,6 @@ end</pre></div>
 <div class="rs"><b>Rule:</b> Start with fixtures; add <code>factory_bot</code> only when you need many per-test variations.</div>
 <p>Next: put fixtures to work in <a href="r135-model-tests.html">Testing models</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="1">
-  <p>In <code>test/fixtures/roles.yml</code>, what does <code>client_application: one</code> do?</p>
-  <div class="opts">
-    <button type="button">Sets <code>client_application_id</code> to the integer <code>1</code></button>
-    <button type="button">Links the role to the <code>one:</code> fixture in <code>client_applications.yml</code> and fills the foreign key automatically</button>
-    <button type="button">Creates a new <code>ClientApplication</code> named <code>"one"</code></button>
-  </div>
-  <p class="explain">Rails resolves the association label against <code>client_applications.yml</code> and fills in the matching primary key (whether integer or UUID).</p>
-</div>
-
-<div class="quiz" data-a="2">
-  <p>Why don't changes made to <code>users(:one)</code> in one test leak into the next test?</p>
-  <div class="opts">
-    <button type="button">Fixtures are read-only in Ruby</button>
-    <button type="button">Rails drops and recreates the database between tests</button>
-    <button type="button">Each test runs inside a database transaction that is rolled back when the test finishes</button>
-  </div>
-  <p class="explain">Transactional tests roll back all SQL writes after each test, keeping the fixture rows clean without reloading them.</p>
-</div>
-
-<div class="quiz" data-a="0">
-  <p>What is one important gotcha when writing YAML fixtures?</p>
-  <div class="opts">
-    <button type="button">Fixtures are inserted directly into the database and bypass model validations and callbacks</button>
-    <button type="button">Fixtures cannot contain ERB expressions</button>
-    <button type="button">Fixtures only work with SQLite, not PostgreSQL</button>
-  </div>
-  <p class="explain">Because Rails inserts fixtures with raw SQL for speed, invalid rows will not raise a validation error at load time.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r134-fixtures"> Mark lesson r134 as read</label><div class="pager"><a href="r133-tdd.html">◀ r133 Test-driven development</a><a href="r135-model-tests.html">r135 Testing models ▶</a></div></div>

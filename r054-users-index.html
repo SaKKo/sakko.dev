@@ -102,27 +102,6 @@ render json: users</pre></div>
 
 <p>Next: insert a real user with <a href="r055-users-create.html"><code>POST /users</code> (create)</a>.</p>
 
-<h2 class="h-try" id="check">Check yourself</h2>
-<div class="quiz" data-a="2">
-  <p>What should <code>GET /users</code> return when the <code>users</code> table is empty?</p>
-  <div class="opts">
-    <button type="button"><code>404 Not Found</code></button>
-    <button type="button"><code>200 OK</code> with <code>{}</code></button>
-    <button type="button"><code>200 OK</code> with <code>[]</code></button>
-    <button type="button"><code>204 No Content</code></button>
-  </div>
-  <p class="explain">The collection endpoint exists and succeeded; it just contains zero records, so it returns <code>200 OK</code> and an empty JSON array <code>[]</code>.</p>
-</div>
-<div class="quiz" data-a="1">
-  <p>Why shouldn't a production API return <code>User.all</code> directly on a large table?</p>
-  <div class="opts">
-    <button type="button"><code>User.all</code> does not support JSON serialization</button>
-    <button type="button">It loads every row into memory and sends a huge response; list endpoints should be paginated</button>
-    <button type="button"><code>User.all</code> only returns the first 10 rows</button>
-    <button type="button">ActiveRecord deprecates <code>all</code> in Rails 8</button>
-  </div>
-  <p class="explain">Unbounded queries grow with your table size. Always add pagination (like Pagy or Kaminari) in production.</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r054-users-index"> Mark lesson r054 as read</label><div class="pager"><a href="r053-generate-controller.html">◀ r053 Generating a controller</a><a href="r055-users-create.html">r055 POST /users (create) ▶</a></div></div>

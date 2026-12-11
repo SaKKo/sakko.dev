@@ -133,37 +133,9 @@
 </table></div>
 <div class="term" data-title="ssh — deploy@203.0.113.10" data-prompt="deploy@api:~$"><script type="application/json">[
   {"c": "sudo passenger-status", "o": "Version : 6.0.23\nProcesses: 1\nApp root: /home/deploy/apps/my-api", "n": "ยืนยันว่า Passenger บูตแอปขึ้นแล้ว"},
-  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.0.1 application in production...", "n": "ดู error ของ Nginx และ Passenger แบบสดๆ"}
+  {"c": "sudo tail -n 50 -f /var/log/nginx/error.log", "o": "App 18421 output: [Passenger] Booting Rails 8.1.4.1 application in production...", "n": "ดู error ของ Nginx และ Passenger แบบสดๆ"}
 ]</script></div>
 
-<h2 class="h-try" id="check">ทดสอบความเข้าใจ</h2>
-<div class="quiz" data-a="2">
-  <p>ทำไม <code>root</code> ใน Nginx server block ต้องลงท้ายด้วย <code>/public</code> แทนที่จะเป็นโฟลเดอร์หลักของโปรเจกต์ Rails?</p>
-  <div class="opts">
-    <button type="button">เพราะ Nginx ต้องอ่านไฟล์ <code>config/master.key</code></button>
-    <button type="button">เพราะ Rails เก็บ controller ไว้ใน <code>public/</code></button>
-    <button type="button">เพราะ Passenger คาดหวังให้ <code>root</code> เป็น <code>public/</code> เพื่อให้ Nginx ส่งไฟล์ static ได้อย่างปลอดภัยโดยไม่เปิดเผยซอร์สโค้ดของแอป</button>
-  </div>
-  <p class="explain">การชี้ <code>root</code> ไปที่โฟลเดอร์หลักของโปรเจกต์อาจเสี่ยงเปิดเผยซอร์สโค้ดและไฟล์ config Passenger จะมองขึ้นไปหนึ่งชั้นจาก <code>public/</code> เพื่อหา <code>config.ru</code> ให้อัตโนมัติ</p>
-</div>
-<div class="quiz" data-a="0">
-  <p>หลังจากดึงโค้ดใหม่ขึ้น server แล้ว วิธีที่เบาที่สุดในการสั่งให้ Passenger โหลดแอป Rails ใหม่คืออะไร?</p>
-  <div class="opts">
-    <button type="button">รัน <code>touch tmp/restart.txt</code> ในโฟลเดอร์ของแอป</button>
-    <button type="button">รีบูตเครื่อง Ubuntu server</button>
-    <button type="button">ลบแล้วสร้าง symlink ใน <code>sites-enabled</code> ใหม่</button>
-  </div>
-  <p class="explain">Passenger จะเช็กเวลาแก้ไขของ <code>tmp/restart.txt</code> แล้วรีสตาร์ต Rails worker อย่างนุ่มนวลโดยไม่ต้องรีสตาร์ต Nginx</p>
-</div>
-<div class="quiz" data-a="1">
-  <p>แอป Rails ของคุณบูตไม่ขึ้นบน Passenger และ <code>log/production.log</code> ว่างเปล่า ควรไปดูที่ไหนต่อ?</p>
-  <div class="opts">
-    <button type="button"><code>/etc/hosts</code></button>
-    <button type="button"><code>/var/log/nginx/error.log</code></button>
-    <button type="button"><code>~/.ssh/authorized_keys</code></button>
-  </div>
-  <p class="explain">ถ้า Rails พังก่อนที่จะเริ่มระบบ logger ของตัวเองได้ (เช่น <code>passenger_ruby</code> ผิด หรือ gem หาย) Passenger จะเขียน error ไว้ใน error log ของ Nginx</p>
-</div>
 </div>
 
 <div class="col"><label class="readmark"><input type="checkbox" id="read-r151-nginx-passenger"> ทำเครื่องหมายว่าอ่านบท r151 แล้ว</label><div class="pager"><a href="r150-deploying-code.html">◀ r150 Deploy โค้ดขึ้น server</a><a href="r152-ssl-config.html">r152 ตั้งค่า SSL ด้วย Let&#x27;s Encrypt ▶</a></div></div>
